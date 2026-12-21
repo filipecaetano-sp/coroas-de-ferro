@@ -71,13 +71,15 @@ $historyDir = Join-Path $deliveryDir "Histórico"
 $deliveredApkPath = $null
 $apkGenerated = $false
 
-$hasKeyVars = (-not [string]::IsNullOrWhiteSpace($env:KEY)) -and (-not [string]::IsNullOrWhiteSpace($env:KEY_PASSWORD_FILE))
-if ($BuildApk -or $hasKeyVars) {
+$defaultKeyDir = Join-Path $env:LOCALAPPDATA "Coroas-de-Ferro-Signing"
+$keyFile = if (-not [string]::IsNullOrWhiteSpace($env:KEY)) { $env:KEY } else { Join-Path $defaultKeyDir "Coroas-de-Ferro-Assinatura.p12" }
+$passFile = if (-not [string]::IsNullOrWhiteSpace($env:KEY_PASSWORD_FILE)) { $env:KEY_PASSWORD_FILE } else { Join-Path $defaultKeyDir "Coroas-de-Ferro-Senha-Assinatura.txt" }
+$hasKeyFiles = (Test-Path $keyFile) -and (Test-Path $passFile)
+
+if ($BuildApk -or $hasKeyFiles) {
   Write-Host "`n[apk] Verificando credenciais e manifesto Android..." -ForegroundColor Cyan
-  if ([string]::IsNullOrWhiteSpace($env:KEY) -or [string]::IsNullOrWhiteSpace($env:KEY_PASSWORD_FILE)) {
-    Write-Host "[aviso] Para gerar e assinar o APK sem criar nova keystore, defina `$env:KEY e `$env:KEY_PASSWORD_FILE." -ForegroundColor Yellow
-  } elseif (-not (Test-Path $env:KEY) -or -not (Test-Path $env:KEY_PASSWORD_FILE)) {
-    Write-Host "[aviso] Caminho informado em KEY ou KEY_PASSWORD_FILE nao existe. Nenhuma chave nova foi gerada." -ForegroundColor Yellow
+  if (-not $hasKeyFiles) {
+    Write-Host "[aviso] Chave de assinatura nao encontrada em '$keyFile' ou senha ausente em '$passFile'. Nenhuma chave nova foi gerada." -ForegroundColor Yellow
   } elseif (-not $pythonExe) {
     Write-Host "[aviso] Python 3 nao encontrado para executar android/repack.py." -ForegroundColor Yellow
   } else {
@@ -97,7 +99,7 @@ if ($BuildApk -or $hasKeyVars) {
     if (Test-Path $tempApkPath) { Remove-Item -Force $tempApkPath }
 
     Write-Host "[apk] Gerando APK temporario package=$pkg version=$version code=$code..."
-    $pyArgs = @("android/repack.py", "build", "android/wrapper.zip", "Coroas-de-Ferro.html", $env:KEY, $env:KEY_PASSWORD_FILE, $tempApkPath, "--code", $code, "--version", $version)
+    $pyArgs = @("android/repack.py", "build", "android/wrapper.zip", "Coroas-de-Ferro.html", $keyFile, $passFile, $tempApkPath, "--code", $code, "--version", $version)
     if ((Split-Path -Leaf $pythonExe) -eq "py.exe") {
       & $pythonExe -3 @pyArgs
     } else {

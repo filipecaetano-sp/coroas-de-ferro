@@ -38,6 +38,7 @@ Regras permanentes para agentes que continuam o desenvolvimento deste repositór
 - Nunca armazenar ou sincronizar chaves privadas, keystores ou senhas de assinatura na pasta do OneDrive.
 - Não disponibilizar HTML, ZIP, código-fonte, relatórios ou documentação para download, salvo solicitação explícita do proprietário.
 - Preservar a assinatura original, o identificador `br.com.valedouro.coroas.v2` e a compatibilidade com saves existentes.
+- Identidade permanente de assinatura (autorizada a partir da `v0.32.1`): armazenada localmente fora do Git e do OneDrive em `%LOCALAPPDATA%\Coroas-de-Ferro-Signing` (`Coroas-de-Ferro-Assinatura.p12` e `Coroas-de-Ferro-Senha-Assinatura.txt`), reutilizada automaticamente por `build-win.ps1`. Nunca versionar ou copiar esses arquivos para o OneDrive.
 - Atualizar automaticamente o GitHub (`main`, sem `force push`) após os testes.
 - Nunca incluir credenciais ou chaves privadas no repositório.
 - Formato da resposta final de entrega: apenas **versão**, **resumo curto das alterações**, **resultado dos testes**, **status do GitHub** e o **APK para download**.
