@@ -1,3 +1,7 @@
+# Coroas de Ferro 0.32.3 — Encaixes de muralha/torre, 15 delimitações, névoa orgânica e estradas · 21/12/2026
+
+Remoção da faixa artificial na base das muralhas, encaixe estrutural exato entre vãos de muro e torres em todos os 40 níveis, todas as 15 expansões futuras visíveis como curvas topográficas sutis sobre a névoa (inclusive em cache), recorte de névoa suavizado por blur em passe único sem anéis concêntricos e textura composta de estrada de terra batida (`dirtRoadPattern`).
+
 # Coroas de Ferro 0.32.2 — Câmera portrait, muralhas imponentes, estradas texturizadas e árvores · 21/12/2026
 
 Limite dinâmico de zoom para portrait Android, muralhas/torres/portão ampliados com fundação e sombra projetada, delimitação discreta das expansões, árvores internas 25%–40% maiores e estradas medievais suavizadas com textura real `realm_earth` e marcas de roda.

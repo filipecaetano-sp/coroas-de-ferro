@@ -315,10 +315,41 @@ function traceRibbonPath(poly){
   for(let i=1;i<poly.length;i++)g.lineTo(...poly[i])
   g.closePath()
 }
+let dirtRoadTile=null
+function dirtRoadPattern(){
+  if(!dirtRoadTile){
+    const c=document.createElement('canvas');c.width=192;c.height=192
+    const k=c.getContext('2d')
+    if(textures.has('realm_earth')){
+      k.drawImage(textures.get('realm_earth'),0,0,192,192)
+    }else{
+      k.fillStyle='#6c5434';k.fillRect(0,0,192,192)
+    }
+    // Warm medieval compacted soil tint and organic dark/light earth mottling.
+    k.fillStyle='rgba(74,52,28,0.28)';k.fillRect(0,0,192,192)
+    for(let i=0;i<36;i++){
+      const h=hash(i,77,409),x=h%192,y=(h>>>8)%192,r=9+((h>>>16)%22)
+      const grad=k.createRadialGradient(x,y,1,x,y,r)
+      const tone=i%3===0?'rgba(56,39,20,0.24)':i%3===1?'rgba(148,118,74,0.20)':'rgba(44,48,26,0.16)'
+      grad.addColorStop(0,tone);grad.addColorStop(1,'rgba(0,0,0,0)')
+      k.fillStyle=grad;k.fillRect(x-r,y-r,r*2,r*2)
+    }
+    // Fine grit and tiny embedded pebbles.
+    for(let i=0;i<90;i++){
+      const h=hash(i,313,907),x=h%192,y=(h>>>8)%192
+      k.fillStyle=i%4===0?'rgba(176,154,116,0.34)':'rgba(42,30,16,0.34)'
+      k.beginPath();k.ellipse(x,y,1+(i%2)*.9,.7+(i%3)*.3,0,0,Math.PI*2);k.fill()
+    }
+    dirtRoadTile=c
+  }
+  return g.createPattern(dirtRoadTile,'repeat')
+}
 function scenicTracks(){
   rebuildRoutes()
   drawTownPaving()
-  const rawRoutes=[...villagePromenades.filter(r=>r.length>=3)].map(r=>r.slice())
+  // Avoid dead-end promenade stubs in early settlements that already have building routes.
+  const keepProm=villagePromenades.filter((r,idx)=>r.length>=4&&(idx===0&&cityVisible(...gateCorner,s.levels[0])||s.levels[0]>=10||!villageRoutes.size))
+  const rawRoutes=keepProm.map(r=>r.slice())
   // Join lanes to actual building entrances rather than leaving orphan ends.
   for(const [i,r] of villageRoutes){
     if(r.length<2)continue
@@ -335,41 +366,41 @@ function scenicTracks(){
   }
   const routes=rawRoutes.map((r,ri)=>smoothOrganicRoad(r,311+ri*29))
   const advanced=s.levels[0]>=3
-  const earthPat=pavingPattern('realm_earth',120)
+  const earthPat=dirtRoadPattern()
   const stonePat=advanced?pavingPattern('plaza_cobble',96):null
   const baseHalf=s.levels[0]>=10?16.5:13.5
   const surfacePat=stonePat||earthPat
   g.save();g.lineCap='round';g.lineJoin='round'
-  // 1) Organic grass->earth transition halo
+  // 1) Soft feathered grass->earth blend (multiple translucent passes eliminate hard edges).
+  for(const [scale,alpha,color] of [[1.82,.16,'#333f1e'],[1.46,.22,'#4a3e24'],[1.22,.28,'#5b4728']]){
+    g.beginPath()
+    for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf*scale,701+ri*19))
+    g.save();g.globalAlpha=alpha;g.fillStyle=color;g.fill();g.restore()
+  }
+  // 2) Main textured medieval dirt / worn cobble bed
   g.beginPath()
-  for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf*1.65,701+ri*19))
-  g.fillStyle='#3f4b2548';g.fill()
-  // 2) Worn soil shoulder
+  for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf*1.04,911+ri*19))
+  g.fillStyle=stonePat?'#8d8066':'#6e5534';g.fill()
+  if(surfacePat){g.save();g.globalAlpha=stonePat?.90:.96;g.fillStyle=surfacePat;g.fill();g.restore()}
+  // 3) Subtle compacted center crown using textured overlay
   g.beginPath()
-  for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf*1.24,809+ri*19))
-  g.fillStyle='#66523168';g.fill()
-  // 3) Main textured dirt/cobble road bed
-  g.beginPath()
-  for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf,911+ri*19))
-  g.fillStyle=stonePat?'#9b8e73':'#8d7348';g.fill()
-  if(surfacePat){g.globalAlpha=stonePat?.92:.95;g.fillStyle=surfacePat;g.fill();g.globalAlpha=1}
-  // 4) Softly compacted inner crown
-  g.beginPath()
-  for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf*.52,997+ri*19))
-  g.fillStyle=stonePat?'#bdb19528':'#bfa37345';g.fill()
-  // 5) Organic textured clearings at building entrances and route junctions
+  for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf*.58,997+ri*19))
+  g.fillStyle=stonePat?'#c4b79b22':'#9e815434';g.fill()
+  // 4) Softly blended yards at building entrances and route junctions
   const junctions=[]
   for(const r of rawRoutes){if(r.length>=2){junctions.push(r[0]);junctions.push(r.at(-1))}}
   for(const [jx,jy] of junctions){
-    if(!onCamera(jx,jy,65))continue
-    g.save();g.beginPath();g.ellipse(jx,jy,baseHalf*1.45,baseHalf*.95,0,0,Math.PI*2)
-    g.fillStyle='#66523142';g.fill()
-    g.beginPath();g.ellipse(jx,jy,baseHalf*1.12,baseHalf*.72,0,0,Math.PI*2)
-    g.fillStyle=surfacePat||'#8d7348';g.globalAlpha=.88;g.fill();g.restore()
+    if(!onCamera(jx,jy,75))continue
+    g.save()
+    g.beginPath();g.ellipse(jx,jy,baseHalf*1.58,baseHalf*1.02,0,0,Math.PI*2)
+    g.fillStyle='#4a3e2438';g.fill()
+    g.beginPath();g.ellipse(jx,jy,baseHalf*1.18,baseHalf*.76,0,0,Math.PI*2)
+    g.fillStyle=surfacePat||'#6e5534';g.globalAlpha=.88;g.fill()
+    g.restore()
   }
-  // 6) Paired cart wheel ruts following the smoothed curve
+  // 5) Realistic paired cart wheel ruts with subtle displaced-earth highlight
   for(let ri=0;ri<routes.length;ri++){
-    const r=routes[ri],rutOff=stonePat?4.8:3.7
+    const r=routes[ri],rutOff=stonePat?4.9:3.8
     for(const side of [-1,1]){
       g.beginPath()
       for(let i=0;i<r.length;i++){
@@ -378,27 +409,29 @@ function scenicTracks(){
         const rx=r[i][0]+(-dy/len)*rutOff*side,ry=r[i][1]+(dx/len)*rutOff*side
         if(i===0)g.moveTo(rx,ry);else g.lineTo(rx,ry)
       }
-      g.strokeStyle=stonePat?'#3c362426':'#503c2142';g.lineWidth=1.7;g.stroke()
+      g.strokeStyle=stonePat?'#362f1f2b':'#3b2b1652';g.lineWidth=1.9;g.stroke()
+      g.strokeStyle='#b89c6a2b';g.lineWidth=.9;g.stroke()
     }
   }
-  // 7) Deterministic verge stones, worn dirt patches, and grass tufts
-  const vergeProps=['terrain_pedras_musgo','terrain_capim_baixo','terrain_solo_gasto']
+  // 6) Grass tufts, worn dirt decals, and pebbles breaking up road edges
+  const vergeProps=['terrain_solo_gasto','terrain_capim_baixo','terrain_pedras_musgo']
   for(let ri=0;ri<routes.length;ri++){
     const r=routes[ri]
-    for(let i=1;i<r.length;i+=2){
+    for(let i=1;i<r.length;i++){
       const [ax,ay]=r[i-1],[bx,by]=r[i],dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)
       if(len<4||!onCamera((ax+bx)/2,(ay+by)/2,65))continue
       const nx=-dy/len,ny=dx/len,h=hash(Math.round(ax),Math.round(ay),1201+ri)
-      if(h%3===0){
-        const side=h&1?1:-1,edge=baseHalf*(1.05+((h>>>5)%4)*.14)
+      if(h%2===0){
+        const side=h&1?1:-1,edge=baseHalf*(.90+((h>>>5)%5)*.13)
         const px=ax+dx*.5+nx*side*edge,py=ay+dy*.5+ny*side*edge
         const prop=vergeProps[(h>>>9)%vergeProps.length]
-        if(textures.has(prop))stamp(prop,px,py+4,16+(h%12),!!(h&4))
-        else{oval('#756a4e88',px,py,1.8,1.1);oval('#3f4f2860',px+nx*side*2.6,py+ny*side*2.6,2.2,1.2)}
+        if(textures.has(prop)){
+          g.save();g.globalAlpha=.68;stamp(prop,px,py+5,14+(h%12),!!(h&4));g.restore()
+        }else{oval('#5d513978',px,py,1.8,1.1);oval('#3847225e',px+nx*side*2.2,py+ny*side*2.2,2.2,1.2)}
       }
-      if(h%5===0){
-        const px=ax+dx*.4+nx*((h%7)-3),py=ay+dy*.4+ny*((h%5)-2)
-        oval(h%2?'#6c5a3f66':'#cbb99255',px,py,1.4+(h%2)*.5,.9)
+      if(h%4===0){
+        const px=ax+dx*.4+nx*((h%9)-4),py=ay+dy*.4+ny*((h%5)-2)
+        oval(h%2?'#4f3d2666':'#cbb68f58',px,py,1.4+(h%2)*.6,.9)
       }
     }
   }

@@ -62,3 +62,10 @@ Registro objetivo de decisões permanentes para evitar retrabalho entre sessões
 - `drawDistrictBoundary()` traça o limite orgânico da expansão atual (`14%–16%`) e do próximo anel (`11%`) dentro de `curtainPoints`.
 - Árvores internas ampliadas ~35% (`118 + h%92`) com variação sub-célula e sombra de copa aterrada.
 - `scenicTracks()` reformulado com `smoothOrganicRoad()` (Chaikin suave) + `roadRibbonPolygon()` (largura variável orgânica) preenchido com textura real `realm_earth` (e `plaza_cobble` nv. 3+), marcas duplas de roda, clareiras de junção e pedrinhas/solo gasto nas margens, sem duplicar rotas.
+
+## D-015 — Encaixe estrutural muralha/torre, 15 delimitações e névoa sem anéis (`v0.32.3`)
+- Faixas geométricas de base (`lineWidth` 64/42/22 em `clearing()`) removidas; integração natural via sombra de contato macia e pedras musgosas em `drawFortressLayer()` (apenas no passe `interactive=true`).
+- `fortressParts()` agora posiciona torres deduplicadas por canto/vão primeiro e recorta cada pano de muralha pelas extremidades (`towerInset`/`gateGap`), com `sortY` dando prioridade visual às torres nas junções (`towerW=112+tier*2.2+(lv-1)*0.2`, `wall stretch=1.72+(lv-1)*0.01`).
+- `drawDistrictBoundary()` corrigido para executar **também** em cache hit de `wardFogCanvas` e desenhar linhas topográficas contínuas ultra-discretas de **todas** as expansões bloqueadas (`d = current .. 14`).
+- `drawDistrictFog()` substitui os 10 polígonos concêntricos `destination-out` por um único passe `g.filter = 'blur(...)'` sobre nuvens `fog_1..6` mais densas e véu translúcido `#b8c5be38`.
+- `dirtRoadPattern()` cria um padrão terroso medieval em cache (terra compactada + manchas úmidas + micro-pedrinhas) com transição grama→terra esfumada em 3 passes, marcas duplas de roda com realce lateral e filtro contra pontas soltas de `villagePromenades`.

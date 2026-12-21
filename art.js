@@ -231,12 +231,8 @@ function clearing(){
   grad.addColorStop(0,h%3===0?'#a09a5155':h%3===1?'#233f274f':'#64764432');grad.addColorStop(1,'#48623400')
   g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2)
  }
- // Grounded outer curtain: multi-layered defensive embankment & masonry base.
- g.save();g.beginPath();closedShape(curtainPoints);g.lineJoin='round';g.lineCap='round'
- g.strokeStyle='#1d241488';g.lineWidth=64;g.stroke()
- g.strokeStyle='#59513690';g.lineWidth=42;g.stroke()
- g.strokeStyle='#8b7b5266';g.lineWidth=22;g.stroke()
- g.restore()
+ // Perimeter foundation is rendered organically inside drawFortressLayer()
+ // to avoid artificial geometric stripes beneath the curtain walls.
  // Continuous meandering tributary, with layered banks and textured water.
  wardFill(streamBanks,'#72714a');wardFill(streamShallows,'#54928b')
  wardFill(streamWater,pavingPattern('realm_water',180)||'#32757d')
@@ -308,11 +304,17 @@ function drawWardNature(){
  for(const p of items){
   const id='ward_nature_'+p.key
   const fallback=p.key<=4?'forest_grove':p.key===6?'mountain_ridge':p.key===5?'terrain_pedras_musgo':'terrain_arbustos_baixos'
-  if(p.key<=4)oval('#1623103c',p.x+p.w*.09,p.y-p.w*.04,p.w*.44,p.w*.14)
+  if(p.key<=4){
+   oval('#23371632',p.x+p.w*.02,p.y-p.w*.02,p.w*.50,p.w*.17)
+   oval('#111c0c40',p.x+p.w*.11,p.y-p.w*.03,p.w*.42,p.w*.13)
+  }
   g.save()
   if(p.alpha&&p.alpha<1)g.globalAlpha=p.alpha
   if(textures.has(id))stamp(id,p.x,p.y,p.w,p.flip)
   else if(textures.has(fallback))stamp(fallback,p.x,p.y,p.w,p.flip)
+  if(p.key<=4&&textures.has('terrain_capim_baixo')&&(Math.round(p.x)%3===0)){
+   g.globalAlpha=.55;stamp('terrain_capim_baixo',p.x-p.w*.26,p.y+4,26,!p.flip)
+  }
   g.restore()
  }
 }
@@ -323,25 +325,49 @@ function fortressParts(){
  const key=String(visualLevel)
  if(key===fortressCache.key)return fortressCache
  const tier=fortTier(visualLevel),walls=[],towers=[],frontGate=cityGatePoint()
+ const towerW=112+tier*2.2+(visualLevel-1)*.20
+ const gateW=225+tier*4.5
+ const towerInset=(towerW*.22)/cellX
+ const gateGap=(gateW*.35)/cellX
+ const cornerMap=new Map()
  for(let side=0;side<cityOutline.length;side++){
   const A=cityOutline[side],B=cityOutline[(side+1)%cityOutline.length],du=B[0]-A[0],dv=B[1]-A[1],len=Math.hypot(du,dv),front=du<0||dv>0
-  const atGateA=same(A,gateCorner),atGateB=same(B,gateCorner),gap=(245+tier*6)*.34/cellX
-  const start=atGateA?gap:0,end=len-(atGateB?gap:0),count=Math.max(1,Math.ceil((end-start)/3.1))
-  for(let k=0;k<count;k++){
-   const f=(start+(end-start)*(k+.5)/count)/len,[x,y]=parcelPoint(A[0]+du*f,A[1]+dv*f)
-   const dx=(du-dv)*cellX*(end-start)/len/count,dy=(du+dv)*cellY*(end-start)/len/count
-   walls.push({id:'wall_'+tier,x,y:y+Math.abs(dy)/2+12,w:Math.abs(dx)*1.44,flip:dx*dy<0,stretch:1.65+(visualLevel-1)*.008,front,wall:true})
-  }
-  const num=Math.ceil(len/8)
+  const atGateA=same(A,gateCorner),atGateB=same(B,gateCorner)
+  const num=Math.max(1,Math.ceil(len/8))
+  // Add corner and intermediate towers exactly once per position.
   for(let k=0;k<num;k++){
-   const f=k/num,[x,y]=parcelPoint(A[0]+du*f,A[1]+dv*f)
+   const f=k/num,u=A[0]+du*f,v=A[1]+dv*f,[x,y]=parcelPoint(u,v)
    if(Math.hypot(x-frontGate[0],y-frontGate[1])<135)continue
+   const cKey=Math.round(u*10)+','+Math.round(v*10)
    const previous=cityOutline[(side-1+cityOutline.length)%cityOutline.length],cornerFront=(previous[0]>A[0]||previous[1]<A[1])
-   towers.push({id:'tower_'+tier,x,y:y+12,w:132+tier*4.5+(visualLevel-1)*.35,flip:false,stretch:1.32+(visualLevel-1)*.005,front:front||k===0&&cornerFront})
+   const isFront=front||(k===0&&cornerFront)
+   if(cornerMap.has(cKey)){
+    if(isFront)cornerMap.get(cKey).front=true
+    continue
+   }
+   const tw={id:'tower_'+tier,x,y:y+14,sortY:y+32,w:towerW,flip:false,stretch:1.18+(visualLevel-1)*.004,front:isFront,wall:false}
+   cornerMap.set(cKey,tw);towers.push(tw)
+  }
+  // Build wall spans strictly between adjacent towers/gate, inset so walls
+  // terminate cleanly at tower flanks instead of piercing through them.
+  for(let k=0;k<num;k++){
+   const f0=k/num,f1=(k+1)/num
+   const d0=len*f0,d1=len*f1
+   const inset0=(atGateA&&k===0)?gateGap:towerInset
+   const inset1=(atGateB&&k===num-1)?gateGap:towerInset
+   const s0=d0+inset0,s1=d1-inset1,span=s1-s0
+   if(span<.35)continue
+   const count=Math.max(1,Math.ceil(span/2.6))
+   for(let m=0;m<count;m++){
+    const f=(s0+span*(m+.5)/count)/len,[x,y]=parcelPoint(A[0]+du*f,A[1]+dv*f)
+    const dx=(du-dv)*cellX*span/len/count,dy=(du+dv)*cellY*span/len/count
+    const baseY=y+Math.abs(dy)*.44+16
+    walls.push({id:'wall_'+tier,x,y:baseY,sortY:baseY,w:Math.max(40,Math.abs(dx)*1.22),flip:dx*dy<0,stretch:1.72+(visualLevel-1)*.010,front,wall:true})
+   }
   }
  }
- const [gx,gy]=frontGate,gate={id:'gate_'+tier,x:gx,y:gy+18,w:245+tier*6,flip:false,stretch:1.28,front:true,gate:true}
- const parts=[...walls,...towers,gate].sort((a,b)=>a.y-b.y||Number(a.wall)-Number(b.wall))
+ const [gx,gy]=frontGate,gate={id:'gate_'+tier,x:gx,y:gy+18,sortY:gy+40,w:gateW,flip:false,stretch:1.28,front:true,gate:true,wall:false}
+ const parts=[...walls,...towers,gate].sort((a,b)=>(a.sortY-b.sortY)||(Number(b.wall)-Number(a.wall)))
  fortressCache={key,back:parts.filter(p=>!p.front),front:parts.filter(p=>p.front)}
  return fortressCache
 }
@@ -351,7 +377,13 @@ function drawFortressLayer(front,interactive=true){
   if(!onCamera(p.x,p.y,Math.max(130,p.w*1.8)))continue
   const id=textures.has(p.id)?p.id:p.gate?site(12,Math.max(1,s.levels[12])):p.wall?'muralha_reta':'muralha_canto'
   if(!textures.has(id))continue
-  if(interactive)oval('#131b0e36',p.x+p.w*.06,p.y-4,p.w*.46,p.w*.11)
+  if(interactive){
+   // Natural soft contact shadow and occasional grounded moss/pebble tuft at masonry feet.
+   oval('#121a0d38',p.x+p.w*.05,p.y-2,p.w*.44,p.w*.11)
+   if(!p.wall&&!p.gate&&textures.has('terrain_pedras_musgo')){
+    g.save();g.globalAlpha=.48;stamp('terrain_pedras_musgo',p.x-p.w*.22,p.y+3,28,false);g.restore()
+   }
+  }
   const h=stamp(id,p.x,p.y,p.w,p.flip,p.stretch)
   if(interactive){fortressStats.wallParts++;hitSprites.push([...screen(p.x,p.y),p.w*z,h*z,id,()=>buildingUI(12)])}
   if(p.gate&&s.region.breach>0&&textures.has('workfx_rubble_stone'))stamp(s.levels[12]<4?'workfx_rubble_wood':'workfx_rubble_stone',p.x+p.w*.38,p.y+5,p.w*.33)
@@ -377,60 +409,60 @@ function drawDistrictFog(clock=time){
  if([[x0,y0],[x0+ww,y0],[x0,y0+hh],[x0+ww,y0+hh]].every(p=>cityMeasure(...parcelInverse(...p))<radius-4))return
  // One reusable compositing layer. Erase the surveyed center gradually rather
  // than painting distinct hard bands or an opaque exterior background.
- const main=g,matrix=g.getTransform(),fullW=g.canvas.width,fullH=g.canvas.height,scale=low?.42:.58,width=Math.ceil(fullW*scale),height=Math.ceil(fullH*scale)
+ const main=g,matrix=g.getTransform(),fullW=g.canvas.width,fullH=g.canvas.height,scale=low?.42:.56,width=Math.ceil(fullW*scale),height=Math.ceil(fullH*scale)
  const transform={a:matrix.a*scale,b:matrix.b*scale,c:matrix.c*scale,d:matrix.d*scale,e:matrix.e*scale,f:matrix.f*scale}
  const key=[current,low?1:Math.floor(t/140),radius.toFixed(2),width,height,matrix.a,matrix.d,matrix.e,matrix.f].join(',')
- if(wardFogCanvas&&key===wardFogKey){main.save();main.resetTransform();main.drawImage(wardFogCanvas,0,0,fullW,fullH);main.restore();fortressStats.fogBanks=wardFogCount;drawFortressLayer(false,false);return}
+ if(wardFogCanvas&&key===wardFogKey){main.save();main.resetTransform();main.drawImage(wardFogCanvas,0,0,fullW,fullH);main.restore();drawDistrictBoundary(radius,current);fortressStats.fogBanks=wardFogCount;drawFortressLayer(false,false);return}
  wardFogKey=key
  if(!wardFogCanvas)wardFogCanvas=document.createElement('canvas')
  if(wardFogCanvas.width!==width||wardFogCanvas.height!==height){wardFogCanvas.width=width;wardFogCanvas.height=height}
  g=wardFogCanvas.getContext('2d');g.resetTransform();g.clearRect(0,0,width,height);g.setTransform(transform.a,transform.b,transform.c,transform.d,transform.e,transform.f)
  g.save();g.beginPath();closedShape(curtainPoints);g.clip()
- g.fillStyle='#9caca5a2';g.fillRect(x0,y0,ww,hh)
- const step=Math.max(195,Math.max(ww,hh)/(low?6:8)),span=step*1.92
+ // Soft atmospheric veil (never a flat opaque slab).
+ g.fillStyle='#b8c5be38';g.fillRect(x0,y0,ww,hh)
+ const step=Math.max(150,Math.max(ww,hh)/(low?7:10)),span=step*2.35
  const u0=Math.floor(x0/step)-1,u1=Math.ceil((x0+ww)/step),v0=Math.floor(y0/step)-1,v1=Math.ceil((y0+hh)/step)
  let drawn=0
  for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){
   const [gx,gy]=parcelInverse(u*step,v*step)
-  if(cityMeasure(gx,gy)<radius-12||!pointInCity(gx,gy)&&![[gx-10,gy],[gx+10,gy],[gx,gy-10],[gx,gy+10]].some(p=>pointInCity(...p)))continue
+  if(cityMeasure(gx,gy)<radius-10||!pointInCity(gx,gy)&&![[gx-10,gy],[gx+10,gy],[gx,gy-10],[gx,gy+10]].some(p=>pointInCity(...p)))continue
   const h=((u*73856093^v*19349663)>>>0),img=textures.get('fog_'+(h%6+1))
-  if(!img||drawn>=(low?34:76))continue
-  const drift=low?0:Math.sin(t/7200+h%17)*step*.22,x=u*step+drift+((h>>>5)%13-6)*step*.055,y=v*step+((h>>>12)%15-7)*step*.052+(low?0:Math.cos(t/8800+h%9)*step*.10)
-  g.globalAlpha=.47+(h%5)*.065
-  const w=span*(.85+(h%7)*.06),hgt=span*(.74+((h>>>9)%7)*.045)
+  if(!img||drawn>=(low?48:110))continue
+  const drift=low?0:Math.sin(t/7200+h%17)*step*.24,x=u*step+drift+((h>>>5)%13-6)*step*.065,y=v*step+((h>>>12)%15-7)*step*.058+(low?0:Math.cos(t/8800+h%9)*step*.12)
+  g.globalAlpha=.36+(h%7)*.058
+  const w=span*(.82+(h%7)*.065),hgt=span*(.72+((h>>>9)%7)*.052)
   g.drawImage(img,x-w/2,y-hgt/2,w,hgt);drawn++
  }
  g.globalAlpha=1;g.restore()
- // A continuous 4-cell soft transition, entirely on the locked side.
+ // Single smooth blurred cutout instead of concentric polygon rings.
  g.save();g.resetTransform();g.globalCompositeOperation='destination-out';g.fillStyle='#000'
  const maskPoints=r=>fogPolygon(r).map(([x,y])=>[transform.a*x+transform.c*y+transform.e,transform.b*x+transform.d*y+transform.f])
- for(let k=0;k<10;k++){
-  const off=4.6*(1-k/10)
-  g.globalAlpha=.14+.05*k;g.beginPath();closedShape(maskPoints(radius+off));g.fill()
- }
- g.globalAlpha=1;g.beginPath();closedShape(maskPoints(radius+.02));g.fill();g.restore()
+ const blurPx=Math.max(8,Math.round(18*scale))
+ g.filter='blur('+blurPx+'px)'
+ g.globalAlpha=1;g.beginPath();closedShape(maskPoints(radius+1.1));g.fill()
+ g.filter='none'
+ g.beginPath();closedShape(maskPoints(Math.max(1,radius-1.3)));g.fill();g.restore()
  g=main;g.save();g.resetTransform();g.drawImage(wardFogCanvas,0,0,fullW,fullH);g.restore()
  drawDistrictBoundary(radius,current)
  wardFogCount=drawn;fortressStats.fogBanks=drawn;drawFortressLayer(false,false)
 }
 function drawDistrictBoundary(radius,current){
+ if(typeof cityRevealThresholds==='undefined'||current>=15)return
  const invZ=1/Math.max(.08,z)
  g.save();g.beginPath();closedShape(curtainPoints);g.clip();g.lineJoin='round';g.lineCap='round'
- // Ultra-subtle organic frontier between unlocked ground and fogged districts (~14%-16% opacity).
- g.beginPath();closedShape(fogPolygon(radius+.3))
- g.setLineDash([12*invZ,10*invZ])
- g.strokeStyle='rgba(22,34,20,0.14)';g.lineWidth=3*invZ;g.stroke()
- g.strokeStyle='rgba(248,232,186,0.16)';g.lineWidth=1.4*invZ;g.stroke()
- // Faint hint of the next expansion ring (only when another ward exists).
- if(current<15&&typeof cityRevealThresholds!=='undefined'){
-  const nextR=cityRevealThresholds[current+1]
-  if(nextR>radius+.5){
-   g.beginPath();closedShape(fogPolygon(nextR))
-   g.setLineDash([6*invZ,12*invZ])
-   g.strokeStyle='rgba(242,228,188,0.11)';g.lineWidth=1.1*invZ;g.stroke()
-  }
+ // Continuous, ultra-subtle topographic contour lines for ALL locked expansions (zero barcode dashing).
+ g.setLineDash([])
+ for(let d=current;d<cityRevealThresholds.length-1;d++){
+  const r=d===current?radius+.2:cityRevealThresholds[d]
+  if(d>current&&r<=radius+.5)continue
+  const isCurrent=d===current
+  g.beginPath();closedShape(fogPolygon(r))
+  g.strokeStyle=isCurrent?'rgba(255,244,208,0.22)':'rgba(255,248,226,0.13)'
+  g.lineWidth=(isCurrent?1.5:0.95)*invZ;g.stroke()
+  g.strokeStyle=isCurrent?'rgba(28,42,30,0.18)':'rgba(34,48,42,0.11)'
+  g.lineWidth=(isCurrent?2.4:1.35)*invZ;g.stroke()
  }
- g.setLineDash([]);g.restore()
+ g.restore()
 }
 function footpath(x, y, u, v) {
   g.save()
