@@ -1,5 +1,9 @@
 const fs=require('fs'),cp=require('child_process'),vm=require('vm'),assert=require('node:assert/strict')
-const html=cp.execFileSync('unzip',['-p',process.argv[2],'assets/index.html'],{maxBuffer:70*1024*1024}).toString()
+function readApkHtml(apk){
+ try{return cp.execFileSync('python',['-c','import sys,zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("assets/index.html"))',apk],{maxBuffer:70*1024*1024}).toString()}
+ catch{return cp.execFileSync('unzip',['-p',apk,'assets/index.html'],{maxBuffer:70*1024*1024}).toString()}
+}
+const html=readApkHtml(process.argv[2]||'Coroas-de-Ferro.apk')
 const old=vm.createContext({structuredClone,console})
 vm.runInContext(html.slice(html.indexOf('<script>')+8,html.indexOf('const sources=')),old)
 const oldSave=vm.runInContext(`(()=>{const w=pioneerWorld(100000);w.levels=names.map(()=>10);ensureLayout(w);w.r=[1000,2000,3000,4000];w.army=[22,1,0,0];w.inventory={wood100:8};const low=pioneerWorld(100000);ensureLayout(low);return JSON.stringify([w,low])})()`,old)

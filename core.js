@@ -50,6 +50,12 @@ const ECONOMY = Object.freeze({
         38,
         54,
         72
+    ],
+    pioneerRates: [
+        340,
+        400,
+        270,
+        200
     ]
 });
 const LORD_MAX = 100;
@@ -3696,12 +3702,7 @@ const cap = (s)=>storageAt(s.levels[4]), beds = (s)=>20 * s.levels[3] + Math.max
         6,
         7
     ][i]];
-    return Math.round(l * (s.pioneer ? [
-        120,
-        150,
-        95,
-        65
-    ] : [
+    return Math.round(l * (s.pioneer ? ECONOMY.pioneerRates : [
         720,
         900,
         540,

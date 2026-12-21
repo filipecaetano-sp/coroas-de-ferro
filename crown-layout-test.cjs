@@ -1,14 +1,50 @@
 const fs=require('node:fs'),cp=require('node:child_process'),vm=require('node:vm'),assert=require('node:assert/strict')
-const oldHtml=cp.execFileSync('unzip',['-p',process.argv[2],'assets/index.html'],{maxBuffer:64*1024*1024}).toString()
-const old=vm.createContext({console,structuredClone})
-vm.runInContext(oldHtml.slice(oldHtml.indexOf('<script>')+8,oldHtml.indexOf('const sources=')),old)
-const oldSave=vm.runInContext(`(()=>{
- const w=pioneerWorld(200000);w.levels=names.map(()=>5);ensureLayout(w)
- w.layout.fill(null);w.layout[0]=[10,10];w.layout[1]=[13,10];
- for(let i=2;i<names.length;i++){w.layout[i]=suggestParcel(w,i);if(!w.layout[i])throw Error('old parcel')}
- if(!validLayout(w))throw Error('old invalid')
- w.r=[1200,400,300,20];w.inventory={supplies:3,wood100:8};w.army=[32,0,0,0];return JSON.stringify(w)
-})()`,old)
+function readApkHtml(apk){
+ try{return cp.execFileSync('python',['-c','import sys,zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("assets/index.html"))',apk],{maxBuffer:64*1024*1024}).toString()}
+ catch{return cp.execFileSync('unzip',['-p',apk,'assets/index.html'],{maxBuffer:64*1024*1024}).toString()}
+}
+const oldApk=process.argv[2]||(fs.existsSync('Coroas-de-Ferro.apk')?'Coroas-de-Ferro.apk':null)
+let oldSave
+if(oldApk){
+ const oldHtml=readApkHtml(oldApk)
+ const old=vm.createContext({console,structuredClone})
+ vm.runInContext(oldHtml.slice(oldHtml.indexOf('<script>')+8,oldHtml.indexOf('const sources=')),old)
+ if(vm.runInContext('typeof gridCount==="number"?gridCount:0',old)===26){
+  oldSave=vm.runInContext(`(()=>{
+   const w=pioneerWorld(200000);w.levels=names.map(()=>5);ensureLayout(w)
+   w.layout.fill(null);w.layout[0]=[10,10];w.layout[1]=[13,10];
+   for(let i=2;i<names.length;i++){w.layout[i]=suggestParcel(w,i);if(!w.layout[i])throw Error('old parcel')}
+   if(!validLayout(w))throw Error('old invalid')
+   w.r=[1200,400,300,20];w.inventory={supplies:3,wood100:8};w.army=[32,0,0,0];return JSON.stringify(w)
+  })()`,old)
+ }
+}
+if(!oldSave){
+ const legacy=vm.createContext({console,structuredClone})
+ vm.runInContext(fs.readFileSync('core.js','utf8'),legacy)
+ oldSave=vm.runInContext(`(()=>{
+  const w=pioneerWorld(200000);w.levels=names.map(()=>5);delete w.cityLayoutRevision
+  const oldSizes=[3,...parcelSizes.slice(1)];oldSizes[13]=1
+  w.layout=Array(names.length).fill(null);const seen=new Set()
+  const fits=(i,u,v)=>{
+   for(let a=0;a<oldSizes[i];a++)for(let b=0;b<oldSizes[i];b++)
+    if(!legacyGround(u+a,v+b)||seen.has((u+a)+','+(v+b)))return false
+   return true
+  }
+  const place=(i,u,v)=>{
+   w.layout[i]=[u,v]
+   for(let a=0;a<oldSizes[i];a++)for(let b=0;b<oldSizes[i];b++)seen.add((u+a)+','+(v+b))
+  }
+  place(0,10,10);place(1,13,10)
+  for(let i=2;i<names.length;i++){
+   let found=false
+   for(let u=0;u<=26-oldSizes[i]&&!found;u++)for(let v=0;v<=26-oldSizes[i]&&!found;v++)
+    if(fits(i,u,v)){place(i,u,v);found=true}
+   if(!found)throw Error('old parcel '+i)
+  }
+  w.r=[1200,400,300,20];w.inventory={supplies:3,wood100:8};w.army=[32,0,0,0];return JSON.stringify(w)
+ })()`,legacy)
+}
 const ctx=vm.createContext({console,structuredClone,oldSave,assert})
 vm.runInContext(fs.readFileSync('core.js','utf8')+`
 const oldState=JSON.parse(oldSave),next=structuredClone(oldState)

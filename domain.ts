@@ -56,7 +56,7 @@ const cap = s => storageAt(s.levels[4]),
   beds = s => 20*s.levels[3]+Math.max(0,s.levels[3]-10)*15,
   rate10 = (s,i) => {
     const l=s.levels[[1,5,6,7][i]]
-    return Math.round(l*(s.pioneer?[120,150,95,65]:[720,900,540,360])[i]*10*(1+economyBonus(s.tech[1]))*(1+Math.max(0,l-10)*ECONOMY.advancedProductionGrowth))
+    return Math.round(l*(s.pioneer?ECONOMY.pioneerRates:[720,900,540,360])[i]*10*(1+economyBonus(s.tech[1]))*(1+Math.max(0,l-10)*ECONOMY.advancedProductionGrowth))
   },
   rate = (s,i) => rate10(s,i)/10
 function accrueStock(s,end) {

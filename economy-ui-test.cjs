@@ -8,7 +8,7 @@ const soldiers=['infantaria','arqueiro','cavalaria','catapulta'], materials=['ma
 const esc=String,portrait=(id,cls='')=>'<img class="'+cls+'" data-art="'+id+'">',btn=(name,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+name+'</button>',go=(name,action)=>btn(name,action,'go'),row=(...a)=>a.join('')
 const secs=ms=>duration(ms),fmt=(a,labels=goods)=>a.map((v,i)=>v+' '+labels[i]).join(' · '),clock=String
 const menuBanner=(id,t,d)=>portrait(id)+t+d,statStrip=a=>a.map(x=>x.join(':')).join(' '),listAction=(id,t,d,a)=>btn(portrait(id)+t+' '+d,a)
-const site=(i,l)=>'site'+i,visual=(id,t,d)=>portrait(id)+t+d,shieldText=()=>'Protegido',eraNames=Array(20).fill('Era'),eraIndex=l=>Math.floor(l/2),jobName=j=>j.kind,animateCards=()=>{}
+const site=(i,l)=>'site'+i,visual=(id,t,d)=>portrait(id)+t+d,shieldText=()=>'Protegido',eraNames=Array(20).fill('Era'),eraIndex=l=>Math.floor(l/2),architectureName=()=>'Era',architectureRange=()=>'1–2',jobName=j=>j.kind,animateCards=()=>{}
 const show=fn=>{panel=fn;render()},render=()=>{[title,html]=panel()},$=()=>null,toast=String
 `+helper+'\n'+panels+'\n'+fs.readFileSync('operations-ui.js','utf8')+'\n'+fs.readFileSync('inventory-ui.js','utf8')+'\n'+fs.readFileSync('activities-ui.js','utf8'),context)
 const run=x=>vm.runInContext(x,context)

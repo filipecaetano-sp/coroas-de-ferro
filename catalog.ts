@@ -10,6 +10,7 @@ const ECONOMY=Object.freeze({
   pioneerBuildGrowth:2.35,
   pioneerCastleSec:[0,45,180,600,1500,3600,9000,21600,64800,172800],
   pioneerLateBuildHours:[18,26,38,54,72],
+  pioneerRates:[340,400,270,200],
 })
 
 const LORD_MAX = 100
