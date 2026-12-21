@@ -1,0 +1,22 @@
+# Caches e saídas regeneráveis
+out/
+node_modules/
+__pycache__/
+*.pyc
+
+# Artefatos locais e pacotes temporários
+Coroas-de-Ferro.apk
+*.tmp
+*.log
+
+# Credenciais e chaves privadas (nunca versionar)
+*.p12
+*.keystore
+*.jks
+*.pem
+*.key
+*.env
+.env*
+*secret*
+*credentials*
+*Senha-Assinatura*

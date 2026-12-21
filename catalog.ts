@@ -4,7 +4,12 @@ const ECONOMY=Object.freeze({
   revision:1, fortHours:72, aidCooldownHours:6, advancedCostGrowth:.014, advancedProductionGrowth:.08,
   researchEconomyEarly:.10, researchEconomyLate:.035,
   refundRate:.80, armyBase:120, armyCastleLinear:60, armyCastleSquare:10,
-  armySchool:30, armyAssembly:100
+  armySchool:30, armyAssembly:100,
+  // Centralized pioneer build durations (seconds): fast seconds-long start, smooth climb to lv 10.
+  pioneerBuildBase:[0,15,40,45,30,20,25,50,60,55,75,90,35,30,45,45],
+  pioneerBuildGrowth:2.35,
+  pioneerCastleSec:[0,45,180,600,1500,3600,9000,21600,64800,172800],
+  pioneerLateBuildHours:[18,26,38,54,72],
 })
 
 const LORD_MAX = 100

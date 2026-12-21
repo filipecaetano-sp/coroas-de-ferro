@@ -974,7 +974,7 @@ function pioneerPlan(s, i) {
     ],
   ]
   const starter = { 1: [45, 0, 0, 0], 5: [65, 0, 0, 0], 6: [60, 35, 0, 0], 12: [110, 75, 45, 0] }
-  const build = [0, 20, 600, 900, 600, 60, 120, 1200, 1800, 1500, 2400, 3600, 300, 900, 1200, 1800]
+  const build = ECONOMY.pioneerBuildBase
   let req =
     i === 0
       ? (n>=5?lateCastleNeeds(n):castleNeeds[n]) || []
@@ -987,7 +987,7 @@ function pioneerPlan(s, i) {
     return {
       req:req.filter(([k,l])=>s.levels[k]<l),
       cost:i?(starter[i]||costs[i]).slice(0,4).map(v=>Math.round(v*1.85**4*1.5*1.55**(n-5))):[6500,5800,4800,2300].map(v=>Math.round(v*1.52**(n-5))),
-      sec:i?[18,26,38,54,72][n-5]*3600:[2,3,4,5,7][n-5]*86400
+      sec:i?ECONOMY.pioneerLateBuildHours[n-5]*3600:ECONOMY.pioneerCastleSec[n]
     }
   }
   return {
@@ -1001,6 +1001,6 @@ function pioneerPlan(s, i) {
           [2400, 2000, 1500, 0],
           [4600, 4200, 3100, 1250],
         ][n] || zero(),
-    sec: i ? [build[i], 3600, 10800, 21600, 43200][n] || 0 : [0, 900, 14400, 64800, 129600][n] || 0,
+    sec: i ? Math.round((build[i] || 30) * ECONOMY.pioneerBuildGrowth ** n) : ECONOMY.pioneerCastleSec[n] || 0,
   }
 }

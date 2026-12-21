@@ -241,7 +241,14 @@ function switchMap(k) {
 function focusCapital(){const [x,y]=project(capital),sh=imperialShield;cams[1]=[x,y+sh.cy,Math.max(.10,Math.min(1.15,(W-26)/(sh.rx*2),(H-200)/(sh.ry*2)))];switchMap(1);saveCam()}
 function realmFitZoom(){return Math.max(worldZoomMin,Math.min((W-28)/(size*160),Math.max(100,H-180)/(size*80)))}
 function focusRealm(){const mid=(size-1)/2;cams[1]=[...project([mid,mid]),realmFitZoom()];switchMap(1);saveCam()}
-function zoomStep(f){zoom(W/2,H/2,f);saveCam()}
+function zoomStep(f){
+  if(!world&&!low){
+    const c=cams[0],targetZ=Math.max(townMinZoom(),Math.min(4.5,c[2]*f))
+    animateTownCamera(c[0],c[1],targetZ,190)
+    return
+  }
+  zoom(W/2,H/2,f);saveCam()
+}
 
 function center(p) {
   if(tile(p).k===6)return focusCapital()
@@ -342,13 +349,15 @@ function toggleGrid() {
   lastHud = ''
   hud()
 }
-function focusTownOverview(){const pts=cityOutline.map(p=>parcelPoint(...p)),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);cams[0]=[(Math.max(...xs)+Math.min(...xs))/2,(Math.max(...ys)+Math.min(...ys))/2-55,Math.min((W-40)/(w+190),(H-155)/(h+300))/townBaseScale()];clampTownCamera();saveCam();lastHud='';hud()}
+function focusTownOverview(){
+  const fb=fortressBounds(),targetZ=townMinZoom()
+  animateTownCamera(fb.cx,fb.cy-35,targetZ,300)
+  lastHud='';hud()
+}
 function recenterTown() {
   const [x, y] = buildingPosition(s, 0)
-  cams[0] = [x, y + 45, 1]
-  clampTownCamera()
-  saveCam()
-  lastHud = ''
+  animateTownCamera(x, y + 45, 1, 260)
+  lastHud=''
   hud()
 }
 const hudCache = new WeakMap()
@@ -852,7 +861,7 @@ function settings() {
     ])
   show(() => [
     'Ajustes',
-    menuBanner('hero_governor',s.cityName||'Valedouro','Coroas de Ferro · v0.32.0 · Modo offline')+
+    menuBanner('hero_governor',s.cityName||'Valedouro','Coroas de Ferro · v0.32.1 · Modo offline')+
     listAction('item_royal','Área do desenvolvedor','Ferramentas de teste · acesso direto offline','ownerAccess()')+
     '<div class="settings-group"><h3>Áudio e experiência</h3>'+
     ['fx','music'].map((k,i)=>row('<label>'+ (i?'Música':'Efeitos')+'</label>','<input aria-label="'+(i?'Música':'Efeitos')+'" type="range" min="0" max="1" step=".05" value="'+audioVolume(k,i?0:.6)+'" oninput="localStorage.'+k+'=this.value">')).join('')+
@@ -933,9 +942,10 @@ function queueRealmCoordinates(){
 }
 function zoom(x, y, f, dx = 0, dy = 0) {
   if(!s||![x,y,f,dx,dy].every(Number.isFinite)||f<=0)return
+  if(!world)camAnim=null
   let c = cams[world],
     old = scaleNow()
-  c[2] = Math.max(world ? realmFitZoom() : .3, Math.min(world ? worldZoomMax : 4.5, c[2] * f))
+  c[2] = Math.max(world ? realmFitZoom() : townMinZoom(), Math.min(world ? worldZoomMax : 4.5, c[2] * f))
   let k = scaleNow()
   c[0] += (x - W / 2) * (1 / old - 1 / k) - dx / old
   c[1] += (y - H / 2) * (1 / old - 1 / k) - dy / old
@@ -944,7 +954,7 @@ function zoom(x, y, f, dx = 0, dy = 0) {
   } else {
     clampTownCamera()
   }
-  if(world)queueRealmCoordinates();else hud()
+  if(world)queueRealmCoordinates()
 }
 cv.onwheel = (e) => {
   e.preventDefault()
@@ -970,15 +980,17 @@ cv.onpointermove = (e) => {
   }
   if (Math.hypot(e.x - down.x, e.y - down.y) > 6) drag = true
   if (drag) {
-    if (b)
+    if (b) {
+      const prevDist=Math.hypot(a.x-b.x,a.y-b.y),nextDist=Math.hypot(e.x-b.x,e.y-b.y)
+      const factor=prevDist>=12&&nextDist>=12?Math.max(.75,Math.min(1.35,nextDist/prevDist)):1
       zoom(
         (e.x + b.x) / 2,
         (e.y + b.y) / 2,
-        Math.hypot(e.x - b.x, e.y - b.y) / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        factor,
         (e.x - a.x) / 2,
         (e.y - a.y) / 2,
       )
-    else zoom(e.x, e.y, 1, e.x - a.x, e.y - a.y)
+    } else zoom(e.x, e.y, 1, e.x - a.x, e.y - a.y)
   }
   points.set(e.pointerId, e)
 }

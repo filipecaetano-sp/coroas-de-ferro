@@ -275,24 +275,74 @@ function districtGreenery(){
     const id=flora[hash%flora.length];if(textures.has(id)&&count++<100)stamp(id,x,y,32+hash%19)
   }
 }
+function traceOrganicPath(pts,seed){
+  if(pts.length<2)return
+  g.moveTo(...pts[0])
+  if(pts.length===2){
+    const mx=(pts[0][0]+pts[1][0])/2,my=(pts[0][1]+pts[1][1])/2
+    const dx=pts[1][0]-pts[0][0],dy=pts[1][1]-pts[0][1],len=Math.hypot(dx,dy)||1
+    const j=((hash(Math.round(mx),Math.round(my),seed)%11)-5)*.55
+    g.quadraticCurveTo(mx-dy/len*j,my+dx/len*j,pts[1][0],pts[1][1])
+    return
+  }
+  for(let i=1;i<pts.length-1;i++){
+    const [x,y]=pts[i],[nx,ny]=pts[i+1]
+    const h=hash(Math.round(x),Math.round(y),seed)
+    const jx=((h%9)-4)*.65,jy=(((h>>>8)%9)-4)*.45
+    g.quadraticCurveTo(x+jx,y+jy,(x+nx)/2,(y+ny)/2)
+  }
+  g.lineTo(...pts.at(-1))
+}
 function scenicTracks(){
   rebuildRoutes()
   drawTownPaving()
-  const links=new Map()
-  for(const p of [...villageRoutes.values(),...villagePromenades])for(let i=1;i<p.length;i++){
-    const key=[p[i-1].join(','),p[i].join(',')].sort().join('/')
-    if(!links.has(key))links.set(key,[p[i-1],p[i]])
-  }
+  const routes=[...villageRoutes.values(),...villagePromenades].filter(r=>r.length>1).map(r=>r.slice())
   // Join lanes to actual building entrances rather than leaving orphan ends.
-  const addLink=(a,b)=>{if(Math.hypot(a[0]-b[0],a[1]-b[1])>2)links.set([a.join(','),b.join(',')].sort().join('/'),[a,b])}
-  for(const [i,r] of villageRoutes){const [x,y]=buildingPosition(s,i),[tx,ty]=buildingPosition(s,0);addLink(r.at(-1),[x,y]);addLink([tx,ty],r[0])}
-  if(cityVisible(...gateCorner,s.levels[0])&&villagePromenades[0]?.length){const r=villagePromenades[0],gp=cityGatePoint(s.levels[0]);if(Math.hypot(r.at(-1)[0]-gp[0],r.at(-1)[1]-gp[1])<180)addLink(r.at(-1),gp)}
-  const stone=s.levels[0]>=3?pavingPattern('plaza_cobble',96):null,width=s.levels[0]>=10?28:20
-  const layers=stone?[['#413e2f65',width+6],['#b9ac87',width+2],[stone,width]]:[['#62553f47',18],['#b49c6b80',14],['#c5ad7f88',9]]
+  for(const [i,r] of villageRoutes){
+    const [x,y]=buildingPosition(s,i),[tx,ty]=buildingPosition(s,0)
+    const head=r[0],tail=r.at(-1),ext=[]
+    if(Math.hypot(tx-head[0],ty-head[1])>2)ext.push([tx,ty])
+    ext.push(...r)
+    if(Math.hypot(x-tail[0],y-tail[1])>2)ext.push([x,y])
+    routes.push(ext)
+  }
+  if(cityVisible(...gateCorner,s.levels[0])&&villagePromenades[0]?.length){
+    const r=villagePromenades[0],gp=cityGatePoint(s.levels[0])
+    if(Math.hypot(r.at(-1)[0]-gp[0],r.at(-1)[1]-gp[1])<180)routes.push([r.at(-1),gp])
+  }
+  const advanced=s.levels[0]>=3,stone=advanced?pavingPattern('plaza_cobble',96):null,w=s.levels[0]>=10?27:21
+  const layers=stone
+    ?[['#3939234a',w+11],['#5a4e325c',w+5.5],['#b5a37e',w+1.5],[stone,w-1],['#5a4d3228',Math.max(4,w*.32)]]
+    :[['#44452748',27],['#6f5b3855',21],['#a68b5a90',16],['#bfa472a8',11],['#8d724738',4.5]]
   g.save();g.lineCap='round';g.lineJoin='round'
-  for(const [color,w] of layers){g.beginPath();g.lineWidth=w;g.strokeStyle=color
-   for(const [a,b] of links.values()){g.moveTo(...a);g.lineTo(...b)}
-   g.stroke()
+  for(let li=0;li<layers.length;li++){
+    const [color,lw]=layers[li]
+    g.beginPath();g.strokeStyle=color;g.lineWidth=lw
+    for(let ri=0;ri<routes.length;ri++)traceOrganicPath(routes[ri],307+ri*17+li*3)
+    g.stroke()
+  }
+  // Subtle wheel ruts and deterministic pebbles/wear tufts along unpaved verges.
+  for(let ri=0;ri<routes.length;ri++){
+    const r=routes[ri]
+    for(let i=1;i<r.length;i++){
+      const [ax,ay]=r[i-1],[bx,by]=r[i],dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)
+      if(len<10||!onCamera((ax+bx)/2,(ay+by)/2,60))continue
+      const nx=-dy/len,ny=dx/len,h=hash(Math.round(ax),Math.round(ay),521+ri)
+      if(!advanced||h%3===0){
+        const rutOff=stone?5.2:3.6
+        g.strokeStyle=stone?'#3d382624':'#5e492a38';g.lineWidth=1.4
+        g.beginPath()
+        g.moveTo(ax+nx*rutOff,ay+ny*rutOff);g.lineTo(bx+nx*rutOff,by+ny*rutOff)
+        g.moveTo(ax-nx*rutOff,ay-ny*rutOff);g.lineTo(bx-nx*rutOff,by-ny*rutOff)
+        g.stroke()
+      }
+      if(h%2===0){
+        const f=((h>>>6)%7+2)/10,side=h&1?1:-1,edge=(stone?w*.56:9.5)+(h>>>10)%4
+        const px=ax+dx*f+nx*side*edge,py=ay+dy*f+ny*side*edge
+        oval(h%5?'#7f745878':'#cfc09d75',px,py,1.3+(h%3)*.6,.9+(h%2)*.4)
+        if(h%4===0)oval('#3f4f2855',px+nx*side*2.6,py+ny*side*2.6,1.8,1.1)
+      }
+    }
   }
   g.restore()
   drawDistrictLandmarks()
@@ -413,15 +463,26 @@ function spriteActor(id, x, y, w, mirror, k, frame = 0) {
     else motionStats.workers++
     return
   }
-  const cycle = low || /^works_(mason|carpenter)_|^workfx_(pick|hammer|cart)/.test(id) ? 0 : Math.sin(time / (id === 'carroca' ? 160 : 92) + k * 2.7)
+  const isCart=id==='carroca'||id.startsWith('workfx_cart')
+  if(isCart){
+    const moving=typeof frame==='number'?frame>0:!low
+    const bob=moving?Math.abs(Math.sin((typeof frame==='number'?frame:time/140)*Math.PI))*1.1:0
+    oval('#2325174a',x+2,y,w*.48,w*.14)
+    g.save()
+    g.translate(x,y-bob)
+    stamp(id,0,0,w,mirror)
+    g.restore()
+    motionStats.carts++
+    return
+  }
+  const cycle = low || /^works_(mason|carpenter)_|^workfx_(pick|hammer)/.test(id) ? 0 : Math.sin(time / 92 + k * 2.7)
   oval('#23251745', x + 4, y, w * 0.54, w * 0.16)
   g.save()
-  g.translate(x, y - Math.abs(cycle) * (id === 'carroca' ? 0.8 : 1.8))
-  g.rotate(cycle * (id === 'carroca' ? 0.012 : 0.035))
+  g.translate(x, y - Math.abs(cycle) * 1.8)
+  g.rotate(cycle * 0.035)
   stamp(id, 0, 0, w, mirror)
   g.restore()
-  if (id === 'carroca'||id.startsWith('workfx_cart')) motionStats.carts++
-  else motionStats.workers++
+  motionStats.workers++
 }
 function walkPath(points, phase) {
   if (points.length === 1) return [...points[0], false]
@@ -554,17 +615,20 @@ function animateConstruction(j,x,y,w,actors){
     }
   }
   if(!low&&phase<3&&z>=.65){
-    const trip=mod1(t/6200+j.i*.113),returning=trip>=.5,v=returning?2-2*trip:2*trip
-    // Short ease at turning points; continuous linear travel over the rest.
-    const u=v*v*(3-2*v)
-    const cx=x+w*(-.39+.78*u),cy=y+15+Math.sin(u*Math.PI)*4
+    const cycleMs=7200,trip=mod1(t/cycleMs+j.i*.113),pause=.11
+    const returning=trip>=.5,leg=returning?(trip-.5)*2:trip*2
+    const moving=leg>pause&&leg<1-pause
+    const v=leg<=pause?0:leg>=1-pause?1:(leg-pause)/(1-2*pause)
+    const u=returning?1-(v*v*(3-2*v)):(v*v*(3-2*v))
+    const span=w*.78,distTravelled=(returning?1-u:u)*span
+    const cx=x-span/2+span*u,cy=y+15+Math.sin(u*Math.PI)*3.5
     const bw=Math.min(54,w*.37)
     if(!j.demolition&&material==='wood'){
-      const frame=8+Math.floor(mod1((returning?1-u:u)*w/30)*8)
+      const frame=moving?8+Math.floor(mod1(distTravelled/26)*8):8
       actors.push({id:'motion_pickcarry',frame,x:cx,y:cy,width:Math.min(54,Math.max(37,w*.30)),mirror:returning,offset:j.i})
     } else {
-      const id=j.demolition&&returning?'workfx_cart_empty':'workfx_cart'+(Math.floor(u*w/10)%2)
-      actors.push({id,x:cx,y:cy,width:Math.min(bw,33*textures.get(id).width/textures.get(id).height),mirror:returning,offset:j.i})
+      const id=j.demolition&&returning?'workfx_cart_empty':'workfx_cart'+(moving?Math.floor(distTravelled/9)%2:0)
+      actors.push({id,frame:moving?distTravelled/11:0,x:cx,y:cy,width:Math.min(bw,33*textures.get(id).width/textures.get(id).height),mirror:returning,offset:j.i})
     }
   }
 }

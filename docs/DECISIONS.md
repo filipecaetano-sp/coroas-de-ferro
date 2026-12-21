@@ -1,0 +1,39 @@
+# Decisões Técnicas e de Produto — Coroas de Ferro
+
+Registro objetivo de decisões permanentes para evitar retrabalho entre sessões.
+
+## D-001 — Perímetro fixo e vale 104×104 (v0.32.0)
+- `cityOutline` (22 vértices) e `gateCorner` permanecem nas mesmas coordenadas do nível 1 ao 40.
+- As 15 expansões (níveis 12–40 pares) recuam apenas a névoa interna e liberam células de `cityBuildMask`/`cityWalkMask`.
+
+## D-002 — Câmera baseada em `fortressBounds()`
+- O zoom mínimo da cidade (`townMinZoom()`) e o clamp de pan passam a derivar dos limites reais de `curtainPoints` (com margem externa fixa), substituindo o piso rígido `.3` e os limites amplos `terrainW/2, terrainH/2`.
+- Chamadas de `hud()` foram removidas de `zoom()` na cidade para evitar recomputação de DOM durante pinça/arraste contínuo.
+- Pinça mobile limita o fator por evento em `[0.75, 1.35]` com distância mínima de `12 px` para evitar saltos ao tocar/soltar o segundo dedo.
+
+## D-003 — Muralhas mais imponentes sem alterar colisões
+- Ampliação puramente visual (largura, sobreposição, altura e sombra de contato) em `fortressParts()` e `drawFortressLayer()`. A geometria lógica e os lotes de construção permanecem inalterados.
+
+## D-004 — Otimização conservadora da névoa interna
+- Mantém o mesmo visual orgânico via composição `destination-out` restrita ao polígono interno `curtainPoints`, reduzindo a resolução da camada auxiliar (`0.58` normal / `0.42` eco), cadência de deriva (~7 Hz) e passos de transição alfa (18 → 10 anéis).
+
+## D-005 — Estradas medievais orgânicas em cache estático
+- `scenicTracks()` continua sendo renderizado apenas dentro de `townStatic()` -> `baseMap`, portanto o custo por quadro durante movimentação/animação é nulo.
+- Curvas quadráticas e variações determinísticas (baseadas em `terrainHash`) quebram o aspecto reto/vetorial sem alterar as rotas lógicas (`villageRoutes`, `villagePromenades`) nem pontes (`cityBridges`).
+
+## D-006 — Progresso de obras e aceleração rápida
+- Barras de obra no mapa usam altura de 6px com borda escura, fase condicional (`z >= 0.55`) e alvo de toque independente (`⚡`) abrindo diretamente `bag(job.id)` (que já filtra aceleradores compatíveis).
+
+## D-007 — Animação realista de carrinho e carroça
+- Carrinho de mão no canteiro ganha pausa breve nas extremidades (evita giro deslizando), progresso de movimento com aceleração/desaceleração suave e balanço vertical vinculado à distância efetivamente percorrida.
+- Carroças de rota perdem a rotação pendular artificial, mantendo apenas micro-amortecimento vertical e sombra aterrada.
+
+## D-008 — Centralização dos tempos iniciais em `ECONOMY`
+- `pioneerBuildBase`, `pioneerCastleSec` e `pioneerBuildGrowth` foram movidos para `ECONOMY` (`catalog.ts`) e lidos por `pioneerPlan()` (`domain.ts`), garantindo que o nível 1 leve segundos (15–90 s) e escale suavemente até o nível 10 sem alterar `advancedPlan` (níveis 11–40), custos, requisitos ou saves.
+- A fórmula de níveis 2–10 na campanha pioneira deve ser validada com `pioneer-test.js` assim que o terminal estiver disponível.
+
+## D-009 — Build nativo Windows (`build-win.cjs` + `build-win.ps1`)
+- No Windows, `convert` aponta para `C:\Windows\System32\convert.exe` (NTFS), causando falha em `pack.cjs` e `geography-plan.cjs` quando o ImageMagick não está antes no `PATH`.
+- `build-win.cjs` preserva `build.sh`/`android.sh`, compila `core.js`, reaproveita ou extrai `out/textures.js` (mín. 600 WebPs) e `out/geography.js` de `Coroas-de-Ferro.html` (usando `--pack` apenas quando quiser regerar atlas com ImageMagick), remonta o HTML com replacer funcional (`() => ...`, seguro contra `$` em strings JS) e executa os testes de domínio via stdin do Node.js.
+- `build-win.ps1` audita arquivos sensíveis via `git ls-files`, executa o build/testes, empacota o APK somente com keystore original (`$env:KEY` e `$env:KEY_PASSWORD_FILE`, sem criar chave nova) e suporta `-Push` seguro sem `force push`.
+- `pioneer-test.js` foi atualizado para validar a nova curva inicial centralizada em `ECONOMY.pioneerCastleSec` (estritamente crescente) em vez da trava literal antiga `> 3*day`.

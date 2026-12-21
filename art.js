@@ -203,6 +203,15 @@ function closedShape(points){
   g.moveTo(...points[0]);for(const p of points.slice(1))g.lineTo(...p);g.closePath()
 }
 const curtainPoints=cityOutline.map(p=>parcelPoint(...p))
+let fortressBoundsCache=null
+function fortressBounds(){
+ if(!fortressBoundsCache){
+  const xs=curtainPoints.map(p=>p[0]),ys=curtainPoints.map(p=>p[1])
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys)
+  fortressBoundsCache={minX,maxX,minY,maxY,cx:(minX+maxX)/2,cy:(minY+maxY)/2,w:maxX-minX,h:maxY-minY}
+ }
+ return fortressBoundsCache
+}
 const wardStream=Array.from({length:(gridCount+140)*2+1},(_,i)=>{const v=i/2-70;return {v,u:cityStreamU(v),w:cityStreamHalf(v)}})
 function streamShape(extra){
  return [...wardStream.map(p=>parcelPoint(p.u-p.w-extra,p.v)),...wardStream.slice().reverse().map(p=>parcelPoint(p.u+p.w+extra,p.v))]
@@ -307,22 +316,22 @@ function fortressParts(){
  const tier=fortTier(visualLevel),walls=[],towers=[],frontGate=cityGatePoint()
  for(let side=0;side<cityOutline.length;side++){
   const A=cityOutline[side],B=cityOutline[(side+1)%cityOutline.length],du=B[0]-A[0],dv=B[1]-A[1],len=Math.hypot(du,dv),front=du<0||dv>0
-  const atGateA=same(A,gateCorner),atGateB=same(B,gateCorner),gap=(146+tier*4)*.39/cellX
+  const atGateA=same(A,gateCorner),atGateB=same(B,gateCorner),gap=(164+tier*4.5)*.39/cellX
   const start=atGateA?gap:0,end=len-(atGateB?gap:0),count=Math.max(1,Math.ceil((end-start)/3.1))
   for(let k=0;k<count;k++){
    const f=(start+(end-start)*(k+.5)/count)/len,[x,y]=parcelPoint(A[0]+du*f,A[1]+dv*f)
    const dx=(du-dv)*cellX*(end-start)/len/count,dy=(du+dv)*cellY*(end-start)/len/count
-   walls.push({id:'wall_'+tier,x,y:y+Math.abs(dy)/2+6,w:Math.abs(dx)*1.15,flip:dx*dy<0,stretch:1+(visualLevel-1)*.004,front,wall:true})
+   walls.push({id:'wall_'+tier,x,y:y+Math.abs(dy)/2+8,w:Math.abs(dx)*1.22,flip:dx*dy<0,stretch:1.12+(visualLevel-1)*.006,front,wall:true})
   }
   const num=Math.ceil(len/8)
   for(let k=0;k<num;k++){
    const f=k/num,[x,y]=parcelPoint(A[0]+du*f,A[1]+dv*f)
-   if(Math.hypot(x-frontGate[0],y-frontGate[1])<90)continue
+   if(Math.hypot(x-frontGate[0],y-frontGate[1])<98)continue
    const previous=cityOutline[(side-1+cityOutline.length)%cityOutline.length],cornerFront=(previous[0]>A[0]||previous[1]<A[1])
-   towers.push({id:'tower_'+tier,x,y:y+7,w:72+tier*3.2+(visualLevel-1)*.25,flip:false,stretch:1+(visualLevel-1)*.003,front:front||k===0&&cornerFront})
+   towers.push({id:'tower_'+tier,x,y:y+9,w:84+tier*3.8+(visualLevel-1)*.3,flip:false,stretch:1.08+(visualLevel-1)*.004,front:front||k===0&&cornerFront})
   }
  }
- const [gx,gy]=frontGate,gate={id:'gate_'+tier,x:gx,y:gy+12,w:146+tier*4,flip:false,stretch:1,front:true,gate:true}
+ const [gx,gy]=frontGate,gate={id:'gate_'+tier,x:gx,y:gy+14,w:164+tier*4.5,flip:false,stretch:1.08,front:true,gate:true}
  const parts=[...walls,...towers,gate].sort((a,b)=>a.y-b.y||Number(a.wall)-Number(b.wall))
  fortressCache={key,back:parts.filter(p=>!p.front),front:parts.filter(p=>p.front)}
  return fortressCache
@@ -333,6 +342,7 @@ function drawFortressLayer(front,interactive=true){
   if(!onCamera(p.x,p.y,Math.max(130,p.w*1.8)))continue
   const id=textures.has(p.id)?p.id:p.gate?site(12,Math.max(1,s.levels[12])):p.wall?'muralha_reta':'muralha_canto'
   if(!textures.has(id))continue
+  if(!p.wall||interactive)oval('#181d1042',p.x+p.w*.06,p.y-2,p.w*.48,p.w*.14)
   const h=stamp(id,p.x,p.y,p.w,p.flip,p.stretch)
   if(interactive){fortressStats.wallParts++;hitSprites.push([...screen(p.x,p.y),p.w*z,h*z,id,()=>buildingUI(12)])}
   if(p.gate&&s.region.breach>0&&textures.has('workfx_rubble_stone'))stamp(s.levels[12]<4?'workfx_rubble_wood':'workfx_rubble_stone',p.x+p.w*.38,p.y+5,p.w*.33)
@@ -358,9 +368,9 @@ function drawDistrictFog(clock=time){
  if([[x0,y0],[x0+ww,y0],[x0,y0+hh],[x0+ww,y0+hh]].every(p=>cityMeasure(...parcelInverse(...p))<radius-4))return
  // One reusable compositing layer. Erase the surveyed center gradually rather
  // than painting distinct hard bands or an opaque exterior background.
- const main=g,matrix=g.getTransform(),fullW=g.canvas.width,fullH=g.canvas.height,scale=low?.48:.72,width=Math.ceil(fullW*scale),height=Math.ceil(fullH*scale)
+ const main=g,matrix=g.getTransform(),fullW=g.canvas.width,fullH=g.canvas.height,scale=low?.42:.58,width=Math.ceil(fullW*scale),height=Math.ceil(fullH*scale)
  const transform={a:matrix.a*scale,b:matrix.b*scale,c:matrix.c*scale,d:matrix.d*scale,e:matrix.e*scale,f:matrix.f*scale}
- const key=[current,low?1:Math.floor(t/90),radius.toFixed(2),width,height,matrix.a,matrix.d,matrix.e,matrix.f].join(',')
+ const key=[current,low?1:Math.floor(t/140),radius.toFixed(2),width,height,matrix.a,matrix.d,matrix.e,matrix.f].join(',')
  if(wardFogCanvas&&key===wardFogKey){main.save();main.resetTransform();main.drawImage(wardFogCanvas,0,0,fullW,fullH);main.restore();fortressStats.fogBanks=wardFogCount;drawFortressLayer(false,false);return}
  wardFogKey=key
  if(!wardFogCanvas)wardFogCanvas=document.createElement('canvas')
@@ -385,9 +395,9 @@ function drawDistrictFog(clock=time){
  // A continuous 4-cell soft transition, entirely on the locked side.
  g.save();g.resetTransform();g.globalCompositeOperation='destination-out';g.fillStyle='#000'
  const maskPoints=r=>fogPolygon(r).map(([x,y])=>[transform.a*x+transform.c*y+transform.e,transform.b*x+transform.d*y+transform.f])
- for(let k=0;k<18;k++){
-  const off=4.4*(1-k/18)
-  g.globalAlpha=.11+.025*k;g.beginPath();closedShape(maskPoints(radius+off));g.fill()
+ for(let k=0;k<10;k++){
+  const off=4.6*(1-k/10)
+  g.globalAlpha=.14+.05*k;g.beginPath();closedShape(maskPoints(radius+off));g.fill()
  }
  g.globalAlpha=1;g.beginPath();closedShape(maskPoints(radius+.02));g.fill();g.restore()
  g=main;g.save();g.resetTransform();g.drawImage(wardFogCanvas,0,0,fullW,fullH);g.restore()
@@ -554,10 +564,26 @@ function townStatic() {
       const showNames=localStorage.iconLabels==='1',active=i===focusId
       if(job){
         const title=secs(job.end-s.t),medal=textures.get('medal_build'),w=banner(cx,cy,title,'hot',11)
+        const openJob=()=>window.job(job.id),speedUp=()=>bag(job.id)
         if(medal)g.drawImage(medal,cx-w/2-18,cy-12,24,24)
-        hitLabels.push([cx,cy,w+24,open])
-        const bar=Math.min(85,Math.max(w,48)),f=workFraction(job)
-        rect('#202619',cx-bar/2,cy+12,bar,4);rect('#c7d486',cx-bar/2,cy+12,bar*f,4)
+        hitLabels.push([cx,cy,w+24,openJob])
+        const bar=Math.min(92,Math.max(w+8,54)),f=workFraction(job),by=cy+12
+        g.save()
+        g.fillStyle='#1b2217ee';g.strokeStyle='#c7aa6a99';g.lineWidth=1
+        g.beginPath();g.roundRect(cx-bar/2,by,bar,6,3);g.fill();g.stroke()
+        if(f>0){
+          g.fillStyle='#e2b955';g.beginPath();g.roundRect(cx-bar/2+1,by+1,Math.max(4,(bar-2)*f),4,2);g.fill()
+        }
+        const bx=cx+bar/2+13,bc=cy+2
+        g.beginPath();g.arc(bx,bc,10,0,2*Math.PI);g.fillStyle='#573b1eee';g.fill();g.strokeStyle='#f9dea0';g.lineWidth=1.2;g.stroke()
+        g.fillStyle='#ffe78a';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('⚡',bx,bc+4)
+        if(z>=.55){
+          const phaseText=workLabel(job)
+          g.font='bold 10px system-ui';g.lineWidth=2.5;g.strokeStyle='#151d14e6'
+          g.strokeText(phaseText,cx,by+17);g.fillStyle='#f3e8c4';g.fillText(phaseText,cx,by+17)
+        }
+        g.restore()
+        hitLabels.push([bx,bc,26,speedUp])
         return
       }
       if(showNames){
@@ -582,7 +608,7 @@ function townStatic() {
     })
   }
   const gateJob=s.jobs.find(j=>j.kind==='build'&&j.i===12)
-  if(gateJob){const [x,y]=cityGatePoint(s.levels[0]);constructionEquipment(gateJob,s.levels[12],x,y,158);overlay.push(()=>{const [cx,cy]=screen(x,y+19);if(cx>0&&cx<W&&cy>60&&cy<H-60){const w=banner(cx,cy,secs(gateJob.end-s.t),'hot',11);hitLabels.push([cx,cy,w,()=>buildingUI(12)])}})}
+  if(gateJob){const [x,y]=cityGatePoint(s.levels[0]);constructionEquipment(gateJob,s.levels[12],x,y,158);overlay.push(()=>{const [cx,cy]=screen(x,y+19);if(cx>0&&cx<W&&cy>60&&cy<H-60){const w=banner(cx,cy,secs(gateJob.end-s.t),'hot',11),bar=Math.min(92,Math.max(w+8,54)),f=workFraction(gateJob),by=cy+12;g.save();g.fillStyle='#1b2217ee';g.strokeStyle='#c7aa6a99';g.lineWidth=1;g.beginPath();g.roundRect(cx-bar/2,by,bar,6,3);g.fill();g.stroke();if(f>0){g.fillStyle='#e2b955';g.beginPath();g.roundRect(cx-bar/2+1,by+1,Math.max(4,(bar-2)*f),4,2);g.fill()}const bx=cx+bar/2+13,bc=cy+2;g.beginPath();g.arc(bx,bc,10,0,2*Math.PI);g.fillStyle='#573b1eee';g.fill();g.strokeStyle='#f9dea0';g.lineWidth=1.2;g.stroke();g.fillStyle='#ffe78a';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('⚡',bx,bc+4);if(z>=.55){const phaseText=workLabel(gateJob);g.font='bold 10px system-ui';g.lineWidth=2.5;g.strokeStyle='#151d14e6';g.strokeText(phaseText,cx,by+17);g.fillStyle='#f3e8c4';g.fillText(phaseText,cx,by+17)}g.restore();hitLabels.push([cx,cy,w,()=>job(gateJob.id)]);hitLabels.push([bx,bc,26,()=>bag(gateJob.id)])}})}
   drawFortressLayer(true)
   if(!gateJob)overlay.push(()=>{const [x,y]=cityGatePoint(s.levels[0]),[cx,cy]=screen(x,y+20);if(placement||cx<15||cx>W-15||cy<55||cy>H-65)return;g.save();g.beginPath();g.arc(cx,cy,11,0,2*Math.PI);g.fillStyle='#18291ddd';g.fill();g.strokeStyle='#c6ad74';g.stroke();g.fillStyle='#fff0c0';g.font='bold 11px Georgia';g.textAlign='center';g.fillText(s.levels[12]||'+',cx,cy+4);g.restore();hitLabels.push([cx,cy,30,()=>buildingUI(12)])})
 }
@@ -1291,7 +1317,14 @@ function draw(t) {
   if(!cityFrameReady(t,low))return
   const frameStarted = performance.now()
   time = t
-  if (!world) clampTownCamera()
+  if (!world){
+    if(camAnim){
+      const q=Math.min(1,Math.max(0,(t-camAnim.start)/camAnim.dur)),ease=1-Math.pow(1-q,3)
+      cams[0]=[camAnim.fx+(camAnim.x-camAnim.fx)*ease,camAnim.fy+(camAnim.y-camAnim.fy)*ease,camAnim.fz+(camAnim.z-camAnim.fz)*ease]
+      if(q>=1){camAnim=null;saveCam()}
+    }
+    clampTownCamera()
+  }
   z = scaleNow()
   g.setTransform(dpr, 0, 0, dpr, 0, 0)
   g.save()
@@ -1337,17 +1370,30 @@ function draw(t) {
   sceneFrames++
   scenePaintMs += performance.now() - frameStarted
 }
+let camAnim=null
+function animateTownCamera(x,y,zoomTarget,dur=260){
+  if(low||world){camAnim=null;cams[0]=[x,y,zoomTarget];clampTownCamera();saveCam();return}
+  const c=cams[0]
+  camAnim={fx:c[0],fy:c[1],fz:c[2],x,y,z:zoomTarget,start:performance.now(),dur}
+}
 function townBaseScale() {
   return Math.max(W / terrainW, H / terrainH, Math.min(W / 700, H / 1000, 1.3))
 }
+function townMinZoom() {
+  const fb=fortressBounds()
+  const fit=Math.min((W-36)/(fb.w+340),(H-150)/(fb.h+380))/townBaseScale()
+  return Math.max(.06,Math.min(1,fit))
+}
 function clampTownCamera() {
   let c = cams[0]
-  c[2] = Math.max(Math.max(W / terrainW, H / terrainH) / townBaseScale(), Math.min(4.5, c[2]))
+  const minZ=townMinZoom(),fb=fortressBounds()
+  c[2] = Math.max(minZ, Math.min(4.5, c[2]))
   let scale = townBaseScale() * c[2],
-    rx = Math.max(0, terrainW / 2 - W / (2 * scale)),
-    ry = Math.max(0, terrainH / 2 - H / (2 * scale))
-  c[0] = Math.max(-rx, Math.min(rx, c[0]))
-  c[1] = Math.max(-ry, Math.min(ry, c[1]))
+    marginX=480,marginY=380,
+    halfW=Math.max(0,(fb.w/2+marginX)-W/(2*scale)),
+    halfH=Math.max(0,(fb.h/2+marginY)-H/(2*scale))
+  c[0] = Math.max(fb.cx-halfW, Math.min(fb.cx+halfW, c[0]))
+  c[1] = Math.max(fb.cy-halfH, Math.min(fb.cy+halfH, c[1]))
 }
 function scaleNow() {
   return cams[world][2] * (world ? 1 : townBaseScale())

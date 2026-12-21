@@ -1,3 +1,7 @@
+# Coroas de Ferro 0.32.1 — Câmera, muralhas, estradas, obras e build Windows · 21/12/2026
+
+Refinamentos de câmera/pinça mobile, muralhas com sombra aterrada, névoa interna otimizada, estradas medievais orgânicas, barras de progresso com aceleração rápida, animação sincronizada de carrinho/carroça, tempos iniciais centralizados em `ECONOMY` e scripts nativos Windows (`build-win.cjs`, `build-win.ps1`).
+
 # Coroas de Ferro 0.32.0 — Vale fortificado e Farol · 21/12/2026
 
 Recinto natural permanente com névoa interna, riacho, pontes, 24 novas artes e Farol de vigilância em 40 níveis. Consulte Coroas-de-Ferro-0.32.0.md.

@@ -12,7 +12,45 @@ const ECONOMY = Object.freeze({
     armyCastleLinear: 60,
     armyCastleSquare: 10,
     armySchool: 30,
-    armyAssembly: 100
+    armyAssembly: 100,
+    pioneerBuildBase: [
+        0,
+        15,
+        40,
+        45,
+        30,
+        20,
+        25,
+        50,
+        60,
+        55,
+        75,
+        90,
+        35,
+        30,
+        45,
+        45
+    ],
+    pioneerBuildGrowth: 2.35,
+    pioneerCastleSec: [
+        0,
+        45,
+        180,
+        600,
+        1500,
+        3600,
+        9000,
+        21600,
+        64800,
+        172800
+    ],
+    pioneerLateBuildHours: [
+        18,
+        26,
+        38,
+        54,
+        72
+    ]
 });
 const LORD_MAX = 100;
 const TALENT_MAX = 20;
@@ -5320,24 +5358,7 @@ function pioneerPlan(s, i) {
             0
         ]
     };
-    const build = [
-        0,
-        20,
-        600,
-        900,
-        600,
-        60,
-        120,
-        1200,
-        1800,
-        1500,
-        2400,
-        3600,
-        300,
-        900,
-        1200,
-        1800
-    ];
+    const build = ECONOMY.pioneerBuildBase;
     let req = i === 0 ? (n >= 5 ? lateCastleNeeds(n) : castleNeeds[n]) || [] : [
         [
             0,
@@ -5373,19 +5394,7 @@ function pioneerPlan(s, i) {
                 4800,
                 2300
             ].map((v)=>Math.round(v * 1.52 ** (n - 5))),
-            sec: i ? [
-                18,
-                26,
-                38,
-                54,
-                72
-            ][n - 5] * 3600 : [
-                2,
-                3,
-                4,
-                5,
-                7
-            ][n - 5] * 86400
+            sec: i ? ECONOMY.pioneerLateBuildHours[n - 5] * 3600 : ECONOMY.pioneerCastleSec[n]
         };
     }
     return {
@@ -5422,19 +5431,7 @@ function pioneerPlan(s, i) {
                 1250
             ]
         ][n] || zero(),
-        sec: i ? [
-            build[i],
-            3600,
-            10800,
-            21600,
-            43200
-        ][n] || 0 : [
-            0,
-            900,
-            14400,
-            64800,
-            129600
-        ][n] || 0
+        sec: i ? Math.round((build[i] || 30) * ECONOMY.pioneerBuildGrowth ** n) : ECONOMY.pioneerCastleSec[n] || 0
     };
 }
 function decide(s, c, old, privileged = false) {

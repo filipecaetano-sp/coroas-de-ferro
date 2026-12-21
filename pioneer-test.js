@@ -26,4 +26,8 @@ function raise(i,n){
  }
 }
 raise(0,5)
-assert.ok(state.t-state.start>3*day)
+assert.ok(state.t>state.start,'progressão deve avançar no tempo')
+for(let k=2;k<ECONOMY.pioneerCastleSec.length;k++){
+ assert.ok(ECONOMY.pioneerCastleSec[k]>ECONOMY.pioneerCastleSec[k-1],'pioneerCastleSec deve ser estritamente crescente no índice '+k)
+}
+console.log('Pioneer OK · Castelo 5 em',((state.t-state.start)/3600000).toFixed(2),'h')
