@@ -137,7 +137,29 @@ if ($BuildApk -or $hasKeyFiles) {
     $deliveredApkPath = Join-Path $deliveryDir $apkFileName
     Move-Item -Path $tempApkPath -Destination $deliveredApkPath -Force
 
-    $oneDriveRoot = if (-not [string]::IsNullOrWhiteSpace($env:OneDrive)) { $env:OneDrive } else { Join-Path $env:USERPROFILE "OneDrive" }
+    $regFolder = $null
+    $oneDriveAccounts = Get-ChildItem "HKCU:\Software\Microsoft\OneDrive\Accounts" -ErrorAction SilentlyContinue
+    if ($oneDriveAccounts) {
+      foreach ($acc in $oneDriveAccounts) {
+        $props = Get-ItemProperty $acc.PSPath -ErrorAction SilentlyContinue
+        if ($props -and $props.UserFolder -and (Test-Path $props.UserFolder)) {
+          $regFolder = $props.UserFolder
+          break
+        }
+      }
+    }
+    $oneDriveRunning = [bool](Get-Process OneDrive -ErrorAction SilentlyContinue)
+    $oneDriveSynced = $oneDriveRunning -and ($null -ne $regFolder)
+
+    $oneDriveRoot = if ($regFolder) {
+      $regFolder
+    } elseif (-not [string]::IsNullOrWhiteSpace($env:OneDriveConsumer)) {
+      $env:OneDriveConsumer
+    } elseif (-not [string]::IsNullOrWhiteSpace($env:OneDrive)) {
+      $env:OneDrive
+    } else {
+      Join-Path $env:USERPROFILE "OneDrive"
+    }
     $oneDriveDir = Join-Path $oneDriveRoot "Coroas de Ferro"
     New-Item -ItemType Directory -Force -Path $oneDriveDir | Out-Null
     $latestApkPath = Join-Path $oneDriveDir "Coroas-de-Ferro-Latest.apk"
@@ -149,7 +171,11 @@ if ($BuildApk -or $hasKeyFiles) {
 Write-Host "`n=== Entrega ===" -ForegroundColor Cyan
 if ($apkGenerated) {
   Write-Host "APK:      $deliveredApkPath ($((Get-Item $deliveredApkPath).Length) bytes)"
-  Write-Host "OneDrive: $latestApkPath"
+  if ($oneDriveSynced) {
+    Write-Host "OneDrive: $latestApkPath (sincronizacao ativa)" -ForegroundColor Green
+  } else {
+    Write-Host "[AVISO] OneDrive desktop nao esta instalado/em execucao/autenticado. A copia em '$latestApkPath' e apenas local e NAO foi enviada a nuvem." -ForegroundColor Yellow
+  }
 } elseif ($BuildApk) {
   Write-Host "APK:  Nao gerado (ver avisos acima)." -ForegroundColor Yellow
 } else {
