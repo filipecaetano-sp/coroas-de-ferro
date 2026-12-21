@@ -43,4 +43,5 @@ Registro objetivo de decisões permanentes para evitar retrabalho entre sessões
 
 ## D-011 — Entrega permanente de APKs em `Downloads\Coroas de Ferro`
 - `build-win.ps1` automatiza: geração temporária em `out/Coroas-de-Ferro-v<versão>.apk`, validação criptográfica v2 via `android/repack.py verify` (removendo o temporário e abortando se inválido), arquivamento de versões anteriores na subpasta `Histórico` (com sufixo de timestamp em caso de conflito de nome) e movimentação do APK mais recente para `%USERPROFILE%\Downloads\Coroas de Ferro\Coroas-de-Ferro-v<versão>.apk`.
+- Também publica uma cópia fixa validada em `%OneDrive%\Coroas de Ferro\Coroas-de-Ferro-Latest.apk` (substituindo a anterior) para download direto pelo app OneDrive no Android, mantendo o histórico local e sem jamais sincronizar chaves ou senhas nessa pasta.
 - Regras permanentes registradas em `AGENTS.md`: entregar apenas o APK (nome versionado) e resposta final enxuta, mantendo o HTML/artefatos internos fora de links de download salvo solicitação explícita.

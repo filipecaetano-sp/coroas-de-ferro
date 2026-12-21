@@ -34,6 +34,8 @@ Regras permanentes para agentes que continuam o desenvolvimento deste repositór
 - Padrão de nome automático conforme a versão do manifesto: `Coroas-de-Ferro-v<versão>.apk` (ex.: `Coroas-de-Ferro-v0.32.1.apk`).
 - Pasta de entrega permanente: `%USERPROFILE%\Downloads\Coroas de Ferro`.
 - Manter **somente o APK mais recente** na pasta principal; mover versões anteriores para a subpasta `Histórico` (`%USERPROFILE%\Downloads\Coroas de Ferro\Histórico`).
+- Pasta de distribuição privada no OneDrive: `%OneDrive%\Coroas de Ferro` (fallback: `%USERPROFILE%\OneDrive\Coroas de Ferro`). Sempre que gerar e validar um novo APK, copiar automaticamente também como `Coroas-de-Ferro-Latest.apk` nessa pasta, substituindo a versão anterior para download direto no Android.
+- Nunca armazenar ou sincronizar chaves privadas, keystores ou senhas de assinatura na pasta do OneDrive.
 - Não disponibilizar HTML, ZIP, código-fonte, relatórios ou documentação para download, salvo solicitação explícita do proprietário.
 - Preservar a assinatura original, o identificador `br.com.valedouro.coroas.v2` e a compatibilidade com saves existentes.
 - Atualizar automaticamente o GitHub (`main`, sem `force push`) após os testes.

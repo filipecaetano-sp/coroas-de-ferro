@@ -134,13 +134,20 @@ if ($BuildApk -or $hasKeyVars) {
 
     $deliveredApkPath = Join-Path $deliveryDir $apkFileName
     Move-Item -Path $tempApkPath -Destination $deliveredApkPath -Force
-    $apkGenerated = Test-Path $deliveredApkPath
+
+    $oneDriveRoot = if (-not [string]::IsNullOrWhiteSpace($env:OneDrive)) { $env:OneDrive } else { Join-Path $env:USERPROFILE "OneDrive" }
+    $oneDriveDir = Join-Path $oneDriveRoot "Coroas de Ferro"
+    New-Item -ItemType Directory -Force -Path $oneDriveDir | Out-Null
+    $latestApkPath = Join-Path $oneDriveDir "Coroas-de-Ferro-Latest.apk"
+    Copy-Item -Path $deliveredApkPath -Destination $latestApkPath -Force
+    $apkGenerated = (Test-Path $deliveredApkPath) -and (Test-Path $latestApkPath)
   }
 }
 
 Write-Host "`n=== Entrega ===" -ForegroundColor Cyan
 if ($apkGenerated) {
-  Write-Host "APK:  $deliveredApkPath ($((Get-Item $deliveredApkPath).Length) bytes)"
+  Write-Host "APK:      $deliveredApkPath ($((Get-Item $deliveredApkPath).Length) bytes)"
+  Write-Host "OneDrive: $latestApkPath"
 } elseif ($BuildApk) {
   Write-Host "APK:  Nao gerado (ver avisos acima)." -ForegroundColor Yellow
 } else {
