@@ -11,7 +11,7 @@ function readCamera(){
         const [x,y]=project(legacyOffset);c[1][0]+=x;c[1][1]+=y
       }else c[1]=fallback[1]
     }
-    c[0][2]=Math.max(.06,Math.min(4.5,c[0][2]))
+    c[0][2]=Math.max(.08,Math.min(4.5,c[0][2]))
     c[1][2]=Math.max(worldZoomMin,Math.min(worldZoomMax,c[1][2]))
     const [x,y]=clampRealmPoint(c[1][0],c[1][1])
     c[1][0]=x;c[1][1]=y
@@ -231,9 +231,12 @@ function clearing(){
   grad.addColorStop(0,h%3===0?'#a09a5155':h%3===1?'#233f274f':'#64764432');grad.addColorStop(1,'#48623400')
   g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2)
  }
- // Grounded outer curtain: soft earthy foundation, never a square cut-out.
- g.save();g.beginPath();closedShape(curtainPoints);g.strokeStyle='#2c321d65';g.lineJoin='round';g.lineCap='round';g.lineWidth=38;g.stroke()
- g.strokeStyle='#a18e5759';g.lineWidth=20;g.stroke();g.restore()
+ // Grounded outer curtain: multi-layered defensive embankment & masonry base.
+ g.save();g.beginPath();closedShape(curtainPoints);g.lineJoin='round';g.lineCap='round'
+ g.strokeStyle='#1d241488';g.lineWidth=64;g.stroke()
+ g.strokeStyle='#59513690';g.lineWidth=42;g.stroke()
+ g.strokeStyle='#8b7b5266';g.lineWidth=22;g.stroke()
+ g.restore()
  // Continuous meandering tributary, with layered banks and textured water.
  wardFill(streamBanks,'#72714a');wardFill(streamShallows,'#54928b')
  wardFill(streamWater,pavingPattern('realm_water',180)||'#32757d')
@@ -282,29 +285,35 @@ function drawWardNature(){
  for(let u=-14;u<gridCount+14;u+=5)for(let v=-14;v<gridCount+14;v+=5){
   const h=hash(u,v,393),a=u+h%3,b=v+((h>>>8)%3),outside=!pointInCity(a,b)
   if(cityWater(a,b)||((a-cityPond[0])/4.2)**2+((b-cityPond[1])/3.5)**2<1)continue
-  const [x,y]=parcelPoint(a,b),nearWall=cityInside(a,b)===false&&pointInCity(a,b)
-  if(!onCamera(x,y,240)||nearWall)continue
+  const subU=a+(((h>>>16)%7)-3)*.12,subV=b+(((h>>>20)%7)-3)*.12
+  const [x,y]=parcelPoint(subU,subV),nearWall=cityInside(a,b)===false&&pointInCity(a,b)
+  if(!onCamera(x,y,270)||nearWall)continue
   // Exterior is a wooded landscape, interior is deliberately more open.
   if(outside?(h%5===0||Math.sin(a*.10+Math.sin(b*.09)*3)+Math.cos(b*.12)<-.85):(h%7>2||!isFree(a,b,2)))continue
   // Keep a narrow unwooded maintenance strip both sides of the masonry.
   if(![[a-2,b],[a+2,b],[a,b-2],[a,b+2]].every(([p,q])=>pointInCity(p,q)===!outside))continue
   const key=outside?(h%11===3?6:h%7===3?5:h%4+1):h%6===0?5:h%6===1?7:h%4+1
-  items.push({x,y,key,w:outside?(key===6?235+h%90:140+h%105):85+h%70,flip:!!(h&8)})
+  const w=outside?(key===6?250+h%95:155+h%115):(key<=4?118+h%92:90+h%56)
+  items.push({x,y,key,w,flip:!!(h&8),alpha:.90+((h>>>11)%11)*.01})
  }
  // Riparian foliage and small gravel/reed clusters, not placed across crossings.
  for(let v=2;v<gridCount;v+=3){
   if(cityBridges.some(b=>Math.abs(v-b)<3))continue
   const h=hash(v,893),a=cityStreamU(v)+(h%2?1:-1)*(cityStreamHalf(v)+1.4)
   const [x,y]=parcelPoint(a,v)
-  if(!onCamera(x,y,95)||!isFree(Math.floor(a),Math.floor(v),1))continue
-  items.push({x,y,key:h%3===0?12:h%3===1?5:7,w:54+h%40,flip:!!(h&4)})
+  if(!onCamera(x,y,110)||!isFree(Math.floor(a),Math.floor(v),1))continue
+  items.push({x,y,key:h%3===0?12:h%3===1?5:7,w:66+h%44,flip:!!(h&4),alpha:.94})
  }
  items.sort((a,b)=>a.y-b.y)
  for(const p of items){
   const id='ward_nature_'+p.key
   const fallback=p.key<=4?'forest_grove':p.key===6?'mountain_ridge':p.key===5?'terrain_pedras_musgo':'terrain_arbustos_baixos'
+  if(p.key<=4)oval('#1623103c',p.x+p.w*.09,p.y-p.w*.04,p.w*.44,p.w*.14)
+  g.save()
+  if(p.alpha&&p.alpha<1)g.globalAlpha=p.alpha
   if(textures.has(id))stamp(id,p.x,p.y,p.w,p.flip)
   else if(textures.has(fallback))stamp(fallback,p.x,p.y,p.w,p.flip)
+  g.restore()
  }
 }
 let fortressCache={key:'',back:[],front:[]},fogState={district:-1,from:0,to:0,at:0},fortressStats={wallParts:0,fogBanks:0}
@@ -316,22 +325,22 @@ function fortressParts(){
  const tier=fortTier(visualLevel),walls=[],towers=[],frontGate=cityGatePoint()
  for(let side=0;side<cityOutline.length;side++){
   const A=cityOutline[side],B=cityOutline[(side+1)%cityOutline.length],du=B[0]-A[0],dv=B[1]-A[1],len=Math.hypot(du,dv),front=du<0||dv>0
-  const atGateA=same(A,gateCorner),atGateB=same(B,gateCorner),gap=(164+tier*4.5)*.39/cellX
+  const atGateA=same(A,gateCorner),atGateB=same(B,gateCorner),gap=(245+tier*6)*.34/cellX
   const start=atGateA?gap:0,end=len-(atGateB?gap:0),count=Math.max(1,Math.ceil((end-start)/3.1))
   for(let k=0;k<count;k++){
    const f=(start+(end-start)*(k+.5)/count)/len,[x,y]=parcelPoint(A[0]+du*f,A[1]+dv*f)
    const dx=(du-dv)*cellX*(end-start)/len/count,dy=(du+dv)*cellY*(end-start)/len/count
-   walls.push({id:'wall_'+tier,x,y:y+Math.abs(dy)/2+8,w:Math.abs(dx)*1.22,flip:dx*dy<0,stretch:1.12+(visualLevel-1)*.006,front,wall:true})
+   walls.push({id:'wall_'+tier,x,y:y+Math.abs(dy)/2+12,w:Math.abs(dx)*1.44,flip:dx*dy<0,stretch:1.65+(visualLevel-1)*.008,front,wall:true})
   }
   const num=Math.ceil(len/8)
   for(let k=0;k<num;k++){
    const f=k/num,[x,y]=parcelPoint(A[0]+du*f,A[1]+dv*f)
-   if(Math.hypot(x-frontGate[0],y-frontGate[1])<98)continue
+   if(Math.hypot(x-frontGate[0],y-frontGate[1])<135)continue
    const previous=cityOutline[(side-1+cityOutline.length)%cityOutline.length],cornerFront=(previous[0]>A[0]||previous[1]<A[1])
-   towers.push({id:'tower_'+tier,x,y:y+9,w:84+tier*3.8+(visualLevel-1)*.3,flip:false,stretch:1.08+(visualLevel-1)*.004,front:front||k===0&&cornerFront})
+   towers.push({id:'tower_'+tier,x,y:y+12,w:132+tier*4.5+(visualLevel-1)*.35,flip:false,stretch:1.32+(visualLevel-1)*.005,front:front||k===0&&cornerFront})
   }
  }
- const [gx,gy]=frontGate,gate={id:'gate_'+tier,x:gx,y:gy+14,w:164+tier*4.5,flip:false,stretch:1.08,front:true,gate:true}
+ const [gx,gy]=frontGate,gate={id:'gate_'+tier,x:gx,y:gy+18,w:245+tier*6,flip:false,stretch:1.28,front:true,gate:true}
  const parts=[...walls,...towers,gate].sort((a,b)=>a.y-b.y||Number(a.wall)-Number(b.wall))
  fortressCache={key,back:parts.filter(p=>!p.front),front:parts.filter(p=>p.front)}
  return fortressCache
@@ -342,7 +351,7 @@ function drawFortressLayer(front,interactive=true){
   if(!onCamera(p.x,p.y,Math.max(130,p.w*1.8)))continue
   const id=textures.has(p.id)?p.id:p.gate?site(12,Math.max(1,s.levels[12])):p.wall?'muralha_reta':'muralha_canto'
   if(!textures.has(id))continue
-  if(!p.wall||interactive)oval('#181d1042',p.x+p.w*.06,p.y-2,p.w*.48,p.w*.14)
+  if(interactive)oval('#131b0e36',p.x+p.w*.06,p.y-4,p.w*.46,p.w*.11)
   const h=stamp(id,p.x,p.y,p.w,p.flip,p.stretch)
   if(interactive){fortressStats.wallParts++;hitSprites.push([...screen(p.x,p.y),p.w*z,h*z,id,()=>buildingUI(12)])}
   if(p.gate&&s.region.breach>0&&textures.has('workfx_rubble_stone'))stamp(s.levels[12]<4?'workfx_rubble_wood':'workfx_rubble_stone',p.x+p.w*.38,p.y+5,p.w*.33)
@@ -401,7 +410,27 @@ function drawDistrictFog(clock=time){
  }
  g.globalAlpha=1;g.beginPath();closedShape(maskPoints(radius+.02));g.fill();g.restore()
  g=main;g.save();g.resetTransform();g.drawImage(wardFogCanvas,0,0,fullW,fullH);g.restore()
+ drawDistrictBoundary(radius,current)
  wardFogCount=drawn;fortressStats.fogBanks=drawn;drawFortressLayer(false,false)
+}
+function drawDistrictBoundary(radius,current){
+ const invZ=1/Math.max(.08,z)
+ g.save();g.beginPath();closedShape(curtainPoints);g.clip();g.lineJoin='round';g.lineCap='round'
+ // Ultra-subtle organic frontier between unlocked ground and fogged districts (~14%-16% opacity).
+ g.beginPath();closedShape(fogPolygon(radius+.3))
+ g.setLineDash([12*invZ,10*invZ])
+ g.strokeStyle='rgba(22,34,20,0.14)';g.lineWidth=3*invZ;g.stroke()
+ g.strokeStyle='rgba(248,232,186,0.16)';g.lineWidth=1.4*invZ;g.stroke()
+ // Faint hint of the next expansion ring (only when another ward exists).
+ if(current<15&&typeof cityRevealThresholds!=='undefined'){
+  const nextR=cityRevealThresholds[current+1]
+  if(nextR>radius+.5){
+   g.beginPath();closedShape(fogPolygon(nextR))
+   g.setLineDash([6*invZ,12*invZ])
+   g.strokeStyle='rgba(242,228,188,0.11)';g.lineWidth=1.1*invZ;g.stroke()
+  }
+ }
+ g.setLineDash([]);g.restore()
 }
 function footpath(x, y, u, v) {
   g.save()
@@ -1381,15 +1410,17 @@ function townBaseScale() {
 }
 function townMinZoom() {
   const fb=fortressBounds()
-  const fit=Math.min((W-36)/(fb.w+340),(H-150)/(fb.h+380))/townBaseScale()
-  return Math.max(.06,Math.min(1,fit))
+  const byWidth=(W-12)/(fb.w*.94)
+  const byHeight=(H-150)/(fb.h*1.62)
+  const minScale=Math.max(byWidth,byHeight)
+  return Math.max(.08,Math.min(1,minScale/townBaseScale()))
 }
 function clampTownCamera() {
   let c = cams[0]
   const minZ=townMinZoom(),fb=fortressBounds()
   c[2] = Math.max(minZ, Math.min(4.5, c[2]))
   let scale = townBaseScale() * c[2],
-    marginX=480,marginY=380,
+    marginX=160,marginY=140,
     halfW=Math.max(0,(fb.w/2+marginX)-W/(2*scale)),
     halfH=Math.max(0,(fb.h/2+marginY)-H/(2*scale))
   c[0] = Math.max(fb.cx-halfW, Math.min(fb.cx+halfW, c[0]))

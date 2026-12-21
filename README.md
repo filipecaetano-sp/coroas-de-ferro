@@ -1,3 +1,7 @@
+# Coroas de Ferro 0.32.2 — Câmera portrait, muralhas imponentes, estradas texturizadas e árvores · 21/12/2026
+
+Limite dinâmico de zoom para portrait Android, muralhas/torres/portão ampliados com fundação e sombra projetada, delimitação discreta das expansões, árvores internas 25%–40% maiores e estradas medievais suavizadas com textura real `realm_earth` e marcas de roda.
+
 # Coroas de Ferro 0.32.1 — Câmera, muralhas, estradas, obras e build Windows · 21/12/2026
 
 Refinamentos de câmera/pinça mobile, muralhas com sombra aterrada, névoa interna otimizada, estradas medievais orgânicas, barras de progresso com aceleração rápida, animação sincronizada de carrinho/carroça, tempos iniciais centralizados em `ECONOMY` e scripts nativos Windows (`build-win.cjs`, `build-win.ps1`).

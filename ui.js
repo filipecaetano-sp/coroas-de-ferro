@@ -351,7 +351,7 @@ function toggleGrid() {
 }
 function focusTownOverview(){
   const fb=fortressBounds(),targetZ=townMinZoom()
-  animateTownCamera(fb.cx,fb.cy-35,targetZ,300)
+  animateTownCamera(fb.cx,fb.cy-20,targetZ,300)
   lastHud='';hud()
 }
 function recenterTown() {
@@ -861,7 +861,7 @@ function settings() {
     ])
   show(() => [
     'Ajustes',
-    menuBanner('hero_governor',s.cityName||'Valedouro','Coroas de Ferro · v0.32.1 · Modo offline')+
+    menuBanner('hero_governor',s.cityName||'Valedouro','Coroas de Ferro · v0.32.2 · Modo offline')+
     listAction('item_royal','Área do desenvolvedor','Ferramentas de teste · acesso direto offline','ownerAccess()')+
     '<div class="settings-group"><h3>Áudio e experiência</h3>'+
     ['fx','music'].map((k,i)=>row('<label>'+ (i?'Música':'Efeitos')+'</label>','<input aria-label="'+(i?'Música':'Efeitos')+'" type="range" min="0" max="1" step=".05" value="'+audioVolume(k,i?0:.6)+'" oninput="localStorage.'+k+'=this.value">')).join('')+

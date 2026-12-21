@@ -275,72 +275,130 @@ function districtGreenery(){
     const id=flora[hash%flora.length];if(textures.has(id)&&count++<100)stamp(id,x,y,32+hash%19)
   }
 }
-function traceOrganicPath(pts,seed){
-  if(pts.length<2)return
-  g.moveTo(...pts[0])
-  if(pts.length===2){
-    const mx=(pts[0][0]+pts[1][0])/2,my=(pts[0][1]+pts[1][1])/2
-    const dx=pts[1][0]-pts[0][0],dy=pts[1][1]-pts[0][1],len=Math.hypot(dx,dy)||1
-    const j=((hash(Math.round(mx),Math.round(my),seed)%11)-5)*.55
-    g.quadraticCurveTo(mx-dy/len*j,my+dx/len*j,pts[1][0],pts[1][1])
-    return
+function smoothOrganicRoad(pts,seed){
+  if(pts.length<3)return pts.map(p=>p.slice())
+  let cur=pts.map(p=>p.slice())
+  for(let pass=0;pass<2;pass++){
+    const next=[cur[0]]
+    for(let i=0;i<cur.length-1;i++){
+      const a=cur[i],b=cur[i+1]
+      if(i>0)next.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25])
+      if(i<cur.length-2)next.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])
+    }
+    next.push(cur.at(-1))
+    cur=next
   }
-  for(let i=1;i<pts.length-1;i++){
-    const [x,y]=pts[i],[nx,ny]=pts[i+1]
-    const h=hash(Math.round(x),Math.round(y),seed)
-    const jx=((h%9)-4)*.65,jy=(((h>>>8)%9)-4)*.45
-    g.quadraticCurveTo(x+jx,y+jy,(x+nx)/2,(y+ny)/2)
+  for(let i=1;i<cur.length-1;i++){
+    const [x,y]=cur[i]
+    const phase=i*.38+seed*.7
+    cur[i]=[x+Math.sin(phase)*1.6,y+Math.cos(phase*1.1)*.9]
   }
-  g.lineTo(...pts.at(-1))
+  return cur
+}
+function roadRibbonPolygon(pts,baseHalfW,seed){
+  const left=[],right=[]
+  for(let i=0;i<pts.length;i++){
+    const prev=pts[Math.max(0,i-1)],next=pts[Math.min(pts.length-1,i+1)]
+    const dx=next[0]-prev[0],dy=next[1]-prev[1],len=Math.hypot(dx,dy)||1
+    const nx=-dy/len,ny=dx/len
+    const swell=.90+Math.sin(i*.42+seed*.3)*.12+Math.cos(i*.19-seed*.5)*.08
+    const lw=baseHalfW*(swell+Math.sin(i*.55+seed)*.09)
+    const rw=baseHalfW*(swell+Math.cos(i*.48+seed*.9)*.09)
+    left.push([pts[i][0]+nx*lw,pts[i][1]+ny*lw])
+    right.push([pts[i][0]-nx*rw,pts[i][1]-ny*rw])
+  }
+  return [...left,...right.reverse()]
+}
+function traceRibbonPath(poly){
+  if(poly.length<3)return
+  g.moveTo(...poly[0])
+  for(let i=1;i<poly.length;i++)g.lineTo(...poly[i])
+  g.closePath()
 }
 function scenicTracks(){
   rebuildRoutes()
   drawTownPaving()
-  const routes=[...villageRoutes.values(),...villagePromenades].filter(r=>r.length>1).map(r=>r.slice())
+  const rawRoutes=[...villagePromenades.filter(r=>r.length>=3)].map(r=>r.slice())
   // Join lanes to actual building entrances rather than leaving orphan ends.
   for(const [i,r] of villageRoutes){
+    if(r.length<2)continue
     const [x,y]=buildingPosition(s,i),[tx,ty]=buildingPosition(s,0)
     const head=r[0],tail=r.at(-1),ext=[]
     if(Math.hypot(tx-head[0],ty-head[1])>2)ext.push([tx,ty])
     ext.push(...r)
     if(Math.hypot(x-tail[0],y-tail[1])>2)ext.push([x,y])
-    routes.push(ext)
+    rawRoutes.push(ext)
   }
   if(cityVisible(...gateCorner,s.levels[0])&&villagePromenades[0]?.length){
     const r=villagePromenades[0],gp=cityGatePoint(s.levels[0])
-    if(Math.hypot(r.at(-1)[0]-gp[0],r.at(-1)[1]-gp[1])<180)routes.push([r.at(-1),gp])
+    if(Math.hypot(r.at(-1)[0]-gp[0],r.at(-1)[1]-gp[1])<180)rawRoutes.push([r.at(-1),gp])
   }
-  const advanced=s.levels[0]>=3,stone=advanced?pavingPattern('plaza_cobble',96):null,w=s.levels[0]>=10?27:21
-  const layers=stone
-    ?[['#3939234a',w+11],['#5a4e325c',w+5.5],['#b5a37e',w+1.5],[stone,w-1],['#5a4d3228',Math.max(4,w*.32)]]
-    :[['#44452748',27],['#6f5b3855',21],['#a68b5a90',16],['#bfa472a8',11],['#8d724738',4.5]]
+  const routes=rawRoutes.map((r,ri)=>smoothOrganicRoad(r,311+ri*29))
+  const advanced=s.levels[0]>=3
+  const earthPat=pavingPattern('realm_earth',120)
+  const stonePat=advanced?pavingPattern('plaza_cobble',96):null
+  const baseHalf=s.levels[0]>=10?16.5:13.5
+  const surfacePat=stonePat||earthPat
   g.save();g.lineCap='round';g.lineJoin='round'
-  for(let li=0;li<layers.length;li++){
-    const [color,lw]=layers[li]
-    g.beginPath();g.strokeStyle=color;g.lineWidth=lw
-    for(let ri=0;ri<routes.length;ri++)traceOrganicPath(routes[ri],307+ri*17+li*3)
-    g.stroke()
+  // 1) Organic grass->earth transition halo
+  g.beginPath()
+  for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf*1.65,701+ri*19))
+  g.fillStyle='#3f4b2548';g.fill()
+  // 2) Worn soil shoulder
+  g.beginPath()
+  for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf*1.24,809+ri*19))
+  g.fillStyle='#66523168';g.fill()
+  // 3) Main textured dirt/cobble road bed
+  g.beginPath()
+  for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf,911+ri*19))
+  g.fillStyle=stonePat?'#9b8e73':'#8d7348';g.fill()
+  if(surfacePat){g.globalAlpha=stonePat?.92:.95;g.fillStyle=surfacePat;g.fill();g.globalAlpha=1}
+  // 4) Softly compacted inner crown
+  g.beginPath()
+  for(let ri=0;ri<routes.length;ri++)traceRibbonPath(roadRibbonPolygon(routes[ri],baseHalf*.52,997+ri*19))
+  g.fillStyle=stonePat?'#bdb19528':'#bfa37345';g.fill()
+  // 5) Organic textured clearings at building entrances and route junctions
+  const junctions=[]
+  for(const r of rawRoutes){if(r.length>=2){junctions.push(r[0]);junctions.push(r.at(-1))}}
+  for(const [jx,jy] of junctions){
+    if(!onCamera(jx,jy,65))continue
+    g.save();g.beginPath();g.ellipse(jx,jy,baseHalf*1.45,baseHalf*.95,0,0,Math.PI*2)
+    g.fillStyle='#66523142';g.fill()
+    g.beginPath();g.ellipse(jx,jy,baseHalf*1.12,baseHalf*.72,0,0,Math.PI*2)
+    g.fillStyle=surfacePat||'#8d7348';g.globalAlpha=.88;g.fill();g.restore()
   }
-  // Subtle wheel ruts and deterministic pebbles/wear tufts along unpaved verges.
+  // 6) Paired cart wheel ruts following the smoothed curve
+  for(let ri=0;ri<routes.length;ri++){
+    const r=routes[ri],rutOff=stonePat?4.8:3.7
+    for(const side of [-1,1]){
+      g.beginPath()
+      for(let i=0;i<r.length;i++){
+        const prev=r[Math.max(0,i-1)],next=r[Math.min(r.length-1,i+1)]
+        const dx=next[0]-prev[0],dy=next[1]-prev[1],len=Math.hypot(dx,dy)||1
+        const rx=r[i][0]+(-dy/len)*rutOff*side,ry=r[i][1]+(dx/len)*rutOff*side
+        if(i===0)g.moveTo(rx,ry);else g.lineTo(rx,ry)
+      }
+      g.strokeStyle=stonePat?'#3c362426':'#503c2142';g.lineWidth=1.7;g.stroke()
+    }
+  }
+  // 7) Deterministic verge stones, worn dirt patches, and grass tufts
+  const vergeProps=['terrain_pedras_musgo','terrain_capim_baixo','terrain_solo_gasto']
   for(let ri=0;ri<routes.length;ri++){
     const r=routes[ri]
-    for(let i=1;i<r.length;i++){
+    for(let i=1;i<r.length;i+=2){
       const [ax,ay]=r[i-1],[bx,by]=r[i],dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)
-      if(len<10||!onCamera((ax+bx)/2,(ay+by)/2,60))continue
-      const nx=-dy/len,ny=dx/len,h=hash(Math.round(ax),Math.round(ay),521+ri)
-      if(!advanced||h%3===0){
-        const rutOff=stone?5.2:3.6
-        g.strokeStyle=stone?'#3d382624':'#5e492a38';g.lineWidth=1.4
-        g.beginPath()
-        g.moveTo(ax+nx*rutOff,ay+ny*rutOff);g.lineTo(bx+nx*rutOff,by+ny*rutOff)
-        g.moveTo(ax-nx*rutOff,ay-ny*rutOff);g.lineTo(bx-nx*rutOff,by-ny*rutOff)
-        g.stroke()
+      if(len<4||!onCamera((ax+bx)/2,(ay+by)/2,65))continue
+      const nx=-dy/len,ny=dx/len,h=hash(Math.round(ax),Math.round(ay),1201+ri)
+      if(h%3===0){
+        const side=h&1?1:-1,edge=baseHalf*(1.05+((h>>>5)%4)*.14)
+        const px=ax+dx*.5+nx*side*edge,py=ay+dy*.5+ny*side*edge
+        const prop=vergeProps[(h>>>9)%vergeProps.length]
+        if(textures.has(prop))stamp(prop,px,py+4,16+(h%12),!!(h&4))
+        else{oval('#756a4e88',px,py,1.8,1.1);oval('#3f4f2860',px+nx*side*2.6,py+ny*side*2.6,2.2,1.2)}
       }
-      if(h%2===0){
-        const f=((h>>>6)%7+2)/10,side=h&1?1:-1,edge=(stone?w*.56:9.5)+(h>>>10)%4
-        const px=ax+dx*f+nx*side*edge,py=ay+dy*f+ny*side*edge
-        oval(h%5?'#7f745878':'#cfc09d75',px,py,1.3+(h%3)*.6,.9+(h%2)*.4)
-        if(h%4===0)oval('#3f4f2855',px+nx*side*2.6,py+ny*side*2.6,1.8,1.1)
+      if(h%5===0){
+        const px=ax+dx*.4+nx*((h%7)-3),py=ay+dy*.4+ny*((h%5)-2)
+        oval(h%2?'#6c5a3f66':'#cbb99255',px,py,1.4+(h%2)*.5,.9)
       }
     }
   }

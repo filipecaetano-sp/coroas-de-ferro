@@ -55,3 +55,10 @@ Registro objetivo de decisões permanentes para evitar retrabalho entre sessões
 - O cliente `OneDrive.exe` (`Account=Personal`, `C:\Users\Filipe Windows 11\OneDrive`) sincroniza apenas `Coroas de Ferro\Coroas-de-Ferro-Latest.apk`.
 - Remote `origin` fixado em `https://filipecaetano-sp@github.com/filipecaetano-sp/coroas-de-ferro.git` para autenticar sempre na conta correta sem intervenção manual.
 - Energia do Windows validada em `Desempenho Máximo` com `STANDBYIDLE=0` e `HIBERNATEIDLE=0`.
+
+## D-014 — Reformulação visual da fortaleza e câmera portrait (`v0.32.2`)
+- `townMinZoom()` agora usa `Math.max(byWidth, byHeight)` baseado em `fortressBounds()` para eliminar o zoom out excessivo em portrait Android (mantendo a fortaleza ocupando a largura útil com margens `160`/`140`).
+- Muralhas, torres e portão ampliados (`w*1.44`/`stretch 1.65+`, torres `132+`/`1.32+`, portão `245+`/`1.28`) com fundação de talude em 3 camadas; sombra projetada desenhada apenas no passe `interactive=true` para não vazar sobre a névoa.
+- `drawDistrictBoundary()` traça o limite orgânico da expansão atual (`14%–16%`) e do próximo anel (`11%`) dentro de `curtainPoints`.
+- Árvores internas ampliadas ~35% (`118 + h%92`) com variação sub-célula e sombra de copa aterrada.
+- `scenicTracks()` reformulado com `smoothOrganicRoad()` (Chaikin suave) + `roadRibbonPolygon()` (largura variável orgânica) preenchido com textura real `realm_earth` (e `plaza_cobble` nv. 3+), marcas duplas de roda, clareiras de junção e pedrinhas/solo gasto nas margens, sem duplicar rotas.
