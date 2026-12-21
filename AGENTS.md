@@ -4,6 +4,8 @@ Regras permanentes para agentes que continuam o desenvolvimento deste repositór
 
 ## Identificação
 - Repositório oficial: `https://github.com/filipecaetano-sp/coroas-de-ferro` (`main`).
+- Remote local `origin`: `https://filipecaetano-sp@github.com/filipecaetano-sp/coroas-de-ferro.git`.
+- Caminho local oficial do repositório: `C:\Users\Filipe Windows 11\Documents\GitHub\coroas-de-ferro` (fora do OneDrive após desativação do backup de Documentos; a pasta antiga `OneDrive\Documentos\GitHub\coroas-de-ferro` ficou vazia e não deve ser usada).
 - Versão base de continuidade: `0.32.0` (21/12/2026) — Vale fortificado e Farol.
 - Identificador Android permanente: `br.com.valedouro.coroas.v2`.
 - Idioma do jogo e da documentação: português brasileiro (PT-BR).
@@ -36,6 +38,7 @@ Regras permanentes para agentes que continuam o desenvolvimento deste repositór
 - Manter **somente o APK mais recente** na pasta principal; mover versões anteriores para a subpasta `Histórico` (`%USERPROFILE%\Downloads\Coroas de Ferro\Histórico`).
 - Pasta de distribuição privada no OneDrive: resolver via Registro (`HKCU:\Software\Microsoft\OneDrive\Accounts\*` -> `UserFolder`), com fallback para `%OneDriveConsumer%`, `%OneDrive%` ou `%USERPROFILE%\OneDrive`, subpasta `Coroas de Ferro`. Sempre que gerar e validar um novo APK, copiar automaticamente também como `Coroas-de-Ferro-Latest.apk` nessa pasta, substituindo a versão anterior para download direto no Android.
 - **Verificação honesta de nuvem:** nunca afirmar que o APK foi sincronizado no OneDrive sem confirmar que `OneDrive.exe` está instalado, autenticado e em execução (ou confirmar o arquivo diretamente no OneDrive Web).
+- **Ambiente remoto validado (21/12/2026):** `OneDrive.exe` instalado e ativo (`Account=Personal`, `UserFolder=C:\Users\Filipe Windows 11\OneDrive`), sincronizando exclusivamente `Coroas de Ferro\Coroas-de-Ferro-Latest.apk` sem necessidade de navegador. Energia do Windows em `Desempenho Máximo`, com suspensão e hibernação desativadas (`STANDBYIDLE=0`, `HIBERNATEIDLE=0`).
 - Nunca armazenar ou sincronizar chaves privadas, keystores ou senhas de assinatura na pasta do OneDrive.
 - Não disponibilizar HTML, ZIP, código-fonte, relatórios ou documentação para download, salvo solicitação explícita do proprietário.
 - Preservar a assinatura original, o identificador `br.com.valedouro.coroas.v2` e a compatibilidade com saves existentes.

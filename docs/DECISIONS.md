@@ -49,3 +49,9 @@ Registro objetivo de decisões permanentes para evitar retrabalho entre sessões
 ## D-012 — Nova identidade de assinatura permanente local (`v0.32.1`)
 - Mediante autorização explícita do proprietário em 21/12/2026, foi gerada uma nova chave PKCS12 RSA-3072 permanente em `%LOCALAPPDATA%\Coroas-de-Ferro-Signing\` (fora do Git e do OneDrive), com fingerprint público SHA-256 `048df8173fb96d08755f9a04212b0bffb1778ea2d8c77cfd9a69e072e04a430b`.
 - `build-win.ps1` reutiliza essa mesma chave automaticamente em todas as próximas versões (mantendo `br.com.valedouro.coroas.v2` e nunca criando nova chave silenciosamente). Para instalar a `v0.32.1` sobre uma instalação antiga assinada com a chave anterior, é necessário desinstalar a versão antiga uma única vez.
+
+## D-013 — Ambiente remoto nativo e repositório fora do OneDrive (21/12/2026)
+- Após desativar o backup de pastas pessoais no cliente oficial do OneDrive, o repositório oficial passou a residir em `C:\Users\Filipe Windows 11\Documents\GitHub\coroas-de-ferro` (fora da nuvem, evitando sincronizar `.git` e `node_modules`). A pasta antiga `OneDrive\Documentos\GitHub\coroas-de-ferro` ficou vazia e não é mais utilizada.
+- O cliente `OneDrive.exe` (`Account=Personal`, `C:\Users\Filipe Windows 11\OneDrive`) sincroniza apenas `Coroas de Ferro\Coroas-de-Ferro-Latest.apk`.
+- Remote `origin` fixado em `https://filipecaetano-sp@github.com/filipecaetano-sp/coroas-de-ferro.git` para autenticar sempre na conta correta sem intervenção manual.
+- Energia do Windows validada em `Desempenho Máximo` com `STANDBYIDLE=0` e `HIBERNATEIDLE=0`.
