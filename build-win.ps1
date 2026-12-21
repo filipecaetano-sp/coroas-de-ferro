@@ -66,7 +66,9 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $htmlPath = Join-Path $Root "Coroas-de-Ferro.html"
-$apkPath = Join-Path $Root "Coroas-de-Ferro.apk"
+$deliveryDir = Join-Path $env:USERPROFILE "Downloads\Coroas de Ferro"
+$historyDir = Join-Path $deliveryDir "Histórico"
+$deliveredApkPath = $null
 $apkGenerated = $false
 
 $hasKeyVars = (-not [string]::IsNullOrWhiteSpace($env:KEY)) -and (-not [string]::IsNullOrWhiteSpace($env:KEY_PASSWORD_FILE))
@@ -87,26 +89,62 @@ if ($BuildApk -or $hasKeyVars) {
     if ($pkg -ne "br.com.valedouro.coroas.v2") {
       throw "Package Android inesperado: $pkg (esperado: br.com.valedouro.coroas.v2)."
     }
-    Write-Host "[apk] Gerando APK package=$pkg version=$version code=$code..."
-    $pyArgs = @("android/repack.py", "build", "android/wrapper.zip", "Coroas-de-Ferro.html", $env:KEY, $env:KEY_PASSWORD_FILE, "Coroas-de-Ferro.apk", "--code", $code, "--version", $version)
+
+    $apkFileName = "Coroas-de-Ferro-v$version.apk"
+    $outDir = Join-Path $Root "out"
+    New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+    $tempApkPath = Join-Path $outDir $apkFileName
+    if (Test-Path $tempApkPath) { Remove-Item -Force $tempApkPath }
+
+    Write-Host "[apk] Gerando APK temporario package=$pkg version=$version code=$code..."
+    $pyArgs = @("android/repack.py", "build", "android/wrapper.zip", "Coroas-de-Ferro.html", $env:KEY, $env:KEY_PASSWORD_FILE, $tempApkPath, "--code", $code, "--version", $version)
     if ((Split-Path -Leaf $pythonExe) -eq "py.exe") {
       & $pythonExe -3 @pyArgs
     } else {
       & $pythonExe @pyArgs
     }
-    if ($LASTEXITCODE -ne 0) {
-      throw "android/repack.py falhou com codigo $LASTEXITCODE."
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $tempApkPath)) {
+      if (Test-Path $tempApkPath) { Remove-Item -Force $tempApkPath }
+      throw "android/repack.py build falhou com codigo $LASTEXITCODE. Nenhum APK foi disponibilizado."
     }
-    $apkGenerated = Test-Path $apkPath
+
+    Write-Host "[apk] Validando assinatura v2 e integridade ZIP..." -ForegroundColor Cyan
+    $verifyArgs = @("android/repack.py", "verify", $tempApkPath)
+    if ((Split-Path -Leaf $pythonExe) -eq "py.exe") {
+      & $pythonExe -3 @verifyArgs
+    } else {
+      & $pythonExe @verifyArgs
+    }
+    if ($LASTEXITCODE -ne 0) {
+      Remove-Item -Force $tempApkPath
+      throw "Verificacao criptografica do APK falhou. Arquivo temporario descartado."
+    }
+
+    New-Item -ItemType Directory -Force -Path $deliveryDir | Out-Null
+    New-Item -ItemType Directory -Force -Path $historyDir | Out-Null
+    Get-ChildItem -Path $deliveryDir -File -Filter "Coroas-de-Ferro*.apk" | ForEach-Object {
+      $dest = Join-Path $historyDir $_.Name
+      if (Test-Path $dest) {
+        $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+        $dest = Join-Path $historyDir ("{0}-{1}{2}" -f $_.BaseName, $stamp, $_.Extension)
+      }
+      Move-Item -Path $_.FullName -Destination $dest
+      Write-Host "[apk] Versao anterior movida para Historico: $dest"
+    }
+
+    $deliveredApkPath = Join-Path $deliveryDir $apkFileName
+    Move-Item -Path $tempApkPath -Destination $deliveredApkPath -Force
+    $apkGenerated = Test-Path $deliveredApkPath
   }
 }
 
-Write-Host "`n=== Artefatos ===" -ForegroundColor Cyan
-Write-Host "HTML: $htmlPath"
+Write-Host "`n=== Entrega ===" -ForegroundColor Cyan
 if ($apkGenerated) {
-  Write-Host "APK:  $apkPath ($((Get-Item $apkPath).Length) bytes)"
+  Write-Host "APK:  $deliveredApkPath ($((Get-Item $deliveredApkPath).Length) bytes)"
 } elseif ($BuildApk) {
   Write-Host "APK:  Nao gerado (ver avisos acima)." -ForegroundColor Yellow
+} else {
+  Write-Host "HTML interno gerado: $htmlPath"
 }
 
 if ($Push) {

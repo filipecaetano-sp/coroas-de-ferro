@@ -40,3 +40,7 @@ Registro objetivo de decisões permanentes para evitar retrabalho entre sessões
 - `ECONOMY.pioneerRates` centralizado em `[340, 400, 270, 200]` (`catalog.ts` / `domain.ts`), reduzindo a progressão inicial do Castelo 5 de `57,04 h` para `20,41 h` (Castelo 2 em `0,55 h`, 3 em `3,38 h`, 4 em `9,42 h`) sem alterar a economia clássica (`[720, 900, 540, 360]`) nem `advancedPlan` (nv. 11–40).
 - `valley-domain-test.cjs` e `crown-layout-test.cjs` usam Python `zipfile` (com fallback para `unzip`) para rodar nativamente no Windows; `crown-layout-test.cjs` constrói o save legado 26×26 via `legacyGround` quando não recebe um APK v0.29 externo.
 - `economy-ui-test.cjs` recebeu os stubs `architectureName`/`architectureRange` que faltavam no mock (funções já existentes em `sprites.js`).
+
+## D-011 — Entrega permanente de APKs em `Downloads\Coroas de Ferro`
+- `build-win.ps1` automatiza: geração temporária em `out/Coroas-de-Ferro-v<versão>.apk`, validação criptográfica v2 via `android/repack.py verify` (removendo o temporário e abortando se inválido), arquivamento de versões anteriores na subpasta `Histórico` (com sufixo de timestamp em caso de conflito de nome) e movimentação do APK mais recente para `%USERPROFILE%\Downloads\Coroas de Ferro\Coroas-de-Ferro-v<versão>.apk`.
+- Regras permanentes registradas em `AGENTS.md`: entregar apenas o APK (nome versionado) e resposta final enxuta, mantendo o HTML/artefatos internos fora de links de download salvo solicitação explícita.

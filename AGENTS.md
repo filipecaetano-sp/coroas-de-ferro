@@ -24,5 +24,19 @@ Regras permanentes para agentes que continuam o desenvolvimento deste repositór
 
 ## Compilação principal
 - Domínio TS -> JS: `node compile-core.cjs` (ou `tsc` via `build.sh`).
-- Pacote HTML completo: `bash build.sh`.
-- Android APK: `bash android.sh` (exige `KEY` e `KEY_PASSWORD_FILE` privados fora do repositório).
+- Pacote HTML completo: `bash build.sh` (ou `node build-win.cjs` no Windows).
+- Android APK: `bash android.sh` (ou `build-win.ps1 -BuildApk` no Windows; exige `KEY` e `KEY_PASSWORD_FILE` privados fora do repositório).
+
+## Entrega e organização de artefatos (Android)
+- Plataforma principal de testes: **Android**.
+- Sempre que realizar alterações no jogo: compilar, testar e gerar automaticamente o APK atualizado.
+- Disponibilizar **somente o APK** como arquivo para download na resposta final.
+- Padrão de nome automático conforme a versão do manifesto: `Coroas-de-Ferro-v<versão>.apk` (ex.: `Coroas-de-Ferro-v0.32.1.apk`).
+- Pasta de entrega permanente: `%USERPROFILE%\Downloads\Coroas de Ferro`.
+- Manter **somente o APK mais recente** na pasta principal; mover versões anteriores para a subpasta `Histórico` (`%USERPROFILE%\Downloads\Coroas de Ferro\Histórico`).
+- Não disponibilizar HTML, ZIP, código-fonte, relatórios ou documentação para download, salvo solicitação explícita do proprietário.
+- Preservar a assinatura original, o identificador `br.com.valedouro.coroas.v2` e a compatibilidade com saves existentes.
+- Atualizar automaticamente o GitHub (`main`, sem `force push`) após os testes.
+- Nunca incluir credenciais ou chaves privadas no repositório.
+- Formato da resposta final de entrega: apenas **versão**, **resumo curto das alterações**, **resultado dos testes**, **status do GitHub** e o **APK para download**.
+- Em caso de falha na compilação ou assinatura: resolver autonomamente quando possível e **nunca** disponibilizar um APK inválido.
