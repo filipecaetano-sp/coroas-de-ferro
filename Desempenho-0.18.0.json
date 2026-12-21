@@ -1,0 +1,62 @@
+{
+  "stats": {
+    "pan": {
+      "old": {
+        "meanMs": 28.3,
+        "totalMs": 679.2,
+        "maxMs": 48.6,
+        "bakes": 24,
+        "frames": 24
+      },
+      "new": {
+        "meanMs": 0.32,
+        "totalMs": 7.7,
+        "maxMs": 1.8,
+        "bakes": 0,
+        "frames": 24
+      }
+    },
+    "zoom": {
+      "old": {
+        "meanMs": 29.33,
+        "totalMs": 528,
+        "maxMs": 42.9,
+        "bakes": 18,
+        "frames": 18
+      },
+      "new": {
+        "meanMs": 3.26,
+        "totalMs": 58.6,
+        "maxMs": 54.1,
+        "bakes": 1,
+        "frames": 18
+      }
+    },
+    "capital": {
+      "old": {
+        "meanMs": 33.43,
+        "totalMs": 601.7,
+        "maxMs": 36.3,
+        "bakes": 18,
+        "frames": 18
+      },
+      "new": {
+        "meanMs": 0.39,
+        "totalMs": 7,
+        "maxMs": 1.7,
+        "bakes": 0,
+        "frames": 18
+      }
+    }
+  },
+  "metrics": {
+    "bakes": 15,
+    "reuses": 62,
+    "presents": 77,
+    "overlayFrames": 1,
+    "bakeMs": 138.60083699999979,
+    "lastBakeMs": 7.517703000000438,
+    "cachePixels": 1909620
+  },
+  "note": "Trabalho de CPU/Canvas em laboratório; o compositor CSS não é simulado e estes tempos não são FPS de Android."
+}

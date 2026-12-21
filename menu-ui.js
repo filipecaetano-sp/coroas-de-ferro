@@ -1,0 +1,97 @@
+// Presentation helpers shared by the existing domain-driven panels.
+// Every art ID points at an original, locally bundled sprite.
+const motionOn = () => !low && !matchMedia('(prefers-reduced-motion: reduce)').matches
+function syncMenuMotion(){document.body.classList.toggle('reduced-motion',!motionOn())}
+function menuTheme(title,html) {
+  if (html.includes('class="constructionGrid"') || html.includes('class="parcel-details"')) return ['gold','medal_city']
+  if (/Inventário|Acesso do proprietário|Administração|Área do desenvolvedor/.test(title)) return [title==='Inventário'?'arcane':'gold',title==='Inventário'?'item_supplies':'item_royal']
+  if (html.includes('class="itemDetail ')) return ['arcane','item_supplies']
+  if (/Capital Imperial/.test(title)) return ['gold','imperial_capital']
+  if (/Comandantes|Formações e campanhas|Acampamentos do reino/.test(title)) return ['military','hero_lia']
+  if (/Tropas de defesa|Guarnição|Defesa|Expedição|Invas|Combate|Batalha|Vitória|Derrota|Ataque/.test(title)) return ['military','medal_army']
+  if (/Aliança|Loja da aliança/.test(title)) return ['nature',crestArt(s.region.clan)]
+  if (/Embaixada|Territórios|Capital|Classificação|Fronteiras|Mapa/.test(title)) return ['nature','medal_map']
+  if (/Armazém|Recursos|Planejamento econômico/.test(title)) return ['nature','hud_wood']
+  if (/Missões|Eventos/.test(title)) return ['gold','medal_event']
+  if (/Coroas de Ferro|Reino de teste|Ajustes|Evolução do governante/.test(title)) return ['gold','hero_governor']
+  return ['blue',null]
+}
+function menuBanner(id,title,description) {
+  return '<div class="menu-banner">'+portrait(id,'banner-art')+'<div><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></div></div>'
+}
+function listAction(id,title,detail,action,css=''){
+  const art=navArt(action,id)
+  return '<button class="menu-list visual-action '+css+'" aria-label="'+esc(title+(detail?' · '+detail:''))+'" title="'+esc(title)+'" data-hint="'+esc(title+(detail?' · '+detail:''))+'" onclick="'+action+'">'+(art?portrait(art,'list-art'):'')+'<span class="list-text"><span class="list-title">'+esc(title)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><span class="list-chevron" aria-hidden="true">›</span></button>'
+}
+function statStrip(values){
+  return '<div class="stat-strip">'+values.map(([label,value])=>'<div><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>').join('')+'</div>'
+}
+function navCount(n,gold=false) {
+  return n>0?'<span class="nav-count'+(gold?' gold':'')+'">'+(n>99?'99+':n)+'</span>':''
+}
+function animateCards(){
+  if(!motionOn())return
+  const cards=aside.querySelectorAll('.constructionCard,.itemCard,.mission-card,.menu-list,.resource-card,.officer-card,.activity-task,.activity-prize,.royal-role,.formation-option,.alliance-offer,.campaign-target')
+  Array.from(cards).slice(0,9).forEach((card,i)=>card.animate([
+    {opacity:.25,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}
+  ],{duration:190,delay:i*18,easing:'ease-out',fill:'backwards'}))
+}
+function animateMenu(fromOpen) {
+  if(!motionOn())return
+  for(const a of aside.getAnimations())a.cancel()
+  // Keep animation composited, run only on deliberate navigation, not polling.
+  aside.animate(fromOpen?[{opacity:.55,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}]:[{opacity:.3,transform:'translateY(25px)'},{opacity:1,transform:'translateY(0)'}],{duration:fromOpen?170:240,easing:'cubic-bezier(.2,.75,.25,1)'})
+  animateCards()
+}
+// Confirmed HUD state changes receive one short pulse, not a constant glow.
+function pulseResourceChanges(previous,next){
+  if(!motionOn()||!previous||!next)return
+  const vals=document.querySelectorAll('header .resourceAmount')
+  ;[power(next)-power(previous),...next.r.map((n,i)=>n-previous.r[i])].forEach((d,i)=>{
+    if(d>0&&vals[i])vals[i].animate([{color:'#9cfac7',transform:'scale(1.10)'},{color:'#fff2d2',transform:'scale(1)'}],{duration:550,easing:'ease-out'})
+  })
+}
+// Navigation glyphs have semantic equivalents, kept as accessible names and
+// long-press labels. Detailed transactional controls keep readable text.
+const navMedals={progressionUI:'medal_crown',activityUI:'medal_event',missionList:'medal_book',construction:'medal_build',resources:'medal_collect',economyUI:'medal_collect',army:'medal_army',strategyUI:'medal_target',officersUI:'hero_lia',defense:'medal_alliance',bag:'medal_bag',mail:'medal_mail',alliance:'medal_alliance',landUI:'medal_target',capitalUI:'medal_crown',ranks:'medal_event',searchMap:'medal_search',ownerAccess:'medal_settings',settings:'medal_settings'}
+function navArt(action,fallback){const cmd=action.split('(')[0];return navMedals[cmd]||fallback}
+function toggleIconLabels(){localStorage.iconLabels=localStorage.iconLabels==='1'?'0':'1';document.body.classList.toggle('show-icon-labels',localStorage.iconLabels==='1');cacheKey='';realmViewKey='';realmBlockerKey='';render()}
+function decorateVisualMenus(){
+  // Convert browsing-only list entries to a pictorial grid. Do not iconize
+  // confirm/cancel, network forms, settings sliders or financial quantities.
+  const tabs=[...aside.querySelectorAll('.catalog-filters button,.invTabs .invTab')]
+  const buildTab=['medal_grid','medal_build','medal_city','medal_alliance']
+  const bagTab=['medal_grid','medal_collect','medal_queue','medal_alliance','hero_lia','medal_army','medal_bag']
+  for(const b of tabs){
+    const label=b.textContent.trim(),group=b.parentElement,idx=[...group.children].indexOf(b),id=(b.classList.contains('invTab')?bagTab:buildTab)[idx]
+    if(!id||!textures.has(id))continue
+    b.setAttribute('aria-label',label);b.title=label;b.dataset.hint=label;b.classList.add('pictorial-tab')
+    b.innerHTML=portrait(id,'tab-medal')+'<span class="icon-caption">'+esc(label)+'</span>'
+  }
+  for(const b of aside.querySelectorAll('.itemCard')){
+    const label=b.querySelector('.itemName')?.textContent||'Item'
+    b.setAttribute('aria-label',label+' '+(b.querySelector('.itemQty')?.textContent||''));b.title=label;b.dataset.hint=label
+  }
+  // A run of illustrated navigation entries becomes a grouped visual grid;
+  // leave isolated entries with descriptive context, not cryptic unlabeled art.
+  const children=[...aside.children];let run=[]
+  function flush(){
+    if(run.length>=2){
+      const grid=document.createElement('div');grid.className='visual-menu-grid';aside.insertBefore(grid,run[0]);for(const b of run)grid.appendChild(b)
+    }
+    run=[]
+  }
+  for(const el of children){if(el.matches('button.visual-action')&&el.querySelector('.list-art'))run.push(el);else flush()}flush()
+}
+document.body.classList.toggle('show-icon-labels',localStorage.iconLabels==='1')
+let hintTimer,hintTarget,hintConsumed=false,hintOrigin
+function cancelIconHint(){clearTimeout(hintTimer);hintTimer=0}
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest?.('[data-hint]');cancelIconHint();hintTarget=el;hintConsumed=false
+  if(!el||e.pointerType==='mouse')return
+  hintOrigin=[e.clientX,e.clientY]
+  hintTimer=setTimeout(()=>{if(el.isConnected){hintConsumed=true;toast(el.dataset.hint)}},600)
+},{passive:true})
+document.addEventListener('pointermove',e=>{if(hintTimer&&hintOrigin&&Math.hypot(e.clientX-hintOrigin[0],e.clientY-hintOrigin[1])>9)cancelIconHint()},{passive:true})
+for(const type of ['pointerup','pointercancel'])document.addEventListener(type,cancelIconHint,{passive:true})
+document.addEventListener('click',e=>{if(hintConsumed&&hintTarget?.contains(e.target)){e.preventDefault();e.stopImmediatePropagation()}hintConsumed=false;hintTarget=null},true)

@@ -1,0 +1,173 @@
+{
+  "frames": {
+    "hero_lia": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 308,
+        "h": 308
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hero_breno": {
+      "frame": {
+        "x": 319,
+        "y": 3,
+        "w": 309,
+        "h": 309
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hero_iris": {
+      "frame": {
+        "x": 634,
+        "y": 6,
+        "w": 308,
+        "h": 306
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hero_governor": {
+      "frame": {
+        "x": 948,
+        "y": 3,
+        "w": 309,
+        "h": 309
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_alda": {
+      "frame": {
+        "x": 4,
+        "y": 312,
+        "w": 308,
+        "h": 309
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_rui": {
+      "frame": {
+        "x": 319,
+        "y": 312,
+        "w": 309,
+        "h": 309
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_iara": {
+      "frame": {
+        "x": 634,
+        "y": 312,
+        "w": 308,
+        "h": 309
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_dinis": {
+      "frame": {
+        "x": 948,
+        "y": 312,
+        "w": 309,
+        "h": 309
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_maura": {
+      "frame": {
+        "x": 4,
+        "y": 621,
+        "w": 304,
+        "h": 313
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_raul": {
+      "frame": {
+        "x": 320,
+        "y": 622,
+        "w": 308,
+        "h": 312
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_cora": {
+      "frame": {
+        "x": 634,
+        "y": 621,
+        "w": 297,
+        "h": 313
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_enzo": {
+      "frame": {
+        "x": 949,
+        "y": 621,
+        "w": 308,
+        "h": 313
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_nara": {
+      "frame": {
+        "x": 4,
+        "y": 935,
+        "w": 309,
+        "h": 312
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_gil": {
+      "frame": {
+        "x": 320,
+        "y": 934,
+        "w": 309,
+        "h": 312
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_elisa": {
+      "frame": {
+        "x": 634,
+        "y": 935,
+        "w": 308,
+        "h": 312
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "portrait_bento": {
+      "frame": {
+        "x": 949,
+        "y": 936,
+        "w": 308,
+        "h": 310
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "meta": {
+    "image": "03-Governantes-e-Comandantes.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1261,
+      "h": 1247
+    },
+    "scale": "1"
+  }
+}

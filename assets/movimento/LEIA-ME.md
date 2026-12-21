@@ -1,0 +1,2 @@
+# Movimento e efeitos 0.28.0
+48 sprites originais: 16 marreta, 8 picareta, 8 transporte de madeira e 16 nuvens de poeira/fumaça. Os PNGs das três pranchas de origem são preservados. O compilador técnico registra quadros com escala comum e pivô dos pés, preserva a transparência e monta três atlas 4×4, usados diretamente por Canvas. Os operários têm células 192×192, a fumaça células 256×256. O manifesto contém retângulos e pivôs. Os WebPs são gerados por pack.cjs. Arte original de Coroas de Ferro, sem material de outros jogos.

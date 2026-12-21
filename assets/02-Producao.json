@@ -1,0 +1,93 @@
+{
+  "frames": {
+    "serraria": {
+      "frame": {
+        "x": 38,
+        "y": 42,
+        "w": 544,
+        "h": 545
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 544,
+        "h": 545
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 545
+      }
+    },
+    "fazenda_moinho": {
+      "frame": {
+        "x": 680,
+        "y": 22,
+        "w": 536,
+        "h": 567
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 536,
+        "h": 567
+      },
+      "sourceSize": {
+        "w": 536,
+        "h": 567
+      }
+    },
+    "pedreira": {
+      "frame": {
+        "x": 27,
+        "y": 664,
+        "w": 564,
+        "h": 562
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 564,
+        "h": 562
+      },
+      "sourceSize": {
+        "w": 564,
+        "h": 562
+      }
+    },
+    "mina_ferro": {
+      "frame": {
+        "x": 645,
+        "y": 665,
+        "w": 583,
+        "h": 545
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 583,
+        "h": 545
+      },
+      "sourceSize": {
+        "w": 583,
+        "h": 545
+      }
+    }
+  },
+  "meta": {
+    "image": "02-Producao.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "scale": "1"
+  }
+}

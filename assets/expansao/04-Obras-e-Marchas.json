@@ -1,0 +1,173 @@
+{
+  "frames": {
+    "stage_foundation": {
+      "frame": {
+        "x": 14,
+        "y": 80,
+        "w": 279,
+        "h": 203
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "stage_timber": {
+      "frame": {
+        "x": 336,
+        "y": 22,
+        "w": 262,
+        "h": 263
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "stage_stone": {
+      "frame": {
+        "x": 647,
+        "y": 17,
+        "w": 272,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "worker_mason": {
+      "frame": {
+        "x": 984,
+        "y": 41,
+        "w": 242,
+        "h": 258
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "march_infantry": {
+      "frame": {
+        "x": 29,
+        "y": 342,
+        "w": 234,
+        "h": 245
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "march_archers": {
+      "frame": {
+        "x": 342,
+        "y": 359,
+        "w": 264,
+        "h": 232
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "march_cavalry": {
+      "frame": {
+        "x": 631,
+        "y": 327,
+        "w": 290,
+        "h": 262
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "march_siege": {
+      "frame": {
+        "x": 957,
+        "y": 323,
+        "w": 274,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "march_supply": {
+      "frame": {
+        "x": 11,
+        "y": 686,
+        "w": 299,
+        "h": 217
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "march_scout": {
+      "frame": {
+        "x": 360,
+        "y": 651,
+        "w": 219,
+        "h": 249
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "march_raid": {
+      "frame": {
+        "x": 648,
+        "y": 615,
+        "w": 235,
+        "h": 307
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "march_ally": {
+      "frame": {
+        "x": 972,
+        "y": 622,
+        "w": 243,
+        "h": 294
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "prop_crates": {
+      "frame": {
+        "x": 17,
+        "y": 979,
+        "w": 268,
+        "h": 251
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "prop_lantern": {
+      "frame": {
+        "x": 382,
+        "y": 959,
+        "w": 158,
+        "h": 275
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "prop_flag": {
+      "frame": {
+        "x": 703,
+        "y": 950,
+        "w": 213,
+        "h": 279
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "prop_bush": {
+      "frame": {
+        "x": 958,
+        "y": 987,
+        "w": 287,
+        "h": 233
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "meta": {
+    "image": "04-Obras-e-Marchas.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1263,
+      "h": 1246
+    },
+    "scale": "1"
+  }
+}

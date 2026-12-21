@@ -1,0 +1,362 @@
+{
+  "1": {
+    "throne": "throne_1",
+    "wall": "wall_1",
+    "tower": "tower_1",
+    "gate": "gate_1",
+    "wall_height_scale": 1.0,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "2": {
+    "throne": "throne_1",
+    "wall": "wall_1",
+    "tower": "tower_1",
+    "gate": "gate_1",
+    "wall_height_scale": 1.004,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "3": {
+    "throne": "throne_2",
+    "wall": "wall_2",
+    "tower": "tower_2",
+    "gate": "gate_2",
+    "wall_height_scale": 1.008,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "4": {
+    "throne": "throne_2",
+    "wall": "wall_2",
+    "tower": "tower_2",
+    "gate": "gate_2",
+    "wall_height_scale": 1.012,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "5": {
+    "throne": "throne_3",
+    "wall": "wall_3",
+    "tower": "tower_3",
+    "gate": "gate_3",
+    "wall_height_scale": 1.016,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "6": {
+    "throne": "throne_3",
+    "wall": "wall_3",
+    "tower": "tower_3",
+    "gate": "gate_3",
+    "wall_height_scale": 1.02,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "7": {
+    "throne": "throne_4",
+    "wall": "wall_4",
+    "tower": "tower_4",
+    "gate": "gate_4",
+    "wall_height_scale": 1.024,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "8": {
+    "throne": "throne_4",
+    "wall": "wall_4",
+    "tower": "tower_4",
+    "gate": "gate_4",
+    "wall_height_scale": 1.028,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "9": {
+    "throne": "throne_4",
+    "wall": "wall_4",
+    "tower": "tower_4",
+    "gate": "gate_4",
+    "wall_height_scale": 1.032,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "10": {
+    "throne": "throne_5",
+    "wall": "wall_5",
+    "tower": "tower_5",
+    "gate": "gate_5",
+    "wall_height_scale": 1.036,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "11": {
+    "throne": "throne_5",
+    "wall": "wall_5",
+    "tower": "tower_5",
+    "gate": "gate_5",
+    "wall_height_scale": 1.04,
+    "district": 0,
+    "perimeter": "fixed"
+  },
+  "12": {
+    "throne": "throne_5",
+    "wall": "wall_5",
+    "tower": "tower_5",
+    "gate": "gate_5",
+    "wall_height_scale": 1.044,
+    "district": 1,
+    "perimeter": "fixed"
+  },
+  "13": {
+    "throne": "throne_6",
+    "wall": "wall_6",
+    "tower": "tower_6",
+    "gate": "gate_6",
+    "wall_height_scale": 1.048,
+    "district": 1,
+    "perimeter": "fixed"
+  },
+  "14": {
+    "throne": "throne_6",
+    "wall": "wall_6",
+    "tower": "tower_6",
+    "gate": "gate_6",
+    "wall_height_scale": 1.052,
+    "district": 2,
+    "perimeter": "fixed"
+  },
+  "15": {
+    "throne": "throne_6",
+    "wall": "wall_6",
+    "tower": "tower_6",
+    "gate": "gate_6",
+    "wall_height_scale": 1.056,
+    "district": 2,
+    "perimeter": "fixed"
+  },
+  "16": {
+    "throne": "throne_6",
+    "wall": "wall_6",
+    "tower": "tower_6",
+    "gate": "gate_6",
+    "wall_height_scale": 1.06,
+    "district": 3,
+    "perimeter": "fixed"
+  },
+  "17": {
+    "throne": "throne_7",
+    "wall": "wall_7",
+    "tower": "tower_7",
+    "gate": "gate_7",
+    "wall_height_scale": 1.064,
+    "district": 3,
+    "perimeter": "fixed"
+  },
+  "18": {
+    "throne": "throne_7",
+    "wall": "wall_7",
+    "tower": "tower_7",
+    "gate": "gate_7",
+    "wall_height_scale": 1.068,
+    "district": 4,
+    "perimeter": "fixed"
+  },
+  "19": {
+    "throne": "throne_7",
+    "wall": "wall_7",
+    "tower": "tower_7",
+    "gate": "gate_7",
+    "wall_height_scale": 1.072,
+    "district": 4,
+    "perimeter": "fixed"
+  },
+  "20": {
+    "throne": "throne_7",
+    "wall": "wall_7",
+    "tower": "tower_7",
+    "gate": "gate_7",
+    "wall_height_scale": 1.076,
+    "district": 5,
+    "perimeter": "fixed"
+  },
+  "21": {
+    "throne": "throne_8",
+    "wall": "wall_8",
+    "tower": "tower_8",
+    "gate": "gate_8",
+    "wall_height_scale": 1.08,
+    "district": 5,
+    "perimeter": "fixed"
+  },
+  "22": {
+    "throne": "throne_8",
+    "wall": "wall_8",
+    "tower": "tower_8",
+    "gate": "gate_8",
+    "wall_height_scale": 1.084,
+    "district": 6,
+    "perimeter": "fixed"
+  },
+  "23": {
+    "throne": "throne_8",
+    "wall": "wall_8",
+    "tower": "tower_8",
+    "gate": "gate_8",
+    "wall_height_scale": 1.088,
+    "district": 6,
+    "perimeter": "fixed"
+  },
+  "24": {
+    "throne": "throne_8",
+    "wall": "wall_8",
+    "tower": "tower_8",
+    "gate": "gate_8",
+    "wall_height_scale": 1.092,
+    "district": 7,
+    "perimeter": "fixed"
+  },
+  "25": {
+    "throne": "throne_9",
+    "wall": "wall_9",
+    "tower": "tower_9",
+    "gate": "gate_9",
+    "wall_height_scale": 1.096,
+    "district": 7,
+    "perimeter": "fixed"
+  },
+  "26": {
+    "throne": "throne_9",
+    "wall": "wall_9",
+    "tower": "tower_9",
+    "gate": "gate_9",
+    "wall_height_scale": 1.1,
+    "district": 8,
+    "perimeter": "fixed"
+  },
+  "27": {
+    "throne": "throne_9",
+    "wall": "wall_9",
+    "tower": "tower_9",
+    "gate": "gate_9",
+    "wall_height_scale": 1.104,
+    "district": 8,
+    "perimeter": "fixed"
+  },
+  "28": {
+    "throne": "throne_9",
+    "wall": "wall_9",
+    "tower": "tower_9",
+    "gate": "gate_9",
+    "wall_height_scale": 1.108,
+    "district": 9,
+    "perimeter": "fixed"
+  },
+  "29": {
+    "throne": "throne_10",
+    "wall": "wall_10",
+    "tower": "tower_10",
+    "gate": "gate_10",
+    "wall_height_scale": 1.112,
+    "district": 9,
+    "perimeter": "fixed"
+  },
+  "30": {
+    "throne": "throne_10",
+    "wall": "wall_10",
+    "tower": "tower_10",
+    "gate": "gate_10",
+    "wall_height_scale": 1.116,
+    "district": 10,
+    "perimeter": "fixed"
+  },
+  "31": {
+    "throne": "throne_10",
+    "wall": "wall_10",
+    "tower": "tower_10",
+    "gate": "gate_10",
+    "wall_height_scale": 1.12,
+    "district": 10,
+    "perimeter": "fixed"
+  },
+  "32": {
+    "throne": "throne_10",
+    "wall": "wall_10",
+    "tower": "tower_10",
+    "gate": "gate_10",
+    "wall_height_scale": 1.124,
+    "district": 11,
+    "perimeter": "fixed"
+  },
+  "33": {
+    "throne": "throne_11",
+    "wall": "wall_11",
+    "tower": "tower_11",
+    "gate": "gate_11",
+    "wall_height_scale": 1.128,
+    "district": 11,
+    "perimeter": "fixed"
+  },
+  "34": {
+    "throne": "throne_11",
+    "wall": "wall_11",
+    "tower": "tower_11",
+    "gate": "gate_11",
+    "wall_height_scale": 1.132,
+    "district": 12,
+    "perimeter": "fixed"
+  },
+  "35": {
+    "throne": "throne_11",
+    "wall": "wall_11",
+    "tower": "tower_11",
+    "gate": "gate_11",
+    "wall_height_scale": 1.136,
+    "district": 12,
+    "perimeter": "fixed"
+  },
+  "36": {
+    "throne": "throne_11",
+    "wall": "wall_11",
+    "tower": "tower_11",
+    "gate": "gate_11",
+    "wall_height_scale": 1.14,
+    "district": 13,
+    "perimeter": "fixed"
+  },
+  "37": {
+    "throne": "throne_12",
+    "wall": "wall_12",
+    "tower": "tower_12",
+    "gate": "gate_12",
+    "wall_height_scale": 1.144,
+    "district": 13,
+    "perimeter": "fixed"
+  },
+  "38": {
+    "throne": "throne_12",
+    "wall": "wall_12",
+    "tower": "tower_12",
+    "gate": "gate_12",
+    "wall_height_scale": 1.148,
+    "district": 14,
+    "perimeter": "fixed"
+  },
+  "39": {
+    "throne": "throne_12",
+    "wall": "wall_12",
+    "tower": "tower_12",
+    "gate": "gate_12",
+    "wall_height_scale": 1.152,
+    "district": 14,
+    "perimeter": "fixed"
+  },
+  "40": {
+    "throne": "throne_12",
+    "wall": "wall_12",
+    "tower": "tower_12",
+    "gate": "gate_12",
+    "wall_height_scale": 1.156,
+    "district": 15,
+    "perimeter": "fixed"
+  }
+}

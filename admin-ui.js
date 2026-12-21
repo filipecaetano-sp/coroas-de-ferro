@@ -1,0 +1,162 @@
+// No password or role is persisted in saves/localStorage. The owner gateway
+// verifies the key and rechecks authorization on every privileged mutation.
+let adminView=null,adminTarget=0,adminOperation='resource',adminExpiryTimer,adminTab='overview',adminCategory='Todos'
+const adminOps=[
+  ['resource','Recursos'],['item','Itens do inventário'],['troops','Tropas'],
+  ['building','Construções · nível'],['research','Pesquisas · nível'],['xp','Experiência de comandante'],
+  ['shield','Proteção · horas'],['complete','Concluir filas internas'],['repair','Reparar muro'],['heal','Recuperar feridos']
+]
+async function ownerAccess(){
+  if(window.testServer&&!gateway.ownerEligible)return toast('Acesso indisponível')
+  if(!window.testServer){if(!gateway.adminAllowed())await gateway.adminLogin('');return openAdmin()}
+  if(gateway.adminAllowed())return openAdmin()
+  show(()=>['Acesso do proprietário',
+    '<div class="adminLock">'+portrait('item_royal','adminCrown')+'<b>Conta do proprietário</b><small>Filipe · Administração</small></div>'+
+    '<p>Informe a chave privada entregue com o jogo. A sessão administrativa expira em 15 minutos.</p>'+
+    '<label class="invLabel" for="ownerKey">Chave de acesso</label><input id="ownerKey" type="password" autocomplete="off" maxlength="128" placeholder="Chave privada" onkeydown="if(event.key===\'Enter\')ownerLogin()">'+
+    go('Desbloquear','ownerLogin()')+
+    '<small>'+(window.testServer?'A autorização é verificada pelo servidor local.':'Modo offline: proteção contra acesso comum, não contra alterações nos arquivos do jogo.')+'</small>'
+  ])
+}
+let ownerSigningIn=false
+async function ownerLogin(){
+  if(ownerSigningIn)return
+  const input=$('#ownerKey');if(!input||!input.value)return toast('Informe a chave')
+  const key=input.value.trim();input.value='';ownerSigningIn=true
+  try{
+    if(!await gateway.adminLogin(key))return toast('Chave inválida ou acesso temporariamente bloqueado')
+    await openAdmin()
+    clearTimeout(adminExpiryTimer)
+    adminExpiryTimer=setTimeout(()=>{ownerLock(true)},ownerSessionMs)
+  }catch{toast('Não foi possível autenticar.')}finally{ownerSigningIn=false}
+}
+async function ownerLock(expired=false){
+  clearTimeout(adminExpiryTimer)
+  try{await gateway.adminLogout()}catch{}
+  adminView=null
+  if($('#adminForm'))closeAll()
+  toast(expired?'Sessão administrativa expirada':'Administração bloqueada')
+}
+async function openAdmin(){
+  if(!gateway.adminAllowed())return ownerAccess()
+  try{
+    adminView=await gateway.adminData()
+    if(!adminView.players.some(p=>p.id===adminTarget))adminTarget=0
+    show(adminPanel,false)
+  }catch{adminView=null;toast('Sessão administrativa indisponível')}
+}
+function adminPanel(){
+  if(!gateway.adminAllowed()||!adminView)return ['Painel indisponível',go('Abrir painel','ownerAccess()')]
+  const p=adminView.players.find(x=>x.id===adminTarget)
+  const options=(a,selected)=>a.map(([v,label])=>'<option value="'+esc(v)+'"'+(v===selected?' selected':'')+'>'+esc(label)+'</option>').join('')
+  const list=adminOperation==='resource'?goods.map((v,i)=>[i,v+' · '+p.resources[i]+' + reserva '+p.pending[i]]):
+    adminOperation==='item'?itemCatalog.filter(d=>adminCategory==='Todos'||d.category===adminCategory).map(d=>[d.id,d.name+' · '+p.inventory[d.id]]):
+    adminOperation==='troops'?units.map((v,i)=>[i,v+' · '+p.troops[i]]):
+    adminOperation==='building'?names.map((v,i)=>[i,v+' · Nv. '+p.levels[i]]):
+    adminOperation==='research'?research.map((v,i)=>[i,v+' · Nv. '+p.tech[i]]):
+    adminOperation==='xp'?officers.map((v,i)=>[i,v+' · '+p.xp[i]+' XP']):[]
+  const isDelta=['resource','item','troops','xp'].includes(adminOperation)
+  const withValue=isDelta||['shield','building','research'].includes(adminOperation)
+  let min=isDelta?-100000:adminOperation==='building'?1:0,max=isDelta?100000:adminOperation==='shield'?72:MAX_LEVEL
+  if(['xp','item'].includes(adminOperation)){min=-10000;max=10000}
+  const num=n=>Number(n||0).toLocaleString('pt-BR')
+  const tab=(key,label)=>btn(label,"adminTab='"+key+"';render()",adminTab===key?'invTab active':'invTab')
+  const quick=(label,action,n,icon)=>btn(portrait(icon,'adminQuickIcon')+'<b>'+label+'</b>',"adminQuick('"+action+"',"+n+")",'adminQuick')
+  const selector='<label class="invLabel">Jogador ou cidade</label><select id="adminPlayer" onchange="adminTarget=Number(this.value);render()">'+options(adminView.players.map(v=>[v.id,v.name]),adminTarget)+'</select>'
+  const stats='<div class="adminStats"><div><small>Castelo</small><b>Nv. '+p.levels[0]+'</b></div><div><small>Poder</small><b>'+num(p.power)+'</b></div><div><small>Filas</small><b>'+p.jobs+'</b></div></div>'+
+    '<div class="adminStats"><div><small>Exército</small><b>'+num(sum(p.troops))+'</b><small>Limite: '+num(p.armyCapacity)+'</small></div><div><small>Feridos</small><b>'+num(sum(p.hurt))+'</b></div><div><small>Jogador</small><b>Nv. '+p.lordLevel+'</b></div></div>'+
+    '<p class="adminResources">'+fmt(p.resources)+'<small>Reserva: '+fmt(p.pending)+'</small><small>Limite do armazém: '+num(p.storage)+' por recurso</small></p>'
+  let body=''
+  if(adminTab==='overview')body=selector+stats+'<h3>Ferramentas rápidas</h3><div class="adminQuickGrid">'+
+    quick('Todos os itens +10','allItems',10,'item_royal')+quick('Recursos +10 mil','allResources',10000,'item_supplies')+
+    quick('Concluir filas','complete',0,'item_speed300')+quick('Definir escudo 8 h','shield',8,'item_shield8')+
+    quick('Curar soldados','heal',0,'item_medkit')+quick('Reparar muro','repair',0,'item_repair')+'</div>'+
+    '<small>As ferramentas alteram apenas a cidade selecionada e não exigem recursos. Cada ação fica registrada.</small>'
+  if(adminTab==='edit')body=selector+stats+
+    '<label class="invLabel">O que deseja alterar?</label><select id="adminOperation" onchange="adminOperation=this.value;adminCategory=&quot;Todos&quot;;render()">'+options(adminOps,adminOperation)+'</select>'+
+    (adminOperation==='item'?'<label class="invLabel">Categoria de itens</label><select onchange="adminCategory=this.value;render()">'+options(itemCategories.map(c=>[c,c]),adminCategory)+'</select>':'')+
+    (list.length?'<label class="invLabel">Selecione</label><select id="adminIndex">'+options(list)+'</select>':'')+
+    (withValue?'<label class="invLabel">'+(isDelta?'Quantidade (+ adiciona / − remove)':adminOperation==='shield'?'Horas (0 desativa)':'Novo nível')+'</label><input id="adminValue" type="number" value="'+(isDelta?'100':adminOperation==='shield'?'8':'1')+'" min="'+min+'" max="'+max+'" inputmode="numeric">'+(isDelta?'<div class="adminPresets">'+[10,100,1000].map(n=>btn('+'+n,"document.querySelector('#adminValue').value="+n)).join('')+'</div>':''):'')+
+    '<p class="adminNotice">As construções e pesquisas respeitam o nível máximo e lotes válidos. Tropas concedidas para testes podem exceder o limite normal.</p>'+
+    go('Aplicar alteração','adminSubmit()')
+  if(adminTab==='map')body=window.testServer?'<p>O teste visual de novos castelos está disponível no modo offline.</p>':adminMapPanel()
+  if(adminTab==='audit')body='<h3>Histórico recente</h3><div class="adminAudit">'+(adminView.audit.length?adminView.audit.map(x=>'<p><small>'+new Date(x.t).toLocaleString('pt-BR')+' · '+esc(adminView.players.find(p=>p.id===x.target)?.name||x.target)+'</small><b>'+esc(x.detail)+'</b></p>').join(''):'<small>Nenhuma ação registrada.</small>')+'</div>'
+  return ['Área do desenvolvedor',
+    '<div class="adminTop"><div>'+portrait('item_royal','adminCrown')+'<b>Filipe</b><small>'+(window.testServer?'Servidor de teste · sessão privada':'Desenvolvimento offline · acesso direto')+'</small></div>'+(window.testServer?btn('Bloquear','ownerLock()'):btn('Atualizar','refreshAdmin()'))+'</div>'+
+    '<div class="invTabs adminTabs">'+tab('overview','Visão geral')+tab('edit','Editar')+tab('map','Mapa')+tab('audit','Histórico')+'</div>'+
+    '<div id="adminForm">'+body+'</div>' 
+  ]
+}
+async function refreshAdmin(){
+  if(!gateway.adminAllowed())return ownerLock(true)
+  try{adminView=await gateway.adminData();render()}catch{toast('Não foi possível atualizar')}
+}
+async function adminSubmit(){
+  if(!gateway.adminAllowed())return ownerLock(true)
+  const raw=$('#adminIndex')?.value,nr=$('#adminValue')
+  const p={target:adminTarget,action:adminOperation}
+  if(raw!==undefined){if(adminOperation==='item')p.item=raw;else p.i=Number(raw)}
+  if(nr){p.n=Number(nr.value);if(!Number.isSafeInteger(p.n)||p.n<Number(nr.min)||p.n>Number(nr.max))return toast('Valor inválido')}
+  if(!confirm('Aplicar esta alteração em '+adminView.players.find(v=>v.id===adminTarget).name+'?'))return
+  if(await cmd('admin',p)){
+    await refreshAdmin();toast('Alteração registrada')
+  }
+}
+
+async function adminQuick(action,n){
+  if(!gateway.adminAllowed())return ownerAccess()
+  const p=adminView.players.find(v=>v.id===adminTarget)
+  if(!p||!confirm('Aplicar esta ação de teste em '+p.name+'?'))return
+  if(await cmd('admin',{target:adminTarget,action,n})){await refreshAdmin();toast('Alteração registrada')}
+}
+function adminMapPanel(){
+  const castles=previewCastles()
+  return '<div class="adminNotice"><b>Teste de entrada de novos castelos</b><p>Crie uma cidade visual em terreno livre. A rua é traçada automaticamente até a rede existente. Este teste não cria uma conta, não altera tropas nem recursos e pode ser removido.</p></div>'+
+    '<label class="invLabel">Nível do castelo de teste</label><input id="devCastleLevel" type="number" min="1" max="'+MAX_LEVEL+'" value="5" inputmode="numeric">'+
+    go('Criar automaticamente perto da câmera','adminCreateCastle(true)')+
+    '<div class="devCoordinates"><label>X<input id="devCastleX" type="number" min="0" max="'+(size-1)+'" inputmode="numeric" placeholder="X"></label><label>Y<input id="devCastleY" type="number" min="0" max="'+(size-1)+'" inputmode="numeric" placeholder="Y"></label></div>'+
+    btn('Criar nas coordenadas','adminCreateCastle(false)')+
+    '<h3>Castelos de teste ('+castles.length+'/12)</h3>'+
+    (castles.length?castles.map((c,i)=>'<div class="devCastleRow">'+portrait(castle(c.level),'adminQuickIcon')+'<div><b>Castelo Nv. '+c.level+'</b><small>'+c.p.join(' · ')+'</small></div>'+btn('Ver',"center(["+c.p+"]);closeAll()")+btn('Remover','adminRemoveCastle('+i+')')+'</div>').join(''):'<p>Nenhum castelo de teste colocado.</p>')+
+    (castles.length?btn('Remover todos os castelos de teste','adminClearCastles()'):'')
+}
+function adminCreateCastle(auto){
+  if(window.testServer||!gateway.adminAllowed())return toast('Teste disponível apenas offline')
+  const level=Number($('#devCastleLevel')?.value)
+  if(!Number.isInteger(level)||level<1||level>MAX_LEVEL)return toast('Nível inválido')
+  if(previewCastles().length>=12)return toast('Limite de 12 castelos de teste')
+  let p,result
+  if(auto){
+    const start=inverse(...cams[1]),choices=[]
+    // Expanding rings find an available build site without manual dragging.
+    for(let r=2;r<=14;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)if(Math.max(Math.abs(dx),Math.abs(dy))===r){
+      const q=[start[0]+dx,start[1]+dy];if(!inRealm(q)||tile(q).k!==7||capitalDistrict(q)||Math.abs(q[0]-riverX)<2)continue
+      const [x,y]=project(q);if(roadAt(x,y,65)||natureAt(x,y))continue
+      choices.push(q)
+    }
+    choices.sort((a,b)=>distance(a,start)-distance(b,start)||terrainHash(...a)-terrainHash(...b))
+    for(const q of choices.slice(0,45)){result=addDevCastle(q,level);if(!result.error){p=q;break}}
+    if(!p)return toast('Nenhum terreno disponível nas proximidades. Mova a câmera para outra região.')
+  }else{
+    const x=$('#devCastleX')?.value,y=$('#devCastleY')?.value;if(!x||!y)return toast('Informe X e Y')
+    p=[Number(x),Number(y)]
+    result=addDevCastle(p,level)
+    if(result.error)return toast(result.error)
+  }
+  toast('Castelo conectado! Rua com '+Math.max(1,result.length)+' unidades.')
+  center(p);closeAll()
+}
+function adminRemoveCastle(i){
+  const list=previewCastles()
+  if(!gateway.adminAllowed()||!list[i])return
+  list.splice(i,1);savePreviewCastles();render();toast('Castelo de teste removido')
+}
+function adminClearCastles(){
+  if(!gateway.adminAllowed()||!confirm('Remover todos os castelos de teste e suas ruas?'))return
+  previewCastles().splice(0);savePreviewCastles();render();toast('Testes do mapa removidos')
+}
+function devCastleInfo(p){
+  const i=previewCastles().findIndex(c=>same(c.p,p));if(i<0)return
+  const c=previewCastles()[i],road=syncCastleRoads().find(f=>same(f.castle,p))
+  show(()=>['Castelo de teste',portrait(castle(c.level),'loot')+'<p>Castelo nível '+c.level+' · '+p.join(' · ')+'</p><p>'+(road?'Rua conectada à rede do reino.':'Não há conexão disponível para este terreno.')+'</p><small>Este castelo é apenas um teste visual, sem jogador ou combate.</small>'+go('Área do desenvolvedor',"adminTab='map';ownerAccess()")+btn('Remover castelo','adminRemoveCastle('+i+');closeAll()')])
+}

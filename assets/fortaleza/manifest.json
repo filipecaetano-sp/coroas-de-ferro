@@ -1,0 +1,1120 @@
+{
+  "throne_1": {
+    "file": "frames/throne_1.png",
+    "atlas": "trono.png",
+    "rect": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "width": 336,
+    "height": 246,
+    "alpha": true
+  },
+  "throne_2": {
+    "file": "frames/throne_2.png",
+    "atlas": "trono.png",
+    "rect": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "width": 351,
+    "height": 269,
+    "alpha": true
+  },
+  "throne_3": {
+    "file": "frames/throne_3.png",
+    "atlas": "trono.png",
+    "rect": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "width": 346,
+    "height": 281,
+    "alpha": true
+  },
+  "throne_4": {
+    "file": "frames/throne_4.png",
+    "atlas": "trono.png",
+    "rect": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "width": 357,
+    "height": 268,
+    "alpha": true
+  },
+  "throne_5": {
+    "file": "frames/throne_5.png",
+    "atlas": "trono.png",
+    "rect": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "width": 336,
+    "height": 316,
+    "alpha": true
+  },
+  "throne_6": {
+    "file": "frames/throne_6.png",
+    "atlas": "trono.png",
+    "rect": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "width": 352,
+    "height": 287,
+    "alpha": true
+  },
+  "throne_7": {
+    "file": "frames/throne_7.png",
+    "atlas": "trono.png",
+    "rect": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "width": 365,
+    "height": 270,
+    "alpha": true
+  },
+  "throne_8": {
+    "file": "frames/throne_8.png",
+    "atlas": "trono.png",
+    "rect": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "width": 358,
+    "height": 290,
+    "alpha": true
+  },
+  "throne_9": {
+    "file": "frames/throne_9.png",
+    "atlas": "trono.png",
+    "rect": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "width": 361,
+    "height": 304,
+    "alpha": true
+  },
+  "throne_10": {
+    "file": "frames/throne_10.png",
+    "atlas": "trono.png",
+    "rect": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "width": 360,
+    "height": 321,
+    "alpha": true
+  },
+  "throne_11": {
+    "file": "frames/throne_11.png",
+    "atlas": "trono.png",
+    "rect": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "width": 366,
+    "height": 308,
+    "alpha": true
+  },
+  "throne_12": {
+    "file": "frames/throne_12.png",
+    "atlas": "trono.png",
+    "rect": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "width": 364,
+    "height": 343,
+    "alpha": true
+  },
+  "wall_1": {
+    "file": "frames/wall_1.png",
+    "atlas": "muros.png",
+    "rect": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "width": 305,
+    "height": 298,
+    "alpha": true
+  },
+  "wall_2": {
+    "file": "frames/wall_2.png",
+    "atlas": "muros.png",
+    "rect": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "width": 305,
+    "height": 300,
+    "alpha": true
+  },
+  "wall_3": {
+    "file": "frames/wall_3.png",
+    "atlas": "muros.png",
+    "rect": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "width": 305,
+    "height": 302,
+    "alpha": true
+  },
+  "wall_4": {
+    "file": "frames/wall_4.png",
+    "atlas": "muros.png",
+    "rect": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "width": 309,
+    "height": 283,
+    "alpha": true
+  },
+  "wall_5": {
+    "file": "frames/wall_5.png",
+    "atlas": "muros.png",
+    "rect": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "width": 309,
+    "height": 299,
+    "alpha": true
+  },
+  "wall_6": {
+    "file": "frames/wall_6.png",
+    "atlas": "muros.png",
+    "rect": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "width": 309,
+    "height": 308,
+    "alpha": true
+  },
+  "wall_7": {
+    "file": "frames/wall_7.png",
+    "atlas": "muros.png",
+    "rect": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "width": 304,
+    "height": 306,
+    "alpha": true
+  },
+  "wall_8": {
+    "file": "frames/wall_8.png",
+    "atlas": "muros.png",
+    "rect": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "width": 318,
+    "height": 308,
+    "alpha": true
+  },
+  "wall_9": {
+    "file": "frames/wall_9.png",
+    "atlas": "muros.png",
+    "rect": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "width": 304,
+    "height": 340,
+    "alpha": true
+  },
+  "wall_10": {
+    "file": "frames/wall_10.png",
+    "atlas": "muros.png",
+    "rect": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "width": 324,
+    "height": 329,
+    "alpha": true
+  },
+  "wall_11": {
+    "file": "frames/wall_11.png",
+    "atlas": "muros.png",
+    "rect": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "width": 322,
+    "height": 353,
+    "alpha": true
+  },
+  "wall_12": {
+    "file": "frames/wall_12.png",
+    "atlas": "muros.png",
+    "rect": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "width": 318,
+    "height": 353,
+    "alpha": true
+  },
+  "tower_1": {
+    "file": "frames/tower_1.png",
+    "atlas": "torres.png",
+    "rect": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "width": 229,
+    "height": 326,
+    "alpha": true
+  },
+  "tower_2": {
+    "file": "frames/tower_2.png",
+    "atlas": "torres.png",
+    "rect": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "width": 229,
+    "height": 327,
+    "alpha": true
+  },
+  "tower_3": {
+    "file": "frames/tower_3.png",
+    "atlas": "torres.png",
+    "rect": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "width": 230,
+    "height": 328,
+    "alpha": true
+  },
+  "tower_4": {
+    "file": "frames/tower_4.png",
+    "atlas": "torres.png",
+    "rect": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "width": 236,
+    "height": 326,
+    "alpha": true
+  },
+  "tower_5": {
+    "file": "frames/tower_5.png",
+    "atlas": "torres.png",
+    "rect": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "width": 216,
+    "height": 325,
+    "alpha": true
+  },
+  "tower_6": {
+    "file": "frames/tower_6.png",
+    "atlas": "torres.png",
+    "rect": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "width": 197,
+    "height": 315,
+    "alpha": true
+  },
+  "tower_7": {
+    "file": "frames/tower_7.png",
+    "atlas": "torres.png",
+    "rect": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "width": 224,
+    "height": 327,
+    "alpha": true
+  },
+  "tower_8": {
+    "file": "frames/tower_8.png",
+    "atlas": "torres.png",
+    "rect": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "width": 267,
+    "height": 326,
+    "alpha": true
+  },
+  "tower_9": {
+    "file": "frames/tower_9.png",
+    "atlas": "torres.png",
+    "rect": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "width": 215,
+    "height": 337,
+    "alpha": true
+  },
+  "tower_10": {
+    "file": "frames/tower_10.png",
+    "atlas": "torres.png",
+    "rect": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "width": 230,
+    "height": 344,
+    "alpha": true
+  },
+  "tower_11": {
+    "file": "frames/tower_11.png",
+    "atlas": "torres.png",
+    "rect": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "width": 209,
+    "height": 351,
+    "alpha": true
+  },
+  "tower_12": {
+    "file": "frames/tower_12.png",
+    "atlas": "torres.png",
+    "rect": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "width": 260,
+    "height": 350,
+    "alpha": true
+  },
+  "gate_1": {
+    "file": "frames/gate_1.png",
+    "atlas": "portoes.png",
+    "rect": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "width": 288,
+    "height": 317,
+    "alpha": true
+  },
+  "gate_2": {
+    "file": "frames/gate_2.png",
+    "atlas": "portoes.png",
+    "rect": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "width": 304,
+    "height": 344,
+    "alpha": true
+  },
+  "gate_3": {
+    "file": "frames/gate_3.png",
+    "atlas": "portoes.png",
+    "rect": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "width": 317,
+    "height": 350,
+    "alpha": true
+  },
+  "gate_4": {
+    "file": "frames/gate_4.png",
+    "atlas": "portoes.png",
+    "rect": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "width": 327,
+    "height": 343,
+    "alpha": true
+  },
+  "gate_5": {
+    "file": "frames/gate_5.png",
+    "atlas": "portoes.png",
+    "rect": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "width": 303,
+    "height": 338,
+    "alpha": true
+  },
+  "gate_6": {
+    "file": "frames/gate_6.png",
+    "atlas": "portoes.png",
+    "rect": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "width": 311,
+    "height": 335,
+    "alpha": true
+  },
+  "gate_7": {
+    "file": "frames/gate_7.png",
+    "atlas": "portoes.png",
+    "rect": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "width": 330,
+    "height": 313,
+    "alpha": true
+  },
+  "gate_8": {
+    "file": "frames/gate_8.png",
+    "atlas": "portoes.png",
+    "rect": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "width": 344,
+    "height": 331,
+    "alpha": true
+  },
+  "gate_9": {
+    "file": "frames/gate_9.png",
+    "atlas": "portoes.png",
+    "rect": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "width": 320,
+    "height": 351,
+    "alpha": true
+  },
+  "gate_10": {
+    "file": "frames/gate_10.png",
+    "atlas": "portoes.png",
+    "rect": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "width": 323,
+    "height": 351,
+    "alpha": true
+  },
+  "gate_11": {
+    "file": "frames/gate_11.png",
+    "atlas": "portoes.png",
+    "rect": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "width": 320,
+    "height": 351,
+    "alpha": true
+  },
+  "gate_12": {
+    "file": "frames/gate_12.png",
+    "atlas": "portoes.png",
+    "rect": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "width": 351,
+    "height": 349,
+    "alpha": true
+  },
+  "fog_1": {
+    "file": "frames/fog_1.png",
+    "atlas": "nevoa.png",
+    "rect": [
+      0,
+      0,
+      724,
+      362
+    ],
+    "width": 512,
+    "height": 247,
+    "alpha": true
+  },
+  "fog_2": {
+    "file": "frames/fog_2.png",
+    "atlas": "nevoa.png",
+    "rect": [
+      724,
+      0,
+      1448,
+      362
+    ],
+    "width": 512,
+    "height": 250,
+    "alpha": true
+  },
+  "fog_3": {
+    "file": "frames/fog_3.png",
+    "atlas": "nevoa.png",
+    "rect": [
+      1448,
+      0,
+      2172,
+      362
+    ],
+    "width": 512,
+    "height": 245,
+    "alpha": true
+  },
+  "fog_4": {
+    "file": "frames/fog_4.png",
+    "atlas": "nevoa.png",
+    "rect": [
+      0,
+      362,
+      724,
+      724
+    ],
+    "width": 512,
+    "height": 243,
+    "alpha": true
+  },
+  "fog_5": {
+    "file": "frames/fog_5.png",
+    "atlas": "nevoa.png",
+    "rect": [
+      724,
+      362,
+      1448,
+      724
+    ],
+    "width": 512,
+    "height": 246,
+    "alpha": true
+  },
+  "fog_6": {
+    "file": "frames/fog_6.png",
+    "atlas": "nevoa.png",
+    "rect": [
+      1448,
+      362,
+      2172,
+      724
+    ],
+    "width": 512,
+    "height": 243,
+    "alpha": true
+  },
+  "royal_serraria": {
+    "file": "frames/royal_serraria.png",
+    "atlas": "real.png",
+    "rect": [
+      0,
+      0,
+      315,
+      312
+    ],
+    "width": 312,
+    "height": 286,
+    "alpha": true
+  },
+  "royal_quartel": {
+    "file": "frames/royal_quartel.png",
+    "atlas": "real.png",
+    "rect": [
+      315,
+      0,
+      630,
+      312
+    ],
+    "width": 304,
+    "height": 286,
+    "alpha": true
+  },
+  "royal_hospital": {
+    "file": "frames/royal_hospital.png",
+    "atlas": "real.png",
+    "rect": [
+      630,
+      0,
+      946,
+      312
+    ],
+    "width": 303,
+    "height": 286,
+    "alpha": true
+  },
+  "royal_deposito": {
+    "file": "frames/royal_deposito.png",
+    "atlas": "real.png",
+    "rect": [
+      946,
+      0,
+      1261,
+      312
+    ],
+    "width": 312,
+    "height": 276,
+    "alpha": true
+  },
+  "royal_fazenda": {
+    "file": "frames/royal_fazenda.png",
+    "atlas": "real.png",
+    "rect": [
+      0,
+      312,
+      315,
+      624
+    ],
+    "width": 317,
+    "height": 280,
+    "alpha": true
+  },
+  "royal_pedreira": {
+    "file": "frames/royal_pedreira.png",
+    "atlas": "real.png",
+    "rect": [
+      315,
+      312,
+      630,
+      624
+    ],
+    "width": 311,
+    "height": 274,
+    "alpha": true
+  },
+  "royal_mina": {
+    "file": "frames/royal_mina.png",
+    "atlas": "real.png",
+    "rect": [
+      630,
+      312,
+      946,
+      624
+    ],
+    "width": 312,
+    "height": 279,
+    "alpha": true
+  },
+  "royal_academia": {
+    "file": "frames/royal_academia.png",
+    "atlas": "real.png",
+    "rect": [
+      946,
+      312,
+      1261,
+      624
+    ],
+    "width": 314,
+    "height": 279,
+    "alpha": true
+  },
+  "royal_campo_tiro": {
+    "file": "frames/royal_campo_tiro.png",
+    "atlas": "real.png",
+    "rect": [
+      0,
+      624,
+      315,
+      935
+    ],
+    "width": 309,
+    "height": 267,
+    "alpha": true
+  },
+  "royal_estabulo": {
+    "file": "frames/royal_estabulo.png",
+    "atlas": "real.png",
+    "rect": [
+      315,
+      624,
+      630,
+      935
+    ],
+    "width": 308,
+    "height": 267,
+    "alpha": true
+  },
+  "royal_oficina": {
+    "file": "frames/royal_oficina.png",
+    "atlas": "real.png",
+    "rect": [
+      630,
+      624,
+      946,
+      935
+    ],
+    "width": 312,
+    "height": 274,
+    "alpha": true
+  },
+  "royal_torre_vigia": {
+    "file": "frames/royal_torre_vigia.png",
+    "atlas": "real.png",
+    "rect": [
+      946,
+      624,
+      1261,
+      935
+    ],
+    "width": 262,
+    "height": 282,
+    "alpha": true
+  },
+  "royal_embaixada": {
+    "file": "frames/royal_embaixada.png",
+    "atlas": "real.png",
+    "rect": [
+      0,
+      935,
+      315,
+      1247
+    ],
+    "width": 313,
+    "height": 304,
+    "alpha": true
+  },
+  "royal_praca_reuniao": {
+    "file": "frames/royal_praca_reuniao.png",
+    "atlas": "real.png",
+    "rect": [
+      315,
+      935,
+      630,
+      1247
+    ],
+    "width": 311,
+    "height": 301,
+    "alpha": true
+  },
+  "royal_mercado": {
+    "file": "frames/royal_mercado.png",
+    "atlas": "real.png",
+    "rect": [
+      630,
+      935,
+      946,
+      1247
+    ],
+    "width": 313,
+    "height": 311,
+    "alpha": true
+  },
+  "royal_ferraria": {
+    "file": "frames/royal_ferraria.png",
+    "atlas": "real.png",
+    "rect": [
+      946,
+      935,
+      1261,
+      1247
+    ],
+    "width": 311,
+    "height": 298,
+    "alpha": true
+  },
+  "imperial_serraria": {
+    "file": "frames/imperial_serraria.png",
+    "atlas": "imperial.png",
+    "rect": [
+      0,
+      0,
+      316,
+      312
+    ],
+    "width": 304,
+    "height": 283,
+    "alpha": true
+  },
+  "imperial_quartel": {
+    "file": "frames/imperial_quartel.png",
+    "atlas": "imperial.png",
+    "rect": [
+      316,
+      0,
+      631,
+      312
+    ],
+    "width": 308,
+    "height": 267,
+    "alpha": true
+  },
+  "imperial_hospital": {
+    "file": "frames/imperial_hospital.png",
+    "atlas": "imperial.png",
+    "rect": [
+      631,
+      0,
+      946,
+      312
+    ],
+    "width": 317,
+    "height": 280,
+    "alpha": true
+  },
+  "imperial_deposito": {
+    "file": "frames/imperial_deposito.png",
+    "atlas": "imperial.png",
+    "rect": [
+      946,
+      0,
+      1262,
+      312
+    ],
+    "width": 299,
+    "height": 287,
+    "alpha": true
+  },
+  "imperial_fazenda": {
+    "file": "frames/imperial_fazenda.png",
+    "atlas": "imperial.png",
+    "rect": [
+      0,
+      312,
+      316,
+      623
+    ],
+    "width": 311,
+    "height": 277,
+    "alpha": true
+  },
+  "imperial_pedreira": {
+    "file": "frames/imperial_pedreira.png",
+    "atlas": "imperial.png",
+    "rect": [
+      316,
+      312,
+      631,
+      623
+    ],
+    "width": 315,
+    "height": 283,
+    "alpha": true
+  },
+  "imperial_mina": {
+    "file": "frames/imperial_mina.png",
+    "atlas": "imperial.png",
+    "rect": [
+      631,
+      312,
+      946,
+      623
+    ],
+    "width": 317,
+    "height": 280,
+    "alpha": true
+  },
+  "imperial_academia": {
+    "file": "frames/imperial_academia.png",
+    "atlas": "imperial.png",
+    "rect": [
+      946,
+      312,
+      1262,
+      623
+    ],
+    "width": 313,
+    "height": 276,
+    "alpha": true
+  },
+  "imperial_campo_tiro": {
+    "file": "frames/imperial_campo_tiro.png",
+    "atlas": "imperial.png",
+    "rect": [
+      0,
+      623,
+      316,
+      934
+    ],
+    "width": 310,
+    "height": 278,
+    "alpha": true
+  },
+  "imperial_estabulo": {
+    "file": "frames/imperial_estabulo.png",
+    "atlas": "imperial.png",
+    "rect": [
+      316,
+      623,
+      631,
+      934
+    ],
+    "width": 310,
+    "height": 269,
+    "alpha": true
+  },
+  "imperial_oficina": {
+    "file": "frames/imperial_oficina.png",
+    "atlas": "imperial.png",
+    "rect": [
+      631,
+      623,
+      946,
+      934
+    ],
+    "width": 315,
+    "height": 275,
+    "alpha": true
+  },
+  "imperial_torre_vigia": {
+    "file": "frames/imperial_torre_vigia.png",
+    "atlas": "imperial.png",
+    "rect": [
+      946,
+      623,
+      1262,
+      934
+    ],
+    "width": 190,
+    "height": 286,
+    "alpha": true
+  },
+  "imperial_embaixada": {
+    "file": "frames/imperial_embaixada.png",
+    "atlas": "imperial.png",
+    "rect": [
+      0,
+      934,
+      316,
+      1246
+    ],
+    "width": 308,
+    "height": 281,
+    "alpha": true
+  },
+  "imperial_praca_reuniao": {
+    "file": "frames/imperial_praca_reuniao.png",
+    "atlas": "imperial.png",
+    "rect": [
+      316,
+      934,
+      631,
+      1246
+    ],
+    "width": 311,
+    "height": 288,
+    "alpha": true
+  },
+  "imperial_mercado": {
+    "file": "frames/imperial_mercado.png",
+    "atlas": "imperial.png",
+    "rect": [
+      631,
+      934,
+      946,
+      1246
+    ],
+    "width": 318,
+    "height": 284,
+    "alpha": true
+  },
+  "imperial_ferraria": {
+    "file": "frames/imperial_ferraria.png",
+    "atlas": "imperial.png",
+    "rect": [
+      946,
+      934,
+      1262,
+      1246
+    ],
+    "width": 311,
+    "height": 287,
+    "alpha": true
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "medal_mail": {
+    "file": "frames/medal_mail.png",
+    "source": "medalhoes.png",
+    "rect": [
+      0,
+      0,
+      315,
+      312
+    ],
+    "width": 191,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_army": {
+    "file": "frames/medal_army.png",
+    "source": "medalhoes.png",
+    "rect": [
+      315,
+      0,
+      630,
+      312
+    ],
+    "width": 191,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_city": {
+    "file": "frames/medal_city.png",
+    "source": "medalhoes.png",
+    "rect": [
+      630,
+      0,
+      946,
+      312
+    ],
+    "width": 191,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_bag": {
+    "file": "frames/medal_bag.png",
+    "source": "medalhoes.png",
+    "rect": [
+      946,
+      0,
+      1261,
+      312
+    ],
+    "width": 191,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_alliance": {
+    "file": "frames/medal_alliance.png",
+    "source": "medalhoes.png",
+    "rect": [
+      0,
+      312,
+      315,
+      624
+    ],
+    "width": 192,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_build": {
+    "file": "frames/medal_build.png",
+    "source": "medalhoes.png",
+    "rect": [
+      315,
+      312,
+      630,
+      624
+    ],
+    "width": 191,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_queue": {
+    "file": "frames/medal_queue.png",
+    "source": "medalhoes.png",
+    "rect": [
+      630,
+      312,
+      946,
+      624
+    ],
+    "width": 191,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_event": {
+    "file": "frames/medal_event.png",
+    "source": "medalhoes.png",
+    "rect": [
+      946,
+      312,
+      1261,
+      624
+    ],
+    "width": 191,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_collect": {
+    "file": "frames/medal_collect.png",
+    "source": "medalhoes.png",
+    "rect": [
+      0,
+      624,
+      315,
+      935
+    ],
+    "width": 190,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_grid": {
+    "file": "frames/medal_grid.png",
+    "source": "medalhoes.png",
+    "rect": [
+      315,
+      624,
+      630,
+      935
+    ],
+    "width": 190,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_target": {
+    "file": "frames/medal_target.png",
+    "source": "medalhoes.png",
+    "rect": [
+      630,
+      624,
+      946,
+      935
+    ],
+    "width": 190,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_map": {
+    "file": "frames/medal_map.png",
+    "source": "medalhoes.png",
+    "rect": [
+      946,
+      624,
+      1261,
+      935
+    ],
+    "width": 191,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_search": {
+    "file": "frames/medal_search.png",
+    "source": "medalhoes.png",
+    "rect": [
+      0,
+      935,
+      315,
+      1247
+    ],
+    "width": 191,
+    "height": 192,
+    "alpha": true
+  },
+  "medal_crown": {
+    "file": "frames/medal_crown.png",
+    "source": "medalhoes.png",
+    "rect": [
+      315,
+      935,
+      630,
+      1247
+    ],
+    "width": 192,
+    "height": 191,
+    "alpha": true
+  },
+  "medal_book": {
+    "file": "frames/medal_book.png",
+    "source": "medalhoes.png",
+    "rect": [
+      630,
+      935,
+      946,
+      1247
+    ],
+    "width": 192,
+    "height": 191,
+    "alpha": true
+  },
+  "medal_settings": {
+    "file": "frames/medal_settings.png",
+    "source": "medalhoes.png",
+    "rect": [
+      946,
+      935,
+      1261,
+      1247
+    ],
+    "width": 192,
+    "height": 192,
+    "alpha": true
+  },
+  "citadel_1": {
+    "file": "frames/citadel_1.png",
+    "source": "castelos.png",
+    "rect": [
+      0,
+      0,
+      512,
+      463
+    ],
+    "width": 501,
+    "height": 446,
+    "alpha": true
+  },
+  "citadel_2": {
+    "file": "frames/citadel_2.png",
+    "source": "castelos.png",
+    "rect": [
+      512,
+      0,
+      1024,
+      463
+    ],
+    "width": 502,
+    "height": 422,
+    "alpha": true
+  },
+  "citadel_3": {
+    "file": "frames/citadel_3.png",
+    "source": "castelos.png",
+    "rect": [
+      1024,
+      0,
+      1536,
+      463
+    ],
+    "width": 488,
+    "height": 453,
+    "alpha": true
+  },
+  "citadel_4": {
+    "file": "frames/citadel_4.png",
+    "source": "castelos.png",
+    "rect": [
+      0,
+      463,
+      512,
+      1024
+    ],
+    "width": 496,
+    "height": 512,
+    "alpha": true
+  },
+  "citadel_5": {
+    "file": "frames/citadel_5.png",
+    "source": "castelos.png",
+    "rect": [
+      512,
+      463,
+      1024,
+      1024
+    ],
+    "width": 484,
+    "height": 512,
+    "alpha": true
+  },
+  "citadel_6": {
+    "file": "frames/citadel_6.png",
+    "source": "castelos.png",
+    "rect": [
+      1024,
+      463,
+      1536,
+      1024
+    ],
+    "width": 506,
+    "height": 512,
+    "alpha": true
+  },
+  "plaza_stone": {
+    "file": "frames/plaza_stone.png",
+    "source": "materiais.png",
+    "rect": [
+      5,
+      5,
+      622,
+      622
+    ],
+    "width": 512,
+    "height": 512,
+    "alpha": false
+  },
+  "hud_metal": {
+    "file": "frames/hud_metal.png",
+    "source": "materiais.png",
+    "rect": [
+      632,
+      5,
+      1249,
+      622
+    ],
+    "width": 512,
+    "height": 512,
+    "alpha": false
+  },
+  "plaza_cobble": {
+    "file": "frames/plaza_cobble.png",
+    "source": "materiais.png",
+    "rect": [
+      5,
+      632,
+      622,
+      1249
+    ],
+    "width": 512,
+    "height": 512,
+    "alpha": false
+  },
+  "hud_leather": {
+    "file": "frames/hud_leather.png",
+    "source": "materiais.png",
+    "rect": [
+      632,
+      632,
+      1249,
+      1249
+    ],
+    "width": 512,
+    "height": 512,
+    "alpha": false
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "meta": {
+    "image": "03-Atlas-Vegetacao.png",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "format": "RGBA",
+    "purpose": "Decoração visual sem colisão; atlas original"
+  },
+  "frames": {
+    "capim-baixo": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 314,
+        "h": 314
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_capim_baixo"
+    },
+    "samambaias": {
+      "frame": {
+        "x": 314,
+        "y": 0,
+        "w": 313,
+        "h": 314
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_samambaias"
+    },
+    "flores-brancas": {
+      "frame": {
+        "x": 627,
+        "y": 0,
+        "w": 314,
+        "h": 314
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_flores_brancas"
+    },
+    "trevo-flor-amarela": {
+      "frame": {
+        "x": 941,
+        "y": 0,
+        "w": 313,
+        "h": 314
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_trevo_flor_amarela"
+    },
+    "pedras-musgo": {
+      "frame": {
+        "x": 0,
+        "y": 314,
+        "w": 314,
+        "h": 313
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_pedras_musgo"
+    },
+    "rochas-plana": {
+      "frame": {
+        "x": 314,
+        "y": 314,
+        "w": 313,
+        "h": 313
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_rochas_plana"
+    },
+    "grama-solo": {
+      "frame": {
+        "x": 627,
+        "y": 314,
+        "w": 314,
+        "h": 313
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_grama_solo"
+    },
+    "folhas-secas": {
+      "frame": {
+        "x": 941,
+        "y": 314,
+        "w": 313,
+        "h": 313
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_folhas_secas"
+    },
+    "sub-bosque": {
+      "frame": {
+        "x": 0,
+        "y": 627,
+        "w": 314,
+        "h": 314
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_sub_bosque"
+    },
+    "flores-vermelhas": {
+      "frame": {
+        "x": 314,
+        "y": 627,
+        "w": 313,
+        "h": 314
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_flores_vermelhas"
+    },
+    "tapete-musgo": {
+      "frame": {
+        "x": 627,
+        "y": 627,
+        "w": 314,
+        "h": 314
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_tapete_musgo"
+    },
+    "solo-gasto": {
+      "frame": {
+        "x": 941,
+        "y": 627,
+        "w": 313,
+        "h": 314
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_solo_gasto"
+    },
+    "urze": {
+      "frame": {
+        "x": 0,
+        "y": 941,
+        "w": 314,
+        "h": 313
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_urze"
+    },
+    "arbustos-baixos": {
+      "frame": {
+        "x": 314,
+        "y": 941,
+        "w": 313,
+        "h": 313
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_arbustos_baixos"
+    },
+    "piso-rochoso": {
+      "frame": {
+        "x": 627,
+        "y": 941,
+        "w": 314,
+        "h": 313
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_piso_rochoso"
+    },
+    "ramos-folhas": {
+      "frame": {
+        "x": 941,
+        "y": 941,
+        "w": 313,
+        "h": 313
+      },
+      "anchor": [
+        0.5,
+        0.78
+      ],
+      "kind": "decoracao-terreno",
+      "texture": "terrain_ramos_folhas"
+    }
+  }
+}

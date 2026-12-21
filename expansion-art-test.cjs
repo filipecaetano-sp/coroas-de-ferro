@@ -1,0 +1,40 @@
+// Validate actual bundled assets and their dynamic selectors, not just files.
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
+const sources=vm.runInNewContext(fs.readFileSync('out/textures.js','utf8')+'\nsources')
+const c=vm.createContext({console,structuredClone})
+vm.runInContext(fs.readFileSync('core.js','utf8')+`
+let s=pioneerWorld(100000)
+let progress=0
+const workFraction=j=>progress,site=(i,l)=>'era01_castelo'
+`+'const hudIcons='+fs.readFileSync('sprites.js','utf8').split('const hudIcons=')[1].split('function portrait(')[0],c)
+const run=code=>vm.runInContext(code,c)
+let expected=new Set()
+for(const f of fs.readdirSync('assets/expansao').filter(f=>f.endsWith('.json'))){
+ const atlas=JSON.parse(fs.readFileSync('assets/expansao/'+f))
+ for(const id of Object.keys(atlas.frames)){assert(!expected.has(id));expected.add(id)}
+}
+assert.equal(expected.size,64)
+assert.equal(Object.keys(sources).length,640)
+for(const id of expected){
+ assert.ok(sources[id],id)
+ assert.equal(Buffer.from(sources[id].split(',')[1],'base64').subarray(0,4).toString(),'RIFF')
+}
+const used=new Set()
+function use(id){assert.ok(expected.has(id),id);used.add(id)}
+for(let k=0;k<4;k++)for(let l=1;l<=5;l++)use(run('worldArt('+k+','+l+')'))
+assert.equal(run('worldArt(4,1)'),'acampamento');use(run('worldArt(4,5)'))
+for(let i=0;i<3;i++){use(run('officerArt['+i+']'));use(run('crestArt('+i+')'))}
+for(let i=0;i<10;i++){const id=run('hudIcons['+i+']');assert.ok(sources[id],id);if(expected.has(id))use(id)}
+use(run('governorArt(s.base)'))
+for(let i=0;i<12;i++)use(run('governorArt(seats['+i+'])'))
+for(const a of ['gather','scout','raid','assist'])use(run('marchArt({action:'+JSON.stringify(a)+'})'))
+for(let i=0;i<4;i++)use(run('marchArt({a:[0,0,0,0].map((v,k)=>k==='+i+'?10:0)})'))
+assert.equal(run('progress=.1;constructionStage({i:1},0)'),'work_serraria_1')
+assert.equal(run('progress=.5;constructionStage({i:1},0)'),'work_serraria_2')
+assert.equal(run('progress=.5;constructionStage({i:1},2)'),'era01_castelo')
+assert.equal(run('progress=.9;constructionStage({i:1},0)'),'era01_castelo')
+const code=['art.js','ui.js','region.js','ambience.js','menu-ui.js','activities-ui.js','sprites.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
+for(const id of expected)if(!used.has(id)&&!['stage_foundation','stage_timber','stage_stone','worker_mason','hud_power','hud_mail','hud_army','hud_city','hud_kingdom','hud_bag','hud_alliance','hud_settings','hud_quest','hud_events','hud_event','hud_build','hud_queue','hud_map'].includes(id))assert.ok(code.includes("'"+id+"'"),'Unwired art: '+id)
+assert.ok(code.includes('Math.min(l,5)'))
+assert.ok(code.includes("v0.32.0"))
+console.log('64 legacy assets validated, 640 packed, resource tiers, 16 portraits, 8 march types, construction stages and finite classic castle sizing OK')

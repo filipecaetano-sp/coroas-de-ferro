@@ -1,0 +1,386 @@
+{
+  "demo_castelo_1": {
+    "file": "sprites/demo_castelo_1.png",
+    "width": 314,
+    "height": 290,
+    "sheet": 1,
+    "row": 1,
+    "column": 1
+  },
+  "demo_serraria_1": {
+    "file": "sprites/demo_serraria_1.png",
+    "width": 313,
+    "height": 237,
+    "sheet": 1,
+    "row": 1,
+    "column": 2
+  },
+  "demo_quartel_1": {
+    "file": "sprites/demo_quartel_1.png",
+    "width": 320,
+    "height": 267,
+    "sheet": 1,
+    "row": 1,
+    "column": 3
+  },
+  "demo_hospital_1": {
+    "file": "sprites/demo_hospital_1.png",
+    "width": 316,
+    "height": 298,
+    "sheet": 1,
+    "row": 1,
+    "column": 4
+  },
+  "demo_deposito_1": {
+    "file": "sprites/demo_deposito_1.png",
+    "width": 315,
+    "height": 271,
+    "sheet": 1,
+    "row": 2,
+    "column": 1
+  },
+  "demo_fazenda_1": {
+    "file": "sprites/demo_fazenda_1.png",
+    "width": 316,
+    "height": 313,
+    "sheet": 1,
+    "row": 2,
+    "column": 2
+  },
+  "demo_pedreira_1": {
+    "file": "sprites/demo_pedreira_1.png",
+    "width": 321,
+    "height": 276,
+    "sheet": 1,
+    "row": 2,
+    "column": 3
+  },
+  "demo_mina_1": {
+    "file": "sprites/demo_mina_1.png",
+    "width": 319,
+    "height": 296,
+    "sheet": 1,
+    "row": 2,
+    "column": 4
+  },
+  "demo_academia_1": {
+    "file": "sprites/demo_academia_1.png",
+    "width": 315,
+    "height": 284,
+    "sheet": 1,
+    "row": 3,
+    "column": 1
+  },
+  "demo_campo_tiro_1": {
+    "file": "sprites/demo_campo_tiro_1.png",
+    "width": 316,
+    "height": 238,
+    "sheet": 1,
+    "row": 3,
+    "column": 2
+  },
+  "demo_estabulo_1": {
+    "file": "sprites/demo_estabulo_1.png",
+    "width": 322,
+    "height": 244,
+    "sheet": 1,
+    "row": 3,
+    "column": 3
+  },
+  "demo_oficina_1": {
+    "file": "sprites/demo_oficina_1.png",
+    "width": 319,
+    "height": 270,
+    "sheet": 1,
+    "row": 3,
+    "column": 4
+  },
+  "demo_muralha_1": {
+    "file": "sprites/demo_muralha_1.png",
+    "width": 316,
+    "height": 297,
+    "sheet": 1,
+    "row": 4,
+    "column": 1
+  },
+  "demo_torre_vigia_1": {
+    "file": "sprites/demo_torre_vigia_1.png",
+    "width": 279,
+    "height": 303,
+    "sheet": 1,
+    "row": 4,
+    "column": 2
+  },
+  "demo_embaixada_1": {
+    "file": "sprites/demo_embaixada_1.png",
+    "width": 323,
+    "height": 281,
+    "sheet": 1,
+    "row": 4,
+    "column": 3
+  },
+  "demo_praca_reuniao_1": {
+    "file": "sprites/demo_praca_reuniao_1.png",
+    "width": 318,
+    "height": 288,
+    "sheet": 1,
+    "row": 4,
+    "column": 4
+  },
+  "demo_castelo_2": {
+    "file": "sprites/demo_castelo_2.png",
+    "width": 313,
+    "height": 247,
+    "sheet": 2,
+    "row": 1,
+    "column": 1
+  },
+  "demo_serraria_2": {
+    "file": "sprites/demo_serraria_2.png",
+    "width": 307,
+    "height": 224,
+    "sheet": 2,
+    "row": 1,
+    "column": 2
+  },
+  "demo_quartel_2": {
+    "file": "sprites/demo_quartel_2.png",
+    "width": 306,
+    "height": 228,
+    "sheet": 2,
+    "row": 1,
+    "column": 3
+  },
+  "demo_hospital_2": {
+    "file": "sprites/demo_hospital_2.png",
+    "width": 314,
+    "height": 207,
+    "sheet": 2,
+    "row": 1,
+    "column": 4
+  },
+  "demo_deposito_2": {
+    "file": "sprites/demo_deposito_2.png",
+    "width": 308,
+    "height": 237,
+    "sheet": 2,
+    "row": 2,
+    "column": 1
+  },
+  "demo_fazenda_2": {
+    "file": "sprites/demo_fazenda_2.png",
+    "width": 308,
+    "height": 246,
+    "sheet": 2,
+    "row": 2,
+    "column": 2
+  },
+  "demo_pedreira_2": {
+    "file": "sprites/demo_pedreira_2.png",
+    "width": 310,
+    "height": 261,
+    "sheet": 2,
+    "row": 2,
+    "column": 3
+  },
+  "demo_mina_2": {
+    "file": "sprites/demo_mina_2.png",
+    "width": 315,
+    "height": 250,
+    "sheet": 2,
+    "row": 2,
+    "column": 4
+  },
+  "demo_academia_2": {
+    "file": "sprites/demo_academia_2.png",
+    "width": 313,
+    "height": 250,
+    "sheet": 2,
+    "row": 3,
+    "column": 1
+  },
+  "demo_campo_tiro_2": {
+    "file": "sprites/demo_campo_tiro_2.png",
+    "width": 308,
+    "height": 252,
+    "sheet": 2,
+    "row": 3,
+    "column": 2
+  },
+  "demo_estabulo_2": {
+    "file": "sprites/demo_estabulo_2.png",
+    "width": 313,
+    "height": 222,
+    "sheet": 2,
+    "row": 3,
+    "column": 3
+  },
+  "demo_oficina_2": {
+    "file": "sprites/demo_oficina_2.png",
+    "width": 312,
+    "height": 234,
+    "sheet": 2,
+    "row": 3,
+    "column": 4
+  },
+  "demo_muralha_2": {
+    "file": "sprites/demo_muralha_2.png",
+    "width": 312,
+    "height": 235,
+    "sheet": 2,
+    "row": 4,
+    "column": 1
+  },
+  "demo_torre_vigia_2": {
+    "file": "sprites/demo_torre_vigia_2.png",
+    "width": 311,
+    "height": 242,
+    "sheet": 2,
+    "row": 4,
+    "column": 2
+  },
+  "demo_embaixada_2": {
+    "file": "sprites/demo_embaixada_2.png",
+    "width": 311,
+    "height": 256,
+    "sheet": 2,
+    "row": 4,
+    "column": 3
+  },
+  "demo_praca_reuniao_2": {
+    "file": "sprites/demo_praca_reuniao_2.png",
+    "width": 318,
+    "height": 271,
+    "sheet": 2,
+    "row": 4,
+    "column": 4
+  },
+  "workfx_hammer0": {
+    "file": "sprites/workfx_hammer0.png",
+    "width": 122,
+    "height": 297,
+    "sheet": 3,
+    "row": 1,
+    "column": 1
+  },
+  "workfx_hammer1": {
+    "file": "sprites/workfx_hammer1.png",
+    "width": 168,
+    "height": 310,
+    "sheet": 3,
+    "row": 1,
+    "column": 2
+  },
+  "workfx_hammer2": {
+    "file": "sprites/workfx_hammer2.png",
+    "width": 210,
+    "height": 261,
+    "sheet": 3,
+    "row": 1,
+    "column": 3
+  },
+  "workfx_hammer3": {
+    "file": "sprites/workfx_hammer3.png",
+    "width": 193,
+    "height": 227,
+    "sheet": 3,
+    "row": 1,
+    "column": 4
+  },
+  "workfx_pick0": {
+    "file": "sprites/workfx_pick0.png",
+    "width": 135,
+    "height": 298,
+    "sheet": 3,
+    "row": 2,
+    "column": 1
+  },
+  "workfx_pick1": {
+    "file": "sprites/workfx_pick1.png",
+    "width": 169,
+    "height": 319,
+    "sheet": 3,
+    "row": 2,
+    "column": 2
+  },
+  "workfx_pick2": {
+    "file": "sprites/workfx_pick2.png",
+    "width": 226,
+    "height": 254,
+    "sheet": 3,
+    "row": 2,
+    "column": 3
+  },
+  "workfx_pick3": {
+    "file": "sprites/workfx_pick3.png",
+    "width": 196,
+    "height": 224,
+    "sheet": 3,
+    "row": 2,
+    "column": 4
+  },
+  "workfx_cart0": {
+    "file": "sprites/workfx_cart0.png",
+    "width": 254,
+    "height": 280,
+    "sheet": 3,
+    "row": 3,
+    "column": 1
+  },
+  "workfx_cart1": {
+    "file": "sprites/workfx_cart1.png",
+    "width": 258,
+    "height": 278,
+    "sheet": 3,
+    "row": 3,
+    "column": 2
+  },
+  "workfx_cart_empty": {
+    "file": "sprites/workfx_cart_empty.png",
+    "width": 261,
+    "height": 273,
+    "sheet": 3,
+    "row": 3,
+    "column": 3
+  },
+  "workfx_carry": {
+    "file": "sprites/workfx_carry.png",
+    "width": 167,
+    "height": 285,
+    "sheet": 3,
+    "row": 3,
+    "column": 4
+  },
+  "workfx_rubble_tiles": {
+    "file": "sprites/workfx_rubble_tiles.png",
+    "width": 285,
+    "height": 223,
+    "sheet": 3,
+    "row": 4,
+    "column": 1
+  },
+  "workfx_rubble_stone": {
+    "file": "sprites/workfx_rubble_stone.png",
+    "width": 295,
+    "height": 174,
+    "sheet": 3,
+    "row": 4,
+    "column": 2
+  },
+  "workfx_rubble_wood": {
+    "file": "sprites/workfx_rubble_wood.png",
+    "width": 281,
+    "height": 161,
+    "sheet": 3,
+    "row": 4,
+    "column": 3
+  },
+  "workfx_ground": {
+    "file": "sprites/workfx_ground.png",
+    "width": 304,
+    "height": 176,
+    "sheet": 3,
+    "row": 4,
+    "column": 4
+  }
+}

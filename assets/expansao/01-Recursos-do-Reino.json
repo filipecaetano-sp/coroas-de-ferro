@@ -1,0 +1,173 @@
+{
+  "frames": {
+    "map_wood_1": {
+      "frame": {
+        "x": 38,
+        "y": 46,
+        "w": 228,
+        "h": 244
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_wood_2": {
+      "frame": {
+        "x": 341,
+        "y": 36,
+        "w": 256,
+        "h": 258
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_wood_3": {
+      "frame": {
+        "x": 628,
+        "y": 12,
+        "w": 304,
+        "h": 287
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_ruins": {
+      "frame": {
+        "x": 946,
+        "y": 37,
+        "w": 292,
+        "h": 261
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_food_1": {
+      "frame": {
+        "x": 11,
+        "y": 393,
+        "w": 284,
+        "h": 199
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_food_2": {
+      "frame": {
+        "x": 313,
+        "y": 354,
+        "w": 307,
+        "h": 254
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_food_3": {
+      "frame": {
+        "x": 624,
+        "y": 320,
+        "w": 309,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_bridge": {
+      "frame": {
+        "x": 939,
+        "y": 364,
+        "w": 313,
+        "h": 236
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_stone_1": {
+      "frame": {
+        "x": 9,
+        "y": 706,
+        "w": 287,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_stone_2": {
+      "frame": {
+        "x": 311,
+        "y": 678,
+        "w": 307,
+        "h": 230
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_stone_3": {
+      "frame": {
+        "x": 627,
+        "y": 627,
+        "w": 312,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_rock": {
+      "frame": {
+        "x": 949,
+        "y": 658,
+        "w": 297,
+        "h": 255
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_iron_1": {
+      "frame": {
+        "x": 9,
+        "y": 1025,
+        "w": 293,
+        "h": 189
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_iron_2": {
+      "frame": {
+        "x": 312,
+        "y": 962,
+        "w": 303,
+        "h": 257
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_iron_3": {
+      "frame": {
+        "x": 624,
+        "y": 943,
+        "w": 315,
+        "h": 284
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "map_bandit": {
+      "frame": {
+        "x": 943,
+        "y": 961,
+        "w": 309,
+        "h": 265
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "meta": {
+    "image": "01-Recursos-do-Reino.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "scale": "1"
+  }
+}

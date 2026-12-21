@@ -1,0 +1,93 @@
+{
+  "frames": {
+    "infantaria": {
+      "frame": {
+        "x": 138,
+        "y": 8,
+        "w": 336,
+        "h": 566
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 566
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 566
+      }
+    },
+    "arqueiro": {
+      "frame": {
+        "x": 745,
+        "y": 10,
+        "w": 417,
+        "h": 566
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 417,
+        "h": 566
+      },
+      "sourceSize": {
+        "w": 417,
+        "h": 566
+      }
+    },
+    "cavalaria": {
+      "frame": {
+        "x": 23,
+        "y": 654,
+        "w": 549,
+        "h": 592
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 549,
+        "h": 592
+      },
+      "sourceSize": {
+        "w": 549,
+        "h": 592
+      }
+    },
+    "catapulta": {
+      "frame": {
+        "x": 675,
+        "y": 690,
+        "w": 562,
+        "h": 536
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 562,
+        "h": 536
+      },
+      "sourceSize": {
+        "w": 562,
+        "h": 536
+      }
+    }
+  },
+  "meta": {
+    "image": "09-Tropas.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "scale": "1"
+  }
+}

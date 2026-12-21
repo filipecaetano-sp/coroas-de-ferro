@@ -1,0 +1,70 @@
+{
+  "stats": {
+    "direct": {
+      "prior024": {
+        "meanMs": 41.32
+      },
+      "current025": {
+        "meanMs": 35.52
+      }
+    },
+    "pan": {
+      "old": {
+        "meanMs": 29.51,
+        "totalMs": 708.2,
+        "maxMs": 31.2,
+        "bakes": 24,
+        "frames": 24
+      },
+      "new": {
+        "meanMs": 0.27,
+        "totalMs": 6.5,
+        "maxMs": 1.3,
+        "bakes": 0,
+        "frames": 24
+      }
+    },
+    "zoom": {
+      "old": {
+        "meanMs": 32.61,
+        "totalMs": 587,
+        "maxMs": 35.9,
+        "bakes": 18,
+        "frames": 18
+      },
+      "new": {
+        "meanMs": 4.55,
+        "totalMs": 81.8,
+        "maxMs": 77.4,
+        "bakes": 1,
+        "frames": 18
+      }
+    },
+    "capital": {
+      "old": {
+        "meanMs": 42.64,
+        "totalMs": 767.5,
+        "maxMs": 50.6,
+        "bakes": 18,
+        "frames": 18
+      },
+      "new": {
+        "meanMs": 0.29,
+        "totalMs": 5.2,
+        "maxMs": 0.7,
+        "bakes": 0,
+        "frames": 18
+      }
+    }
+  },
+  "metrics": {
+    "bakes": 15,
+    "reuses": 62,
+    "presents": 77,
+    "overlayFrames": 1,
+    "bakeMs": 313.8435970000014,
+    "lastBakeMs": 22.384487999999692,
+    "cachePixels": 1909620
+  },
+  "note": "Trabalho de CPU/Canvas em laboratório; o compositor CSS não é simulado e estes tempos não são FPS de Android."
+}

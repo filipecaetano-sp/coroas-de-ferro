@@ -1,0 +1,4 @@
+# Coroas de Ferro — Inventário
+32 assets originais de fantasia medieval realista, transparentes, duas pranchas 4×4. As coordenadas JSON identificam cada recorte; os sprites são convertidos a WebP pelo build. A coleção inclui recursos (8), aceleradores (8), proteção e saúde (4), comandantes (5), recrutamento (4), baús (3).
+## Funcionalidade
+O catálogo compartilhado está em inventory.ts. Todos os 32 itens têm efeito funcional. Quantidade integrada ao estado; o item de 30s mantém o contador boost antigo, evitando perda/duplicação. Recursos que excedem o depósito vão para a reserva; cura, construção, marcha e equipamentos validam alvos. Baús têm conteúdo fixo informado antes de abrir. Missões, vitórias e provisões diárias abastecem a bolsa. A provisão diária é rotativa, abrange todos os itens e só começa após 24 horas; sem preço ou microtransação.

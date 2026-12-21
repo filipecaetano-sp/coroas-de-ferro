@@ -1,0 +1,180 @@
+// A single catalogue shared by the offline simulation and local test server.
+// Legacy 30-second accelerators keep their original counter (boost).
+type Item = {id:string; name:string; category:string; description:string; kind:string; amount?:number; target?:number; job?:string; rarity?:string; art?:string; contents?:Record<string,number>}
+const itemCatalog:Item[] = [
+  {id:'wood100',name:'Madeira · 100',category:'Recursos',description:'Receba 100 unidades de madeira.',kind:'resource',target:0,amount:100},
+  {id:'wood500',name:'Madeira · 500',category:'Recursos',description:'Receba 500 unidades de madeira.',kind:'resource',target:0,amount:500,rarity:'uncommon'},
+  {id:'food100',name:'Comida · 100',category:'Recursos',description:'Receba 100 unidades de comida.',kind:'resource',target:1,amount:100},
+  {id:'food500',name:'Comida · 500',category:'Recursos',description:'Receba 500 unidades de comida.',kind:'resource',target:1,amount:500,rarity:'uncommon'},
+  {id:'stone50',name:'Pedra · 50',category:'Recursos',description:'Receba 50 unidades de pedra.',kind:'resource',target:2,amount:50},
+  {id:'stone250',name:'Pedra · 250',category:'Recursos',description:'Receba 250 unidades de pedra.',kind:'resource',target:2,amount:250,rarity:'uncommon'},
+  {id:'iron25',name:'Ferro · 25',category:'Recursos',description:'Receba 25 unidades de ferro.',kind:'resource',target:3,amount:25},
+  {id:'iron125',name:'Ferro · 125',category:'Recursos',description:'Receba 125 unidades de ferro.',kind:'resource',target:3,amount:125,rarity:'uncommon'},
+  {id:'speed30',name:'Aceleração · 30 s',category:'Aceleradores',description:'Reduz em 30 segundos uma fila de construção, pesquisa, treinamento ou cura.',kind:'speed',amount:30},
+  {id:'speed300',name:'Aceleração · 5 min',category:'Aceleradores',description:'Reduz em 5 minutos uma fila de construção, pesquisa, treinamento ou cura.',kind:'speed',amount:300,rarity:'uncommon'},
+  {id:'speed3600',name:'Aceleração · 1 h',category:'Aceleradores',description:'Reduz em 1 hora uma fila de construção, pesquisa, treinamento ou cura.',kind:'speed',amount:3600,rarity:'rare'},
+  {id:'build900',name:'Aceleração de construção · 15 min',category:'Aceleradores',description:'Reduz em 15 minutos o tempo restante de uma construção.',kind:'speed',amount:900,job:'build',rarity:'uncommon'},
+  {id:'research900',name:'Aceleração de pesquisa · 15 min',category:'Aceleradores',description:'Reduz em 15 minutos o tempo restante de uma pesquisa.',kind:'speed',amount:900,job:'tech',rarity:'uncommon'},
+  {id:'train900',name:'Aceleração de treinamento · 15 min',category:'Aceleradores',description:'Reduz em 15 minutos o tempo restante do treinamento de tropas.',kind:'speed',amount:900,job:'train',rarity:'uncommon'},
+  {id:'heal900',name:'Aceleração de cura · 15 min',category:'Aceleradores',description:'Reduz em 15 minutos o tempo restante da cura no hospital.',kind:'speed',amount:900,job:'heal',rarity:'uncommon'},
+  {id:'march25',name:'Aceleração de marcha · 25%',category:'Aceleradores',description:'Reduz em 25% o tempo restante do percurso atual, sem alterar o progresso já percorrido. Não se aplica às marchas imperiais, de ajuda ou de ataque conjunto.',kind:'march',amount:25,rarity:'rare'},
+  {id:'shield1',name:'Escudo da Paz · 1 h',category:'Proteção',description:'Adiciona 1 hora de proteção contra invasões (até 72 horas acumuladas).',kind:'shield',amount:3600,rarity:'uncommon'},
+  {id:'shield8',name:'Escudo da Paz · 8 h',category:'Proteção',description:'Adiciona 8 horas de proteção contra invasões (até 72 horas acumuladas).',kind:'shield',amount:28800,rarity:'rare'},
+  {id:'repair',name:'Kit de reparo',category:'Proteção',description:'Repara até 50 pontos de dano à muro construído.',kind:'repair',amount:50},
+  {id:'medkit',name:'Kit de cura',category:'Proteção',description:'Cura instantaneamente até 10 soldados feridos que ainda não estão em tratamento.',kind:'heal',amount:10},
+  {id:'xp20',name:'Experiência de comandante · 20',category:'Comandantes',description:'Concede 20 pontos de experiência ao comandante escolhido.',kind:'xp',amount:20},
+  {id:'xp100',name:'Experiência de comandante · 100',category:'Comandantes',description:'Concede 100 pontos de experiência ao comandante escolhido.',kind:'xp',amount:100,rarity:'rare'},
+  {id:'sword',name:'Espada da Aurora',category:'Comandantes',description:'Equipamento permanente de Lia. Aumenta seu ataque. Cópias extras podem ser trocadas por 20 XP.',kind:'gear',target:0,rarity:'rare'},
+  {id:'bow',name:'Arco do Explorador',category:'Comandantes',description:'Equipamento permanente de Breno. Aumenta a capacidade de carga. Cópias extras podem ser trocadas por 20 XP.',kind:'gear',target:1,rarity:'rare'},
+  {id:'armor',name:'Armadura do Vale',category:'Comandantes',description:'Equipamento permanente de Íris. Aumenta sua defesa. Cópias extras podem ser trocadas por 20 XP.',kind:'gear',target:2,rarity:'rare'},
+  {id:'recruit0',name:'Carta de recrutamento · Infantaria',category:'Recrutamento',description:'Recruta 10 soldados de infantaria instantaneamente. Requer o Quartel.',kind:'recruit',target:0,amount:10},
+  {id:'recruit1',name:'Carta de recrutamento · Arqueiros',category:'Recrutamento',description:'Recruta 10 arqueiros instantaneamente. Requer o Campo de arqueiros.',kind:'recruit',target:1,amount:10},
+  {id:'recruit2',name:'Carta de recrutamento · Cavalaria',category:'Recrutamento',description:'Recruta 10 cavaleiros instantaneamente. Requer o Estábulo.',kind:'recruit',target:2,amount:10,rarity:'uncommon'},
+  {id:'recruit3',name:'Carta de recrutamento · Cerco',category:'Recrutamento',description:'Recruta 5 máquinas de cerco instantaneamente. Requer a Oficina de cerco.',kind:'recruit',target:3,amount:5,rarity:'uncommon'},
+  {id:'supplies',name:'Baú de recursos',category:'Baús',description:'Contém pacotes de 100 madeira, 100 comida e 50 pedra. Os pacotes ficam no inventário.',kind:'chest',contents:{wood100:1,food100:1,stone50:1}},
+  {id:'military',name:'Baú militar',category:'Baús',description:'Contém uma carta de recrutamento de infantaria (10), um kit de cura e uma aceleração de 5 minutos.',kind:'chest',contents:{recruit0:1,medkit:1,speed300:1},rarity:'uncommon'},
+  {id:'royal',name:'Baú imperial',category:'Baús',description:'Contém pacotes de 500 madeira e 500 comida, um Escudo da Paz de 8 horas e 100 pontos de experiência de comandante.',kind:'chest',contents:{wood500:1,food500:1,shield8:1,xp100:1},rarity:'rare'},
+  {id:'wood2500',name:'Madeira · 2.500',category:'Recursos',description:'Receba 2.500 unidades de madeira.',kind:'resource',target:0,amount:2500,rarity:'rare',art:'wood500'},
+  {id:'food2500',name:'Comida · 2.500',category:'Recursos',description:'Receba 2.500 unidades de comida.',kind:'resource',target:1,amount:2500,rarity:'rare',art:'food500'},
+  {id:'stone1250',name:'Pedra · 1.250',category:'Recursos',description:'Receba 1.250 unidades de pedra.',kind:'resource',target:2,amount:1250,rarity:'rare',art:'stone250'},
+  {id:'iron625',name:'Ferro · 625',category:'Recursos',description:'Receba 625 unidades de ferro.',kind:'resource',target:3,amount:625,rarity:'rare',art:'iron125'},
+  {id:'speed28800',name:'Aceleração · 8 h',category:'Aceleradores',description:'Reduz em 8 horas o tempo restante de uma fila interna.',kind:'speed',amount:28800,rarity:'rare',art:'speed3600'},
+  {id:'shield24',name:'Escudo da Paz · 24 h',category:'Proteção',description:'Adiciona 24 horas de proteção até o limite de 72 horas.',kind:'shield',amount:86400,rarity:'rare',art:'shield8'},
+  {id:'campaignChest',name:'Baú de campanha',category:'Baús',description:'Pacotes de 2.500 madeira, 2.500 comida, 1.250 pedra, 625 ferro, aceleração de 1 hora e 100 XP.',kind:'chest',contents:{wood2500:1,food2500:1,stone1250:1,iron625:1,speed3600:1,xp100:1},rarity:'rare',art:'royal'}
+]
+const itemsById = Object.fromEntries(itemCatalog.map(x=>[x.id,x])) as Record<string,Item>
+const itemLimit=100000
+function itemCount(s,id) {return id==='speed30'?s.boost:(s.inventory?.[id]||0)}
+function modifyItem(s,id,amount) {
+  check(Object.hasOwn(itemsById,id)&&Number.isSafeInteger(amount),'INVALID')
+  const total=itemCount(s,id)+amount
+  check(total>=0 && total<=itemLimit,'ITEM_LIMIT')
+  if(id==='speed30')s.boost=total
+  else if(total)s.inventory[id]=total
+  else delete s.inventory[id]
+}
+function validInventory(s) {
+  return s.inventory && Object.getPrototypeOf(s.inventory)!==null &&
+    typeof s.inventory==='object'&&!Array.isArray(s.inventory)&&
+    Object.entries(s.inventory).every(([k,n])=>Object.hasOwn(itemsById,k)&&k!=='speed30'&&Number.isSafeInteger(n)&&Number(n)>0&&Number(n)<=itemLimit)
+    && Number.isSafeInteger(s.boost)&&s.boost>=0&&s.boost<=itemLimit
+}
+function itemJobs(s,item:Item) {
+  return s.jobs.filter(j=>j.end>s.t && j.start<=s.t && (item.kind==='march'
+    ? ['out','back'].includes(j.kind)&&!['capital','assist','rally'].includes(j.action)
+    : ['build','tech','train','heal'].includes(j.kind)&&(!item.job||j.kind===item.job)))
+}
+const shieldLimitHours=72,duplicateGearXP=20
+function itemAvailability(s,d:Item,i?:number){
+  const owned=itemCount(s,d.id),no=(reason:string,code='ITEM_TARGET')=>({max:0,reason,code})
+  if(!owned)return no('Você não possui este item.','ITEM_EMPTY')
+  let max=Math.min(1000,owned),reason=''
+  if(d.kind==='resource'){
+    const k=d.target,remaining=Number.MAX_SAFE_INTEGER-s.pending[k]+Math.max(0,cap(s)-s.r[k])
+    max=Math.min(max,Math.floor(remaining/d.amount));reason='A reserva de recursos está no limite.'
+  }
+  if(d.kind==='speed'||d.kind==='march'){
+    const j=itemJobs(s,d).find(j=>j.id===i)
+    if(!j)return no(d.kind==='march'?'Nenhuma marcha comum em andamento.':'Nenhuma fila compatível em andamento.')
+    max=Math.min(max,d.kind==='march'?1:Math.ceil((j.end-s.t)/(d.amount*1000)))
+  }
+  if(d.kind==='shield'){
+    if(s.jobs.some(j=>j.kind==='out'&&j.action==='raid'))return no('Aguarde o término da invasão para ativar o escudo.')
+    max=Math.min(max,Math.floor((s.t+shieldLimitHours*3600000-Math.max(s.t,s.region.shield))/(d.amount*1000)))
+    reason='A proteção acumulada não pode passar de 72 horas.'
+  }
+  if(d.kind==='gear'){
+    max=Math.min(max,1)
+    if(s.region.gear[d.target]&&s.region.xp[d.target]>Number.MAX_SAFE_INTEGER-duplicateGearXP)return no('O comandante atingiu o limite de XP.')
+  }
+  if(d.kind==='xp'){
+    if(!Number.isSafeInteger(i)||i<0||i>=3)return no('Selecione um comandante.')
+    max=Math.min(max,Math.floor((Number.MAX_SAFE_INTEGER-s.region.xp[i])/d.amount));reason='O comandante atingiu o limite de XP.'
+  }
+  if(d.kind==='repair'){
+    if(!s.levels[12])return no('Construa o muro primeiro.')
+    max=Math.min(max,Math.ceil(s.region.breach/d.amount));reason='O muro já está totalmente reparado.'
+  }
+  if(d.kind==='heal'){
+    if(!s.levels[3])return no('Construa o hospital primeiro.')
+    max=Math.min(max,Math.ceil(sum(s.hurt)/d.amount));reason='Não há soldados feridos aguardando tratamento.'
+  }
+  if(d.kind==='recruit'){
+    if(!s.levels[schools[d.target]])return no('Construa '+names[schools[d.target]]+' primeiro.')
+    max=Math.min(max,Math.floor(armySpace(s)/d.amount))
+    if(max<1)return no('Não há vagas suficientes no exército. Melhore o castelo ou as construções militares.','ARMY_CAPACITY')
+  }
+  if(d.kind==='chest'){
+    for(const [id,n] of Object.entries(d.contents))max=Math.min(max,Math.floor((itemLimit-itemCount(s,id))/n))
+    if(max<1)return no('O inventário está cheio para um dos itens deste baú.','ITEM_LIMIT')
+  }
+  return max>0?{max,reason:'',code:''}:no(reason||'O item ainda não pode ser utilizado.')
+}
+function marchProgress(j,t){
+  const start=j.motionAt??j.start,from=j.motionFraction??0
+  return Math.max(0,Math.min(1,from+(1-from)*(t-start)/Math.max(1,j.end-start)))
+}
+function travelDuration(j){return j.travelDuration??Math.max(1,j.end-j.start)}
+function applyItem(s,id,n=1,i?,w=s) {
+  check(typeof id==='string'&&Object.hasOwn(itemsById,id),'INVALID')
+  const item=itemsById[id],k=item.target,amount=item.amount||0
+  check(Number.isSafeInteger(n)&&n>0&&n<=1000&&itemCount(s,id)>=n,'ITEM_EMPTY')
+  const available=itemAvailability(s,item,i)
+  check(n<=available.max,available.code||'ITEM_TARGET')
+  // Apply changes to a cloned command candidate; failed validation never consumes items.
+  switch(item.kind){
+    case 'resource': {
+      let d=zero();d[k]=amount*n
+      credit(s,d,'Inventário: '+item.name)
+      break
+    }
+    case 'speed':
+    case 'march':{
+      let j=itemJobs(s,item).find(j=>j.id===i)
+      check(j,'ITEM_TARGET')
+      let remain=j.end-s.t
+      if(item.kind==='speed')check(n<=Math.ceil(remain/(amount*1000)),'ITEM_TARGET')
+      if(item.kind==='march'){
+        j.travelDuration=travelDuration(j);j.motionFraction=marchProgress(j,s.t);j.motionAt=s.t
+      }
+      j.end=s.t+Math.max(0,remain-(item.kind==='march'?Math.ceil(remain*.25):amount*n*1000))
+      advance(s,s.t,w)
+      break
+    }
+    case 'shield':
+      s.region.shield=Math.max(s.t,s.region.shield)+amount*n*1000
+      break
+    case 'repair':
+      check(s.levels[12]&&s.region.breach>0&&n<=Math.ceil(s.region.breach/amount),'ITEM_TARGET')
+      s.region.breach=Math.max(0,s.region.breach-amount*n)
+      break
+    case 'heal':{
+      check(s.levels[3]&&sum(s.hurt)>0&&n<=Math.ceil(sum(s.hurt)/amount),'ITEM_TARGET')
+      let rest=amount*n
+      s.hurt.forEach((v,k)=>{let healed=Math.min(v,rest);s.hurt[k]-=healed;s.army[k]+=healed;s.healed+=healed;rest-=healed})
+      recordActivity(s,2,amount*n-rest)
+      break
+    }
+    case 'xp':
+      check(Number.isSafeInteger(i)&&i>=0&&i<3,'ITEM_TARGET')
+      s.region.xp[i]+=amount*n
+      break
+    case 'gear':
+      if(s.region.gear[k])s.region.xp[k]+=duplicateGearXP;else s.region.gear[k]=1;break
+    case 'recruit':
+      check(s.levels[schools[k]],'ITEM_TARGET');check(amount*n<=armySpace(s),'ARMY_CAPACITY');s.army[k]+=amount*n;if(k===0)s.trained+=amount*n;recordActivity(s,2,amount*n);break
+    case 'chest':
+      for(const [id,count] of Object.entries(item.contents))modifyItem(s,id,count*n)
+      break
+    default:throw Error('INVALID')
+  }
+  modifyItem(s,id,-n)
+}
+const missionItems=['wood100','food100','stone50','speed300','build900','supplies','recruit0','military','medkit','xp20','shield1','research900','royal','speed3600']
+function rewardItem(s) {
+  const id=missionItems[(s.reward-1)%missionItems.length]
+  if(itemCount(s,id)<itemLimit)modifyItem(s,id,1)
+}
+
+// One rotating item per day, beginning after the first 24 hours; all catalogue types obtainable without owner privileges.
+const dailyItems=['wood100','food100','stone50','speed30','iron25','supplies','speed300','xp20','medkit','repair','build900','recruit0','train900','wood500','food500','stone250','shield1','iron125','research900','heal900','march25','recruit1','military','recruit2','xp100','recruit3','shield8','sword','bow','armor','speed3600','royal']

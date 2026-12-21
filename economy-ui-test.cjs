@@ -1,0 +1,35 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const context=vm.createContext({console,structuredClone,window:{}})
+const ui=fs.readFileSync('ui.js','utf8'),helper=ui.slice(ui.indexOf('function duration('),ui.indexOf('function construction()'))
+const panels=ui.slice(ui.indexOf('function cost(d)'),ui.indexOf('function missionList()'))
+vm.runInContext(fs.readFileSync('core.js','utf8')+`
+let s=pioneerWorld(100000),panel,title='',html='',selected
+const soldiers=['infantaria','arqueiro','cavalaria','catapulta'], materials=['madeira','comida','pedra','ferro']
+const esc=String,portrait=(id,cls='')=>'<img class="'+cls+'" data-art="'+id+'">',btn=(name,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+name+'</button>',go=(name,action)=>btn(name,action,'go'),row=(...a)=>a.join('')
+const secs=ms=>duration(ms),fmt=(a,labels=goods)=>a.map((v,i)=>v+' '+labels[i]).join(' · '),clock=String
+const menuBanner=(id,t,d)=>portrait(id)+t+d,statStrip=a=>a.map(x=>x.join(':')).join(' '),listAction=(id,t,d,a)=>btn(portrait(id)+t+' '+d,a)
+const site=(i,l)=>'site'+i,visual=(id,t,d)=>portrait(id)+t+d,shieldText=()=>'Protegido',eraNames=Array(20).fill('Era'),eraIndex=l=>Math.floor(l/2),jobName=j=>j.kind,animateCards=()=>{}
+const show=fn=>{panel=fn;render()},render=()=>{[title,html]=panel()},$=()=>null,toast=String
+`+helper+'\n'+panels+'\n'+fs.readFileSync('operations-ui.js','utf8')+'\n'+fs.readFileSync('inventory-ui.js','utf8')+'\n'+fs.readFileSync('activities-ui.js','utf8'),context)
+const run=x=>vm.runInContext(x,context)
+run('resources()')
+assert.match(run('html'),/Planejamento econômico/)
+run('economyUI()')
+assert.match(run('html'),/Produção e capacidade/)
+assert.match(run('html'),/Sem produção/)
+assert.match(run('html'),/Recolha antes/)
+assert.ok((run('html').match(/class="economy-row"/g)||[]).length>=4)
+run('s.levels[2]=1;s.army[0]=armyCapacity(s);army()')
+assert.match(run('html'),/0 vagas/)
+run('buildingUI(2)')
+assert.match(run('html'),/id="trainSubmit"[^>]*disabled/)
+run("modifyItem(s,'recruit0',1);itemDetails('recruit0')")
+assert.match(run('html'),/vagas/)
+assert.equal(run("itemUseLimit(itemsById.recruit0,0)"),0)
+run('s.levels[3]=1;s.hurt[0]=12;s.r[1]=20;buildingUI(3)')
+assert.match(run('html'),/Curar 5/)
+run('s.levels[0]=40;s.t+=day*8;syncActivity(s);activityUI()')
+assert.match(run('html'),/Trazer recursos do mapa/)
+run('s.levels[4]=40;economyUI()')
+assert.match(run('html'),/Castelo concluído/)
+console.log('Economy UI templates: navigation, funding, storage, capacity, training and recruits, partial healing, scaled tasks and maximum level OK')

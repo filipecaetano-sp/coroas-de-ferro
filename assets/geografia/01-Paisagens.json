@@ -1,0 +1,14 @@
+{
+  "meta":{"image":"01-Paisagens.png","description":"Original RGBA atlas. Organic terrain sprites with individual isolation gutters."},
+  "frames":{
+    "hill_rock":{"frame":{"x":6,"y":48,"w":463,"h":268}},
+    "mountain_middle":{"frame":{"x":492,"y":27,"w":508,"h":300}},
+    "mountain_alpine":{"frame":{"x":1017,"y":1,"w":519,"h":330}},
+    "hill_double":{"frame":{"x":3,"y":399,"w":464,"h":222}},
+    "mountain_ridge":{"frame":{"x":470,"y":366,"w":533,"h":270}},
+    "mountain_massif":{"frame":{"x":1006,"y":335,"w":530,"h":323}},
+    "forest_grove":{"frame":{"x":5,"y":660,"w":479,"h":351}},
+    "lake_alpine":{"frame":{"x":489,"y":699,"w":490,"h":296}},
+    "wetland_stream":{"frame":{"x":1001,"y":663,"w":535,"h":350}}
+  }
+}

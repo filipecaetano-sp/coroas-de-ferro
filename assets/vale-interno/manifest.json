@@ -1,0 +1,314 @@
+{
+  "beacon_1": {
+    "file": "frames/beacon_1.png",
+    "atlas": "farol.png",
+    "rect": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "width": 218,
+    "height": 299,
+    "alpha": true
+  },
+  "beacon_2": {
+    "file": "frames/beacon_2.png",
+    "atlas": "farol.png",
+    "rect": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "width": 229,
+    "height": 326,
+    "alpha": true
+  },
+  "beacon_3": {
+    "file": "frames/beacon_3.png",
+    "atlas": "farol.png",
+    "rect": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "width": 222,
+    "height": 328,
+    "alpha": true
+  },
+  "beacon_4": {
+    "file": "frames/beacon_4.png",
+    "atlas": "farol.png",
+    "rect": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "width": 246,
+    "height": 330,
+    "alpha": true
+  },
+  "beacon_5": {
+    "file": "frames/beacon_5.png",
+    "atlas": "farol.png",
+    "rect": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "width": 234,
+    "height": 322,
+    "alpha": true
+  },
+  "beacon_6": {
+    "file": "frames/beacon_6.png",
+    "atlas": "farol.png",
+    "rect": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "width": 239,
+    "height": 338,
+    "alpha": true
+  },
+  "beacon_7": {
+    "file": "frames/beacon_7.png",
+    "atlas": "farol.png",
+    "rect": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "width": 237,
+    "height": 336,
+    "alpha": true
+  },
+  "beacon_8": {
+    "file": "frames/beacon_8.png",
+    "atlas": "farol.png",
+    "rect": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "width": 253,
+    "height": 342,
+    "alpha": true
+  },
+  "beacon_9": {
+    "file": "frames/beacon_9.png",
+    "atlas": "farol.png",
+    "rect": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "width": 240,
+    "height": 338,
+    "alpha": true
+  },
+  "beacon_10": {
+    "file": "frames/beacon_10.png",
+    "atlas": "farol.png",
+    "rect": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "width": 206,
+    "height": 350,
+    "alpha": true
+  },
+  "beacon_11": {
+    "file": "frames/beacon_11.png",
+    "atlas": "farol.png",
+    "rect": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "width": 254,
+    "height": 351,
+    "alpha": true
+  },
+  "beacon_12": {
+    "file": "frames/beacon_12.png",
+    "atlas": "farol.png",
+    "rect": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "width": 290,
+    "height": 353,
+    "alpha": true
+  },
+  "ward_nature_1": {
+    "file": "frames/ward_nature_1.png",
+    "atlas": "natureza.png",
+    "rect": [
+      0,
+      0,
+      362,
+      362
+    ],
+    "width": 345,
+    "height": 330,
+    "alpha": true
+  },
+  "ward_nature_2": {
+    "file": "frames/ward_nature_2.png",
+    "atlas": "natureza.png",
+    "rect": [
+      362,
+      0,
+      724,
+      362
+    ],
+    "width": 336,
+    "height": 331,
+    "alpha": true
+  },
+  "ward_nature_3": {
+    "file": "frames/ward_nature_3.png",
+    "atlas": "natureza.png",
+    "rect": [
+      724,
+      0,
+      1086,
+      362
+    ],
+    "width": 341,
+    "height": 326,
+    "alpha": true
+  },
+  "ward_nature_4": {
+    "file": "frames/ward_nature_4.png",
+    "atlas": "natureza.png",
+    "rect": [
+      1086,
+      0,
+      1448,
+      362
+    ],
+    "width": 342,
+    "height": 333,
+    "alpha": true
+  },
+  "ward_nature_5": {
+    "file": "frames/ward_nature_5.png",
+    "atlas": "natureza.png",
+    "rect": [
+      0,
+      362,
+      362,
+      724
+    ],
+    "width": 341,
+    "height": 206,
+    "alpha": true
+  },
+  "ward_nature_6": {
+    "file": "frames/ward_nature_6.png",
+    "atlas": "natureza.png",
+    "rect": [
+      362,
+      362,
+      724,
+      724
+    ],
+    "width": 346,
+    "height": 286,
+    "alpha": true
+  },
+  "ward_nature_7": {
+    "file": "frames/ward_nature_7.png",
+    "atlas": "natureza.png",
+    "rect": [
+      724,
+      362,
+      1086,
+      724
+    ],
+    "width": 342,
+    "height": 242,
+    "alpha": true
+  },
+  "ward_nature_8": {
+    "file": "frames/ward_nature_8.png",
+    "atlas": "natureza.png",
+    "rect": [
+      1086,
+      362,
+      1448,
+      724
+    ],
+    "width": 345,
+    "height": 230,
+    "alpha": true
+  },
+  "ward_nature_9": {
+    "file": "frames/ward_nature_9.png",
+    "atlas": "natureza.png",
+    "rect": [
+      0,
+      724,
+      362,
+      1086
+    ],
+    "width": 342,
+    "height": 240,
+    "alpha": true
+  },
+  "ward_nature_10": {
+    "file": "frames/ward_nature_10.png",
+    "atlas": "natureza.png",
+    "rect": [
+      362,
+      724,
+      724,
+      1086
+    ],
+    "width": 351,
+    "height": 247,
+    "alpha": true
+  },
+  "ward_nature_11": {
+    "file": "frames/ward_nature_11.png",
+    "atlas": "natureza.png",
+    "rect": [
+      724,
+      724,
+      1086,
+      1086
+    ],
+    "width": 343,
+    "height": 303,
+    "alpha": true
+  },
+  "ward_nature_12": {
+    "file": "frames/ward_nature_12.png",
+    "atlas": "natureza.png",
+    "rect": [
+      1086,
+      724,
+      1448,
+      1086
+    ],
+    "width": 347,
+    "height": 298,
+    "alpha": true
+  }
+}

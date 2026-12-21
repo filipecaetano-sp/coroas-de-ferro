@@ -1,0 +1,93 @@
+{
+  "frames": {
+    "academia": {
+      "frame": {
+        "x": 21,
+        "y": 6,
+        "w": 562,
+        "h": 569
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 562,
+        "h": 569
+      },
+      "sourceSize": {
+        "w": 562,
+        "h": 569
+      }
+    },
+    "hospital": {
+      "frame": {
+        "x": 654,
+        "y": 6,
+        "w": 583,
+        "h": 568
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 583,
+        "h": 568
+      },
+      "sourceSize": {
+        "w": 583,
+        "h": 568
+      }
+    },
+    "embaixada": {
+      "frame": {
+        "x": 17,
+        "y": 649,
+        "w": 585,
+        "h": 556
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 585,
+        "h": 556
+      },
+      "sourceSize": {
+        "w": 585,
+        "h": 556
+      }
+    },
+    "praca_reuniao": {
+      "frame": {
+        "x": 645,
+        "y": 639,
+        "w": 593,
+        "h": 595
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 593,
+        "h": 595
+      },
+      "sourceSize": {
+        "w": 593,
+        "h": 595
+      }
+    }
+  },
+  "meta": {
+    "image": "04-Civicos.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "scale": "1"
+  }
+}

@@ -1,0 +1,42 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
+const c=vm.createContext({console,structuredClone,assert,window:{testServer:false},indexedDB:{open:()=>({})},localStorage:{},setTimeout,clearTimeout})
+const art=fs.readFileSync('art.js','utf8')
+const sources=vm.runInNewContext(fs.readFileSync('out/textures.js','utf8')+'\nsources')
+c.sources=sources
+vm.runInContext(fs.readFileSync('core.js','utf8')+'\n'+fs.readFileSync('out/geography.js','utf8')+`
+let s=newWorld(100000),z=1,html='',title='',panel=null,loginCalls=0,dom={},lastToast='',cams=[[0,0,1],[...project([276,275]),1]],focus=null
+const kingdomRiverPoint=visualRiverPoint,castle=l=>'castelo_pedra',esc=String,fmt=a=>a.join(', '),portrait=(id,cls='')=>{assert.ok(sources[id],'missing asset: '+id);return '<img data-art="'+id+'">'}
+const btn=(t,a,cls='')=>'<button data-action="'+a+'">'+t+'</button>',go=btn,show=fn=>{panel=fn;render()},render=()=>{[title,html]=panel()},toast=m=>lastToast=m,confirm=()=>true,$=id=>dom[id],center=p=>focus=p,closeAll=()=>{},cmd=async(type,p)=>{adminOrder(s,p);return true}
+let gateway=new LocalGateway(false);gateway.adminData=async()=>adminOverview(s)
+const realLogin=gateway.adminLogin.bind(gateway);gateway.adminLogin=async k=>{loginCalls++;assert.equal(k,'');return realLogin(k)}
+`+art.slice(art.indexOf('let visibleNature='),art.indexOf('function kingdom() {'))+'\n'+fs.readFileSync('inventory-ui.js','utf8')+'\n'+fs.readFileSync('admin-ui.js','utf8'),c)
+const run=x=>vm.runInContext(x,c)
+;(async()=>{
+  assert.equal(run('gateway.adminAllowed()'),false)
+  await run('ownerAccess()')
+  assert.equal(run('loginCalls'),1)
+  assert.equal(run('title'),'Área do desenvolvedor')
+  assert.doesNotMatch(run('html'),/ownerKey/)
+  assert.match(run('html'),/Todos os itens \+10/)
+  await run("adminQuick('allItems',10)")
+  assert.ok(run('itemCatalog.every(d=>itemCount(s,d.id)>=10)'))
+  run("adminTab='edit';adminOperation='item';adminCategory='Proteção';render()")
+  assert.match(run('html'),/Escudo/)
+  assert.doesNotMatch(run('html'),/value="wood100"/)
+  run("adminTab='map';render()")
+  assert.match(run('html'),/Criar automaticamente/)
+  run("dom={'#devCastleLevel':{value:'5'}};adminCreateCastle(true)")
+  assert.equal(run('previewCastles().length'),1)
+  assert.equal(run('syncCastleRoads().length'),1)
+  run('adminRemoveCastle(0)')
+  assert.equal(run('syncCastleRoads().length'),0)
+  run("adminTab='audit';render()")
+  assert.doesNotMatch(run('html'),/Nenhuma ação registrada/)
+  await run('gateway.adminLogout()')
+  assert.equal(run('gateway.adminAllowed()'),false)
+  run("window.testServer=true;gateway.ownerEligible=true")
+  await run('ownerAccess()')
+  assert.match(run('html'),/ownerKey/)
+  assert.equal(run('loginCalls'),1)
+  console.log('Painel: login offline sem chave, ações rápidas, categorias, castelo automático, remoção, histórico, bloqueio e chave no servidor OK')
+})().catch(e=>{console.error(e);process.exitCode=1})

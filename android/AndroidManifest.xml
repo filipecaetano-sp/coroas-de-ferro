@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.com.valedouro.coroas.v2" android:versionCode="33" android:versionName="0.32.0">
+<uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+<uses-permission android:name="android.permission.VIBRATE"/>
+<application android:allowBackup="false" android:icon="@drawable/crown" android:label="Coroas de Ferro (novo)" android:theme="@android:style/Theme.Material.NoActionBar">
+<activity android:name="br.com.valedouro.coroas.Main" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>

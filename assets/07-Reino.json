@@ -1,0 +1,93 @@
+{
+  "frames": {
+    "acampamento": {
+      "frame": {
+        "x": 56,
+        "y": 50,
+        "w": 540,
+        "h": 528
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 540,
+        "h": 528
+      },
+      "sourceSize": {
+        "w": 540,
+        "h": 528
+      }
+    },
+    "fortaleza_inimiga": {
+      "frame": {
+        "x": 659,
+        "y": 24,
+        "w": 561,
+        "h": 565
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 561,
+        "h": 565
+      },
+      "sourceSize": {
+        "w": 561,
+        "h": 565
+      }
+    },
+    "ruinas": {
+      "frame": {
+        "x": 29,
+        "y": 659,
+        "w": 564,
+        "h": 559
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 564,
+        "h": 559
+      },
+      "sourceSize": {
+        "w": 564,
+        "h": 559
+      }
+    },
+    "capital": {
+      "frame": {
+        "x": 655,
+        "y": 643,
+        "w": 571,
+        "h": 567
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 571,
+        "h": 567
+      },
+      "sourceSize": {
+        "w": 571,
+        "h": 567
+      }
+    }
+  },
+  "meta": {
+    "image": "07-Reino.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "scale": "1"
+  }
+}

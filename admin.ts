@@ -1,0 +1,76 @@
+// Privileged orders are never accepted by the public act() switch.
+// The authenticated gateway alone may call adminOrder on a cloned transaction.
+const auditLimit=150
+function validAudit(s) {
+  return Array.isArray(s.audit)&&s.audit.length<=auditLimit&&s.audit.every(x=>x&&Number.isSafeInteger(x.t)&&Number.isSafeInteger(x.target)&&x.target>=0&&x.target<13&&typeof x.action==='string'&&x.action.length<30&&typeof x.detail==='string'&&x.detail.length<=200)
+}
+function adminOrder(w,payload) {
+  const {target,action,i,n,item} = payload||{}
+  const all=governors(w)
+  check(Number.isSafeInteger(target)&&target>=0&&target<all.length,'INVALID')
+  const b=all[target]
+  const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max
+  const index=(v,max)=>integer(v,0,max-1)
+  let detail=''
+  switch(action){
+    case 'allItems':
+      check(integer(n,1,1000),'INVALID')
+      for(const d of itemCatalog)check(itemCount(b,d.id)+n<=itemLimit,'ITEM_LIMIT')
+      for(const d of itemCatalog)modifyItem(b,d.id,n)
+      detail='Todos os '+itemCatalog.length+' itens +'+n+' de cada';break
+    case 'allResources':
+      check(integer(n,1,100000),'INVALID')
+      check(b.pending.every(v=>v<=Number.MAX_SAFE_INTEGER-n),'ITEM_LIMIT')
+      credit(b,[n,n,n,n],'Área do desenvolvedor')
+      detail='Todos os recursos +'+n+' de cada';break
+    case 'resource': {
+      check(index(i,4)&&integer(n,-100000,100000)&&n!==0,'INVALID')
+      let d=zero()
+      if(n>0){d[i]=n;credit(b,d,'Administração')}
+      else{
+        check(b.r[i]+b.pending[i]>=-n,'INSUFFICIENT_RESOURCES')
+        d[i]=-Math.min(-n,b.r[i]);book(b,d,'Administração')
+        b.pending[i]-=(-n+d[i])
+      }
+      detail=goods[i]+' '+(n>0?'+':'')+n;break
+    }
+    case 'item':
+      check(typeof item==='string'&&Object.hasOwn(itemsById,item)&&integer(n,-10000,10000)&&n!==0,'INVALID')
+      modifyItem(b,item,n);detail=itemsById[item].name+' '+(n>0?'+':'')+n;break
+    case 'troops':
+      check(index(i,4)&&integer(n,-100000,100000)&&n!==0&&b.army[i]+n>=0&&b.army[i]+n<=1000000,'INVALID')
+      b.army[i]+=n;detail=units[i]+' '+(n>0?'+':'')+n;break
+    case 'building':
+      check(index(i,names.length)&&integer(n,1,MAX_LEVEL)&&n>b.levels[i]&&(!i||n<=b.levels[0]),'REQUIREMENT')
+      check(!b.jobs.some(j=>j.kind==='build'&&j.i===i),'QUEUE_BUSY')
+      if(b.layout&&!b.levels[i]){
+        let p=suggestParcel(b,i);check(p,'PARCEL');b.layout[i]=p
+      }
+      b.levels[i]=n;detail=names[i]+' → Nv. '+n;break
+    case 'complete':
+      check(b.jobs.some(j=>['build','train','tech','heal'].includes(j.kind)),'EMPTY')
+      b.jobs.filter(j=>['build','train','tech','heal'].includes(j.kind)).forEach(j=>j.end=b.t)
+      advance(b,b.t,w);detail='Filas internas concluídas';break
+    case 'shield':
+      check(integer(n,0,72),'INVALID');b.region.shield=n?b.t+n*3600000:0;detail='Proteção: '+n+' h';break
+    case 'repair':
+      check(b.region.breach>0,'EMPTY');b.region.breach=0;detail='Muro reparado';break
+    case 'heal':
+      check(sum(b.hurt)>0,'EMPTY');b.hurt.forEach((v,k)=>{b.army[k]+=v;b.healed+=v});b.hurt=zero();detail='Soldados feridos recuperados';break
+    case 'xp':
+      check(index(i,3)&&integer(n,-10000,10000)&&n!==0&&b.region.xp[i]+n>=0,'INVALID')
+      b.region.xp[i]+=n;detail=officers[i]+' XP '+(n>0?'+':'')+n;break
+    case 'research':
+      check(index(i,3)&&integer(n,0,researchLimit(b,i))&&!b.jobs.some(j=>j.kind==='tech'&&j.i===i),'REQUIREMENT')
+      b.tech[i]=n;detail=research[i]+' → '+n;break
+    default: throw Error('INVALID')
+  }
+  b.v++
+  if(b!==w)w.v++
+  w.audit.unshift({t:w.t,target,action,detail})
+  w.audit=w.audit.slice(0,auditLimit)
+  return detail
+}
+function adminOverview(w,remote=false) {
+  return {players:governors(w).map((b,i)=>({id:i,name:b.cityName||(i===0?'Valedouro':remote&&i===1?'Altamar':rivals[i-1]+' · IA'),levels:b.levels.slice(),resources:b.r.slice(),pending:b.pending.slice(),troops:b.army.slice(),hurt:b.hurt.slice(),tech:b.tech.slice(),xp:b.region.xp.slice(),shield:b.region.shield,breach:b.region.breach,jobs:b.jobs.length,storage:cap(b),armyCapacity:armyCapacity(b),power:power(b),lordLevel:lordLevel(b),base:b.base.slice(),gear:b.region.gear.slice(),inventory:Object.fromEntries(itemCatalog.map(x=>[x.id,itemCount(b,x.id)]))})),audit:w.audit.slice(0,30),t:w.t}
+}

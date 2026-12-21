@@ -1,0 +1,674 @@
+{
+  "motion_hammer_00": {
+    "atlas": "motion_hammer",
+    "frame": 0,
+    "rect": [
+      0,
+      0,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_01": {
+    "atlas": "motion_hammer",
+    "frame": 1,
+    "rect": [
+      192,
+      0,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_02": {
+    "atlas": "motion_hammer",
+    "frame": 2,
+    "rect": [
+      384,
+      0,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_03": {
+    "atlas": "motion_hammer",
+    "frame": 3,
+    "rect": [
+      576,
+      0,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_04": {
+    "atlas": "motion_hammer",
+    "frame": 4,
+    "rect": [
+      0,
+      192,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_05": {
+    "atlas": "motion_hammer",
+    "frame": 5,
+    "rect": [
+      192,
+      192,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_06": {
+    "atlas": "motion_hammer",
+    "frame": 6,
+    "rect": [
+      384,
+      192,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_07": {
+    "atlas": "motion_hammer",
+    "frame": 7,
+    "rect": [
+      576,
+      192,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_08": {
+    "atlas": "motion_hammer",
+    "frame": 8,
+    "rect": [
+      0,
+      384,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_09": {
+    "atlas": "motion_hammer",
+    "frame": 9,
+    "rect": [
+      192,
+      384,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_10": {
+    "atlas": "motion_hammer",
+    "frame": 10,
+    "rect": [
+      384,
+      384,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_11": {
+    "atlas": "motion_hammer",
+    "frame": 11,
+    "rect": [
+      576,
+      384,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_12": {
+    "atlas": "motion_hammer",
+    "frame": 12,
+    "rect": [
+      0,
+      576,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_13": {
+    "atlas": "motion_hammer",
+    "frame": 13,
+    "rect": [
+      192,
+      576,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_14": {
+    "atlas": "motion_hammer",
+    "frame": 14,
+    "rect": [
+      384,
+      576,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_hammer_15": {
+    "atlas": "motion_hammer",
+    "frame": 15,
+    "rect": [
+      576,
+      576,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_00": {
+    "atlas": "motion_pickcarry",
+    "frame": 0,
+    "rect": [
+      0,
+      0,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_01": {
+    "atlas": "motion_pickcarry",
+    "frame": 1,
+    "rect": [
+      192,
+      0,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_02": {
+    "atlas": "motion_pickcarry",
+    "frame": 2,
+    "rect": [
+      384,
+      0,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_03": {
+    "atlas": "motion_pickcarry",
+    "frame": 3,
+    "rect": [
+      576,
+      0,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_04": {
+    "atlas": "motion_pickcarry",
+    "frame": 4,
+    "rect": [
+      0,
+      192,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_05": {
+    "atlas": "motion_pickcarry",
+    "frame": 5,
+    "rect": [
+      192,
+      192,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_06": {
+    "atlas": "motion_pickcarry",
+    "frame": 6,
+    "rect": [
+      384,
+      192,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_07": {
+    "atlas": "motion_pickcarry",
+    "frame": 7,
+    "rect": [
+      576,
+      192,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_08": {
+    "atlas": "motion_pickcarry",
+    "frame": 8,
+    "rect": [
+      0,
+      384,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_09": {
+    "atlas": "motion_pickcarry",
+    "frame": 9,
+    "rect": [
+      192,
+      384,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_10": {
+    "atlas": "motion_pickcarry",
+    "frame": 10,
+    "rect": [
+      384,
+      384,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_11": {
+    "atlas": "motion_pickcarry",
+    "frame": 11,
+    "rect": [
+      576,
+      384,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_12": {
+    "atlas": "motion_pickcarry",
+    "frame": 12,
+    "rect": [
+      0,
+      576,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_13": {
+    "atlas": "motion_pickcarry",
+    "frame": 13,
+    "rect": [
+      192,
+      576,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_14": {
+    "atlas": "motion_pickcarry",
+    "frame": 14,
+    "rect": [
+      384,
+      576,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_pickcarry_15": {
+    "atlas": "motion_pickcarry",
+    "frame": 15,
+    "rect": [
+      576,
+      576,
+      192,
+      192
+    ],
+    "pivot": [
+      0.5,
+      0.9375
+    ]
+  },
+  "motion_dust_00": {
+    "atlas": "motion_dust",
+    "frame": 0,
+    "rect": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_01": {
+    "atlas": "motion_dust",
+    "frame": 1,
+    "rect": [
+      256,
+      0,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_02": {
+    "atlas": "motion_dust",
+    "frame": 2,
+    "rect": [
+      512,
+      0,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_03": {
+    "atlas": "motion_dust",
+    "frame": 3,
+    "rect": [
+      768,
+      0,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_04": {
+    "atlas": "motion_dust",
+    "frame": 4,
+    "rect": [
+      0,
+      256,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_05": {
+    "atlas": "motion_dust",
+    "frame": 5,
+    "rect": [
+      256,
+      256,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_06": {
+    "atlas": "motion_dust",
+    "frame": 6,
+    "rect": [
+      512,
+      256,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_07": {
+    "atlas": "motion_dust",
+    "frame": 7,
+    "rect": [
+      768,
+      256,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_08": {
+    "atlas": "motion_dust",
+    "frame": 8,
+    "rect": [
+      0,
+      512,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_09": {
+    "atlas": "motion_dust",
+    "frame": 9,
+    "rect": [
+      256,
+      512,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_10": {
+    "atlas": "motion_dust",
+    "frame": 10,
+    "rect": [
+      512,
+      512,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_11": {
+    "atlas": "motion_dust",
+    "frame": 11,
+    "rect": [
+      768,
+      512,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_12": {
+    "atlas": "motion_dust",
+    "frame": 12,
+    "rect": [
+      0,
+      768,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_13": {
+    "atlas": "motion_dust",
+    "frame": 13,
+    "rect": [
+      256,
+      768,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_14": {
+    "atlas": "motion_dust",
+    "frame": 14,
+    "rect": [
+      512,
+      768,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  },
+  "motion_dust_15": {
+    "atlas": "motion_dust",
+    "frame": 15,
+    "rect": [
+      768,
+      768,
+      256,
+      256
+    ],
+    "pivot": [
+      0.5,
+      0.86
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "frames": {
+    "deposito": {
+      "frame": {
+        "x": 41,
+        "y": 21,
+        "w": 539,
+        "h": 522
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 539,
+        "h": 522
+      },
+      "sourceSize": {
+        "w": 539,
+        "h": 522
+      }
+    },
+    "mercado": {
+      "frame": {
+        "x": 679,
+        "y": 100,
+        "w": 530,
+        "h": 438
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 530,
+        "h": 438
+      },
+      "sourceSize": {
+        "w": 530,
+        "h": 438
+      }
+    },
+    "ferraria": {
+      "frame": {
+        "x": 45,
+        "y": 661,
+        "w": 537,
+        "h": 540
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 537,
+        "h": 540
+      },
+      "sourceSize": {
+        "w": 537,
+        "h": 540
+      }
+    },
+    "taverna": {
+      "frame": {
+        "x": 669,
+        "y": 667,
+        "w": 544,
+        "h": 535
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 544,
+        "h": 535
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 535
+      }
+    }
+  },
+  "meta": {
+    "image": "06-Comercio.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "scale": "1"
+  }
+}

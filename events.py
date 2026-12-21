@@ -1,0 +1,13 @@
+exec(open('regional.py').read().split(" tap('footer")[0]+"""
+ def exit_panel():tap('aside button:has-text("×")')
+ def alliance():tap('footer button:has-text("Aliança")')
+ alliance();action('Disputa da capital');action('Inscrever Valedouro')
+ tick(901);alliance();action('Disputa da capital');snap('Torneio');action('Disputar capital');action('Enviar marcha')
+ tick(30);assert p.evaluate("s.cup.owner===0")
+ p.reload();p.wait_for_selector('#mission')
+ tick(1810);alliance();action('Disputa da capital');snap('Resultado')
+ assert p.evaluate('s.cup.done&&valid(s)')
+ exit_panel();tap('footer button:has-text("Exército")');action('Comandantes');snap('Comandantes');action('Forjar Lâmina')
+ assert p.evaluate("s.region.gear[0]===1")
+ print('Tournament UI OK',errors)
+""")

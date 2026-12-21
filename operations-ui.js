@@ -1,0 +1,68 @@
+// Live operations panel; all commands still pass through the domain/gateway.
+function jobArt(j){
+  return j.kind==='build'?(j.demolition?constructionIllustration(j):site(j.i,s.levels[j.i]||1)):j.kind==='tech'?'academia':j.kind==='train'?soldiers[j.i]:j.kind==='heal'?'item_medkit':'item_march25'
+}
+function queueCenter(){
+  show(()=>['Central de atividades',
+    menuBanner('item_build900','Atividades do reino',s.jobs.length+' atividades em andamento')+
+    statStrip([['Obras',s.jobs.filter(j=>j.kind==='build').length+' / '+buildLimit(s)],['Treino',s.jobs.filter(j=>j.kind==='train').length],['Marchas',s.jobs.filter(j=>j.p).length]])+
+    (s.jobs.length?s.jobs.slice().sort((a,b)=>a.end-b.end).map(j=>btn(
+      portrait(jobArt(j),'queue-art')+'<span class="queue-info"><b>'+esc(jobName(j))+'</b><small data-job-time="'+j.id+'">'+secs(j.end-s.t)+'</small>'+jobMeter(j)+'</span><span class="list-chevron">›</span>',
+      'job('+j.id+')','queue-entry')).join(''):'<div class="invEmpty"><b>Nenhuma atividade em andamento</b><p>Construa, pesquise ou envie uma expedição para começar.</p></div>')+
+    go('Construções','construction()')+btn('Exército','army()')
+  ])
+}
+function trainMax(u){
+  const one=train(s,u,1).cost
+  return Math.max(0,Math.min(armySpace(s),trainingLimit(s,u),...one.map((v,k)=>v?Math.floor(s.r[k]/v):trainingLimit(s,u))))
+}
+function trainingControls(u,quantity){
+  const limit=trainingLimit(s,u),n=Math.max(1,Math.min(limit,quantity))
+  return '<div class="training-box" data-unit="'+u+'"><b>Treinamento · '+esc(units[u])+'</b><small>Escolha de 1 a '+limit+' unidades · '+armySpace(s).toLocaleString('pt-BR')+' vagas · '+trainMax(u)+' disponíveis para treinar</small>'+
+    '<div class="training-controls"><button aria-label="Diminuir" onclick="trainQuantity(Number(document.querySelector(\'#trainQty\').value)-1)">−</button><input id="trainQty" aria-label="Quantidade de soldados" type="number" min="1" max="'+limit+'" value="'+n+'" oninput="trainQuantity(this.value,true)" inputmode="numeric"><button aria-label="Aumentar" onclick="trainQuantity(Number(document.querySelector(\'#trainQty\').value)+1)">+</button><button onclick="trainQuantity(Math.max(1,trainMax('+u+')))">Máx.</button></div>'+
+    '<input id="trainSlider" aria-label="Quantidade de soldados" type="range" min="1" max="'+limit+'" value="'+n+'" oninput="trainQuantity(this.value)"><div id="trainCost">'+cost(train(s,u,n))+'</div>'+
+    '<button class="go" id="trainSubmit" onclick="trainSelected('+u+')" '+(n>trainMax(u)?'disabled':'')+'>Treinar '+n+' soldados</button></div>'
+}
+function trainQuantity(value,editing=false){
+  const box=$('.training-box'),input=$('#trainQty')
+  if(!box||!input)return
+  let n=Number(value),u=Number(box.dataset.unit),ok=Number.isInteger(n)&&n>=1&&n<=trainingLimit(s,u)
+  if(!editing){n=Math.max(1,Math.min(trainingLimit(s,u),Math.floor(n)||1));input.value=n;ok=true}
+  if(ok){
+    $('#trainSlider').value=n
+    const data=cost(train(s,u,n)),target=$('#trainCost')
+    if(target.innerHTML!==data)target.innerHTML=data
+  }
+  const button=$('#trainSubmit')
+  button.disabled=!ok||n>trainMax(u)||s.jobs.some(j=>j.q==='train'+u)
+  button.textContent=ok?'Treinar '+n+' soldados':'Quantidade inválida'
+}
+function trainSelected(u){
+  const n=Number($('#trainQty')?.value)
+  if(!Number.isInteger(n)||n<1||n>trainMax(u))return toast('Quantidade, recursos ou capacidade militar insuficientes.')
+  return cmd('train',{i:u,n})
+}
+function collectButton(i){
+  return '<button class="go resource-collect" data-collect="'+i+'" onclick="cmd(\'collect\',{i:'+i+'})" '+(collectable(s,i)?'':'disabled')+'>Recolher · '+collectable(s,i)+'</button>'
+}
+function liveMenu(){
+  if(!panel)return
+  for(const e of aside.querySelectorAll('[data-gather]')){const j=s.jobs.find(x=>x.id===Number(e.dataset.gather));if(j?.kind==='hold'&&j.action==='gather')e.textContent='Coletado até agora: '+fmt(gatheredSoFar(j,s.t))}
+  for(const e of aside.querySelectorAll('[data-stock]'))e.textContent=Math.floor(s.stock[Number(e.dataset.stock)]/3600000)
+  for(const e of aside.querySelectorAll('[data-collect]')){
+    const n=collectable(s,Number(e.dataset.collect))
+    e.disabled=n===0;e.textContent='Recolher · '+n
+  }
+  const all=$('#collectAll')
+  if(all)all.disabled=!s.stock.some((v,i)=>collectable(s,i)>0)
+  for(const e of aside.querySelectorAll('[data-clock]')){
+    const end=Number(e.dataset.clock)
+    if(end<=s.t){render();return}
+    e.textContent=secs(end-s.t)
+  }
+  if($('[data-cup-time]'))$('[data-cup-time]').textContent=duration(cupScore(s,0))
+  const board=$('[data-cup-board]')
+  if(board){const html=cupBoard();if(board._last!==html){board.innerHTML=html;board._last=html}}
+  if($('#trainQty'))trainQuantity($('#trainQty').value,true)
+  if($('#itemQty'))refreshItemQty($('#itemQty').dataset.item)
+}

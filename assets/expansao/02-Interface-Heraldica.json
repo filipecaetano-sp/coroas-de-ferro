@@ -1,0 +1,173 @@
+{
+  "frames": {
+    "hud_power": {
+      "frame": {
+        "x": 15,
+        "y": 8,
+        "w": 290,
+        "h": 302
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_wood": {
+      "frame": {
+        "x": 318,
+        "y": 57,
+        "w": 303,
+        "h": 245
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_food": {
+      "frame": {
+        "x": 643,
+        "y": 24,
+        "w": 295,
+        "h": 272
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_stone": {
+      "frame": {
+        "x": 964,
+        "y": 38,
+        "w": 285,
+        "h": 255
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_iron": {
+      "frame": {
+        "x": 10,
+        "y": 364,
+        "w": 294,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_mail": {
+      "frame": {
+        "x": 330,
+        "y": 357,
+        "w": 282,
+        "h": 214
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_army": {
+      "frame": {
+        "x": 642,
+        "y": 319,
+        "w": 266,
+        "h": 291
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_kingdom": {
+      "frame": {
+        "x": 954,
+        "y": 311,
+        "w": 298,
+        "h": 293
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_bag": {
+      "frame": {
+        "x": 25,
+        "y": 636,
+        "w": 276,
+        "h": 276
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "crest_wolf": {
+      "frame": {
+        "x": 349,
+        "y": 618,
+        "w": 247,
+        "h": 293
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "crest_sun": {
+      "frame": {
+        "x": 665,
+        "y": 618,
+        "w": 247,
+        "h": 293
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "crest_neutral": {
+      "frame": {
+        "x": 980,
+        "y": 618,
+        "w": 247,
+        "h": 293
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_build": {
+      "frame": {
+        "x": 19,
+        "y": 930,
+        "w": 282,
+        "h": 290
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_queue": {
+      "frame": {
+        "x": 364,
+        "y": 925,
+        "w": 218,
+        "h": 301
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_event": {
+      "frame": {
+        "x": 634,
+        "y": 928,
+        "w": 310,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "hud_settings": {
+      "frame": {
+        "x": 959,
+        "y": 929,
+        "w": 294,
+        "h": 289
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "meta": {
+    "image": "02-Interface-Heraldica.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1263,
+      "h": 1245
+    },
+    "scale": "1"
+  }
+}

@@ -1,0 +1,576 @@
+const intervalText = (ms) => {
+  let minutes = Math.ceil(ms / 60000)
+  return minutes >= 60 ? Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min' : minutes + ' min'
+}
+const shieldText = (b) =>
+  safeUntil(b) > s.t
+    ? (b.region.shield > b.region.peace ? 'Escudo da Paz' : 'Trégua') +
+      ' · ' +
+      intervalText(safeUntil(b) - s.t)
+    : 'Exposto a invasões'
+function crest(c, title, sub) {
+  return (
+    '<div class="crest c' +
+    c +
+    '">' +
+    portrait(crestArt(c),'crest-art') +
+    '<div><strong>' +
+    esc(title) +
+    '</strong><small>' +
+    esc(sub) +
+    '</small></div></div>'
+  )
+}
+function invasionList(state=s){return incomingRaids(state)}
+function warning(){
+ const a=invasionList()
+ return a.length?btn('⚔ Farol · '+a.length+(a.length===1?' ameaça · ':' ameaças · ')+secs(a[0].j.end-s.t),'defense()','danger'):''
+}
+function beaconPanel(l){
+ const now=beaconMilestones.filter(([n])=>n<=l),future=beaconMilestones.filter(([n])=>n>l)
+ return '<div class="strategy-panel"><b>Inteligência do Farol · '+(l||1)+'</b><small>'+ (invasionList().length?invasionList().length+' marcha(s) hostil(is) em aproximação':'Nenhuma marcha hostil detectada')+'</small>'+btn('Abrir posto de vigilância','defense()')+
+ '<p><b>Capacidades atuais</b></p>'+now.map(([n,v])=>'<small>✓ '+esc(v)+'</small>').join('<br>')+
+ (future.length?'<p><b>Próximos desbloqueios</b></p>'+future.slice(0,4).map(([n,v])=>'<small>Nível '+n+' · '+esc(v)+'</small>').join('<br>'):'<p>Vigilância máxima.</p>')+'</div>'
+}
+function beaconThreatCard(b,j){
+ const d=j.beaconIntel||beaconIntel(s,b,j),rows=[]
+ if(d.origin)rows.push('Origem: '+d.origin.join(' · '))
+ if(d.range)rows.push('Tropas estimadas: '+d.range.join('–'))
+ if(d.total!==undefined)rows.push('Tropas: '+d.total.toLocaleString('pt-BR'))
+ if(d.classes)rows.push(fmt(d.classes,units))
+ if(d.formation)rows.push('Formação: '+d.formation)
+ if(d.commander)rows.push('Comandante: '+d.commander)
+ if(d.bonus!==undefined)rows.push('Bônus de ataque: +'+d.bonus+'%')
+ if(d.duration!==undefined)rows.push('Duração da marcha: '+secs(d.duration*1000))
+ if(d.wallRisk!==undefined)rows.push('Dano potencial ao muro: '+d.wallRisk)
+ if(d.castle!==undefined)rows.push('Castelo inimigo: '+d.castle)
+ if(d.clan!==undefined)rows.push('Aliança: '+(d.clan<0?'Sem aliança':clans[d.clan]||'Desconhecida'))
+ if(d.offense!==undefined)rows.push('Força ofensiva estimada: '+d.offense.toLocaleString('pt-BR'))
+ if(d.risk)rows.push('Risco estimado: '+d.risk+' (não prevê o resultado da batalha)')
+ return '<div class="strategy-panel beacon-threat"><b>'+esc(d.name||'Marcha hostil não identificada')+'</b><p>Chegada em <span data-clock="'+j.end+'">'+secs(Math.max(0,j.end-s.t))+'</span></p>'+
+ rows.map(t=>'<small>'+esc(t)+'</small>').join('<br>')+
+ (d.origin?btn('Ver origem','center(['+d.origin+'])'):'')+'</div>'
+}
+function defense(){
+ show(()=>[
+  'Farol · Vigilância do castelo',
+  crest(-1,'Castelo '+s.levels[0],shieldText(s))+
+  '<div class="strategy-panel"><b>Farol nível '+(s.levels[13]||1)+'</b><small>Monitoramento contínuo das marchas hostis.</small></div>'+
+  (invasionList().length?invasionList().map(({b,j})=>beaconThreatCard(b,j)).join(''):'<p>Nenhuma ameaça detectada neste momento.</p>')+
+  '<p>Tropas de defesa · '+fmt(s.army,units)+'</p>'+supportText()+
+  '<p>Proteção · '+reserve(s)+' de cada recurso</p>'+
+  btn('Muro · '+hpWall(s)+' / '+100*s.levels[12],'buildingUI(12)')+
+  btn('Evoluir Farol · '+s.levels[13],'buildingUI(13)')+
+  btn('Pedir reforços','alliance()')+btn('Escudos da Paz',"bag();setInventoryTab('Proteção')")
+ ])
+}
+function supportText() {
+  return stationed(s, s)
+    .map(
+      ({ b, j }) =>
+        '<p><b>' +
+        lord(b.base) +
+        '</b> · ' +
+        j.a[0] +
+        ' aliados<br>' +
+        (j.kind === 'hold' ? 'Defendem até ' : 'Chegam às ') +
+        clock(j.end) +
+        '</p>',
+    )
+    .join('')
+}
+function allianceStoreUI(){
+  if(s.region.clan<0)return alliance()
+  show(()=>['Loja da aliança',
+    menuBanner('item_royal','Mercado de provisões',s.strategy.merit.toLocaleString('pt-BR')+' créditos disponíveis')+
+    '<div class="strategy-panel"><b>Contribuições e campanhas</b><small>Ganhe créditos contribuindo para sua aliança ou vencendo acampamentos de desafio. Estoque diário por jogador; não há compras com dinheiro real.</small></div>'+
+    allianceStore.map((d,i)=>{const item=itemsById[d.id],max=storeAvailability(s,i),locked=s.levels[0]<d.level
+      return '<article class="alliance-offer">'+inventoryIcon(item,'store-art')+'<div><b>'+esc(item.name)+'</b><small>'+esc(item.description)+'</small><small>'+(locked?'Castelo nível '+d.level+' necessário':(d.limit-s.strategy.bought[i])+' / '+d.limit+' hoje')+'</small></div><button '+(max?'':'disabled')+' onclick="cmd(\'allianceBuy\',{i:'+i+',n:1})">'+d.price+'<small>créditos</small></button></article>'
+    }).join('')+btn('Voltar à aliança','prev()')])
+}
+function alliance() {
+  show(() => {
+    let c = s.region.clan,
+      r = s.region,
+      pts = r.points[c],
+      lv = clanLevel(s, c),
+      friends = s.bots.filter((b) => allied(s, b))
+    let header =
+      c < 0
+        ? '<p>Escolha um grupo de governantes do reino. Você pode trocar após uma hora, sem expedições ou reforços ativos.</p>'
+        : crest(c, clans[c], 'Sua cidade e ' + friends.length + ' aliados') +
+          '<p>' +
+          friends.map((b) => lord(b.base).split(' ·')[0]).join(' · ') +
+          '</p><b>Rotas de abastecimento · Nível ' +
+          lv +
+          '</b><progress max="20" value="' +
+          pts +
+          '"></progress><small>' +
+          pts +
+          ' / 20 contribuições · −' +
+          lv * 3 +
+          '% no tempo de marcha</small>' +
+          '<div class="strategy-panel"><div class="strategy-stat"><div><small>Créditos da aliança</small><b>'+s.strategy.merit.toLocaleString('pt-BR')+'</b></div><div><small>Contribuições hoje</small><b>'+s.strategy.donations+' / 6</b></div></div>'+
+          (r.gift>s.t?'<small>Próxima contribuição às '+clock(r.gift)+'</small>':s.strategy.donations>=6?'<small>Limite diário atingido.</small>':btn('Contribuir · '+fmt(donationCost(s))+' · +'+donationMerit(s)+' créditos', "cmd('give')"))+
+          '<small>'+(pts>=20?'Pesquisa de rotas concluída; continue contribuindo para a loja.':'Contribua para melhorar as rotas de todos.')+'</small></div>'+
+          listAction('item_royal','Loja da aliança','Troque créditos por itens e baús','allianceStoreUI()')+
+          '<hr><b>Ajuda da aliança</b><small>Encurta uma fila em 20% do tempo restante, até '+secs((60+Math.max(0,s.levels[14]-1)*30)*1000)+'. Uma ajuda por tarefa. A Embaixada amplia o limite.</small>' +
+          s.jobs
+            .filter((j) => !j.p && !j.helped)
+            .map((j) => btn('Ajudar · ' + jobName(j), "cmd('help',{i:" + j.id + '})'))
+            .join('') +
+          supportText() +
+          (r.support > s.t
+            ? '<p>Novo pedido às ' + clock(r.support) + '</p>'
+            : go('Pedir 10 soldados de infantaria por 10 min', "cmd('support')")) +
+          '<hr>'
+    let options = clans
+      .map((v, i) =>
+        c === i
+          ? ''
+          : crest(
+              i,
+              v,
+              'Pesquisa ' + clanLevel(s, i) + ' / 5 · ' + s.region.points[i] + ' contribuições',
+            ) +
+            (r.joined > s.t
+              ? '<small>Troca liberada às ' + clock(r.joined) + '</small>'
+              : btn((c < 0 ? 'Entrar em ' : 'Trocar para ') + v, "cmd('join',{i:" + i + '})')),
+      )
+      .join('')
+    return [
+      'Aliança',
+      menuBanner(crestArt(c),c<0?'Forje uma aliança':clans[c],c<0?'Escolha seus aliados no reino':friends.length+' governantes aliados')+
+        row(btn('Diplomacia', 'diplomacyUI()'), btn('Territórios', 'landUI()')) +
+        header +
+        listAction('capital','Disputa da capital','Conquiste o trono','capitalUI()') +
+        listAction('item_royal','Classificação e cidades','Poder, vitórias e fortalezas','ranks()') +
+        listAction('item_supplies','Missões e recompensas','Objetivos da campanha','missionList()') +
+        options,
+    ]
+  })
+}
+function cityTarget(p) {
+  selected = p
+  show(() => {
+    let b = town(s, p),
+      friendly = allied(s, b),
+      scout = s.mail.find((m) => same(m.p, p) && m.action === 'scout' && m.guard)
+    return [
+      lord(p),
+      '<div class="governor-banner">'+portrait(governorArt(b.base),'governor-hero')+'<div><strong>'+esc(lord(p))+'</strong><small>Castelo · '+b.levels[0]+'</small><small>'+power(b).toLocaleString('pt-BR')+' de poder</small></div></div>'+crest(
+        b.region.clan,
+        clans[b.region.clan] || 'Independente',
+        (friendly ? 'Aliado' : 'Rival') + (b.human ? ' · Conta de teste' : ' · IA'),
+      ) +
+        '<p>Coordenadas · ' + p + '</p><small>' +
+        route(p,s.base).len.toFixed(1) +
+        ' unidades de distância · ' +
+        (route(p).stops.length > 2 ? 'Via ponte' : 'Rota direta') +
+        '</small>' +
+        (scout
+          ? '<p>Espionagem às ' +
+            clock(scout.t) +
+            '<br>' +
+            fmt(scout.guard, units) +
+            ' · Muro ' +
+            Number(scout.fort || 0) +
+            '</p>'+(scout.intel?'<div class="strategy-panel"><b>Relatório de inteligência</b><small>Formação: '+formations[scout.intel.formation].name+'</small><small>Recursos expostos na hora da espionagem: '+fmt(scout.intel.loot)+'</small><small>'+ (s.t-scout.t>=1800000?'Informação antiga: envie novo batedor.':'A defesa pode mudar antes da chegada.')+'</small></div>':'')
+          : '<p>Envie um batedor para conhecer a defesa.</p>') +
+        (friendly
+          ? btn('Abrir aliança', 'alliance()')
+          : pact(s, b, s.t)
+            ? '<p>Tratado de paz em vigor</p>'
+            : safeUntil(b) > s.t
+              ? '<b>' + shieldText(b) + '</b>'
+              : go('Preparar invasão', "dispatchUI('raid',[" + p + "])")) +
+        btn('Espionar', "dispatchUI('scout',[" + p + "])") +
+        btn('Ver rota', 'overview([' + p + '])') +
+        btn(
+          s.fav.some((a) => same(a, p)) ? 'Remover favorito' : 'Salvar favorito',
+          "cmd('fav',{p:[" + p + "]})",
+        ),
+    ]
+  })
+}
+function overview(p) {
+  let pts = route(p).stops.map((v) => project(v)),
+    xx = pts.map((v) => v[0]),
+    yy = pts.map((v) => v[1]),
+    x = Math.min(...xx),
+    y = Math.min(...yy),
+    dx = Math.max(...xx) - x,
+    dy = Math.max(...yy) - y
+  cams[1] = [
+    x + dx / 2,
+    y + dy / 2,
+    Math.max(worldZoomMin, Math.min(1.32, Math.max(70,W-100) / Math.max(1, dx), Math.max(80,H-240) / Math.max(1, dy))),
+  ]
+  switchMap(1)
+  saveCam()
+}
+function dispatchUI(action,p=selected) {
+  let available = officers.filter((v) => !s.jobs.some((j) => j.q === v)),
+    officer = action === 'gather' && available.includes('Breno') ? 'Breno' : available[0],
+    joint = action === 'rally', formation=0, challenge=0
+  if (s.jobs.filter((j) => j.p).length >= marchLimit(s))
+    return toast('Marchas ocupadas. Pesquise Logística ou aguarde.')
+  if(!p||!Array.isArray(p)||!available.length)return toast('Nenhum comandante disponível.')
+  p=p.slice()
+  let a = zero(),
+    space = action === 'scout' ? 1 : s.levels[0] * 40,
+    raid = action === 'raid',
+    intel = s.mail.find((m) => same(m.p, p) && m.action === 'scout' && m.guard), maxChallenge=action==='attack'?challengeMax(s,p):0, tactical=['attack','rally','raid','capital'].includes(action)
+  for (let i = 0; i < 4; i++) {
+    a[i] = Math.min(s.army[i], space)
+    space -= a[i]
+  }
+  function refresh() {
+    let army = a.slice()
+    if (joint) army[0] += 10
+    let test = fight(
+        army,
+        raid && intel ? intel.guard : tile(p).k === 5 ? fortGuard(s, p) : challengeGuard(p,challenge),
+        attackSkill(s, { q: officer }),
+        raid && intel ? Math.ceil((intel.fort || 0) / 40) : tile(p).k === 5 ? 5 : 0,
+        raid&&intel?.intel?intel.intel.defense:0,formation,raid&&intel?.intel?intel.intel.formation:0
+      ),
+      risk =
+        action === 'capital'
+          ? 'Exército adversário desconhecido'
+          : raid && !intel
+            ? 'Desconhecido'
+            : !raid && !joint && action !== 'attack'
+              ? 'Sem combate'
+              : !test.win
+                ? 'Alto · derrota provável'
+                : sum(test.left) < sum(a) * 0.65
+                  ? 'Moderado'
+                  : 'Baixo'
+    let sec = marchSeconds(s,s,p,a)
+    if(!$('#estimate'))return
+    $('#estimate').innerHTML =
+      '<b>' +
+      sum(a) +
+      ' / ' +
+      s.levels[0] * 40 +
+      ' soldados · Carga ' +
+      cargo(s, { q: officer, a }) +
+      '</b><p>Ida ' +
+      sec +
+      ' s · Risco ' +
+      risk +
+      '</p>' +
+      (action==='gather'?'<small>Carga prevista: '+gatheringAmount(s,p,{a,q:officer})+' '+goods[tile(p).k]+' · Tempo de coleta '+secs(gatheringSeconds(s,gatheringAmount(s,p,{a,q:officer}))*1000)+'</small>':'')+
+      (tactical?'<div class="strategy-estimate"><small>'+formations[activeFormation(a,formation)].name+(formation&&!activeFormation(a,formation)?' · requisitos da formação não atingidos':'')+'</small>'+(action!=='capital'&&(!raid||intel)?'<small>Baixas estimadas: '+Math.max(0,sum(army)-sum(test.left))+' de '+sum(army)+'</small>':'')+'</div>':'')+
+      (challenge?'<small>Desafio nível '+challenge+' · '+fmt(challengeGuard(p,challenge),units)+' · recuperação do local '+secs(challengeCooldown(challenge))+'. As primeiras 8 vitórias por dia concedem experiência extra e itens.</small>':'')+
+      (raid&&intel&&s.t-intel.t>=1800000?'<small>Espionagem com mais de 30 min: estimativa desatualizada.</small>':'')+
+      (action==='capital'&&cupStatus(s,s,sec)!=='ready'?'<p class="alert">'+cupLabels[cupStatus(s,s,sec)]+'</p>':'')+
+      (route(p).stops.length > 2 ? '<small>Rota com pontos de passagem e desvios protegidos.</small>' : '') +
+      (action === 'attack' || joint || raid
+        ? same(p, first)
+          ? '<small>Primeiro posto · atendimento provisório garantido.</small>'
+          : (raid && !intel ? sum(a) : sum(a) - sum(test.left)) > freeBeds(s)
+            ? '<small>Risco de exceder os ' + freeBeds(s) + ' leitos livres.</small>'
+            : ''
+        : '')
+  }
+  window.refreshMarch=refresh
+  show(() => [
+    'Expedição · ' + p,
+    '<div class="expedition-head">'+portrait(officerArt[officers.indexOf(officer)],'march-commander')+'<div><b>'+esc(tile(p).name)+'</b><small>Comandante da expedição</small></div></div><div class="row"><label>Comandante</label><select id="officer" onchange="changeMarchOfficer(this.value)">' +
+      available
+        .map((v) => '<option ' + (v === officer ? 'selected' : '') + '>' + v + '</option>')
+        .join('') +
+      '</select></div>' +
+      (maxChallenge?'<div class="strategy-panel"><label for="challenge">Dificuldade do acampamento</label><select id="challenge" onchange="changeChallenge(this.value)"><option value="0" '+(!challenge?'selected':'')+'>Normal · nível '+tile(p).l+'</option>'+Array.from({length:maxChallenge-4},(_,i)=>i+5).map(n=>'<option value="'+n+'" '+(n===challenge?'selected':'')+'>Desafio nível '+n+'</option>').join('')+'</select><small>Riscos e recompensas aumentam até o nível do seu castelo.</small></div>':'')+
+      (tactical?'<div class="strategy-panel"><label for="marchFormation">Formação de combate</label><select id="marchFormation" onchange="changeFormation(this.value)">'+formations.map((f,i)=>'<option value="'+i+'" '+(i===formation?'selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select><small id="formationDescription">'+formations[formation].desc+'</small></div>':'')+
+      (joint
+        ? '<small>10 soldados de infantaria aliados · reunião de ' +
+          rallyDelay(s) +
+          ' s antes da partida. Saque dividido conforme a participação e a carga.</small>'
+        : '') +
+      '<div class="march-presets">'+btn('Máximo','marchPreset(0)')+btn('Balancear','marchPreset(1)')+btn('Limpar','marchPreset(2)')+'</div>'+
+      units
+        .map((v, i) =>
+          s.army[i]
+            ? row(
+                '<span>' + portrait(soldiers[i]) + v + ' / ' + s.army[i] + '</span>',
+                '<input type="number" min="0" max="' +
+                  s.army[i] +
+                  '" value="' +
+                  a[i] +
+                  '" oninput="editMarch(this)" data-i="' +
+                  i +
+                  '">',
+              )
+            : '',
+        )
+        .join('') +
+      '<div id="estimate"></div>' +
+      (raid && s.region.shield > s.t
+        ? '<div class="alert">Invadir desativa seu Escudo da Paz. Outras cidades poderão atacar sua cidade.</div>'
+        : '') +
+      (sum(s.army)
+        ? go(raid ? 'Confirmar invasão' : 'Enviar marcha', 'sendMarch()')
+        : btn('Treinar tropas', 'army()')),
+  ])
+  window.marchPreset=mode=>{
+    const limit=action==='scout'?1:40*s.levels[0]
+    if(mode===2)a.fill(0)
+    else if(mode===1){const total=sum(s.army),target=Math.min(limit,total);a=s.army.map(n=>total?Math.floor(n/total*target):0);let rest=target-sum(a);for(let i=0;i<4;i++){const n=Math.min(rest,s.army[i]-a[i]);a[i]+=n;rest-=n}}
+    else {let rest=limit;a=s.army.map(n=>{const v=Math.min(rest,n);rest-=v;return v})}
+    for(let i=0;i<4;i++){const el=$('input[data-i="'+i+'"]');if(el)el.value=a[i]}
+    refresh()
+  }
+  window.changeFormation=value=>{const n=Number(value);if(!validFormation(n))return;formation=n;const el=$('#formationDescription');if(el)el.textContent=formations[n].desc;refresh()}
+  window.changeChallenge=value=>{const n=Number(value);if(challengeValid(s,p,n)){challenge=n;refresh()}}
+  window.changeMarchOfficer = (value) => {if(!available.includes(value))return;officer=value;const img=$('.march-commander');if(img)img.src=textures.get(officerArt[officers.indexOf(officer)]).src;refresh()}
+  window.editMarch = (input) => {
+    const e={target:input}
+    if (e.target.dataset.i != null) {
+      a[+e.target.dataset.i] = Math.max(
+        0,
+        Math.min(s.army[+e.target.dataset.i], Math.floor(Number(e.target.value)||0)),
+      )
+      e.target.value = a[+e.target.dataset.i]
+      refresh()
+    }
+  }
+  window.sendMarch = async () => {
+    if (!officers.includes(officer)||s.jobs.some(j=>j.q===officer)||a.some((n,i)=>!Number.isSafeInteger(n)||n>s.army[i])||!sum(a) || sum(a) > (action==='scout'?1:40 * s.levels[0]))
+      return toast(action==='scout'?'Envie exatamente um batedor.':'Escolha entre 1 e '+40*s.levels[0]+' soldados disponíveis.')
+    if (
+      raid &&
+      s.region.shield > s.t &&
+      !confirm('Desativar o Escudo da Paz agora e invadir ' + lord(p) + '?')
+    )
+      return
+    await cmd('march', { a, p, action, officer, confirm: raid,formation,challenge })
+    if (!panel && raid) overview(p)
+  }
+  refresh()
+}
+function ranks(mode = 0) {
+  show(() => [
+    'Classificação',
+    row(
+      btn('Poder', 'prev();ranks(0)'),
+      btn('Vitórias', 'prev();ranks(1)'),
+      btn('Fortes', 'prev();ranks(2)'),
+      btn('Nível', 'prev();ranks(3)'),
+    ) +
+      '<small>Toque em uma cidade para abrir as ações.</small>' +
+      [s, ...s.bots]
+        .map((b) => ({
+          name: lord(b.base),
+          p: mode===3?lordLevel(b):mode === 2 ? b.estates.lands.length : mode ? b.region.wins : power(b),
+          level:lordLevel(b),castle:b.levels[0],
+          base: b.base,
+          c: b.region.clan,
+        }))
+        .sort((a, b) => b.p - a.p)
+        .map((b,j)=>btn('<span class="rank-position">'+(j+1)+'</span>'+portrait(governorArt(b.base),'governor-thumb')+'<span class="list-text"><span class="list-title">'+esc(b.name)+'</span><small>'+esc(clans[b.c]||'Independente')+' · Nv. '+b.level+' · Castelo '+b.castle+'</small></span><b class="rank-score">'+b.p.toLocaleString('pt-BR')+'</b>','target(['+b.base+'])','menu-list ranking-entry'))
+        .join(''),
+  ])
+}
+function officersUI() {
+  show(() => [
+    'Comandantes',
+    officers.map((v,i)=>{
+      const r=s.region,l=r.talents[i],busy=s.jobs.some(j=>j.q===v),art=officerArt[i],limit=talentLimit(s),goal=talentXP(l+1)
+      return '<section class="officer-card"><div class="officer-top">'+portrait(art,'officer-art')+'<div><strong>'+esc(v)+'</strong><small>'+esc(specialty[i])+' · '+(busy?'Em marcha':'Na cidade')+'</small><b class="officer-level">Talento '+l+' / '+TALENT_MAX+'</b></div></div>'+
+        '<p class="officer-bonus">+'+(skill(s,i)*(i===1?300:100)).toFixed(1)+'% '+['de ataque na expedição','de carga na expedição','de defesa enquanto estiver na cidade'][i]+'</p>'+
+        '<div class="cost-top"><span>Experiência</span><b>'+r.xp[i]+' XP'+(l===TALENT_MAX?' · Máximo':'')+'</b></div>'+
+        '<progress max="'+(l===TALENT_MAX?1:goal)+'" value="'+(l===TALENT_MAX?1:Math.min(goal,r.xp[i]))+'"></progress>'+
+        (l===TALENT_MAX?'':l>=limit?'<small>Melhore o castelo para desbloquear novos talentos.</small>':r.xp[i]>=goal?go('Aprimorar talento',"cmd('talent',{i:"+i+'})'):'<small>Próximo talento com '+goal+' XP</small>')+
+        (r.gear[i]?'<p class="equipped">✓ '+esc(gear[i])+' equipado</p>':btn('Forjar '+gear[i]+' · 80 madeira e 40 ferro',"cmd('gear',{i:"+i+'})'))+'</section>'
+    }).join('')
+  ])
+}
+function combatInfo(m) {
+  let side = m.defending,
+    scout = m.action === 'scout',
+    b = m.battle
+  return [
+    m.title,
+    menuBanner(side?governorArt(m.p):marchArt(m),side?'Invasor · '+lord(m.p):esc(m.q)+' · '+tile(m.p).name,'Coordenadas · '+m.p)+'<small>' +
+      clock(m.t) +
+      (side ? '' : m.kind === 'hold' ? ' · Defesa até ' + clock(m.end) : ' · Retorno ' + clock(m.end)) +
+      '</small>' +
+      '<p>' +
+      (side ? 'Tropas de defesa' : 'Enviados') +
+      ' · ' +
+      fmt(m.original || m.a, units) +
+      '</p>' +
+      (m.guard && (b || scout)
+        ? '<p>' + (side ? 'Invasores' : 'Defesa') + ' · ' + fmt(m.guard, units) + '</p>'
+        : '') +
+      (m.partner
+        ? '<p>Aliado · ' + lord(m.partner) + ' · ' + m.assist + ' de 10 retornam aptos</p>'
+        : '') +
+      (m.fort != null
+        ? '<p>Muro · ' +
+          Number(m.fort) +
+          (b ? ' → ' + (m.fort - m.damage) : '') +
+          '<br>Armazém · ' +
+          Number(m.protected) +
+          ' protegidos por recurso</p>'
+        : '') +
+      (scout&&m.intel?'<div class="strategy-panel"><b>Inteligência militar</b><small>Castelo nível '+m.intel.castle+' · '+formations[m.intel.formation].name+'</small><small>Recursos expostos: '+fmt(m.intel.loot)+'</small></div>':'')+
+      (m.challenge?'<p>Desafio de campanha · nível '+m.challenge+'</p>':'')+
+      (b&&b.formation!==undefined?'<div class="strategy-panel"><small>Formação atacante: '+formations[b.formation].name+'</small><small>Formação defensora: '+formations[b.defenderFormation||0].name+'</small></div>':'')+
+      (b
+        ? '<b>' +
+          Number(b.rounds) +
+          ' rodadas · Ataque +' +
+          (b.bonus * 100).toFixed(1) +
+          '%</b><small>Defesa +' +
+          ((b.defense || 0) * 100).toFixed(1) +
+          '% · Bônus do muro ' +
+          Number(b.wall) +
+          '</small><p>' +
+          (b.win
+            ? 'As tropas de defesa foram vencidas.'
+            : !sum(b.left) && !sum(b.enemy)
+              ? 'Empate por eliminação simultânea. A defesa manteve a posição.'
+              : 'A defesa manteve a posição.') +
+          '</p><p>Sobreviventes · ' +
+          fmt(m.a, units) +
+          '<br>Feridos · ' +
+          fmt(m.wounds, units) +
+          '<br>Mortos · ' +
+          fmt(m.loss, units) +
+          '</p>'
+        : '') +
+      '<hr><b>' +
+      (side ? 'Recursos perdidos' : 'Sua carga') +
+      ' · ' +
+      fmt(m.loot || zero()) +
+      '</b>' +
+      (m.allyLoot ? '<small>Parte do aliado · ' + fmt(m.allyLoot) + '</small>' : '') +
+      (side
+        ? '<p>Uma trégua temporária foi concedida após a defesa.</p>'
+        : sum(m.loot || zero())
+          ? '<p>Entrega no retorno. O excedente fica na reserva do inventário.</p>'
+          : '') +
+      (!sum(s.army) && !sum(s.hurt) && !s.jobs.some((j) => j.p)
+        ? go('Pedir ajuda no inventário', 'bag()')
+        : go('Hospital', 'buildingUI(3)')) +
+      btn('Ver local', 'center([' + m.p + '])'),
+  ]
+}
+function royalName(i){
+  return i<0?'Vago':i===0?(s.cityName||'Valedouro'):lord(governors(s)[i].base)
+}
+function appointRoyal(role){
+  const el=$('#royalCandidate'+role)
+  if(!el||el.value==='')return
+  const target=governors(s)[Number(el.value)]
+  if(target)cmd('royalAppoint',{i:role,p:target.base})
+}
+const cupLabels={
+  ready:'Dispute o domínio da capital.',closed:'Disputa encerrada ou ainda não iniciada.',
+  unregistered:'Inscrições encerradas para esta temporada.',busy:'Sua expedição imperial ainda está em andamento.',
+  limit:'Você utilizou todas as expedições desta temporada.',cooldown:'Prepare a próxima investida.',
+  ally:'Um aliado domina a capital.',late:'O exército não chegará antes do encerramento.'
+}
+function cupBoard(){
+  const c=s.cup,scores=c.entries.map(i=>({i,ms:cupScore(s,i)})).sort((a,b)=>b.ms-a.ms)
+  const max=Math.max(1,...scores.map(o=>o.ms)),rank=scores.findIndex(o=>o.i===0)
+  return '<h3>Classificação da disputa · '+scores.length+'</h3>'+
+    (rank>=0?'<small>Você: '+(rank+1)+'º de '+scores.length+'</small>':'')+
+    (scores.length?scores.map((o,i)=>'<div class="court-rank imperial-ranking"><b>'+(i+1)+'</b>'+portrait(governorArt(governors(s)[o.i].base),'court-mini')+
+      '<div><span>'+esc(royalName(o.i))+(o.i===0?' · Você':'')+(o.i===c.owner?' · Ocupante':'')+'</span><div class="imperial-bar"><i style="width:'+Math.round(o.ms/max*100)+'%"></i></div></div><strong>'+duration(o.ms)+'</strong></div>').join(''):'<p>Nenhum governador inscrito.</p>')
+}
+function imperialEvent(e){
+  const who=esc(royalName(e.actor)),other=e.other>=0?esc(royalName(e.other)):''
+  const msg={dispatch:who+' enviou uma expedição.',occupy:who+' assumiu a capital'+(other?' de '+other:'')+'.',
+    defend:who+' defendeu a capital de '+other+'.',repel:who+' teve uma investida repelida por '+other+'.',
+    withdraw:who+' retirou a tropas de defesa.',recall:who+' recolheu a expedição.',crown:who+' recebeu a coroa.'}
+  return '<div class="imperial-event"><time>'+clock(e.t)+'</time><span>'+msg[e.type]+'</span></div>'
+}
+function imperialHistoryUI(){
+  const h=s.imperialHistory
+  return '<div class="royal-section"><h3>Histórico de Valedouro</h3><p>Resultados das últimas temporadas concluídas. A coroa permanece até uma nova conquista.</p></div>'+
+    (h.length?h.map(r=>'<article class="royal-role"><div class="royal-role-main">'+portrait(r.winner<0?'item_royal':governorArt(governors(s)[r.winner].base),'court-portrait')+
+    '<div><small>Temporada '+(Math.floor((r.start-s.start)/cycle)+1)+' · '+new Date(r.start).toLocaleDateString('pt-BR')+'</small><strong>'+esc(r.winner<0?'Sem vencedor':royalName(r.winner))+'</strong><span>'+r.entries.length+' inscritos'+(r.winner>=0?' · '+duration(r.totals[r.winner])+' de domínio':'')+'</span></div></div>'+
+    (r.entries.length?'<div class="imperial-history-ranks">'+r.entries.map(i=>({i,ms:r.totals[i]})).sort((a,b)=>b.ms-a.ms).slice(0,3).map((o,i)=>'<div class="imperial-event"><b>'+(i+1)+'º</b><span>'+esc(royalName(o.i))+'</span><strong>'+duration(o.ms)+'</strong></div>').join('')+'</div>':'')+'</article>').join(''):'<p class="royal-section">Os primeiros registros surgirão quando a guerra do trono terminar.</p>')
+}
+function capitalUI(initialTab='court') {
+  selected=capital
+  let tab=initialTab
+  window.capitalTab=t=>{tab=t;render();aside.scrollTop=0}
+  show(()=>{
+    const c=s.cup,elapsed=clockCapital(s),active=capitalWarOpen(s),
+      registered=c.entries.includes(0),used=cupAttempts(c,0),
+      end=c.start+(c.done?cycle:active?finalBell:registration),king=s.court.holders[0]
+    const hero='<div class="capital-hero" id="capitalPanel">'+portrait('imperial_capital','capital-art')+
+      '<div class="capital-hero-copy"><span>CAPITAL IMPERIAL · '+capital.join(', ')+'</span><strong>'+
+      (king<0?'Trono de Valedouro':esc(royalName(king)))+'</strong><small>'+
+      (king<0?'Aguardando a primeira coroação':'Rei do reino')+'</small><small class="capital-shield-state '+(active?'war':'protected')+'">'+(active?'⚔ Campo aberto à guerra do trono':'◈ Campo protetor ativo')+'</small></div></div>'+
+      '<div class="capital-status"><div><small>Temporada '+(Math.floor((c.start-s.start)/cycle)+1)+' · '+(c.done?'Nova temporada':active?'Guerra do trono':'Inscrições abertas')+
+      '</small><b data-clock="'+end+'">'+secs(end-s.t)+'</b></div>'+
+      btn('Localizar no mapa','focusCapital()')+'</div>'+
+      '<div class="invTabs">'+btn('Conselho real',"capitalTab('court')",'invTab '+(tab==='court'?'active':''))+
+      btn('Guerra do trono',"capitalTab('war')",'invTab '+(tab==='war'?'active':''))+
+      btn('Histórico',"capitalTab('history')",'invTab '+(tab==='history'?'active':''))+'</div>'
+    if(tab==='history')return ['Capital Imperial',hero+imperialHistoryUI()]
+    if(tab==='war'){
+      const status=cupStatus(s,s),j=s.jobs.find(j=>j.action==='capital'&&j.p)
+      let action=c.done?(c.winner===0?'<p>Prêmio entregue ao armazém e ao inventário.</p>':''):
+        active?(j?.kind==='hold'&&c.owner===0?go('Retirar tropas de defesa',"confirm('Retirar as tropas de defesa da capital? O tempo já conquistado será preservado.')&&cmd('capitalWithdraw')"):
+          j?.kind==='out'?'<p>Expedição a caminho · <b data-clock="'+j.end+'">'+duration(j.end-s.t)+'</b></p>'+btn('Recolher expedição',"confirm('Recolher a expedição? A tentativa será consumida.')&&cmd('recall',{i:"+j.id+"})"):
+          j?.kind==='back'?'<p>Expedição retornando · <b data-clock="'+j.end+'">'+duration(j.end-s.t)+'</b></p>':
+          status==='ready'?go('Disputar capital',"dispatchUI('capital',capital)"):
+          status==='cooldown'?'<p>'+cupLabels.cooldown+' <b data-clock="'+(c.lastDispatch[0]+capitalCooldown)+'">'+duration(c.lastDispatch[0]+capitalCooldown-s.t)+'</b></p>':
+          '<p>'+cupLabels[status]+'</p>'):
+        registered?'<p>Inscrição confirmada. Aguarde o início da disputa.</p>':go('Inscrever cidade',"cmd('signup')")
+      const phases=['Inscrição','Disputa','Descanso'],phase=c.done?2:active?1:0
+      const stage='<div class="imperial-phases">'+phases.map((v,i)=>'<div class="'+(phase===i?'active':phase>i?'past':'')+'"><i></i><small>'+v+'</small></div>').join('')+'</div>'
+      return ['Capital Imperial',hero+stage+'<div class="royal-section"><h3>'+(c.done?'Vencedor':'Ocupante atual')+'</h3><strong>'+
+        esc(royalName(c.done?c.winner:c.owner))+'</strong><div class="imperial-metrics"><div><small>Suas expedições</small><b>'+used+' / '+capitalAttempts+'</b></div><div><small>Seu domínio</small><b data-cup-time>'+duration(cupScore(s,0))+'</b></div></div>'+action+
+        '<p>Vence quem acumular mais tempo de domínio. Até '+capitalAttempts+' expedições por temporada, com '+duration(capitalCooldown)+' entre partidas e retorno obrigatório. Aliados não se atacam. Empate: inscrição mais antiga.</p><small>Prêmio · '+fmt(prize)+' e 2 aceleradores</small></div>'+
+        '<div data-cup-board>'+cupBoard()+'</div><h3>Acontecimentos recentes</h3>'+
+        (c.events.length?c.events.slice(-8).reverse().map(imperialEvent).join(''):'<p>Nenhum acontecimento nesta temporada.</p>')]
+    }
+    const roles=royalRoles.map((role,i)=>{
+      const id=s.court.holders[i],me=id===0,choices=king<0?[]:courtCandidates(s).filter(n=>s.court.holders.indexOf(n)!==1||king===0)
+      const control=royalCanAppoint(s,0,i)?'<div class="royal-controls"><select aria-label="Candidato para '+esc(role.name)+'" id="royalCandidate'+i+'"><option value="">Selecionar candidato</option>'+
+        choices.map(n=>'<option value="'+n+'">'+esc(royalName(n))+' · '+s.court.influence[n].toLocaleString('pt-BR')+'</option>').join('')+'</select>'+
+        btn('Nomear','appointRoyal('+i+')')+(id>=0?btn('Liberar',"cmd('royalAppoint',{i:"+i+",n:-1})"):'')+'</div>':''
+      return '<article class="royal-role '+(i===0?'royal-sovereign':'')+'"><div class="royal-role-main">'+
+        portrait(id>=0?governorArt(governors(s)[id].base):'item_royal','court-portrait')+
+        '<div><small>'+esc(role.name)+'</small><strong>'+esc(royalName(id))+(me?' · Você':'')+'</strong><span>'+esc(role.bonus)+'</span></div></div>'+control+'</article>'
+    }).join('')
+    const ranking=king<0?governors(s).map((b,i)=>({i,pts:royalInfluence(b)})).sort((a,b)=>b.pts-a.pts||a.i-b.i):courtRank(s).map(i=>({i,pts:s.court.influence[i]}))
+    return ['Capital Imperial',hero+'<div class="royal-section"><h3>Conselho real</h3><p>'+
+      (king<0?'O campeão da capital será coroado. Os seis governadores mais influentes receberão automaticamente um cargo.':active?'Bônus e nomeações suspensos durante a guerra do trono.':'Os cargos duram até a próxima coroação. O rei pode nomear o ministro de viagens e os demais ministros; o ministro de viagens pode nomear os outros ministros.')+
+      '</p>'+(s.royalRole>=0?'<b>Seu cargo: '+royalRoles[s.royalRole].name+'</b>':'')+'</div>'+roles+
+      '<h3>'+(king<0?'Influência atual':'Influência na coroação')+'</h3><small>Poder + 100 por vitória + 250 por forte + 2 por segundo de domínio. Nomeações entre os 8 candidatos de maior influência, excluindo o rei.</small>'+
+      ranking.slice(0,9).map((o,i)=>'<div class="court-rank"><b>'+(i+1)+'</b>'+portrait(governorArt(governors(s)[o.i].base),'court-mini')+'<span>'+esc(royalName(o.i))+'</span><strong>'+o.pts.toLocaleString('pt-BR')+'</strong></div>').join('')]
+  })
+}
+
+function strategyUI(){
+  show(()=>['Formações e campanhas',
+    menuBanner('hero_lia','Conselho de guerra','Treine, organize e comande suas tropas')+
+    '<div class="strategy-panel"><div class="strategy-stat"><div><small>Vitórias de desafio</small><b>'+s.strategy.victories+'</b></div><div><small>Maior nível vencido</small><b>'+s.strategy.best+'</b></div></div>'+ 
+    '<small>Bônus de campanha hoje: '+s.strategy.campaignRewards+' / 8</small><small>'+(s.levels[0]>=5?'Encontre acampamentos de desafio do nível 5 ao '+s.levels[0]+'.':'Desafios militares são liberados no castelo nível 5.')+'</small>'+go('Encontrar acampamentos próximos','campaignFinder()')+'</div>'+
+    '<h3>Formação de defesa da cidade</h3><div class="formation-list">'+formations.map((f,i)=>'<button onclick="cmd(\'formation\',{i:'+i+'})" class="formation-option '+(s.strategy.formation===i?'chosen':'')+'">'+portrait(['infantaria','arqueiro','cavalaria','catapulta'][i],'formation-art')+'<span><b>'+esc(f.name)+'</b><small>'+esc(f.desc)+'</small><small>'+(s.strategy.formation===i?(activeFormation(s.army,i)===i?'Selecionada · ativa':'Selecionada · composição insuficiente'):'Selecionar')+'</small></span></button>').join('')+'</div>'+
+    '<small>Se a composição exigida não estiver presente no início do combate, a formação equilibrada é aplicada. A formação da marcha é escolhida separadamente.</small>'+
+    btn('Treinar tropas','army()')])
+}
+function campaignFinder(){
+  show(()=>{
+    const [u,v]=s.base,targets=[]
+    for(let x=Math.max(0,u-14);x<=Math.min(size-1,u+14);x++)for(let y=Math.max(0,v-14);y<=Math.min(size-1,v+14);y++){
+      const p=[x,y],t=tile(p)
+      if(t.k===4&&!same(p,first)&&!(s.used[p]>s.t))targets.push({p,l:t.l,d:distance(p,s.base)})
+    }
+    targets.sort((a,b)=>a.d-b.d||b.l-a.l)
+    return ['Acampamentos do reino',menuBanner('hero_lia','Expedições próximas','Alvos disponíveis até 14 coordenadas de cada lado da cidade')+
+      (targets.length?targets.slice(0,12).map(o=>'<article class="campaign-target">'+portrait(worldArt(4,o.l),'store-art')+'<div><b>Acampamento nível '+o.l+'</b><small>'+o.p.join(' · ')+' · '+o.d.toFixed(1)+' de distância</small><small>'+(challengeMax(s,o.p)?'Desafio até nível '+challengeMax(s,o.p):'Combate normal')+'</small></div>'+btn('Preparar',"dispatchUI('attack',["+o.p+"])")+'</article>').join(''):'<p>Nenhum acampamento disponível nas proximidades.</p>')+
+      btn('Ver mapa do reino','center(s.base);closeAll()')]
+  })
+}

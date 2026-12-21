@@ -1,0 +1,93 @@
+{
+  "frames": {
+    "quartel": {
+      "frame": {
+        "x": 29,
+        "y": 52,
+        "w": 575,
+        "h": 547
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 575,
+        "h": 547
+      },
+      "sourceSize": {
+        "w": 575,
+        "h": 547
+      }
+    },
+    "campo_tiro": {
+      "frame": {
+        "x": 651,
+        "y": 63,
+        "w": 575,
+        "h": 513
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 575,
+        "h": 513
+      },
+      "sourceSize": {
+        "w": 575,
+        "h": 513
+      }
+    },
+    "estabulo": {
+      "frame": {
+        "x": 26,
+        "y": 679,
+        "w": 578,
+        "h": 525
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 578,
+        "h": 525
+      },
+      "sourceSize": {
+        "w": 578,
+        "h": 525
+      }
+    },
+    "oficina_cerco": {
+      "frame": {
+        "x": 651,
+        "y": 677,
+        "w": 579,
+        "h": 528
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 579,
+        "h": 528
+      },
+      "sourceSize": {
+        "w": 579,
+        "h": 528
+      }
+    }
+  },
+  "meta": {
+    "image": "03-Militares.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "scale": "1"
+  }
+}

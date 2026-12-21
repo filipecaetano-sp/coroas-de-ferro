@@ -1,0 +1,99 @@
+let inventoryCategory='Todos', inventoryOwned=true, inventoryJob=null,inventorySelection=null
+const itemCategories=['Todos','Recursos','Aceleradores','Proteção','Comandantes','Recrutamento','Baús']
+const itemRarities={common:'Comum',uncommon:'Incomum',rare:'Raro'}
+function inventoryCount(){return itemCatalog.reduce((sum,d)=>sum+itemCount(s,d.id),0)}
+function inventoryIcon(item,cls='itemArt'){return portrait('item_'+(item.art||item.id),cls)}
+function bag(jobId=null) {
+  inventoryCategory=jobId===null?'Todos':'Aceleradores'
+  inventoryOwned=true
+  inventoryJob=jobId
+  show(inventoryPanel)
+}
+function setInventoryTab(category) {inventoryCategory=category;inventoryJob=null;render();animateCards()}
+function inventoryPanel(){
+  let all=itemCatalog.filter(d=>(inventoryCategory==='Todos'||d.category===inventoryCategory)&&(!inventoryOwned||itemCount(s,d.id)>0)
+    &&(inventoryJob===null||itemJobs(s,d).some(j=>j.id===inventoryJob)&&['speed','march'].includes(d.kind)))
+  const tabs=itemCategories.map(c=>btn(c,"setInventoryTab('"+c+"')",c===inventoryCategory?'invTab active':'invTab')).join('')
+  const cards=all.map(d=>btn(
+    '<span class="itemQty">×'+itemCount(s,d.id)+'</span>'+inventoryIcon(d)+'<span class="itemName">'+esc(d.name)+'</span><small>'+esc(itemRarities[d.rarity||'common'])+'</small>',
+    "itemDetails('"+d.id+"',"+(inventoryJob===null?'null':inventoryJob)+")","itemCard "+(d.rarity||'common')+(itemCount(s,d.id)?'':' unavailable'))).join('')
+  return ['Inventário',
+    '<div class="invSummary"><div>'+portrait('item_supplies','invChest')+'<span><b>'+inventoryCount().toLocaleString('pt-BR')+'</b><small> itens no inventário</small></span></div><div>'+btn(inventoryOwned?'Mostrar catálogo':'Somente os meus itens',"inventoryOwned=!inventoryOwned;render();animateCards()",'invToggle')+'</div></div>'+
+    '<div class="invTabs">'+tabs+'</div>'+
+    (inventoryJob!==null?'<p class="invHint">Aceleradores compatíveis com a fila selecionada.</p>'+btn('Ver todos os itens',"inventoryJob=null;inventoryCategory='Todos';render()"):'')+
+    '<div class="itemGrid">'+cards+'</div>'+
+    (!all.length?'<div class="invEmpty"><b>Nenhum item nesta categoria</b><p>Receba recompensas de missões e expedições ou veja o catálogo.</p>'+btn('Ver catálogo','inventoryOwned=false;inventoryJob=null;render()')+'</div>':'')+
+    '<div class="invReserve"><b>Presente diário</b><small>Próximo item: '+esc(itemsById[dailyItems[s.dailyStep%dailyItems.length]].name)+'</small>'+
+    (s.dailyNext<=s.t?go('Receber item do dia',"cmd('dailyItem')"):'<small>Disponível em <span data-clock="'+s.dailyNext+'">'+secs(s.dailyNext-s.t)+'</span></small>')+'</div>'+
+    '<div class="invReserve"><b>Reserva de recursos</b><small>Excedentes do armazém são preservados aqui.</small>'+
+    (sum(s.pending)?'<p>'+fmt(s.pending)+'</p>'+btn('Resgatar carga',"cmd('pending')"):'<small>Nenhuma carga pendente.</small>')+'</div>'+
+    '<div class="invReserve"><b>Ajuda do reino</b><small>Ajuda emergencial conforme estoque e reserva · a cada 6 h. Disponível agora: '+fmt(aidPlan(s))+(aidTroops(s)?' · '+aidTroops(s)+' soldados de infantaria':'')+'.</small>'+
+    (s.aid>s.t?'<small>Disponível em <span data-clock="'+s.aid+'">'+secs(s.aid-s.t)+'</span></small>':sum(aidPlan(s))||aidTroops(s)?go('Pedir ajuda',"cmd('aid')"):'<small>Seu reino possui recursos suficientes.</small>')+'</div>'
+  ]
+}
+function itemTargetOptions(d,prefer){
+  if(['speed','march'].includes(d.kind)) {
+    let jobs=itemJobs(s,d)
+    if(prefer!==null)jobs=jobs.sort((a,b)=>(b.id===prefer)-(a.id===prefer))
+    return jobs.map(j=>[j.id,jobName(j)+' · '+secs(j.end-s.t)])
+  }
+  if(d.kind==='xp')return officers.map((n,i)=>[i,n+' · '+s.region.xp[i]+' XP'])
+  return []
+}
+function itemUseLimit(d,i){return itemAvailability(s,d,i).max}
+function itemDetails(id,prefer=null){
+  const d=itemsById[id];if(!d)return
+  inventorySelection={id,target:prefer}
+  show(()=>{
+    const options=itemTargetOptions(d,prefer),needsTarget=['speed','march','xp'].includes(d.kind),selected=options.find(q=>q[0]===inventorySelection?.target)?.[0]??options[0]?.[0],max=itemUseLimit(d,selected)
+    const hint=d.kind==='resource'?'O que exceder a capacidade do armazém vai para a reserva.':
+      d.kind==='shield'?'Uma invasão iniciada por você remove a proteção. A duração é somada à proteção atual, até o limite de 72 horas.':
+      d.kind==='recruit'?'É necessário o edifício militar correspondente e vagas na capacidade total do exército.':
+      d.kind==='gear'?'O equipamento é permanente. Cópias extras concedem 20 XP ao comandante.':''
+    return [d.name,
+      '<div class="itemDetail '+(d.rarity||'common')+'">'+inventoryIcon(d,'itemDetailArt')+'<span>'+itemRarities[d.rarity||'common']+'</span><b>Em posse: '+itemCount(s,id)+'</b></div>'+
+      '<p class="itemDescription">'+esc(d.description)+'</p>'+
+      (hint?'<small>'+esc(hint)+'</small>':'')+
+      (d.kind==='chest'?'<div class="chestContents">'+Object.entries(d.contents).map(([k,n])=>'<div>'+inventoryIcon(itemsById[k],'chestItem')+'<small>'+esc(itemsById[k].name)+' ×'+n+'</small></div>').join('')+'</div>':'')+
+      (needsTarget?'<label class="invLabel" for="itemTarget">Destino</label><select id="itemTarget" onchange="refreshItemQty(\''+id+'\')">'+options.map(([k,n])=>'<option value="'+k+'"'+(k===selected?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>':'')+
+      (max>0?'<label class="invLabel" for="itemQty">Quantidade</label><div class="invQtyRow"><button aria-label="Diminuir quantidade" onclick="stepItem(-1)">−</button><input type="number" id="itemQty" data-item="'+id+'" min="1" max="'+max+'" value="1" inputmode="numeric" step="1" oninput="validateItemQty()"><button aria-label="Aumentar quantidade" onclick="stepItem(1)">+</button><button onclick="maxItem()">Máx.</button></div>'+
+        go(d.kind==='chest'?'Abrir baú':d.kind==='gear'?(s.region.gear[d.target]?'Trocar por 20 XP':'Equipar'):'Usar item',"useSelectedItem('"+id+"')"):
+        '<p class="invHint">'+(itemAvailability(s,d,selected).reason)+'</p>')+
+      btn('Voltar ao inventário','prev()')
+    ]
+  })
+}
+function validateItemQty(){
+  const input=$('#itemQty'),use=aside.querySelector('.go')
+  if(!input||!use)return
+  const n=Number(input.value),max=Number(input.max)
+  use.disabled=!(Number.isSafeInteger(n)&&n>=1&&n<=max)
+  input.setAttribute('aria-invalid',String(use.disabled))
+}
+function refreshItemQty(id){
+  const input=$('#itemQty'),d=itemsById[id],target=Number($('#itemTarget')?.value)
+  if(!d)return
+  inventorySelection={id,target}
+  if(!input){render();return}
+  const max=itemUseLimit(d,target)
+  if(!max){render();return}
+  input.max=max
+  if(max>0)input.value=Math.max(1,Math.min(max,Math.floor(Number(input.value)||1)));else input.value=0
+  validateItemQty()
+}
+function stepItem(n){
+  const i=$('#itemQty');if(!i)return
+  i.value=Math.max(1,Math.min(Number(i.max),Math.floor(Number(i.value)||1)+n))
+  validateItemQty()
+}
+function maxItem(){const i=$('#itemQty');if(i){i.value=i.max;validateItemQty()}}
+async function useSelectedItem(id){
+  const d=itemsById[id],i=$('#itemTarget')?Number($('#itemTarget').value):undefined,n=Number($('#itemQty')?.value||0)
+  if(!Number.isSafeInteger(n)||n<1||n>itemUseLimit(d,i))return toast('Quantidade ou destino inválido: confira o limite')
+  const duplicate=d.kind==='gear'&&s.region.gear[d.target]
+  if(await cmd('useItem',{item:id,i,n})){
+    toast(duplicate?'Equipamento repetido convertido em 20 XP':d.name+' · '+(d.kind==='chest'?'aberto':'utilizado'))
+    // Keep a useful inventory view after consumption.
+    if(!itemCount(s,id)&&panel)prev()
+  }
+}

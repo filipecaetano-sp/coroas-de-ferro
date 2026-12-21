@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict')
+let w=pioneerWorld(100000)
+w.levels[0]=3;w.levels[1]=1;w.levels[5]=1;w.levels[6]=1;w.levels[8]=1;w.tech[1]=1
+ensureLayout(w)
+let t=w.t
+simulate(w,t+1)
+assert.equal(w.stock[2],104)
+assert.equal(w.stockCarry[2],5)
+assert(valid(w))
+const single=structuredClone(w),many=structuredClone(w)
+simulate(single,t+10007)
+for(let i=2;i<10007;i+=17)simulate(many,t+i)
+simulate(many,t+10007)
+assert.deepEqual(many.stock,single.stock)
+assert.deepEqual(many.stockCarry,single.stockCarry)
+let legacy=structuredClone(w)
+delete legacy.stockCarry;legacy.stock[2]=104.5
+assert(valid(migrate(legacy)))
+assert.equal(legacy.stock[2],104);assert.equal(legacy.stockCarry[2],5)
+w.stock=[600*3600000,200*3600000,50*3600000,0]
+let run=(type,payload,commandId='audit-'+w.v)=>decide(w,{worldId:'vale-01',expectedVersion:w.v,commandId,type,payload},null)
+let before=structuredClone(w)
+assert.equal(run('collect',{i:8}).error,'INVALID');assert.deepEqual(w,before)
+assert.equal(run('collect',{i:0}).error,undefined)
+assert.equal(w.r[0],800);assert.equal(w.stock[1],200*3600000)
+assert.equal(run('collect',{i:1}).error,undefined)
+assert.equal(w.r[1],200)
+w.r[2]=cap(w);before=structuredClone(w)
+assert.equal(run('collect',{i:2}).error,'EMPTY');assert.deepEqual(w,before)
+w.army=[30,0,0,0];let pwr=power(w)
+assert.equal(run('march',{a:[5,0,0,0],p:first,action:'attack'}).error,undefined)
+assert.equal(power(w),pwr)
+assert.equal(run('recall',{i:w.jobs[0].id}).error,undefined);assert.equal(power(w),pwr)
+let corrupt=structuredClone(w);corrupt.fav=[[999,999]];assert(!valid(corrupt))
+corrupt=structuredClone(w);corrupt.jobs.push(structuredClone(corrupt.jobs[0]));assert(!valid(corrupt))
+w.levels[3]=1;w.hurt=[5,0,0,0]
+let job={id:++w.id,start:w.t,end:w.t+10000,kind:'heal',q:'heal',a:[10,0,0,0],cost:zero()}
+w.jobs.push(job);assert.equal(freeBeds(w),5)
+const long=pioneerWorld(100000);ensureLayout(long);simulate(long,long.t+30*day);assert(valid(long))
+for(const b of governors(long)){assert.equal(b.t,long.t);assert(b.stock.every(v=>v<=3600000*cap(b)))}
+w.mail=Array.from({length:250},()=>({}));w.ledger=Array.from({length:500},()=>({}));compactHistory(w)
+assert.equal(w.mail.length,200);assert.equal(w.ledger.length,300)
+console.log('Auditoria: precisão de 0,1; migração; coleta individual e limites; poder em marcha; hospital; validação; 30 dias offline; histórico limitado OK')

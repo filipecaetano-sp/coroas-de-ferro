@@ -1,0 +1,36 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path')
+;(async()=>{
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
+try{
+for(const width of [360,412,1366]){
+  const page=await b.newPage({viewport:{width,height:width===1366?768:Math.round(width*2.22)},deviceScaleFactor:1,hasTouch:width<600,offline:true})
+  let errors=[];page.on('pageerror',e=>errors.push(e.message))
+  await page.goto('file://'+path.resolve('Coroas-de-Ferro.html'))
+  await page.waitForFunction('artReady&&typeof s!=="undefined"&&s&&s.court',null,{timeout:30000})
+  await page.evaluate('focusCapital()')
+  await page.waitForFunction('hitSprites.some(x=>x[4]==="imperial_capital")')
+  assert.equal(await page.evaluate('hitSprites.filter(x=>x[4]==="imperial_capital").length'),1)
+  let metrics=await page.evaluate('hitSprites.find(x=>x[4]==="imperial_capital").slice(0,4)')
+  assert(metrics[2]>=Math.min(width*.65,1600*.1))
+  if(width===412)await page.screenshot({path:'CapitalMapa.png'})
+  // Select an opaque central sprite pixel, not a UI shortcut.
+  let xy=await page.evaluate('(()=>{const p=hitSprites.find(x=>x[4]==="imperial_capital");for(let y=p[1]-p[3]*.8;y<p[1]-p[3]*.25;y+=8){for(let x=p[0]-p[2]*.15;x<p[0]+p[2]*.15;x+=8){if(pickSprite(x,y)===p[5]&&document.elementFromPoint(x,y)?.tagName==="CANVAS")return [x,y]}}})()')
+  assert.ok(xy,'clickable imperial landmark')
+  await page.mouse.click(...xy)
+  await page.waitForFunction('panel&&panel()[0]==="Capital Imperial"')
+  assert.equal(await page.locator('.royal-role').count(),7)
+  assert.ok(await page.locator('.capital-art').evaluate(i=>i.complete&&i.naturalWidth>1000))
+  await page.evaluate('capitalTab("war")')
+  assert.match(await page.locator('aside').innerText(),/Inscrever cidade/)
+  await page.evaluate('capitalTab("court"); s.cup.totals[0]=100000; crownCourt(s,0);render()')
+  assert.equal(await page.locator('.royal-controls').count(),6)
+  assert.match(await page.locator('aside').innerText(),/Seu cargo: Soberano/)
+  const overflow=await page.locator('aside').evaluate(e=>e.scrollWidth>e.clientWidth+2)
+  assert.ok(!overflow,'horizontal overflow')
+  if(width===412) await page.screenshot({path:'CapitalConselho.png'})
+  assert.deepEqual(errors,[])
+  console.log(width,'landmark, pixel clicking, council, permissions UI, responsive panel OK')
+  await page.close()
+}
+}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exit(1)})

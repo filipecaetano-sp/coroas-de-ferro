@@ -1,0 +1,93 @@
+{
+  "frames": {
+    "pinheiros": {
+      "frame": {
+        "x": 58,
+        "y": 48,
+        "w": 508,
+        "h": 515
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 508,
+        "h": 515
+      },
+      "sourceSize": {
+        "w": 508,
+        "h": 515
+      }
+    },
+    "carvalho": {
+      "frame": {
+        "x": 677,
+        "y": 81,
+        "w": 523,
+        "h": 468
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 523,
+        "h": 468
+      },
+      "sourceSize": {
+        "w": 523,
+        "h": 468
+      }
+    },
+    "jazida": {
+      "frame": {
+        "x": 45,
+        "y": 725,
+        "w": 536,
+        "h": 435
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 536,
+        "h": 435
+      },
+      "sourceSize": {
+        "w": 536,
+        "h": 435
+      }
+    },
+    "ponte": {
+      "frame": {
+        "x": 651,
+        "y": 732,
+        "w": 584,
+        "h": 420
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 584,
+        "h": 420
+      },
+      "sourceSize": {
+        "w": 584,
+        "h": 420
+      }
+    }
+  },
+  "meta": {
+    "image": "08-Natureza.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1254,
+      "h": 1254
+    },
+    "scale": "1"
+  }
+}

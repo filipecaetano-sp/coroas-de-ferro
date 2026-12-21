@@ -1,0 +1,11 @@
+exec(open('regional.py').read().split(" tap('footer")[0]+"""
+ def close():tap('aside button:has-text("×")')
+ tap('#switch');tap('#region button:has-text("Fortes")');snap('Territorios');tap('aside>button:has-text("Nível 1")');action('Preparar conquista');action('Enviar marcha')
+ tick(47);assert p.evaluate("s.estates.lands.length===1")
+ p.reload();p.wait_for_selector('#mission')
+ tap('footer button:has-text("Correio")');action('Fortaleza conquistada');snap('Vitoria');close()
+ tick(300);tap('#switch');tap('#region button:has-text("Fortes")');action('Meus');snap('Tributos');action('Receber')
+ assert p.evaluate("sum(taxes(s,s.t).map(n=>Math.floor(n/3600000)))===0")
+ p.evaluate('center([228,256])');p.wait_for_timeout(3300);snap('ReinoTerritorial')
+ print('UI territory OK',errors)
+""")

@@ -1,0 +1,377 @@
+{
+  "meta": {
+    "image": "08-Cidade-Nobre-Niveis-15-16.png",
+    "era": 8,
+    "levels": [
+      15,
+      16
+    ],
+    "size": {
+      "w": 1520,
+      "h": 1248
+    },
+    "format": "RGBA8888"
+  },
+  "frames": {
+    "era08_castelo": {
+      "frame": {
+        "x": 37,
+        "y": 27,
+        "w": 229,
+        "h": 257
+      },
+      "building": "castelo",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_serraria": {
+      "frame": {
+        "x": 337,
+        "y": 48,
+        "w": 238,
+        "h": 216
+      },
+      "building": "serraria",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_quartel": {
+      "frame": {
+        "x": 648,
+        "y": 48,
+        "w": 223,
+        "h": 215
+      },
+      "building": "quartel",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_hospital": {
+      "frame": {
+        "x": 945,
+        "y": 51,
+        "w": 237,
+        "h": 209
+      },
+      "building": "hospital",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_deposito": {
+      "frame": {
+        "x": 1251,
+        "y": 50,
+        "w": 233,
+        "h": 211
+      },
+      "building": "deposito",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_fazenda": {
+      "frame": {
+        "x": 32,
+        "y": 351,
+        "w": 239,
+        "h": 233
+      },
+      "building": "fazenda",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_pedreira": {
+      "frame": {
+        "x": 334,
+        "y": 361,
+        "w": 243,
+        "h": 214
+      },
+      "building": "pedreira",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_mina": {
+      "frame": {
+        "x": 636,
+        "y": 341,
+        "w": 247,
+        "h": 253
+      },
+      "building": "mina",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_academia": {
+      "frame": {
+        "x": 946,
+        "y": 353,
+        "w": 235,
+        "h": 230
+      },
+      "building": "academia",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_campo_tiro": {
+      "frame": {
+        "x": 1245,
+        "y": 359,
+        "w": 246,
+        "h": 218
+      },
+      "building": "campo_tiro",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_estabulo": {
+      "frame": {
+        "x": 30,
+        "y": 668,
+        "w": 244,
+        "h": 224
+      },
+      "building": "estabulo",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_oficina": {
+      "frame": {
+        "x": 338,
+        "y": 667,
+        "w": 235,
+        "h": 225
+      },
+      "building": "oficina",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_muralha": {
+      "frame": {
+        "x": 632,
+        "y": 674,
+        "w": 256,
+        "h": 211
+      },
+      "building": "muralha",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_torre_vigia": {
+      "frame": {
+        "x": 970,
+        "y": 648,
+        "w": 188,
+        "h": 264
+      },
+      "building": "torre_vigia",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_embaixada": {
+      "frame": {
+        "x": 1242,
+        "y": 668,
+        "w": 252,
+        "h": 224
+      },
+      "building": "embaixada",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_praca_reuniao": {
+      "frame": {
+        "x": 32,
+        "y": 989,
+        "w": 239,
+        "h": 205
+      },
+      "building": "praca_reuniao",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_mercado": {
+      "frame": {
+        "x": 335,
+        "y": 993,
+        "w": 241,
+        "h": 198
+      },
+      "building": "mercado",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_ferraria": {
+      "frame": {
+        "x": 641,
+        "y": 983,
+        "w": 238,
+        "h": 217
+      },
+      "building": "ferraria",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_taverna": {
+      "frame": {
+        "x": 939,
+        "y": 987,
+        "w": 250,
+        "h": 209
+      },
+      "building": "taverna",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "era08_capela": {
+      "frame": {
+        "x": 1249,
+        "y": 964,
+        "w": 238,
+        "h": 256
+      },
+      "building": "capela",
+      "era": 8,
+      "levels": [
+        15,
+        16
+      ],
+      "anchor": [
+        0.5,
+        1
+      ]
+    }
+  }
+}
