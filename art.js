@@ -325,13 +325,13 @@ function fortressParts(){
  const key=String(visualLevel)
  if(key===fortressCache.key)return fortressCache
  const tier=fortTier(visualLevel),walls=[],towers=[],frontGate=cityGatePoint()
- const towerW=148
- const gateW=260
+ const towerW=104
+ const gateW=245
  const cornerMap=new Map()
  for(let side=0;side<cityOutline.length;side++){
   const A=cityOutline[side],B=cityOutline[(side+1)%cityOutline.length],du=B[0]-A[0],dv=B[1]-A[1],len=Math.hypot(du,dv),front=du<0||dv>0
   const atGateA=same(A,gateCorner),atGateB=same(B,gateCorner)
-  const num=Math.max(1,Math.ceil(len/8))
+  const num=Math.max(1,Math.ceil(len/24))
   const projectedX=Math.abs((du-dv)*cellX/len)
   const projectedY=Math.abs((du+dv)*cellY/len)
   const projectedScale=Math.max(1,Math.hypot(projectedX,projectedY))
@@ -341,6 +341,7 @@ function fortressParts(){
   for(let k=0;k<num;k++){
    const f=k/num,u=A[0]+du*f,v=A[1]+dv*f,[x,y]=parcelPoint(u,v)
    if(Math.hypot(x-frontGate[0],y-frontGate[1])<135)continue
+   if(k===0&&side%3!==0)continue
    const cKey=Math.round(u*10)+','+Math.round(v*10)
    const previous=cityOutline[(side-1+cityOutline.length)%cityOutline.length],cornerFront=(previous[0]>A[0]||previous[1]<A[1])
    const isFront=front||(k===0&&cornerFront)
@@ -348,7 +349,7 @@ function fortressParts(){
     if(isFront)cornerMap.get(cKey).front=true
     continue
    }
-   const tw={id:'tower_'+tier,x,y:y+14,sortY:y+32,w:towerW,flip:false,stretch:1.32,front:isFront,wall:false}
+   const tw={id:'tower_'+tier,x,y:y+14,sortY:y+32,w:towerW,flip:false,stretch:1.22,front:isFront,wall:false}
    cornerMap.set(cKey,tw);towers.push(tw)
   }
   // Build wall spans strictly between adjacent towers/gate, inset so walls
@@ -356,8 +357,8 @@ function fortressParts(){
   for(let k=0;k<num;k++){
    const f0=k/num,f1=(k+1)/num
    const d0=len*f0,d1=len*f1
-   const inset0=(atGateA&&k===0)?gateGap:towerInset
-   const inset1=(atGateB&&k===num-1)?gateGap:towerInset
+   const inset0=(atGateA&&k===0)?gateGap:(k>0||side%3===0?towerInset:0)
+   const inset1=(atGateB&&k===num-1)?gateGap:(k<num-1||((side+1)%cityOutline.length)%3===0?towerInset:0)
    const s0=d0+inset0,s1=d1-inset1,span=s1-s0
    if(span<.35)continue
    const count=Math.max(1,Math.ceil(span/2.6))
@@ -365,7 +366,7 @@ function fortressParts(){
     const f=(s0+span*(m+.5)/count)/len,[x,y]=parcelPoint(A[0]+du*f,A[1]+dv*f)
     const dx=(du-dv)*cellX*span/len/count,dy=(du+dv)*cellY*span/len/count
     const baseY=y+Math.abs(dy)*.44+16
-    walls.push({id:'wall_'+tier,x,y:baseY,sortY:baseY,w:Math.max(40,Math.abs(dx)*1.04),flip:dx*dy<0,stretch:1.95,front,wall:true})
+    walls.push({id:'wall_'+tier,x,y:baseY,sortY:baseY,w:Math.max(40,Math.abs(dx)*1.17),flip:dx*dy<0,stretch:3.15,front,wall:true})
    }
   }
  }
@@ -453,18 +454,13 @@ function drawDistrictBoundary(radius,current){
  if(typeof cityRevealThresholds==='undefined'||current>=15)return
  const invZ=1/Math.max(.08,z)
  g.save();g.beginPath();closedShape(curtainPoints);g.clip();g.lineJoin='round';g.lineCap='round'
- // Continuous, ultra-subtle topographic contour lines for ALL locked expansions (zero barcode dashing).
+ // Show only the next unlock frontier, not a stack of contour rings.
+ const r=radius+.2
  g.setLineDash([])
- for(let d=current;d<cityRevealThresholds.length-1;d++){
-  const r=d===current?radius+.2:cityRevealThresholds[d]
-  if(d>current&&r<=radius+.5)continue
-  const isCurrent=d===current
-  g.beginPath();closedShape(fogPolygon(r))
-  g.strokeStyle=isCurrent?'rgba(255,244,208,0.66)':'rgba(255,248,226,0.42)'
-  g.lineWidth=(isCurrent?2.2:1.5)*invZ;g.stroke()
-  g.strokeStyle=isCurrent?'rgba(28,42,30,0.52)':'rgba(34,48,42,0.35)'
-  g.lineWidth=(isCurrent?2.4:1.35)*invZ;g.stroke()
- }
+ g.beginPath();closedShape(fogPolygon(r))
+ g.strokeStyle='rgba(39,30,18,.72)';g.lineWidth=4*invZ;g.stroke()
+ g.strokeStyle='rgba(233,204,142,.85)';g.lineWidth=2*invZ;g.stroke()
+
  g.restore()
 }
 function footpath(x, y, u, v) {
