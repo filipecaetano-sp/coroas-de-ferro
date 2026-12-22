@@ -34,7 +34,7 @@ jobs:
           python -m pip install cryptography==46.0.5
       - name: Build game
         run: node build-win.cjs --pack --no-tests
-      - name: Sign and verify original identity
+      - name: Sign and verify APK
         env:
           APK_KEY_BASE64: ${{ secrets.APK_KEY_BASE64 }}
           APK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
@@ -43,10 +43,18 @@ jobs:
           umask 077
           keydir=$(mktemp -d)
           trap 'rm -rf "$keydir"' EXIT
-          : "${APK_KEY_BASE64:?Configure APK_KEY_BASE64 in Actions secrets}"
-          : "${APK_KEY_PASSWORD:?Configure APK_KEY_PASSWORD in Actions secrets}"
-          printf '%s' "$APK_KEY_BASE64" | base64 --decode > "$keydir/key.p12"
-          printf '%s' "$APK_KEY_PASSWORD" > "$keydir/password"
+          if [[ -n "$APK_KEY_BASE64" && -n "$APK_KEY_PASSWORD" ]]; then
+            printf '%s' "$APK_KEY_BASE64" | base64 --decode > "$keydir/key.p12"
+            printf '%s' "$APK_KEY_PASSWORD" > "$keydir/password"
+            original=1
+          elif [[ -z "$APK_KEY_BASE64" && -z "$APK_KEY_PASSWORD" ]]; then
+            echo "::warning::Temporary signing identity; uninstall previous APK before installing. Future builds may require reinstall."
+            python android/repack.py generate "$keydir/key.p12" "$keydir/password"
+            original=0
+          else
+            echo "::error::Both signing secrets must be configured together"
+            exit 1
+          fi
           unset APK_KEY_BASE64 APK_KEY_PASSWORD
           read -r code version < <(python - <<'PY'
           import xml.etree.ElementTree as ET
@@ -63,11 +71,13 @@ jobs:
           python android/repack.py build android/wrapper.zip Coroas-de-Ferro.html "$keydir/key.p12" "$keydir/password" "$apk" --code "$code" --version "$version"
           result=$(python android/repack.py verify "$apk")
           echo "$result"
-          test "$result" = "Verified v2 certificate SHA-256: 048df8173fb96d08755f9a04212b0bffb1778ea2d8c77cfd9a69e072e04a430b"
+          if [[ "$original" == 1 ]]; then
+            test "$result" = "Verified v2 certificate SHA-256: 048df8173fb96d08755f9a04212b0bffb1778ea2d8c77cfd9a69e072e04a430b"
+          fi
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: Coroas-de-Ferro-APK
           path: dist/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
