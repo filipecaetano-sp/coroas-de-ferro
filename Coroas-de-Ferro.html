@@ -6808,48 +6808,49 @@ function fortressParts(){
  const key=String(visualLevel)
  if(key===fortressCache.key)return fortressCache
  const tier=fortTier(visualLevel),walls=[],towers=[],frontGate=cityGatePoint()
- const towerW=112+tier*2.2+(visualLevel-1)*.20
- const gateW=225+tier*4.5
- const towerInset=(towerW*.22)/cellX
- const gateGap=(gateW*.35)/cellX
+ // Constant, imposing dimensions at every level: only the texture tier changes.
+ const towerW=132,gateW=270,towerStretch=1.18,gateStretch=1.28,wallStretch=1.72
  const cornerMap=new Map()
  for(let side=0;side<cityOutline.length;side++){
   const A=cityOutline[side],B=cityOutline[(side+1)%cityOutline.length],du=B[0]-A[0],dv=B[1]-A[1],len=Math.hypot(du,dv),front=du<0||dv>0
-  const atGateA=same(A,gateCorner),atGateB=same(B,gateCorner)
-  const num=Math.max(1,Math.ceil(len/8))
-  // Add corner and intermediate towers exactly once per position.
-  for(let k=0;k<num;k++){
-   const f=k/num,u=A[0]+du*f,v=A[1]+dv*f,[x,y]=parcelPoint(u,v)
-   if(Math.hypot(x-frontGate[0],y-frontGate[1])<135)continue
+  // Strategic towers only: both corners plus the midpoint of long sides.
+  const anchorF=[0];if(len>=16)anchorF.push(.5);anchorF.push(1)
+  const previous=cityOutline[(side-1+cityOutline.length)%cityOutline.length],cornerFront=(previous[0]>A[0]||previous[1]<A[1])
+  for(const f of anchorF){
+   const u=A[0]+du*f,v=A[1]+dv*f
+   if(same(u,gateCorner[0])&&same(v,gateCorner[1]))continue
+   const [x,y]=parcelPoint(u,v)
    const cKey=Math.round(u*10)+','+Math.round(v*10)
-   const previous=cityOutline[(side-1+cityOutline.length)%cityOutline.length],cornerFront=(previous[0]>A[0]||previous[1]<A[1])
-   const isFront=front||(k===0&&cornerFront)
+   const isFront=front||(f===0&&cornerFront)
    if(cornerMap.has(cKey)){
     if(isFront)cornerMap.get(cKey).front=true
     continue
    }
-   const tw={id:'tower_'+tier,x,y:y+14,sortY:y+32,w:towerW,flip:false,stretch:1.18+(visualLevel-1)*.004,front:isFront,wall:false}
+   const tw={id:'tower_'+tier,x,y:y+12,sortY:y+28,w:towerW,flip:false,stretch:towerStretch,front:isFront,wall:false}
    cornerMap.set(cKey,tw);towers.push(tw)
   }
-  // Build wall spans strictly between adjacent towers/gate, inset so walls
-  // terminate cleanly at tower flanks instead of piercing through them.
-  for(let k=0;k<num;k++){
-   const f0=k/num,f1=(k+1)/num
-   const d0=len*f0,d1=len*f1
-   const inset0=(atGateA&&k===0)?gateGap:towerInset
-   const inset1=(atGateB&&k===num-1)?gateGap:towerInset
-   const s0=d0+inset0,s1=d1-inset1,span=s1-s0
-   if(span<.35)continue
-   const count=Math.max(1,Math.ceil(span/2.6))
+  // Wall runs between consecutive anchors (towers/gate), inset in screen
+  // pixels by each anchor's half-width so pieces end at the flanks instead
+  // of piercing towers or the gate. Short runs are covered by the towers.
+  const isGate=f=>same(A[0]+du*f,gateCorner[0])&&same(A[1]+dv*f,gateCorner[1])
+  for(let a=0;a<anchorF.length-1;a++){
+   const p0=parcelPoint(A[0]+du*anchorF[a],A[1]+dv*anchorF[a])
+   const p1=parcelPoint(A[0]+du*anchorF[a+1],A[1]+dv*anchorF[a+1])
+   const runPx=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])
+   const inset0=isGate(anchorF[a])?gateW/2+6:towerW/2+4
+   const inset1=isGate(anchorF[a+1])?gateW/2+6:towerW/2+4
+   const avail=runPx-inset0-inset1
+   if(avail<56)continue
+   const count=Math.max(1,Math.ceil(avail/118)),piecePx=avail/count
    for(let m=0;m<count;m++){
-    const f=(s0+span*(m+.5)/count)/len,[x,y]=parcelPoint(A[0]+du*f,A[1]+dv*f)
-    const dx=(du-dv)*cellX*span/len/count,dy=(du+dv)*cellY*span/len/count
-    const baseY=y+Math.abs(dy)*.44+16
-    walls.push({id:'wall_'+tier,x,y:baseY,sortY:baseY,w:Math.max(40,Math.abs(dx)*1.22),flip:dx*dy<0,stretch:1.72+(visualLevel-1)*.010,front,wall:true})
+    const t=(inset0+piecePx*(m+.5))/runPx
+    const x=p0[0]+(p1[0]-p0[0])*t,y=p0[1]+(p1[1]-p0[1])*t
+    const dx=(p1[0]-p0[0])*piecePx/runPx,dy=(p1[1]-p0[1])*piecePx/runPx
+    walls.push({id:'wall_'+tier,x,y:y+8,sortY:y+8,w:piecePx*1.04,flip:dx*dy<0,stretch:wallStretch,front,wall:true})
    }
   }
  }
- const [gx,gy]=frontGate,gate={id:'gate_'+tier,x:gx,y:gy+18,sortY:gy+40,w:gateW,flip:false,stretch:1.28,front:true,gate:true,wall:false}
+ const [gx,gy]=frontGate,gate={id:'gate_'+tier,x:gx,y:gy+18,sortY:gy+36,w:gateW,flip:false,stretch:gateStretch,front:true,gate:true,wall:false}
  const parts=[...walls,...towers,gate].sort((a,b)=>(a.sortY-b.sortY)||(Number(b.wall)-Number(a.wall)))
  fortressCache={key,back:parts.filter(p=>!p.front),front:parts.filter(p=>p.front)}
  return fortressCache
