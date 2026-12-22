@@ -725,7 +725,7 @@ const gateCorner = [
     cityMid - 11.5
 ];
 function cityDistrict(level) {
-    return Math.max(0, Math.min(15, Math.floor((Math.max(1, Number(level) || 1) - 10) / 2)));
+    return Math.max(0, Math.min(15, Math.floor((Math.max(1, Number(level) || 1) - 1) * 15 / 39)));
 }
 function cityRadius(level) {
     return 17 + Math.floor(34 * cityDistrict(level) / 15);
@@ -739,7 +739,7 @@ function cityBounds(level) {
     };
 }
 function nextCityUnlock(level) {
-    return level >= 40 ? null : Math.max(12, 2 * (Math.floor(level / 2) + 1));
+    return level >= 40 ? null : 1 + Math.ceil((cityDistrict(level) + 1) * 39 / 15);
 }
 function parcelPoint(u, v) {
     return [
