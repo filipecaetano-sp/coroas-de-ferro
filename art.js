@@ -325,15 +325,18 @@ function fortressParts(){
  const key=String(visualLevel)
  if(key===fortressCache.key)return fortressCache
  const tier=fortTier(visualLevel),walls=[],towers=[],frontGate=cityGatePoint()
- const towerW=112+tier*2.2+(visualLevel-1)*.20
- const gateW=225+tier*4.5
- const towerInset=(towerW*.22)/cellX
- const gateGap=(gateW*.35)/cellX
+ const towerW=148
+ const gateW=260
  const cornerMap=new Map()
  for(let side=0;side<cityOutline.length;side++){
   const A=cityOutline[side],B=cityOutline[(side+1)%cityOutline.length],du=B[0]-A[0],dv=B[1]-A[1],len=Math.hypot(du,dv),front=du<0||dv>0
   const atGateA=same(A,gateCorner),atGateB=same(B,gateCorner)
   const num=Math.max(1,Math.ceil(len/8))
+  const projectedX=Math.abs((du-dv)*cellX/len)
+  const projectedY=Math.abs((du+dv)*cellY/len)
+  const projectedScale=Math.max(1,Math.hypot(projectedX,projectedY))
+  const towerInset=towerW*.40/projectedScale
+  const gateGap=gateW*.48/projectedScale
   // Add corner and intermediate towers exactly once per position.
   for(let k=0;k<num;k++){
    const f=k/num,u=A[0]+du*f,v=A[1]+dv*f,[x,y]=parcelPoint(u,v)
@@ -345,7 +348,7 @@ function fortressParts(){
     if(isFront)cornerMap.get(cKey).front=true
     continue
    }
-   const tw={id:'tower_'+tier,x,y:y+14,sortY:y+32,w:towerW,flip:false,stretch:1.18+(visualLevel-1)*.004,front:isFront,wall:false}
+   const tw={id:'tower_'+tier,x,y:y+14,sortY:y+32,w:towerW,flip:false,stretch:1.32,front:isFront,wall:false}
    cornerMap.set(cKey,tw);towers.push(tw)
   }
   // Build wall spans strictly between adjacent towers/gate, inset so walls
@@ -362,7 +365,7 @@ function fortressParts(){
     const f=(s0+span*(m+.5)/count)/len,[x,y]=parcelPoint(A[0]+du*f,A[1]+dv*f)
     const dx=(du-dv)*cellX*span/len/count,dy=(du+dv)*cellY*span/len/count
     const baseY=y+Math.abs(dy)*.44+16
-    walls.push({id:'wall_'+tier,x,y:baseY,sortY:baseY,w:Math.max(40,Math.abs(dx)*1.22),flip:dx*dy<0,stretch:1.72+(visualLevel-1)*.010,front,wall:true})
+    walls.push({id:'wall_'+tier,x,y:baseY,sortY:baseY,w:Math.max(40,Math.abs(dx)*1.04),flip:dx*dy<0,stretch:1.95,front,wall:true})
    }
   }
  }
@@ -457,9 +460,9 @@ function drawDistrictBoundary(radius,current){
   if(d>current&&r<=radius+.5)continue
   const isCurrent=d===current
   g.beginPath();closedShape(fogPolygon(r))
-  g.strokeStyle=isCurrent?'rgba(255,244,208,0.22)':'rgba(255,248,226,0.13)'
-  g.lineWidth=(isCurrent?1.5:0.95)*invZ;g.stroke()
-  g.strokeStyle=isCurrent?'rgba(28,42,30,0.18)':'rgba(34,48,42,0.11)'
+  g.strokeStyle=isCurrent?'rgba(255,244,208,0.66)':'rgba(255,248,226,0.42)'
+  g.lineWidth=(isCurrent?2.2:1.5)*invZ;g.stroke()
+  g.strokeStyle=isCurrent?'rgba(28,42,30,0.52)':'rgba(34,48,42,0.35)'
   g.lineWidth=(isCurrent?2.4:1.35)*invZ;g.stroke()
  }
  g.restore()
