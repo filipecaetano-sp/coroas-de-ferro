@@ -57,8 +57,8 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 ## O que não pode quebrar
 1. **Partidas salvas.** Banco `CoroasVale`, `schema` 3 e revisões. Mudou formato ou lote: migração determinística + teste + novo
    save em `ferramentas/fixtures`. Ver `docs/SAVES.md`. Nunca sugerir desinstalar o app: apaga o progresso.
-2. **Identidade Android.** Pacote `br.com.valedouro.coroas.v2`, versionCode sempre maior, certificado `f7e4d9e9…92cf`. Há outras
-   duas chaves antigas; usar a errada impede a atualização. Ver `docs/BUILD.md`.
+2. **Identidade Android.** Pacote `br.com.valedouro.coroas.v2`, versionCode sempre maior, certificado `048df817…430b`. Trocar de
+   certificado impede a atualização do app instalado. Ver `docs/BUILD.md`.
 3. **Segredos.** `*.p12`, senha e tokens ficam fora do repositório, que é **público**. Nunca imprimir o conteúdo deles.
 4. **Determinismo.** Motor sem `Math.random`, `Date.now`, `window` ou `localStorage` (só `gateway.ts` acessa o ambiente).
 5. **Mesma regra para todos.** Jogador, rivais e servidor passam pelas mesmas funções; proteção PvP vale para qualquer atacante.

@@ -2,6 +2,8 @@
   [switch]$BuildApk,
   [switch]$Push,
   [switch]$Pack,
+  [switch]$SkipBuild,
+  [switch]$Publish,
   [string]$CommitMessage = ""
 )
 
@@ -57,12 +59,17 @@ if ($gitExe) {
   Write-Host "[ok] Nenhum arquivo sensivel encontrado em git ls-files." -ForegroundColor Green
 }
 
-Write-Host "`n[build] Compilando core.js, gerando HTML e executando testes de dominio..." -ForegroundColor Cyan
-$nodeArgs = @("build-win.cjs")
-if ($Pack) { $nodeArgs += "--pack" }
-& $nodeExe @nodeArgs
-if ($LASTEXITCODE -ne 0) {
-  throw "build-win.cjs falhou com codigo $LASTEXITCODE."
+if ($SkipBuild) {
+  if ($Pack) { throw "-SkipBuild e -Pack nao combinam." }
+  Write-Host "`n[build] Pulado (-SkipBuild): empacota o Coroas-de-Ferro.html ja montado." -ForegroundColor Yellow
+} else {
+  Write-Host "`n[build] Compilando core.js, gerando HTML e executando testes de dominio..." -ForegroundColor Cyan
+  $nodeArgs = @("build-win.cjs")
+  if ($Pack) { $nodeArgs += "--pack" }
+  & $nodeExe @nodeArgs
+  if ($LASTEXITCODE -ne 0) {
+    throw "build-win.cjs falhou com codigo $LASTEXITCODE."
+  }
 }
 
 $htmlPath = Join-Path $Root "Coroas-de-Ferro.html"
@@ -76,8 +83,8 @@ $keyFile = if (-not [string]::IsNullOrWhiteSpace($env:KEY)) { $env:KEY } else { 
 $passFile = if (-not [string]::IsNullOrWhiteSpace($env:KEY_PASSWORD_FILE)) { $env:KEY_PASSWORD_FILE } else { Join-Path $defaultKeyDir "Coroas-de-Ferro-Senha-Assinatura.txt" }
 $hasKeyFiles = (Test-Path $keyFile) -and (Test-Path $passFile)
 
-# Certificado dos APKs 0.57 a 0.60: so ele atualiza o app instalado sem apagar o progresso.
-$CertSha256 = "f7e4d9e955fa7b3277b58b609ba363f38e7b29987177a366f59ffd3e02e492cf"
+# Certificado atual desde 2026-12-25 (docs/BUILD.md). APK assinado com outra chave e descartado.
+$CertSha256 = "048df8173fb96d08755f9a04212b0bffb1778ea2d8c77cfd9a69e072e04a430b"
 
 if ($BuildApk) {
   Write-Host "`n[apk] Verificando credenciais e manifesto Android..." -ForegroundColor Cyan
@@ -202,4 +209,10 @@ if ($Push) {
   & $gitExe push origin $branch
   if ($LASTEXITCODE -ne 0) { throw "git push falhou." }
   Write-Host "[ok] Alteracoes enviadas para origin/$branch." -ForegroundColor Green
+}
+
+if ($Publish) {
+  if (-not $apkGenerated) { throw "-Publish exige o APK gerado nesta execucao (use -BuildApk)." }
+  & $pythonExe ferramentas/publicar-release.py
+  if ($LASTEXITCODE -ne 0) { throw "Publicacao no GitHub Releases falhou." }
 }

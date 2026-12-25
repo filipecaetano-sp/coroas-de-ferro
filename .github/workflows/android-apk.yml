@@ -60,7 +60,7 @@ jobs:
           python android/repack.py build android/wrapper.zip Coroas-de-Ferro.html "$keydir/key.p12" "$keydir/password" "$apk" --code "$code" --version "$version"
           result=$(python android/repack.py verify "$apk")
           echo "$result"
-          test "$result" = "Verified v2 certificate SHA-256: f7e4d9e955fa7b3277b58b609ba363f38e7b29987177a366f59ffd3e02e492cf"
+          test "$result" = "Verified v2 certificate SHA-256: 048df8173fb96d08755f9a04212b0bffb1778ea2d8c77cfd9a69e072e04a430b"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:

@@ -13,11 +13,13 @@ Node 22.13+ (validado em 22.24.0), Python 3.12+ (validado em 3.13.18), ImageMagi
   ImageMagick antes de `System32` no PATH (o `convert.exe` do Windows é outro programa).
 
 ## APK (só quando pedido)
-```bash
-python3 -I android/repack.py build android/wrapper.zip Coroas-de-Ferro.html <chave.p12> <senha.txt> <saida.apk> --code N --version X
-python3 -I android/repack.py verify <saida.apk>
+No Windows, um comando monta, assina, confere o certificado e publica no GitHub Releases:
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File build-win.ps1 -BuildApk -Publish
 ```
-`android.sh` faz o mesmo com `KEY` e `KEY_PASSWORD_FILE`; no Windows, `build-win.ps1 -BuildApk`. Nenhum deles cria chave.
+Sem `-Publish`, só gera o APK em `Downloads\Coroas de Ferro`. `-SkipBuild` empacota o HTML já montado. A publicação
+(`ferramentas/publicar-release.py`; `--simular` só confere) exige o commit na `main` do GitHub e não substitui versão publicada.
+Fora do Windows, `android.sh` usa `KEY` e `KEY_PASSWORD_FILE`. Nenhum script cria chave.
 Alterar `android/Main.java` ou recursos nativos exige o SDK; HTML e JS não.
 
 ## Assinatura
@@ -25,13 +27,14 @@ O Android só atualiza o app se o certificado for o mesmo. Existem três identid
 
 | SHA-256 do certificado | Usada em |
 |---|---|
-| `f7e4d9e955fa7b3277b58b609ba363f38e7b29987177a366f59ffd3e02e492cf` | **atual**: 0.33.0–0.60.0 |
-| `048df8173fb96d08755f9a04212b0bffb1778ea2d8c77cfd9a69e072e04a430b` | 0.32.1–0.32.4, geradas no Windows |
+| `048df8173fb96d08755f9a04212b0bffb1778ea2d8c77cfd9a69e072e04a430b` | **atual**: 0.60.0 publicada a partir de 2026-12-25 (e, antes, 0.32.1–0.32.4) |
+| `f7e4d9e955fa7b3277b58b609ba363f38e7b29987177a366f59ffd3e02e492cf` | 0.33.0–0.60.0 anteriores; chave não localizada |
 | `d83bca8c6c8b4d23231386ffad46e94674b7d6869c89f5a0e74565f757b9d7c5` | 0.11.1–0.32.0 |
 
-- A chave atual (`Coroas-de-Ferro-Assinatura.p12` e o arquivo de senha) foi entregue à parte. Guardar cópia fora do repositório, por
-  exemplo em `%LOCALAPPDATA%\Coroas-de-Ferro-Signing`. **Atenção:** nessa pasta pode existir a chave `048d…` com o **mesmo nome de
-  arquivo**; renomear a antiga antes de copiar, sem apagar.
+- Troca decidida em 2026-12-25: quem tem um APK `f7e4…` instalado precisa desinstalá-lo, o que apaga o progresso salvo no
+  aparelho. Para levar a partida: Ajustes → Exportar partida antes, Importar partida depois.
+- A chave atual fica fora do repositório, em `%LOCALAPPDATA%\Coroas-de-Ferro-Signing`
+  (`Coroas-de-Ferro-Assinatura.p12` e o arquivo de senha). Guardar cópia em outro lugar.
 - Perder a chave atual impede atualizar o app instalado.
 - `build-win.ps1` e o workflow conferem o certificado e descartam APK assinado com outra chave.
 
