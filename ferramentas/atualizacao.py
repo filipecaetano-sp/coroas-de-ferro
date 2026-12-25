@@ -4,7 +4,7 @@ import asyncio,shutil,subprocess,json,sys,tempfile
 from playwright.async_api import async_playwright
 SRV=tempfile.mkdtemp();CASOS={'castelo 18 parcial':"w_.levels=names.map((_,i)=>UNLOCKS[i].nivel<=18&&i%5?Math.min(18,3+i%14):0);w_.levels[0]=18;w_.levels[13]=6",'castelo 30 com 64 obras':"w_.levels=names.map((_,i)=>i===0?30:12+i%18)",'castelo 6 com obra em curso':"w_.levels=names.map((_,i)=>UNLOCKS[i].nivel<=6?1+i%6:0);w_.levels[0]=6;w_.jobs=[{...w_.jobs[0],id:901,kind:'build',q:'build',i:5,start:w_.t,end:w_.t+9e6,cost:[1,1,0,0]}].filter(j=>j.kind)"}
 async def main():
-    sv=subprocess.Popen(['python3','-m','http.server','8765','-d',SRV],stdout=-3,stderr=-3);await asyncio.sleep(1)
+    sv=subprocess.Popen([sys.executable,'-m','http.server','8765','-d',SRV],stdout=-3,stderr=-3);await asyncio.sleep(1)
     async with async_playwright() as p:
         b=await p.chromium.launch()
         for nome,js in CASOS.items():

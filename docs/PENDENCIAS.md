@@ -3,6 +3,7 @@
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
 - `build-win.ps1` e o workflow foram ajustados nesta migração, mas não executados no Windows nem no GitHub.
+- `build.sh` (com ImageMagick) não foi executado no Windows; aqui a montagem usa `build-win.cjs`.
 
 **Problemas conhecidos**
 - Memória cerca de 50–80 MB acima da 0.59.0 (arte e efeitos novos).

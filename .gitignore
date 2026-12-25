@@ -9,6 +9,9 @@ Coroas-de-Ferro.apk
 *.tmp
 *.log
 
+# Preferências locais do Claude Code
+.claude/settings.local.json
+
 # Credenciais e chaves privadas (nunca versionar)
 *.p12
 *.keystore

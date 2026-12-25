@@ -12,9 +12,25 @@ Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`).
 - Gerar APK, publicar versão ou enviar ao GitHub só quando for pedido. Nunca `force push`.
 - Sem emojis no jogo e nos documentos. Sem serviços pagos, contratação ou servidor exposto à internet.
 
+## Delegação e economia de tokens
+| Tarefa | Quem faz |
+|---|---|
+| Simples | Agente principal sozinho |
+| Especializada | No máximo um subagente |
+| Complexa | No máximo dois subagentes |
+| Auditoria completa | No máximo três subagentes |
+
+- Subagentes: `engineering-quality`, `security-multiplayer`, `art-design`. São o limite, não a meta.
+- Modelo econômico (`sonnet`, `haiku` para busca) quando bastar; subir só com motivo.
+- Sem delegação recursiva nem Agent Teams permanentes.
+- Passar ao subagente escopo, arquivos e o que já foi apurado; não repetir leitura nem teste. Retorno de até 20 linhas.
+- Grep antes de ler; nunca abrir `core.js`, o HTML ou `out/`. Documentos e Skills só quando o assunto pedir.
+- O agente principal integra e valida tudo (diff e testes) antes de declarar pronto.
+
 ## Comandos
 ```bash
-npm install && pip install -r requirements.txt && playwright install chromium
+node ferramentas/preparar.cjs        # uma vez por clone: dependências, fim de linha, credencial, out/
+node ferramentas/testes-relevantes.cjs   # só os testes ligados ao que mudou
 bash build.sh                        # core.js, texturas e HTML (~2 min limpo; exige ImageMagick)
 node build-win.cjs                   # Windows, sem ImageMagick; --pack se a arte mudou
 bash ferramentas/testar.sh motor     # motor|navegador|saves|servidor|tudo  (tudo: ~9 min)
@@ -59,6 +75,6 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 - Administração sem senha só no modo local de desenvolvimento (`DEV_TOOLS`, `COROAS_DEV_ADMIN=1`).
 
 ## Documentos
-`docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
+Consultar só o do assunto. `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
 (multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.60.0.md` · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.
