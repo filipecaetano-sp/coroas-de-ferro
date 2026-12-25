@@ -1,0 +1,313 @@
+# Progresso do plano mestre
+
+## Migração para o Claude Code (2026-12-25, 0.60.0 sem mudança de versão)
+Sem alteração de gameplay e sem APK. Código 0.60.0 colocado sobre o histórico do repositório (linha 0.32.4) no ramo `migracao-0.60.0`;
+build independente de arquivos externos (`assets/imagens-fixas`, `ferramentas/fixtures`), executor único de testes, `CLAUDE.md` e
+documentos por tema. O HTML montado tem a mesma soma do que está no APK entregue. Caminhos `/tmp/...` citados abaixo eram do
+ambiente anterior e não existem mais.
+
+## Polimento artístico, urbanismo e animações (2026-12-24, 0.60.0, versionCode 63)
+Linha de base: `/tmp/cdf-v59`. A arquitetura da 0.59.0 foi mantida (patamares, escadarias, lagos, muralha, posição do castelo).
+
+**Auditoria dos lotes**
+- 14 estruturas únicas precisam de lote (Armazém, Farol, Quartel, Academia, Arqueiros, Taverna, Estábulo, Ferraria, Mercado, Oficina,
+  Poço, Embaixada, Salão, Praça de reunião) e 6 tipos são repetíveis (Fazenda, Serraria, Hospital e Tenda até 10; Pedreira e Mina até 5).
+- Nenhum requisito do jogo pede mais de uma unidade do mesmo tipo (`typeRequirements` usa o maior nível do tipo).
+- Capacidade: 14 lotes **principais** (um por estrutura única, cada um aberto no nível em que ela passa a existir) + 34 **produtivos**,
+  divididos entre os repetíveis. Total **48** (eram 66).
+- Prova: partida simulada até o castelo 40 com uma fila só: 4.468 dias (0.59.0: 4.465); castelo 25 em 413 dias (426). Com 34 unidades
+  repetíveis cabem todos os produtores que a simulação usa; ninguém fica sem espaço para o obrigatório.
+- Referência externa: jogos do gênero também dividem os terrenos de fora do castelo entre produção, hospital e tenda e liberam por nível.
+  Não foi encontrada fonte confiável com o número oficial de terrenos do Clash of Kings; o 48 é decisão do projeto, não dado oficial.
+
+| Castelo | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 30–40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Lotes | 6 | 8 | 12 | 15 | 16 | 19 | 20 | 23 | 26 | 28 | 30 | 32 | 34 | 37 | 40 | 43 | 45 | 47 | 48 |
+
+A tabela tem uma fonte só: os lotes de `assets/cidade/plano.py` (nível, uso e bairro), que gera `plano.ts`. Nível novo acima de 30 é só
+acrescentar lote ali.
+
+**Regras** (`lotes.ts`, iguais para jogador, rivais e servidor)
+- `lotRoom`: um tipo repetível ainda sem nenhuma unidade tem vaga reservada; a primeira unidade nunca é barrada.
+- Save com mais obras que lotes: a excedente vira **anexo** (`layout[i] = -k`, divide o lote da construção k do mesmo tipo). Continua
+  produzindo, melhora, demole e pode ser movida para um lote que abrir. Ao desocupar o lote, o primeiro anexo o herda.
+- Conversão determinística (revisão 12) a partir da 0.59.0 e de todas as grades antigas.
+
+**Espaços decorativos:** 13 (`plano.py: DECOR`), sem lote, cadeado, toque ou bônus: Jardim da Rainha, Jardim do Rei, Fonte Real, Mirante
+da Cachoeira, Praça do Rei Fundador, Pátio de Treino, Grande Carvalho, Memorial dos Guerreiros, Largo do Cavaleiro, Jardim do Espelho,
+Colunata dos Heróis, Jardim de Pedra, Recanto do Outono. As peças altas (`decor_N`) entram na mesma ordem de profundidade das obras.
+
+**Profundidade** (`cidade_prof` + `cidade.js: depthMap`): o Blender exporta a posição de cada ponto da pintura; o jogo soma as
+silhuetas das construções. Gente, panos e chamas são escondidos ponto a ponto por torres, muros, árvores, estátuas e obras.
+
+**Animações** (`cidade_fx`, uma folha): chama 2×16 quadros, panos 4×12, quedas 3×16, fonte 12, espuma 12, ondulação e margem. Tudo com
+fase própria, só desenha o que está na tela, e na economia de energia fica parado.
+
+**Refazer a arte:** `cenario.py prof` → `cenario.py decor` → `cenario.py 1.5 28` → `panos.py` → `mapas.py` → `acabamento.py` →
+`efeitos.py` → `plano.py`. Etapas de obra: `assets/arquitetura/blender/obras.py` e `assets/construcao/compor-obras.py`.
+
+**Medição** (Chromium sem placa de vídeo, 393×850 a 2,75×, CPU 4× mais lenta, castelo 25 cheio; não é aparelho real)
+| | 0.59.0 | 0.60.0 |
+|---|---|---|
+| Parado | 35,6 q/s | 35,4 q/s |
+| Arraste | 42 q/s, sem tarefa longa | 41 q/s, sem tarefa longa |
+| Zoom | 49 q/s, pior trava 120 ms | 50 q/s, pior trava 126 ms |
+| Desenho por quadro (arraste) | 2,3 ms | 1,9 ms |
+| Abertura | 0,91 s | 0,85 s |
+| Memória do processo em uso | 585 MB | 634 MB |
+
+A memória subiu cerca de 50–60 MB (arte e efeitos novos); ainda abaixo dos 684 MB da 0.58.0. Em movimento, a camada viva é redesenhada
+um quadro sim, outro não, e no intervalo só acompanha a câmera.
+
+**Testes novos:** `lotes-test.js` (48 lotes, decoração não é lote, progressão sem impasse em três estratégias, anexos);
+`cidade-test.py` (decoração sem toque, postos e rondas no piso certo e visíveis, oclusão por torre, aparências 1–40).
+**Pendências:** aparelho Android real; a pintura não muda com o nível da muralha; GitHub não vinculado (sem commit).
+
+## Reconstrução arquitetônica da cidade (2026-12-24, 0.59.0, versionCode 62)
+Linha de base: `/tmp/cdf-v58`. Substitui a cidade em patamares da 0.58.0 e toda orientação anterior sobre névoa interna.
+
+**Decisões**
+- A cidade é uma pintura única, modelada em 3D sobre uma planta (`assets/cidade/plano.py`): castelo no alto (232 px), fosso,
+  praça e pátio das armas (112), encosta e leste (72), sul (48), bairro baixo (0), lagos (−44) e rio (−84). A altura nunca
+  cresce em direção à câmera, então nenhum patamar esconde o de trás. Muralha única de pedra, seis torres, portão no eixo da avenida.
+- Construção em **lotes permanentes**: 66 (30 liberados no castelo 1; 34, 40, 44, 50, 56, 60 e 66 nos níveis 12 a 24).
+  `s.layout[construção]` guarda o número do lote; a posição desenhada vem só da planta. Requisitos das construções não mudaram.
+- Saves: `lotes.ts: migrateCityLayout` (revisão 11) converte todas as grades antigas, sempre com o mesmo resultado.
+- Ruas são um grafo fixo (`ruas.ts`); obra nova acende o acesso do próprio lote. Carroças não sobem escada.
+- Desenho (`cidade.js`): 30 ladrilhos guardados + camada animada. Só o ladrilho tocado por uma obra é repintado.
+
+**Causas do travamento (0.58.0)**
+1. Sair da folga da cena repintava a cidade inteira num quadro só (até ~0,88 s com CPU 4× mais lenta).
+2. Névoa: até 90 imagens grandes por atualização, recorte, máscara e muralha redesenhada por cima a cada quadro.
+3. Três películas de tela cheia por quadro, sombras com desfoque e degradês criados a cada quadro nos selos.
+4. `hud()` chamado a cada movimento do dedo; chave da cena com `JSON.stringify` por quadro; animação CSS de `filter`.
+5. Leitura e validação da partida a cada 0,55 s também durante o arraste (agora espera o gesto).
+
+**Medição** (Chromium sem placa de vídeo, 393×850 a 2,75×, CPU 4× mais lenta, castelo 25 cheio, 5 s cada; não é aparelho real)
+| | 0.58.0 | 0.59.0 |
+|---|---|---|
+| Parado | 25 q/s | 36 q/s |
+| Arraste | 7 q/s, pior trava 862 ms | 40 q/s, nenhuma tarefa longa |
+| Zoom | 10 q/s, pior trava 811 ms | 51 q/s, pior trava 113 ms |
+| Memória do processo | 684 MB | 585 MB |
+| Abertura | 1,23 s | 0,89 s |
+
+**Removido:** `relevo.js`, `grid.ts`, `roads.ts`, névoa, paliçada, muros/torres por estágio, desenho da cidade clássica, cenas e
+testes desses sistemas, capturas antigas da raiz. 84 artes a menos no pacote (`arte-fora.cjs` é a lista usada pelo empacotador e testes).
+**Cache:** `cache.js` compara `GAME_BUILD` e descarta só câmera e cópias de página; nunca o banco `CoroasVale`. A página é lida do
+próprio APK a cada abertura: não havia arte antiga guardada em disco.
+**Castelo:** saiu a torre com cerca de madeira (`castelo_madeira`); faixas 1–3, 4–7, 8–10, 11–15, 16–20, 21–25, 26–40.
+
+**Testes novos:** `lotes-test.js`; `cidade-test.py` refeito (toques, lotes, etapas de obra, gestos reais, limites da câmera).
+**Pendências:** aparelho Android real; arte própria de obra das cinco construções civis e da tenda; castelo 26–40 com a mesma
+aparência; a pintura não muda com o nível da muralha (só estandartes e fogos); GitHub não vinculado (sem commit).
+
+
+
+## Reformulação visual (2026-12-24, 0.58.0, versionCode 61)
+Linha de base: `/tmp/cdf-v0`. Regras, saves e grade não mudaram: tudo abaixo é apresentação.
+- [x] **Cidade em patamares** (`relevo.js`): cada setor tem altura própria (3 a 0 degraus, sempre descendo para a frente),
+  muros de contenção, arcadas com canal, pilares, cascatas, escada em todo ponto onde a rua cruza um desnível, praça com
+  fonte, jardins, braseiros, estandartes e tropas em formação. Enfeites só em chão livre; obra nova os substitui.
+- [x] **Peças modeladas em 3D** (`assets/arquitetura/blender/*.py`, Blender via `pip install bpy`), no ângulo exato do jogo
+  e com as pedras pintadas do projeto. Refazer: `blender/*.py` → `render/` → `acabamento.py` → `frames/` e `arquitetura-geom.js`.
+- [x] **Castelo** (`sprites.js: CASTLE_SKINS`): 1–2, 3–5, 6–7, 8–10, 11–15, 16–20, 21–25, 26–40, sobre plataforma em quatro
+  estágios. Voltaram as quatro ilustrações originais que estavam sem uso (torre senhorial, pedra, nobre e real).
+- [x] Salão de Guerra, Poço dos Desejos e tenda militar com arte própria em quatro estágios; 12 itens e 6 peças de equipamento
+  com ícone próprio (fim da arte desenhada por código).
+- [x] Interface: HUD, barra inferior, selos com tempo, molduras forjadas, menu contextual (`anel-ui.js`), Ferraria refeita,
+  molduras por raridade. Câmera com inércia, transições e limite nas muralhas. Qualidade baixa/média/alta/automática.
+- [x] Cena guardada com folga: arrastar desloca a imagem pronta (`art.js: baseView`). Zoom 16 → 42 quadros/s, arraste ~17 → ~18
+  no navegador sem placa de vídeo; parado 60.
+- [x] Servidor local: todo jogador tem planta de cidade e vê a mesma cidade nova.
+- [x] **Corrigido:** o painel de treino era trocado por "Recolher desta construção · 0" após 0,5 s (`operations-ui.js: liveMenu`),
+  impedindo treinar pela tela.
+
+Testes novos: `relevo-test.cjs`, `cidade-test.py`. Memória do processo do jogo: 191 → 213 MB (Chromium de mesa).
+
+**Pendências:** aparelho Android real; arte da obra em andamento das cinco construções civis e da tenda (usa etapas genéricas);
+castelo 31–40 repete a aparência imperial; sons continuam sintetizados; consumo de fim de jogo; GitHub não vinculado.
+
+## Consolidação multiplayer (2026-12-24, 0.57.0)
+
+Ordem: 1 teleporte · 2 economia/desigualdade · 3 militar · 4 inventário · 5 alianças · 6 capital · 7 simulações · 8 servidor · 9 carga · 10 segurança · 11 memória · 12 visual · 13 testes/documentos.
+Linha de base: cópia `/tmp/cdf-c0`.
+
+- [x] 1 Teleporte e posicionamento dinâmico (`relocation.ts`, `teleporte-test.js`, cenário 13 do servidor). Corrigido junto: raridade "epic" aparecia como "undefined" no inventário. Ícones próprios para teleportes e bônus.
+- [x] 2 Economia: a "riqueza" medida é quase toda recurso parado (saques respondem por ±0,02 do Gini; sumidouros de preço fixo reduzem mais o estoque dos pobres que o dos ricos em termos relativos). Castelo p10–p90 continua 28–31. Sem mudança de custos; pesquisa dos rivais deixou de parar enquanto guardam para a obra. O acúmulo de fim de jogo continua aberto.
+- [x] 3 Viabilidade militar: o exército dependia do número de acessos (lote durava menos de 1 h). Lote máximo passa a 40% da capacidade (mesmo custo e tempo por soldado).
+- [x] 4 Inventário: `items-test.js` usa os 51 itens (consumo único, reenvio, recusa sem consumo, vencimento).
+- [x] 5 Alianças: pacto exige aceite (antes um líder ficava intocável sozinho); cenário com quatro clientes reais no servidor.
+- [x] 6 Capital: só 4 rivais disputavam com 35 soldados (2 venciam 99%); agora há rodízio e força por castelo (`capital-dominio-test.js`).
+- [x] 7 Cobertura de sistemas (`ferramentas/cobertura.js`: 13 jogadores, 60 dias, mesmos comandos do servidor): 0 estados inválidos, 0 exceções. Achado: jogador humano não conseguia reforçar aliado (só a IA). Implementado (`assist-test.js`, cenário no servidor). Nunca aceitos, por desenho: planta/demolição/tutorial (tela), `join` (legado), `support`/`pact`/`offer` (só com aliados ou rivais da IA).
+- [x] 8 Servidor autoritativo: telemetria local (`flows`, `lab/metricas.cjs`); cenários de concorrência (saques
+  simultâneos com queda no meio, reuniões, disputa de forte, reconexão após 30 dias): 18 no total.
+- [x] 9 Carga: 10 a 1.000 conexões; folga até ~250 pedidos/s, saturação ~350/s. Cópia do mundo 2,2× mais rápida.
+- [x] 10 Segurança: `lab/seguranca.cjs` (comandos aleatórios e corpos hostis) sem falha; privacidade revisada.
+- [x] 11 Memória: processo do jogo 270 → 192 MB no Chromium de mesa (textos base64 soltos, bloco de texturas
+  removido do documento, menos decodificação antecipada). `memoria-test.py` guarda os orçamentos.
+- [x] 12 Auditoria visual (ver `AUDITORIA_ASSETS.md`).
+- [x] 13 Testes, simulações (10 execuções, 0 falhas) e documentos.
+
+**Pendências abertas (ponto de retomada):** (1) consumo de fim de jogo (estoque quadruplica do dia 365 ao 730);
+(2) arte própria do Salão de Guerra, Poço dos Desejos e dos ícones desenhados; (3) escala do servidor: processar por
+entidade em vez de copiar o mundo por comando; (4) teste em aparelho Android; (5) GitHub não vinculado (sem commit).
+Sem APK/ZIP, versão 0.57.0.
+
+## Economia avançada, conteúdo e multiplayer (2026-12-24, 0.57.0)
+
+Ordem do pedido: 1 economia · 2 níveis · 3 estruturas · 4 equipamentos · 5 combate · 6 alianças · 7 capital/rankings/mapa · 8 dados · 9 servidor local · 10 simulações · 11 otimização · 12 documentação.
+Linha de base: cópia `/tmp/cdf-eco0`.
+
+- [x] 1 Economia: diagnóstico e consumo militar (regras 2026-12-24.2). Ver `BALANCEAMENTO.md`.
+- [x] 2 Níveis 1–30: todo nível libera algo (`TABELAS.md`, zero alertas); 28 abre a Maestria de cerco.
+- [x] 3 Estruturas: Mercado, Salão de Guerra, Ferraria, Taverna, Poço dos Desejos (motor, telas e uso pelos rivais). Testes: `estruturas-test.js`.
+- [x] 4 Equipamentos: 6 peças, 4 linhas, 5 qualidades, 5 degraus, conjuntos, tetos, forja, aprimoramento, fusão e desmanche; migração do equipamento antigo. Testes: `equipamento-test.js`.
+- [x] 5 Balanceamento militar: ciclo de vantagens e formações (`BALANCEAMENTO.md`, `MATRIZ_COMBATE.md`).
+- [x] 6 Alianças: fundar, pedir, convidar, cargos, liderança, diplomacia (pacto e guerra), histórico e classificação; rivais usam os mesmos comandos. Testes: `alliance-test.js`.
+- [x] 7 Capital (torres, reforço, ataque conjunto, fadiga), classificações e mapa (regiões, ruínas, território). Testes: `torres-`, `rankings-`, `mapa-test.js`.
+- [x] 8 Dados por entidade (`entities.ts`, `entities-test.js`).
+- [x] 9 Servidor local de referência (`lab/server.cjs`, `lab/teste-servidor.cjs`, 12 cenários).
+- [x] 10 Simulações de 50 a 5.000 jogadores, até 730 dias (`BALANCEAMENTO.md`).
+- [x] 11 Memória no navegador de teste: 886 → 832 MB (imagens em script próprio). Meta de redução maior não alcançada.
+- [x] 12 Documentos.
+- [x] Itens: bônus temporários de produção, ataque e defesa (`bonus-test.js`); catálogo com 47 itens.
+- [ ] Itens de teleporte: **não feito**. Exige posição própria por cidade no lugar da tabela fixa de assentos.
+
+Verificado em 2026-12-24: testes do motor e `.cjs`, fluxo sem achados, servidor (4 suítes), navegador (e2e, reenvio,
+recuperação, embaixada, 400 telas, artes, vazamento) e saves 046–057. Sem Android real, sem GitHub vinculado, sem APK/ZIP, versão 0.57.0.
+
+**Próximos passos:** posição própria de cidade (abre teleporte e mapa grande); ralo de recursos e materiais no fim de jogo;
+rever retorno da estratégia militar; arte própria dos 3 itens de bônus; medir desempenho em aparelho Android.
+
+### Medições das etapas 3 e 4 (100 jogadores, 365 dias, `ferramentas/reino.cjs`)
+
+| Indicador no dia 365 | Antes | Depois |
+|---|---|---|
+| Recursos acumulados, mediana | 46,4 M | 28,2 M |
+| Recursos p10 / p90 | 17,7 / 73,9 M | 13,1 / 58,8 M |
+| Castelo, mediana | 32 | 29 |
+| Fila de obra ociosa, castelo 26–30 | 75% | 49% |
+| Falhas do motor | 0 | 0 |
+
+Custo: a mediana de castelo caiu 3 níveis, porque os rivais agora gastam com as estruturas novas e as escolas de tropas.
+
+Corrigido nesta etapa: rivais nunca erguiam arqueiros nem cavalaria (só infantaria, defeito anterior);
+avanço longo do relógio voltou a caber no limite do teste; ícones próprios para os materiais de forja.
+
+Verificado: testes do motor, suítes `.cjs`, navegador (e2e, reenvio, recuperação, embaixada, telas, artes,
+vazamento, 10 sessões) e saves 0.46–0.57. Não testado em Android real.
+
+## Auditoria e estabilização (0.57.0, sem APK/ZIP, versão mantida)
+
+**Corrigido** (problema → causa → correção):
+| Gravidade | Problema | Causa | Correção |
+|---|---|---|---|
+| Crítica | Um registro corrompido bloqueava todas as ações para sempre | `valid` falhava a cada leitura, sem reparo | `recovery.ts`: repara só o defeito, guarda o original em `quarantine`, recorre ao `backup` |
+| Alta | Tela da Embaixada quebrava ao abrir (sem pactos nem propostas) | variável inexistente `w` em `frontier-ui.js: diplomacyUI` | usa `s` |
+| Alta | Exceção ao concluir fila ou em turno de rival travava a partida | sem isolamento em `simulate` | modo seguro: descarta só a fila com defeito (com reembolso) ou pula o turno |
+| Alta | Rivais estagnavam no castelo 10–11 | não ampliavam a produção | investem no produtor que se paga mais rápido (`realm-ai.ts: bestProducer`) |
+| Alta | Ataques entre rivais paravam após o dia 3 | exército fixo pequeno; marcha ignorava a Praça de reunião; mesmo alvo reprovado repetido; Capital consumia as tropas | efetivo por capacidade (só a partir do castelo 9), `botMarchArmy` usa `marchSize`, Conquistador/Saqueador erguem a Praça, alvo reprovado fica 24 h de lado, Capital exige exército recomposto |
+| Média | Texto importado chegava ao HTML sem limpeza | importação só validava | `scrubText` e oferta de cópia reparada |
+| Média | Teste de progressão falhava sob carga | limite de 25 s do executor para um teste de ~19 s | limite 120 s; dois gargalos removidos (`same`, `balanceHeld`) |
+| Média | Ajuste caro de estoque repetido a cada passo | sobra de arredondamento nunca fechava | sobra repartida |
+| Baixa | Divisão 0/0 possível em batalha com reforço | `war.ts: cityArrival` | guarda |
+| Baixa | Comando sem dados devolvia erro técnico | `act` | `INVALID` |
+| Baixa | Ajustes mostrava v0.32.0 | rótulo fixo | v0.57.0 (teste atualizado) |
+
+**Testes novos:** recovery-, rivals-, time-, building-test.js; recovery-test.py, diplomacy-ui-test.py, ui-audit.py, sessions.py.
+
+**Resultados:** suítes CJS e 38 JS sem falhas; fluxo e aleatório sem achados; e2e sem falhas, ~60 fps; 60 sessões aleatórias (1.738 toques) sem problema; 375 telas em 5 resoluções sem problema; combate: 20.000 sorteios sem número inválido.
+
+**Simulação longa** (parado, forte, agressor; 4 sementes): invariantes íntegros. Rivais: castelo 8 (dia 1), 11 (3), 13–14 (7), 16 (15), 18–19 (30), 22 (60), 24–25 (90). Contra um jogador rico que não se defende: até ~3 saques/dia entre os dias 60 e 90.
+
+**Compatibilidade:** saves gerados pelos núcleos 0.46–0.57 carregam sem alteração de níveis e recursos.
+
+**Desempenho:** simulação de 90 dias de ~63 s para ~35 s (cenário agressor, após os dois gargalos); validação 0,5 ms e turno completo 3 ms no computador de teste.
+
+**Riscos residuais:** sem aparelho Android; sem GitHub vinculado; APKs já instalados (0.53–0.57) mantêm o travamento do relatório de espionagem; painel de desenvolvedor abre sem senha na versão offline (decisão existente); relógio do aparelho pode ser adiantado (inerente ao modo offline); rivais agem só nas primeiras 24 h de ausência; a pressão dos rivais sobre o jogador no fim de jogo é nova e pode precisar de ajuste após jogar.
+
+---
+
+## Expansão estratégica (sobre a 0.57.0, sem APK/ZIP, versão não incrementada)
+
+**Concluído:**
+- Correção crítica: relatório de espionagem parcial (torre do alvo maior) deixava o save inválido e travava todas as ações (presente na 0.53.0–0.57.0). `gateway.ts: valid`; saves afetados voltam a funcionar.
+- Rivais: pesquisa por perfil, relação (−100 a 100) e histórico, espionagem antes de atacar com avaliação de risco, propostas de pacto, pedido de reforço, embaixada, treino em lotes pagáveis, acampamentos só com vitória provável. Aviso de espião avistado (farol 2+).
+- Mapa: estoque finito por ponto (nível × 1.280), regenera em 2 h, retorno parcial devolve o resto; busca de alvos por tipo e nível. Valores Coroas, estimados.
+- Toque: um identificador por comando e um reenvio se a versão mudou.
+
+**Arquivos:** realm-ai.ts, war.ts, domain.ts, frontier.ts, frontier-ui.js, strategy.ts, gateway.ts, region.js, ui.js, menu.css; testes ai-, world-sim-, map-, spy-test.js e stale-test.py.
+
+**Decisões:** mesmas regras e custos para rivais; dados do mapa em `veins` (opcional, sem migração); nada em nome do Clash of Kings sem fonte.
+
+**Pendente:** Mercado, Salão de Guerra, Ferraria, Taverna, Poço dos Desejos (avaliar arte); disputa de ponto ocupado, monstros e ruínas; reunião de aliança e território; capital; missões e eventos; balanceamento longo (24 h, semana, mês por estratégia). Sem teste em aparelho e sem GitHub vinculado.
+
+**Próxima ação:** Mercado (troca de recursos com taxa por nível) e Salão de Guerra (capacidade de reunião).
+
+---
+
+**Fase atual:** 3 em andamento (0.57.0: postos na aliança e 3 pesquisas de aliança; comando recusado por versão atrasada agora é reenviado uma vez, causa da falha rara ao construir/mover. Regras de aliança são Coroas, estimadas. 0.56.0: árvore da Academia com pré-requisitos em 3 ramos e 3 pesquisas novas (marcha, cofres, armadilhas); corrida do teste de navegador corrigida (e2e.py agora no projeto). 0.55.0: rivais lembram do ataque por 24 h e revidam; Saqueador escolhe o alvo com mais recursos expostos. 0.54.0: pacto de não agressão responde ao perfil do rival; regra Coroas, preços estimados. 0.53.0: espionagem em três níveis pela Torre de vigia; regra Coroas, valores estimados). Antes: 3 iniciada (0.52.0). Anterior: 2 iniciada (0.49.0). Anterior: 0 concluída no código (falta aparelho Android e repositório); 1 em andamento (0.47.0 coleta por construção; 0.48.0 motor de modificadores, fases e categorias).
+
+**Feito na 0.46.0:** relógio atrasado não congela filas (`gateway.ts: gameNow`); painel protegido/exposto; tenda com 4 estágios provisórios (`sprites.js: paintTent`); texto de reembolso usa `ECONOMY.refundRate`; testes antigos atualizados (1 aposentado em `lab/aposentados`); MATRIZ.md.
+
+**Feito na 0.47.0:** acúmulo, teto de 10 h e coleta por construção (`domain.ts: held, collectUnit`), migração automática, `units-test.js`.
+
+**Feito na 0.48.0:** `modifiers.ts` (fontes de produção, ataque, defesa, carga e tempos; resultados idênticos aos anteriores), fases e categorias em `economy.ts`, painel "Bônus ativos", filtros por categoria, contador de construções corrigido (/17).
+
+**Feito na 0.49.0:** `military.ts` (degraus 1–10 por classe, promoção, registro único de tropas), combate considera o degrau, bots promovem, migração.
+
+**Feito na 0.50.0:** `combat.ts` (motor puro sem sorteio, registro por rodada), armadilhas (capacidade pelo muro, fila, consumo, espionagem, bots).
+
+**Feito na 0.51.0:** especializações de infantaria, arqueiros e cavalaria (`military.ts: BRANCHES`), teste do excedente do hospital. Fase 2 concluída no escopo adaptado (degrau único por classe; bots não se especializam).
+
+**Feito na 0.52.0:** `realm-ai.ts` (4 perfis de reino, especialização e armadilhas por perfil, estados de marcha), perfil visível no governante e na espionagem.
+
+**Decisões:** a personalidade deriva da posição do reino, sem novo campo no save.  um degrau por classe (degraus não convivem na mesma classe); multiplicadores e custos estimados.  `stock` segue como total por recurso e `held` guarda a parte de cada produtor; portão 6 aguarda arte.
+
+**Pendente:** bônus de formação, clã e tendas ainda fora do motor central; portão 6; arte final da tenda; itens Parcial/Ausente da MATRIZ.md.
+
+**Próxima ação:** Teste em aparelho; depois completar a Fase 3 (mapa vivo; rivais ainda não propõem pactos).
+
+## Auditoria avançada (0.57.0, sem APK/ZIP)
+
+Linha de base desta etapa: /tmp/cdf-audit1. Sem GitHub conectado.
+
+Corrigido:
+- Recuperação de saves (recovery.ts): registro duplicado devolvia tropas/recursos de graça; castelo ilegível rebaixava
+  todas as construções; um número ruim na disputa da capital trocava o rival inteiro; vários campos pequenos deixavam o
+  save irrecuperável. Cópia preservada em `quarantine` e histórico em `recoveryLog`.
+- Rivais decidiam a cada 15 min e chegavam ao Castelo 24–25 em 90 dias; a regra de diferença de nível deixava o jogador
+  comum praticamente sem sofrer saques. Agora há três ritmos (1 h, 4 h, 8 h).
+- Proteção e agressividade centralizadas em `PVP` (war.ts): trégua 8/16/24 h, perda pesada, um ataque a caminho por vez,
+  castelo mínimo 8, rotação do atacante; atacar encerra a própria trégua.
+- Arqueiro perdia para a infantaria que deveria contra-atacar: ataque 14→16, vida 19→22, vantagem +20%→+70%.
+  Guarnição de acampamentos ajustada para manter a mesma dificuldade.
+- `DEV_TOOLS` (admin.ts): chave única para desativar as ferramentas numa versão de produção (ligada).
+
+Testes novos: invariants, recovery-fuzz, admin, protection, balance, march-stock; leak-test.py, assets-audit.py,
+balance-sim.js (perfis de jogador: `cat core.js balance-sim.js | PERFIL=casual SEMENTE=0 DIAS=180 node`).
+Correções em testes: building-test nunca demolia nada; recovery-test exigia o reembolso indevido.
+Aviso: a simulação da etapa anterior dava tropas de graça e truncava recursos; o "3 saques por dia" veio dela.
+
+Resultados: suíte completa sem falhas; 120 sessões de navegador (3.444 toques) sem problemas; 375 telas; saves
+0.46–0.57 carregam sem alteração de níveis/recursos; simulação de 60 dias 20,7 s → 5,5 s; 1 dia offline 357 → 109 ms.
+
+Pendente/limites: sem aparelho Android; rivais não avançam além de 1 dia de ausência (desenho existente); perfis com
+exército não são atacados (rivais recusam luta perdida); horário é do aparelho (sem servidor).
+
+## Orientação a MMO (0.57.0, regras 2026-12-24.1, sem APK/ZIP, sem GitHub)
+Linha de base: /tmp/cdf-mmo0.
+Feito: regras centralizadas (rules.ts); comandos separados da persistência (commands.ts); proteções universais, redução
+de saque e combate rebalanceado; marcha refeita; avanço de tempo no painel; rivais evoluem em ausências longas;
+catálogo de itens com origem; arte decodificada sob demanda; simulador de reino; documentos ARQUITETURA_MMO,
+REGRAS_DO_JOGO, BALANCEAMENTO, PESQUISA_MMO, TABELAS, MATRIZ_COMBATE.
+Testes novos: admin-time-test.js, marchas-concorrencia-test.js.
+**Próximo ponto de retomada**: (1) ralo de recursos tardio; (2) estado por entidade e módulos; (3) aliança humana e
+capital de temporada; (4) equipamento completo; (5) teste em aparelho Android.
+
+Verificação final (24/12/2026): todos os *-test.cjs, 46 testes de motor, fluxo-test; navegador: e2e, stale, recovery,
+diplomacy-ui, ui-audit (375 telas), assets-audit, leak-test (sem vazamento), 30 sessões aleatórias sem problemas (a
+rodada de 40 foi cortada por tempo); saves gerados por 0.46–0.57 abrem sem alterar recursos, tropas e níveis (o farol
+é concedido automaticamente) e seguem válidos após 1 dia (`ferramentas/compat-saves.sh`, usa as cópias em /tmp).
+Arte sob demanda (Chromium de mesa emulando celular): abertura 4–5 s → 1,6–1,9 s; memória do navegador ~1,2 GB → 0,83 GB.

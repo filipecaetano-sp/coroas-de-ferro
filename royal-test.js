@@ -18,7 +18,7 @@ assert.deepEqual(w.court.holders.slice(1),courtCandidates(w).slice(0,6))
 assert.ok(valid(w))
 assert.equal(royalAttack(w),.05);assert.equal(royalDefense(w),.05)
 const b=governors(w)[w.court.holders[3]]
-assert.equal(plan(b,1).sec,Math.ceil(basePlan(b,1).sec*.9))
+assert.equal(plan(b,1).sec,Math.ceil(levelCost(1,b.levels[1]+1).sec*.9))
 const tech=governors(w)[w.court.holders[4]]
 assert.equal(techPlan(tech,0).sec,22)
 const ch=governors(w)[w.court.holders[1]]
@@ -45,7 +45,7 @@ const holders=w.court.holders.slice()
 simulate(w,cycle+registration)
 assert.deepEqual(w.court.holders,holders)
 assert.equal(royalAttack(w),0)
-assert.equal(plan(candidate,1).sec,basePlan(candidate,1).sec)
+assert.equal(plan(candidate,1).sec,levelCost(1,candidate.levels[1]+1).sec)
 assert.throws(()=>act(w,'royalAppoint',{i:3,n:-1}),/ROYAL/)
 simulate(w,cycle+finalBell)
 assert.equal(royalAttack(w),.05)

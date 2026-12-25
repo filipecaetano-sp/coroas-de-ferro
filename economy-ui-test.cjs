@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const context=vm.createContext({console,structuredClone,window:{}})
-const ui=fs.readFileSync('ui.js','utf8'),helper=ui.slice(ui.indexOf('function duration('),ui.indexOf('function construction()'))
+const ui=fs.readFileSync('ui.js','utf8'),helper=ui.slice(ui.indexOf('function duration('),ui.indexOf('// Situação dos lotes, em palavras'))
 const panels=ui.slice(ui.indexOf('function cost(d)'),ui.indexOf('function missionList()'))
 vm.runInContext(fs.readFileSync('core.js','utf8')+`
 let s=pioneerWorld(100000),panel,title='',html='',selected
@@ -8,7 +8,7 @@ const soldiers=['infantaria','arqueiro','cavalaria','catapulta'], materials=['ma
 const esc=String,portrait=(id,cls='')=>'<img class="'+cls+'" data-art="'+id+'">',btn=(name,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+name+'</button>',go=(name,action)=>btn(name,action,'go'),row=(...a)=>a.join('')
 const secs=ms=>duration(ms),fmt=(a,labels=goods)=>a.map((v,i)=>v+' '+labels[i]).join(' · '),clock=String
 const menuBanner=(id,t,d)=>portrait(id)+t+d,statStrip=a=>a.map(x=>x.join(':')).join(' '),listAction=(id,t,d,a)=>btn(portrait(id)+t+' '+d,a)
-const site=(i,l)=>'site'+i,visual=(id,t,d)=>portrait(id)+t+d,shieldText=()=>'Protegido',eraNames=Array(20).fill('Era'),eraIndex=l=>Math.floor(l/2),architectureName=()=>'Era',architectureRange=()=>'1–2',jobName=j=>j.kind,animateCards=()=>{}
+const architectureRange=()=>'',architectureName=(i,l)=>names[i],demoArt=(i)=>'site'+i,site=(i,l)=>'site'+i,visual=(id,t,d)=>portrait(id)+t+d,shieldText=()=>'Protegido',eraNames=Array(20).fill('Era'),eraIndex=l=>Math.floor(l/2),jobName=j=>j.kind,animateCards=()=>{}
 const show=fn=>{panel=fn;render()},render=()=>{[title,html]=panel()},$=()=>null,toast=String
 `+helper+'\n'+panels+'\n'+fs.readFileSync('operations-ui.js','utf8')+'\n'+fs.readFileSync('inventory-ui.js','utf8')+'\n'+fs.readFileSync('activities-ui.js','utf8'),context)
 const run=x=>vm.runInContext(x,context)
@@ -27,7 +27,7 @@ run("modifyItem(s,'recruit0',1);itemDetails('recruit0')")
 assert.match(run('html'),/vagas/)
 assert.equal(run("itemUseLimit(itemsById.recruit0,0)"),0)
 run('s.levels[3]=1;s.hurt[0]=12;s.r[1]=20;buildingUI(3)')
-assert.match(run('html'),/Curar 5/)
+assert.match(run('html'),/Curar 6 · 0 Madeira · 24 Comida/)
 run('s.levels[0]=40;s.t+=day*8;syncActivity(s);activityUI()')
 assert.match(run('html'),/Trazer recursos do mapa/)
 run('s.levels[4]=40;economyUI()')

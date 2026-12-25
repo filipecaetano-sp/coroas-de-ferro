@@ -1,0 +1,3 @@
+# Testes de navegador e APK
+playwright==1.63.0
+cryptography==50.0.1

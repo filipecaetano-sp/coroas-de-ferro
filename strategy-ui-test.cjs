@@ -3,12 +3,13 @@ const c=vm.createContext({console,structuredClone,window:{},assert:A})
 c.sources=vm.runInNewContext(fs.readFileSync('out/textures.js','utf8')+'\nsources')
 const helpers='const hudIcons='+fs.readFileSync('sprites.js','utf8').split('const hudIcons=')[1].split('function portrait(')[0]
 vm.runInContext(fs.readFileSync('core.js','utf8')+`
+var errors={}
 let s=newWorld(100000),panel,html='',title='',selected,sent=null,el={'#estimate':{innerHTML:''},'#formationDescription':{}},world=0
 let soldiers=['infantaria','arqueiro','cavalaria','catapulta']
 const $=id=>el[id],esc=String,fmt=x=>x.join(', '),portrait=(id,cls='')=>{assert.ok(sources[id],id);return '<img data-art="'+id+'">'}
 const btn=(t,a,cls='')=>'<button data-action="'+a+'">'+t+'</button>',go=btn,row=(...a)=>a.join(''),menuBanner=(id,t,d)=>portrait(id)+t+d,listAction=(id,t,d,a)=>btn(portrait(id)+t+d,a),clock=String,secs=String
 const show=fn=>{panel=fn;render()},render=()=>{[title,html]=panel()},toast=()=>{},cmd=async(type,p)=>{sent={type,p};return true}
-`+helpers+'\n'+fs.readFileSync('inventory-ui.js','utf8')+'\n'+fs.readFileSync('region.js','utf8'),c)
+`+helpers+'\n'+fs.readFileSync('inventory-ui.js','utf8')+'\n'+fs.readFileSync('region.js','utf8')+'\n'+fs.readFileSync('alliance-ui.js','utf8'),c)
 const run=x=>vm.runInContext(x,c)
 ;(async()=>{
   run("s.levels[0]=10;s.army=[200,100,50,50];s.region.clan=0;s.strategy.merit=120;strategyUI()")

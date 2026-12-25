@@ -14,7 +14,11 @@ for(const f of fs.readdirSync('assets/expansao').filter(f=>f.endsWith('.json')))
  for(const id of Object.keys(atlas.frames)){assert(!expected.has(id));expected.add(id)}
 }
 assert.equal(expected.size,64)
-assert.equal(Object.keys(sources).length,640)
+const FORA0=require('./arte-fora.cjs')
+// Nada da cidade antiga pode voltar ao pacote: névoa, paliçada, muros e pisos avulsos.
+for(const id of Object.keys(sources))assert.ok(!/^(muro_|torre_\d|portao_[123]$)/.test(id)&&!FORA0.test(id),'arte antiga no pacote: '+id)
+assert.equal(Object.keys(sources).filter(id=>/^cidade_\d_\d$/.test(id)).length,30);assert.ok(sources.cidade_geral&&sources.cidade_prof&&sources.cidade_fx);assert.equal(Object.keys(sources).filter(id=>/^decor_\d+$/.test(id)).length,12)
+const FORA=require('./arte-fora.cjs');for(const id of [...expected])if(FORA.test(id)){assert.ok(!sources[id]);expected.delete(id)}
 for(const id of expected){
  assert.ok(sources[id],id)
  assert.equal(Buffer.from(sources[id].split(',')[1],'base64').subarray(0,4).toString(),'RIFF')
@@ -33,8 +37,7 @@ assert.equal(run('progress=.1;constructionStage({i:1},0)'),'work_serraria_1')
 assert.equal(run('progress=.5;constructionStage({i:1},0)'),'work_serraria_2')
 assert.equal(run('progress=.5;constructionStage({i:1},2)'),'era01_castelo')
 assert.equal(run('progress=.9;constructionStage({i:1},0)'),'era01_castelo')
-const code=['art.js','ui.js','region.js','ambience.js','menu-ui.js','activities-ui.js','sprites.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
+const code=['art.js','ui.js','region.js','ambience.js','menu-ui.js','activities-ui.js','sprites.js'].concat('cidade.js').map(f=>fs.readFileSync(f,'utf8')).join('\n')
 for(const id of expected)if(!used.has(id)&&!['stage_foundation','stage_timber','stage_stone','worker_mason','hud_power','hud_mail','hud_army','hud_city','hud_kingdom','hud_bag','hud_alliance','hud_settings','hud_quest','hud_events','hud_event','hud_build','hud_queue','hud_map'].includes(id))assert.ok(code.includes("'"+id+"'"),'Unwired art: '+id)
-assert.ok(code.includes('Math.min(l,5)'))
-assert.ok(code.includes("v0.32.0"))
-console.log('64 legacy assets validated, 640 packed, resource tiers, 16 portraits, 8 march types, construction stages and finite classic castle sizing OK')
+assert.ok(fs.readFileSync('cache.js','utf8').includes("GAME_BUILD='0.60.0'")&&fs.readFileSync('android/AndroidManifest.xml','utf8').includes('versionName="0.60.0"'))
+console.log('64 legacy assets validated, resource tiers, 16 portraits, 8 march types, construction stages and finite classic castle sizing OK')

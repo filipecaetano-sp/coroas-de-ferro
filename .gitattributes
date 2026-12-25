@@ -1,0 +1,10 @@
+# LF em tudo: o HTML montado precisa sair idêntico em qualquer sistema
+* text=auto eol=lf
+Coroas-de-Ferro.html -text -diff
+core.js -diff
+build-win.ps1 text eol=crlf
+*.p12 binary
+*.gz binary
+*.exr binary
+*.npy binary
+*.cmd text eol=crlf

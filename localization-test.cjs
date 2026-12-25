@@ -10,8 +10,8 @@ const show=fn=>{[title,html]=fn()},render=()=>{},animateCards=()=>{},prev=()=>{}
 `+read('inventory-ui.js')+'\n'+read('region.js'),context)
 const run=s=>vm.runInContext(s,context)
 const items=JSON.parse(run('JSON.stringify(itemCatalog)'))
-assert.equal(items.length,39)
-assert.equal(new Set(items.map(x=>x.name)).size,39)
+assert.equal(items.length,51)
+assert.equal(new Set(items.map(x=>x.name)).size,51)
 assert.deepEqual(JSON.parse(run('JSON.stringify(goods)')),['Madeira','Comida','Pedra','Ferro'])
 assert.equal(run('names[4]'),'Armazém')
 assert.equal(run('names[9]'),'Campo de arqueiros')
@@ -40,7 +40,7 @@ run("dom['#itemQty'].value='';stepItem(1)")
 assert.equal(Number(run("dom['#itemQty'].value")),2)
 const ui=read('ui.js'),errors=ui.match(/const errors = (\{[\s\S]*?\n\})/)[1]
 const translated=vm.runInNewContext('('+errors+')')
-for(const source of ['catalog.ts','domain.ts','war.ts','capital.ts','inventory.ts','gateway.ts','activities.ts','admin.ts','frontier.ts','strategy.ts']){
+for(const source of ['rules.ts','commands.ts','catalog.ts','domain.ts','war.ts','capital.ts','inventory.ts','gateway.ts','activities.ts','admin.ts','frontier.ts','strategy.ts']){
  const codes=read(source).matchAll(/'([A-Z_]{3,})'/g)
  for(const [,code] of codes)assert.ok(translated[code],source+': '+code)
 }
@@ -52,4 +52,4 @@ if(process.argv[2]){
  const mechanical=a=>a.map(({name,description,category,...rest})=>rest)
  assert.deepEqual(mechanical(items.filter(i=>oldItems.some(o=>o.id===i.id))),mechanical(oldItems),'Efeitos, valores, IDs e conteúdos dos baús devem permanecer iguais')
 }
-console.log('PT-BR: 39 nomes únicos, categorias, proteções, conteúdo de baús, validação de quantidade, erros e efeitos preservados.')
+console.log('PT-BR: 44 nomes únicos, categorias, proteções, conteúdo de baús, validação de quantidade, erros e efeitos preservados.')

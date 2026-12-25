@@ -3,6 +3,9 @@
 const motionOn = () => !low && !matchMedia('(prefers-reduced-motion: reduce)').matches
 function syncMenuMotion(){document.body.classList.toggle('reduced-motion',!motionOn())}
 function menuTheme(title,html) {
+  // Cada construção leva o próprio desenho no cabeçalho.
+  const base=title.split(' · ')[0],obra=base==='Salão do trono'?0:names.indexOf(base)
+  if(obra>=0&&!html.includes('class="constructionGrid"'))return [obra===0?'gold':'nature',site(obra,s.levels[obra]||1)]
   if (html.includes('class="constructionGrid"') || html.includes('class="parcel-details"')) return ['gold','medal_city']
   if (/Inventário|Acesso do proprietário|Administração|Área do desenvolvedor/.test(title)) return [title==='Inventário'?'arcane':'gold',title==='Inventário'?'item_supplies':'item_royal']
   if (html.includes('class="itemDetail ')) return ['arcane','item_supplies']
@@ -46,7 +49,7 @@ function animateMenu(fromOpen) {
 // Confirmed HUD state changes receive one short pulse, not a constant glow.
 function pulseResourceChanges(previous,next){
   if(!motionOn()||!previous||!next)return
-  const vals=document.querySelectorAll('header .resourceAmount')
+  const vals=[document.querySelector('#settlement .powerAmount'),...document.querySelectorAll('header .resourceAmount')]
   ;[power(next)-power(previous),...next.r.map((n,i)=>n-previous.r[i])].forEach((d,i)=>{
     if(d>0&&vals[i])vals[i].animate([{color:'#9cfac7',transform:'scale(1.10)'},{color:'#fff2d2',transform:'scale(1)'}],{duration:550,easing:'ease-out'})
   })

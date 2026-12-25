@@ -20,3 +20,12 @@ Coroas-de-Ferro.apk
 *secret*
 *credentials*
 *Senha-Assinatura*
+
+# Intermediários pesados do Blender (cenario.py prof e mapas.py refazem)
+assets/cidade/render/prof.exr
+assets/cidade/render/S.npy
+
+# Bancos de teste
+*.sqlite
+*.sqlite-*
+*.db

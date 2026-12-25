@@ -50,12 +50,9 @@ header .resourceAmount{font-variant-numeric:tabular-nums;font-size:clamp(10px,3v
 #tasks .icon-control .medal-art,#region .icon-control .medal-art{width:51px;height:51px}
 #tasks .buildMenu{width:58px;height:58px}
 #tasks .buildMenu .medal-art{width:58px;height:58px}
-#tasks .jobCard{display:grid;justify-items:center;align-items:center;gap:2px;min-width:72px;max-width:86px;min-height:54px;padding:4px 7px 5px;border:1px solid #9b7c43;border-radius:8px;background:linear-gradient(160deg,#363d31e8,#141d17f0);box-shadow:0 2px 6px #0007;color:#ffe5b2}
 .job-medal{width:30px;height:26px;object-fit:contain}
 .job-timer{font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#fff1cc}
-#tasks .jobCard .work-meter{width:100%;height:3px}
 #tasks .threat-medal{filter:drop-shadow(0 0 5px #e64b35)}
-.state-dot{position:absolute;right:0;bottom:0;min-width:18px;min-height:18px;background:#456b39;color:#f5ffe1;border:1px solid #b4c276;border-radius:50%;font-size:11px}
 .maptools{display:flex;gap:3px;justify-content:flex-end}
 #region .maptools button{min-width:40px;min-height:40px;border-radius:8px;padding:0;background:linear-gradient(#323d31,#141b16);border:1px solid #917b4d;font:700 23px/1 Georgia,serif;color:#ecd3a1}
 #mini{width:96px;height:73px;position:relative;overflow:hidden;border:1px solid #ae9259;border-radius:5px;box-shadow:0 3px 8px #0007;padding:0}
@@ -75,7 +72,6 @@ footer .book{right:9px}
 .nav-count.gold{background:#835e29;border-color:#e9c782}
 #notice{z-index:20;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 26px);padding:12px 18px;background:linear-gradient(140deg,#354539,#171f18);border:1px solid #c6a15e;border-radius:7px;box-shadow:0 7px 24px #000a;color:#fff3d3;pointer-events:none;text-align:center;font-weight:650;overflow-wrap:anywhere}
 body.menu-open #notice{top:10px}
-#playerName{bottom:84px!important}
 @media(max-width:360px){header{grid-template-columns:1.1fr repeat(4,1fr) .75fr}header .resourceAmount{font-size:11px}#tasks .icon-control,#region .icon-control{width:46px;height:46px}#tasks .icon-control .medal-art,#region .icon-control .medal-art{width:46px;height:46px}}
 @media(min-width:1000px){#tasks,#region{top:82px}}
 @media(max-height:530px){#tasks,#region{top:72px;gap:3px}#tasks .icon-control,#region .icon-control{height:44px;width:44px}#tasks .icon-control .medal-art,#region .icon-control .medal-art{height:44px;width:44px}footer>button.navMedal{height:48px;min-height:48px}}
@@ -103,8 +99,7 @@ aside .row{display:flex;align-items:center;gap:8px;margin:9px 0}
 aside .row button{padding:8px;font-size:13px}
 aside .row input:not([type=range]){width:72px;max-width:100%}
 aside label{color:#c3d8cb;font-weight:650;font-size:12px}
-aside .sheet-card,aside #estimate{padding:14px;border:1px solid #70917d66;border-radius:12px;background:linear-gradient(155deg,#3a514994,#1f312ba6);box-shadow:inset 0 1px #bbe8cd12;margin:11px 0}
-aside .card-heading{font-weight:750;color:var(--gold);font-size:13px;margin:0 0 9px}
+aside #estimate{padding:14px;border:1px solid #70917d66;border-radius:12px;background:linear-gradient(155deg,#3a514994,#1f312ba6);box-shadow:inset 0 1px #bbe8cd12;margin:11px 0}
 aside .subheading{font:700 17px/1.2 Georgia,serif;color:var(--gold);margin:18px 0 8px}
 aside .illustration{position:relative;display:flex;align-items:center;gap:14px;min-height:145px;padding:12px;border:1px solid #c7aa6b88;border-radius:13px;background:radial-gradient(ellipse at 28% 45%,#62736d94,#2c413a 58%,#1e3029);box-shadow:inset 0 0 20px #0e1e184d,0 4px 12px #0e1b164d;overflow:hidden;margin:0 0 14px}
 .illustration:before,.menu-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#14272031,#192b2585 52%,#192b24ea),var(--landscape,none) center 50%/cover;opacity:.55;pointer-events:none}
@@ -190,12 +185,8 @@ aside>button.menu-list{display:flex;align-items:center;text-align:left;gap:10px;
 .placement-copy strong{font:700 19px Georgia,serif;display:block}
 .placement-copy small{margin:5px 0 10px;font-size:12px}
 .place-ok{color:#a4f3c1}.place-bad{color:#ffb0a6}
-.placement-actions,.placement-tools{display:flex;gap:7px}
+.placement-actions{display:flex;gap:7px}
 .placement-actions button{flex:1;font-size:13px}
-.placement-tools{margin-bottom:8px}
-.placement-tools button{min-height:36px;padding:5px 10px;font-size:12px}
-.placement-tools #panPlace{flex:1}
-.placement-tools #panPlace.active{background:#276452;color:#cbfce3;border-color:#83c8a8}
 #confirmPlace:disabled{background:#553743;color:#e5bfc0;border-color:#9c6474;opacity:.85}
 body.placing footer,body.placing #tasks,body.placing #region,body.placing #settlement{display:none}
 body.placing header{pointer-events:none}
@@ -258,7 +249,7 @@ body.placing header{pointer-events:none}
 @media(min-width:1100px){#tasks,#region{top:15px}}
 @media(max-width:360px){aside{padding-left:11px;padding-right:11px}aside h2{margin-left:-11px;margin-right:-11px;font-size:21px;padding:9px;gap:6px}aside h2 .menu-emblem{flex-basis:32px;width:32px}aside h2 .menu-emblem img{width:32px}header button small{font-size:9px}header .resourceAmount{font-size:12px}.itemGrid{gap:6px}.itemGrid .itemCard{min-height:130px}.itemArt{height:65px}.invTabs .invTab{padding:7px 8px}.cost-list{gap:4px}.cost-item{padding:6px 4px}}
 @media(max-width:325px){.itemGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.invChest{width:49px;height:52px;flex-basis:49px}footer>button:not(#mission,.book){font-size:10px}}
-@media(max-height:530px){aside{max-height:96%}header{min-height:70px}#settlement{top:75px}footer>button:not(#mission,.book){min-height:52px}#tasks,#region{top:101px}#tasks .jobCard{max-width:118px}}
+@media(max-height:530px){aside{max-height:96%}header{min-height:70px}#settlement{top:75px}footer>button:not(#mission,.book){min-height:52px}#tasks,#region{top:101px}}
 @media(min-width:850px) and (max-height:530px){#tasks,#region{top:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 body.reduced-motion *,body.reduced-motion *:before,body.reduced-motion *:after{animation:none!important;transition:none!important}
@@ -273,7 +264,7 @@ body.reduced-motion *,body.reduced-motion *:before,body.reduced-motion *:after{a
 .officer-art{width:65px;height:68px;object-fit:contain;filter:drop-shadow(2px 4px 3px #0c181499)}
 .officer-top strong{font:700 22px Georgia,serif}.officer-level{font-size:12px;color:#efcb8c}
 .officer-bonus{padding:8px;border-radius:7px;background:#28595471;color:#c4f2d6;font-size:13px;font-weight:700}
-.officer-card button{width:100%;margin-top:9px}.officer-card progress{margin-bottom:7px}.officer-card .equipped{color:#a4e7c3}
+.officer-card button{width:100%;margin-top:9px}.officer-card progress{margin-bottom:7px}
 
 /* Operations dashboard: compact city HUD, readable live activities and precise training. */
 .queue-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:74px;margin:7px 0;background:linear-gradient(140deg,#364d45,#1e3029);border-color:#a68b60}
@@ -290,7 +281,6 @@ body.reduced-motion *,body.reduced-motion *:before,body.reduced-motion *:after{a
 .training-box .go,.resource-collect{width:100%}
 .resource-collect{margin-top:8px;min-height:40px}
 button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}
-@media(max-height:530px){#tasks .jobCard{display:none}}
 .mail-unread{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#e5bb69;box-shadow:0 0 7px #e5bb6970;vertical-align:middle}
 
 /* Activity center: warm gold on deep teal, with actionable milestones. */
@@ -323,7 +313,7 @@ button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}
 
 
 /* Original artwork pack: compact HUD and illustrated identity panels. */
-.ui-icon,.task-icon,.crest-art,.governor-thumb,.governor-hero,.march-commander{display:inline-block;object-fit:contain;flex:none}
+.ui-icon,.crest-art,.governor-thumb,.governor-hero,.march-commander{display:inline-block;object-fit:contain;flex:none}
 .ui-icon{width:32px;height:29px;filter:drop-shadow(0 2px 2px #0a0e0d70)}
 header .ui-icon{width:35px;height:29px}
 footer .ui-icon{width:40px;height:34px}
@@ -493,3 +483,213 @@ aside .go,#confirmPlace{background:linear-gradient(155deg,#dfc486,#ae8848 60%,#7
 @media(max-height:530px){.show-icon-labels #tasks,.show-icon-labels #region{top:95px;max-height:calc(100dvh - 180px);overflow-y:auto}.show-icon-labels footer>button.navMedal{min-height:55px}.show-icon-labels footer .navMedal .medal-art{max-height:35px}}
 
 .district-progress{padding:12px;border:1px solid #a58c55;background:#25392d;border-radius:7px;display:grid;gap:8px;margin:12px 0}.district-progress progress{width:100%;accent-color:#cfb66f}.district-progress small{margin:0}.town-zoom{margin-top:2px}
+
+/* Estruturas bloqueadas e animação de liberação */
+.constructionCard.sealed{position:relative}
+.constructionCard.sealed .catalogArt{filter:grayscale(.85) brightness(.55)}
+.constructionCard.sealed .build-state{display:none}
+.constructionCard .padlock{position:absolute;left:50%;top:30%;width:34px;transform:translate(-50%,-50%)}
+.seal-level{display:block;font-size:11px;color:#f0d491}
+.unlock-info{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.unlock-info .catalogArt{width:120px;height:100px;object-fit:contain;filter:grayscale(.85) brightness(.6)}
+.unlock-info .padlock{width:44px}
+.unlock-banner{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:999;pointer-events:none;width:max-content;box-sizing:border-box;background:#1d241ff2;border:2px solid #c9a35a;border-radius:14px;padding:14px 18px;color:#f6e7bd;text-align:center;max-width:92vw;animation:selo 3.2s both}
+.unlock-banner>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.unlock-banner figure{position:relative;margin:8px 0 0;width:92px;font-size:12px}
+.unlock-banner .catalogArt{width:80px;height:70px;object-fit:contain}
+.unlock-banner .padlock{position:absolute;left:28px;top:14px;width:34px;animation:abre 1.4s .5s both}
+.unlock-banner .arco{animation:arco .5s .5s both}
+@keyframes selo{0%{opacity:0;scale:.8}10%,85%{opacity:1;scale:1}100%{opacity:0}}
+@keyframes arco{to{transform:translateY(-7px)}}
+@keyframes abre{0%,35%{opacity:1;translate:0 0}100%{opacity:0;translate:0 30px;rotate:25deg}}
+@media (prefers-reduced-motion:reduce){.unlock-banner,.unlock-banner .padlock,.unlock-banner .arco{animation:none}.unlock-banner .padlock{display:none}}
+
+.goal{display:flex;flex-direction:column;gap:5px;padding:10px;margin-bottom:8px;border:1px solid #6d6247;border-radius:10px}
+.goal progress{width:100%;height:10px;accent-color:#c9a35a}
+.phase-line{display:block;margin:4px 0 8px;opacity:.85}
+.bonus-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.08)}.bonus-row span{display:flex;flex-direction:column}.bonus-row small{opacity:.75}
+.troop-info{display:flex;flex-direction:column;gap:4px;margin:-2px 0 10px;padding:0 8px}.troop-info small{opacity:.8}
+.battle-log{margin:6px 0}.battle-log small{display:block;opacity:.8}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips .chip{min-height:40px;padding:6px 12px;width:auto;flex:0 0 auto}.chips .chip.on{outline:2px solid #e7c66b;font-weight:700}
+
+/* formulários das estruturas do reino */
+.strategy-panel>label{display:grid;gap:4px}.strategy-panel>label>select,.strategy-panel>label>input{width:100%;box-sizing:border-box}
+
+/* ===== Forja: molduras de bronze modeladas para o jogo (assets/arquitetura) ===== */
+:root{--papel:#f2e2bd;--bronze:#a37a3c;--noite:#14120e}
+header{background:none;border:0;box-shadow:none;display:grid;grid-template-columns:78px repeat(4,minmax(0,1fr)) 44px;gap:0;padding:0 2px 0 0;min-height:0;height:44px;align-items:stretch;width:min(100%,690px)}
+header:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:42px;background:linear-gradient(180deg,#0c0b09d9,#1c1914cc 60%,#0f0d0ae6),var(--hud-metal,none) center/320px;border-bottom:2px solid #7c5c2b;box-shadow:0 1px 0 #2a1e0d,0 2px 0 #d3a45a55,0 5px 12px #000a}
+header button{min-height:42px;flex-direction:row;gap:3px;justify-content:center}
+header .resource-hud{flex-direction:row}
+header .resource-hud+.resource-hud:before{content:"";position:absolute;left:0;top:11px;height:20px;width:1px;background:linear-gradient(transparent,#a9803f88,transparent)}
+header .resource-hud .medal-art{width:25px;height:25px;flex:none}
+header .resourceAmount{font:700 clamp(10.5px,3vw,14px)/1 Georgia,"Liberation Serif",serif;color:var(--papel);text-shadow:0 1px 2px #000,0 0 3px #000}
+header .hud-settings .medal-art{width:36px;height:36px}
+header .governor-hud{position:relative;height:92px;width:78px;background:none;border:0;padding:0;align-self:start;overflow:visible}
+header .governor-hud:active{transform:none}
+.governor-face{position:absolute;left:9px;top:9px;width:60px;height:66px;object-fit:cover;object-position:50% 12%;background:radial-gradient(ellipse at 50% 30%,#4d5a48,#12170f 85%);pointer-events:none}
+.governor-frame{position:absolute;left:0;top:-1px;width:78px;height:92px;background:var(--ui-retrato,none) center/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(0 3px 4px #000a)}
+header .profile-level{position:absolute;left:3px;bottom:3px;top:auto;right:auto;min-width:25px;height:25px;padding:0 4px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 28%,#5b3c17,#1f1408 72%);border:2px solid #c0934b;box-shadow:0 1px 4px #000,inset 0 0 4px #000;font:700 13px/1 Georgia,serif;color:#ffe7b0}
+.xp-bar{position:absolute;left:27px;right:8px;bottom:8px;height:8px;background:#0c0b08;border:1px solid #8b6a35;border-radius:2px;overflow:hidden}
+.xp-bar i{display:block;height:100%;background:linear-gradient(#8fc7ee,#2d6fa6 55%,#1d4a75)}
+#settlement{pointer-events:none;top:40px;left:50%;padding:0;border:0;background:none;box-shadow:none;gap:4px;min-height:0;color:var(--papel)}
+.power-plate{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;height:36px;min-width:172px;padding:0 34px;border:0;border-radius:0;background:var(--ui-placa,none) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 2px 3px #000b)}
+.power-plate b{font:700 15px/1 Georgia,serif;color:#ffe9b8;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+.power-plate .settlement-medal{width:20px;height:20px}
+.shield-chip{display:flex;align-items:center;gap:3px;min-height:26px;height:26px;padding:0 7px 0 3px;border:1px solid #76684a;border-radius:3px;background:linear-gradient(#26352fe0,#121a16e8);font:700 11px/1 Georgia,serif;color:#cfe6d6;box-shadow:0 2px 4px #0008}
+#settlement .coordinate-pair{padding:6px 14px;background:var(--ui-placa,none) center/100% 100% no-repeat;font:700 14px/1 Georgia,serif;min-width:150px;text-align:center;filter:drop-shadow(0 2px 3px #000b)}
+#tasks,#region{top:100px;gap:7px}
+#region{top:86px}
+#tasks .icon-control,#region .icon-control{width:44px;height:44px;overflow:visible}
+#tasks .icon-control .medal-art,#region .icon-control .medal-art{width:44px;height:44px;filter:none}
+#tasks .buildMenu,#tasks .buildMenu .medal-art{width:46px;height:46px}
+.medal-clock{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);white-space:nowrap;padding:2px 6px;border-radius:2px;background:linear-gradient(#1c1710f2,#0d0b08f5);border:1px solid #8b6a35;box-shadow:0 1px 3px #000a;font:700 10.5px/1.1 Georgia,serif;color:#ffe2a0;font-variant-numeric:tabular-nums;pointer-events:none}
+.medal-clock.idle{color:#b9c9b0;border-color:#5d6a4d}
+.medal-clock.ok,.timer-medal.ready .medal-clock{color:#d8f7c0;border-color:#6f9d50}
+#tasks .timer-medal .medal-art{border-radius:50%;object-fit:contain;background:radial-gradient(circle,#2c2a20 58%,#8b6a35 60%,#3a2a12 68%,transparent 70%);padding:7px}
+
+#tasks .timer-medal .work-meter{display:none}
+.timer-medal.ready{animation:selo 1.4s ease-in-out infinite}
+/* Só transform e opacidade: animar filter obrigaria o celular a repintar a cada quadro. */
+@keyframes selo{50%{transform:scale(1.07)}}
+.reduced-motion .timer-medal.ready,.reduced-motion #mission.ready{animation:none}
+.town-tools{display:grid;gap:5px;justify-items:end;margin-top:4px}
+#region .town-tools .icon-control,#region .town-tools .icon-control .medal-art{width:40px;height:40px;min-width:40px;min-height:40px}
+#region .town-tools .icon-control{opacity:.9}
+@media(pointer:coarse){#region .town-zoom{display:none}}
+footer{background:none;border:0;box-shadow:none;padding:6px 6px max(4px,env(safe-area-inset-bottom));gap:0;height:auto;grid-template-columns:1.15fr repeat(4,minmax(0,1fr))}
+footer:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0e0c09c9,#1b1812b8 45%,#0a0907ec),var(--hud-metal,none) center/360px;border-top:2px solid #8a662f;box-shadow:inset 0 1px 0 #e2b56866,inset 0 4px 8px #0009,0 -4px 14px #000a}
+footer>button.navMedal{position:relative;height:66px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;padding:0 0 3px;overflow:visible}
+footer>button.navMedal+button.navMedal:before{content:"";position:absolute;left:0;top:14px;bottom:10px;width:1px;background:linear-gradient(transparent,#a9803f77,transparent)}
+footer .navMedal .medal-art{max-width:52px;max-height:50px;margin-top:-6px}
+.nav-label{font:700 12px/1.1 Georgia,"Liberation Serif",serif;color:var(--papel);text-shadow:0 1px 2px #000,0 0 4px #000;letter-spacing:.1px}
+footer>button.navMedal#switch{background:none;border:0;box-shadow:none}
+footer>button.navMedal#switch:after{content:"";position:absolute;inset:-7px 0 0;border:12px solid transparent;border-image:var(--ui-cartao,none) 26 / 12px / 0 stretch;background:linear-gradient(#33291aa6,#0d0a06cc) padding-box;z-index:-1;filter:drop-shadow(0 -2px 5px #0009)}
+footer>button.navMedal#switch:before{display:none}
+footer .nav-count,#tasks .nav-count,#region .nav-count{top:-3px;right:4px}
+footer .navMedal .nav-count{top:-7px;right:9px}
+.nav-count{min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle at 40% 28%,#4f8a45,#1f4a22);border:1.5px solid #d9c58d;font:700 11px/1 Georgia,serif;color:#fff;box-shadow:0 1px 3px #000b}
+.nav-count.gold{background:radial-gradient(circle at 40% 28%,#c2592c,#7a1f12)}
+.danger .nav-count{background:radial-gradient(circle at 40% 28%,#d9452f,#7c1410)}
+footer #mission{left:8px;right:auto;bottom:calc(100% + 9px);width:auto;max-width:min(76vw,330px);height:44px;min-height:44px;display:flex;align-items:center;gap:0;padding:0;border-radius:0;background:none;overflow:visible}
+.mission-seal{position:relative;z-index:1;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#39402cf5 0 52%,#c0934b 55%,#5b4019 66%,#1b1208 70%,transparent 72%)}
+.mission-seal .objective-art{position:static;width:34px;height:32px;object-fit:contain}
+.mission-text{margin-left:-20px;padding:8px 26px 8px 28px;font:600 13px/1.2 Georgia,serif;color:var(--papel);text-align:left;text-shadow:0 1px 2px #000;background:linear-gradient(90deg,#14110cf2,#1a150ee0 68%,#1a150e00);border-top:1px solid #a9803f66;border-bottom:1px solid #a9803f66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(66vw,290px)}
+#mission.ready .mission-text{color:#ffe08c}
+#mission.ready .mission-seal{animation:selo 1.6s ease-in-out infinite}
+/* Menu contextual */
+#ring{position:fixed;left:0;top:0;z-index:1;display:grid;justify-items:center;gap:5px;pointer-events:none;will-change:transform}
+#ring[hidden]{display:none}
+.ring-name{pointer-events:none;text-align:center;padding:4px 26px 5px;background:linear-gradient(90deg,transparent,#120f0bd9 22%,#120f0bd9 78%,transparent)}
+.ring-name b{display:block;font:700 15px/1.1 Georgia,serif;color:#ffe6ae;text-shadow:0 1px 2px #000}
+.ring-name small{margin:1px 0 0;font:600 11.5px/1.1 Georgia,serif;color:#d7ceb2}
+.ring-row{display:flex;gap:6px;align-items:flex-start}
+.ring-act{pointer-events:auto;width:60px;min-height:74px;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:0;transform:translateY(calc((var(--k) - (var(--n) - 1)/2)*(var(--k) - (var(--n) - 1)/2)*-5px + 8px))}
+.ring-act:active:not(:disabled){transform:translateY(calc((var(--k) - (var(--n) - 1)/2)*(var(--k) - (var(--n) - 1)/2)*-5px + 8px)) scale(.94)}
+.ring-disc{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#2f2d22f5 0 50%,#c0934b 53%,#6b4a1d 62%,#1b1208 68%,transparent 70%);filter:drop-shadow(0 3px 4px #000b)}
+.ring-disc .medal-art{width:40px;height:40px;filter:none}
+.ring-act b{font:700 11.5px/1.1 Georgia,serif;color:#fff0c9;text-shadow:0 1px 2px #000,0 0 4px #000;margin-top:-2px}
+.ring-act small{margin:1px 0 0;font:600 10px/1.1 Georgia,serif;color:#e0d4b0;text-shadow:0 1px 2px #000,0 0 3px #000;max-width:74px;text-align:center}
+.ring-act.ok small{color:#c5efa8}.ring-act.dim .ring-disc{filter:grayscale(.65) brightness(.8)}.ring-act.dim small{color:#f0b7a2}
+/* Janelas */
+aside{border:0!important;border-radius:0!important;padding:0 20px max(24px,env(safe-area-inset-bottom));background:linear-gradient(170deg,#241f17f5,#151510f8 40%,#0f110df8),var(--hud-leather,none) center/420px;box-shadow:0 -6px 30px #000c;scrollbar-width:thin}
+aside:after{content:"";position:sticky;display:block;bottom:0;height:0}
+#shade:after{content:"";position:absolute;pointer-events:none;z-index:6}
+aside h2{margin:0 -20px 14px;min-height:58px;padding:8px 14px;border-radius:0!important;border-bottom:2px solid #8a662f;background:linear-gradient(180deg,#3a2c17e6,#1c160dee 55%,#120f0af2),var(--hud-metal,none) center/360px;box-shadow:0 1px 0 #e2b56833,0 5px 12px #0009,inset 0 1px 0 #e7bd7455;color:#ffe6ae}
+aside h2 .menu-title{font:700 21px/1.12 Georgia,"Liberation Serif",serif;text-shadow:0 2px 2px #000}
+aside h2:after{bottom:-6px;height:11px;left:50%;width:120px;transform:translateX(-50%);background:var(--ui-placa,none) center/100% 100% no-repeat;opacity:.95}
+aside h2 button{border-radius:3px;border:1px solid #a37a3c;background:radial-gradient(circle at 50% 30%,#5a2a1c,#26100a);color:#ffdca4}
+aside h2 .back-control{background:radial-gradient(circle at 50% 30%,#4a3d24,#1d160b)}
+aside button:not(.go):not(.constructionCard):not(.itemCard):not(.menu-list):not(.pictorial-tab):not(.icon-control):not(.gear-slot):not(.rar-chip){border:9px solid transparent;border-image:var(--ui-botao-ferro,none) 18 fill / 9px / 0 stretch;background:none;border-radius:0;padding:3px 8px;box-shadow:none;color:#f0e3c2;font-family:Georgia,"Liberation Serif",serif;text-shadow:0 1px 2px #000}
+aside h2 button:not(.go):not(.x){border:1px solid #a37a3c;border-image:none;padding:0;background:radial-gradient(circle at 50% 30%,#5a2a1c,#26100a)}
+aside h2 .back-control:not(.go):not(.x){background:radial-gradient(circle at 50% 30%,#4a3d24,#1d160b)}
+aside .go,#confirmPlace{border:9px solid transparent;border-image:var(--ui-botao-ouro,none) 18 fill / 9px / 0 stretch;background:none;border-radius:0;box-shadow:none;padding:4px 10px;color:#2a1804;font:700 15px/1.2 Georgia,"Liberation Serif",serif;text-shadow:0 1px 0 #ffe9ad88}
+aside button.danger:not(.go):not(.x):not(.y),.settings-group button.destructive:not(.go):not(.x):not(.y){border-image-source:var(--ui-botao-rubro,none)!important;color:#ffe2d4}
+aside .strategy-panel,aside .invReserve,aside .resource-card,aside .cost-panel,aside .goal,aside .economy-plan,aside .training-box,aside .settings-group,aside #estimate,aside .mission-card,aside .lord-progress,aside .invSummary,aside .job-hero,aside .mail-summary,aside .district-progress,aside .next-building{border:1px solid #6d5330;border-radius:3px;background:linear-gradient(165deg,#2e2718e0,#17150fe8);box-shadow:inset 0 1px 0 #d9ad6326,inset 0 0 16px #0007,0 2px 6px #0006}
+aside .illustration,aside .menu-banner{border:14px solid transparent;border-radius:0;border-image:var(--ui-cartao,none) 24 / 14px / 0 stretch;background-clip:padding-box}
+aside .menu-list,aside .constructionCard{border:1px solid #6d5330!important;border-radius:3px!important;background:radial-gradient(ellipse at 50% 26%,#5b4f31a0,#1e1a11 78%)!important;box-shadow:inset 0 1px 0 #d9ad6333,0 2px 5px #0007}
+aside .constructionCard.available{border-color:#8fae63!important}
+aside select,aside input:not([type=range]){border-radius:2px;border-color:#7c5f33;background:#14110b;color:#f2e2bd;font-family:Georgia,serif}
+aside small{color:#c3b999}aside p{color:#e2d8bd}
+aside h3,aside .subheading{color:#f0cd8a;font-family:Georgia,serif;border-bottom:1px solid #8a662f55;padding-bottom:5px}
+aside progress,.work-meter{appearance:none;-webkit-appearance:none;height:10px;border:1px solid #7c5f33;border-radius:2px;background:#0b0a07;overflow:hidden}
+aside progress::-webkit-progress-bar,.work-meter::-webkit-progress-bar{background:#0b0a07}
+aside progress::-webkit-progress-value,.work-meter::-webkit-progress-value{background:linear-gradient(#e7c069,#a8752a 60%,#74490f)}
+aside .stat-table{border-collapse:collapse;font-size:13px}aside .stat-table th{color:#caa765;font-weight:700}aside .stat-table td,aside .stat-table th{padding:5px 6px;border-bottom:1px solid #8a662f33}
+.catalog-filters button,.invTabs .invTab{border-radius:3px!important}
+aside .pictorial-tab{border:1px solid #6d5330!important;background:radial-gradient(circle,#4b4029,#17140d)!important;box-shadow:none}
+aside .pictorial-tab.active{border-color:#f0cd8a!important;box-shadow:0 0 0 1px #f0cd8a66,inset 0 0 10px #d9a24b66!important}
+aside .catalog-filters button.active:not(.go):not(.x):not(.y),aside .invTabs .invTab.active:not(.go):not(.x):not(.y){color:#ffe08c;filter:brightness(1.28)}
+/* Inventário: moldura por raridade */
+aside .itemGrid .itemCard{border:0!important;border-radius:0!important;aspect-ratio:1;min-height:0;padding:10%!important;background:var(--slot,var(--ui-slot-comum)) center/100% 100% no-repeat!important;box-shadow:none;filter:drop-shadow(0 2px 3px #0009)}
+aside .itemGrid .itemCard:before{display:none}
+aside .itemGrid .itemCard.uncommon,.itemDetail.uncommon{--slot:var(--ui-slot-incomum)}aside .itemGrid .itemCard.rare,.itemDetail.rare{--slot:var(--ui-slot-raro)}aside .itemGrid .itemCard.epic,.itemDetail.epic{--slot:var(--ui-slot-epico);--rarity:#d3a3f5}aside .itemGrid .itemCard.legendary,.itemDetail.legendary{--slot:var(--ui-slot-lendario);--rarity:#ffce63}
+.itemGrid .itemCard.uncommon,.itemDetail.uncommon{--rarity:#9fd98f}.itemGrid .itemCard.rare,.itemDetail.rare{--rarity:#94bdf5}
+aside .itemCard .itemArt{width:100%;height:100%;max-height:none;object-fit:contain}
+aside .itemCard .itemQty{position:absolute;right:9%;bottom:8%;top:auto;left:auto;background:none;border:0;padding:0 3px;font:700 14px/1 Georgia,serif;color:#fff3cf;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000}
+aside .itemCard.unavailable{filter:grayscale(.75) brightness(.62)}
+aside .itemDetail{border:0!important;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--rarity,#a8bfb1) 32%,transparent),transparent 68%)!important;box-shadow:none!important}
+.itemDetailArt{width:132px!important;height:132px!important;padding:16px;background:var(--slot,var(--ui-slot-comum)) center/100% 100% no-repeat}
+/* Ferraria */
+.forge-stage{position:relative;display:grid;grid-template-columns:74px 1fr 74px;gap:6px;align-items:center;padding:12px 10px;margin:8px 0 10px;border:14px solid transparent;border-image:var(--ui-painel,none) 44 / 20px / 0 stretch;background:radial-gradient(ellipse at 50% 78%,#8a3d1390,transparent 58%),radial-gradient(ellipse at 50% 20%,#3b352640,#0f0d09 80%);background-clip:padding-box}
+.forge-col{display:grid;gap:8px}
+.gear-slot{position:relative;width:74px;height:74px;min-height:74px;padding:10px!important;border:0!important;border-radius:0!important;background:var(--slot,var(--ui-slot-comum)) center/100% 100% no-repeat!important;box-shadow:none;display:grid;place-items:center}
+.gear-slot img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.gear-slot.empty img{filter:grayscale(1) brightness(.55);opacity:.62}
+.gear-slot.sel{filter:drop-shadow(0 0 6px #ffc65e) brightness(1.14)}
+.gear-slot em{position:absolute;right:8px;bottom:6px;font:700 13px/1 Georgia,serif;color:#fff0bf;text-shadow:0 1px 2px #000,0 0 3px #000}
+.r0{--slot:var(--ui-slot-comum)}
+.forge-hero{position:relative;height:206px;display:grid;place-items:end center}
+.forge-hero img{max-width:100%;max-height:200px;object-fit:contain;filter:drop-shadow(0 6px 8px #000c)}
+.forge-fire{position:absolute;left:50%;bottom:22px;width:110px;height:70px;transform:translateX(-50%);background:radial-gradient(ellipse,#ff9a3a88,#ff5a1144 45%,transparent 70%);mix-blend-mode:screen;animation:brasa 1.7s ease-in-out infinite;pointer-events:none}
+.forge-spark{position:absolute;bottom:52px;width:3px;height:3px;border-radius:50%;background:#ffd27a;box-shadow:0 0 5px #ff8b2b;animation:faisca 1.9s linear infinite;pointer-events:none}
+@keyframes brasa{50%{opacity:.6;scale:1.08}}@keyframes faisca{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx,20px),-92px);opacity:0}}
+.reduced-motion .forge-fire,.reduced-motion .forge-spark{animation:none}
+.rar-row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}
+.rar-chip{position:relative;min-height:58px;padding:4px!important;border:0!important;border-radius:0!important;background:var(--slot) center/100% 100% no-repeat!important;box-shadow:none;font:700 10px/1.1 Georgia,serif;display:grid;place-items:center}
+.rar-chip img{width:32px;height:32px;object-fit:contain}.rar-chip.active{filter:drop-shadow(0 0 5px #ffc65e) brightness(1.2)}
+.compare{display:grid;grid-template-columns:1fr 26px 1fr;align-items:center;text-align:center;gap:4px;margin:8px 0;padding:8px;background:#0c0a0780;border:1px solid #8a662f44}
+.compare b{display:block;font:700 17px/1.2 Georgia,serif}.compare .up b{color:#b6ea94}.compare .down b{color:#f3a48c}
+.recipe{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.recipe>span{display:flex;align-items:center;gap:4px;font:700 13px/1 Georgia,serif;color:#f2e2bd}.recipe img{width:26px;height:26px;object-fit:contain}.recipe .falta{color:#f3a48c}
+#notice{border-radius:0!important;border:1px solid #a37a3c!important;background:linear-gradient(90deg,#1a140bee,#33260ff2,#1a140bee)!important;font-family:Georgia,serif;color:#ffe6ae!important}
+#placementBar{border-radius:0;border-color:#8a662f}
+@media(max-width:360px){header{grid-template-columns:70px repeat(4,minmax(0,1fr)) 38px}header .resource-hud .medal-art{width:20px;height:20px}.power-plate{min-width:150px;padding:0 24px}.ring-act{width:54px}.ring-row{gap:3px}#tasks .icon-control,#region .icon-control,#tasks .icon-control .medal-art,#region .icon-control .medal-art{width:44px;height:44px}}
+@media(max-height:530px){#tasks,#region{top:96px;gap:4px}#region{top:46px}.town-tools{display:flex}footer>button.navMedal{height:50px;min-height:48px}footer .navMedal .medal-art{max-height:36px}.forge-hero{height:150px}#tasks{grid-auto-flow:column}}
+@media(min-width:1000px){#tasks{top:100px}#region{top:60px}}
+.gear-card .gear-head{display:flex;gap:10px;align-items:center}.gear-card .gear-slot{flex:none;width:64px;height:64px;min-height:64px}.rar-chip em{position:absolute;right:6px;bottom:4px;font:700 12px/1 Georgia,serif;color:#fff0bf;text-shadow:0 1px 2px #000,0 0 3px #000}
+.compare i{font:700 20px Georgia,serif;color:#caa765}
+header{grid-template-rows:42px;align-items:start}header .icon-control{display:flex;min-width:0;padding:0;height:42px}header .hud-settings{justify-content:flex-end}
+.shield-chip,.shield-chip span{white-space:nowrap}
+.parcel-details,.cost-item,.stat-strip>div,.adminStats>div,.royal-section,.imperial-metrics>div,.royal-role,aside .activity-task,aside .officer-card{background:linear-gradient(165deg,#332a1ac4,#17140dd0);border:1px solid #6d533088;border-radius:3px}
+.royal-sovereign{border-color:#d4ad60}
+.cost-item.insufficient{background:linear-gradient(165deg,#5a251dc4,#26100cd0);border-color:#a24a37}
+.parcel-details,.stat-strip small,.adminStats small,.menu-banner small,.illustration small{color:#cfc19c}
+.stat-strip b{font-family:Georgia,serif}
+aside h2 button:not(.go):not(.x){display:grid;place-items:center;line-height:1;padding:0 0 3px}
+aside button:disabled{opacity:.6;filter:grayscale(.6)}
+#ring:before{content:"";position:absolute;inset:-16px -22px -8px;background:radial-gradient(ellipse at 50% 55%,#0b0906b8,#0b090666 55%,transparent 72%);z-index:-1}
+.ring-act b{font-size:12px}.ring-act small{font-size:10.5px}
+aside input[type=range]{accent-color:#d9a443}
+aside b,aside strong{color:#ffe9b8}
+aside .invEmpty,aside .activity-hero,aside .activity-prize,aside .progression-phase,aside .capital-hero,aside .imperial-event,aside .imperial-bar{border:1px solid #6d5330;border-radius:3px;background:linear-gradient(165deg,#2e2718e0,#17150fe8);box-shadow:inset 0 1px 0 #d9ad6326,0 2px 6px #0006}
+aside .activity-hero{background:radial-gradient(ellipse at 14% 50%,#6e5426a8,#1f1a10 62%)}
+aside .activity-prize.ready,aside .progression-phase.current{border-color:#d8ab5c;background:linear-gradient(165deg,#5a4320e0,#231b0fe8)}
+aside .progression-phase{color:#cfc19c}aside .progression-phase.done{border-color:#8f7a45}
+aside .capital-hero{background:radial-gradient(ellipse at 50% 35%,#6b5c36,#17130c 78%)}
+aside .mission-card.current{border-color:#d8ab5c;background:linear-gradient(120deg,#6a4b1fd9,#241b0fe8)}
+.mission-card .mission-dot{background:#1c170d;color:#cbb784;border-color:#7c5f33;font-family:Georgia,serif}.mission-card.done .mission-dot{background:#2f4a22;color:#cdeeb0;border-color:#7d9a55}
+/* Atalhos ilustrados sempre com o nome embaixo */
+body:not(.show-icon-labels) .visual-menu-grid .list-text{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+.visual-menu-grid .list-text small{display:none}
+.visual-menu-grid .list-title{font:700 12px/1.15 Georgia,serif;color:#f2e2bd}
+.visual-menu-grid .visual-action .list-art{width:56px;height:56px}
+.forge-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+aside h2 button,aside h2 .back-control{padding:0!important;font:400 22px/20px Georgia,serif!important;display:grid;place-items:center}
+#placementBar{border:0;border-top:2px solid #8a662f;background:linear-gradient(180deg,#2c2416f2,#12100bf7),var(--hud-metal,none) center/360px;box-shadow:0 -5px 18px #000b,inset 0 1px 0 #e2b56855}
+#placementBar button:not(#confirmPlace){border:9px solid transparent;border-image:var(--ui-botao-ferro,none) 18 fill / 9px / 0 stretch;background:none;border-radius:0;box-shadow:none;color:#f0e3c2;font-family:Georgia,serif;padding:3px 8px}
+#placementBar #cancelPlace:not(.x){border-image-source:var(--ui-botao-rubro,none)}
+body:not(.menu-open) #notice{top:max(92px,env(safe-area-inset-top));padding:9px 20px;font-size:14px}
+.ring-act{width:66px}.ring-act b{white-space:nowrap}.ring-act small{white-space:nowrap;max-width:none}
+.maptool:not(.icon-control){border-radius:4px!important;background:linear-gradient(#33291aea,#14100af0)!important;border:1px solid #a37a3c!important;color:#ffe2a0!important}
+#settlement button{pointer-events:auto}

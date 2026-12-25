@@ -9,7 +9,7 @@ const keys=['castelo','serraria','quartel','hospital','deposito','fazenda','pedr
 const between=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b))
 ;(async()=>{
 const textures=new Map(),hashes=new Set()
-for(const id of Object.keys(source).filter(id=>/^(work_|works_|workfx_|demo_|motion_|citadel_|throne_|gate_|beacon_|royal_|imperial_|era)/.test(id)||['Vale','operario','realm_ground','worker_mason'].includes(id))){
+for(const id of Object.keys(source).filter(id=>/^(work_|works_|workfx_|demo_|motion_|citadel_|throne_|gate_|portao_|beacon_|royal_|imperial_|era)/.test(id)||['Vale','realm_ground'].includes(id))){
   const bytes=Buffer.from(source[id].split(',')[1],'base64')
   const img=await loadImage(bytes);textures.set(id,img)
   if(manifest[id]){
@@ -23,11 +23,11 @@ for(const id of Object.keys(source).filter(id=>/^(work_|works_|workfx_|demo_|mot
     assert(solid>100&&clear>25&&solid+clear<=img.width*img.height,id+' invalid alpha')
   }
 }
-assert.equal(hashes.size,110)
+assert.equal(hashes.size,Object.keys(manifest).filter(id=>!require('./arte-fora.cjs').test(id)).length);assert.ok(hashes.size>=95)
 const c=vm.createContext({console,structuredClone,textures,createCanvas,assert})
 vm.runInContext(
  fs.readFileSync('core.js','utf8')+'\n'+
- 'let s=pioneerWorld(0),progress=0,time=0,low=false,z=1,dpr=1,world=0,g,renderedArt=new Set(),hitSprites=[],masks=new Map(),motionStats={workers:0,carts:0};const sat=x=>Math.max(0,Math.min(1,x));const workFraction=()=>progress;const screen=(x,y)=>[x,y];const onCamera=()=>true;const sites=[];'+
+ 'let s=pioneerWorld(0),progress=0,time=0,low=false,z=1,dpr=1,world=0,g,renderedArt=new Set(),cityItems=[],hitSprites=[],masks=new Map(),motionStats={workers:0,carts:0};const sat=x=>Math.max(0,Math.min(1,x));const workFraction=()=>progress;const screen=(x,y)=>[x,y];const onCamera=()=>true;const sites=[];'+
  between(sprites,'const eraKeys','// Contextual assets')+
  between(sprites,'const constructionKeys','function portrait(')+
  between(sprites,'const worldMipCache','function banner(')+
@@ -145,5 +145,5 @@ if(process.argv.includes('--video')){
   }
   ff.stdin.end();await finished
 }
-console.log(n+' construction render cases incl. mobile reduced motion, 110 unique alpha-safe WebP assets, all 16 phase/era selectors, moving and frozen animation, preview verified')
+console.log(n+' construction render cases incl. mobile reduced motion, unique alpha-safe WebP assets, all 16 phase/era selectors, moving and frozen animation, preview verified')
 })().catch(e=>{console.error(e);process.exit(1)})

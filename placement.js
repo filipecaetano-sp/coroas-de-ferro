@@ -1,171 +1,68 @@
-let placement = null,
-  showGrid = false,
-  placementBusy = false,
-  placementPan = false
-function parcelPolygon(u, v, n = 1) {
-  return [
-    ...parcelPoint(u, v),
-    ...parcelPoint(u + n, v),
-    ...parcelPoint(u + n, v + n),
-    ...parcelPoint(u, v + n),
-  ]
+// Escolha de lote para construir ou mudar: os lotes livres acendem; tocar num deles seleciona.
+let placement=null,placementBusy=false
+function drawPreview(){
+  if(!placement)return
+  const {i,lot}=placement,p=low?.5:.5+.5*Math.sin(time/360)
+  for(const l of CITY_LOTS){
+    if(!placeFit(s,i,l.id)||!onCamera(...lotCenter(l.id),120))continue
+    traceShape(lotShape(l.id,1.03));const eu=l.id===lot
+    g.fillStyle=eu?'rgba(255,214,120,.26)':'rgba(120,214,132,'+(.12+.10*p)+')';g.fill();g.lineWidth=(eu?3:2)/Math.max(.6,z);g.strokeStyle=eu?'#ffe09a':'rgba(176,240,176,.8)';g.stroke()
+  }
+  if(!cityLot(lot))return
+  const art=cityBuildingArt(i,s.levels[i]||1),[x,y,w]=artBox(art,i,lot)
+  g.save();g.globalAlpha=.86;stamp(art,x,y,w);g.restore()
 }
-function occupiedCell(u, v) {
-  return s.layout?.some(
-    (p, i) =>
-      p &&
-      i !== placement?.i &&
-      u >= p[0] &&
-      v >= p[1] &&
-      u < p[0] + parcelSizes[i] &&
-      v < p[1] + parcelSizes[i],
-  )
+function buildAction(i){
+  if(s.levels[i])return cmd('build',{i})
+  if(i===12)return cmd('build',{i,lot:FIXED_LOT})
+  // Lote já tocado na cidade: a obra começa direto nele.
+  if(chosenLot&&placeFit(s,i,chosenLot)&&!plan(s,i).req.length){const lot=chosenLot;chosenLot=null;lotPick=null;return cmd('build',{i,lot}).then(ok=>{if(ok){closeAll();const [x,y]=lotCenter(lot);glideTo(x,y)}return ok})}
+  startPlacement(i,false)
 }
-function drawParcel(u, v, n, fill, stroke, width = 1) {
-  const coords = parcelPolygon(u, v, n)
-  poly(fill, ...coords)
-  path(stroke, width / z, ...coords, ...coords.slice(0, 2))
-}
-function drawGrid() {
-  if (!s.layout || (!showGrid && !placement)) return
-  g.save()
-  for (let u = 0; u < gridCount; u++)
-    for (let v = 0; v < gridCount; v++) {
-      if (!parcelGround(u, v,s.levels[0])||!onCamera(...parcelPoint(u+.5,v+.5),80)) continue
-      const used = occupiedCell(u, v)
-      drawParcel(u, v, 1, used ? '#642d2558' : '#dcf6a012', used ? '#ed837eaa' : '#f1e7b183', 0.7)
-    }
-  g.restore()
-}
-function drawPreview() {
-  if (!placement) return
-  const { i, lot } = placement,
-    n = parcelSizes[i]
-  const [x, y] = parcelPoint(lot[0] + n * 0.82, lot[1] + n * 0.82)
-  const valid = parcelFit(s, i, lot)
-  drawParcel(lot[0], lot[1], n, valid ? '#27c86670' : '#d92d3270', valid ? '#a1ffb0' : '#ffa29d', 2.5)
-  g.save()
-  g.globalAlpha = 0.75
-  place(site(i, s.levels[i] || 1), x, y, parcelWidth(i))
-  g.restore()
-  const ok = parcelFit(s, i, lot)
-  // Draw the outline after the preview so blocked areas stay visible over existing buildings.
-  const coords = parcelPolygon(lot[0], lot[1], n)
-  poly(ok ? '#47de6a18' : '#f0323b3d', ...coords)
-  path(ok ? '#a2ffb5' : '#ff6067', 3.1 / z, ...coords, ...coords.slice(0, 2))
-}
-function parcelWidth(i) {
-  return [305, 126, 174, 132, 124, 142, 132, 70, 168, 122, 132, 174, 135, 104, 126, 72][i]
-}
-function buildAction(i) {
-  if(s.layout&&!s.levels[i]&&i===12){const lot=suggestParcel(s,12);return lot?cmd('build',{i,lot}):toast('Sem espaço para a guarita do muro.')}
-  if (s.layout && !s.levels[i]) startPlacement(i, false)
-  else return cmd('build', { i })
-}
-function startPlacement(i, move = false) {
-  if (placementBusy) return
+function startPlacement(i,move=false){
+  if(placementBusy)return
   if(move&&(i===0||i===12))return toast('Esta estrutura tem posição fixa na fortaleza.')
   if(i===12&&!move)return buildAction(i)
-  const d = plan(s, i)
-  if (
-    !move &&
-    (d.req.length || !freeBuildQueue(s) || s.jobs.some(j=>j.kind==='build'&&j.i===i) || d.cost.some((v, k) => v > s.r[k]))
-  )
-    return toast(
-      d.req.length
-        ? errors.REQUIREMENT
-        : (!freeBuildQueue(s)||s.jobs.some(j=>j.kind==='build'&&j.i===i))
-          ? errors.QUEUE_BUSY
-          : errors.INSUFFICIENT_RESOURCES,
-    )
-  if (move && (!s.levels[i] || s.jobs.some((j) => j.kind === 'build' && j.i === i)))
-    return toast(errors.REQUIREMENT)
-  const lot = move ? s.layout[i] : suggestParcel(s, i)
-  if (!lot) return toast('Não há espaço para esta construção.')
-  closeAll()
-  world = 0
-  placementPan = false
-  placement = { i, lot: [...lot], move }
-  const [x, y] = parcelPoint(lot[0] + parcelSizes[i] / 2, lot[1] + parcelSizes[i] / 2)
-  cams[0] = [x, y - 55, Math.max(1, cams[0][2])]
-  clampTownCamera()
-  lastHud = ''
-  hud()
-  refreshPlacement()
+  const d=plan(s,i),ocupada=!freeBuildQueue(s)||s.jobs.some(j=>j.kind==='build'&&j.i===i)
+  if(!move&&(d.req.length||ocupada||d.cost.some((v,k)=>v>s.r[k])))return toast(d.req.length?errors.REQUIREMENT:ocupada?errors.QUEUE_BUSY:errors.INSUFFICIENT_RESOURCES)
+  if(move&&(!s.levels[i]||s.jobs.some(j=>j.kind==='build'&&j.i===i)))return toast(errors.REQUIREMENT)
+  const lot=move?(CITY_LOTS.find(l=>l.id!==s.layout[i]&&placeFit(s,i,l.id))?.id??null):suggestParcel(s,i)
+  if(lot===null)return toast(move?'Não há outro lote livre para esta construção. O Castelo libera mais lotes ao evoluir.':lotMessage(i)||'Não há lote livre para esta construção.')
+  closeAll();closeRing();world=0;lotPick=null
+  placement={i,lot:move?(s.layout[i]>0?s.layout[i]:lot):lot,move}
+  const [x,y]=lotCenter(placement.lot);glideTo(x,y+40,Math.min(cams[0][2],1))
+  cityKey='';lastHud='';hud();refreshPlacement()
 }
-function refreshPlacement() {
-  const bar = $('#placementBar')
-  bar.hidden = !placement
-  document.body.classList.toggle('placing', !!placement)
-  if (!placement) {
-    bar.innerHTML = ''
-    return
-  }
-  const { i, lot, move } = placement,
-    ok = parcelFit(s, i, lot)
-  if (!bar.firstChild)
-    bar.innerHTML =
-      '<div class="placement-top"><div class="placement-copy"><strong id="placementName"></strong><small id="placementStatus" aria-live="polite"></small></div></div><div class="placement-tools"><button id="panPlace" onclick="togglePlacementPan()">↔ Mover mapa</button><button onclick="adjustPlaceZoom(0.82)" aria-label="Diminuir zoom">−</button><button onclick="adjustPlaceZoom(1.22)" aria-label="Aumentar zoom">＋</button></div><div class="placement-actions"><button id="cancelPlace" onclick="cancelPlacement()">✕ Cancelar</button><button id="confirmPlace" onclick="confirmPlacement()">✓ Confirmar</button></div>'
-  $('#placementName').textContent =
-    (move ? 'Mover ' : '') +
-    names[i] +
-    ' · ' +
-    parcelName(i) +
-    ' ' +
-    parcelSizes[i] +
-    '×' +
-    parcelSizes[i]
-  $('#panPlace').classList.toggle('active', placementPan)
-  $('#panPlace').textContent = placementPan ? '✓ Posicionar edifício' : '↔ Mover mapa'
-  const required=parcelCells(i,lot).map(([u,v])=>requiredCityLevel(u,v)),unlocks=required.every(v=>v!==null)?Math.max(...required):null
-  $('#placementStatus').textContent = placementPan
-    ? 'Arraste o mapa, depois volte a posicionar'
-    : ok
-      ? 'Local disponível · arraste para ajustar'
-      : unlocks&&unlocks>s.levels[0]?'Área bloqueada · Castelo nível '+unlocks:'Local bloqueado · escolha outra área'
-  $('#placementStatus').className = ok ? 'place-ok' : 'place-bad'
-  $('#confirmPlace').disabled = !ok || placementBusy
-  $('#cancelPlace').disabled = placementBusy
+function refreshPlacement(){
+  const bar=$('#placementBar');bar.hidden=!placement
+  document.body.classList.toggle('placing',!!placement)
+  if(!placement){bar.innerHTML='';return}
+  const {i,lot,move}=placement,ok=placeFit(s,i,lot)&&!(move&&lot===s.layout[i])
+  if(!bar.firstChild)bar.innerHTML='<div class="placement-top"><div class="placement-copy"><strong id="placementName"></strong><small id="placementStatus" aria-live="polite"></small></div></div><div class="placement-actions"><button id="cancelPlace" onclick="cancelPlacement()">✕ Cancelar</button><button id="confirmPlace" onclick="confirmPlacement()">✓ Confirmar</button></div>'
+  $('#placementName').textContent=(move?'Mover ':'')+names[i]+' · '+lotName(lot)
+  const nivel=requiredCityLevel(lot)
+  $('#placementStatus').textContent=ok?'Lote livre · toque em outro para trocar':move&&lot===s.layout[i]?'Toque em um lote livre':cityLot(lot)?.uso!==lotUse(i)?(lotUse(i)==='produtivo'?'Este lote é das estruturas principais':'Este lote é de produção e tendas'):nivel>s.levels[0]?'Lote bloqueado · requer Castelo nível '+nivel:'Lote ocupado · escolha outro'
+  $('#placementStatus').className=ok?'place-ok':'place-bad'
+  $('#confirmPlace').disabled=!ok||placementBusy
+  $('#cancelPlace').disabled=placementBusy
 }
-function updatePlacement(px, py) {
-  if (!placement || placementBusy || placementPan) return
-  const [cx, cy] = cams[0],
-    n = parcelSizes[placement.i]
-  const [u, v] = parcelInverse(cx + (px - W / 2) / z, cy + (py - H / 2) / z)
-  const lot = [Math.round(u - n / 2), Math.round(v - n / 2)]
-  if (lot[0] === placement.lot[0] && lot[1] === placement.lot[1]) return
-  placement.lot = lot
-  refreshPlacement()
+function updatePlacement(px,py){
+  if(!placement||placementBusy)return
+  const id=lotAt(...worldPoint(px,py),1.35);if(!id||id===placement.lot)return
+  placement.lot=id;refreshPlacement()
 }
-function cancelPlacement() {
-  if (placementBusy) return
-  placement = null
-  placementPan = false
-  refreshPlacement()
-  cacheKey = ''
-  lastHud = ''
-  hud()
+function cancelPlacement(){
+  if(placementBusy)return
+  placement=null;refreshPlacement();cityKey='';lastHud='';hud()
 }
-async function confirmPlacement() {
-  if (!placement || placementBusy || !parcelFit(s, placement.i, placement.lot)) return
-  placementBusy = true
-  refreshPlacement()
-  const { i, lot, move } = placement
-  const result = await cmd(move ? 'relocate' : 'build', { i, lot })
-  placementBusy = false
-  if (result) {
-    cancelPlacement()
-    saveCam()
-    toast(move ? 'Construção reposicionada' : 'Obra iniciada')
-  } else refreshPlacement()
-}
-
-function togglePlacementPan() {
-  placementPan = !placementPan
-  refreshPlacement()
-}
-function adjustPlaceZoom(f) {
-  if (!placement) return
-  zoom(W / 2, H / 2, f)
-  refreshPlacement()
+async function confirmPlacement(){
+  if(!placement||placementBusy||!placeFit(s,placement.i,placement.lot))return
+  placementBusy=true;refreshPlacement()
+  const {i,lot,move}=placement;let result=false
+  // Uma falha aqui nunca pode deixar os botões travados no modo de escolha.
+  try{result=await cmd(move?'relocate':'build',{i,lot})}
+  catch(erro){console.error(erro);toast('Não foi possível concluir. Tente novamente.')}
+  finally{placementBusy=false}
+  if(result){cancelPlacement();saveCam();toast(move?'Construção reposicionada':'Obra iniciada')}
+  else refreshPlacement()
 }

@@ -8,7 +8,7 @@ const adminOps=[
 ]
 async function ownerAccess(){
   if(window.testServer&&!gateway.ownerEligible)return toast('Acesso indisponível')
-  if(!window.testServer){if(!gateway.adminAllowed())await gateway.adminLogin('');return openAdmin()}
+  if(!window.testServer){if(!gateway.adminAllowed()&&!await gateway.adminLogin(''))return toast('Ferramentas de desenvolvimento desativadas');return openAdmin()}
   if(gateway.adminAllowed())return openAdmin()
   show(()=>['Acesso do proprietário',
     '<div class="adminLock">'+portrait('item_royal','adminCrown')+'<b>Conta do proprietário</b><small>Filipe · Administração</small></div>'+
@@ -66,12 +66,16 @@ function adminPanel(){
   const stats='<div class="adminStats"><div><small>Castelo</small><b>Nv. '+p.levels[0]+'</b></div><div><small>Poder</small><b>'+num(p.power)+'</b></div><div><small>Filas</small><b>'+p.jobs+'</b></div></div>'+
     '<div class="adminStats"><div><small>Exército</small><b>'+num(sum(p.troops))+'</b><small>Limite: '+num(p.armyCapacity)+'</small></div><div><small>Feridos</small><b>'+num(sum(p.hurt))+'</b></div><div><small>Jogador</small><b>Nv. '+p.lordLevel+'</b></div></div>'+
     '<p class="adminResources">'+fmt(p.resources)+'<small>Reserva: '+fmt(p.pending)+'</small><small>Limite do armazém: '+num(p.storage)+' por recurso</small></p>'
+  const tempo='<h3>Avançar o tempo do mundo</h3><p class="adminNotice">Processa obras, marchas, produção, rivais e capital pelo motor real. Não pode ser desfeito: os rivais também evoluem.</p>'+
+    '<small>Hora do mundo: '+new Date(adminView.now).toLocaleString('pt-BR')+(adminView.offset?' · adiantada em '+intervalText(adminView.offset):'')+'</small><div class="adminQuickGrid">'+
+    [[1,'1 min'],[10,'10 min'],[60,'1 h'],[360,'6 h'],[1440,'24 h'],[10080,'7 dias'],[43200,'30 dias']].map(([m,l])=>btn('<b>'+l+'</b>','adminAdvance('+m+')','adminQuick')).join('')+'</div>'+
+    '<label class="invLabel">Avanço personalizado</label><div class="devCoordinates"><label>Quantidade<input id="advanceValue" type="number" min="1" value="3" inputmode="numeric"></label><label>Unidade<select id="advanceUnit"><option value="1">minutos</option><option value="60" selected>horas</option><option value="1440">dias</option></select></label></div>'+btn('Avançar','adminAdvanceCustom()')
   let body=''
   if(adminTab==='overview')body=selector+stats+'<h3>Ferramentas rápidas</h3><div class="adminQuickGrid">'+
     quick('Todos os itens +10','allItems',10,'item_royal')+quick('Recursos +10 mil','allResources',10000,'item_supplies')+
     quick('Concluir filas','complete',0,'item_speed300')+quick('Definir escudo 8 h','shield',8,'item_shield8')+
     quick('Curar soldados','heal',0,'item_medkit')+quick('Reparar muro','repair',0,'item_repair')+'</div>'+
-    '<small>As ferramentas alteram apenas a cidade selecionada e não exigem recursos. Cada ação fica registrada.</small>'
+    '<small>As ferramentas alteram apenas a cidade selecionada e não exigem recursos. Cada ação fica registrada.</small>'+tempo
   if(adminTab==='edit')body=selector+stats+
     '<label class="invLabel">O que deseja alterar?</label><select id="adminOperation" onchange="adminOperation=this.value;adminCategory=&quot;Todos&quot;;render()">'+options(adminOps,adminOperation)+'</select>'+
     (adminOperation==='item'?'<label class="invLabel">Categoria de itens</label><select onchange="adminCategory=this.value;render()">'+options(itemCategories.map(c=>[c,c]),adminCategory)+'</select>':'')+
@@ -109,6 +113,13 @@ async function adminQuick(action,n){
   if(!p||!confirm('Aplicar esta ação de teste em '+p.name+'?'))return
   if(await cmd('admin',{target:adminTarget,action,n})){await refreshAdmin();toast('Alteração registrada')}
 }
+async function adminAdvance(minutes){
+  if(!gateway.adminAllowed())return ownerAccess()
+  if(!Number.isSafeInteger(minutes)||minutes<1||minutes>RULES.mundo.avancoMaximoMs/60000)return toast('Valor inválido')
+  if(!confirm('Avançar o mundo em '+intervalText(minutes*60000)+'?'))return
+  if(await cmd('admin',{target:0,action:'advanceTime',n:minutes})){await refreshAdmin();toast('Tempo avançado')}
+}
+const adminAdvanceCustom=()=>adminAdvance(Number($('#advanceValue')?.value)*Number($('#advanceUnit')?.value))
 function adminMapPanel(){
   const castles=previewCastles()
   return '<div class="adminNotice"><b>Teste de entrada de novos castelos</b><p>Crie uma cidade visual em terreno livre. A rua é traçada automaticamente até a rede existente. Este teste não cria uma conta, não altera tropas nem recursos e pode ser removido.</p></div>'+

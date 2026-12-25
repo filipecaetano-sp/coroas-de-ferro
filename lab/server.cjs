@@ -6,8 +6,8 @@ const { DatabaseSync } = require('node:sqlite'),
   path = require('node:path')
 const { WebSocketServer } = require('./ws')
 const asset = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8')
-const { simulate, newWorld, act, governors, power, frontierOrder, migrate, adminOrder, adminOverview, ownerVerifier, ownerSessionMs, valid, compactHistory, beaconIntel, sum } = Function(
-  asset('../core.js') + ';return {simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,ownerVerifier,ownerSessionMs,valid,compactHistory,beaconIntel,sum}',
+const { simulate, newWorld, act, governors, power, frontierOrder, migrate, adminOrder, adminOverview, watchFlows, ownerSessionMs, valid, compactHistory, beaconIntel, sum, exitAlliance, ensureLayout, suggestParcel, toEntities, fromEntities, diffEntities, ensureAlliances, syncAlliance, allied } = Function(
+  asset('../core.js') + ';return {simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,watchFlows,ownerSessionMs,valid,compactHistory,beaconIntel,sum,exitAlliance,ensureLayout,suggestParcel,toEntities,fromEntities,diffEntities,ensureAlliances,syncAlliance,allied}',
 )()
 const html = asset('../Coroas-de-Ferro.html').replace(
   '<script>',
@@ -15,48 +15,103 @@ const html = asset('../Coroas-de-Ferro.html').replace(
 )
 const port = Number(process.env.PORT || 8177),
   origin = 'http://127.0.0.1:' + port
+// Servidor de referência LOCAL: só escuta em 127.0.0.1 e não é uma instalação de produção.
+const PLAYERS = Math.max(2, Math.min(13, Number(process.env.COROAS_PLAYERS) || 2))
+// Ferramentas administrativas só existem quando o ambiente de desenvolvimento é declarado.
+const DEV_ADMIN = process.env.COROAS_DEV_ADMIN === '1'
 const db = new DatabaseSync(process.env.REALM_DB || path.join(__dirname, 'test.sqlite'))
 db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
  CREATE TABLE IF NOT EXISTS realm(id INTEGER PRIMARY KEY,seq INTEGER,body TEXT);
+ CREATE TABLE IF NOT EXISTS entities(id TEXT PRIMARY KEY,type TEXT,owner INTEGER,rev INTEGER,body TEXT);
+ CREATE TABLE IF NOT EXISTS removed(id TEXT PRIMARY KEY,owner INTEGER,rev INTEGER);
+ CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value INTEGER);
+CREATE TABLE IF NOT EXISTS flows(dia INTEGER,causa TEXT,m INTEGER,c INTEGER,p INTEGER,f INTEGER,PRIMARY KEY(dia,causa));
+ CREATE TABLE IF NOT EXISTS oplog(n INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,actor INTEGER,cmd TEXT,type TEXT,result TEXT);
  CREATE TABLE IF NOT EXISTS receipts(actor INTEGER,cmd TEXT,body TEXT,reply TEXT,PRIMARY KEY(actor,cmd));
  CREATE TABLE IF NOT EXISTS sessions(actor INTEGER PRIMARY KEY,token TEXT UNIQUE);`)
+// Cada jogador de teste tem um token aleatório próprio; o servidor decide quem é pelo token.
 let sessions = new Map()
-for (let i = 0; i < 2; i++) {
+for (let i = 0; i < PLAYERS; i++) {
   db.prepare('INSERT OR IGNORE INTO sessions VALUES(?,?)').run(i, crypto.randomBytes(32).toString('hex'))
   sessions.set(db.prepare('SELECT token FROM sessions WHERE actor=?').get(i).token, i)
 }
-let saved = db.prepare('SELECT * FROM realm WHERE id=1').get()
-let w = saved ? JSON.parse(saved.body) : newWorld(Date.now()),
-  seq = saved?.seq || 0
+// Carrega das entidades; uma partida antiga gravada como um único registro é migrada na primeira
+// execução e o registro original permanece guardado.
+const stored = db.prepare('SELECT * FROM entities').all()
+let persisted = new Map(stored.map((r) => [r.id, { id: r.id, type: r.type, owner: r.owner, rev: r.rev, data: JSON.parse(r.body) }]))
+let legacy = stored.length ? null : db.prepare('SELECT * FROM realm WHERE id=1').get()
+let w = stored.length ? fromEntities([...persisted.values()]) : legacy ? JSON.parse(legacy.body) : newWorld(Date.now()),
+  seq = stored.length ? db.prepare("SELECT value FROM meta WHERE key='seq'").get()?.value || 0 : legacy?.seq || 0,
+  saved = stored.length > 0
 migrate(w)
-if(saved&&!valid(w))throw Error('SAVE')
-if (!saved) {
-  const second = w.bots[0]
-  w.human = second.human = true
-  second.next = Number.MAX_SAFE_INTEGER
-  second.region.clan = -1
-  second.region.shield = w.region.shield
+if ((stored.length || legacy) && !valid(w)) throw Error('SAVE')
+governors(w).forEach((g, i) => {
+  if (i >= PLAYERS || g.human) return
+  g.human = true
+  if (!i) return
+  g.next = Number.MAX_SAFE_INTEGER
+  // Sai da aliança pela regra do motor: trocar só o número deixaria a liderança órfã.
+  if (g.region.clan >= 0) exitAlliance(w, i, 'partiu para um reino próprio')
+  g.region.joined = 0
+  g.region.shield = w.region.shield
+  if (!g.inventory.tpStart) g.inventory.tpStart = 1
+})
+// O relógio é sempre o do servidor; o avanço administrativo fica gravado na partida.
+// Todo jogador tem planta de cidade: o cliente mostra a mesma cidade em patamares da versão offline.
+governors(w).forEach((g, i) => { if (i < PLAYERS) ensureLayout(g) })
+const serverNow = (state) => Date.now() + (state.clockOffset || 0)
+function persist(state, rev) {
+  const { changed, removed } = diffEntities(persisted, toEntities(state), rev)
+  const up = db.prepare('INSERT OR REPLACE INTO entities VALUES(?,?,?,?,?)')
+  for (const e of changed) up.run(e.id, e.type, e.owner, e.rev, JSON.stringify(e.data))
+  const del = db.prepare('DELETE FROM entities WHERE id=?'),
+    tomb = db.prepare('INSERT OR REPLACE INTO removed VALUES(?,?,?)'),
+    revive = db.prepare('DELETE FROM removed WHERE id=?')
+  for (const id of removed) { del.run(id); tomb.run(id, persisted.get(id).owner, rev) }
+  for (const e of changed) revive.run(e.id)
+  db.prepare("INSERT OR REPLACE INTO meta VALUES('seq',?)").run(rev)
+  // Só vale para a memória depois do COMMIT.
+  return () => {
+    for (const e of changed) persisted.set(e.id, e)
+    for (const id of removed) persisted.delete(id)
+  }
 }
 const sockets = new WebSocketServer({ noServer: true, maxPayload: 256, perMessageDeflate: false })
+// Cada cliente se vê como o governador 0. `order` traduz a posição do cliente para a do servidor.
+const viewOrder = (id) => [id, ...governors(w).map((_, i) => i).filter((i) => i !== id)]
 function snapshot(id) {
   let all = governors(w),
     me = all[id],
-    other = all[1 - id],
-    perm = (n) => (id && n === 0 ? 1 : id && n === 1 ? 0 : n)
+    order = viewOrder(id),
+    perm = (n) => (n < 0 ? n : order.indexOf(n)),
+    byView = (list) => order.map((i) => list[i])
   let cup = {
     ...w.cup,
     entries: w.cup.entries.map(perm),
     attempts: w.cup.attempts.map(perm),
     owner: perm(w.cup.owner),
     winner: perm(w.cup.winner),
-    totals: w.cup.totals.map((_, i) => w.cup.totals[perm(i)]),
-    lastDispatch:w.cup.lastDispatch.map((_,i)=>w.cup.lastDispatch[perm(i)]),
-    events:w.cup.events.map(e=>({...e,actor:perm(e.actor),other:perm(e.other)})),
+    ...(w.cup.towers ? { towers: w.cup.towers.map((t) => ({ ...t, owner: perm(t.owner) })) } : {}),
+    totals: byView(w.cup.totals),
+    lastDispatch: byView(w.cup.lastDispatch),
+    events: w.cup.events.map(e=>({...e,actor:perm(e.actor),other:perm(e.other)})),
   }
-  let bots = [other, ...all.slice(2)].map((b) => {
+  const alliances = w.alliances && {
+    next: w.alliances.next,
+    list: Object.fromEntries(Object.entries(w.alliances.list).map(([k, a]) => {
+      const member = me.region.clan === a.id
+      return [k, { ...a, leader: perm(a.leader), officers: a.officers.map(perm),
+        ...(a.pactOffers ? { pactOffers: member ? a.pactOffers : a.pactOffers.filter((x) => x === me.region.clan) } : {}),
+        requests: member ? a.requests.map(perm) : a.requests.filter((i) => i === id).map(perm),
+        invites: member ? a.invites.map(perm) : a.invites.filter((i) => i === id).map(perm),
+        history: member ? a.history : [] }]
+    })),
+  }
+  let bots = order.slice(1).map((i) => all[i]).map((b) => {
     let { clan, wins, shield, peace } = b.region
     return {
       base: b.base,
+      seat: b.seat,
       publicPower: power(b),
       lordXP:b.lordXP,
       royalRole:b.royalRole,
@@ -69,7 +124,7 @@ function snapshot(id) {
         requests: clan >= 0 && me.region.clan === clan ? b.estates.requests : [],
       },
       jobs: b.jobs
-        .filter((j) => j.p && String(j.p) === String(me.base))
+        .filter((j) => j.p && (String(j.p) === String(me.base) || (j.rallyHost && allied(me, b))))
         .map((j) => ({
           id: j.id,
           kind: j.kind,
@@ -78,6 +133,7 @@ function snapshot(id) {
           start: j.start,
           end: j.end,
           route: j.route,
+          ...(j.rallyHost ? { rallyHost: true, rally: j.rally } : {}),
           frac: j.frac,
           ...(j.action==='raid'&&j.kind==='out'?{beaconIntel:beaconIntel(me,b,j)}:{}),
           a:j.action==='assist'||me.levels[13]>=8?j.a:me.levels[13]>=6?[sum(j.a),0,0,0]:[0,0,0,0],
@@ -90,46 +146,98 @@ function snapshot(id) {
       audit:[],
       bots,
       cup,
-      imperialHistory:w.imperialHistory.map(h=>({...h,winner:perm(h.winner),entries:h.entries.map(perm),totals:h.totals.map((_,i)=>h.totals[perm(i)])})),
-      court:{...w.court,holders:w.court.holders.map(perm),influence:w.court.influence.map((_,i)=>w.court.influence[perm(i)])},
-      cityName: id ? 'Altamar' : 'Valedouro',
+      imperialHistory:w.imperialHistory.map(h=>({...h,winner:perm(h.winner),entries:h.entries.map(perm),totals:byView(h.totals)})),
+      court:{...w.court,holders:w.court.holders.map(perm),influence:byView(w.court.influence)},
+      alliances,
+      veins: w.veins,
+      cityName: playerName(id),
       region: { ...me.region, points: w.region.points },
       used: w.used,
     },
     seq,
-    ownerEligible:id===0,
+    ownerEligible:DEV_ADMIN&&id===0,
   }
+}
+const playerName = (id) => (id === 0 ? 'Valedouro' : id === 1 ? 'Altamar' : 'Jogador ' + (id + 1))
+// Sincronização por revisão: só o que mudou depois de `since`, sem expor dados privados de outros.
+function visible(e, id) {
+  const me = governors(w)[id]
+  if (e.owner === id) return e.data
+  if (e.type === 'kingdom') return { t: e.data.t, cup: e.data.cup, imperialHistory: e.data.imperialHistory, court: e.data.court }
+  if (e.type === 'alliance') {
+    const { requests, invites, history, pactOffers, ...publico } = e.data
+    return me.region.clan === e.data.id ? e.data : publico
+  }
+  if (e.type === 'city') return { base: e.data.base, cityName: e.data.cityName, castle: e.data.levels[0] }
+  if (e.type === 'player') return { clan: e.data.region.clan }
+  return undefined
+}
+function feed(id, since) {
+  const changed = []
+  for (const e of persisted.values())
+    if (e.rev > since) {
+      const data = visible(e, id)
+      if (data !== undefined) changed.push({ id: e.id, type: e.type, owner: e.owner, rev: e.rev, data })
+    }
+  const removed = db.prepare('SELECT id,owner FROM removed WHERE rev>?').all(since).filter((r) => r.owner === id || r.owner < 0).map((r) => r.id)
+  return { me: id, seq, changed, removed }
 }
 function notify() {
   for (let socket of sockets.clients)
     if (socket.authenticated && socket.readyState === 1) socket.send(JSON.stringify({ seq }))
 }
+// Todo comando do jogo passa pelas regras do motor; só `admin` é tratado à parte.
 const allowed = new Set(
-  'build relocate train tech heal collect cancel boost recall march fav skip reward pending aid signup gear talent repair join support give help tax fortify supply pact useItem dailyItem claimDaily claimWeekly claimLord royalAppoint capitalWithdraw formation allianceBuy admin'.split(
-    ' ',
-  ),
+  ('build relocate demolish train tech heal trap collect collectUnit cancel boost recall march fav skip reward pending aid finish goal promote specialize ' +
+    'signup join support give help tax fortify supply pact offer talent repair useItem dailyItem claimDaily claimWeekly claimLord royalAppoint capitalWithdraw ' +
+    'formation allianceBuy send rallyStart rallyJoin rallyCancel rallyLeave contract wish wishPaid equip unequip forge enhance salvage combine ' +
+    'allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy admin').split(' '),
 )
+// Nestes comandos `i` é a posição de um jogador na visão do cliente.
+const targetsMember = new Set('allyAccept allyReject allyInvite allyKick allyRole allyTransfer'.split(' '))
+// Cópia do estado (objetos e listas simples, preservando referências e posições vazias).
+// Medida no estado real: cerca de 2× mais rápida que structuredClone, que dominava o tempo do servidor.
+function clone(v, seen = new Map()) {
+  if (v === null || typeof v !== 'object') return v
+  let r = seen.get(v)
+  if (r !== undefined) return r
+  r = Array.isArray(v) ? new Array(v.length) : {}
+  seen.set(v, r)
+  for (const k in v) r[k] = clone(v[k], seen)
+  return r
+}
+// Produção e consumo por dia de jogo e motivo, sem nomes de jogadores. Só o que foi confirmado é gravado.
+let fluxo = []
+watchFlows((d, causa) => fluxo.push([String(causa).replace(/ (por|de|para) .*/, ''), d]))
+function gravarFluxo(t) {
+  const soma = new Map()
+  for (const [causa, d] of fluxo) { const v = soma.get(causa) || [0, 0, 0, 0]; d.forEach((n, i) => (v[i] += n)); soma.set(causa, v) }
+  const up = db.prepare('INSERT INTO flows VALUES(?,?,?,?,?,?) ON CONFLICT(dia,causa) DO UPDATE SET m=m+excluded.m,c=c+excluded.c,p=p+excluded.p,f=f+excluded.f')
+  for (const [causa, v] of soma) up.run(Math.floor(t / 86400000), causa, ...v.map(Math.round))
+}
 function transact(id, c, privileged=false) {
   const before = w,
     oldSeq = seq
   let r
   if(c?.type==='admin'&&!privileged)return {error:'FORBIDDEN'}
   db.exec('BEGIN IMMEDIATE')
+  const inicio = fluxo.length
   try {
-    w = structuredClone(w)
-    simulate(w, Date.now())
+    w = clone(w)
+    simulate(w, serverNow(w))
     if (c) {
       const key = JSON.stringify(c),
         old = db.prepare('SELECT * FROM receipts WHERE actor=? AND cmd=?').get(id, c.commandId)
       if (old) r = old.body === key ? JSON.parse(old.reply) : { error: 'REUSED_ID' }
       else {
-        let candidate = structuredClone(w),
+        let candidate = clone(w),
           actor = governors(candidate)[id],
           n = actor.ledger.length,
           m = actor.mail.length
         r = { version: actor.v, t: w.t }
+        const marca = fluxo.length
+        const payload = targetsMember.has(c.type) && Number.isSafeInteger(c.payload?.i) ? { ...c.payload, i: viewOrder(id)[c.payload.i] } : c.payload
         try {
-          if (c.type === 'march' && c.payload?.action === 'assist') throw Error('INVALID')
           if (
             c.worldId !== 'vale-01' ||
             !allowed.has(c.type) ||
@@ -147,48 +255,59 @@ function transact(id, c, privileged=false) {
           )
             throw Error('INVALID')
           if(c.type==='admin'){if(id!==0||!privileged)throw Error('FORBIDDEN');r.detail=adminOrder(candidate,c.payload)}
-          else act(actor, c.type, c.payload, candidate)
+          else {
+            // Pedido de obra sem lote: o servidor escolhe o mesmo lugar que o cliente sugeriria.
+            if (c.type === 'build' && (payload.lot === undefined || payload.lot === null) && actor.layout && Number.isSafeInteger(payload.i) && !actor.levels[payload.i]) { const lot = suggestParcel(actor, payload.i); if (lot !== null) act(actor, c.type, { ...payload, lot }, candidate); else throw Error('PARCEL') }
+            else act(actor, c.type, payload, candidate)
+          }
           if(!valid(candidate))throw Error('SAVE')
           r.version = actor.v
           r.changes = actor.ledger.slice(n)
           r.events = actor.mail.slice(0, actor.mail.length - m)
           w = candidate
         } catch (e) {
+          fluxo.length = marca
           r={version:governors(w)[id].v,t:w.t,error:/^[A-Z_]+$/.test(e.message)?e.message:'INVALID'}
         }
         db.prepare('INSERT INTO receipts VALUES(?,?,?,?)').run(id, c.commandId, key, JSON.stringify(r))
+        db.prepare('INSERT INTO oplog(t,actor,cmd,type,result) VALUES(?,?,?,?,?)').run(w.t, id, c.commandId, String(c.type).slice(0, 40), r.error || 'OK')
       }
     }
     for(const b of governors(w))compactHistory(b)
     if(!valid(w))throw Error('SAVE')
+    // A produção contínua é recalculada pelo motor; grava-se quando há evento ou comando.
     let changed = !saved || governors(w).some((b, i) => b.v !== governors(before)[i].v)
     if (changed) seq++
-    db.prepare('INSERT OR REPLACE INTO realm VALUES(1,?,?)').run(seq, JSON.stringify(w))
+    const commit = changed || c ? persist(w, seq) : null
+    // O que ainda não foi gravado em disco fica acumulado até a próxima gravação.
+    if (commit) gravarFluxo(w.t)
     db.exec('COMMIT')
+    commit?.()
+    if (commit) fluxo = []
     saved = true
     if (changed) notify()
     return r
   } catch (e) {
     db.exec('ROLLBACK')
+    fluxo.length = inicio
     w = before
     seq = oldSeq
     throw e
   }
 }
-const hits = new Map(), ownerSessions=new Map(), ownerAttempts=new Map()
+const hits = new Map(), ownerSessions=new Map()
+// Limite de requisições por jogador e por segundo. Só o ambiente de desenvolvimento pode ampliá-lo (teste de carga).
+const RATE=DEV_ADMIN&&Number(process.env.COROAS_RATE)>0?Number(process.env.COROAS_RATE):20
 function hasOwner(id,token){
   if(id!==0||typeof token!=='string')return false
   let until=ownerSessions.get(token)||0
   if(until<=Date.now()){ownerSessions.delete(token);return false}
   return true
 }
-function ownerLogin(id,key){
-  if(id!==0||typeof key!=='string'||key.length>128)return null
-  const now=Date.now(), attempts=(ownerAttempts.get(id)||[]).filter(t=>now-t<60000)
-  if(attempts.length>=5)return null
-  const actual=crypto.createHash('sha256').update('coroas-owner-v1:'+key.trim()).digest()
-  if(!crypto.timingSafeEqual(actual,Buffer.from(ownerVerifier,'hex'))){attempts.push(now);ownerAttempts.set(id,attempts);return null}
-  ownerAttempts.delete(id)
+// Área administrativa sem senha, disponível apenas no contexto de desenvolvimento declarado.
+function ownerLogin(id){
+  if(!DEV_ADMIN||id!==0)return null
+  const now=Date.now()
   for(const [token,until] of ownerSessions)if(until<=now)ownerSessions.delete(token)
   const token=crypto.randomBytes(32).toString('hex'),until=now+ownerSessionMs
   ownerSessions.set(token,until);return {token,until}
@@ -216,14 +335,15 @@ const server = http.createServer(async (req, res) => {
   let id = sessions.get(req.headers.authorization?.startsWith('Bearer ')?req.headers.authorization.slice(7):'')
   if (id === undefined) return send(401, {})
   let times = (hits.get(id) || []).filter((t) => Date.now() - t < 1000)
-  if (times.length >= 20) return send(429, {})
+  if (times.length >= RATE) return send(429, {})
   times.push(Date.now())
   hits.set(id, times)
   try {
-    const privileged=hasOwner(id,req.headers['x-owner-session'])
+    const privileged=DEV_ADMIN&&hasOwner(id,req.headers['x-owner-session'])
     if(req.url==='/admin/login' && req.method==='POST'){
-      if(id!==0)return send(403,{error:'FORBIDDEN'})
-      const data=await reqJson(req),session=ownerLogin(id,data?.key)
+      if(!DEV_ADMIN||id!==0)return send(403,{error:'FORBIDDEN'})
+      await reqJson(req)
+      const session=ownerLogin(id)
       return session?send(200,session):send(403,{error:'FORBIDDEN'})
     }
     if(req.url==='/admin/logout'&&req.method==='POST'){
@@ -236,6 +356,11 @@ const server = http.createServer(async (req, res) => {
       return send(200,adminOverview(w,true))
     }
     if (req.url === '/state' && req.method === 'GET') return send(200, snapshot(id))
+    if (req.url.startsWith('/sync?since=') && req.method === 'GET') {
+      const since = Number(req.url.slice(12))
+      if (!Number.isSafeInteger(since) || since < -1) return send(400, {})
+      return send(200, feed(id, since))
+    }
     if (req.url.startsWith('/receipt/') && req.method === 'GET') {
       const found = db
         .prepare('SELECT reply,body FROM receipts WHERE actor=? AND cmd=?')
@@ -252,7 +377,7 @@ const server = http.createServer(async (req, res) => {
       let c = JSON.parse(data)
       if (typeof c.commandId !== 'string' || !/^[-a-zA-Z0-9_]{1,90}$/.test(c.commandId))
         return send(400, {})
-      const r = transact(id,c,hasOwner(id,req.headers['x-owner-session']))
+      const r = transact(id,c,DEV_ADMIN&&hasOwner(id,req.headers['x-owner-session']))
       return send(200, { r, ...snapshot(id) })
     }
     return send(404, {})
@@ -277,7 +402,7 @@ transact()
 const tick=setInterval(()=>{try{transact()}catch(e){console.error('SAVE',e.message)}},1000)
 server.listen(port, '127.0.0.1', () => {
   for (let [token, id] of sessions)
-    console.log((id ? 'Altamar' : 'Valedouro') + ' ' + origin + '/#' + token)
+    console.log(playerName(id) + ' ' + origin + '/#' + token)
 })
 process.on('SIGTERM', () => {
   clearInterval(tick)

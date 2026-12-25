@@ -1,6 +1,6 @@
 // A single catalogue shared by the offline simulation and local test server.
 // Legacy 30-second accelerators keep their original counter (boost).
-type Item = {id:string; name:string; category:string; description:string; kind:string; amount?:number; target?:number; job?:string; rarity?:string; art?:string; contents?:Record<string,number>}
+type Item = {id:string; name:string; category:string; description:string; kind:string; amount?:number; target?:number; job?:string; rarity?:string; art?:string; contents?:Record<string,number>; buff?:string; mode?:string}
 const itemCatalog:Item[] = [
   {id:'wood100',name:'Madeira · 100',category:'Recursos',description:'Receba 100 unidades de madeira.',kind:'resource',target:0,amount:100},
   {id:'wood500',name:'Madeira · 500',category:'Recursos',description:'Receba 500 unidades de madeira.',kind:'resource',target:0,amount:500,rarity:'uncommon'},
@@ -24,9 +24,9 @@ const itemCatalog:Item[] = [
   {id:'medkit',name:'Kit de cura',category:'Proteção',description:'Cura instantaneamente até 10 soldados feridos que ainda não estão em tratamento.',kind:'heal',amount:10},
   {id:'xp20',name:'Experiência de comandante · 20',category:'Comandantes',description:'Concede 20 pontos de experiência ao comandante escolhido.',kind:'xp',amount:20},
   {id:'xp100',name:'Experiência de comandante · 100',category:'Comandantes',description:'Concede 100 pontos de experiência ao comandante escolhido.',kind:'xp',amount:100,rarity:'rare'},
-  {id:'sword',name:'Espada da Aurora',category:'Comandantes',description:'Equipamento permanente de Lia. Aumenta seu ataque. Cópias extras podem ser trocadas por 20 XP.',kind:'gear',target:0,rarity:'rare'},
-  {id:'bow',name:'Arco do Explorador',category:'Comandantes',description:'Equipamento permanente de Breno. Aumenta a capacidade de carga. Cópias extras podem ser trocadas por 20 XP.',kind:'gear',target:1,rarity:'rare'},
-  {id:'armor',name:'Armadura do Vale',category:'Comandantes',description:'Equipamento permanente de Íris. Aumenta sua defesa. Cópias extras podem ser trocadas por 20 XP.',kind:'gear',target:2,rarity:'rare'},
+  {id:'sword',name:'Espada da Aurora',category:'Equipamentos',description:'Use para guardar no arsenal uma peça rara: Arma militar. Equipe-a na tela da Ferraria.',kind:'gear',target:0,rarity:'rare'},
+  {id:'bow',name:'Arco do Explorador',category:'Equipamentos',description:'Use para guardar no arsenal uma peça rara: Acessório de coleta. Equipe-a na tela da Ferraria.',kind:'gear',target:1,rarity:'rare'},
+  {id:'armor',name:'Armadura do Vale',category:'Equipamentos',description:'Use para guardar no arsenal uma peça rara: Armadura defensiva. Equipe-a na tela da Ferraria.',kind:'gear',target:2,rarity:'rare'},
   {id:'recruit0',name:'Carta de recrutamento · Infantaria',category:'Recrutamento',description:'Recruta 10 soldados de infantaria instantaneamente. Requer o Quartel.',kind:'recruit',target:0,amount:10},
   {id:'recruit1',name:'Carta de recrutamento · Arqueiros',category:'Recrutamento',description:'Recruta 10 arqueiros instantaneamente. Requer o Campo de arqueiros.',kind:'recruit',target:1,amount:10},
   {id:'recruit2',name:'Carta de recrutamento · Cavalaria',category:'Recrutamento',description:'Recruta 10 cavaleiros instantaneamente. Requer o Estábulo.',kind:'recruit',target:2,amount:10,rarity:'uncommon'},
@@ -41,7 +41,40 @@ const itemCatalog:Item[] = [
   {id:'speed28800',name:'Aceleração · 8 h',category:'Aceleradores',description:'Reduz em 8 horas o tempo restante de uma fila interna.',kind:'speed',amount:28800,rarity:'rare',art:'speed3600'},
   {id:'shield24',name:'Escudo da Paz · 24 h',category:'Proteção',description:'Adiciona 24 horas de proteção até o limite de 72 horas.',kind:'shield',amount:86400,rarity:'rare',art:'shield8'},
   {id:'campaignChest',name:'Baú de campanha',category:'Baús',description:'Pacotes de 2.500 madeira, 2.500 comida, 1.250 pedra, 625 ferro, aceleração de 1 hora e 100 XP.',kind:'chest',contents:{wood2500:1,food2500:1,stone1250:1,iron625:1,speed3600:1,xp100:1},rarity:'rare',art:'royal'}
+  ,{id:'mat1',name:'Couro curtido',category:'Materiais',description:'Material comum de forja.',kind:'material'},
+  {id:'mat2',name:'Ferro temperado',category:'Materiais',description:'Material incomum de forja.',kind:'material',rarity:'uncommon'},
+  {id:'mat3',name:'Aço de guerra',category:'Materiais',description:'Material raro de forja.',kind:'material',rarity:'rare'},
+  {id:'mat4',name:'Gema do reino',category:'Materiais',description:'Material épico de forja.',kind:'material',rarity:'epic'},
+  {id:'mat5',name:'Relíquia antiga',category:'Materiais',description:'Material lendário de forja.',kind:'material',rarity:'legendary'},
+  {id:'buffProd8',name:'Bênção da Colheita · 8 h',category:'Bônus',description:'Produção 25% maior por 8 horas. Usos repetidos somam duração, até 72 horas.',kind:'buff',buff:'producao',amount:28800,rarity:'rare'},
+  {id:'buffAtk1',name:'Estandarte de Guerra · 1 h',category:'Bônus',description:'Ataque 10% maior por 1 hora. Usos repetidos somam duração, até 12 horas.',kind:'buff',buff:'ataque',amount:3600,rarity:'rare'},
+  {id:'buffDef4',name:'Juramento da Guarda · 4 h',category:'Bônus',description:'Defesa 10% maior por 4 horas. Usos repetidos somam duração, até 24 horas.',kind:'buff',buff:'defesa',amount:14400,rarity:'rare'},
+  {id:'tpStart',name:'Teleporte de estreia',category:'Teletransporte',description:'Leva sua cidade a um local escolhido. Vale só até o castelo 5.',kind:'teleport',mode:'inicial',rarity:'uncommon'},
+  {id:'tpRandom',name:'Teleporte aleatório',category:'Teletransporte',description:'Leva sua cidade a um terreno livre sorteado no reino.',kind:'teleport',mode:'aleatorio',rarity:'uncommon'},
+  {id:'tpAlliance',name:'Teleporte de aliança',category:'Teletransporte',description:'Leva sua cidade para perto de um aliado ou de um forte da aliança.',kind:'teleport',mode:'alianca',rarity:'rare'},
+  {id:'tpTarget',name:'Teleporte dirigido',category:'Teletransporte',description:'Leva sua cidade a qualquer terreno livre que você escolher.',kind:'teleport',mode:'alvo',rarity:'epic'},
 ]
+// Ficha completa de cada item, derivada num só lugar: raridade padrão, empilhamento, limite e validade.
+// Peças recebidas como item vão para o arsenal da Ferraria quando usadas.
+// Nenhum item expira hoje (expira: null); um servidor poderá preencher datas de eventos.
+for(const d of itemCatalog)Object.assign(d,{rarity:d.rarity||'common',empilha:true,limite:100000,expira:null,arte:d.art||d.id})
+// Origens legítimas (sem contar ferramentas administrativas), para auditoria e documentação.
+function itemOrigins(id:string){
+  const o:string[]=[]
+  if(id==='tpStart')o.push('início da conta')
+  if(missionItems.includes(id))o.push('missões')
+  if(dailyItems.includes(id))o.push('presente diário')
+  if(dailyPrizes.some(p=>p[id]))o.push('atividade diária')
+  if(weeklyPrizes.some(p=>p[id]))o.push('atividade semanal')
+  if(allianceStore.some(x=>x.id===id))o.push('loja da aliança')
+  if([1,5,10,20,50].some(l=>lordPrize(l)[id]))o.push('nível do senhor')
+  if(id==='xp20')o.push('vitória em expedição')
+  if(id==='speed30')o.push('recompensas de capítulo')
+  if(/^mat/.test(id))o.push('poço dos desejos','contratos da taverna')
+  if(id==='speed300'||id==='speed3600'||id==='xp100')o.push('contratos da taverna')
+  for(const c of itemCatalog)if(c.contents?.[id])o.push('baú: '+c.name)
+  return o
+}
 const itemsById = Object.fromEntries(itemCatalog.map(x=>[x.id,x])) as Record<string,Item>
 const itemLimit=100000
 function itemCount(s,id) {return id==='speed30'?s.boost:(s.inventory?.[id]||0)}
@@ -62,9 +95,9 @@ function validInventory(s) {
 function itemJobs(s,item:Item) {
   return s.jobs.filter(j=>j.end>s.t && j.start<=s.t && (item.kind==='march'
     ? ['out','back'].includes(j.kind)&&!['capital','assist','rally'].includes(j.action)
-    : ['build','tech','train','heal'].includes(j.kind)&&(!item.job||j.kind===item.job)))
+    : ['build','tech','train','heal','trap','forge'].includes(j.kind)&&(!item.job||j.kind===item.job)))
 }
-const shieldLimitHours=72,duplicateGearXP=20
+const shieldLimitHours=72
 function itemAvailability(s,d:Item,i?:number){
   const owned=itemCount(s,d.id),no=(reason:string,code='ITEM_TARGET')=>({max:0,reason,code})
   if(!owned)return no('Você não possui este item.','ITEM_EMPTY')
@@ -78,14 +111,24 @@ function itemAvailability(s,d:Item,i?:number){
     if(!j)return no(d.kind==='march'?'Nenhuma marcha comum em andamento.':'Nenhuma fila compatível em andamento.')
     max=Math.min(max,d.kind==='march'?1:Math.ceil((j.end-s.t)/(d.amount*1000)))
   }
+  if(d.kind==='material')return no('Materiais são usados na Ferraria.')
   if(d.kind==='shield'){
-    if(s.jobs.some(j=>j.kind==='out'&&j.action==='raid'))return no('Aguarde o término da invasão para ativar o escudo.')
+    if(s.jobs.some(j=>(j.kind==='out'&&hostile(j.action))||j.action==='rally'&&j.rallyHost))return no('Aguarde o término da invasão para ativar o escudo.')
     max=Math.min(max,Math.floor((s.t+shieldLimitHours*3600000-Math.max(s.t,s.region.shield))/(d.amount*1000)))
     reason='A proteção acumulada não pode passar de 72 horas.'
   }
+  if(d.kind==='teleport'){
+    const motivo=teleportBlock(s,d.mode)
+    if(motivo)return no(TELEPORT_WHY[motivo],motivo)
+    max=1
+  }
+  if(d.kind==='buff'){
+    max=Math.min(max,Math.floor((s.t+RULES.bonus[d.buff].tetoHoras*3600000-Math.max(s.t,s.buffs?.[d.buff]||0))/(d.amount*1000)))
+    reason='Este bônus já está no limite de '+RULES.bonus[d.buff].tetoHoras+' horas.'
+  }
   if(d.kind==='gear'){
     max=Math.min(max,1)
-    if(s.region.gear[d.target]&&s.region.xp[d.target]>Number.MAX_SAFE_INTEGER-duplicateGearXP)return no('O comandante atingiu o limite de XP.')
+    if((s.gear?.items.length||0)>=RULES.equipamento.maximo)return no('O arsenal está cheio. Desmanche uma peça na Ferraria.')
   }
   if(d.kind==='xp'){
     if(!Number.isSafeInteger(i)||i<0||i>=3)return no('Selecione um comandante.')
@@ -115,7 +158,8 @@ function marchProgress(j,t){
   return Math.max(0,Math.min(1,from+(1-from)*(t-start)/Math.max(1,j.end-start)))
 }
 function travelDuration(j){return j.travelDuration??Math.max(1,j.end-j.start)}
-function applyItem(s,id,n=1,i?,w=s) {
+const TELEPORT_WHY={MARCHES:'Recolha todas as marchas, coletas, reforços e caravanas antes de mudar.',COOLDOWN:'Espere 30 minutos entre duas mudanças.',REQUIREMENT:'Só vale até o castelo 5.',NOT_ALLY:'Entre em uma aliança para usar.'}
+function applyItem(s,id,n=1,i?,w=s,p?) {
   check(typeof id==='string'&&Object.hasOwn(itemsById,id),'INVALID')
   const item=itemsById[id],k=item.target,amount=item.amount||0
   check(Number.isSafeInteger(n)&&n>0&&n<=1000&&itemCount(s,id)>=n,'ITEM_EMPTY')
@@ -144,6 +188,12 @@ function applyItem(s,id,n=1,i?,w=s) {
     case 'shield':
       s.region.shield=Math.max(s.t,s.region.shield)+amount*n*1000
       break
+    case 'teleport':
+      useTeleport(w,s,item.mode,p)
+      break
+    case 'buff':
+      s.buffs={...s.buffs,[item.buff]:Math.max(s.t,s.buffs?.[item.buff]||0)+amount*n*1000}
+      break
     case 'repair':
       check(s.levels[12]&&s.region.breach>0&&n<=Math.ceil(s.region.breach/amount),'ITEM_TARGET')
       s.region.breach=Math.max(0,s.region.breach-amount*n)
@@ -159,8 +209,7 @@ function applyItem(s,id,n=1,i?,w=s) {
       check(Number.isSafeInteger(i)&&i>=0&&i<3,'ITEM_TARGET')
       s.region.xp[i]+=amount*n
       break
-    case 'gear':
-      if(s.region.gear[k])s.region.xp[k]+=duplicateGearXP;else s.region.gear[k]=1;break
+    case 'gear':{const d=LEGACY_GEAR[k];addGear(s,d.slot,d.line,2,0);break}
     case 'recruit':
       check(s.levels[schools[k]],'ITEM_TARGET');check(amount*n<=armySpace(s),'ARMY_CAPACITY');s.army[k]+=amount*n;if(k===0)s.trained+=amount*n;recordActivity(s,2,amount*n);break
     case 'chest':
@@ -177,4 +226,4 @@ function rewardItem(s) {
 }
 
 // One rotating item per day, beginning after the first 24 hours; all catalogue types obtainable without owner privileges.
-const dailyItems=['wood100','food100','stone50','speed30','iron25','supplies','speed300','xp20','medkit','repair','build900','recruit0','train900','wood500','food500','stone250','shield1','iron125','research900','heal900','march25','recruit1','military','recruit2','xp100','recruit3','shield8','sword','bow','armor','speed3600','royal']
+const dailyItems=['wood100','food100','stone50','speed30','iron25','supplies','speed300','xp20','medkit','repair','build900','recruit0','train900','wood500','food500','stone250','shield1','iron125','research900','heal900','march25','recruit1','military','recruit2','xp100','recruit3','shield8','sword','bow','armor','speed3600','royal','buffProd8','buffAtk1','buffDef4','tpRandom']

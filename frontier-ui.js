@@ -11,7 +11,7 @@ function fortInfo(p) {
     let b = owner(s, p),
       d = b?.estates.lands.find((f) => same(p, f.p)),
       l = tile(p).l
-    let name = b ? lord(b.base) : 'Guarda independente'
+    let name = b ? lordOf(b) : 'Guarda independente'
     let buttons =
       b === s
         ? d.rank < 3
@@ -36,7 +36,7 @@ function fortInfo(p) {
         fmt(fortGuard(s, p), units) +
         '</p><small>Melhoria ' +
         (d?.rank || 0) +
-        ' de 3 · +6 defensores por melhoria</small><p><b>Renda por hora</b><br>' +
+        ' de 3 · +6 defensores por melhoria</small><small>'+regionInfo(p).nome+' · vitória rende '+materialName(siteReward(p,false).id)+'. Coleta +'+Math.round(RULES.mapa.bonusColeta*100)+'% num raio de '+RULES.mapa.raioTerritorio+' casas das terras da aliança.</small><p><b>Renda por hora</b><br>' +
         fmt(fortYield(d || { p, rank: 0 })) +
         '</p>' +
         buttons +
@@ -100,7 +100,7 @@ function landUI(tab = 0) {
             '<small>' +
             p.join(', ') +
             ' · ' +
-            (b ? lord(b.base) : 'Independente') +
+            (b ? lordOf(b) : 'Independente') +
             ' · ' +
             Math.ceil(route(p).len) +
             ' unidades de distância</small>',
@@ -123,6 +123,15 @@ function landUI(tab = 0) {
     ]
   }, !aside.querySelector('.chart'))
 }
+function offersText() {
+  let list = (s.offers || []).filter((o) => o.until > s.t)
+  if (!list.length) return ''
+  return '<b>Propostas recebidas</b>' + list.map((o) => {
+    let b = s.bots.find((x) => same(x.base, o.p))
+    return '<div class="strategy-panel"><b>' + lord(o.p,s) + '</b><small>' + (personalityOf(s, b)?.nome || '') + ' · não agressão por ' + 30 * b.levels[14] + ' min · sem custo para você · responder até ' + clock(o.until) + '</small>' +
+      row(btn('Aceitar', "cmd('offer',{p:[" + o.p + '],n:1})'), btn('Recusar', "cmd('offer',{p:[" + o.p + '],n:0})')) + '</div>'
+  }).join('')
+}
 function diplomacyUI() {
   show(() => {
     let e = s.estates,
@@ -133,7 +142,7 @@ function diplomacyUI() {
             .filter((m) => m.end > s.t)
             .map((m) =>
               btn(
-                lord(b.base) +
+                lordOf(b) +
                   ' · até ' +
                   clock(m.end) +
                   '<small>Enviar 60 madeira e 40 comida</small>',
@@ -144,20 +153,27 @@ function diplomacyUI() {
     let deal = e.treaty && e.treaty.until > s.t
     return [
       'Embaixada',
-      crest(s.region.clan, clans[s.region.clan] || 'Independente', e.honor + ' pedidos atendidos') +
+      crest(s.region.clan, s.region.clan<0?'Independente':allianceName(s,s.region.clan), e.honor + ' pedidos atendidos') +
         '<b>Pedidos dos aliados</b><small>Cada entrega concede um acelerador de 30 s.</small>' +
         (requests.join('') || '<p>Nenhum pedido ativo.</p>') +
-        '<hr><b>Pacto de não agressão</b>' +
+        '<hr>' + offersText() +
+        '<b>Pacto de não agressão</b>' +
         (deal
-          ? '<p>' + lord(e.treaty.p) + ' · até ' + clock(e.treaty.until) + '</p>'
+          ? '<p>' + lord(e.treaty.p,s) + ' · até ' + clock(e.treaty.until) + '</p>'
           : !s.levels[14]
             ? btn('Construir embaixada', 'buildingUI(14)')
             : '<p>Proteção mútua de cidades e fortes por ' +
               30 * s.levels[14] +
-              ' min. Custo de 120 comida e 25 ferro.</p>' +
+              ' min. O preço depende do perfil do reino.</p>' +
               s.bots
                 .filter((b) => !b.human && !allied(b, s) && !(b.estates.treaty?.until > s.t))
-                .map((b) => btn('Firmar com ' + lord(b.base), "cmd('pact',{p:[" + b.base + ']})'))
+                .map((b) => {
+                  let t = pactTerms(s, s, b),
+                    name = (personalityOf(s, b)?.nome || '') + ' · '
+                  return t.motivo
+                    ? '<p><small>' + lordOf(b) + ' · ' + t.motivo + '</small></p>'
+                    : btn('Firmar com ' + lordOf(b) + '<small>' + name + t.cost[1] + ' comida e ' + t.cost[3] + ' ferro</small>', "cmd('pact',{p:[" + b.base + ']})')
+                })
                 .join('')),
     ]
   })
@@ -169,6 +185,6 @@ function newsUI() {
       .map((n) =>
         btn(esc(n.kind) + ' · ' + n.p + '<small>' + clock(n.t) + '</small>', 'center([' + n.p + '])'),
       )
-      .join(''),
+      .join('')||'<small>Nenhum aviso de fronteira. Coletas em fortes e mudanças nos seus territórios aparecem aqui.</small>',
   ])
 }

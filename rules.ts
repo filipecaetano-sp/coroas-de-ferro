@@ -1,0 +1,114 @@
+// Configuração central e versionada das regras. Sem dependência de tela, navegador ou armazenamento:
+// o mesmo arquivo serve o laboratório offline e um futuro servidor autoritativo, que passará a ser
+// o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
+// Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
+// corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
+const RULES_VERSION='2026-12-24.4'
+const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
+const RULES=deepFreeze({
+  versao:RULES_VERSION,
+  combate:{
+    // ataque, defesa, vida, velocidade, carga — infantaria, arqueiros, cavalaria, cerco.
+    // Valores próprios de Coroas, ajustados pela matriz de confrontos (ferramentas/matriz-combate.js):
+    // a custo igual infantaria vence cavalaria, cavalaria vence arqueiros, arqueiros vencem infantaria,
+    // e o cerco perde em campo aberto e compensa contra muralha e armadilhas.
+    atributos:[[10,6,28,1,12],[16,5,28,1,9],[19,5,44,1.6,17],[21,4,48,0.6,26]],
+    contra:[2,0,1,-1],           // classe contra a qual cada uma tem vantagem
+    // Por classe atacante (infantaria, arqueiros, cavalaria). Medido com custo igual: cada vantagem só é
+    // anulada com cerca de +50% de bônus do lado em desvantagem. Com +44% a da cavalaria caía com +29%.
+    bonusContra:[.44,.44,.7],
+    // Quanto cada classe (linha) procura cada alvo (coluna); o dano é repartido conforme a vida presente.
+    preferencia:[[1,.5,2.25,.75],[2,.75,.5,.5],[1,2.5,1.25,1.75],[1,1,1,1]],
+    rodadas:30,
+    cercoContraMuro:.5,          // bônus do cerco atacante contra cidade murada (e ignora a muralha)
+    muroPorPonto:.01, muroMaximo:.6, // redução do dano atacante: nível do muro × 2,5 pontos, até 60%
+    armadilhaDano:40, armadilhasPorMuro:50, armadilhaTeto:.2, // nunca derrubam mais que 20% do atacante
+    armadilhaCusto:[10,0,5,2], armadilhaSegundos:6,
+    ferirFracao:.75,             // parcela das baixas que vira ferido quando há leito
+  },
+  // Consumo militar: degraus altos rendem mais por vaga do exército e muito menos por recurso, então
+  // as tropas baixas continuam úteis. Cura e sustento acompanham o degrau.
+  tropa:{
+    precoDegrau:[1,1.3,1.7,2.2,2.9,3.8,5,6.5,8.5,11], // o poder sobe 1 + 0,12 por degrau (até 2,08)
+    sustentoPorDegrau:.15,       // comida por hora: +15% por degrau acima do primeiro
+    curaFracao:.3,               // curar custa 30% de treinar de novo
+    // Um lote pode encomendar esta parcela da capacidade do exército. Custo e tempo por soldado não
+    // mudam: só deixa de ser preciso voltar ao jogo várias vezes para manter o quartel trabalhando.
+    loteParcela:.4,
+  },
+  mercado:{
+    casteloRemetente:8, casteloDestino:5, aliancaHoras:24, // contas novas na aliança não transferem
+    capacidade:5000,                 // por caravana: capacidade × nível²
+    taxaInicial:.30, taxaPorNivel:.007, taxaMinima:.05,     // a taxa é destruída (sumidouro)
+    enviosPorDia:4,                  // limite diário = 4 caravanas cheias
+    recebimentoPorCastelo:20000,     // limite diário de quem recebe: valor × castelo²
+  },
+  // Teletransporte (regras Coroas; o gênero exige marchas recolhidas, os números são próprios).
+  teleporte:{esperaMs:1800000,inicialCasteloMax:5,distanciaMinima:2,raioAliado:8,raioInimigo:3,ermosCastelo:12,tentativas:4000},
+  // Bônus temporários (itens). Mesmo tipo soma duração, nunca força; o teto limita o acúmulo.
+  bonus:{producao:{pct:.25,tetoHoras:72},ataque:{pct:.1,tetoHoras:12},defesa:{pct:.1,tetoHoras:24}},
+  mapa:{
+    // Raio em casas a partir da capital. Todas as cidades fundadoras ficam na primeira faixa.
+    regioes:[{nome:'Terras do Reino',raio:75,guarda:1,material:1},{nome:'Marcas',raio:170,guarda:1.3,material:2},{nome:'Ermos',raio:1000,guarda:1.7,material:3}],
+    quedasPorDia:6,ruinaUmaEm:41,ruinaCastelo:8,ruinasPorDia:3,raioTerritorio:12,bonusColeta:.15
+  },
+  capital:{pontosTorre:.25,bonusTorre:.1,fadigaPorCoroa:.15,fadigaMinima:.55},
+  // Reforço enviado por um jogador: cabe 300 × nível da Embaixada do aliado e fica 4 h (ou até ser recolhido).
+  alianca:{reforcoPorEmbaixada:300,reforcoMs:14400000,criarCastelo:8,custo:[20000,20000,0,0],maxMembros:30,maxOficiais:4,trocaMs:3600000,historico:60},
+  salao:{preparoMin:[5,10,30], participantes:10, capacidadePorNivel:.1}, // capacidade = marcha do líder × (1 + 0,1 × nível)
+  poco:{
+    desejosBase:1, niveisPorDesejo:7, desejosMax:5,         // desejos grátis: uma hora de produção
+    pagosPorDia:20, custo:[20000,20000,0,0], crescimento:1.15, // × (1 + nível/10)
+    chances:[60,25,10,4,1],          // materiais I a V, em %
+  },
+  equipamento:{
+    base:[.005,.008,.012,.017,.023],   // bônus de uma peça por raridade
+    porTier:.15, porAprimoramento:.06, // peça lendária, tier V, +10: 5,9% (seis peças: 35% + conjunto)
+    conjunto:[.03,.08],                // 3 e 6 peças da mesma especialização
+    teto:[.35,.35,.30,.45],            // ataque, defesa, produção, carga/coleta
+    nivelSenhor:[1,10,20,30,40], forjaPorTier:[1,7,13,20,27], forjaPorRaridade:[1,5,11,17,24],
+    materiais:4, custo:[30000,30000,0,0], porRaridade:4, tempoBase:600,
+    custoAprimorar:[8000,8000,0,0], aprimoramentoMax:10, // × nível² × raridade × tier
+    fundir:4, desmanche:2, maximo:60,
+  },
+  // Pesquisas de maestria: conteúdo de fim de jogo e principal destino de longo prazo dos recursos.
+  maestria:{
+    requisitos:[21,23,25,28,26,29], // academia: infantaria, arqueiros, cavalaria, cerco, medicina, logística
+    porNivel:.02,                // ataque e vida da classe, por nível
+    leitosPorNivel:.03, marchaPorNivel:.02,
+    custoBase:[600000,600000,60000,6000], crescimento:1.35, tempoBase:86400, tempoPasso:43200,
+  },
+  // Proteções UNIVERSAIS: valem para qualquer atacante e qualquer defensor, humano ou IA.
+  protecao:{
+    casteloMinimo:8,             // cidade abaixo disto não pode ser saqueada…
+    agressaoMs:86400000,         // …salvo se ela mesma atacou uma cidade nas últimas 24 h
+    treguaAtaqueMs:3600000,      // trégua mínima de quem foi atacado e não perdeu quase nada
+    treguaDefesaMs:21600000,     // atacante repelido
+    treguaDerrotaMs:[28800000,57600000,86400000], // 1ª, 2ª e 3ª derrota seguidas do defensor
+    perdaPesadaTropas:.3, perdaPesadaMinimo:50, perdaPesadaSaque:.25,   // qualquer uma vale pelo menos a 2ª trégua
+    janelaDerrotasMs:172800000,  // 48 h
+    // Saque contra cidade muito menor rende menos (não bloqueia guerra): acima de 3 níveis de castelo
+    // de diferença, cada nível a mais tira 20% do saque, até o piso de 20%.
+    saqueDiferenca:{livre:3,porNivel:.2,minimo:.2},
+  },
+  // Decisões ESTRATÉGICAS da IA: não são regra do jogo e não limitam jogadores humanos.
+  ia:{
+    ritmo:[4,16,32],             // a cada quantos turnos de 15 min o rival administra a cidade
+    parcelaSaque:.85,            // parte do exército que um rival leva num saque
+    alcance:16,                  // distância máxima de um alvo
+    diferencaCastelo:2,          // o rival não desce mais que isto abaixo do próprio castelo
+    espiaoValidoMs:7200000, desprezoMs:86400000, rancorMs:86400000,
+    ausenteMs:86400000,          // o rival deixa de saquear quem está fora há mais que isto
+  },
+  // Tamanho da marcha: castelo garante o começo; a Praça de reunião o amplia nível a nível.
+  marcha:{porCastelo:40,porPraca:220,porPraca2:8},
+  // Tempo do mundo persistente.
+  mundo:{
+    turnoMs:900000,
+    // Numa ausência longa o mundo continua evoluindo, com passos maiores e custo limitado.
+    recuperacao:[{ate:86400000,passo:900000},{ate:604800000,passo:3600000},{ate:2592000000,passo:10800000},{ate:7776000000,passo:43200000},{ate:31536000000,passo:172800000},{ate:Infinity,passo:2592000000}],
+    capitalRecuperacaoMs:604800000,  // além disto, numa ausência, novas disputas do trono esperam o retorno
+    avancoMaximoMs:31536000000,  // ferramenta administrativa: até 365 dias por comando
+    visitasPorPonto:8, regeneracaoMs:7200000,
+  },
+})

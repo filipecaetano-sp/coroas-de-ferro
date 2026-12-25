@@ -1,6 +1,382 @@
+const RULES_VERSION = '2026-12-24.4';
+const deepFreeze = (o)=>{
+    for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
+    return Object.freeze(o);
+};
+const RULES = deepFreeze({
+    versao: RULES_VERSION,
+    combate: {
+        atributos: [
+            [
+                10,
+                6,
+                28,
+                1,
+                12
+            ],
+            [
+                16,
+                5,
+                28,
+                1,
+                9
+            ],
+            [
+                19,
+                5,
+                44,
+                1.6,
+                17
+            ],
+            [
+                21,
+                4,
+                48,
+                0.6,
+                26
+            ]
+        ],
+        contra: [
+            2,
+            0,
+            1,
+            -1
+        ],
+        bonusContra: [
+            .44,
+            .44,
+            .7
+        ],
+        preferencia: [
+            [
+                1,
+                .5,
+                2.25,
+                .75
+            ],
+            [
+                2,
+                .75,
+                .5,
+                .5
+            ],
+            [
+                1,
+                2.5,
+                1.25,
+                1.75
+            ],
+            [
+                1,
+                1,
+                1,
+                1
+            ]
+        ],
+        rodadas: 30,
+        cercoContraMuro: .5,
+        muroPorPonto: .01,
+        muroMaximo: .6,
+        armadilhaDano: 40,
+        armadilhasPorMuro: 50,
+        armadilhaTeto: .2,
+        armadilhaCusto: [
+            10,
+            0,
+            5,
+            2
+        ],
+        armadilhaSegundos: 6,
+        ferirFracao: .75
+    },
+    tropa: {
+        precoDegrau: [
+            1,
+            1.3,
+            1.7,
+            2.2,
+            2.9,
+            3.8,
+            5,
+            6.5,
+            8.5,
+            11
+        ],
+        sustentoPorDegrau: .15,
+        curaFracao: .3,
+        loteParcela: .4
+    },
+    mercado: {
+        casteloRemetente: 8,
+        casteloDestino: 5,
+        aliancaHoras: 24,
+        capacidade: 5000,
+        taxaInicial: .30,
+        taxaPorNivel: .007,
+        taxaMinima: .05,
+        enviosPorDia: 4,
+        recebimentoPorCastelo: 20000
+    },
+    teleporte: {
+        esperaMs: 1800000,
+        inicialCasteloMax: 5,
+        distanciaMinima: 2,
+        raioAliado: 8,
+        raioInimigo: 3,
+        ermosCastelo: 12,
+        tentativas: 4000
+    },
+    bonus: {
+        producao: {
+            pct: .25,
+            tetoHoras: 72
+        },
+        ataque: {
+            pct: .1,
+            tetoHoras: 12
+        },
+        defesa: {
+            pct: .1,
+            tetoHoras: 24
+        }
+    },
+    mapa: {
+        regioes: [
+            {
+                nome: 'Terras do Reino',
+                raio: 75,
+                guarda: 1,
+                material: 1
+            },
+            {
+                nome: 'Marcas',
+                raio: 170,
+                guarda: 1.3,
+                material: 2
+            },
+            {
+                nome: 'Ermos',
+                raio: 1000,
+                guarda: 1.7,
+                material: 3
+            }
+        ],
+        quedasPorDia: 6,
+        ruinaUmaEm: 41,
+        ruinaCastelo: 8,
+        ruinasPorDia: 3,
+        raioTerritorio: 12,
+        bonusColeta: .15
+    },
+    capital: {
+        pontosTorre: .25,
+        bonusTorre: .1,
+        fadigaPorCoroa: .15,
+        fadigaMinima: .55
+    },
+    alianca: {
+        reforcoPorEmbaixada: 300,
+        reforcoMs: 14400000,
+        criarCastelo: 8,
+        custo: [
+            20000,
+            20000,
+            0,
+            0
+        ],
+        maxMembros: 30,
+        maxOficiais: 4,
+        trocaMs: 3600000,
+        historico: 60
+    },
+    salao: {
+        preparoMin: [
+            5,
+            10,
+            30
+        ],
+        participantes: 10,
+        capacidadePorNivel: .1
+    },
+    poco: {
+        desejosBase: 1,
+        niveisPorDesejo: 7,
+        desejosMax: 5,
+        pagosPorDia: 20,
+        custo: [
+            20000,
+            20000,
+            0,
+            0
+        ],
+        crescimento: 1.15,
+        chances: [
+            60,
+            25,
+            10,
+            4,
+            1
+        ]
+    },
+    equipamento: {
+        base: [
+            .005,
+            .008,
+            .012,
+            .017,
+            .023
+        ],
+        porTier: .15,
+        porAprimoramento: .06,
+        conjunto: [
+            .03,
+            .08
+        ],
+        teto: [
+            .35,
+            .35,
+            .30,
+            .45
+        ],
+        nivelSenhor: [
+            1,
+            10,
+            20,
+            30,
+            40
+        ],
+        forjaPorTier: [
+            1,
+            7,
+            13,
+            20,
+            27
+        ],
+        forjaPorRaridade: [
+            1,
+            5,
+            11,
+            17,
+            24
+        ],
+        materiais: 4,
+        custo: [
+            30000,
+            30000,
+            0,
+            0
+        ],
+        porRaridade: 4,
+        tempoBase: 600,
+        custoAprimorar: [
+            8000,
+            8000,
+            0,
+            0
+        ],
+        aprimoramentoMax: 10,
+        fundir: 4,
+        desmanche: 2,
+        maximo: 60
+    },
+    maestria: {
+        requisitos: [
+            21,
+            23,
+            25,
+            28,
+            26,
+            29
+        ],
+        porNivel: .02,
+        leitosPorNivel: .03,
+        marchaPorNivel: .02,
+        custoBase: [
+            600000,
+            600000,
+            60000,
+            6000
+        ],
+        crescimento: 1.35,
+        tempoBase: 86400,
+        tempoPasso: 43200
+    },
+    protecao: {
+        casteloMinimo: 8,
+        agressaoMs: 86400000,
+        treguaAtaqueMs: 3600000,
+        treguaDefesaMs: 21600000,
+        treguaDerrotaMs: [
+            28800000,
+            57600000,
+            86400000
+        ],
+        perdaPesadaTropas: .3,
+        perdaPesadaMinimo: 50,
+        perdaPesadaSaque: .25,
+        janelaDerrotasMs: 172800000,
+        saqueDiferenca: {
+            livre: 3,
+            porNivel: .2,
+            minimo: .2
+        }
+    },
+    ia: {
+        ritmo: [
+            4,
+            16,
+            32
+        ],
+        parcelaSaque: .85,
+        alcance: 16,
+        diferencaCastelo: 2,
+        espiaoValidoMs: 7200000,
+        desprezoMs: 86400000,
+        rancorMs: 86400000,
+        ausenteMs: 86400000
+    },
+    marcha: {
+        porCastelo: 40,
+        porPraca: 220,
+        porPraca2: 8
+    },
+    mundo: {
+        turnoMs: 900000,
+        recuperacao: [
+            {
+                ate: 86400000,
+                passo: 900000
+            },
+            {
+                ate: 604800000,
+                passo: 3600000
+            },
+            {
+                ate: 2592000000,
+                passo: 10800000
+            },
+            {
+                ate: 7776000000,
+                passo: 43200000
+            },
+            {
+                ate: 31536000000,
+                passo: 172800000
+            },
+            {
+                ate: Infinity,
+                passo: 2592000000
+            }
+        ],
+        capitalRecuperacaoMs: 604800000,
+        avancoMaximoMs: 31536000000,
+        visitasPorPonto: 8,
+        regeneracaoMs: 7200000
+    }
+});
 const MAX_LEVEL = 40;
 const ECONOMY = Object.freeze({
-    revision: 1,
+    revision: 2,
     fortHours: 72,
     aidCooldownHours: 6,
     advancedCostGrowth: .014,
@@ -12,51 +388,7 @@ const ECONOMY = Object.freeze({
     armyCastleLinear: 60,
     armyCastleSquare: 10,
     armySchool: 30,
-    armyAssembly: 100,
-    pioneerBuildBase: [
-        0,
-        15,
-        40,
-        45,
-        30,
-        20,
-        25,
-        50,
-        60,
-        55,
-        75,
-        90,
-        35,
-        30,
-        45,
-        45
-    ],
-    pioneerBuildGrowth: 2.35,
-    pioneerCastleSec: [
-        0,
-        45,
-        180,
-        600,
-        1500,
-        3600,
-        9000,
-        21600,
-        64800,
-        172800
-    ],
-    pioneerLateBuildHours: [
-        18,
-        26,
-        38,
-        54,
-        72
-    ],
-    pioneerRates: [
-        340,
-        400,
-        270,
-        200
-    ]
+    armyAssembly: 100
 });
 const LORD_MAX = 100;
 const TALENT_MAX = 20;
@@ -96,73 +428,20 @@ const goods = [
 ], research = [
     'Logística',
     'Economia',
-    'Táticas militares'
-];
-const plots = [
-    [
-        0,
-        -165
-    ],
-    [
-        -163,
-        77
-    ],
-    [
-        163,
-        77
-    ],
-    [
-        -140,
-        -55
-    ],
-    [
-        140,
-        -55
-    ],
-    [
-        -152,
-        306
-    ],
-    [
-        152,
-        306
-    ],
-    [
-        221,
-        182
-    ],
-    [
-        0,
-        9
-    ],
-    [
-        -221,
-        182
-    ],
-    [
-        -88,
-        414
-    ],
-    [
-        88,
-        414
-    ],
-    [
-        0,
-        228
-    ],
-    [
-        211,
-        -171
-    ],
-    [
-        -183,
-        -193
-    ],
-    [
-        0,
-        129
-    ]
+    'Táticas militares',
+    'Arquitetura',
+    'Instrução',
+    'Medicina',
+    'Erudição',
+    'Estradas militares',
+    'Cofres',
+    'Engenharia de armadilhas',
+    'Maestria de infantaria',
+    'Maestria de arqueiros',
+    'Maestria de cavalaria',
+    'Maestria de cerco',
+    'Medicina de campanha',
+    'Logística imperial'
 ];
 const costs = [
     [
@@ -333,36 +612,7 @@ const needs = [
         ]
     ]
 ];
-const stats = [
-    [
-        10,
-        6,
-        30,
-        1,
-        12
-    ],
-    [
-        14,
-        3,
-        19,
-        1,
-        9
-    ],
-    [
-        17,
-        5,
-        35,
-        1.6,
-        17
-    ],
-    [
-        23,
-        2,
-        40,
-        0.6,
-        26
-    ]
-];
+const stats = RULES.combate.atributos;
 const legacyOffset = [
     160,
     192
@@ -403,7 +653,7 @@ const sum = (a)=>a.reduce((x, y)=>x + y, 0), zero = ()=>[
         0,
         0,
         0
-    ], same = (a, b)=>String(a) == String(b);
+    ], same = (a, b)=>Array.isArray(a) && Array.isArray(b) && a.length === 2 && b.length === 2 ? a[0] === b[0] && a[1] === b[1] : String(a) == String(b);
 function hash(x, y, s = seed) {
     let n = Math.imul(x + 731, 374761393) ^ Math.imul(y + s, 668265263);
     n = Math.imul(n ^ n >>> 13, 1274126177);
@@ -595,469 +845,3773 @@ const profiles = [
     'Expansionista',
     'Oportunista'
 ];
-const gridCount = 104, cellX = 32, cellY = 20, terrainW = 7800, terrainH = 4900;
-const cityMid = gridCount / 2, CITY_LAYOUT_REVISION = 4, oldGridCount = 26, oldShift = (gridCount - oldGridCount) / 2;
-const parcelSizes = [
-    5,
-    2,
-    3,
-    2,
-    2,
-    2,
-    2,
-    1,
-    3,
-    2,
-    2,
-    3,
-    2,
-    2,
-    2,
-    1
+const UNLOCKS = [
+    {
+        nivel: 1,
+        funcao: 'Sede do reino; libera estruturas e territórios.'
+    },
+    {
+        nivel: 1,
+        funcao: 'Produz madeira.'
+    },
+    {
+        nivel: 2,
+        funcao: 'Treina a infantaria.'
+    },
+    {
+        nivel: 2,
+        funcao: 'Trata as tropas feridas.'
+    },
+    {
+        nivel: 1,
+        funcao: 'Aumenta a capacidade de recursos.'
+    },
+    {
+        nivel: 1,
+        funcao: 'Produz comida.'
+    },
+    {
+        nivel: 1,
+        funcao: 'Produz pedra.'
+    },
+    {
+        nivel: 3,
+        funcao: 'Produz ferro.'
+    },
+    {
+        nivel: 3,
+        funcao: 'Libera pesquisas do reino.'
+    },
+    {
+        nivel: 3,
+        funcao: 'Treina arqueiros.'
+    },
+    {
+        nivel: 4,
+        funcao: 'Treina a cavalaria.'
+    },
+    {
+        nivel: 6,
+        funcao: 'Constrói armas de cerco.'
+    },
+    {
+        nivel: 1,
+        funcao: 'Defende o castelo contra invasões.'
+    },
+    {
+        nivel: 1,
+        funcao: 'Vigia e avisa sobre ataques inimigos.'
+    },
+    {
+        nivel: 8,
+        funcao: 'Sede das relações com a aliança.'
+    },
+    {
+        nivel: 10,
+        funcao: 'Reduz o tempo de reunião das tropas.'
+    }
 ];
-const parcelName = (i)=>i === 0 ? 'Salão do trono' : i === 12 ? 'Perímetro defensivo' : [
-        '',
-        'Pequena',
-        'Média',
-        'Grande'
-    ][parcelSizes[i]] || 'Grande';
-const cityOutline = [
-    [
-        18,
-        7
-    ],
-    [
-        42,
-        7
-    ],
-    [
-        42,
-        10
-    ],
-    [
-        60,
-        10
-    ],
-    [
-        60,
-        16
-    ],
-    [
-        70,
-        16
-    ],
-    [
-        70,
-        30
-    ],
-    [
-        76,
-        30
-    ],
-    [
-        76,
-        50
-    ],
-    [
-        69,
-        50
-    ],
-    [
-        69,
-        67
-    ],
-    [
-        57,
-        67
-    ],
-    [
-        57,
-        74
-    ],
-    [
-        34,
-        74
-    ],
-    [
-        34,
-        70
-    ],
-    [
-        17,
-        70
-    ],
-    [
-        17,
-        61
-    ],
-    [
-        7,
-        61
-    ],
-    [
-        7,
-        45
-    ],
-    [
-        11,
-        45
-    ],
-    [
-        11,
-        27
-    ],
-    [
-        18,
-        27
-    ]
-].map((p)=>p.map((v)=>Math.round(cityMid + (v - 40) * 1.34)));
-const gateCorner = [
-    69,
-    67
-].map((v)=>Math.round(cityMid + (v - 40) * 1.34)), cityBridges = [
-    20,
-    37,
-    54,
-    70,
-    88
-], cityPond = [
-    cityMid + 15.5,
-    cityMid - 11.5
+function castleLock(s, i) {
+    return !s.levels[i] && !s.demolitionPeaks?.[i] && !s.jobs.some((j)=>j.kind === 'build' && j.i === i) && s.levels[0] < UNLOCKS[i].nivel ? UNLOCKS[i].nivel : 0;
+}
+costs.forEach((c, i)=>{
+    c[5] = UNLOCKS[i].nivel;
+});
+const FREE_SECONDS = 300;
+function freeFinish(s, j) {
+    return !!j && (j.kind === 'build' || j.kind === 'tech') && j.start <= s.t && j.end > s.t && j.end - s.t <= FREE_SECONDS * 1000;
+}
+const GOALS = [
+    {
+        nome: 'Castelo',
+        texto: 'Nível do castelo',
+        passos: [
+            2,
+            3,
+            5,
+            7,
+            10,
+            13,
+            16,
+            20,
+            25,
+            30,
+            35,
+            40
+        ],
+        valor: (s)=>s.levels[0]
+    },
+    {
+        nome: 'Cidade',
+        texto: 'Soma dos níveis das construções',
+        passos: [
+            8,
+            15,
+            25,
+            40,
+            60,
+            90,
+            130,
+            180,
+            250,
+            340,
+            450,
+            560
+        ],
+        valor: (s)=>s.levels.reduce((a, b)=>a + b, 0)
+    },
+    {
+        nome: 'Exército',
+        texto: 'Soldados disponíveis',
+        passos: [
+            30,
+            100,
+            250,
+            500,
+            1000,
+            2000,
+            3500,
+            5500,
+            8000,
+            12000
+        ],
+        valor: (s)=>s.army.reduce((a, b)=>a + b, 0)
+    },
+    {
+        nome: 'Saber',
+        texto: 'Níveis de pesquisa',
+        passos: [
+            1,
+            3,
+            6,
+            10,
+            15,
+            21,
+            28,
+            36
+        ],
+        valor: (s)=>s.tech.reduce((a, b)=>a + b, 0)
+    }
 ];
-function cityDistrict(level) {
-    return Math.max(0, Math.min(15, Math.floor((Math.max(1, Number(level) || 1) - 1) * 15 / 39)));
-}
-function cityRadius(level) {
-    return 17 + Math.floor(34 * cityDistrict(level) / 15);
-}
-function cityBounds(level) {
-    const r = cityRadius(level) + 5;
+function goalState(s, i) {
+    const g = GOALS[i], n = s.goals?.[i] || 0, alvo = g.passos[n], valor = g.valor(s), base = 300 * (n + 1) * (n + 1);
     return {
-        lo: Math.max(3, cityMid - r),
-        hi: Math.min(gridCount - 3, cityMid + r),
-        r
+        n,
+        alvo,
+        valor,
+        pronta: alvo !== undefined && valor >= alvo,
+        recursos: [
+            base,
+            base,
+            Math.floor(base / 2),
+            Math.floor(base / 4)
+        ],
+        item: n < 4 ? 'speed300' : 'speed3600',
+        qtd: n < 4 ? 2 : 1 + Math.floor((n - 4) / 3)
     };
 }
-function nextCityUnlock(level) {
-    return level >= 40 ? null : 1 + Math.ceil((cityDistrict(level) + 1) * 39 / 15);
+const STUDY = {
+    build: [
+        3,
+        .03
+    ],
+    train: [
+        4,
+        .04
+    ],
+    heal: [
+        5,
+        .05
+    ],
+    tech: [
+        6,
+        .03
+    ],
+    march: [
+        7,
+        .02
+    ]
+};
+const RESEARCH_NEEDS = {
+    3: [
+        [
+            1,
+            1
+        ]
+    ],
+    4: [
+        [
+            2,
+            1
+        ]
+    ],
+    5: [
+        [
+            4,
+            1
+        ]
+    ],
+    6: [
+        [
+            3,
+            2
+        ]
+    ],
+    7: [
+        [
+            0,
+            1
+        ]
+    ],
+    8: [
+        [
+            1,
+            3
+        ]
+    ],
+    9: [
+        [
+            2,
+            3
+        ]
+    ],
+    10: [
+        [
+            2,
+            10
+        ]
+    ],
+    11: [
+        [
+            2,
+            10
+        ]
+    ],
+    12: [
+        [
+            2,
+            10
+        ]
+    ],
+    13: [
+        [
+            2,
+            15
+        ]
+    ],
+    14: [
+        [
+            5,
+            5
+        ]
+    ],
+    15: [
+        [
+            7,
+            3
+        ]
+    ]
+};
+const RESEARCH_BRANCHES = [
+    [
+        'Economia',
+        [
+            1,
+            3,
+            6,
+            8
+        ]
+    ],
+    [
+        'Logística',
+        [
+            0,
+            7
+        ]
+    ],
+    [
+        'Militar',
+        [
+            2,
+            4,
+            5,
+            9
+        ]
+    ],
+    [
+        'Maestria',
+        [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+        ]
+    ]
+];
+function researchMissing(s, i) {
+    return (RESEARCH_NEEDS[i] || []).filter(([k, n])=>(s.tech[k] || 0) < n);
 }
-function parcelPoint(u, v) {
+function studyFactor(s, kind) {
+    const e = STUDY[kind];
+    return e ? 1 - (s.tech?.[e[0]] || 0) * e[1] : 1;
+}
+const ECO_REF = '2026-12-23';
+const TENDA = 16, BASE_SLOTS = 17;
+const UNIT_UNLOCKS = {
+    5: [
+        1,
+        4,
+        7,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+    ],
+    1: [
+        1,
+        4,
+        7,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+    ],
+    6: [
+        10,
+        14,
+        18,
+        21,
+        24
+    ],
+    7: [
+        15,
+        18,
+        21,
+        24,
+        27
+    ],
+    3: [
+        2,
+        6,
+        9,
+        12,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25
+    ],
+    16: [
+        1,
+        3,
+        6,
+        9,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22
+    ]
+};
+const PLURAL = {
+    1: 'Serraria',
+    3: 'Hospital',
+    5: 'Fazenda',
+    6: 'Pedreira',
+    7: 'Mina de ferro',
+    16: 'Tenda militar'
+};
+const slotType = names.map((_, i)=>i), slotUnit = names.map(()=>1);
+function addSlot(t, unit, label) {
+    slotType.push(t);
+    slotUnit.push(unit);
+    names.push(label);
+    const o = t < 16 ? t : 2;
+    costs.push(costs[o].slice());
+    UNLOCKS.push({
+        nivel: UNIT_UNLOCKS[t][unit - 1],
+        funcao: t === TENDA ? 'Aumenta o volume e a velocidade de treinamento.' : UNLOCKS[t].funcao
+    });
+}
+addSlot(TENDA, 1, 'Tenda militar');
+for (const t of [
+    5,
+    1,
+    6,
+    7,
+    3,
+    16
+])for(let u = 2; u <= UNIT_UNLOCKS[t].length; u++)addSlot(t, u, PLURAL[t] + ' ' + u);
+UNLOCKS[6].nivel = 10;
+UNLOCKS[7].nivel = 15;
+UNLOCKS[3].nivel = 2;
+function addType(nome, nivel, funcao) {
+    const i = names.length;
+    slotType.push(i);
+    slotUnit.push(1);
+    names.push(nome);
+    costs.push([
+        0,
+        0,
+        0,
+        0,
+        30,
+        nivel
+    ]);
+    UNLOCKS.push({
+        nivel,
+        funcao
+    });
+    return i;
+}
+const MERCADO = addType('Mercado', 5, 'Envia recursos a aliados.');
+const SALAO = addType('Salão de Guerra', 8, 'Organiza ataques conjuntos da aliança.');
+const FERRARIA = addType('Ferraria', 4, 'Forja e aprimora equipamentos.');
+const TAVERNA = addType('Taverna', 3, 'Oferece contratos diários.');
+const POCO = addType('Poço dos Desejos', 7, 'Concede desejos e oferendas.');
+const CIVIC_TYPES = [
+    MERCADO,
+    SALAO,
+    FERRARIA,
+    TAVERNA,
+    POCO
+];
+costs.forEach((c, i)=>{
+    c[5] = UNLOCKS[i].nivel;
+});
+const typeOf = (i)=>slotType[i] ?? i;
+const slotsOf = (t)=>slotType.reduce((a, x, i)=>(x === t && a.push(i), a), []);
+const bestLevel = (s, t)=>slotsOf(t).reduce((m, i)=>Math.max(m, s.levels[i] || 0), 0);
+const unitCount = (s, t)=>slotsOf(t).filter((i)=>s.levels[i] > 0).length;
+const unitLimit = (s, t)=>UNIT_UNLOCKS[t] ? UNIT_UNLOCKS[t].filter((l)=>l <= s.levels[0]).length : 1;
+function listedSlots(s) {
+    const seen = new Set();
+    return names.map((_, i)=>i).filter((i)=>{
+        if (s.levels[i] > 0 || s.jobs.some((j)=>j.kind === 'build' && j.i === i)) return true;
+        if (seen.has(typeOf(i))) return false;
+        seen.add(typeOf(i));
+        return true;
+    });
+}
+const PHASES = [
+    {
+        id: 'fundacao',
+        nome: 'Fundação',
+        de: 1,
+        ate: 8,
+        foco: 'Recursos, primeiras tropas e muralha.'
+    },
+    {
+        id: 'expansao',
+        nome: 'Expansão',
+        de: 9,
+        ate: 16,
+        foco: 'Novas produções, pesquisas e marchas.'
+    },
+    {
+        id: 'consolidacao',
+        nome: 'Consolidação',
+        de: 17,
+        ate: 25,
+        foco: 'Exército maior e defesa.'
+    },
+    {
+        id: 'dominio',
+        nome: 'Domínio',
+        de: 26,
+        ate: 30,
+        foco: 'Tropas avançadas e disputa do reino.'
+    },
+    {
+        id: 'legado',
+        nome: 'Legado',
+        de: 31,
+        ate: 40,
+        foco: 'Aperfeiçoamento imperial.'
+    }
+];
+const phaseOf = (l)=>PHASES.find((p)=>l <= p.ate) || PHASES[PHASES.length - 1];
+const CATEGORIES = {
+    economia: 'Economia',
+    militar: 'Militar',
+    defesa: 'Defesa',
+    reino: 'Reino'
+};
+const BUILDING_META = [
+    [
+        'castle',
+        'reino'
+    ],
+    [
+        'sawmill',
+        'economia'
+    ],
+    [
+        'barracks',
+        'militar'
+    ],
+    [
+        'hospital',
+        'militar'
+    ],
+    [
+        'depot',
+        'economia'
+    ],
+    [
+        'farm',
+        'economia'
+    ],
+    [
+        'quarry',
+        'economia'
+    ],
+    [
+        'mine',
+        'economia'
+    ],
+    [
+        'college',
+        'reino'
+    ],
+    [
+        'range',
+        'militar'
+    ],
+    [
+        'stable',
+        'militar'
+    ],
+    [
+        'siege',
+        'militar'
+    ],
+    [
+        'wall',
+        'defesa'
+    ],
+    [
+        'beacon',
+        'defesa'
+    ],
+    [
+        'embassy',
+        'reino'
+    ],
+    [
+        'drill',
+        'militar'
+    ],
+    [
+        'tent',
+        'militar'
+    ]
+].map(([id, categoria])=>({
+        id,
+        categoria
+    }));
+Object.assign(BUILDING_META, {
+    [MERCADO]: {
+        id: 'market',
+        categoria: 'economia'
+    },
+    [SALAO]: {
+        id: 'warhall',
+        categoria: 'militar'
+    },
+    [FERRARIA]: {
+        id: 'forge',
+        categoria: 'militar'
+    },
+    [TAVERNA]: {
+        id: 'tavern',
+        categoria: 'reino'
+    },
+    [POCO]: {
+        id: 'well',
+        categoria: 'economia'
+    }
+});
+function series(src, from = 1, ratio = 1.3, teto = MAX_LEVEL, acima = ratio) {
+    const known = new Map();
+    if (Array.isArray(src)) src.forEach((v, i)=>v && known.set(i + 1, v));
+    else for(const k in src)known.set(+k, src[k]);
+    const keys = [
+        ...known.keys()
+    ].sort((a, b)=>a - b), v = [
+        0
+    ], ok = [
+        false
+    ];
+    for(let l = 1; l <= MAX_LEVEL; l++){
+        let n = 0;
+        if (known.has(l)) n = known.get(l);
+        else if (l >= from) {
+            const lo = keys.filter((k)=>k < l).pop(), hi = keys.find((k)=>k > l);
+            if (lo && hi) n = known.get(lo) * (known.get(hi) / known.get(lo)) ** ((l - lo) / (hi - lo));
+            else if (lo && l > teto) {
+                n = v[l - 1] * acima;
+            } else if (lo) {
+                const prev = keys[keys.indexOf(lo) - 1];
+                const g = prev ? Math.min(ratio, Math.max(1.05, (known.get(lo) / known.get(prev)) ** (1 / (lo - prev)))) : ratio;
+                n = known.get(lo) * g ** (l - lo);
+            } else if (hi) n = known.get(hi) / 1.45 ** (hi - l);
+        }
+        v.push(Math.max(v[l - 1], Math.round(n)));
+        ok.push(known.has(l));
+    }
+    return {
+        v,
+        ok
+    };
+}
+const half = (o, f)=>Array.isArray(o) ? o.map((v)=>Math.round(v * f)) : Object.fromEntries(Object.entries(o).map(([k, v])=>[
+            k,
+            Math.round(v * f)
+        ]));
+const FARM_RATE = [
+    120,
+    240,
+    366,
+    498,
+    636,
+    780,
+    930,
+    1086,
+    1248,
+    1416,
+    1590,
+    1770,
+    1956,
+    2148,
+    2346,
+    2550,
+    2760,
+    2976,
+    3198,
+    3426,
+    3660,
+    3900,
+    4146,
+    4398,
+    4656,
+    4920,
+    5190,
+    5466,
+    5748,
+    6036
+];
+const IRON_RATE = [
+    20,
+    40,
+    61,
+    83,
+    106,
+    130,
+    155,
+    181,
+    208,
+    236,
+    265,
+    295,
+    326,
+    358,
+    391,
+    425,
+    460,
+    496,
+    533,
+    571,
+    610,
+    650,
+    691,
+    733,
+    776
+];
+const FARM_POWER = [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    12,
+    17,
+    24,
+    31,
+    40,
+    51,
+    64,
+    80,
+    100,
+    125,
+    154,
+    191,
+    235,
+    285,
+    356
+];
+const IRON_POWER = [
+    1,
+    3,
+    8,
+    15,
+    29,
+    53,
+    89,
+    137,
+    195,
+    262,
+    342,
+    439,
+    558,
+    704,
+    881,
+    1098,
+    1364,
+    1688,
+    2084,
+    2568,
+    3117,
+    3740,
+    4446,
+    5246,
+    6154
+];
+const FARM_WOOD = [
+    0,
+    140,
+    196,
+    294,
+    470,
+    846,
+    1608,
+    3217,
+    6435,
+    12870,
+    25740,
+    51480,
+    97813,
+    176063,
+    329934,
+    369733,
+    517626
+];
+const FARM_TIME = [
+    2,
+    150,
+    320,
+    380,
+    480,
+    620,
+    993,
+    1594,
+    1935,
+    2635,
+    3161,
+    3574,
+    4467,
+    5974,
+    7258,
+    9073,
+    10882
+];
+const BK = {
+    w: [
+        589,
+        825,
+        1124,
+        1733,
+        2770,
+        4991,
+        9483,
+        19000,
+        37933,
+        75866,
+        152000,
+        303464,
+        577000,
+        1040000,
+        1560000,
+        2180000,
+        3050000,
+        3970000,
+        5156653,
+        6700000,
+        8710000
+    ],
+    f: [
+        0,
+        471,
+        660,
+        990,
+        1580,
+        2852,
+        5419,
+        10800,
+        21676,
+        43352,
+        86700,
+        173408,
+        329000,
+        593000,
+        890000,
+        1250000,
+        1740000,
+        2270000,
+        2946659,
+        3830000,
+        4980000
+    ],
+    p: {
+        11: 14500,
+        12: 28901,
+        14: 98842,
+        15: 148264,
+        16: 207569,
+        17: 290597,
+        19: 491109,
+        20: 638000,
+        21: 830000
+    },
+    m: {
+        16: 51892,
+        17: 72649,
+        18: 94400,
+        19: 122777,
+        20: 160000,
+        21: 207000
+    },
+    t: [
+        99,
+        299,
+        710,
+        1349,
+        3406,
+        8009,
+        15769,
+        21453,
+        26494,
+        30893,
+        37967,
+        48194,
+        0,
+        71796,
+        87613,
+        108525,
+        135657
+    ]
+};
+const WALL_W = {
+    2: 2016,
+    3: 2822,
+    4: 4233,
+    5: 6773,
+    6: 12192,
+    7: 23166,
+    8: 46332,
+    9: 92665,
+    10: 185330,
+    11: 370660,
+    12: 741320,
+    13: 1410000,
+    14: 2540000,
+    15: 3802973,
+    16: 5324162,
+    17: 7453827,
+    18: 9689975,
+    19: 12596968,
+    20: 16376058,
+    29: 174000000
+};
+const WT = [
+    0,
+    423,
+    592,
+    889,
+    1422,
+    2561,
+    4866,
+    9733,
+    19466,
+    38932,
+    77864,
+    156000,
+    296000,
+    547444,
+    798888,
+    1182354,
+    1565821
+];
+const COK = {
+    castle: {
+        w: {
+            2: 2800,
+            3: 3900,
+            4: 5800,
+            5: 9400,
+            6: 16900,
+            7: 32000,
+            8: 64000,
+            9: 128000,
+            10: 257000,
+            16: 5400000,
+            17: 7600000,
+            21: 21800000,
+            30: 231000000
+        },
+        f: 'w',
+        p: {
+            11: 24000,
+            16: 519000,
+            17: 726000,
+            21: 2070000,
+            30: 22000000
+        },
+        m: {
+            16: 32000,
+            17: 45000,
+            21: 129000,
+            30: 1380000
+        },
+        t: {
+            2: 280,
+            3: 600,
+            4: 2400,
+            5: 4800,
+            6: 9600,
+            9: 51873,
+            16: 209413,
+            17: 250960,
+            21: 579916,
+            30: 1987200
+        }
+    },
+    wall: {
+        w: WALL_W,
+        f: 'w',
+        p: {
+            11: 11583,
+            12: 23166,
+            13: 44000,
+            14: 79200,
+            15: 118842,
+            16: 166380,
+            17: 232932,
+            18: 302811,
+            19: 393655,
+            20: 511751,
+            29: 5430000
+        },
+        m: {
+            16: 13865,
+            17: 19411,
+            18: 25234,
+            19: 32804,
+            20: 42645,
+            29: 452000
+        },
+        t: {
+            2: 299,
+            3: 790,
+            4: 1500,
+            5: 4201,
+            6: 10587,
+            7: 18060,
+            8: 25284,
+            9: 30340,
+            10: 36226,
+            11: 42009,
+            12: 50567,
+            13: 65089,
+            14: 75783,
+            15: 97322,
+            16: 121653,
+            17: 152903,
+            18: 186676,
+            19: 237821,
+            20: 286546,
+            29: 858223
+        }
+    },
+    farm: {
+        w: FARM_WOOD,
+        t: FARM_TIME
+    },
+    sawmill: {
+        f: FARM_WOOD,
+        t: FARM_TIME,
+        est: true
+    },
+    quarry: {
+        w: half(FARM_WOOD, 1.2),
+        f: half(FARM_WOOD, 1.2),
+        t: FARM_TIME,
+        est: true
+    },
+    mine: {
+        w: half(FARM_WOOD, 1.5),
+        f: half(FARM_WOOD, 1.5),
+        t: FARM_TIME,
+        est: true
+    },
+    barracks: BK,
+    hospital: {
+        w: [
+            203,
+            284,
+            397,
+            596,
+            955,
+            1720,
+            3270,
+            6530,
+            0,
+            26100,
+            32200,
+            64311,
+            122191,
+            220000,
+            0,
+            375000,
+            525391
+        ],
+        p: {
+            11: 3350,
+            12: 6699,
+            13: 12728,
+            14: 22900,
+            16: 39100,
+            17: 54728
+        },
+        m: {
+            16: 5860,
+            17: 8209
+        },
+        t: [
+            160,
+            272,
+            650,
+            700,
+            1005,
+            1810,
+            2965,
+            4152,
+            0,
+            5838,
+            7174,
+            8512,
+            11097,
+            13300,
+            0,
+            20394,
+            25268
+        ]
+    },
+    tent: {
+        w: [
+            255,
+            357,
+            499,
+            749,
+            0,
+            2159,
+            4102,
+            6531,
+            13063,
+            26126,
+            40392,
+            64311,
+            153491,
+            276284,
+            414000,
+            471410,
+            659974,
+            857966,
+            1120000
+        ],
+        p: {
+            11: 4207,
+            12: 6699,
+            13: 15988,
+            14: 28779,
+            15: 43200,
+            16: 49105,
+            17: 68747,
+            18: 89371,
+            19: 116000
+        },
+        m: {
+            16: 7365,
+            17: 10312,
+            18: 13405,
+            19: 17400
+        },
+        t: [
+            160,
+            252,
+            650,
+            700,
+            0,
+            1896,
+            3037,
+            4252,
+            4876,
+            5851,
+            7348,
+            8777,
+            10639,
+            13300,
+            16625,
+            20781,
+            25977,
+            32008,
+            37582
+        ]
+    },
+    drill: {
+        w: [
+            196,
+            274,
+            393,
+            577,
+            923,
+            1662,
+            3158,
+            6317,
+            12634,
+            25268,
+            50500,
+            101073,
+            192039,
+            345671,
+            518507,
+            726000,
+            1020000,
+            1321156,
+            1717503,
+            2232754
+        ],
+        f: [
+            98,
+            137,
+            192,
+            288,
+            461,
+            831,
+            1579,
+            3158,
+            6317,
+            12634,
+            25300,
+            50536,
+            96019,
+            172835,
+            259253,
+            363000,
+            508000,
+            660578,
+            858751,
+            1116377
+        ],
+        p: {
+            11: 6320,
+            12: 12634,
+            13: 24004,
+            14: 43208,
+            15: 64813,
+            16: 90700,
+            17: 127000,
+            19: 214687,
+            20: 279094
+        },
+        m: {
+            16: 22700,
+            17: 31800,
+            19: 53671,
+            20: 69773
+        },
+        t: FARM_TIME,
+        estT: true
+    },
+    depot: {
+        w: {
+            2: 1260,
+            3: 1760,
+            4: 2650,
+            5: 4230,
+            6: 7620,
+            7: 14500,
+            10: 116000,
+            11: 143000,
+            15: 1462681,
+            16: 1660000,
+            17: 2330000,
+            18: 3028117,
+            19: 3940000,
+            20: 5120000,
+            21: 6650000,
+            22: 8650000
+        },
+        p: {
+            11: 14900,
+            15: 152362,
+            16: 173000,
+            17: 243000,
+            19: 410000,
+            20: 533000,
+            21: 693000,
+            22: 901000
+        },
+        m: {
+            16: 26000,
+            17: 36400,
+            18: 47314,
+            19: 61500,
+            20: 80000,
+            21: 104000,
+            22: 135000
+        },
+        t: FARM_TIME,
+        estT: true
+    },
+    college: {
+        w: {
+            6: 8467,
+            10: 128701,
+            11: 171601,
+            12: 343203,
+            13: 625807,
+            14: 1173757,
+            15: 1760635,
+            16: 2112762,
+            17: 2957867,
+            18: 3845228,
+            20: 6498435,
+            21: 8500000,
+            23: 14300000,
+            24: 18600000,
+            25: 24100000,
+            26: 31400000,
+            27: 40800000,
+            28: 53000000,
+            29: 68900000,
+            30: 89600000
+        },
+        p: {
+            12: 28600,
+            13: 54340,
+            14: 97813,
+            15: 146635,
+            16: 176063,
+            17: 246488,
+            18: 320435,
+            19: 417000,
+            20: 541536,
+            21: 704000,
+            23: 1190000,
+            30: 7470000
+        },
+        m: {
+            16: 22007,
+            17: 30811,
+            18: 40054,
+            19: 52100,
+            20: 67692,
+            21: 88000,
+            27: 425000
+        },
+        t: FARM_TIME,
+        estT: true
+    },
+    embassy: {
+        w: {
+            11: 92793,
+            12: 185587,
+            13: 352616,
+            14: 625308,
+            15: 952000,
+            18: 1617238,
+            19: 2100000
+        },
+        p: {
+            11: 15465,
+            12: 30931,
+            13: 58769,
+            14: 108884,
+            15: 159000,
+            18: 269539,
+            19: 350000
+        },
+        m: {
+            18: 67384,
+            19: 87600
+        },
+        t: FARM_TIME,
+        estT: true
+    },
+    tower: {
+        w: WT,
+        p: {
+            11: 8110,
+            12: 16200,
+            13: 30800,
+            14: 57008,
+            15: 83217,
+            16: 123161,
+            17: 163106
+        },
+        m: {
+            16: 13000,
+            17: 24465
+        },
+        t: [
+            0,
+            113,
+            296,
+            562,
+            1350,
+            2900,
+            5569,
+            9359,
+            11314,
+            13248,
+            15898,
+            19423,
+            24279,
+            30498,
+            36677,
+            47051
+        ]
+    }
+};
+const TABLE_OF = [
+    'castle',
+    'sawmill',
+    'barracks',
+    'hospital',
+    'depot',
+    'farm',
+    'quarry',
+    'mine',
+    'college',
+    'barracks',
+    'barracks',
+    'barracks',
+    'wall',
+    'tower',
+    'embassy',
+    'drill',
+    'tent'
+];
+Object.assign(TABLE_OF, {
+    [MERCADO]: 'embassy',
+    [SALAO]: 'embassy',
+    [FERRARIA]: 'barracks',
+    [TAVERNA]: 'drill',
+    [POCO]: 'depot'
+});
+const TABLES = Object.fromEntries(Object.entries(COK).map(([k, d])=>[
+        k,
+        Object.fromEntries([
+            'w',
+            'f',
+            'p',
+            'm',
+            't'
+        ].map((c)=>{
+            const src = c === 'f' && d.f === 'w' ? d.w : d[c], from = c === 'p' ? 11 : c === 'm' ? 16 : 1;
+            const r = src ? series(src, from, c === 't' ? 1.2 : 1.3, 30, 1.1) : {
+                v: Array(MAX_LEVEL + 1).fill(0),
+                ok: Array(MAX_LEVEL + 1).fill(false)
+            };
+            if (d.est || c === 't' && d.estT) r.ok = r.ok.map(()=>false);
+            return [
+                c,
+                r
+            ];
+        }))
+    ]));
+const BALANCE = Object.freeze({
+    time: {
+        8: .08,
+        12: .35,
+        16: .6,
+        30: .6,
+        40: .45
+    },
+    cost: {
+        8: .12,
+        12: .15,
+        16: .16,
+        20: .13,
+        25: .09,
+        30: .065,
+        40: .04
+    },
+    upkeep: [
+        1,
+        1,
+        2,
+        2
+    ],
+    hoursStored: 10
+});
+function ramp(o, l) {
+    const k = Object.keys(o).map(Number).sort((a, b)=>a - b);
+    if (l <= k[0]) return o[k[0]];
+    for(let i = 1; i < k.length; i++)if (l <= k[i]) return o[k[i - 1]] + (o[k[i]] - o[k[i - 1]]) * (l - k[i - 1]) / (k[i] - k[i - 1]);
+    return o[k[k.length - 1]];
+}
+function levelCost(t, l) {
+    const d = TABLES[TABLE_OF[t]], f = ramp(BALANCE.cost, l), n = (c)=>Math.round(d[c].v[l] * f);
+    const livre = l === 1 && (t === 1 || t === 5);
+    return {
+        cost: livre ? [
+            0,
+            0,
+            0,
+            0
+        ] : [
+            n('w'),
+            n('f'),
+            n('p'),
+            n('m')
+        ],
+        sec: Math.max(2, Math.round(d.t.v[l] * ramp(BALANCE.time, l))),
+        confirmed: !(t >= 9 && t <= 11) && [
+            'w',
+            'f',
+            'p',
+            'm'
+        ].every((c)=>!d[c].v[l] || d[c].ok[l]),
+        timeConfirmed: !(t >= 9 && t <= 11) && !!d.t.ok[l]
+    };
+}
+const CASTLE_NEEDS = {
+    4: [
+        1,
+        3
+    ],
+    6: [
+        4,
+        4
+    ],
+    7: [
+        2,
+        6
+    ],
+    8: [
+        8,
+        7
+    ],
+    9: [
+        16,
+        8
+    ],
+    10: [
+        4,
+        9
+    ],
+    16: [
+        7,
+        15
+    ],
+    17: [
+        6,
+        16
+    ],
+    21: [
+        1,
+        20
+    ]
+};
+function typeRequirements(t, l) {
+    if (t === 0) return l < 2 ? [] : [
+        [
+            12,
+            l - 1
+        ],
+        ...CASTLE_NEEDS[l] ? [
+            CASTLE_NEEDS[l]
+        ] : []
+    ];
+    const req = [
+        [
+            0,
+            l
+        ]
+    ];
+    if (t === 3 && l > 1) req.push([
+        16,
+        l
+    ]);
+    if (t === 13 && l > 1) req.push([
+        5,
+        l
+    ]);
+    return req;
+}
+const PRODUCES = {
+    1: 0,
+    5: 1,
+    6: 2,
+    7: 3
+};
+const RATE_TABLE = [
+    series(FARM_RATE, 1, 1.05),
+    series(FARM_RATE, 1, 1.05),
+    series(IRON_RATE, 1, 1.06),
+    series(IRON_RATE.map((v)=>Math.round(v / 2)), 1, 1.06)
+];
+RATE_TABLE[3].ok = RATE_TABLE[3].ok.map(()=>false);
+const POWER_TABLE = {
+    farm: series(FARM_POWER, 1, 1.2),
+    sawmill: series(FARM_POWER, 1, 1.2),
+    quarry: series(IRON_POWER, 1, 1.2),
+    barracks: series([
+        12,
+        31,
+        64,
+        123,
+        234,
+        421,
+        707,
+        1094,
+        1550,
+        2087,
+        2719,
+        3492,
+        4437,
+        5592,
+        7002,
+        8726,
+        10833,
+        13407,
+        16553,
+        20397,
+        24756,
+        29700,
+        35306,
+        41663,
+        48871,
+        57046,
+        66317,
+        76829,
+        88750,
+        102269
+    ]),
+    hospital: series({
+        11: 424,
+        12: 544,
+        13: 692,
+        14: 872,
+        15: 1092
+    }, 1, 1.25),
+    depot: series([
+        7,
+        18,
+        38,
+        73,
+        139,
+        251,
+        421,
+        652,
+        923,
+        1243,
+        1620,
+        2081,
+        2644,
+        3331,
+        4172,
+        5199,
+        6454,
+        7988,
+        9863,
+        12153,
+        14750,
+        17696
+    ], 1, 1.2),
+    wall: series({
+        11: 3024,
+        12: 3883,
+        13: 4933,
+        14: 6217,
+        15: 7785
+    }, 1, 1.25),
+    embassy: series([
+        5,
+        15,
+        31,
+        60,
+        114,
+        205,
+        345,
+        534,
+        756,
+        1018
+    ], 1, 1.25)
+};
+function buildingPower(i, l) {
+    const p = POWER_TABLE[TABLE_OF[typeOf(i)]];
+    return l > 0 && p ? p.v[l] : 0;
+}
+function totalPower(s) {
+    return s.levels.reduce((a, l, i)=>a + buildingPower(i, l), 0);
+}
+const unitRate = (t, l)=>l > 0 && PRODUCES[t] !== undefined ? RATE_TABLE[PRODUCES[t]].v[l] : 0;
+function baseRate(s, res) {
+    return s.levels.reduce((a, l, i)=>a + (PRODUCES[typeOf(i)] === res ? unitRate(typeOf(i), l) : 0), 0);
+}
+const HOSPITAL_BEDS = 500;
+const TENT_VOLUME = series({
+    1: 10,
+    2: 10,
+    3: 20,
+    4: 20,
+    30: 150
+}, 1), TENT_SPEED = series({
+    1: 1,
+    2: 2,
+    3: 2,
+    4: 3,
+    30: 20
+}, 1);
+function tentBonus(s) {
+    return slotsOf(TENDA).reduce((a, i)=>{
+        const l = s.levels[i] || 0;
+        return l ? [
+            a[0] + TENT_VOLUME.v[l],
+            a[1] + TENT_SPEED.v[l] / 100
+        ] : a;
+    }, [
+        0,
+        0
+    ]);
+}
+function marchSize(s) {
+    const p = s.levels[15] || 0, m = RULES.marcha;
+    return Math.floor((m.porCastelo * s.levels[0] + m.porPraca * p + m.porPraca2 * p * p) * (1 + RULES.maestria.marchaPorNivel * (s.tech?.[15] || 0)));
+}
+function upkeepPerHour(s) {
+    let total = 0;
+    for(let k = 0; k < BALANCE.upkeep.length; k++){
+        let tropas = s.army[k];
+        for (const j of s.jobs)if (j.p && j.a) tropas += j.a[k] || 0;
+        total += BALANCE.upkeep[k] * (1 + RULES.tropa.sustentoPorDegrau * ((s.tier?.[k] || 1) - 1)) * tropas;
+    }
+    return Math.ceil(total);
+}
+function embassyHelp(l) {
+    return l ? {
+        times: l + 2,
+        sec: 30 + 3 * (l - 1)
+    } : {
+        times: 0,
+        sec: 0
+    };
+}
+const CITY_PLAN = {
+    "quadro": [
+        -1120,
+        -1340,
+        2240,
+        2480
+    ],
+    "castelo": {
+        "u": -15.0,
+        "v": -13.5,
+        "n": 5,
+        "h": 232
+    },
+    "fonte": {
+        "u": -1.6,
+        "v": -9.9,
+        "r": 1.75,
+        "h": 112
+    },
+    "portao": {
+        "u": 21.6,
+        "v": -0.25,
+        "larg": 3
+    },
+    "muro": {
+        "u": 21.6,
+        "v": 21.6,
+        "esp": 1.25,
+        "parapeito": 44
+    },
+    "escadas": [
+        {
+            "id": "real",
+            "u": -11.25,
+            "v": -9.75,
+            "du": 0.7071067811865476,
+            "dv": 0.7071067811865476,
+            "larg": 4.2,
+            "corr": 3.45,
+            "de": 232,
+            "ate": 112
+        },
+        {
+            "id": "avenida",
+            "u": 4.5,
+            "v": -0.25,
+            "du": 1,
+            "dv": 0,
+            "larg": 3.5,
+            "corr": 3.3,
+            "de": 112,
+            "ate": 0
+        },
+        {
+            "id": "sul",
+            "u": -6.2,
+            "v": 4.5,
+            "du": 0,
+            "dv": 1,
+            "larg": 3,
+            "corr": 2.0,
+            "de": 112,
+            "ate": 48
+        },
+        {
+            "id": "leste",
+            "u": 4.5,
+            "v": -13.3,
+            "du": 1,
+            "dv": 0,
+            "larg": 2.2,
+            "corr": 1.15,
+            "de": 112,
+            "ate": 72
+        },
+        {
+            "id": "encosta",
+            "u": -9.3,
+            "v": 11.7,
+            "du": 1,
+            "dv": 0,
+            "larg": 1.8,
+            "corr": 0.75,
+            "de": 72,
+            "ate": 48
+        },
+        {
+            "id": "campo",
+            "u": -3.35,
+            "v": 14.5,
+            "du": 0,
+            "dv": 1,
+            "larg": 1.9,
+            "corr": 1.4,
+            "de": 48,
+            "ate": 0
+        }
+    ],
+    "nos": [
+        [
+            -12.4,
+            -10.9,
+            232
+        ],
+        [
+            -11.25,
+            -9.75,
+            232
+        ],
+        [
+            -8.75,
+            -7.25,
+            112
+        ],
+        [
+            -6.4,
+            -4.2,
+            112
+        ],
+        [
+            -4.3,
+            -1.2,
+            112
+        ],
+        [
+            0.75,
+            -0.55,
+            112
+        ],
+        [
+            4.5,
+            -0.25,
+            112
+        ],
+        [
+            7.8,
+            -0.25,
+            0
+        ],
+        [
+            12.6,
+            -0.25,
+            0
+        ],
+        [
+            15.4,
+            -2.35,
+            0
+        ],
+        [
+            15.4,
+            1.85,
+            0
+        ],
+        [
+            18.2,
+            -0.25,
+            0
+        ],
+        [
+            21.4,
+            -0.25,
+            0
+        ],
+        [
+            26,
+            -0.25,
+            -10
+        ],
+        [
+            -4.75,
+            -7.4,
+            112
+        ],
+        [
+            -4.75,
+            -12.6,
+            112
+        ],
+        [
+            -1.4,
+            -13.75,
+            112
+        ],
+        [
+            0.55,
+            -7.35,
+            112
+        ],
+        [
+            4.5,
+            -13.3,
+            112
+        ],
+        [
+            5.65,
+            -13.3,
+            72
+        ],
+        [
+            8.5,
+            -13.2,
+            72
+        ],
+        [
+            -8.6,
+            0.45,
+            112
+        ],
+        [
+            -9.5,
+            0.45,
+            112
+        ],
+        [
+            -13.4,
+            -0.35,
+            112
+        ],
+        [
+            -16.95,
+            -0.35,
+            112
+        ],
+        [
+            -16.95,
+            6.7,
+            112
+        ],
+        [
+            -6.2,
+            1.2,
+            112
+        ],
+        [
+            -6.2,
+            4.5,
+            112
+        ],
+        [
+            -6.2,
+            6.5,
+            48
+        ],
+        [
+            -6.2,
+            8.5,
+            48
+        ],
+        [
+            -0.6,
+            8.5,
+            48
+        ],
+        [
+            3,
+            8.5,
+            48
+        ],
+        [
+            -3.45,
+            8.5,
+            48
+        ],
+        [
+            -3.35,
+            11.7,
+            48
+        ],
+        [
+            -1.6,
+            11.4,
+            48
+        ],
+        [
+            -3.35,
+            14.5,
+            48
+        ],
+        [
+            -3.35,
+            15.4,
+            0
+        ],
+        [
+            -6.3,
+            11.7,
+            48
+        ],
+        [
+            -8.55,
+            11.7,
+            48
+        ],
+        [
+            -9.3,
+            11.7,
+            72
+        ],
+        [
+            4.0,
+            15.4,
+            0
+        ],
+        [
+            11.55,
+            15.4,
+            0
+        ],
+        [
+            7.65,
+            15.4,
+            0
+        ],
+        [
+            7.65,
+            10.2,
+            0
+        ],
+        [
+            11.55,
+            10.85,
+            0
+        ],
+        [
+            -15.1,
+            15.4,
+            0
+        ],
+        [
+            -7.7,
+            15.4,
+            0
+        ],
+        [
+            15.4,
+            3.7,
+            0
+        ],
+        [
+            15.4,
+            17.6,
+            0
+        ],
+        [
+            15.4,
+            -4.3,
+            0
+        ],
+        [
+            15.4,
+            -13.4,
+            0
+        ],
+        [
+            15.4,
+            10.85,
+            0
+        ],
+        [
+            -9.6,
+            10.2,
+            72
+        ],
+        [
+            -16.3,
+            10.2,
+            72
+        ]
+    ],
+    "ruas": [
+        [
+            0,
+            1
+        ],
+        [
+            1,
+            2
+        ],
+        [
+            2,
+            3
+        ],
+        [
+            3,
+            4
+        ],
+        [
+            4,
+            5
+        ],
+        [
+            5,
+            6
+        ],
+        [
+            6,
+            7
+        ],
+        [
+            7,
+            8
+        ],
+        [
+            8,
+            9
+        ],
+        [
+            8,
+            10
+        ],
+        [
+            9,
+            11
+        ],
+        [
+            10,
+            11
+        ],
+        [
+            11,
+            12
+        ],
+        [
+            12,
+            13
+        ],
+        [
+            3,
+            14
+        ],
+        [
+            14,
+            15
+        ],
+        [
+            15,
+            16
+        ],
+        [
+            14,
+            17
+        ],
+        [
+            17,
+            5
+        ],
+        [
+            16,
+            18
+        ],
+        [
+            18,
+            19
+        ],
+        [
+            19,
+            20
+        ],
+        [
+            4,
+            26
+        ],
+        [
+            26,
+            21
+        ],
+        [
+            21,
+            22
+        ],
+        [
+            22,
+            23
+        ],
+        [
+            23,
+            24
+        ],
+        [
+            24,
+            25
+        ],
+        [
+            26,
+            27
+        ],
+        [
+            27,
+            28
+        ],
+        [
+            28,
+            29
+        ],
+        [
+            29,
+            32
+        ],
+        [
+            32,
+            30
+        ],
+        [
+            30,
+            31
+        ],
+        [
+            32,
+            33
+        ],
+        [
+            33,
+            35
+        ],
+        [
+            33,
+            34
+        ],
+        [
+            35,
+            36
+        ],
+        [
+            29,
+            37
+        ],
+        [
+            37,
+            38
+        ],
+        [
+            37,
+            33
+        ],
+        [
+            38,
+            39
+        ],
+        [
+            36,
+            40
+        ],
+        [
+            40,
+            42
+        ],
+        [
+            42,
+            41
+        ],
+        [
+            42,
+            43
+        ],
+        [
+            41,
+            44
+        ],
+        [
+            44,
+            51
+        ],
+        [
+            36,
+            46
+        ],
+        [
+            46,
+            45
+        ],
+        [
+            10,
+            47
+        ],
+        [
+            47,
+            51
+        ],
+        [
+            51,
+            48
+        ],
+        [
+            9,
+            49
+        ],
+        [
+            49,
+            50
+        ],
+        [
+            39,
+            52
+        ],
+        [
+            52,
+            53
+        ]
+    ],
+    "portas": [
+        [
+            19,
+            2.26,
+            -13.47,
+            2.39,
+            -15.15
+        ],
+        [
+            26,
+            -16.95,
+            -0.35,
+            -17.66,
+            -1.35
+        ],
+        [
+            25,
+            -12.15,
+            -0.09,
+            -11.9,
+            -1.35
+        ],
+        [
+            19,
+            2.75,
+            -13.43,
+            2.61,
+            -11.65
+        ],
+        [
+            26,
+            -15.2,
+            -0.35,
+            -15.2,
+            -1.35
+        ],
+        [
+            18,
+            0.61,
+            -5.14,
+            1.05,
+            -5.16
+        ],
+        [
+            4,
+            -0.76,
+            -0.74,
+            -1.01,
+            1.25
+        ],
+        [
+            27,
+            -16.95,
+            2.5,
+            -17.25,
+            2.5
+        ],
+        [
+            16,
+            -3.66,
+            -12.98,
+            -4.4,
+            -15.15
+        ],
+        [
+            27,
+            -16.95,
+            6.7,
+            -17.25,
+            6.7
+        ],
+        [
+            21,
+            6.71,
+            -13.26,
+            6.65,
+            -11.55
+        ],
+        [
+            21,
+            8.5,
+            -13.2,
+            9.17,
+            -12.35
+        ],
+        [
+            56,
+            -12.6,
+            10.2,
+            -12.6,
+            10.95
+        ],
+        [
+            56,
+            -16.1,
+            10.2,
+            -16.1,
+            10.95
+        ],
+        [
+            38,
+            -6.25,
+            10.25,
+            -6.53,
+            10.24
+        ],
+        [
+            38,
+            -6.25,
+            10.16,
+            -6.08,
+            10.16
+        ],
+        [
+            39,
+            -7.7,
+            11.7,
+            -7.7,
+            11.92
+        ],
+        [
+            40,
+            -4.9,
+            11.7,
+            -4.9,
+            11.92
+        ],
+        [
+            32,
+            -2.7,
+            8.5,
+            -2.7,
+            7.83
+        ],
+        [
+            33,
+            0.1,
+            8.5,
+            0.1,
+            7.83
+        ],
+        [
+            33,
+            2.9,
+            8.5,
+            2.9,
+            7.83
+        ],
+        [
+            51,
+            15.4,
+            4.0,
+            14.78,
+            4.0
+        ],
+        [
+            54,
+            15.4,
+            -4.5,
+            14.78,
+            -4.5
+        ],
+        [
+            51,
+            15.4,
+            4.0,
+            16.02,
+            4.0
+        ],
+        [
+            54,
+            15.4,
+            -10.3,
+            16.02,
+            -10.3
+        ],
+        [
+            51,
+            15.4,
+            6.8,
+            14.78,
+            6.8
+        ],
+        [
+            51,
+            15.4,
+            6.8,
+            16.02,
+            6.8
+        ],
+        [
+            54,
+            15.4,
+            -7.3,
+            14.78,
+            -7.3
+        ],
+        [
+            54,
+            15.4,
+            -13.1,
+            16.02,
+            -13.1
+        ],
+        [
+            45,
+            7.65,
+            10.6,
+            7.17,
+            10.6
+        ],
+        [
+            45,
+            7.65,
+            10.6,
+            8.12,
+            10.6
+        ],
+        [
+            54,
+            15.4,
+            -10.1,
+            14.78,
+            -10.1
+        ],
+        [
+            51,
+            15.4,
+            9.6,
+            16.02,
+            9.6
+        ],
+        [
+            45,
+            7.65,
+            13.6,
+            7.17,
+            13.6
+        ],
+        [
+            45,
+            7.65,
+            13.6,
+            8.12,
+            13.6
+        ],
+        [
+            52,
+            15.4,
+            12.4,
+            16.02,
+            12.4
+        ],
+        [
+            43,
+            6.0,
+            15.4,
+            6.0,
+            16.02
+        ],
+        [
+            44,
+            9.3,
+            15.4,
+            9.3,
+            16.02
+        ],
+        [
+            54,
+            15.4,
+            -12.9,
+            14.78,
+            -12.9
+        ],
+        [
+            42,
+            1.6,
+            15.4,
+            1.6,
+            16.02
+        ],
+        [
+            52,
+            15.4,
+            14.9,
+            14.78,
+            14.9
+        ],
+        [
+            42,
+            -1.3,
+            15.4,
+            -1.3,
+            16.02
+        ],
+        [
+            52,
+            15.4,
+            15.2,
+            16.02,
+            15.2
+        ],
+        [
+            48,
+            -6.4,
+            15.4,
+            -6.4,
+            16.02
+        ],
+        [
+            52,
+            15.4,
+            17.6,
+            14.78,
+            17.63
+        ],
+        [
+            49,
+            -9.3,
+            15.4,
+            -9.3,
+            16.02
+        ],
+        [
+            49,
+            -12.2,
+            15.4,
+            -12.2,
+            16.02
+        ],
+        [
+            49,
+            -15.1,
+            15.4,
+            -15.1,
+            16.02
+        ]
+    ],
+    "trono": 0,
+    "saida": 12,
+    "lotes": [
+        [
+            2.5,
+            -16.6,
+            2.9,
+            112,
+            1,
+            "principal",
+            "administrativo"
+        ],
+        [
+            -18.7,
+            -2.8,
+            2.9,
+            112,
+            1,
+            "principal",
+            "militar"
+        ],
+        [
+            -11.6,
+            -2.8,
+            2.9,
+            112,
+            2,
+            "principal",
+            "militar"
+        ],
+        [
+            2.5,
+            -10.2,
+            2.9,
+            112,
+            3,
+            "principal",
+            "administrativo"
+        ],
+        [
+            -15.2,
+            -2.8,
+            2.9,
+            112,
+            3,
+            "principal",
+            "militar"
+        ],
+        [
+            2.5,
+            -5.2,
+            2.9,
+            112,
+            3,
+            "principal",
+            "administrativo"
+        ],
+        [
+            -1.2,
+            2.7,
+            2.9,
+            112,
+            4,
+            "principal",
+            "administrativo"
+        ],
+        [
+            -18.7,
+            2.5,
+            2.9,
+            112,
+            4,
+            "principal",
+            "militar"
+        ],
+        [
+            -4.9,
+            -16.6,
+            2.9,
+            112,
+            5,
+            "principal",
+            "administrativo"
+        ],
+        [
+            -18.7,
+            6.7,
+            2.9,
+            112,
+            6,
+            "principal",
+            "militar"
+        ],
+        [
+            6.6,
+            -10.1,
+            2.9,
+            72,
+            7,
+            "principal",
+            "administrativo"
+        ],
+        [
+            10.3,
+            -10.9,
+            2.9,
+            72,
+            8,
+            "principal",
+            "administrativo"
+        ],
+        [
+            -12.6,
+            12.4,
+            2.9,
+            72,
+            8,
+            "principal",
+            "militar"
+        ],
+        [
+            -16.1,
+            12.4,
+            2.9,
+            72,
+            10,
+            "principal",
+            "militar"
+        ],
+        [
+            -7.7,
+            10.2,
+            2.35,
+            48,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -4.9,
+            10.2,
+            2.35,
+            48,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -7.7,
+            13.1,
+            2.35,
+            48,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -4.9,
+            13.1,
+            2.35,
+            48,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -2.7,
+            6.65,
+            2.35,
+            48,
+            2,
+            "produtivo",
+            "economico"
+        ],
+        [
+            0.1,
+            6.65,
+            2.35,
+            48,
+            3,
+            "produtivo",
+            "economico"
+        ],
+        [
+            2.9,
+            6.65,
+            2.35,
+            48,
+            4,
+            "produtivo",
+            "economico"
+        ],
+        [
+            13.6,
+            4.0,
+            2.35,
+            0,
+            6,
+            "produtivo",
+            "economico"
+        ],
+        [
+            13.6,
+            -4.5,
+            2.35,
+            0,
+            6,
+            "produtivo",
+            "economico"
+        ],
+        [
+            17.2,
+            4.0,
+            2.35,
+            0,
+            8,
+            "produtivo",
+            "economico"
+        ],
+        [
+            17.2,
+            -10.3,
+            2.35,
+            0,
+            10,
+            "produtivo",
+            "economico"
+        ],
+        [
+            13.6,
+            6.8,
+            2.35,
+            0,
+            10,
+            "produtivo",
+            "economico"
+        ],
+        [
+            17.2,
+            6.8,
+            2.35,
+            0,
+            12,
+            "produtivo",
+            "economico"
+        ],
+        [
+            13.6,
+            -7.3,
+            2.35,
+            0,
+            12,
+            "produtivo",
+            "economico"
+        ],
+        [
+            17.2,
+            -13.1,
+            2.35,
+            0,
+            14,
+            "produtivo",
+            "economico"
+        ],
+        [
+            6.0,
+            10.6,
+            2.35,
+            0,
+            14,
+            "produtivo",
+            "economico"
+        ],
+        [
+            9.3,
+            10.6,
+            2.35,
+            0,
+            16,
+            "produtivo",
+            "economico"
+        ],
+        [
+            13.6,
+            -10.1,
+            2.35,
+            0,
+            16,
+            "produtivo",
+            "economico"
+        ],
+        [
+            17.2,
+            9.6,
+            2.35,
+            0,
+            18,
+            "produtivo",
+            "economico"
+        ],
+        [
+            6.0,
+            13.6,
+            2.35,
+            0,
+            18,
+            "produtivo",
+            "economico"
+        ],
+        [
+            9.3,
+            13.6,
+            2.35,
+            0,
+            20,
+            "produtivo",
+            "economico"
+        ],
+        [
+            17.2,
+            12.4,
+            2.35,
+            0,
+            20,
+            "produtivo",
+            "economico"
+        ],
+        [
+            6.0,
+            17.2,
+            2.35,
+            0,
+            20,
+            "produtivo",
+            "economico"
+        ],
+        [
+            9.3,
+            17.2,
+            2.35,
+            0,
+            22,
+            "produtivo",
+            "economico"
+        ],
+        [
+            13.6,
+            -12.9,
+            2.35,
+            0,
+            22,
+            "produtivo",
+            "economico"
+        ],
+        [
+            1.6,
+            17.2,
+            2.35,
+            0,
+            22,
+            "produtivo",
+            "economico"
+        ],
+        [
+            13.6,
+            14.9,
+            2.35,
+            0,
+            24,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -1.3,
+            17.2,
+            2.35,
+            0,
+            24,
+            "produtivo",
+            "economico"
+        ],
+        [
+            17.2,
+            15.2,
+            2.35,
+            0,
+            24,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -6.4,
+            17.2,
+            2.35,
+            0,
+            26,
+            "produtivo",
+            "economico"
+        ],
+        [
+            13.6,
+            17.7,
+            2.35,
+            0,
+            26,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -9.3,
+            17.2,
+            2.35,
+            0,
+            28,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -12.2,
+            17.2,
+            2.35,
+            0,
+            28,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -15.1,
+            17.2,
+            2.35,
+            0,
+            30,
+            "produtivo",
+            "economico"
+        ]
+    ],
+    "decor": [
+        [
+            "Jardim da Rainha",
+            -18.9,
+            -10.2,
+            1.7,
+            3.4,
+            232
+        ],
+        [
+            "Jardim do Rei",
+            -11.6,
+            -17.3,
+            3.4,
+            1.7,
+            232
+        ],
+        [
+            "Fonte Real",
+            -1.6,
+            -9.9,
+            5.2,
+            5.6,
+            112
+        ],
+        [
+            "Mirante da Cachoeira",
+            -1.2,
+            -17.0,
+            3.0,
+            2.6,
+            112
+        ],
+        [
+            "Pra\u00e7a do Rei Fundador",
+            -1.9,
+            -3.9,
+            4.3,
+            4.3,
+            112
+        ],
+        [
+            "P\u00e1tio de Treino",
+            -13.7,
+            5.0,
+            5.6,
+            4.6,
+            112
+        ],
+        [
+            "Grande Carvalho",
+            1.1,
+            11.2,
+            4.4,
+            4.3,
+            48
+        ],
+        [
+            "Memorial dos Guerreiros",
+            8.3,
+            -15.9,
+            5.4,
+            3.6,
+            72
+        ],
+        [
+            "Largo do Cavaleiro",
+            15.4,
+            -0.25,
+            5.2,
+            5.2,
+            0
+        ],
+        [
+            "Jardim do Espelho",
+            17.2,
+            -6.1,
+            2.7,
+            5.2,
+            0
+        ],
+        [
+            "Colunata dos Her\u00f3is",
+            13.6,
+            10.85,
+            2.7,
+            5.0,
+            0
+        ],
+        [
+            "Jardim de Pedra",
+            -3.9,
+            17.5,
+            2.3,
+            2.0,
+            0
+        ],
+        [
+            "Recanto do Outono",
+            17.2,
+            18.1,
+            2.8,
+            2.4,
+            0
+        ]
+    ]
+};
+const cellX = 32, cellY = 20, CITY_LAYOUT_REVISION = 12, FIXED_LOT = 0;
+const CITY_LOTS = CITY_PLAN.lotes.map(([u, v, n, h, nivel, uso, bairro], k)=>({
+        id: k + 1,
+        u,
+        v,
+        n,
+        h,
+        nivel,
+        uso,
+        bairro
+    }));
+const CITY_DECOR = CITY_PLAN.decor.map(([nome, u, v, du, dv, h], k)=>({
+        id: k + 1,
+        nome,
+        u,
+        v,
+        du,
+        dv,
+        h
+    }));
+const UNLOCK_LEVELS = [
+    ...new Set(CITY_LOTS.map((l)=>l.nivel))
+].sort((a, b)=>a - b), TERRITORY_COMPLETE = UNLOCK_LEVELS[UNLOCK_LEVELS.length - 1];
+const cityLot = (id)=>Number.isInteger(id) && id > 0 ? CITY_LOTS[id - 1] : undefined;
+function parcelPoint(u, v, h = 0) {
     return [
-        (u - v) * cellX - 55,
-        (u + v - gridCount) * cellY
+        (u - v) * cellX,
+        (u + v) * cellY - h
     ];
 }
 function parcelInverse(x, y) {
-    const a = (x + 55) / cellX, b = y / cellY + gridCount;
     return [
-        (a + b) / 2,
-        (b - a) / 2
+        (x / cellX + y / cellY) / 2,
+        (y / cellY - x / cellX) / 2
     ];
 }
-function pointInCity(u, v) {
-    let inside = false;
-    for(let i = 0, j = cityOutline.length - 1; i < cityOutline.length; j = i++){
-        const [a, b] = cityOutline[i], [c, d] = cityOutline[j];
-        if (b > v !== d > v && u < (c - a) * (v - b) / (d - b) + a) inside = !inside;
-    }
-    return inside;
+function cityDistrict(level) {
+    const n = Math.max(1, Number(level) || 1);
+    let d = 0;
+    while(d < UNLOCK_LEVELS.length - 1 && n >= UNLOCK_LEVELS[d + 1])d++;
+    return d;
 }
-function cityInside(u, v) {
-    return [
-        [
-            -.75,
-            -.75
-        ],
-        [
-            .75,
-            -.75
-        ],
-        [
-            -.75,
-            .75
-        ],
-        [
-            .75,
-            .75
-        ]
-    ].every(([a, b])=>pointInCity(u + a, v + b));
+function nextCityUnlock(level) {
+    return level >= TERRITORY_COMPLETE ? null : UNLOCK_LEVELS.find((l)=>l > level);
 }
-function cityStreamU(v) {
-    return cityMid - 17.6 + 2.6 * Math.sin((v - 8) * .14) + 1.25 * Math.sin(v * .31);
-}
-function cityStreamHalf(v) {
-    return .68 + .18 * (1 + Math.sin(v * .21 + .2));
-}
-function cityWater(u, v) {
-    return Math.abs(u - cityStreamU(v)) < cityStreamHalf(v) + .7 || ((u - cityPond[0]) / 3.1) ** 2 + ((v - cityPond[1]) / 2.5) ** 2 < 1;
-}
-function cityCrossing(u, v) {
-    return cityBridges.some((b)=>Math.abs(v - b) <= .5) && Math.abs(u - cityStreamU(v)) < cityStreamHalf(v) + 1.4;
-}
-function cityMeasure(u, v) {
-    const a = u - cityMid, b = v - (cityMid - 1), t = Math.atan2(b, a);
-    return Math.hypot(a, b) / (1 + .11 * Math.sin(3 * t + .65) + .065 * Math.cos(5 * t - 1) + .045 * Math.sin(8 * t + .3));
-}
-const cityGroundCells = [], cityRevealThresholds = [];
-for(let u = 0; u < gridCount; u++)for(let v = 0; v < gridCount; v++){
-    if (cityInside(u + .5, v + .5) && !cityWater(u + .5, v + .5)) cityGroundCells.push({
-        u,
-        v,
-        d: cityMeasure(u + .5, v + .5)
-    });
-}
-const cityDistances = cityGroundCells.map((p)=>p.d).sort((a, b)=>a - b);
-const initialGround = Math.min(cityDistances.length - 16, Math.max(1050, Math.floor(cityDistances.length * .17)));
-for(let d = 0; d <= 15; d++)cityRevealThresholds.push(d === 15 ? Math.max(...cityDistances) + 2 : cityDistances[Math.min(cityDistances.length - 1, Math.floor(initialGround + (cityDistances.length - 1 - initialGround) * d / 15))] + .00001);
-function cityRevealRadius(level) {
-    return cityRevealThresholds[cityDistrict(level)];
-}
-function cityVisible(u, v, level) {
-    return level >= 40 || cityMeasure(u, v) <= cityRevealRadius(level);
-}
-const cityBuildMask = new Uint8Array(gridCount * gridCount).fill(255), cityWalkMask = new Uint8Array(gridCount * gridCount).fill(255), cityLotsByDistrict = Array(16).fill(0);
-function unlockDistrict(d) {
-    const i = cityRevealThresholds.findIndex((r)=>d <= r);
-    return i < 0 ? 15 : i;
-}
-for(let u = 0; u < gridCount; u++)for(let v = 0; v < gridCount; v++){
-    const a = u + .5, b = v + .5, key = u * gridCount + v;
-    if (!cityInside(a, b)) continue;
-    const dist = unlockDistrict(cityMeasure(a, b)), water = cityWater(a, b);
-    if (!water) {
-        cityBuildMask[key] = dist;
-        for(let l = dist; l < 16; l++)cityLotsByDistrict[l]++;
-    }
-    if (!water || cityCrossing(a, b)) cityWalkMask[key] = dist;
-}
-function cityCell(u, v, level = 40, walk = false) {
-    if (!Number.isInteger(u) || !Number.isInteger(v) || u < 0 || v < 0 || u >= gridCount || v >= gridCount) return false;
-    return (walk ? cityWalkMask : cityBuildMask)[u * gridCount + v] <= cityDistrict(level);
-}
-function parcelGround(u, v, level = 40) {
-    return cityCell(u, v, level);
-}
-function cityWalkable(u, v, level = 40) {
-    return cityCell(u, v, level, true);
+function lotUnlocked(id, level) {
+    const l = cityLot(id);
+    return !!l && level >= l.nivel;
 }
 function cityUnlockedLots(level) {
-    return cityLotsByDistrict[cityDistrict(level)];
+    return CITY_LOTS.filter((l)=>level >= l.nivel).length;
 }
-function requiredCityLevel(u, v) {
-    if (!parcelGround(u, v, 40)) return null;
-    if (parcelGround(u, v, 1)) return 1;
-    for(let l = 12; l <= 40; l += 2)if (parcelGround(u, v, l)) return l;
-    return null;
+function requiredCityLevel(id) {
+    return cityLot(id)?.nivel ?? null;
 }
-function parcelCells(i, p) {
-    const out = [], n = parcelSizes[i];
-    for(let a = 0; a < n; a++)for(let b = 0; b < n; b++)out.push([
-        p[0] + a,
-        p[1] + b
-    ]);
-    return out;
-}
+const lotName = (id)=>{
+    if (id < 0) return 'Anexo · ' + names[-id];
+    const l = cityLot(id);
+    return l ? ({
+        administrativo: 'Bairro dos ofícios',
+        militar: 'Pátio das armas',
+        economico: 'Bairro dos produtores'
+    })[l.bairro] + ' · lote ' + id : 'Lugar fixo';
+};
 function parcelActive(s, i) {
     return s.levels[i] > 0 || s.jobs.some((j)=>j.kind === 'build' && j.i === i);
 }
-const desiredSites = [
-    [
-        -55,
-        -128
-    ],
-    [
-        -330,
-        100
-    ],
-    [
-        250,
-        -128
-    ],
-    [
-        -330,
-        -175
-    ],
-    [
-        290,
-        -285
-    ],
-    [
-        -245,
-        335
-    ],
-    [
-        255,
-        335
-    ],
-    [
-        430,
-        110
-    ],
-    [
-        -55,
-        -340
-    ],
-    [
-        -515,
-        35
-    ],
-    [
-        -370,
-        230
-    ],
-    [
-        390,
-        240
-    ],
-    [
-        -55,
-        325
-    ],
-    [
-        -360,
-        -350
-    ],
-    [
-        -440,
-        -190
-    ],
-    [
-        110,
-        160
-    ]
-];
-const parcelDefaults = desiredSites.map(([x, y], i)=>parcelInverse(x, y).map((v)=>Math.round(v - parcelSizes[i] / 2)));
-const throneLot = parcelDefaults[0];
-function parcelFit(s, i, p) {
-    if (!Array.isArray(p) || p.length !== 2 || !p.every(Number.isInteger) || !Number.isInteger(i) || i < 0 || i >= parcelSizes.length) return false;
-    if (i === 0 && (p[0] !== throneLot[0] || p[1] !== throneLot[1])) return false;
-    const cells = parcelCells(i, p);
-    if (!cells.every(([u, v])=>parcelGround(u, v, s.levels[0]))) return false;
-    return !s.layout.some((q, k)=>k !== i && q && parcelActive(s, k) && cells.some(([u, v])=>u >= q[0] && v >= q[1] && u < q[0] + parcelSizes[k] && v < q[1] + parcelSizes[k]));
+function lotOwner(s, id) {
+    return s.layout ? s.layout.findIndex((p, k)=>p === id && k !== 0 && k !== 12 && parcelActive(s, k)) : -1;
 }
-function suggestParcel(s, i, preferred = parcelDefaults[i]) {
-    if (i === 0) return parcelFit(s, 0, throneLot) ? throneLot.slice() : null;
-    const n = parcelSizes[i], p = preferred.map((v)=>Math.max(0, Math.min(gridCount - n, Math.round(v))));
-    if (parcelFit(s, i, p)) return p;
-    let best = null, dist = Infinity;
-    for(let u = 0; u <= gridCount - n; u++)for(let v = 0; v <= gridCount - n; v++){
-        const d = (u - p[0]) ** 2 + (v - p[1]) ** 2;
-        if (d < dist && parcelFit(s, i, [
-            u,
-            v
-        ])) {
-            dist = d;
-            best = [
-                u,
-                v
-            ];
+const lotUse = (i)=>UNIT_UNLOCKS[typeOf(i)] ? 'produtivo' : 'principal';
+const lotsOpen = (uso, nivel)=>CITY_LOTS.filter((l)=>l.uso === uso && nivel >= l.nivel).length;
+const typeActive = (s, t)=>slotsOf(t).some((i)=>parcelActive(s, i));
+function reservedTypes(s, i) {
+    return Object.keys(UNIT_UNLOCKS).map(Number).filter((t)=>t !== typeOf(i) && UNLOCKS[t].nivel <= s.levels[0] + 1 && !typeActive(s, t));
+}
+function lotRoom(s, i) {
+    const uso = lotUse(i), donos = new Set((s.layout || []).filter((p, k)=>p > 0 && k !== i)), usadas = names.reduce((n, _, k)=>n + (k !== i && k !== 0 && k !== 12 && lotUse(k) === uso && parcelActive(s, k) && !(s.layout?.[k] < 0) ? 1 : 0), 0);
+    const livres = s.layout ? CITY_LOTS.filter((l)=>l.uso === uso && s.levels[0] >= l.nivel && !donos.has(l.id)).length : Math.max(0, lotsOpen(uso, s.levels[0]) - usadas);
+    const primeira = !typeActive(s, typeOf(i)), reserva = uso === 'produtivo' && !primeira ? reservedTypes(s, i) : [];
+    return {
+        livres,
+        primeira,
+        reserva,
+        cabe: primeira || livres > reserva.length
+    };
+}
+function nextLotLevel(uso, nivel) {
+    const l = CITY_LOTS.filter((l)=>l.uso === uso && l.nivel > nivel).map((l)=>l.nivel);
+    return l.length ? Math.min(...l) : null;
+}
+function parcelFit(s, i, id) {
+    if (!Number.isInteger(i) || i < 0 || i >= names.length) return false;
+    if (i === 0 || i === 12) return id === FIXED_LOT;
+    const l = cityLot(id);
+    if (!l || l.uso !== lotUse(i)) return false;
+    const k = lotOwner(s, id);
+    if (k >= 0 && k !== i) return false;
+    const obra = !parcelActive(s, i), vaga = obra ? lotRoom(s, i) : null;
+    if (vaga && !vaga.cabe) return false;
+    if (s.levels[0] >= l.nivel) return true;
+    return !!vaga && vaga.primeira && !vaga.livres && id === firstClosedLot(s, l.uso);
+}
+const placeFit = parcelFit;
+function firstClosedLot(s, uso) {
+    return CITY_LOTS.filter((l)=>l.uso === uso && lotOwner(s, l.id) < 0).sort((a, b)=>a.nivel - b.nivel || a.id - b.id)[0]?.id ?? null;
+}
+const MILITARY_TYPES = [
+    2,
+    9,
+    10,
+    11,
+    13,
+    15,
+    SALAO,
+    FERRARIA
+];
+function lotTaste(i, l) {
+    return l.uso === 'produtivo' || l.bairro === 'militar' === MILITARY_TYPES.includes(typeOf(i)) ? 0 : 8;
+}
+function suggestParcel(s, i, alvo = null, travados = false) {
+    if (i === 0 || i === 12) return FIXED_LOT;
+    let melhor = null, nota = Infinity;
+    const uso = lotUse(i);
+    for (const l of CITY_LOTS){
+        if (l.uso !== uso || !travados && !parcelFit(s, i, l.id) || lotOwner(s, l.id) >= 0 && lotOwner(s, l.id) !== i) continue;
+        const n = lotTaste(i, l) + (alvo ? Math.hypot(l.u - alvo[0], l.v - alvo[1]) : l.id * .01) + (s.levels[0] < l.nivel ? 200 + l.nivel : l.nivel * .001);
+        if (n < nota - 1e-9) {
+            nota = n;
+            melhor = l.id;
         }
     }
-    return best;
+    return melhor;
 }
-function legacyGround(u, v) {
-    if (!Number.isInteger(u) || !Number.isInteger(v) || u < 0 || v < 0 || u >= 26 || v >= 26) return false;
-    return [
-        [
-            u,
-            v
-        ],
-        [
-            u + 1,
-            v
-        ],
-        [
-            u,
-            v + 1
-        ],
-        [
-            u + 1,
-            v + 1
-        ]
-    ].every(([a, b])=>{
-        const x = (a - b) * cellX - 55, y = (a + b - 26) * cellY;
-        return x >= -385 && x <= 280 && Math.abs(y) <= 490 && (Math.abs(y) < 380 || x >= -235 && x <= 155);
-    });
+function releaseLot(s, i) {
+    if (!s.layout) return;
+    const lote = s.layout[i], anexos = s.layout.map((p, k)=>p === -i && i > 0 ? k : -1).filter((k)=>k >= 0);
+    s.layout[i] = null;
+    if (anexos.length) {
+        s.layout[anexos[0]] = lote;
+        for (const k of anexos.slice(1))s.layout[k] = -anexos[0];
+    }
 }
-function legacyWardGround(u, v, level) {
-    const r = 14 + Math.floor(24 * cityDistrict(level) / 15), lo = 40 - r, hi = 40 + r;
-    return u >= lo + 1 && v >= lo + 1 && u < hi - 1 && v < hi - 1;
+const annexesOf = (s, i)=>s.layout ? s.layout.map((p, k)=>i > 0 && p === -i ? k : -1).filter((k)=>k >= 0) : [];
+const OLD_GRIDS = [
+    [
+        10,
+        100,
+        50
+    ],
+    [
+        7,
+        100,
+        84
+    ],
+    [
+        4,
+        52,
+        36
+    ],
+    [
+        3,
+        40,
+        40
+    ],
+    [
+        0,
+        13,
+        13
+    ]
+];
+const LOTS_11 = [
+    [
+        -4.9,
+        -16.6
+    ],
+    [
+        -1.2,
+        -16.6
+    ],
+    [
+        2.5,
+        -16.6
+    ],
+    [
+        2.5,
+        -10.2
+    ],
+    [
+        2.5,
+        -5.2
+    ],
+    [
+        -1.2,
+        2.7
+    ],
+    [
+        -11.6,
+        -2.6
+    ],
+    [
+        -15.1,
+        -2.6
+    ],
+    [
+        -18.6,
+        -2.6
+    ],
+    [
+        -11.7,
+        3.7
+    ],
+    [
+        -15.1,
+        3.7
+    ],
+    [
+        -18.6,
+        3.7
+    ],
+    [
+        -14.2,
+        7.3
+    ],
+    [
+        -17.8,
+        7.3
+    ],
+    [
+        -2.9,
+        6.6
+    ],
+    [
+        0,
+        6.6
+    ],
+    [
+        2.9,
+        6.6
+    ],
+    [
+        -7.7,
+        10.2
+    ],
+    [
+        -4.9,
+        10.2
+    ],
+    [
+        -1.8,
+        10.2
+    ],
+    [
+        1,
+        10.2
+    ],
+    [
+        -7.7,
+        13.2
+    ],
+    [
+        -4.9,
+        13.2
+    ],
+    [
+        -1.6,
+        13.2
+    ],
+    [
+        1.1,
+        13.2
+    ],
+    [
+        -16.6,
+        11.9
+    ],
+    [
+        -13.8,
+        11.9
+    ],
+    [
+        -11,
+        11.9
+    ],
+    [
+        13.6,
+        3.7
+    ],
+    [
+        13.6,
+        -4.3
+    ],
+    [
+        17.2,
+        3.7
+    ],
+    [
+        17.2,
+        -4.3
+    ],
+    [
+        6.4,
+        -9.4
+    ],
+    [
+        9.9,
+        -10.0
+    ],
+    [
+        6.4,
+        -16.9
+    ],
+    [
+        9.9,
+        -16.9
+    ],
+    [
+        7.4,
+        -13.2
+    ],
+    [
+        13.6,
+        -7.1
+    ],
+    [
+        17.2,
+        -7.1
+    ],
+    [
+        13.6,
+        6.5
+    ],
+    [
+        17.2,
+        6.5
+    ],
+    [
+        13.6,
+        9.3
+    ],
+    [
+        17.2,
+        9.3
+    ],
+    [
+        13.6,
+        -9.9
+    ],
+    [
+        17.2,
+        -9.9
+    ],
+    [
+        13.6,
+        -12.7
+    ],
+    [
+        17.2,
+        -12.7
+    ],
+    [
+        6.0,
+        10.6
+    ],
+    [
+        9.2,
+        10.6
+    ],
+    [
+        6.0,
+        13.6
+    ],
+    [
+        9.2,
+        13.6
+    ],
+    [
+        13.6,
+        12.1
+    ],
+    [
+        17.2,
+        12.1
+    ],
+    [
+        6.0,
+        17.2
+    ],
+    [
+        9.2,
+        17.2
+    ],
+    [
+        1.6,
+        17.2
+    ],
+    [
+        -1.4,
+        17.2
+    ],
+    [
+        -6.2,
+        17.2
+    ],
+    [
+        -9.2,
+        17.2
+    ],
+    [
+        13.6,
+        14.9
+    ],
+    [
+        17.2,
+        14.9
+    ],
+    [
+        13.6,
+        17.6
+    ],
+    [
+        17.2,
+        17.6
+    ],
+    [
+        -12.2,
+        17.2
+    ],
+    [
+        -15.2,
+        17.2
+    ],
+    [
+        13.6,
+        -15.6
+    ]
+];
+function arrangeCity(s, alvos) {
+    const next = Array(names.length).fill(null), copia = {
+        ...s,
+        layout: next
+    }, ativos = names.map((_, i)=>i).filter((i)=>i && i !== 12 && parcelActive(s, i));
+    for (const i of [
+        0,
+        12
+    ])if (parcelActive(s, i)) next[i] = FIXED_LOT;
+    const nivel = (i)=>s.levels[i] || 0, longe = (i)=>{
+        const a = alvos?.get(i);
+        return a ? Math.hypot(a[0], a[1]) : 0;
+    }, unicas = ativos.filter((i)=>lotUse(i) === 'principal').sort((a, b)=>longe(a) - longe(b) || a - b);
+    const ordem = (i)=>slotsOf(typeOf(i)).indexOf(i), repetidas = ativos.filter((i)=>lotUse(i) === 'produtivo').sort((a, b)=>nivel(b) - nivel(a) || ordem(a) - ordem(b) || a - b), vistos = new Set(), primeiras = repetidas.filter((i)=>!vistos.has(typeOf(i)) && vistos.add(typeOf(i)));
+    for (const i of [
+        ...unicas,
+        ...primeiras,
+        ...repetidas.filter((i)=>!primeiras.includes(i))
+    ]){
+        const lote = suggestParcel(copia, i, alvos?.get(i) ?? null, true);
+        if (lote !== null) {
+            next[i] = lote;
+            continue;
+        }
+        const donos = slotsOf(typeOf(i)).filter((k)=>next[k] > 0).sort((a, b)=>annexesOf(copia, a).length - annexesOf(copia, b).length || a - b);
+        if (!donos.length) throw Error('SAVE');
+        next[i] = -donos[0];
+    }
+    return next;
 }
 function migrateCityLayout(s) {
     if (s.layout === undefined || s.cityLayoutRevision === CITY_LAYOUT_REVISION) return false;
-    const rev = s.cityLayoutRevision;
-    if (![
-        undefined,
-        2,
-        3
-    ].includes(rev) || !Array.isArray(s.layout) || s.layout.length !== names.length) throw Error('SAVE');
-    const oldSizes = [
-        rev === 2 || rev === 3 ? 5 : 3,
-        ...parcelSizes.slice(1)
-    ], old = s.layout.map((p)=>Array.isArray(p) ? p.slice() : p), seen = new Set();
-    oldSizes[13] = 1;
-    for(let i = 0; i < old.length; i++){
-        const p = old[i];
+    const rev = s.cityLayoutRevision ?? 0, antigo = s.layout;
+    if (!Number.isInteger(rev) || rev < 0 || rev >= CITY_LAYOUT_REVISION || !Array.isArray(antigo) || antigo.length !== names.length) throw Error('SAVE');
+    const alvos = new Map(), vistos = new Set(), [, centro, meio] = OLD_GRIDS.find((g)=>rev >= g[0]);
+    for(let i = 0; i < antigo.length; i++){
+        const p = antigo[i];
         if (!parcelActive(s, i)) {
             if (p !== null) throw Error('SAVE');
             continue;
         }
-        if (!Array.isArray(p) || p.length !== 2 || !p.every(Number.isInteger)) throw Error('SAVE');
-        for(let a = 0; a < oldSizes[i]; a++)for(let b = 0; b < oldSizes[i]; b++){
-            const u = p[0] + a, v = p[1] + b, key = u + ',' + v;
-            if (!(rev === 3 ? legacyWardGround(u, v, s.levels[0]) : legacyGround(u, v)) || seen.has(key)) throw Error('SAVE');
-            seen.add(key);
+        if (rev === 11) {
+            if (i === 0 || i === 12) {
+                if (p !== FIXED_LOT) throw Error('SAVE');
+                continue;
+            }
+            if (!Number.isInteger(p) || !LOTS_11[p - 1] || vistos.has(p)) throw Error('SAVE');
+            vistos.add(p);
+            alvos.set(i, LOTS_11[p - 1]);
+            continue;
         }
-    }
-    const next = Array(names.length).fill(null), copy = {
-        ...s,
-        layout: next
-    };
-    next[0] = suggestParcel(copy, 0);
-    if (!next[0]) throw Error('SAVE');
-    const moved = [];
-    for(let i = 1; i < old.length; i++)if (old[i]) {
-        const p = old[i].map((v)=>v + (rev === 3 ? cityMid - 40 : oldShift));
-        if (parcelFit(copy, i, p)) next[i] = p;
-        else moved.push([
-            i,
-            p
+        if (!Array.isArray(p) || p.length !== 2 || !p.every((n)=>Number.isInteger(n) && n >= 0 && n < 200) || vistos.has(String(p))) throw Error('SAVE');
+        vistos.add(String(p));
+        if (i !== 0 && i !== 12) alvos.set(i, [
+            (p[0] + 1 - centro) / meio * 19,
+            (p[1] + 1 - centro) / meio * 19
         ]);
     }
-    for (const [i, p] of moved){
-        next[i] = suggestParcel(copy, i, p);
-        if (!next[i]) throw Error('SAVE');
-    }
-    if (!validLayout(copy)) throw Error('SAVE');
-    s.layout = next;
+    s.layout = arrangeCity(s, alvos);
     s.cityLayoutRevision = CITY_LAYOUT_REVISION;
+    delete s.keptSectors;
+    if (!validLayout(s)) throw Error('SAVE');
     return true;
 }
 function ensureLayout(s) {
     if (s.layout !== undefined) return migrateCityLayout(s);
-    s.layout = Array(names.length).fill(null);
-    for(let i = 0; i < names.length; i++)if (parcelActive(s, i)) {
-        s.layout[i] = suggestParcel(s, i);
-        if (!s.layout[i]) throw Error('SAVE');
-    }
+    s.layout = arrangeCity(s, null);
     s.cityLayoutRevision = CITY_LAYOUT_REVISION;
     return true;
 }
 function validLayout(s) {
     if (s.layout === undefined) return true;
-    return Array.isArray(s.layout) && s.layout.length === names.length && s.layout.every((p, i)=>parcelActive(s, i) ? parcelFit(s, i, p) : p === null);
+    if (!Array.isArray(s.layout) || s.layout.length !== names.length) return false;
+    const usados = new Set();
+    return s.layout.every((p, i)=>{
+        if (!parcelActive(s, i)) return p === null;
+        if (i === 0 || i === 12) return p === FIXED_LOT;
+        if (Number.isInteger(p) && p < 0) return -p < names.length && -p !== i && typeOf(-p) === typeOf(i) && parcelActive(s, -p) && s.layout[-p] > 0;
+        if (!cityLot(p) || cityLot(p).uso !== lotUse(i) || usados.has(p)) return false;
+        usados.add(p);
+        return true;
+    });
 }
-function cityGatePoint(level) {
-    return parcelPoint(...gateCorner);
+function cityGatePoint() {
+    return parcelPoint(CITY_PLAN.portao.u, CITY_PLAN.portao.v, 0);
 }
 function buildingPosition(s, i) {
-    if (!s.layout || !s.layout[i]) return i === 0 && s.levels[0] === 1 ? [
-        0,
-        -25
-    ] : plots[i];
-    if (i === 12) return cityGatePoint(s.levels[0]);
-    const [u, v] = s.layout[i], n = parcelSizes[i];
-    return parcelPoint(u + n * .82, v + n * .82);
+    if (i === 12) return cityGatePoint();
+    if (i === 0) {
+        const c = CITY_PLAN.castelo;
+        return parcelPoint(c.u + c.n * .32, c.v + c.n * .32, c.h);
+    }
+    const p = s.layout?.[i], l = cityLot(p < 0 ? s.layout[-p] : p) || CITY_LOTS[0];
+    return parcelPoint(l.u + l.n * .30, l.v + l.n * .30, l.h);
+}
+const STREET_NODES = CITY_PLAN.nos, STREET_EDGES = CITY_PLAN.ruas;
+const streetLength = (a, b)=>Math.hypot(a[0] - b[0], a[1] - b[1]);
+const streetTree = (()=>{
+    const dist = STREET_NODES.map(()=>Infinity), pai = STREET_NODES.map(()=>-1), feito = STREET_NODES.map(()=>false);
+    dist[CITY_PLAN.trono] = 0;
+    for(;;){
+        let n = -1;
+        for(let i = 0; i < dist.length; i++)if (!feito[i] && dist[i] < Infinity && (n < 0 || dist[i] < dist[n])) n = i;
+        if (n < 0) break;
+        feito[n] = true;
+        for (const [a, b] of STREET_EDGES){
+            const m = a === n ? b : b === n ? a : -1;
+            if (m < 0) continue;
+            const d = dist[n] + streetLength(STREET_NODES[a], STREET_NODES[b]);
+            if (d < dist[m] - 1e-9) {
+                dist[m] = d;
+                pai[m] = n;
+            }
+        }
+    }
+    return {
+        dist,
+        pai
+    };
+})();
+function streetUp(n) {
+    const out = [];
+    for(; n !== -1; n = streetTree.pai[n])out.push(n);
+    return out.reverse();
+}
+const lotPaths = new Map();
+function lotPath(id) {
+    if (lotPaths.has(id)) return lotPaths.get(id);
+    const l = cityLot(id), d = CITY_PLAN.portas[id - 1];
+    if (!l || !d) return [];
+    const [e, u, v, pu, pv] = d, [a, b] = STREET_EDGES[e], p = [
+        u,
+        v,
+        l.h
+    ];
+    const custo = (n)=>streetTree.dist[n] + streetLength(STREET_NODES[n], p), fim = custo(a) <= custo(b) ? a : b;
+    const out = [
+        ...streetUp(fim).map((n)=>STREET_NODES[n]),
+        p,
+        [
+            pu,
+            pv,
+            l.h
+        ]
+    ];
+    lotPaths.set(id, out);
+    return out;
+}
+const gatePath = ()=>streetUp(CITY_PLAN.saida).map((n)=>STREET_NODES[n]);
+let roadCache = {
+    key: '',
+    net: null
+};
+function castleRoads(s) {
+    const ocupados = (s.layout || []).map((p, i)=>i && i !== 12 && p > 0 && parcelActive(s, i) ? [
+            i,
+            p
+        ] : null).filter(Boolean), key = JSON.stringify(ocupados);
+    if (roadCache.key === key) return roadCache.net;
+    const net = {
+        key,
+        routes: new Map(ocupados.map(([i, p])=>[
+                i,
+                lotPath(p)
+            ])),
+        gate: gatePath()
+    };
+    roadCache = {
+        key,
+        net
+    };
+    return net;
 }
 const flags = [
     'Âmbar',
@@ -1088,7 +4642,8 @@ function owner(w, p) {
 }
 function fortGuard(w, p) {
     let d = owner(w, p)?.estates.lands.find((v)=>same(v.p, p));
-    let a = guard(p);
+    const regiao = regionInfo(p).guarda;
+    let a = guard(p).map((v)=>Math.round(v * regiao));
     if (d) a[0] += d.rank * 6;
     return a;
 }
@@ -1131,6 +4686,7 @@ function inform(b, t, kind, p) {
     b.v++;
 }
 function pact(a, b, t) {
+    if (a.naps?.includes(b.region.clan)) return true;
     let x = a.estates.treaty;
     return x && same(x.p, b.base) && x.until > t;
 }
@@ -1188,6 +4744,12 @@ function frontierOrder(w, b, type, i, p, n) {
                 f.rank++;
                 break;
             }
+        case 'offer':
+            {
+                check(n === 0 || n === 1, 'INVALID');
+                answerOffer(w, b, p, n === 1);
+                break;
+            }
         case 'pact':
             {
                 check(d && d !== b && !d.human && !allied(b, d) && b.levels[14] > 0, 'REQUIREMENT');
@@ -1198,13 +4760,10 @@ function frontierOrder(w, b, type, i, p, n) {
                 check(![
                     d,
                     b
-                ].some((x)=>x.jobs.some((j)=>j.action === 'raid' && j.kind === 'out' && same(j.p, x === b ? d.base : b.base))), 'TREATY');
-                spend(b, [
-                    0,
-                    120,
-                    0,
-                    25
-                ], 'Tratado');
+                ].some((x)=>x.jobs.some((j)=>hostile(j.action) && j.kind === 'out' && same(j.p, x === b ? d.base : b.base))), 'TREATY');
+                const terms = pactTerms(w, b, d);
+                check(!terms.motivo, 'PACT_REFUSED');
+                spend(b, terms.cost, 'Tratado');
                 let until = w.t + 1800000 * b.levels[14];
                 b.estates.treaty = {
                     p: d.base,
@@ -1262,6 +4821,17 @@ function district(t) {
             0,
             0
         ],
+        tech: [
+            [
+                0,
+                0
+            ],
+            [
+                0,
+                0
+            ]
+        ],
+        given: 0,
         gift: 0,
         wins: 0,
         raids: 0,
@@ -1300,6 +4870,41 @@ function migrate(w) {
     }
     if (w && Array.isArray(w.bots)) {
         const missing = w.court === undefined;
+        const novos = w.seat === undefined;
+        [
+            w,
+            ...w.bots
+        ].forEach((b, i)=>{
+            if (b.seat === undefined) b.seat = i - 1;
+        });
+        if (novos && w.levels[0] <= RULES.teleporte.inicialCasteloMax && w.inventory && !w.inventory.tpStart) w.inventory.tpStart = 1;
+        for (const b of [
+            w,
+            ...w.bots
+        ]){
+            migrateGear(b);
+            for (const k of [
+                'levels',
+                'demolitionPeaks'
+            ])if (Array.isArray(b[k])) while(b[k].length < names.length)b[k].push(0);
+            if (Array.isArray(b.layout)) while(b.layout.length < names.length)b.layout.push(null);
+            if (b.foodCarry === undefined) b.foodCarry = 0;
+            if (b.branch === undefined) b.branch = [
+                0,
+                0,
+                0
+            ];
+            if (b.traps === undefined) b.traps = 0;
+            if (b.tier === undefined) b.tier = [
+                1,
+                1,
+                1,
+                1
+            ];
+            if (b.held === undefined) b.held = [];
+            if (Array.isArray(b.held)) while(b.held.length < names.length)b.held.push(0);
+            if (b.economyRevision === 1) b.economyRevision = 2;
+        }
         for (const b of [
             w,
             ...w.bots
@@ -1312,6 +4917,7 @@ function migrate(w) {
             }
             if (b.court === undefined) b.court = courtState();
             if (b.royalRole === undefined) b.royalRole = -1;
+            while(Array.isArray(b.tech) && b.tech.length < research.length)b.tech.push(0);
             if (b.stockCarry === undefined && Array.isArray(b.stock)) {
                 b.stockCarry = b.stock.map((v)=>Math.round((v - Math.floor(v)) * 10));
                 b.stock = b.stock.map((v, i)=>Math.floor(v) + Math.floor(b.stockCarry[i] / 10));
@@ -1328,6 +4934,21 @@ function migrate(w) {
             if (b.lordClaimed === undefined) b.lordClaimed = 0;
             migrateCityLayout(b);
             ensureBeacon(b);
+            if (b.region && b.region.tech === undefined) b.region.tech = [
+                [
+                    0,
+                    0
+                ],
+                [
+                    0,
+                    0
+                ]
+            ];
+            if (b.region && b.region.given === undefined) b.region.given = 0;
+        }
+        if (w.region) {
+            ensureAlliances(w);
+            syncAlliance(w);
         }
         if (w.mapRevision === undefined) migrateRealmCoordinates(w);
         for (const b of [
@@ -1558,18 +5179,42 @@ function town(w, p) {
     ].find((b)=>same(p, b.base));
 }
 let peerName = '';
-function lord(p) {
+function lord(p, w) {
+    const dono = w && town(w, p);
+    if (dono) return lordOf(dono);
     if (peerName && same(p, seats[0])) return peerName;
     return same(p, home) ? peerName === 'Valedouro' ? 'Altamar' : 'Valedouro' : rivals[seats.findIndex((a)=>same(a, p))] + ' · IA';
 }
 function allied(a, b) {
     return a.region.clan >= 0 && a.region.clan === b.region.clan;
 }
+const PVP = Object.freeze({
+    ...RULES.protecao,
+    ...RULES.ia
+});
+function raidTruce(s, b, venceu, tropas, saque) {
+    if (!venceu) return PVP.treguaDefesaMs;
+    const antes = Array.isArray(b.region.raided) ? b.region.raided.filter((t)=>t > s.t - PVP.janelaDerrotasMs) : [];
+    b.region.raided = [
+        ...antes,
+        s.t
+    ].slice(-PVP.treguaDerrotaMs.length);
+    const pesada = tropas >= PVP.perdaPesadaTropas || saque >= PVP.perdaPesadaSaque;
+    return PVP.treguaDerrotaMs[Math.min(PVP.treguaDerrotaMs.length - 1, Math.max(antes.length, pesada ? 1 : 0))];
+}
+const lootFactor = (a, d)=>{
+    const r = PVP.saqueDiferenca, dif = a.levels[0] - d.levels[0] - r.livre;
+    return dif > 0 ? Math.max(r.minimo, 1 - dif * r.porNivel) : 1;
+};
+const newcomer = (d, t)=>d.levels[0] < PVP.casteloMinimo && !(d.region.hostil > t - PVP.agressaoMs);
+const hostile = (a)=>a === 'raid' || a === 'wrally';
+let presentAt = 0;
+const raidableBy = (w, b, d)=>!newcomer(d, w.t) && !(d === w && presentAt && w.t - presentAt > PVP.ausenteMs) && !w.bots.some((x)=>x !== b && x.jobs.some((j)=>j.kind === 'out' && hostile(j.action) && same(j.p, d.base)));
 function safeUntil(b) {
     return Math.max(b.region.shield, b.region.peace);
 }
 function reserve(b) {
-    return b.pioneer && b.levels[4] >= 5 ? Math.floor(cap(b) * .45) : 250 * b.levels[4];
+    return Math.round(protectedAt(b.levels[4]) * (1 + 0.05 * (b.tech?.[8] || 0)));
 }
 function hpWall(b) {
     return Math.max(0, 100 * b.levels[12] - b.region.breach);
@@ -1584,7 +5229,7 @@ function harm(b, a, left) {
     let free = freeBeds(b), w = zero(), loss = zero();
     for(let i = 0; i < 4; i++){
         let n = a[i] - left[i];
-        w[i] = Math.min(free, Math.ceil(0.75 * n));
+        w[i] = Math.min(free, Math.ceil(RULES.combate.ferirFracao * n));
         free -= w[i];
         loss[i] = n - w[i];
         b.dead[i] += loss[i];
@@ -1608,8 +5253,77 @@ function repairCost(b) {
     ];
 }
 function clanLevel(w, c) {
-    return c < 0 ? 0 : Math.min(5, Math.floor(w.region.points[c] / 4));
+    return c < 0 ? 0 : Math.min(5, Math.floor(allyPoints(w, c, 0) / 4));
 }
+const ALLY_RANKS = [
+    [
+        'Recruta',
+        0
+    ],
+    [
+        'Membro',
+        5
+    ],
+    [
+        'Veterano',
+        15
+    ],
+    [
+        'Oficial',
+        40
+    ]
+];
+const ALLY_SUPPORT = [
+    10,
+    10,
+    15,
+    20
+];
+const ALLY_TECH = [
+    [
+        'Rotas de abastecimento',
+        'tempo de marcha',
+        -3
+    ],
+    [
+        'Doutrina de guerra',
+        'ataque e defesa',
+        1
+    ],
+    [
+        'Colheita comum',
+        'produção',
+        2
+    ]
+];
+function allyRank(s) {
+    const g = s.region.given || 0;
+    return ALLY_RANKS.reduce((r, [, n], k)=>g >= n ? k : r, 0);
+}
+function allyPoints(w, c, k) {
+    return c < 0 ? 0 : w.alliances ? w.alliances.list[c]?.points[k] || 0 : k === 0 ? w.region.points[c] || 0 : w.region.tech?.[c]?.[k - 1] || 0;
+}
+function allyLevel(w, c, k) {
+    return c < 0 ? 0 : Math.min(5, Math.floor(allyPoints(w, c, k) / 4));
+}
+function syncAlliance(w) {
+    for (const b of [
+        w,
+        ...w.bots
+    ]){
+        b.ally = [
+            allyLevel(w, b.region.clan, 1),
+            allyLevel(w, b.region.clan, 2)
+        ];
+        const naps = Object.entries(w.alliances?.list[b.region.clan]?.diplomacy || {}).filter(([, v])=>v === 1).map(([id])=>+id);
+        if (naps.length) b.naps = naps;
+        else delete b.naps;
+        const wars = Object.entries(w.alliances?.list[b.region.clan]?.diplomacy || {}).filter(([, v])=>v === 2).map(([id])=>+id);
+        if (wars.length) b.wars = wars;
+        else delete b.wars;
+    }
+}
+const helpSeconds = (s)=>60 + Math.max(0, s.levels[14] - 1) * 30 + 15 * allyRank(s);
 function regionOrder(s, type, i, w) {
     let r = s.region, c = r.clan;
     switch(type){
@@ -1617,37 +5331,30 @@ function regionOrder(s, type, i, w) {
             check(Number.isInteger(i) && i >= 0 && i < 3 && r.talents[i] < talentLimit(s) && r.xp[i] >= talentXP(1 + r.talents[i]));
             r.talents[i]++;
             break;
-        case 'gear':
-            check(Number.isInteger(i) && i >= 0 && i < 3 && !r.gear[i]);
-            spend(s, [
-                80,
-                0,
-                0,
-                40
-            ], 'Equipamento');
-            r.gear[i] = 1;
-            break;
         case 'repair':
             check(r.breach > 0);
             spend(s, repairCost(s), 'Reparo');
             r.breach = 0;
-            break;
-        case 'join':
-            check([
-                0,
-                1
-            ].includes(i) && i !== c && s.t >= r.joined && !s.jobs.some((j)=>j.p) && !stationed(w, s).length);
-            r.clan = i;
-            r.joined = s.t + 3600000;
             break;
         case 'give':
             syncStrategy(s);
             check(c >= 0 && s.t >= r.gift && s.strategy.donations < 6, 'REQUIREMENT');
             check(s.strategy.merit < maxMerit, 'STORE_LIMIT');
             spend(s, donationCost(s), 'Contribuição');
-            w.region.points[c] = Math.min(20, w.region.points[c] + 1);
+            check(i === undefined || [
+                0,
+                1,
+                2
+            ].includes(i), 'INVALID');
+            addMerit(s, Math.round(donationMerit(s) * (1 + .1 * allyRank(s))));
+            {
+                const a = ensureAlliances(w).alliances.list[c], k = i || 0;
+                check(a, 'INVALID');
+                a.points[k] = Math.min(20, a.points[k] + 1);
+            }
             s.strategy.donations++;
-            addMerit(s, donationMerit(s));
+            r.given = (r.given || 0) + 1;
+            syncAlliance(w);
             r.gift = s.t + 900000;
             break;
         case 'help':
@@ -1655,20 +5362,20 @@ function regionOrder(s, type, i, w) {
                 let j = s.jobs.find((m)=>m.id === i);
                 check(c >= 0 && j && !j.p && !j.helped && j.end > s.t);
                 j.helped = true;
-                j.end -= Math.min(60000 + Math.max(0, s.levels[14] - 1) * 30000, Math.ceil((j.end - s.t) * 0.2));
+                j.end -= Math.min(helpSeconds(s) * 1000, Math.ceil((j.end - s.t) * 0.2));
                 advance(s, s.t, w);
                 break;
             }
         case 'support':
             {
                 check(c >= 0 && s.t >= r.support && !stationed(w, s).length);
-                let bot = w.bots.filter((b)=>b !== s && !b.human && allied(s, b) && b.army[0] >= 15 && !b.jobs.some((j)=>j.p)).sort((a, b)=>distance(a.base, s.base) - distance(b.base, s.base))[0];
+                let bot = w.bots.filter((b)=>b !== s && !b.human && allied(s, b) && b.army[0] >= ALLY_SUPPORT[allyRank(s)] + 5 && !b.jobs.some((j)=>j.p)).sort((a, b)=>distance(a.base, s.base) - distance(b.base, s.base))[0];
                 check(bot, 'NO_ALLY');
                 advance(bot, s.t, w);
                 act(bot, 'march', {
                     p: s.base,
                     a: [
-                        10,
+                        ALLY_SUPPORT[allyRank(s)],
                         0,
                         0,
                         0
@@ -1683,7 +5390,10 @@ function regionOrder(s, type, i, w) {
     }
 }
 function stationed(w, s) {
-    return w.bots.flatMap((b)=>b.jobs.filter((j)=>same(j.p, s.base) && j.action === 'assist' && j.kind !== 'back').map((j)=>({
+    return [
+        w,
+        ...w.bots
+    ].flatMap((b)=>b.jobs.filter((j)=>same(j.p, s.base) && j.action === 'assist' && j.kind !== 'back').map((j)=>({
                 b,
                 j
             })));
@@ -1698,82 +5408,136 @@ function cityArrival(w, s, j) {
         j.kind = 'hold';
         j.duration = ms;
         j.start = s.t;
-        j.end = s.t + 600000;
+        j.end = s.t + (s === w || s.human ? RULES.alianca.reforcoMs : 600000);
         s.jobs.push(j);
         return;
     }
-    if (!b || j.action === 'assist' || j.action === 'raid' && (allied(s, b) || pact(s, b, s.t) || safeUntil(b) > s.t)) {
+    if (!b || j.action === 'assist' || j.action === 'raid' && (allied(s, b) || pact(s, b, s.t) || safeUntil(b) > s.t || newcomer(b, s.t))) {
         back(s, j, ms);
         report(s, j, 'Destino protegido · retirada');
         return;
     }
-    let aux = stationed(w, b).filter((x)=>x.j.kind === 'hold')[0];
-    j.guard = b.army.slice();
-    if (aux) j.guard[0] += aux.j.a[0];
+    const aux = stationed(w, b).filter((x)=>x.j.kind === 'hold'), defenders = [
+        b.army.slice(),
+        ...aux.map((x)=>x.j.a.slice())
+    ];
+    j.guard = [
+        0,
+        1,
+        2,
+        3
+    ].map((u)=>defenders.reduce((n, a)=>n + a[u], 0));
     j.fort = hpWall(b);
     j.protected = reserve(b);
     if (j.action === 'scout') {
-        j.intel = {
-            castle: b.levels[0],
-            formation: b.strategy.formation,
-            defense: Math.round(defenseSkill(b) * 1000) / 1000,
-            loot: b.r.map((v)=>Math.max(0, v - reserve(b)))
+        j.intel = spyReport(w, s, b);
+        if (!s.human && s !== w) s.spy = {
+            p: b.base.slice(),
+            t: s.t,
+            guard: j.guard.slice(),
+            fort: j.fort,
+            intel: structuredClone(j.intel),
+            done: false
         };
+        if (s === w && !b.human) shiftStanding(b, w.t, -5);
+        if ((b === w || b.human) && b.levels[13] >= 2) b.mail.unshift({
+            title: 'Espião avistado',
+            id: j.id,
+            t: b.t,
+            p: s.base.slice(),
+            who: lordOf(s),
+            a: [
+                1,
+                0,
+                0,
+                0
+            ],
+            q: j.q,
+            action: 'scout',
+            defending: true,
+            sighted: true,
+            start: j.start,
+            end: b.t,
+            kind: 'back'
+        });
         back(s, j, ms);
         report(s, j, 'Espionagem concluída');
         return;
     }
-    let wall = wallBonus(b), bonus = attackSkill(s, j), defense = defenseSkill(b);
-    let result = fight(j.a, j.guard, bonus, wall, defense, j.formation || 0, b.strategy.formation);
+    let wall = wallBonus(b), bonus = attackSkill(s, j), defense = defenseSkill(b, s.t);
+    let result = fight(j.a, j.guard, bonus, wall, defense, j.formation || 0, b.strategy.formation, combatKit(s), combatKit(b), b.traps);
+    b.traps -= result.trapped;
     j.battle = {
         ...result,
         bonus,
         wall,
         defense,
-        rules: 2
+        rules: 2,
+        versao: RULES_VERSION
     };
+    bump(s, 'abates', sum(j.guard) - sum(result.enemy));
+    bump(s, 'guerra', sum(j.a));
+    if (result.win) bump(s, 'vitorias', 1);
+    bump(b, 'abates', sum(j.a) - sum(result.left));
+    honrar(w, s, b, sum(j.guard) - sum(result.enemy));
+    honrar(w, b, s, sum(j.a) - sum(result.left));
     let dmg = harm(s, j.a, result.left);
     j.loss = dmg.loss;
     j.wounds = dmg.w;
     j.a = result.left;
     let left = result.enemy.slice();
-    if (aux) {
-        let n = aux.j.a[0], survive = Math.min(left[0], Math.round(left[0] * n / j.guard[0]));
-        left[0] -= survive;
-        let hits = harm(aux.b, aux.j.a, [
-            survive,
-            0,
-            0,
-            0
-        ]);
-        aux.j.a[0] = survive;
-        aux.j.wounds[0] += hits.w[0];
-        aux.j.loss[0] += hits.loss[0];
-        j.supportLoss = n - survive;
+    if (aux.length) {
+        const theirs = shareLosses(defenders, result.enemy);
+        left = theirs[0];
+        aux.forEach((x, i)=>{
+            const d = harm(x.b, x.j.a, theirs[i + 1]);
+            x.j.a = theirs[i + 1];
+            d.w.forEach((v, k)=>x.j.wounds[k] += v);
+            d.loss.forEach((v, k)=>x.j.loss[k] += v);
+        });
+        j.supportLoss = sum(j.guard) - sum(defenders[0]) - theirs.slice(1).reduce((n, a)=>n + sum(a), 0);
     }
     let defender = b.army.slice(), d = harm(b, defender, left);
     b.army = left;
+    if (j.action === 'raid') {
+        if (s === w && !b.human) {
+            shiftStanding(b, w.t, -25);
+            addClash(b, w.t, result.win ? 'Você saqueou este reino' : 'Seu ataque foi repelido');
+        }
+        if (b === w && !s.human) addClash(s, w.t, result.win ? 'Este reino saqueou você' : 'Você repeliu o ataque deste reino');
+    }
+    if (!b.human && j.action === 'raid') b.grudge = {
+        p: s.base.slice(),
+        until: s.t + GRUDGE_MS
+    };
     d.w.forEach((v, k)=>b.hurt[k] += v);
     j.damage = Math.min(hpWall(b), Math.ceil(sum(j.original) / 2) + 15 * j.original[3]);
     b.region.breach += j.damage;
+    let fracaoSaque = 0;
     if (result.win) {
         s.region.wins++;
-        let room = cargo(s, j);
+        let room = Math.floor(cargo(s, j) * lootFactor(s, b));
+        const estoque = sum(b.r);
         j.loot = b.r.map((n)=>{
             let v = Math.min(Math.max(0, n - reserve(b)), room);
             room -= v;
             return v;
         });
-        spend(b, j.loot, 'Saque por ' + lord(s.base));
+        spend(b, j.loot, 'Saque por ' + lordOf(s));
+        fracaoSaque = estoque ? sum(j.loot) / estoque : 0;
+        if (!s.human && s !== w) spurn(s, b.base, s.t);
     } else b.region.wins++;
     if (!b.jobs.some((k)=>k.q === officers[2])) b.region.xp[2] += 10;
-    b.region.peace = s.t + (b.pioneer && !s.human && s !== w && b.levels[0] >= 5 ? 21600000 : 3600000);
+    const antesDaLuta = sum(defender);
+    b.region.peace = Math.max(b.region.peace, s.t + raidTruce(s, b, result.win, antesDaLuta - sum(b.army) >= PVP.perdaPesadaMinimo ? 1 - sum(b.army) / antesDaLuta : 0, fracaoSaque));
     b.v++;
     back(s, j, ms);
     report(s, j, result.win ? 'Cidade vencida' : 'Ataque repelido');
     report(b, {
         ...j,
-        p: s.base,
+        p: s.base.slice(),
+        who: lordOf(s),
+        who: lordOf(s),
         original: defender,
         a: left,
         guard: j.original,
@@ -1786,7 +5550,7 @@ function ensureBeacon(b) {
     if (b.levels[13] || b.jobs.some((j)=>j.kind === 'build' && j.i === 13)) return false;
     if (b.layout) {
         const p = suggestParcel(b, 13);
-        if (!p) throw Error('SAVE');
+        if (p === null) throw Error('SAVE');
         b.layout[13] = p;
     }
     b.levels[13] = 1;
@@ -1852,18 +5616,39 @@ const beaconMilestones = [
     ]
 ];
 function incomingRaids(state) {
-    return state.bots.flatMap((b)=>b.jobs.filter((j)=>j.kind === 'out' && j.action === 'raid' && same(j.p, state.base) && j.end > state.t).map((j)=>({
+    return state.bots.flatMap((b)=>b.jobs.filter((j)=>j.kind === 'out' && hostile(j.action) && same(j.p, state.base) && j.end > state.t).map((j)=>({
                 b,
                 j,
                 key: b.base.join(',') + ':' + (j.id ?? j.start)
             }))).sort((a, b)=>a.j.end - b.j.end);
+}
+function spyLevel(spy, target) {
+    const d = (spy.levels[13] || 1) - (target.levels[13] || 1);
+    return d >= 0 ? 3 : d >= -4 ? 2 : 1;
+}
+function spyReport(w, spy, b) {
+    const nivel = spyLevel(spy, b), r = {
+        nivel,
+        castle: b.levels[0],
+        formation: b.strategy.formation,
+        loot: b.r.map((v)=>Math.max(0, v - reserve(b)))
+    };
+    if (nivel >= 2) {
+        r.traps = b.traps;
+        r.perfil = personalityOf(w, b)?.nome || '';
+    }
+    if (nivel >= 3) {
+        r.tiers = combatKit(b);
+        r.defense = Math.round(defenseSkill(b) * 1000) / 1000;
+    }
+    return r;
 }
 function beaconIntel(defender, b, j) {
     const l = defender.levels[13] || 1, amount = sum(j.a || zero()), result = {
         eta: j.end,
         level: l
     };
-    if (l >= 2) result.name = b.cityName || (b.human ? same(b.base, home) ? 'Valedouro' : 'Altamar' : lord(b.base));
+    if (l >= 2) result.name = b.cityName || lordOf(b);
     if (l >= 3) result.origin = b.base.slice();
     if (l >= 4 && l < 6) {
         const range = Math.max(10, Math.ceil(amount * .2 / 10) * 10);
@@ -1882,24 +5667,48 @@ function beaconIntel(defender, b, j) {
     if (l >= 32) result.castle = b.levels[0];
     if (l >= 36) result.clan = b.region.clan;
     if (l >= 40 && b.tech && b.region?.talents) {
-        result.offense = Math.round((j.a || zero()).reduce((n, v, i)=>n + v * stats[i][0], 0) * (1 + attackSkill(b, j)));
-        const defense = defender.army.reduce((n, v, i)=>n + v * stats[i][1], 0) * (1 + defenseSkill(defender)) + hpWall(defender);
+        result.offense = Math.round((j.a || zero()).reduce((n, v, i)=>n + v * stats[i][0] * kitPower(combatKit(b), i, 0), 0) * (1 + attackSkill(b, j)));
+        const defense = defender.army.reduce((n, v, i)=>n + v * stats[i][1] * kitPower(combatKit(defender), i, 1), 0) * (1 + defenseSkill(defender)) + hpWall(defender);
         result.risk = result.offense > defense * 1.5 ? 'Alto' : result.offense > defense * .8 ? 'Moderado' : 'Baixo';
     }
     return result;
 }
 function botWar(w, b, i) {
     let phase = Math.floor((w.t - w.start) / 900000);
-    if (b.region.breach && b.r[0] > 350 && b.r[2] > 200) act(b, 'repair', {}, w);
-    if (phase > 0 && phase % 4 === i % 4 && b.region.clan >= 0 && b.strategy.donations < 6 && b.strategy.merit < maxMerit && donationCost(b).every((v, k)=>b.r[k] >= v * 3) && w.region.points[b.region.clan] < 20 && b.region.gift <= w.t) act(b, 'give', {}, w);
-    if (i % 4 < 2 || phase < 2 || (phase + i) % 8 !== 0 || b.army[0] < 25 || !b.levels[3]) return false;
+    if (b.region.breach && repairCost(b).every((v, k)=>b.r[k] >= v)) act(b, 'repair', {}, w);
+    if (phase > 0 && slotDue(phase, 4, i % 4) && b.region.clan >= 0 && b.strategy.donations < 6 && b.strategy.merit < maxMerit && donationCost(b).every((v, k)=>b.r[k] >= v * 3) && allyPoints(w, b.region.clan, i % 3) < 20 && b.region.gift <= w.t) act(b, 'give', {
+        i: i % 3
+    }, w);
+    if (i % 4 < 2 || phase < 2 || b.army[0] < 25 || !b.levels[3] || recovering(b)) return false;
+    const spy = b.spy && !b.spy.done && w.t - b.spy.t < SPY_FRESH_MS + (turnSpan - 1) * RULES.mundo.turnoMs ? b.spy : null;
+    if (!spy && !slotDue(phase, 8, (8 - i % 8) % 8)) return false;
     let cities = [
         w,
         ...w.bots
-    ].filter((d)=>d !== b && !pact(b, d, w.t) && !allied(b, d) && (b.levels[0] < 5 || d.levels[0] >= b.levels[0] - 2) && safeUntil(d) <= w.t && distance(d.base, b.base) < 16);
-    if (!cities.length) return false;
-    let target = cities.sort((a, c)=>distance(a.base, b.base) - distance(c.base, b.base))[0];
-    if (cities.includes(w) && i === 2) target = w;
+    ].filter((d)=>d !== b && !pact(b, d, w.t) && !allied(b, d) && (b.levels[0] < 5 || d.levels[0] >= b.levels[0] - PVP.diferencaCastelo) && raidableBy(w, b, d) && safeUntil(d) <= w.t && distance(d.base, b.base) < PVP.alcance);
+    if (!spy) cities = cities.filter((d)=>!spurned(b, d, w.t));
+    if (!spy) {
+        if (!cities.length) return false;
+        const alvo = botTarget(w, b, i, cities);
+        act(b, 'march', {
+            p: alvo.base,
+            a: [
+                1,
+                0,
+                0,
+                0
+            ],
+            action: 'scout'
+        }, w);
+        return true;
+    }
+    spy.done = true;
+    const target = cities.find((d)=>same(d.base, spy.p));
+    if (!target) return false;
+    if (!raidAssessment(w, b, i, spy).vale) {
+        spurn(b, spy.p, w.t);
+        return false;
+    }
     act(b, 'march', {
         p: target.base,
         a: b.levels[0] < 5 ? [
@@ -1907,8 +5716,8 @@ function botWar(w, b, i) {
             0,
             0,
             0
-        ] : botMarchArmy(b, .45),
-        formation: b.levels[0] < 5 ? 0 : activeFormation(botMarchArmy(b, .45), 1),
+        ] : botMarchArmy(b, RAID_SHARE),
+        formation: b.levels[0] < 5 ? 0 : activeFormation(botMarchArmy(b, RAID_SHARE), 1),
         action: 'raid',
         confirm: true
     }, w);
@@ -1928,16 +5737,18 @@ const officers = [
     'Armadura do Vale'
 ];
 function skill(b, index) {
-    return 0.05 + 0.025 * Math.min(4, b.region.talents[index]) + 0.0125 * Math.max(0, b.region.talents[index] - 4) + 0.025 * b.region.gear[index];
+    return 0.05 + 0.025 * Math.min(4, b.region.talents[index]) + 0.0125 * Math.max(0, b.region.talents[index] - 4);
 }
-function defenseSkill(b) {
-    return royalDefense(b) + doctrineBonus(b.tech[2]) + (b.jobs.some((j)=>j.q === officers[2]) ? 0 : skill(b, 2));
+function defenseSkill(b, at) {
+    return modifierSum(b, 'defesa', {
+        at
+    });
 }
 function attackSkill(b, j) {
-    return royalAttack(b) + doctrineBonus(b.tech[2]) + (j.q === 'Lia' ? skill(b, 0) : 0);
+    return modifierSum(b, 'ataque', j);
 }
 function cargo(b, j) {
-    return Math.floor(royalCargo(b) * loadArmy(j.a) * (1 + .05 * logisticsExtra(b.tech[0])) * (j.q === 'Breno' ? 1 + skill(b, 1) * 3 : 1));
+    return Math.floor(modifierApply(b, 'carga', loadArmy(j.a), j));
 }
 function reservePartner(w, b) {
     check(b.region.clan >= 0 && b.levels[0] >= 2, 'REQUIREMENT');
@@ -1948,7 +5759,7 @@ function reservePartner(w, b) {
 function jointFight(w, b, j) {
     let ally = town(w, j.partner), all = j.a.slice();
     all[0] += j.assist;
-    let bonus = attackSkill(b, j), wall = tile(j.p).k === 5 ? 5 : 0, result = fight(all, j.guard, bonus, wall, 0, j.formation || 0);
+    let bonus = attackSkill(b, j), wall = tile(j.p).k === 5 ? 5 : 0, result = fight(all, j.guard, bonus, wall, 0, j.formation || 0, 0, combatKit(b));
     j.battle = {
         ...result,
         bonus,
@@ -2003,6 +5814,359 @@ function restorePartner(w, j) {
     if (j.allyLoot) credit(ally, j.allyLoot, 'Mobilização');
     ally.v++;
 }
+const ALLY_STANCES = [
+    'Neutra',
+    'Pacto de não agressão',
+    'Guerra declarada'
+];
+const members = (w, id)=>[
+        w,
+        ...w.bots
+    ].map((b, k)=>b.region.clan === id ? k : -1).filter((k)=>k >= 0);
+const memberCity = (w, k)=>k === 0 ? w : w.bots[k - 1];
+const memberIndex = (w, s)=>s === w ? 0 : w.bots.indexOf(s) + 1;
+const allianceOf = (w, id)=>id >= 0 ? w.alliances?.list[id] : undefined;
+const allianceName = (w, id)=>id < 0 ? 'Sem aliança' : allianceOf(w, id)?.name ?? clans[id] ?? 'Aliança';
+const allyRole = (a, k)=>!a ? 0 : a.leader === k ? 2 : a.officers.includes(k) ? 1 : 0;
+const newAlliance = (id, name, tag, leader, t, open, points = [
+    0,
+    0,
+    0
+])=>({
+        id,
+        name,
+        tag,
+        open,
+        created: t,
+        leader,
+        officers: [],
+        requests: [],
+        invites: [],
+        diplomacy: {},
+        history: [],
+        points
+    });
+function ensureAlliances(w) {
+    if (w.alliances || !Array.isArray(w.bots)) return w;
+    const list = {};
+    for (const id of [
+        0,
+        1
+    ]){
+        const m = members(w, id), leader = m.find((k)=>k > 0) ?? m[0] ?? -1;
+        list[id] = newAlliance(id, clans[id], [
+            'LOB',
+            'SOL'
+        ][id], leader, w.start, true, [
+            w.region.points[id] || 0,
+            w.region.tech?.[id]?.[0] || 0,
+            w.region.tech?.[id]?.[1] || 0
+        ]);
+    }
+    w.alliances = {
+        next: 2,
+        list
+    };
+    syncAlliance(w);
+    return w;
+}
+function chronicle(w, a, text) {
+    a.history.unshift({
+        t: w.t,
+        text
+    });
+    a.history.length = Math.min(a.history.length, RULES.alianca.historico);
+}
+const rulerName = (w, k)=>k === 0 ? w.cityName || 'Seu governante' : lordOf(w.bots[k - 1]).split(' ·')[0];
+function moveBlock(w, s) {
+    if (s.jobs.some((j)=>j.p)) return 'Recolha as marchas antes.';
+    if (stationed(w, s).length) return 'Há reforços aliados na cidade.';
+    if (s.t < s.region.joined) return 'Aguarde para trocar de aliança.';
+    return '';
+}
+function enterAlliance(w, s, a) {
+    const k = memberIndex(w, s);
+    s.region.clan = a.id;
+    s.region.joined = s.t + RULES.alianca.trocaMs;
+    for (const x of Object.values(w.alliances.list)){
+        x.requests = x.requests.filter((q)=>q !== k);
+        x.invites = x.invites.filter((q)=>q !== k);
+    }
+    if (a.leader < 0) a.leader = k;
+    chronicle(w, a, rulerName(w, k) + ' entrou na aliança');
+    syncAlliance(w);
+}
+function exitAlliance(w, k, text) {
+    const b = memberCity(w, k), a = allianceOf(w, b.region.clan);
+    b.region.clan = -1;
+    b.region.joined = b.t + RULES.alianca.trocaMs;
+    if (a) {
+        a.officers = a.officers.filter((o)=>o !== k);
+        chronicle(w, a, rulerName(w, k) + ' ' + text);
+        const rest = members(w, a.id);
+        if (!rest.length) {
+            delete w.alliances.list[a.id];
+            for (const x of Object.values(w.alliances.list)){
+                delete x.diplomacy[a.id];
+                dropOffers(x, a.id);
+            }
+        } else if (a.leader === k) {
+            a.leader = a.officers.find((o)=>rest.includes(o)) ?? rest[0];
+            a.officers = a.officers.filter((o)=>o !== a.leader);
+            chronicle(w, a, rulerName(w, a.leader) + ' assumiu a liderança');
+        }
+    }
+    syncAlliance(w);
+}
+const dropOffers = (a, id)=>{
+    if (a.pactOffers) {
+        a.pactOffers = a.pactOffers.filter((x)=>x !== id);
+        if (!a.pactOffers.length) delete a.pactOffers;
+    }
+};
+const validAllianceName = (n)=>typeof n === 'string' && /^[\p{L}\p{N}][\p{L}\p{N} '-]{2,23}$/u.test(n) && !/\s\s|\s$/.test(n);
+const validAllianceTag = (n)=>typeof n === 'string' && /^[\p{Lu}\p{N}]{2,4}$/u.test(n);
+function createBlock(w, s) {
+    const c = RULES.alianca;
+    if (s.region.clan >= 0) return 'Saia da aliança atual antes.';
+    if (s.levels[0] < c.criarCastelo) return 'Castelo ' + c.criarCastelo + ' necessário.';
+    if (!s.levels[14]) return 'Construa a Embaixada.';
+    return moveBlock(w, s);
+}
+function allianceOrder(w, s, type, d) {
+    ensureAlliances(w);
+    const c = RULES.alianca, me = memberIndex(w, s), mine = allianceOf(w, s.region.clan), role = allyRole(mine, me);
+    const target = ()=>{
+        const a = allianceOf(w, d.n ?? d.i);
+        check(a, 'INVALID');
+        return a;
+    };
+    const other = ()=>{
+        check(Number.isSafeInteger(d.i) && d.i >= 0 && d.i <= w.bots.length && d.i !== me, 'INVALID');
+        return d.i;
+    };
+    const full = (a)=>members(w, a.id).length >= c.maxMembros;
+    switch(type){
+        case 'allyCreate':
+            {
+                check(!createBlock(w, s), 'REQUIREMENT');
+                check(validAllianceName(d.name) && validAllianceTag(d.tag), 'INVALID');
+                const all = Object.values(w.alliances.list);
+                check(!all.some((a)=>a.name.toLocaleLowerCase('pt-BR') === d.name.toLocaleLowerCase('pt-BR') || a.tag === d.tag), 'NAME_TAKEN');
+                spend(s, payable(s, c.custo), 'Fundação de aliança');
+                const a = newAlliance(w.alliances.next++, d.name, d.tag, me, s.t, false);
+                w.alliances.list[a.id] = a;
+                enterAlliance(w, s, a);
+                break;
+            }
+        case 'join':
+        case 'allyRequest':
+            {
+                const a = target();
+                check(a.id !== s.region.clan && !full(a), 'REQUIREMENT');
+                if (a.open || a.invites.includes(me)) {
+                    check(!moveBlock(w, s), 'REQUIREMENT');
+                    if (mine) exitAlliance(w, me, 'deixou a aliança');
+                    enterAlliance(w, s, a);
+                } else {
+                    check(type !== 'join' && !a.requests.includes(me) && a.requests.length < c.maxMembros, 'REQUIREMENT');
+                    a.requests.push(me);
+                    chronicle(w, a, rulerName(w, me) + ' pediu para entrar');
+                }
+                break;
+            }
+        case 'allyWithdraw':
+            {
+                const a = target();
+                check(a.requests.includes(me), 'REQUIREMENT');
+                a.requests = a.requests.filter((k)=>k !== me);
+                break;
+            }
+        case 'allyLeave':
+            {
+                check(mine && !moveBlock(w, s), 'REQUIREMENT');
+                exitAlliance(w, me, 'deixou a aliança');
+                break;
+            }
+        case 'allyAccept':
+        case 'allyReject':
+            {
+                const k = other();
+                check(mine && role > 0 && mine.requests.includes(k), 'REQUIREMENT');
+                mine.requests = mine.requests.filter((q)=>q !== k);
+                if (type === 'allyReject') break;
+                const b = memberCity(w, k);
+                check(!full(mine) && !moveBlock(w, b), 'REQUIREMENT');
+                if (b.region.clan >= 0) exitAlliance(w, k, 'deixou a aliança');
+                enterAlliance(w, b, mine);
+                break;
+            }
+        case 'allyInvite':
+            {
+                const k = other(), b = memberCity(w, k);
+                check(mine && role > 0 && b.region.clan !== mine.id && !mine.invites.includes(k) && !full(mine), 'REQUIREMENT');
+                mine.invites.push(k);
+                chronicle(w, mine, rulerName(w, k) + ' foi convidado');
+                break;
+            }
+        case 'allyAnswer':
+            {
+                const a = target();
+                check(a.invites.includes(me), 'REQUIREMENT');
+                if (!d.accept) {
+                    a.invites = a.invites.filter((k)=>k !== me);
+                    break;
+                }
+                check(!full(a) && !moveBlock(w, s), 'REQUIREMENT');
+                if (mine) exitAlliance(w, me, 'deixou a aliança');
+                enterAlliance(w, s, a);
+                break;
+            }
+        case 'allyKick':
+            {
+                const k = other(), b = memberCity(w, k);
+                check(mine && b.region.clan === mine.id && role > allyRole(mine, k), 'REQUIREMENT');
+                check(!b.jobs.some((j)=>j.p) && !stationed(w, b).length, 'REQUIREMENT');
+                exitAlliance(w, k, 'foi removido');
+                break;
+            }
+        case 'allyRole':
+            {
+                const k = other();
+                check(mine && role === 2 && memberCity(w, k).region.clan === mine.id, 'REQUIREMENT');
+                const officer = mine.officers.includes(k);
+                if (officer) mine.officers = mine.officers.filter((o)=>o !== k);
+                else {
+                    check(mine.officers.length < c.maxOficiais, 'REQUIREMENT');
+                    mine.officers.push(k);
+                }
+                chronicle(w, mine, rulerName(w, k) + (officer ? ' deixou de ser oficial' : ' virou oficial'));
+                break;
+            }
+        case 'allyTransfer':
+            {
+                const k = other();
+                check(mine && role === 2 && memberCity(w, k).region.clan === mine.id, 'REQUIREMENT');
+                mine.officers = mine.officers.filter((o)=>o !== k);
+                mine.officers.push(me);
+                mine.leader = k;
+                mine.officers = mine.officers.slice(-c.maxOficiais);
+                chronicle(w, mine, rulerName(w, k) + ' recebeu a liderança');
+                break;
+            }
+        case 'allyOpen':
+            {
+                check(mine && role === 2, 'REQUIREMENT');
+                mine.open = !mine.open;
+                break;
+            }
+        case 'allyDiplomacy':
+            {
+                const a = target();
+                check(mine && role > 0 && a.id !== mine.id && [
+                    0,
+                    1,
+                    2
+                ].includes(d.stance), 'REQUIREMENT');
+                if (d.stance === 1 && !mine.pactOffers?.includes(a.id)) {
+                    check(mine.diplomacy[a.id] !== 1 && !a.pactOffers?.includes(mine.id), 'REQUIREMENT');
+                    a.pactOffers = [
+                        ...a.pactOffers || [],
+                        mine.id
+                    ];
+                    chronicle(w, mine, 'Pacto proposto · ' + a.name);
+                    chronicle(w, a, 'Proposta de pacto · ' + mine.name);
+                    break;
+                }
+                dropOffers(mine, a.id);
+                dropOffers(a, mine.id);
+                if (d.stance) {
+                    mine.diplomacy[a.id] = d.stance;
+                    a.diplomacy[mine.id] = d.stance;
+                } else {
+                    delete mine.diplomacy[a.id];
+                    delete a.diplomacy[mine.id];
+                }
+                chronicle(w, mine, ALLY_STANCES[d.stance] + ' · ' + a.name);
+                chronicle(w, a, ALLY_STANCES[d.stance] + ' · ' + mine.name);
+                syncAlliance(w);
+                break;
+            }
+        default:
+            check(false, 'INVALID');
+    }
+}
+function botAlliance(w, b, i) {
+    const a = allianceOf(w, b.region.clan), k = i + 1;
+    if (a && allyRole(a, k) > 0) for (const q of a.requests.slice()){
+        const cand = memberCity(w, q), type = cand.levels[0] >= 2 && members(w, a.id).length < RULES.alianca.maxMembros ? 'allyAccept' : 'allyReject';
+        if (type === 'allyAccept' && moveBlock(w, cand)) continue;
+        try {
+            allianceOrder(w, b, type, {
+                i: q
+            });
+        } catch  {}
+    }
+    if (allyRole(a, k) === 2) {
+        const paz = [
+            'Mercador',
+            'Guardião'
+        ].includes(personalityAt(i).nome);
+        for (const id of (a.pactOffers || []).slice())if (paz && w.alliances.list[id]) try {
+            allianceOrder(w, b, 'allyDiplomacy', {
+                n: id,
+                stance: 1
+            });
+        } catch  {}
+        else dropOffers(a, id);
+        return;
+    }
+    for (const x of Object.values(w.alliances.list))if (x.invites.includes(k)) {
+        const aceita = b.region.clan < 0 || personalityAt(i).nome === 'Mercador' || personalityAt(i).nome === 'Guardião';
+        if (!aceita || !moveBlock(w, b)) try {
+            allianceOrder(w, b, 'allyAnswer', {
+                n: x.id,
+                accept: aceita ? 1 : 0
+            });
+        } catch  {}
+    }
+}
+function allianceRanking(w, power) {
+    return Object.values(w.alliances?.list || {}).map((a)=>{
+        const m = members(w, a.id);
+        return {
+            id: a.id,
+            name: a.name,
+            tag: a.tag,
+            members: m.length,
+            power: m.reduce((n, k)=>n + power(memberCity(w, k)), 0)
+        };
+    }).sort((x, y)=>y.power - x.power || x.id - y.id);
+}
+function validAlliances(w) {
+    if (!w.alliances) return true;
+    const { next, list } = w.alliances, nat = (n)=>Number.isSafeInteger(n) && n >= 0, count = w.bots.length + 1, member = (k)=>nat(k) && k < count;
+    if (!nat(next) || !list || typeof list !== 'object') return false;
+    for (const [key, a] of Object.entries(list)){
+        if (String(a.id) !== key || a.id >= next || typeof a.name !== 'string' || typeof a.tag !== 'string') return false;
+        if (a.leader === -1 ? members(w, a.id).length > 0 : !member(a.leader) || memberCity(w, a.leader).region.clan !== a.id) return false;
+        if (![
+            a.officers,
+            a.requests,
+            a.invites
+        ].every((l)=>Array.isArray(l) && l.every(member))) return false;
+        if (!Array.isArray(a.history) || !Array.isArray(a.points) || a.points.length !== 3 || !a.points.every((v)=>nat(v) && v <= 20)) return false;
+        if (a.pactOffers !== undefined && !(Array.isArray(a.pactOffers) && a.pactOffers.every((o)=>list[o]))) return false;
+        if (!a.diplomacy || Object.entries(a.diplomacy).some(([o, v])=>!list[o] || ![
+                1,
+                2
+            ].includes(v))) return false;
+    }
+    return [
+        w,
+        ...w.bots
+    ].every((b)=>b.region.clan === -1 || !!list[b.region.clan]);
+}
 const cycle = 3600000, registration = 900000, finalBell = 2700000;
 const prize = [
     400,
@@ -2023,16 +6187,70 @@ const imperialEventTypes = [
 function cupAttempts(c, i) {
     return c.attempts.filter((n)=>n === i).length;
 }
+const capitalPosts = [
+    'Trono',
+    'Torre Norte',
+    'Torre Sul'
+];
+const towerState = ()=>[
+        {
+            owner: -1,
+            since: 0
+        },
+        {
+            owner: -1,
+            since: 0
+        }
+    ];
+const postOwner = (c, post)=>post ? c.towers?.[post - 1]?.owner ?? -1 : c.owner;
+function setPostOwner(w, post, owner) {
+    const c = w.cup;
+    if (!post) {
+        c.owner = owner;
+        c.since = w.t;
+    } else {
+        c.towers ??= towerState();
+        c.towers[post - 1] = {
+            owner,
+            since: w.t
+        };
+    }
+}
+const garrisonJobs = (w, post)=>governors(w).flatMap((b, i)=>b.jobs.filter((j)=>j.action === 'capital' && j.kind === 'hold' && (j.post || 0) === post).map((j)=>({
+                b,
+                j,
+                i
+            }))).sort((x, y)=>Number(y.i === postOwner(w.cup, post)) - Number(x.i === postOwner(w.cup, post)));
+const towerCount = (w, b)=>[
+        1,
+        2
+    ].filter((p)=>{
+        const o = postOwner(w.cup, p);
+        return o >= 0 && (governors(w)[o] === b || allied(b, governors(w)[o]));
+    }).length;
+const running = (w, since)=>Math.max(0, Math.min(w.t, w.cup.start + finalBell) - since);
 function cupScore(w, i) {
     const c = w.cup;
-    return c.totals[i] + (c.owner === i ? Math.max(0, Math.min(w.t, c.start + finalBell) - c.since) : 0);
+    return c.totals[i] + (c.owner === i ? running(w, c.since) : 0) + (c.towers || []).reduce((n, t)=>n + (t.owner === i ? Math.floor(running(w, t.since) * RULES.capital.pontosTorre) : 0), 0);
 }
-function cupEvent(w, type, actor, other = -1) {
+function championFatigue(w, i) {
+    let seguidas = 0;
+    for (const r of w.imperialHistory){
+        if (r.start === w.cup.start) continue;
+        if (r.winner !== i) break;
+        seguidas++;
+    }
+    return Math.max(RULES.capital.fadigaMinima, 1 - RULES.capital.fadigaPorCoroa * seguidas);
+}
+function cupEvent(w, type, actor, other = -1, post = 0) {
     w.cup.events.push({
         type,
         actor,
         other,
-        t: w.t
+        t: w.t,
+        ...post ? {
+            post
+        } : {}
     });
     w.cup.events = w.cup.events.slice(-40);
     w.v++;
@@ -2052,16 +6270,17 @@ function archiveCup(w) {
         w.imperialHistory = w.imperialHistory.slice(0, imperialHistoryLimit);
     }
 }
-function cupStatus(w, b, seconds = 0) {
+function cupStatus(w, b, seconds = 0, post = 0) {
     const c = w.cup, i = position(w, b), elapsed = clockCapital(w);
     if (i < 0 || elapsed < registration || elapsed >= finalBell || c.done) return 'closed';
     if (!c.entries.includes(i)) return 'unregistered';
-    if (b.jobs.some((j)=>j.action === 'capital' && j.p)) return 'busy';
+    if (b.jobs.some((j)=>(j.action === 'capital' || j.capital) && j.p)) return 'busy';
     if (cupAttempts(c, i) >= capitalAttempts) return 'limit';
     if (c.lastDispatch[i] && w.t < c.lastDispatch[i] + capitalCooldown) return 'cooldown';
-    if (c.owner >= 0 && (c.owner === i || allied(b, governors(w)[c.owner]))) return 'ally';
+    const owner = postOwner(c, post), amigo = owner >= 0 && allied(b, governors(w)[owner]);
+    if (owner === i) return 'ally';
     if (elapsed + seconds * 1000 >= finalBell) return 'late';
-    return 'ready';
+    return amigo ? 'reinforce' : 'ready';
 }
 function launchCapital(w, b) {
     const i = position(w, b);
@@ -2071,10 +6290,11 @@ function launchCapital(w, b) {
 }
 function withdrawCapital(w, b) {
     const c = w.cup, i = position(w, b), j = b.jobs.find((j)=>j.action === 'capital' && j.kind === 'hold');
-    check(i >= 0 && c.owner === i && j && !c.done && clockCapital(w) < finalBell, 'CUP');
+    check(i >= 0 && j && !c.done && clockCapital(w) < finalBell, 'CUP');
+    const post = j.post || 0;
     tally(w);
-    c.owner = -1;
     b.jobs.splice(b.jobs.indexOf(j), 1);
+    if (postOwner(c, post) === i) setPostOwner(w, post, garrisonJobs(w, post)[0]?.i ?? -1);
     back(b, j, j.duration);
     report(b, j, 'Capital · retirada estratégica');
     cupEvent(w, 'withdraw', i);
@@ -2089,6 +6309,7 @@ function season(start) {
         totals: Array(13).fill(0),
         since: 0,
         owner: -1,
+        towers: towerState(),
         winner: -1,
         done: false
     };
@@ -2115,13 +6336,20 @@ function signup(w, b) {
     c.entries.push(i);
     w.v++;
 }
-function canContend(w, b, seconds) {
-    return cupStatus(w, b, seconds) === 'ready';
+function canContend(w, b, seconds, post = 0) {
+    return [
+        'ready',
+        'reinforce'
+    ].includes(cupStatus(w, b, seconds, post));
 }
 function tally(w) {
     let c = w.cup;
-    if (c.owner >= 0) c.totals[c.owner] += Math.max(0, Math.min(w.t, c.start + finalBell) - c.since);
+    if (c.owner >= 0) c.totals[c.owner] += running(w, c.since);
     c.since = w.t;
+    for (const t of c.towers || []){
+        if (t.owner >= 0) c.totals[t.owner] += Math.floor(running(w, t.since) * RULES.capital.pontosTorre);
+        t.since = w.t;
+    }
 }
 function settleCup(w) {
     let c = w.cup;
@@ -2129,10 +6357,14 @@ function settleCup(w) {
     tally(w);
     c.done = true;
     c.owner = -1;
+    for (const t of c.towers || [])t.owner = -1;
     let best = 0;
-    for (let id of c.entries)if (c.totals[id] > best) {
-        best = c.totals[id];
-        c.winner = id;
+    for (let id of c.entries){
+        const pontos = Math.floor(c.totals[id] * championFatigue(w, id));
+        if (pontos > best) {
+            best = pontos;
+            c.winner = id;
+        }
     }
     if (c.winner >= 0) {
         let champion = governors(w)[c.winner];
@@ -2145,87 +6377,161 @@ function settleCup(w) {
     if (c.winner >= 0) cupEvent(w, 'crown', c.winner);
     w.v++;
 }
-function contest(w, b, j) {
-    let c = w.cup, i = position(w, b), holder = governors(w)[c.owner], ms = j.end - j.start;
-    j.original = j.a.slice();
-    j.loot = zero();
-    j.wounds = zero();
-    j.loss = zero();
-    if (c.done || holder && allied(b, holder)) {
-        back(b, j, ms);
-        report(b, j, 'Capital aliada · retirada');
+function contest(w, b, j, escort = []) {
+    const c = w.cup, i = position(w, b), post = j.post || 0, ms = travelDuration(j);
+    const atk = [
+        {
+            b,
+            j
+        },
+        ...escort
+    ];
+    for (const x of atk){
+        x.j.original = x.j.original && x.j !== j ? x.j.original : x.j.a.slice();
+        x.j.loot = zero();
+        x.j.wounds = zero();
+        x.j.loss = zero();
+    }
+    const dur = (x)=>x.j === j ? ms : x.j.duration;
+    const retreat = (title)=>{
+        for (const x of atk){
+            delete x.j.capital;
+            delete x.j.rally;
+            delete x.j.host;
+            x.j.action = 'capital';
+            back(x.b, x.j, dur(x));
+            report(x.b, x.j, title);
+        }
+    };
+    const settle = (support)=>{
+        for (const x of atk){
+            const h = x.j;
+            delete h.rally;
+            delete h.host;
+            delete h.rallyHost;
+            delete h.capital;
+            Object.assign(h, {
+                action: 'capital',
+                kind: 'hold',
+                post,
+                support: support || x.j !== j,
+                p: capital.slice(),
+                start: w.t,
+                end: c.start + finalBell,
+                duration: dur(x),
+                release: c.start + finalBell + dur(x)
+            });
+            if (!x.b.jobs.includes(h)) x.b.jobs.push(h);
+        }
+    };
+    for (const x of escort)if (x.b.jobs.includes(x.j)) x.b.jobs.splice(x.b.jobs.indexOf(x.j), 1);
+    if (c.done) {
+        retreat('Capital encerrada · retirada');
         return;
     }
-    if (holder) {
-        let h = holder.jobs.find((k)=>k.kind === 'hold' && k.action === 'capital');
-        j.guard = h.a.slice();
-        let bonus = attackSkill(b, j), defense = defenseSkill(holder), result = fight(j.a, h.a, bonus, 0, defense, j.formation || 0, h.formation || 0);
-        let ours = harm(b, j.a, result.left), theirs = harm(holder, h.a, result.enemy);
-        j.a = result.left;
-        j.loss = ours.loss;
-        j.wounds = ours.w;
-        h.a = result.enemy;
-        h.wounds = h.wounds.map((v, k)=>v + theirs.w[k]);
-        h.loss = h.loss.map((v, k)=>v + theirs.loss[k]);
-        j.battle = {
-            ...result,
-            bonus,
-            defense,
-            wall: 0,
-            rules: 2
-        };
-        holder.v++;
-        if (!sum(h.a)) {
-            tally(w);
-            c.owner = -1;
-            holder.jobs.splice(holder.jobs.indexOf(h), 1);
-            back(holder, h, h.duration);
-            report(holder, h, 'Capital perdida');
-        } else {
-            report(holder, h, 'Posição defendida');
-            cupEvent(w, 'defend', position(w, holder), i);
+    tally(w);
+    let owner = postOwner(c, post), holder = governors(w)[owner];
+    if (holder && allied(b, holder)) {
+        settle(true);
+        report(b, j, capitalPosts[post] + ' reforçado');
+        w.v++;
+        return;
+    }
+    if (holder && owner !== i) {
+        const def = garrisonJobs(w, post);
+        const soma = (list)=>[
+                0,
+                1,
+                2,
+                3
+            ].map((u)=>list.reduce((n, x)=>n + x.j.a[u], 0));
+        const total = soma(atk), guard = soma(def);
+        for (const x of atk)x.j.guard = guard.slice();
+        const h = def[0].j;
+        let bonus = attackSkill(b, j) + (post ? 0 : RULES.capital.bonusTorre * towerCount(w, b)), defense = defenseSkill(holder, b.t), result = fight(total, guard, bonus, 0, defense, j.formation || 0, h.formation || 0, rallyKit(atk), rallyKit(def));
+        const mine = shareLosses(atk.map((x)=>x.j.a), result.left), theirs = shareLosses(def.map((x)=>x.j.a), result.enemy);
+        honrar(w, b, holder, sum(guard) - sum(result.enemy));
+        honrar(w, holder, b, sum(total) - sum(result.left));
+        atk.forEach((x, k)=>{
+            const d = harm(x.b, x.j.a, mine[k]);
+            x.j.a = mine[k];
+            x.j.wounds = d.w;
+            x.j.loss = d.loss;
+            x.j.battle = {
+                ...result,
+                bonus,
+                defense,
+                wall: 0,
+                rules: 2
+            };
+        });
+        def.forEach((x, k)=>{
+            const d = harm(x.b, x.j.a, theirs[k]);
+            x.j.a = theirs[k];
+            x.j.wounds = (x.j.wounds || zero()).map((v, u)=>v + d.w[u]);
+            x.j.loss = (x.j.loss || zero()).map((v, u)=>v + d.loss[u]);
+            x.b.v++;
+        });
+        for (const x of def)if (!sum(x.j.a)) {
+            x.b.jobs.splice(x.b.jobs.indexOf(x.j), 1);
+            back(x.b, x.j, x.j.duration);
+            report(x.b, x.j, 'Capital perdida');
+        } else report(x.b, x.j, 'Posição defendida');
+        const vivos = garrisonJobs(w, post);
+        if (vivos.length) {
+            setPostOwner(w, post, vivos.some((x)=>x.i === owner) ? owner : vivos[0].i);
+            cupEvent(w, 'defend', owner, i, post);
+            cupEvent(w, 'repel', i, owner, post);
+            retreat('Investida repelida');
+            return;
         }
+        setPostOwner(w, post, -1);
         if (!result.win) {
-            back(b, j, ms);
-            report(b, j, 'Investida repelida');
-            cupEvent(w, 'repel', i, position(w, holder));
+            cupEvent(w, 'repel', i, owner, post);
+            retreat('Investida repelida');
             return;
         }
     }
-    c.owner = i;
-    c.since = w.t;
+    setPostOwner(w, post, i);
     w.v++;
-    j.kind = 'hold';
-    j.start = w.t;
-    j.end = c.start + finalBell;
-    j.duration = ms;
-    j.release = j.end + ms;
-    b.jobs.push(j);
-    report(b, j, 'Capital ocupada');
-    cupEvent(w, 'occupy', i, holder ? position(w, holder) : -1);
+    settle(false);
+    for (const x of atk)report(x.b, x.j, capitalPosts[post] + (post ? ' tomada' : ' ocupado'));
+    cupEvent(w, 'occupy', i, holder && owner !== i ? owner : -1, post);
 }
 function botCup(w, b, i) {
-    if (![
-        2,
-        3,
-        6,
-        11
-    ].includes(i)) return false;
+    const turno = Math.floor(w.cup.start / cycle);
+    if ((i + turno) % 3) return false;
     if (clockCapital(w) < registration) {
         if (!w.cup.entries.includes(i + 1)) signup(w, b);
         return false;
     }
+    if (recovering(b) || sum(b.army) < armyGoal(b, i) * .8) return false;
+    const forca = 35 + b.levels[0] * 8 + hash(i, turno, 7) % (b.levels[0] * 4 + 1);
     let a = [
-        Math.min(35, Math.floor(b.army[0] * 0.55)),
+        Math.min(forca, Math.floor(b.army[0] * 0.55), marchSize(b)),
         0,
         0,
         0
     ];
-    if (a[0] < 10 || !canContend(w, b, marchSeconds(w, b, capital, a))) return false;
+    if (a[0] < 10) return false;
+    const preferido = [
+        0,
+        0,
+        1,
+        2
+    ][hash(i, turno, 3) % 4], sec = marchSeconds(w, b, capital, a);
+    const post = [
+        preferido,
+        0,
+        1,
+        2
+    ].find((p)=>canContend(w, b, sec, p));
+    if (post === undefined) return false;
     act(b, 'march', {
         action: 'capital',
         p: capital,
-        a
+        a,
+        post
     }, w);
     return true;
 }
@@ -2274,8 +6580,7 @@ function royalInfluence(b, held = 0) {
     return Math.min(Number.MAX_SAFE_INTEGER, power(b) + 100 * b.region.wins + 250 * b.estates.lands.length + 2 * Math.floor(held / 1000));
 }
 function royalTie(w, i) {
-    const p = governors(w)[i].base;
-    return same(p, home) ? 0 : 1 + seats.findIndex((x)=>same(x, p));
+    return 1 + seatOf(governors(w)[i]);
 }
 function courtRank(w) {
     return w.court.influence.map((v, i)=>({
@@ -2315,12 +6620,7 @@ function royalActive(s) {
     return phase < registration || phase >= finalBell;
 }
 function royalTime(s, kind, sec) {
-    return sec > 0 && royalActive(s) && s.royalRole === ({
-        march: 1,
-        train: 2,
-        build: 3,
-        tech: 4
-    })[kind] ? Math.max(1, Math.ceil(sec * .9)) : sec;
+    return modifierTime(s, kind, sec);
 }
 function royalAttack(s) {
     return royalActive(s) && s.royalRole === 0 ? .05 : 0;
@@ -2366,7 +6666,7 @@ function validCourt(s, bot) {
 }
 function validImperial(s) {
     const c = s.cup, nat = (n)=>Number.isSafeInteger(n) && n >= 0, id = (n)=>Number.isInteger(n) && n >= 0 && n < 13;
-    if (!Array.isArray(c.lastDispatch) || c.lastDispatch.length !== 13 || !c.lastDispatch.every((n)=>nat(n) && n <= s.t) || !Array.isArray(c.events) || c.events.length > 40 || !c.events.every((e)=>e && imperialEventTypes.includes(e.type) && id(e.actor) && (id(e.other) || e.other === -1) && nat(e.t) && e.t >= c.start && e.t <= s.t) || !Array.isArray(s.imperialHistory) || s.imperialHistory.length > imperialHistoryLimit) return false;
+    if (!Array.isArray(c.lastDispatch) || c.lastDispatch.length !== 13 || !c.lastDispatch.every((n)=>nat(n) && n <= s.t) || !Array.isArray(c.events) || c.events.length > 40 || !c.events.every((e)=>e && imperialEventTypes.includes(e.type) && id(e.actor) && (id(e.other) || e.other === -1) && nat(e.t) && e.t >= c.start && e.t <= s.t && (e.post === undefined || e.post === 1 || e.post === 2)) || !Array.isArray(s.imperialHistory) || s.imperialHistory.length > imperialHistoryLimit) return false;
     if (new Set(c.entries).size !== c.entries.length || !c.entries.every(id) || !c.attempts.every((i)=>id(i) && c.entries.includes(i)) || c.entries.some((i)=>cupAttempts(c, i) > capitalAttempts)) return false;
     return new Set(s.imperialHistory.map((h)=>h.start)).size === s.imperialHistory.length && s.imperialHistory.every((h)=>h && nat(h.start) && h.start <= s.t && (id(h.winner) || h.winner === -1) && Array.isArray(h.entries) && new Set(h.entries).size === h.entries.length && h.entries.every(id) && Array.isArray(h.totals) && h.totals.length === 13 && h.totals.every(nat));
 }
@@ -2576,8 +6876,8 @@ const itemCatalog = [
     {
         id: 'sword',
         name: 'Espada da Aurora',
-        category: 'Comandantes',
-        description: 'Equipamento permanente de Lia. Aumenta seu ataque. Cópias extras podem ser trocadas por 20 XP.',
+        category: 'Equipamentos',
+        description: 'Use para guardar no arsenal uma peça rara: Arma militar. Equipe-a na tela da Ferraria.',
         kind: 'gear',
         target: 0,
         rarity: 'rare'
@@ -2585,8 +6885,8 @@ const itemCatalog = [
     {
         id: 'bow',
         name: 'Arco do Explorador',
-        category: 'Comandantes',
-        description: 'Equipamento permanente de Breno. Aumenta a capacidade de carga. Cópias extras podem ser trocadas por 20 XP.',
+        category: 'Equipamentos',
+        description: 'Use para guardar no arsenal uma peça rara: Acessório de coleta. Equipe-a na tela da Ferraria.',
         kind: 'gear',
         target: 1,
         rarity: 'rare'
@@ -2594,8 +6894,8 @@ const itemCatalog = [
     {
         id: 'armor',
         name: 'Armadura do Vale',
-        category: 'Comandantes',
-        description: 'Equipamento permanente de Íris. Aumenta sua defesa. Cópias extras podem ser trocadas por 20 XP.',
+        category: 'Equipamentos',
+        description: 'Use para guardar no arsenal uma peça rara: Armadura defensiva. Equipe-a na tela da Ferraria.',
         kind: 'gear',
         target: 2,
         rarity: 'rare'
@@ -2757,8 +7057,142 @@ const itemCatalog = [
         },
         rarity: 'rare',
         art: 'royal'
+    },
+    {
+        id: 'mat1',
+        name: 'Couro curtido',
+        category: 'Materiais',
+        description: 'Material comum de forja.',
+        kind: 'material'
+    },
+    {
+        id: 'mat2',
+        name: 'Ferro temperado',
+        category: 'Materiais',
+        description: 'Material incomum de forja.',
+        kind: 'material',
+        rarity: 'uncommon'
+    },
+    {
+        id: 'mat3',
+        name: 'Aço de guerra',
+        category: 'Materiais',
+        description: 'Material raro de forja.',
+        kind: 'material',
+        rarity: 'rare'
+    },
+    {
+        id: 'mat4',
+        name: 'Gema do reino',
+        category: 'Materiais',
+        description: 'Material épico de forja.',
+        kind: 'material',
+        rarity: 'epic'
+    },
+    {
+        id: 'mat5',
+        name: 'Relíquia antiga',
+        category: 'Materiais',
+        description: 'Material lendário de forja.',
+        kind: 'material',
+        rarity: 'legendary'
+    },
+    {
+        id: 'buffProd8',
+        name: 'Bênção da Colheita · 8 h',
+        category: 'Bônus',
+        description: 'Produção 25% maior por 8 horas. Usos repetidos somam duração, até 72 horas.',
+        kind: 'buff',
+        buff: 'producao',
+        amount: 28800,
+        rarity: 'rare'
+    },
+    {
+        id: 'buffAtk1',
+        name: 'Estandarte de Guerra · 1 h',
+        category: 'Bônus',
+        description: 'Ataque 10% maior por 1 hora. Usos repetidos somam duração, até 12 horas.',
+        kind: 'buff',
+        buff: 'ataque',
+        amount: 3600,
+        rarity: 'rare'
+    },
+    {
+        id: 'buffDef4',
+        name: 'Juramento da Guarda · 4 h',
+        category: 'Bônus',
+        description: 'Defesa 10% maior por 4 horas. Usos repetidos somam duração, até 24 horas.',
+        kind: 'buff',
+        buff: 'defesa',
+        amount: 14400,
+        rarity: 'rare'
+    },
+    {
+        id: 'tpStart',
+        name: 'Teleporte de estreia',
+        category: 'Teletransporte',
+        description: 'Leva sua cidade a um local escolhido. Vale só até o castelo 5.',
+        kind: 'teleport',
+        mode: 'inicial',
+        rarity: 'uncommon'
+    },
+    {
+        id: 'tpRandom',
+        name: 'Teleporte aleatório',
+        category: 'Teletransporte',
+        description: 'Leva sua cidade a um terreno livre sorteado no reino.',
+        kind: 'teleport',
+        mode: 'aleatorio',
+        rarity: 'uncommon'
+    },
+    {
+        id: 'tpAlliance',
+        name: 'Teleporte de aliança',
+        category: 'Teletransporte',
+        description: 'Leva sua cidade para perto de um aliado ou de um forte da aliança.',
+        kind: 'teleport',
+        mode: 'alianca',
+        rarity: 'rare'
+    },
+    {
+        id: 'tpTarget',
+        name: 'Teleporte dirigido',
+        category: 'Teletransporte',
+        description: 'Leva sua cidade a qualquer terreno livre que você escolher.',
+        kind: 'teleport',
+        mode: 'alvo',
+        rarity: 'epic'
     }
 ];
+for (const d of itemCatalog)Object.assign(d, {
+    rarity: d.rarity || 'common',
+    empilha: true,
+    limite: 100000,
+    expira: null,
+    arte: d.art || d.id
+});
+function itemOrigins(id) {
+    const o = [];
+    if (id === 'tpStart') o.push('início da conta');
+    if (missionItems.includes(id)) o.push('missões');
+    if (dailyItems.includes(id)) o.push('presente diário');
+    if (dailyPrizes.some((p)=>p[id])) o.push('atividade diária');
+    if (weeklyPrizes.some((p)=>p[id])) o.push('atividade semanal');
+    if (allianceStore.some((x)=>x.id === id)) o.push('loja da aliança');
+    if ([
+        1,
+        5,
+        10,
+        20,
+        50
+    ].some((l)=>lordPrize(l)[id])) o.push('nível do senhor');
+    if (id === 'xp20') o.push('vitória em expedição');
+    if (id === 'speed30') o.push('recompensas de capítulo');
+    if (/^mat/.test(id)) o.push('poço dos desejos', 'contratos da taverna');
+    if (id === 'speed300' || id === 'speed3600' || id === 'xp100') o.push('contratos da taverna');
+    for (const c of itemCatalog)if (c.contents?.[id]) o.push('baú: ' + c.name);
+    return o;
+}
 const itemsById = Object.fromEntries(itemCatalog.map((x)=>[
         x.id,
         x
@@ -2790,10 +7224,12 @@ function itemJobs(s, item) {
             'build',
             'tech',
             'train',
-            'heal'
+            'heal',
+            'trap',
+            'forge'
         ].includes(j.kind) && (!item.job || j.kind === item.job)));
 }
-const shieldLimitHours = 72, duplicateGearXP = 20;
+const shieldLimitHours = 72;
 function itemAvailability(s, d, i) {
     const owned = itemCount(s, d.id), no = (reason, code = 'ITEM_TARGET')=>({
             max: 0,
@@ -2812,14 +7248,24 @@ function itemAvailability(s, d, i) {
         if (!j) return no(d.kind === 'march' ? 'Nenhuma marcha comum em andamento.' : 'Nenhuma fila compatível em andamento.');
         max = Math.min(max, d.kind === 'march' ? 1 : Math.ceil((j.end - s.t) / (d.amount * 1000)));
     }
+    if (d.kind === 'material') return no('Materiais são usados na Ferraria.');
     if (d.kind === 'shield') {
-        if (s.jobs.some((j)=>j.kind === 'out' && j.action === 'raid')) return no('Aguarde o término da invasão para ativar o escudo.');
+        if (s.jobs.some((j)=>j.kind === 'out' && hostile(j.action) || j.action === 'rally' && j.rallyHost)) return no('Aguarde o término da invasão para ativar o escudo.');
         max = Math.min(max, Math.floor((s.t + shieldLimitHours * 3600000 - Math.max(s.t, s.region.shield)) / (d.amount * 1000)));
         reason = 'A proteção acumulada não pode passar de 72 horas.';
     }
+    if (d.kind === 'teleport') {
+        const motivo = teleportBlock(s, d.mode);
+        if (motivo) return no(TELEPORT_WHY[motivo], motivo);
+        max = 1;
+    }
+    if (d.kind === 'buff') {
+        max = Math.min(max, Math.floor((s.t + RULES.bonus[d.buff].tetoHoras * 3600000 - Math.max(s.t, s.buffs?.[d.buff] || 0)) / (d.amount * 1000)));
+        reason = 'Este bônus já está no limite de ' + RULES.bonus[d.buff].tetoHoras + ' horas.';
+    }
     if (d.kind === 'gear') {
         max = Math.min(max, 1);
-        if (s.region.gear[d.target] && s.region.xp[d.target] > Number.MAX_SAFE_INTEGER - duplicateGearXP) return no('O comandante atingiu o limite de XP.');
+        if ((s.gear?.items.length || 0) >= RULES.equipamento.maximo) return no('O arsenal está cheio. Desmanche uma peça na Ferraria.');
     }
     if (d.kind === 'xp') {
         if (!Number.isSafeInteger(i) || i < 0 || i >= 3) return no('Selecione um comandante.');
@@ -2858,7 +7304,13 @@ function marchProgress(j, t) {
 function travelDuration(j) {
     return j.travelDuration ?? Math.max(1, j.end - j.start);
 }
-function applyItem(s, id, n = 1, i, w = s) {
+const TELEPORT_WHY = {
+    MARCHES: 'Recolha todas as marchas, coletas, reforços e caravanas antes de mudar.',
+    COOLDOWN: 'Espere 30 minutos entre duas mudanças.',
+    REQUIREMENT: 'Só vale até o castelo 5.',
+    NOT_ALLY: 'Entre em uma aliança para usar.'
+};
+function applyItem(s, id, n = 1, i, w = s, p) {
     check(typeof id === 'string' && Object.hasOwn(itemsById, id), 'INVALID');
     const item = itemsById[id], k = item.target, amount = item.amount || 0;
     check(Number.isSafeInteger(n) && n > 0 && n <= 1000 && itemCount(s, id) >= n, 'ITEM_EMPTY');
@@ -2891,6 +7343,15 @@ function applyItem(s, id, n = 1, i, w = s) {
         case 'shield':
             s.region.shield = Math.max(s.t, s.region.shield) + amount * n * 1000;
             break;
+        case 'teleport':
+            useTeleport(w, s, item.mode, p);
+            break;
+        case 'buff':
+            s.buffs = {
+                ...s.buffs,
+                [item.buff]: Math.max(s.t, s.buffs?.[item.buff] || 0) + amount * n * 1000
+            };
+            break;
         case 'repair':
             check(s.levels[12] && s.region.breach > 0 && n <= Math.ceil(s.region.breach / amount), 'ITEM_TARGET');
             s.region.breach = Math.max(0, s.region.breach - amount * n);
@@ -2914,9 +7375,11 @@ function applyItem(s, id, n = 1, i, w = s) {
             s.region.xp[i] += amount * n;
             break;
         case 'gear':
-            if (s.region.gear[k]) s.region.xp[k] += duplicateGearXP;
-            else s.region.gear[k] = 1;
-            break;
+            {
+                const d = LEGACY_GEAR[k];
+                addGear(s, d.slot, d.line, 2, 0);
+                break;
+            }
         case 'recruit':
             check(s.levels[schools[k]], 'ITEM_TARGET');
             check(amount * n <= armySpace(s), 'ARMY_CAPACITY');
@@ -2984,7 +7447,11 @@ const dailyItems = [
     'bow',
     'armor',
     'speed3600',
-    'royal'
+    'royal',
+    'buffProd8',
+    'buffAtk1',
+    'buffDef4',
+    'tpRandom'
 ];
 const dailyTasks = [
     [
@@ -3245,13 +7712,13 @@ const formations = [
     },
     {
         name: 'Muralha de escudos',
-        desc: 'Com pelo menos 35% de infantaria: infantaria recebe 15% menos dano; arqueiros causam 8% mais dano.',
+        desc: 'Com pelo menos 35% de infantaria: infantaria recebe 6% menos dano; cavaleiros causam 8% menos dano. Segura investidas.',
         unit: 0,
         ratio: .35
     },
     {
         name: 'Investida montada',
-        desc: 'Com pelo menos 25% de cavalaria: cavaleiros causam 18% mais dano; infantaria causa 5% menos dano.',
+        desc: 'Com pelo menos 25% de cavalaria: cavaleiros causam 10% mais dano e recebem 5% mais; infantaria causa 5% menos dano.',
         unit: 2,
         ratio: .25
     },
@@ -3270,10 +7737,10 @@ function activeFormation(a, i) {
     return f && sum(a) > 0 && (i === 0 || a[f.unit] >= sum(a) * f.ratio) ? i : 0;
 }
 function formationDamage(f, i, wall) {
-    return f === 1 && i === 1 ? 1.08 : f === 2 && i === 2 ? 1.18 : f === 2 && i === 0 ? .95 : f === 3 && i === 3 && wall > 0 ? 1.2 : 1;
+    return f === 1 && i === 2 ? .92 : f === 2 && i === 2 ? 1.1 : f === 2 && i === 0 ? .95 : f === 3 && i === 3 && wall > 0 ? 1.2 : 1;
 }
 function formationReceived(f, i) {
-    return f === 1 && i === 0 ? .85 : f === 3 && i === 3 ? 1.1 : 1;
+    return f === 1 && i === 0 ? .94 : f === 2 && i === 2 ? 1.05 : f === 3 && i === 3 ? 1.1 : 1;
 }
 const allianceStore = [
     {
@@ -3341,6 +7808,42 @@ const allianceStore = [
         price: 180,
         limit: 1,
         level: 20
+    },
+    {
+        id: 'buffProd8',
+        price: 30,
+        limit: 1,
+        level: 3
+    },
+    {
+        id: 'buffDef4',
+        price: 35,
+        limit: 1,
+        level: 6
+    },
+    {
+        id: 'buffAtk1',
+        price: 35,
+        limit: 1,
+        level: 8
+    },
+    {
+        id: 'tpRandom',
+        price: 40,
+        limit: 1,
+        level: 4
+    },
+    {
+        id: 'tpAlliance',
+        price: 45,
+        limit: 1,
+        level: 5
+    },
+    {
+        id: 'tpTarget',
+        price: 120,
+        limit: 1,
+        level: 10
     }
 ];
 const maxMerit = 5000;
@@ -3363,10 +7866,11 @@ function syncStrategy(s) {
         s.strategy.campaignRewards = 0;
         s.strategy.bought = allianceStore.map(()=>0);
     }
+    while(s.strategy.bought.length < allianceStore.length)s.strategy.bought.push(0);
 }
 function validStrategy(s) {
     const a = s.strategy, nat = (n)=>Number.isSafeInteger(n) && n >= 0;
-    return !!a && validFormation(a.formation) && nat(a.merit) && a.merit <= maxMerit && a.day === periodDay(s.t) && nat(a.donations) && a.donations <= 6 && nat(a.campaignRewards) && a.campaignRewards <= 8 && Array.isArray(a.bought) && a.bought.length === allianceStore.length && a.bought.every((n, i)=>nat(n) && n <= allianceStore[i].limit) && nat(a.victories) && nat(a.best) && a.best <= MAX_LEVEL;
+    return !!a && validFormation(a.formation) && nat(a.merit) && a.merit <= maxMerit && a.day === periodDay(s.t) && nat(a.donations) && a.donations <= 6 && nat(a.campaignRewards) && a.campaignRewards <= 8 && Array.isArray(a.bought) && a.bought.length <= allianceStore.length && a.bought.every((n, i)=>nat(n) && n <= allianceStore[i].limit) && nat(a.victories) && nat(a.best) && a.best <= MAX_LEVEL;
 }
 function donationCost(s) {
     const scale = 1 + Math.floor((s.levels[0] - 1) / 5);
@@ -3386,7 +7890,7 @@ function addMerit(s, n) {
 function storeAvailability(s, i) {
     const d = allianceStore[i];
     if (!d || s.region.clan < 0 || s.levels[0] < d.level) return 0;
-    return Math.max(0, Math.min(d.limit - s.strategy.bought[i], Math.floor(s.strategy.merit / d.price), itemLimit - itemCount(s, d.id)));
+    return Math.max(0, Math.min(d.limit - (s.strategy.bought[i] || 0), Math.floor(s.strategy.merit / d.price), itemLimit - itemCount(s, d.id)));
 }
 function buyAlliance(s, i, n) {
     check(Number.isInteger(i) && Number.isSafeInteger(n) && n > 0, 'INVALID');
@@ -3404,14 +7908,15 @@ function challengeValid(s, p, n) {
     return Number.isInteger(n) && (n === 0 || n >= 5 && n <= challengeMax(s, p));
 }
 function challengeGuard(p, n) {
-    if (!n) return guard(p);
+    const regiao = regionInfo(p).guarda;
+    if (!n) return guard(p).map((v)=>Math.round(v * regiao));
     const lvl = tile(p).l, scale = 1 + (lvl - 1) * .045;
     return [
-        Math.round(12 * n * scale),
-        Math.round(5 * n * scale),
-        Math.round(3 * n * scale),
-        Math.round(n * scale)
-    ];
+        12,
+        3.4,
+        3,
+        1
+    ].map((v)=>Math.round(v * n * scale * regiao));
 }
 function challengeLoot(n) {
     return [
@@ -3436,7 +7941,7 @@ function challengeReward(s, j) {
     if (itemCount(s, id) < itemLimit) modifyItem(s, id, 1);
 }
 function botMarchArmy(b, fraction) {
-    const limit = Math.min(b.levels[0] * 40, Math.max(1, Math.floor(sum(b.army) * fraction))), a = zero(), total = sum(b.army);
+    const limit = Math.min(marchSize(b), Math.max(1, Math.floor(sum(b.army) * fraction))), a = zero(), total = sum(b.army);
     if (!total) return a;
     for(let i = 0; i < 4; i++)a[i] = Math.min(b.army[i], Math.floor(limit * b.army[i] / total));
     let rest = limit - sum(a);
@@ -3447,8 +7952,8 @@ function botMarchArmy(b, fraction) {
     }
     return a;
 }
-function gatheringSeconds(s, n) {
-    return s.levels[0] < 5 || n <= 0 ? 0 : Math.min(600, Math.max(10, Math.ceil(n / (5 + Math.max(0, s.tech[0] - 2) * 2))));
+function gatheringSeconds(s, n, territorio = 1) {
+    return s.levels[0] < 5 || n <= 0 ? 0 : Math.min(600, Math.max(10, Math.ceil(n / ((5 + Math.max(0, s.tech[0] - 2) * 2) * (1 + gearBonus(s, 3)) * territorio))));
 }
 function gatheringAmount(s, p, j) {
     return Math.min(cargo(s, j), Math.round(tile(p).l * 160 * (1 + Math.max(0, s.levels[0] - 10) * .10)));
@@ -3457,6 +7962,906 @@ function gatheredSoFar(j, t) {
     const fraction = Math.max(0, Math.min(1, (t - j.start) / Math.max(1, j.end - j.start)));
     return j.loot.map((n)=>Math.floor(n * fraction));
 }
+const WORLD = {
+    nodeVisits: RULES.mundo.visitasPorPonto,
+    regenMs: RULES.mundo.regeneracaoMs
+};
+const nodeCapacity = (p)=>tile(p).l * 160 * WORLD.nodeVisits;
+function nodeStock(w, p, t) {
+    const cap = nodeCapacity(p), n = w.veins?.[String(p)];
+    return n ? Math.min(cap, n.left + Math.floor(cap * Math.max(0, t - n.t) / WORLD.regenMs)) : cap;
+}
+function drawNode(w, p, amount, t) {
+    const left = Math.max(0, Math.min(nodeCapacity(p), nodeStock(w, p, t) - amount));
+    w.veins = {
+        ...w.veins || {},
+        [String(p)]: {
+            left,
+            t
+        }
+    };
+}
+function pruneNodes(w) {
+    for (const k of Object.keys(w.veins || {}))if (nodeStock(w, k.split(',').map(Number), w.t) >= nodeCapacity(k.split(',').map(Number))) delete w.veins[k];
+}
+const TARGET_TYPES = [
+    'Madeira',
+    'Comida',
+    'Pedra',
+    'Ferro',
+    'Acampamento',
+    'Fortaleza',
+    'Rival'
+];
+function findTargets(s, type, level = 0, limit = 6) {
+    const [x, y] = s.base, out = [];
+    if (type === 6) return s.bots.filter((b)=>!level || b.levels[0] === level).map((b)=>({
+            p: b.base.slice(),
+            level: b.levels[0],
+            d: distance(b.base, s.base)
+        })).sort((a, b)=>a.d - b.d).slice(0, limit);
+    for(let dx = -40; dx <= 40; dx++)for(let dy = -40; dy <= 40; dy++){
+        const p = [
+            x + dx,
+            y + dy
+        ], { k, l } = tile(p);
+        if (k !== type || level && l !== level || same(p, first) || s.used[String(p)] > s.t || type < 4 && nodeStock(s, p, s.t) < 1) continue;
+        out.push({
+            p,
+            level: l,
+            d: Math.hypot(dx, dy),
+            stock: type < 4 ? nodeStock(s, p, s.t) : undefined
+        });
+    }
+    return out.sort((a, b)=>a.d - b.d).slice(0, limit);
+}
+const SOMAS = {
+    producao: [
+        {
+            id: 'pesquisa_economia',
+            nome: 'Pesquisa de economia',
+            valor: (s)=>economyBonus(s.tech[1])
+        },
+        {
+            id: 'alianca_colheita',
+            nome: 'Aliança: colheita comum',
+            valor: (s)=>.02 * (s.ally?.[1] || 0)
+        },
+        {
+            id: 'equipamento',
+            nome: 'Equipamento',
+            valor: (s)=>gearBonus(s, 2)
+        },
+        {
+            id: 'bonus_producao',
+            nome: 'Bênção da Colheita (temporário)',
+            valor: (s)=>buffBonus(s, 'producao')
+        }
+    ],
+    ataque: [
+        {
+            id: 'cargo_real',
+            nome: 'Cargo na corte',
+            valor: (s)=>royalAttack(s)
+        },
+        {
+            id: 'pesquisa_doutrina',
+            nome: 'Pesquisa de doutrina',
+            valor: (s)=>doctrineBonus(s.tech[2])
+        },
+        {
+            id: 'alianca_guerra',
+            nome: 'Aliança: doutrina de guerra',
+            valor: (s)=>.01 * (s.ally?.[0] || 0)
+        },
+        {
+            id: 'equipamento',
+            nome: 'Equipamento',
+            valor: (s)=>gearBonus(s, 0)
+        },
+        {
+            id: 'bonus_ataque',
+            nome: 'Estandarte de Guerra (temporário)',
+            valor: (s)=>buffBonus(s, 'ataque')
+        },
+        {
+            id: 'comandante_lia',
+            nome: 'Lia no comando da marcha',
+            valor: (s, j)=>j?.q === 'Lia' ? skill(s, 0) : 0
+        }
+    ],
+    defesa: [
+        {
+            id: 'cargo_real',
+            nome: 'Cargo na corte',
+            valor: (s)=>royalDefense(s)
+        },
+        {
+            id: 'pesquisa_doutrina',
+            nome: 'Pesquisa de doutrina',
+            valor: (s)=>doctrineBonus(s.tech[2])
+        },
+        {
+            id: 'alianca_guerra',
+            nome: 'Aliança: doutrina de guerra',
+            valor: (s)=>.01 * (s.ally?.[0] || 0)
+        },
+        {
+            id: 'equipamento',
+            nome: 'Equipamento',
+            valor: (s)=>gearBonus(s, 1)
+        },
+        {
+            id: 'bonus_defesa',
+            nome: 'Juramento da Guarda (temporário)',
+            valor: (s, c)=>buffBonus(s, 'defesa', c?.at)
+        },
+        {
+            id: 'comandante_iris',
+            nome: 'Iris na defesa (quando em casa)',
+            valor: (s)=>s.jobs.some((j)=>j.q === officers[2]) ? 0 : skill(s, 2)
+        }
+    ]
+};
+function buffBonus(s, k, at = s.t) {
+    return (s.buffs?.[k] || 0) > at ? RULES.bonus[k].pct : 0;
+}
+function validBuffs(s) {
+    const b = s.buffs;
+    return b === undefined || !!b && typeof b === 'object' && !Array.isArray(b) && Object.entries(b).every(([k, v])=>Object.hasOwn(RULES.bonus, k) && Number.isSafeInteger(v) && Number(v) >= 0 && Number(v) <= s.t + RULES.bonus[k].tetoHoras * 3600000);
+}
+const royalTimeFactor = (s, kind)=>royalActive(s) && s.royalRole === ({
+        march: 1,
+        train: 2,
+        build: 3,
+        tech: 4
+    })[kind] ? .9 : 1;
+const FATORES = {
+    carga: [
+        {
+            id: 'cargo_real',
+            nome: 'Cargo na corte',
+            fator: (s)=>royalCargo(s)
+        },
+        {
+            id: 'pesquisa_logistica',
+            nome: 'Pesquisa de logística',
+            fator: (s)=>1 + .05 * logisticsExtra(s.tech[0])
+        },
+        {
+            id: 'equipamento',
+            nome: 'Equipamento',
+            fator: (s)=>1 + gearBonus(s, 3)
+        },
+        {
+            id: 'comandante_breno',
+            nome: 'Breno no comando da marcha',
+            fator: (s, j)=>j?.q === 'Breno' ? 1 + skill(s, 1) * 3 : 1
+        }
+    ]
+};
+const TEMPOS = {
+    build: 'Obra',
+    tech: 'Pesquisa',
+    train: 'Treino',
+    march: 'Marcha',
+    heal: 'Cura'
+};
+function modifierSum(s, chave, ctx) {
+    return SOMAS[chave].reduce((a, m)=>a + m.valor(s, ctx), 0);
+}
+function modifierApply(s, chave, base, ctx) {
+    return FATORES[chave].reduce((v, m)=>v * m.fator(s, ctx), base);
+}
+function modifierTime(s, kind, sec) {
+    if (!(sec > 0)) return sec;
+    sec = Math.max(1, Math.ceil(sec * studyFactor(s, kind)));
+    const real = royalTimeFactor(s, kind);
+    return real < 1 ? Math.max(1, Math.ceil(sec * real)) : sec;
+}
+function activeModifiers(s) {
+    const out = [];
+    const add = (alvo, id, nome, v)=>{
+        if (Math.abs(v) > 1e-9) out.push({
+            alvo,
+            id,
+            nome,
+            pct: Math.round(v * 1000) / 10
+        });
+    };
+    for (const [chave, alvo] of [
+        [
+            'producao',
+            'Produção'
+        ],
+        [
+            'ataque',
+            'Ataque'
+        ],
+        [
+            'defesa',
+            'Defesa'
+        ]
+    ])for (const m of SOMAS[chave])add(alvo, m.id, m.nome, m.valor(s));
+    for (const m of FATORES.carga)add('Carga das marchas', m.id, m.nome, m.fator(s) - 1);
+    for(const kind in TEMPOS){
+        add('Tempo de ' + TEMPOS[kind].toLowerCase(), 'pesquisa_' + kind, 'Estudos da Academia', studyFactor(s, kind) - 1);
+        add('Tempo de ' + TEMPOS[kind].toLowerCase(), 'cargo_real', 'Cargo na corte', royalTimeFactor(s, kind) - 1);
+    }
+    return out;
+}
+const TIER_LEVELS = [
+    1,
+    4,
+    7,
+    10,
+    13,
+    16,
+    19,
+    22,
+    26,
+    30
+];
+const MAX_TIER = TIER_LEVELS.length;
+const BASE_TIERS = [
+    1,
+    1,
+    1,
+    1
+];
+const tierPower = (t)=>1 + .12 * ((t || 1) - 1);
+const tierPrice = (t)=>RULES.tropa.precoDegrau[(t || 1) - 1] ?? RULES.tropa.precoDegrau.at(-1);
+const tierUnlocked = (l)=>TIER_LEVELS.filter((x)=>x <= l).length;
+const tierOf = (s, u)=>s.tier?.[u] || 1;
+const BRANCH_LEVEL = 7;
+const BRANCHES = [
+    [
+        {
+            nome: 'Sem especialização',
+            m: [
+                1,
+                1,
+                1
+            ]
+        },
+        {
+            nome: 'Guardas',
+            m: [
+                .9,
+                1.2,
+                1.05
+            ]
+        },
+        {
+            nome: 'Espadachins',
+            m: [
+                1.12,
+                .85,
+                1
+            ]
+        }
+    ],
+    [
+        {
+            nome: 'Sem especialização',
+            m: [
+                1,
+                1,
+                1
+            ]
+        },
+        {
+            nome: 'Arqueiros longos',
+            m: [
+                1.1,
+                1,
+                .92
+            ]
+        },
+        {
+            nome: 'Besteiros',
+            m: [
+                .95,
+                1.15,
+                1.03
+            ]
+        }
+    ],
+    [
+        {
+            nome: 'Sem especialização',
+            m: [
+                1,
+                1,
+                1
+            ]
+        },
+        {
+            nome: 'Cavaleiros de choque',
+            m: [
+                1.1,
+                .9,
+                1
+            ]
+        },
+        {
+            nome: 'Arqueiros a cavalo',
+            m: [
+                1.04,
+                1.1,
+                .92
+            ]
+        }
+    ]
+];
+const branchOf = (s, u)=>s.branch?.[u] || 0;
+const combatKit = (s)=>({
+        tier: (s.tier || BASE_TIERS).slice(),
+        branch: (s.branch || [
+            0,
+            0,
+            0
+        ]).slice(),
+        mast: [
+            0,
+            1,
+            2,
+            3
+        ].map((u)=>s.tech?.[10 + u] || 0)
+    });
+function kitPower(kit, u, stat) {
+    const tier = Array.isArray(kit) ? kit : kit?.tier, branch = Array.isArray(kit) ? 0 : kit?.branch?.[u] || 0;
+    const mast = stat === 1 || Array.isArray(kit) ? 1 : 1 + RULES.maestria.porNivel * (kit?.mast?.[u] || 0);
+    return tierPower(tier?.[u]) * (BRANCHES[u]?.[branch]?.m[stat] ?? 1) * mast;
+}
+const unitStats = (s, u)=>[
+        0,
+        1,
+        2
+    ].map((k)=>Math.round(stats[u][k] * kitPower(combatKit(s), u, k) * 10) / 10);
+function militaryLedger(s) {
+    return [
+        0,
+        1,
+        2,
+        3
+    ].map((u)=>{
+        let queued = 0, away = 0, healing = 0;
+        for (const j of s.jobs){
+            if (j.kind === 'train') queued += j.a?.[u] || 0;
+            else if (j.kind === 'heal') healing += j.a?.[u] || 0;
+            else if (j.p) {
+                away += j.a?.[u] || 0;
+                healing += j.wounds?.[u] || 0;
+            }
+        }
+        const home = s.army[u], hurt = s.hurt[u] + healing;
+        return {
+            u,
+            tier: tierOf(s, u),
+            home,
+            away,
+            hurt,
+            queued,
+            total: home + away + hurt + queued,
+            dead: s.dead[u]
+        };
+    });
+}
+function promotionPlan(s, u) {
+    const tier = tierOf(s, u), level = s.levels[schools[u]] || 0, owned = militaryLedger(s)[u].total;
+    const need = tier < MAX_TIER ? TIER_LEVELS[tier] : 0;
+    const cost = tier < MAX_TIER ? payable(s, TRAIN_COST[u]).map((v)=>Math.ceil(v * (owned + 50) * Math.max(.5 * tier, tierPrice(tier + 1) - tierPrice(tier)))) : zero();
+    const busy = classBusy(s, u);
+    const block = tier >= MAX_TIER ? 'Degrau máximo' : level < need ? 'Requer ' + names[schools[u]] + ' ' + need : busy ? 'Aguarde treino, cura e marchas desta classe' : '';
+    return {
+        tier,
+        next: tier < MAX_TIER ? tier + 1 : tier,
+        need,
+        cost,
+        block
+    };
+}
+function classBusy(s, u) {
+    return s.jobs.some((j)=>(j.a?.[u] || 0) > 0 || (j.wounds?.[u] || 0) > 0);
+}
+function branchPlan(s, u, b) {
+    const level = s.levels[schools[u]] || 0, owned = militaryLedger(s)[u].total;
+    const cost = payable(s, TRAIN_COST[u]).map((v)=>Math.ceil(v * (owned + 50) * .4 * tierOf(s, u)));
+    const block = !BRANCHES[u]?.[b] || !b ? 'Especialização inexistente' : b === branchOf(s, u) ? 'Em uso' : level < BRANCH_LEVEL ? 'Requer ' + names[schools[u]] + ' ' + BRANCH_LEVEL : classBusy(s, u) ? 'Aguarde treino, cura e marchas desta classe' : '';
+    return {
+        cost,
+        block
+    };
+}
+const COMBATE = RULES.combate;
+const TRAP_DAMAGE = COMBATE.armadilhaDano;
+const TRAPS_PER_WALL = COMBATE.armadilhasPorMuro;
+const TRAP_COST = COMBATE.armadilhaCusto, TRAP_SECONDS = COMBATE.armadilhaSegundos;
+const trapCapacity = (s)=>Math.floor(TRAPS_PER_WALL * (s.levels[12] || 0) * (1 + 0.05 * (s.tech?.[9] || 0)));
+function trapPlan(s, n) {
+    return {
+        cost: payable(s, TRAP_COST).map((v)=>v * n),
+        sec: royalTime(s, 'build', n * TRAP_SECONDS)
+    };
+}
+const COUNTER_BONUS = [
+    0,
+    1,
+    2,
+    3
+].map((i)=>COMBATE.contra[i] < 0 ? COMBATE.cercoContraMuro : COMBATE.bonusContra[i]);
+function fight(a, b, bonus = 0, wall = 0, defense = 0, formation = 0, defenderFormation = 0, tiers = BASE_TIERS, defenderTiers = BASE_TIERS, traps = 0) {
+    const power = [
+        tiers,
+        defenderTiers
+    ].map((kit)=>[
+            0,
+            1,
+            2
+        ].map((stat)=>[
+                0,
+                1,
+                2,
+                3
+            ].map((i)=>kitPower(kit, i, stat))));
+    const fs = [
+        activeFormation(a, formation),
+        activeFormation(b, defenderFormation)
+    ];
+    let hp = [
+        a,
+        b
+    ].map((ar, k)=>ar.map((n, i)=>n * stats[i][2] * power[k][2][i])), rounds = 0;
+    const armadas = Math.max(0, traps), desarmadas = Math.min(armadas, a[3] || 0);
+    let pool = Math.min((armadas - desarmadas) * TRAP_DAMAGE, sum(hp[0]) * COMBATE.armadilhaTeto), dealt = 0;
+    for (const j of [
+        0,
+        2,
+        1,
+        3
+    ]){
+        const hit = Math.min(pool, hp[0][j]);
+        hp[0][j] -= hit;
+        pool -= hit;
+        dealt += hit;
+    }
+    const trapped = Math.ceil(dealt / TRAP_DAMAGE) + desarmadas, log = [];
+    const count = (h, k)=>h.map((v, i)=>Math.ceil(v / (stats[i][2] * power[k][2][i]) - 1e-9));
+    const muro = 1 + Math.min(COMBATE.muroMaximo, Math.max(0, wall) * COMBATE.muroPorPonto);
+    while(rounds < COMBATE.rodadas && hp.every((h)=>sum(h) > 0)){
+        let next = hp.map((h)=>h.slice());
+        rounds++;
+        hp.forEach((h, k)=>{
+            const alvo = hp[1 - k];
+            count(h, k).forEach((n, i)=>{
+                if (!n) return;
+                const peso = [
+                    0,
+                    1,
+                    2,
+                    3
+                ].map((j)=>alvo[j] > 0 ? COMBATE.preferencia[i][j] * alvo[j] : 0), total = sum(peso);
+                if (!total) return;
+                const base = n * stats[i][0] * power[k][0][i] * (1 + (k ? defense : bonus)) * 10 * formationDamage(fs[k], i, k ? 0 : wall) / (k || i === 3 ? 1 : muro);
+                let feito = 0, principal = 0;
+                for(let j = 0; j < 4; j++){
+                    if (!peso[j]) continue;
+                    const adv = COMBATE.contra[i] === j || i === 3 && wall > 0 && k === 0;
+                    const dano = Math.floor(base * (1 + (adv ? COUNTER_BONUS[i] : 0)) * formationReceived(fs[1 - k], j) * (peso[j] / total) / (10 + stats[j][1] * power[1 - k][1][j]));
+                    next[1 - k][j] = Math.max(0, next[1 - k][j] - dano);
+                    feito += dano;
+                    if (peso[j] > peso[principal]) principal = j;
+                }
+                if (!feito) next[1 - k][principal] = Math.max(0, next[1 - k][principal] - 1);
+            });
+        });
+        hp = next;
+        log.push([
+            sum(count(hp[0], 0)),
+            sum(count(hp[1], 1))
+        ]);
+    }
+    return {
+        win: !sum(hp[1]) && sum(hp[0]) > 0,
+        left: count(hp[0], 0),
+        enemy: count(hp[1], 1),
+        rounds,
+        formation: fs[0],
+        defenderFormation: fs[1],
+        trapped,
+        log
+    };
+}
+const PERSONALITIES = [
+    {
+        id: 'mercador',
+        nome: 'Mercador',
+        texto: 'Investe em economia e coleta; não saqueia.',
+        ramos: [
+            1,
+            2,
+            2
+        ],
+        armadilhas: .5
+    },
+    {
+        id: 'guardiao',
+        nome: 'Guardião',
+        texto: 'Mantém um exército maior e muitas armadilhas; não saqueia.',
+        ramos: [
+            1,
+            2,
+            0
+        ],
+        armadilhas: 1
+    },
+    {
+        id: 'conquistador',
+        nome: 'Conquistador',
+        texto: 'Disputa fortes e ataca vizinhos.',
+        ramos: [
+            2,
+            1,
+            1
+        ],
+        armadilhas: .5
+    },
+    {
+        id: 'saqueador',
+        nome: 'Saqueador',
+        texto: 'Prefere saques e ofensiva.',
+        ramos: [
+            2,
+            1,
+            1
+        ],
+        armadilhas: .3
+    }
+];
+const personalityAt = (i)=>PERSONALITIES[(i % 4 + 4) % 4];
+function personalityOf(w, b) {
+    const i = w.bots.indexOf(b);
+    return i < 0 ? null : personalityAt(i);
+}
+const MARCH_STATES = {
+    reuniao: 'Reunião',
+    indo: 'Indo ao destino',
+    coletando: 'Coletando recursos',
+    posicao: 'Reforço em posição',
+    capital: 'Domínio da capital',
+    guerra: 'Reunião de guerra',
+    voltando: 'Voltando'
+};
+function marchState(s, j) {
+    if (![
+        'out',
+        'hold',
+        'back'
+    ].includes(j.kind)) return null;
+    if (j.kind === 'hold') return j.action === 'rally' ? 'guerra' : j.action === 'gather' ? 'coletando' : j.action === 'assist' ? 'posicao' : 'capital';
+    if (j.start > s.t) return 'reuniao';
+    return j.kind === 'out' ? 'indo' : 'voltando';
+}
+function pactTerms(w, b, d) {
+    const nome = personalityOf(w, d)?.nome || '', cost = [
+        0,
+        120,
+        0,
+        25
+    ];
+    if (standingOf(d, w.t) <= -30) return {
+        cost,
+        motivo: 'Relação hostil: este reino não negocia agora.',
+        nota: ''
+    };
+    if (nome === 'Mercador') return {
+        cost: [
+            0,
+            60,
+            0,
+            15
+        ],
+        motivo: '',
+        nota: 'O Mercador aceita por menos.'
+    };
+    if (nome === 'Saqueador') return {
+        cost: [
+            0,
+            240,
+            0,
+            50
+        ],
+        motivo: '',
+        nota: 'O Saqueador cobra o dobro.'
+    };
+    if (nome === 'Conquistador' && sum(d.army) > sum(b.army) * 1.5) return {
+        cost,
+        motivo: 'O Conquistador não negocia com um exército muito menor que o dele.',
+        nota: ''
+    };
+    return {
+        cost,
+        motivo: '',
+        nota: ''
+    };
+}
+const GRUDGE_MS = PVP.rancorMs;
+const holdsGrudge = (bot, d, t)=>!!bot.grudge && bot.grudge.until > t && same(bot.grudge.p, d.base);
+const SPURN_MS = PVP.desprezoMs;
+const spurned = (b, d, t)=>!!b.spurned?.some((x)=>x.until > t && same(x.p, d.base));
+function spurn(b, p, t) {
+    b.spurned = [
+        {
+            p: p.slice(),
+            until: t + SPURN_MS
+        },
+        ...(b.spurned || []).filter((x)=>x.until > t && !same(x.p, p))
+    ].slice(0, 8);
+}
+function botTarget(w, b, i, cities) {
+    const vinganca = cities.find((d)=>holdsGrudge(b, d, w.t));
+    if (vinganca) return vinganca;
+    const inimigo = cities.find((d)=>b.wars?.includes(d.region.clan));
+    if (inimigo) return inimigo;
+    const perto = cities.slice().sort((a, c)=>distance(a.base, b.base) - distance(c.base, b.base));
+    const nome = personalityAt(i).nome;
+    if (cities.includes(w) && standingOf(b, w.t) <= -30) return w;
+    if (nome === 'Conquistador' && cities.includes(w)) return w;
+    if (nome === 'Saqueador') {
+        const exposto = (d)=>sum(d.r.map((v)=>Math.max(0, v - reserve(d))));
+        return perto.sort((a, c)=>exposto(c) - exposto(a))[0];
+    }
+    return perto[0];
+}
+const RESEARCH_PLAN = {
+    Mercador: [
+        1,
+        8,
+        0,
+        3,
+        6,
+        7,
+        15,
+        14,
+        10,
+        11,
+        12,
+        13
+    ],
+    Guardião: [
+        2,
+        9,
+        5,
+        1,
+        8,
+        3,
+        14,
+        11,
+        13,
+        10,
+        12,
+        15
+    ],
+    Conquistador: [
+        2,
+        4,
+        0,
+        7,
+        5,
+        1,
+        10,
+        12,
+        11,
+        13,
+        15,
+        14
+    ],
+    Saqueador: [
+        0,
+        7,
+        2,
+        4,
+        1,
+        3,
+        12,
+        10,
+        15,
+        11,
+        13,
+        14
+    ]
+};
+function nextResearch(b, i) {
+    for (let k of RESEARCH_PLAN[personalityAt(i).nome]){
+        for(let n = 0; n < 4; n++){
+            const need = researchMissing(b, k)[0];
+            if (!need) break;
+            k = need[0];
+        }
+        if (b.tech[k] < researchLimit(b, k) && !researchMissing(b, k).length) return k;
+    }
+    return -1;
+}
+function standingOf(b, t) {
+    const s = b.standing;
+    if (!s) return 0;
+    const faded = Math.max(0, Math.abs(s.v) - Math.floor((t - s.t) / 3600000));
+    return Math.sign(s.v) * faded;
+}
+function shiftStanding(b, t, delta) {
+    b.standing = {
+        v: Math.max(-100, Math.min(100, standingOf(b, t) + delta)),
+        t
+    };
+}
+const relationName = (v)=>v <= -30 ? 'Hostil' : v >= 20 ? 'Amistosa' : 'Neutra';
+function addClash(b, t, texto) {
+    b.clashes = [
+        {
+            t,
+            texto
+        },
+        ...b.clashes || []
+    ].slice(0, 5);
+}
+function goalOf(w, b) {
+    if (rate(b, 1) < upkeepPerHour(b) * 1.25) return 'Garantir comida para o exército';
+    if (b.region.breach) return 'Reparar a muralha';
+    if (sum(b.hurt) > sum(b.army) * .3) return 'Recuperar os feridos';
+    if (b.grudge?.until > w.t) return 'Revidar um ataque';
+    return [
+        'Enriquecer e negociar',
+        'Fortalecer a defesa',
+        'Conquistar fortalezas',
+        'Buscar saques'
+    ][w.bots.indexOf(b) % 4];
+}
+const recovering = (b)=>sum(b.hurt) > sum(b.army) * .3 || b.region.breach > 0;
+const SPY_FRESH_MS = PVP.espiaoValidoMs;
+const RAID_SHARE = PVP.parcelaSaque;
+function raidAssessment(w, b, i, spy) {
+    const a = botMarchArmy(b, RAID_SHARE), intel = spy.intel || {};
+    const r = fight(a, spy.guard, attackSkill(b), Math.ceil((spy.fort || 0) / 40), intel.defense || 0, activeFormation(a, 1), intel.formation || 0, combatKit(b), intel.tiers || BASE_TIERS, intel.traps || 0);
+    const perdas = sum(a) ? 1 - sum(r.left) / sum(a) : 1, saque = sum(intel.loot || []);
+    const ousado = personalityAt(i).nome === 'Conquistador';
+    return {
+        win: r.win,
+        perdas,
+        saque,
+        vale: r.win && perdas <= (ousado ? .65 : .4) && (ousado || saque >= 100)
+    };
+}
+let turnSpan = 1;
+const slotDue = (phase, mod, rest)=>{
+    for(let k = 0; k < Math.min(turnSpan, mod); k++)if (((phase - k) % mod + mod) % mod === rest) return true;
+    return false;
+};
+function botAwake(w, i, t) {
+    const n = Math.floor((t - w.start) / 900000), cada = PVP.ritmo[Math.floor(i / 4) % PVP.ritmo.length];
+    return n <= 0 || n % cada === i % cada;
+}
+function requestReinforcement(w, alvo, ataque) {
+    if (alvo === w || alvo.human || alvo.region.clan < 0 || !alvo.levels[13] || stationed(w, alvo).length) return false;
+    for (const amigo of w.bots){
+        if (amigo === alvo || amigo.human || !allied(amigo, alvo) || amigo.army[0] < 40 || amigo.jobs.some((j)=>j.p)) continue;
+        const a = [
+            Math.min(Math.floor(amigo.army[0] * .25), marchSize(amigo)),
+            0,
+            0,
+            0
+        ];
+        const chegada = w.t + marchSeconds(w, amigo, alvo.base, a) * 1000;
+        if (!sum(a) || chegada >= ataque.end || ataque.end > chegada + 600000) continue;
+        try {
+            act(amigo, 'march', {
+                p: alvo.base,
+                a,
+                action: 'assist'
+            }, w);
+            return true;
+        } catch  {}
+    }
+    return false;
+}
+const OFFER_MS = 3600000;
+function proposePact(w, b, i) {
+    if (w.human || i % 4 > 1 || !b.levels[14] || allied(w, b) || standingOf(b, w.t) < 0 || distance(w.base, b.base) >= 24) return false;
+    if (!slotDue(Math.floor((w.t - w.start) / 900000), 8, (i + 1) % 8)) return false;
+    if (w.estates.treaty?.until > w.t || b.estates.treaty?.until > w.t) return false;
+    const vivos = (w.offers || []).filter((o)=>o.until > w.t);
+    if (vivos.length >= 2 || vivos.some((o)=>same(o.p, b.base)) || ![
+        0,
+        120,
+        0,
+        25
+    ].every((v, k)=>b.r[k] >= v)) return false;
+    w.offers = [
+        ...vivos,
+        {
+            p: b.base.slice(),
+            until: w.t + OFFER_MS
+        }
+    ];
+    inform(w, w.t, 'Proposta de pacto', b.base.slice());
+    return true;
+}
+function answerOffer(w, b, p, accept) {
+    const oferta = (w.offers || []).find((o)=>same(o.p, p) && o.until > w.t);
+    check(oferta, 'OFFER_EXPIRED');
+    const d = w.bots.find((x)=>same(x.base, p));
+    check(d && b === w, 'INVALID');
+    if (accept) {
+        check(![
+            d,
+            b
+        ].some((x)=>x.estates.treaty?.until > w.t) && !allied(b, d), 'TREATY');
+        check(![
+            d,
+            b
+        ].some((x)=>x.jobs.some((j)=>hostile(j.action) && j.kind === 'out' && same(j.p, x === b ? d.base : b.base))), 'TREATY');
+        spend(d, [
+            0,
+            120,
+            0,
+            25
+        ], 'Tratado');
+        const until = w.t + 1800000 * d.levels[14];
+        b.estates.treaty = {
+            p: d.base.slice(),
+            until
+        };
+        d.estates.treaty = {
+            p: b.base.slice(),
+            until
+        };
+        shiftStanding(d, w.t, 15);
+        d.v++;
+    } else shiftStanding(d, w.t, -5);
+    w.offers = w.offers.filter((o)=>o !== oferta);
+}
+function pveWorth(w, b, p, k) {
+    const a = botMarchArmy(b, .85), guard = k === 5 ? fortGuard(w, p) : challengeGuard(p, 0);
+    if (!sum(a)) return false;
+    const r = fight(a, guard, attackSkill(b), k === 5 ? 5 : 0, 0, activeFormation(a, 1), 0, combatKit(b));
+    return r.win && sum(r.left) >= sum(a) * .7;
+}
+const recruitBatch = (b, u, alvo)=>Math.min(trainingLimit(b, u), armySpace(b), Math.max(0, alvo - sum(b.army)));
+function recruitOrder(b, u, alvo, reserva) {
+    for(let n = recruitBatch(b, u, alvo); n > 0; n = n > 10 ? Math.floor(n / 2) : 0)if (train(b, u, n).cost.every((v, k)=>v <= Math.max(b.r[k] - reserva[k], b.r[k] * .25))) return n;
+    return 0;
+}
+const ARMY_SHARE = {
+    Mercador: .2,
+    Guardião: .4,
+    Conquistador: .45,
+    Saqueador: .35
+};
+const armyFloor = (b, i)=>Math.max(i % 4 === 1 ? 120 : 60, b.levels[0] * 25);
+function armyGoal(b, i) {
+    const ritmo = Math.min(1, Math.max(0, (b.levels[0] - 8) / 6));
+    const sustento = Math.floor(rate(b, 1) * .7 / BALANCE.upkeep[0]);
+    const desejado = Math.floor(armyCapacity(b) * ARMY_SHARE[personalityAt(i).nome] * ritmo);
+    return Math.min(armyCapacity(b), Math.max(armyFloor(b, i), Math.min(desejado, sustento)));
+}
+const PAYBACK_HOURS = 240;
+function bestProducer(b, kinds) {
+    let best = null;
+    for (const k of kinds)for (const i of PRODUCER_SLOTS[k]){
+        const l = b.levels[i];
+        if (l >= b.levels[0] || castleLock(b, i)) continue;
+        const d = plan(b, i);
+        if (d.req.length || d.cost.some((v, r)=>v > b.r[r])) continue;
+        const ganho = unitRate(typeOf(i), l + 1) - unitRate(typeOf(i), l);
+        if (!(ganho > 0)) continue;
+        const horas = sum(d.cost) / ganho;
+        if (horas <= PAYBACK_HOURS && (!best || horas < best.horas)) best = {
+            i,
+            horas
+        };
+    }
+    return best;
+}
 const ownerVerifier = "d7731ae220fcf245d5203ac6e50ae570f88427a9972dd307fd326c7846a4afda";
 const ownerSessionMs = 15 * 60 * 1000;
 async function verifyOwnerKey(key) {
@@ -3464,11 +8869,15 @@ async function verifyOwnerKey(key) {
     const bits = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("coroas-owner-v1:" + key.trim()));
     return Array.from(new Uint8Array(bits), (b)=>b.toString(16).padStart(2, "0")).join("") === ownerVerifier;
 }
+const DEV_TOOLS = {
+    habilitado: true
+};
 const auditLimit = 150;
 function validAudit(s) {
     return Array.isArray(s.audit) && s.audit.length <= auditLimit && s.audit.every((x)=>x && Number.isSafeInteger(x.t) && Number.isSafeInteger(x.target) && x.target >= 0 && x.target < 13 && typeof x.action === 'string' && x.action.length < 30 && typeof x.detail === 'string' && x.detail.length <= 200);
 }
 function adminOrder(w, payload) {
+    check(DEV_TOOLS.habilitado, 'FORBIDDEN');
     const { target, action, i, n, item } = payload || {};
     const all = governors(w);
     check(Number.isSafeInteger(target) && target >= 0 && target < all.length, 'INVALID');
@@ -3477,6 +8886,15 @@ function adminOrder(w, payload) {
     const index = (v, max)=>integer(v, 0, max - 1);
     let detail = '';
     switch(action){
+        case 'advanceTime':
+            {
+                check(integer(n, 1, RULES.mundo.avancoMaximoMs / 60000), 'INVALID');
+                const ms = n * 60000;
+                w.clockOffset = (w.clockOffset || 0) + ms;
+                simulate(w, w.t + ms);
+                detail = 'Tempo avançado: ' + (n % 1440 === 0 ? n / 1440 + ' d' : n % 60 === 0 ? n / 60 + ' h' : n + ' min');
+                break;
+            }
         case 'allItems':
             check(integer(n, 1, 1000), 'INVALID');
             for (const d of itemCatalog)check(itemCount(b, d.id) + n <= itemLimit, 'ITEM_LIMIT');
@@ -3522,10 +8940,11 @@ function adminOrder(w, payload) {
             break;
         case 'building':
             check(index(i, names.length) && integer(n, 1, MAX_LEVEL) && n > b.levels[i] && (!i || n <= b.levels[0]), 'REQUIREMENT');
+            check(i < 16 || b.levels[0] >= UNLOCKS[i].nivel, 'REQUIREMENT');
             check(!b.jobs.some((j)=>j.kind === 'build' && j.i === i), 'QUEUE_BUSY');
             if (b.layout && !b.levels[i]) {
                 let p = suggestParcel(b, i);
-                check(p, 'PARCEL');
+                check(p !== null, 'PARCEL');
                 b.layout[i] = p;
             }
             b.levels[i] = n;
@@ -3592,6 +9011,8 @@ function adminOrder(w, payload) {
 }
 function adminOverview(w, remote = false) {
     return {
+        now: w.t,
+        offset: w.clockOffset || 0,
         players: governors(w).map((b, i)=>({
                 id: i,
                 name: b.cityName || (i === 0 ? 'Valedouro' : remote && i === 1 ? 'Altamar' : rivals[i - 1] + ' · IA'),
@@ -3618,6 +9039,1318 @@ function adminOverview(w, remote = false) {
             })),
         audit: w.audit.slice(0, 30),
         t: w.t
+    };
+}
+function mix(...n) {
+    let h = 2166136261;
+    for (const x of n){
+        h ^= x >>> 0;
+        h = Math.imul(h, 16777619);
+        h ^= h >>> 13;
+        h = Math.imul(h, 1540483477);
+    }
+    return (h ^ h >>> 15) >>> 0;
+}
+const gameDay = (t)=>Math.floor(t / day);
+const FEITOS = [
+    'treino',
+    'cura',
+    'obras',
+    'pesquisa',
+    'coleta',
+    'vitorias',
+    'abates',
+    'comercio',
+    'guerra'
+];
+function rollDaily(s) {
+    if (!s.stats) s.stats = {};
+    const d = gameDay(s.t);
+    if (!s.daily || s.daily.day !== d) s.daily = {
+        day: d,
+        castle: s.levels[0],
+        base: {
+            ...s.stats
+        },
+        claimed: []
+    };
+    return s.daily;
+}
+function bump(s, k, n) {
+    if (!Number.isFinite(n) || n <= 0) return;
+    rollDaily(s);
+    s.stats[k] = Math.min(Number.MAX_SAFE_INTEGER, (s.stats[k] || 0) + Math.floor(n));
+}
+function validStructures(s) {
+    const nat = (n)=>Number.isSafeInteger(n) && n >= 0, rec = (o)=>!!o && typeof o === 'object' && Object.values(o).every(nat);
+    if (s.stats !== undefined && !rec(s.stats)) return false;
+    if (s.fame !== undefined && !validFame(s.fame)) return false;
+    if (s.daily !== undefined && !(nat(s.daily.day) && nat(s.daily.castle) && rec(s.daily.base) && Array.isArray(s.daily.claimed) && s.daily.claimed.every(nat))) return false;
+    if (s.well !== undefined && !(nat(s.well.day) && nat(s.well.free) && nat(s.well.paid) && nat(s.well.total))) return false;
+    const r = s.region;
+    if (r.trade !== undefined && !(Array.isArray(r.trade) && r.trade.length <= 20 && r.trade.every((x)=>nat(x.t) && Array.isArray(x.v) && x.v.length === 4 && x.v.every(nat)))) return false;
+    if (r.market !== undefined && !rec(r.market)) return false;
+    return true;
+}
+function marketInfo(s) {
+    const m = RULES.mercado, l = s.levels[MERCADO] || 0, d = gameDay(s.t), r = s.region.market;
+    const capacidade = m.capacidade * l * l, limite = capacidade * m.enviosPorDia;
+    const enviado = r && r.sentDay === d ? r.sent : 0;
+    return {
+        nivel: l,
+        capacidade,
+        taxa: Math.max(m.taxaMinima, m.taxaInicial - m.taxaPorNivel * l),
+        limiteDia: limite,
+        enviadoHoje: enviado,
+        restante: Math.max(0, limite - enviado)
+    };
+}
+function receiveLimit(s) {
+    const d = gameDay(s.t), r = s.region.market, limite = RULES.mercado.recebimentoPorCastelo * s.levels[0] ** 2;
+    return Math.max(0, limite - (r && r.recvDay === d ? r.recv : 0));
+}
+const veteran = (b)=>b.t - Math.max(0, (b.region.joined || 0) - 3600000) >= RULES.mercado.aliancaHoras * 3600000;
+function logTrade(s, dir, p, v, tax) {
+    s.region.trade = [
+        ...s.region.trade || [],
+        {
+            t: s.t,
+            dir,
+            p: p.slice(),
+            v: v.slice(),
+            tax
+        }
+    ].slice(-20);
+}
+function sendResources(w, s, p, a) {
+    const m = RULES.mercado, info = marketInfo(s);
+    check(info.nivel > 0 && s.levels[0] >= m.casteloRemetente, 'REQUIREMENT');
+    check(Array.isArray(a) && a.length === 4 && a.every((v)=>Number.isSafeInteger(v) && v >= 0) && sum(a) > 0, 'INVALID');
+    const dest = town(w, p);
+    check(dest && dest !== s && allied(s, dest), 'NOT_ALLY');
+    check(dest.levels[0] >= m.casteloDestino, 'REQUIREMENT');
+    check(veteran(s) && veteran(dest), 'NEW_ALLY');
+    check(sum(a) <= info.capacidade && sum(a) <= info.restante, 'MARKET_LIMIT');
+    check(a.every((v, k)=>v <= s.r[k]), 'INSUFFICIENT_RESOURCES');
+    const q = officers.find((x)=>!s.jobs.some((j)=>j.q === x));
+    check(q && s.jobs.filter((j)=>j.p).length < marchLimit(s), 'QUEUE_BUSY');
+    const load = a.map((v)=>Math.floor(v * (1 - info.taxa))), tax = sum(a) - sum(load), d = gameDay(s.t), r = s.region.market || {};
+    book(s, a.map((v)=>-v), 'Mercado · envio');
+    s.region.market = {
+        ...r,
+        sentDay: d,
+        sent: info.enviadoHoje + sum(a)
+    };
+    const sec = marchSeconds(w, s, p, zero());
+    s.jobs.push({
+        kind: 'out',
+        q,
+        p: p.slice(),
+        a: zero(),
+        action: 'send',
+        load,
+        tax,
+        cost: zero(),
+        id: ++s.id,
+        start: s.t,
+        end: s.t + 1000 * sec,
+        formation: 0,
+        challenge: 0,
+        route: route(p, s.base)
+    });
+}
+function deliverTrade(w, s, j) {
+    const dest = town(w, j.p), ms = travelDuration(j);
+    if (dest && allied(s, dest)) {
+        let room = receiveLimit(dest);
+        const got = j.load.map((v)=>{
+            const q = Math.min(v, room);
+            room -= q;
+            return q;
+        });
+        if (sum(got)) {
+            credit(dest, got, 'Mercado · recebido');
+            const r = dest.region.market || {}, d = gameDay(dest.t);
+            dest.region.market = {
+                ...r,
+                recvDay: d,
+                recv: (r.recvDay === d ? r.recv : 0) + sum(got)
+            };
+            logTrade(dest, 'in', s.base, got, 0);
+            logTrade(s, 'out', dest.base, got, j.tax || 0);
+            bump(s, 'comercio', sum(got));
+            j.load = j.load.map((v, k)=>v - got[k]);
+        }
+    }
+    j.original = zero();
+    j.loot = zero();
+    j.wounds = zero();
+    j.loss = zero();
+    back(s, j, ms);
+    report(s, j, sum(j.load) ? 'Mercado · carga devolvida' : 'Mercado · entrega concluída');
+}
+const rallyCapacity = (s)=>Math.floor(marchSize(s) * (1 + RULES.salao.capacidadePorNivel * (s.levels[SALAO] || 0)));
+function rallyMembers(w, host, id) {
+    return governors(w).filter((b)=>b !== host).flatMap((b)=>b.jobs.filter((j)=>j.rally === id && j.action === 'rally' && j.kind === 'hold' && same(j.host, host.base)).map((j)=>({
+                b,
+                j
+            })));
+}
+const rallyOf = (b)=>b.jobs.find((j)=>j.action === 'rally' && j.kind === 'hold' && j.rallyHost);
+function rallyJob(s, a, extra) {
+    check(Array.isArray(a) && a.length === 4 && a.every((v, k)=>Number.isSafeInteger(v) && v >= 0 && v <= s.army[k]) && sum(a) > 0 && sum(a) <= marchSize(s), 'INVALID');
+    const q = officers.find((x)=>!s.jobs.some((j)=>j.q === x));
+    check(q && s.jobs.filter((j)=>j.p).length < marchLimit(s), 'QUEUE_BUSY');
+    a.forEach((v, k)=>s.army[k] -= v);
+    const j = {
+        kind: 'hold',
+        action: 'rally',
+        q,
+        a: a.slice(),
+        cost: zero(),
+        wounds: zero(),
+        loss: zero(),
+        loot: zero(),
+        formation: 0,
+        challenge: 0,
+        id: ++s.id,
+        start: s.t,
+        ...extra
+    };
+    s.jobs.push(j);
+    return j;
+}
+function declareWar(b) {
+    b.region.shield = 0;
+    b.region.peace = 0;
+    b.region.hostil = b.t;
+    b.region.raids++;
+}
+function startRally(w, s, p, a, minutes, formation = 0, post = 0) {
+    check(s.levels[SALAO] > 0 && s.region.clan >= 0, 'REQUIREMENT');
+    check(RULES.salao.preparoMin.includes(minutes), 'INVALID');
+    check(!rallyOf(s), 'QUEUE_BUSY');
+    const trono = same(p, capital), dest = trono ? null : town(w, p);
+    if (trono) {
+        check([
+            0,
+            1,
+            2
+        ].includes(post), 'INVALID');
+        check(canContend(w, s, minutes * 60 + marchSeconds(w, s, p, a), post), 'CUP');
+        const j = rallyJob(s, a, {
+            p: capital.slice(),
+            end: s.t + minutes * 60000,
+            duration: 1000 * marchSeconds(w, s, p, a),
+            rallyHost: true,
+            formation,
+            capital: true,
+            post,
+            route: route(p, s.base)
+        });
+        j.rally = j.id;
+        chamarAliados(w, s, null);
+        return;
+    }
+    check(dest && dest !== s && !allied(s, dest), 'INVALID_TARGET');
+    check(!pact(s, dest, s.t), 'TREATY');
+    check(safeUntil(dest) <= s.t, 'PROTECTED');
+    check(!newcomer(dest, s.t), 'NEWCOMER');
+    const j = rallyJob(s, a, {
+        p: dest.base.slice(),
+        end: s.t + minutes * 60000,
+        duration: 1000 * marchSeconds(w, s, p, a),
+        rallyHost: true,
+        formation,
+        route: route(p, s.base)
+    });
+    j.rally = j.id;
+    declareWar(s);
+    chamarAliados(w, s, dest);
+}
+function chamarAliados(w, s, dest) {
+    for (const amigo of w.bots){
+        if (amigo === s || amigo === dest || amigo.human || !allied(amigo, s) || amigo.jobs.some((m)=>m.p) || sum(amigo.army) < 100) continue;
+        const tropa = botMarchArmy(amigo, .4);
+        try {
+            joinRally(w, amigo, s.base, tropa);
+        } catch  {}
+    }
+}
+function joinRally(w, s, hostBase, a) {
+    const host = town(w, hostBase);
+    check(host && host !== s && allied(s, host), 'NOT_ALLY');
+    const r = rallyOf(host);
+    check(r, 'NO_RALLY');
+    check(!s.jobs.some((j)=>j.rally === r.id && same(j.host || [], host.base)), 'QUEUE_BUSY');
+    const total = sum(r.a) + rallyMembers(w, host, r.id).reduce((n, x)=>n + sum(x.j.a), 0);
+    if (r.capital) check([
+        'ready',
+        'reinforce'
+    ].includes(cupStatus(w, s, 0, r.post)), 'CUP');
+    check(total + sum(a) <= rallyCapacity(host) && rallyMembers(w, host, r.id).length < RULES.salao.participantes - 1, 'RALLY_FULL');
+    const ida = 1000 * marchSeconds(w, s, host.base, a);
+    check(s.t + ida <= r.end, 'TOO_FAR');
+    rallyJob(s, a, {
+        p: host.base.slice(),
+        host: host.base.slice(),
+        rally: r.id,
+        end: r.end + 60000,
+        duration: Math.max(1000, ida),
+        route: route(host.base, s.base),
+        ...r.capital ? {
+            capital: true
+        } : {}
+    });
+    if (!r.capital) declareWar(s);
+}
+function releaseRally(w, host, id) {
+    for (const x of rallyMembers(w, host, id))x.j.end = Math.max(x.b.t, host.t);
+}
+function cancelRally(w, s) {
+    const j = rallyOf(s);
+    check(j, 'NO_RALLY');
+    releaseRally(w, s, j.rally);
+    s.jobs.splice(s.jobs.indexOf(j), 1);
+    s.jobs.push(j);
+    j.rallyHost = false;
+    j.end = s.t;
+}
+function leaveRally(w, s) {
+    const j = s.jobs.find((m)=>m.action === 'rally' && m.kind === 'hold' && m.host);
+    check(j, 'NO_RALLY');
+    j.end = s.t;
+}
+function launchRally(w, s, j) {
+    const sec = Math.max(1, Math.round(j.duration / 1000));
+    if (j.capital) {
+        launchCapitalRally(w, s, j, sec);
+        return;
+    }
+    j.kind = 'out';
+    j.action = 'wrally';
+    j.start = s.t;
+    j.end = s.t + sec * 1000;
+    for (const x of rallyMembers(w, s, j.rally)){
+        if (!allied(s, x.b)) {
+            x.j.end = Math.max(x.b.t, s.t);
+            continue;
+        }
+        x.j.end = j.end + 60000;
+        x.j.duration = 1000 * marchSeconds(w, x.b, j.p, x.j.a);
+        x.j.route = route(j.p, x.b.base);
+    }
+}
+function launchCapitalRally(w, s, j, sec) {
+    const membros = rallyMembers(w, s, j.rally);
+    delete j.capital;
+    if (!canContend(w, s, sec, j.post)) {
+        releaseRally(w, s, j.rally);
+        j.rallyHost = false;
+        j.end = s.t + 1000;
+        return;
+    }
+    launchCapital(w, s);
+    delete j.rallyHost;
+    j.kind = 'out';
+    j.action = 'capital';
+    j.start = s.t;
+    j.end = s.t + sec * 1000;
+    for (const x of membros){
+        delete x.j.capital;
+        if (!allied(s, x.b) || !canContend(w, x.b, sec, j.post)) {
+            x.j.end = Math.max(x.b.t, s.t);
+            continue;
+        }
+        launchCapital(w, x.b);
+        x.j.capital = true;
+        x.j.post = j.post;
+        x.j.end = j.end + 60000;
+        x.j.duration = 1000 * marchSeconds(w, x.b, capital, x.j.a);
+        x.j.route = route(capital, x.b.base);
+    }
+}
+function shareLosses(armies, left) {
+    const out = armies.map((a)=>a.slice());
+    for(let u = 0; u < 4; u++){
+        const total = armies.reduce((n, a)=>n + a[u], 0), lost = total - left[u];
+        if (lost <= 0) continue;
+        let rest = lost;
+        const parts = armies.map((a, i)=>{
+            const q = Math.floor(a[u] * lost / total);
+            rest -= q;
+            return q;
+        });
+        for(let i = 0; rest > 0; i = (i + 1) % armies.length)if (parts[i] < armies[i][u]) {
+            parts[i]++;
+            rest--;
+        }
+        parts.forEach((q, i)=>out[i][u] -= q);
+    }
+    return out;
+}
+function rallyKit(all) {
+    const lead = combatKit(all[0].b);
+    const avg = (f, u)=>{
+        const n = all.reduce((t, x)=>t + x.j.a[u], 0);
+        return n ? all.reduce((t, x)=>t + f(combatKit(x.b), u) * x.j.a[u], 0) / n : f(lead, u);
+    };
+    return {
+        tier: [
+            0,
+            1,
+            2,
+            3
+        ].map((u)=>avg((k, i)=>k.tier[i], u)),
+        branch: lead.branch,
+        mast: [
+            0,
+            1,
+            2,
+            3
+        ].map((u)=>avg((k, i)=>k.mast?.[i] || 0, u))
+    };
+}
+function resolveRally(w, s, j) {
+    const b = town(w, j.p), ms = travelDuration(j), members = rallyMembers(w, s, j.rally), all = [
+        {
+            b: s,
+            j
+        },
+        ...members
+    ];
+    const release = ()=>{
+        for (const x of members)x.j.end = Math.max(x.b.t, s.t);
+    };
+    j.original = j.a.slice();
+    j.loot = zero();
+    j.wounds = zero();
+    j.loss = zero();
+    if (!b || allied(s, b) || pact(s, b, s.t) || safeUntil(b) > s.t || newcomer(b, s.t)) {
+        release();
+        back(s, j, ms);
+        report(s, j, 'Destino protegido · retirada');
+        return;
+    }
+    const aux = stationed(w, b).filter((x)=>x.j.kind === 'hold');
+    const defenders = [
+        b.army.slice(),
+        ...aux.map((x)=>x.j.a.slice())
+    ];
+    const guard = [
+        0,
+        1,
+        2,
+        3
+    ].map((u)=>defenders.reduce((n, a)=>n + a[u], 0));
+    const total = [
+        0,
+        1,
+        2,
+        3
+    ].map((u)=>all.reduce((n, x)=>n + x.j.a[u], 0));
+    const wall = wallBonus(b), bonus = attackSkill(s, j), defense = defenseSkill(b, s.t);
+    const result = fight(total, guard, bonus, wall, defense, j.formation || 0, b.strategy.formation, rallyKit(all), combatKit(b), b.traps);
+    b.traps -= result.trapped;
+    const mine = shareLosses(all.map((x)=>x.j.a), result.left), theirs = shareLosses(defenders, result.enemy);
+    const enemyLost = sum(guard) - sum(result.enemy), sent = sum(total);
+    all.forEach((x, i)=>{
+        const share = sum(x.j.a) / Math.max(1, sent);
+        x.j.original = x.j.original || x.j.a.slice();
+        const d = harm(x.b, x.j.a, mine[i]);
+        x.j.wounds = d.w;
+        x.j.loss = d.loss;
+        x.j.a = mine[i];
+        x.j.loot = zero();
+        x.j.battle = {
+            ...result,
+            bonus,
+            wall,
+            defense,
+            rules: 2,
+            versao: RULES_VERSION
+        };
+        bump(x.b, 'abates', enemyLost * share);
+        honrar(w, x.b, b, Math.floor(enemyLost * share));
+        honrar(w, b, x.b, sum(x.j.loss) + sum(x.j.wounds));
+        bump(x.b, 'guerra', sum(x.j.original));
+        if (result.win) bump(x.b, 'vitorias', 1);
+    });
+    const antes = sum(defenders[0]);
+    const def = harm(b, defenders[0], theirs[0]);
+    b.army = theirs[0];
+    def.w.forEach((v, k)=>b.hurt[k] += v);
+    aux.forEach((x, i)=>{
+        const d = harm(x.b, x.j.a, theirs[i + 1]);
+        x.j.a = theirs[i + 1];
+        d.w.forEach((v, k)=>x.j.wounds[k] += v);
+        d.loss.forEach((v, k)=>x.j.loss[k] += v);
+    });
+    b.region.breach += Math.min(Math.max(0, hpWall(b)), Math.ceil(sent / 2) + 15 * total[3]);
+    let fracaoSaque = 0;
+    if (result.win) {
+        s.region.wins++;
+        const rooms = all.map((x)=>Math.floor(cargo(x.b, x.j) * lootFactor(s, b))), roomTotal = sum(rooms);
+        if (roomTotal > 0) {
+            let room = roomTotal;
+            const keep = reserve(b), taken = b.r.map((n)=>{
+                const v = Math.min(Math.max(0, n - keep), room);
+                room -= v;
+                return v;
+            });
+            fracaoSaque = sum(taken) / Math.max(1, sum(b.r));
+            book(b, taken.map((v)=>-v), 'Saque por ataque conjunto');
+            const given = zero();
+            all.forEach((x, i)=>{
+                x.j.loot = taken.map((v)=>Math.floor(v * rooms[i] / roomTotal));
+                x.j.loot.forEach((v, k)=>given[k] += v);
+            });
+            taken.forEach((v, k)=>j.loot[k] += v - given[k]);
+        }
+    }
+    const perdidos = antes - sum(b.army);
+    b.region.peace = Math.max(b.region.peace, s.t + raidTruce(s, b, result.win, perdidos >= PVP.perdaPesadaMinimo ? perdidos / Math.max(1, antes) : 0, fracaoSaque));
+    for (const x of members){
+        report(x.b, x.j, result.win ? 'Ataque conjunto vitorioso' : 'Ataque conjunto repelido');
+        x.j.end = Math.max(x.b.t, s.t);
+    }
+    b.mail.unshift({
+        title: result.win ? 'Cidade vencida' : 'Ataque repelido',
+        id: j.id,
+        t: b.t,
+        p: s.base.slice(),
+        who: lordOf(s),
+        a: total,
+        q: j.q,
+        action: 'wrally',
+        defending: true,
+        start: j.start,
+        end: b.t,
+        kind: 'back',
+        battle: j.battle,
+        loss: def.loss,
+        wounds: def.w
+    });
+    back(s, j, ms);
+    report(s, j, result.win ? 'Ataque conjunto vitorioso' : 'Ataque conjunto repelido');
+}
+const CONTRACTS = [
+    {
+        k: 'treino',
+        texto: (n)=>'Treinar ' + n + ' soldados',
+        meta: (c)=>20 * c
+    },
+    {
+        k: 'obras',
+        texto: (n)=>'Concluir ' + n + (n > 1 ? ' obras' : ' obra'),
+        meta: (c)=>c < 12 ? 2 : 1
+    },
+    {
+        k: 'pesquisa',
+        texto: (n)=>'Concluir ' + n + ' pesquisa',
+        meta: ()=>1
+    },
+    {
+        k: 'coleta',
+        texto: (n)=>'Trazer ' + n.toLocaleString('pt-BR') + ' recursos coletando',
+        meta: (c)=>200 * c * c
+    },
+    {
+        k: 'vitorias',
+        texto: (n)=>'Vencer ' + n + ' batalha',
+        meta: ()=>1
+    },
+    {
+        k: 'cura',
+        texto: (n)=>'Curar ' + n + ' feridos',
+        meta: (c)=>10 * c
+    },
+    {
+        k: 'abates',
+        texto: (n)=>'Derrotar ' + n + ' soldados inimigos',
+        meta: (c)=>15 * c
+    }
+];
+function contracts(s) {
+    const l = s.levels[TAVERNA] || 0;
+    if (!l) return [];
+    const today = gameDay(s.t), d = s.daily && s.daily.day === today ? s.daily : {
+        day: today,
+        castle: s.levels[0],
+        base: s.stats || {},
+        claimed: []
+    }, count = Math.min(CONTRACTS.length, 3 + Math.floor(l / 10));
+    const order = CONTRACTS.map((_, i)=>i).sort((a, b)=>mix(d.day, s.base[0], s.base[1], a) - mix(d.day, s.base[0], s.base[1], b));
+    return order.slice(0, count).map((t, i)=>{
+        const c = CONTRACTS[t], goal = c.meta(Math.max(1, d.castle));
+        const progress = Math.min(goal, (s.stats?.[c.k] || 0) - (d.base[c.k] || 0));
+        const roll = mix(d.day, s.base[0], s.base[1], t, 7) % 100, rank = roll < l ? 3 : roll < l * 3 ? 2 : 1;
+        const reward = {
+            ['mat' + rank]: rank === 1 ? 2 + Math.floor(l / 6) : 1,
+            [[
+                'speed300',
+                'speed3600',
+                'xp100'
+            ][l < 10 ? 0 : roll % 3]]: 1
+        };
+        return {
+            i,
+            id: t,
+            texto: c.texto(goal),
+            goal,
+            progress,
+            reward,
+            claimed: d.claimed.includes(t)
+        };
+    });
+}
+function claimContract(s, i) {
+    rollDaily(s);
+    const c = contracts(s)[i];
+    check(c && !c.claimed && c.progress >= c.goal, 'REQUIREMENT');
+    for (const [id, n] of Object.entries(c.reward))check(itemCount(s, id) + n <= itemLimit, 'ITEM_LIMIT');
+    for (const [id, n] of Object.entries(c.reward))modifyItem(s, id, n);
+    s.daily.claimed.push(c.id);
+}
+function wellInfo(s) {
+    const m = RULES.poco, l = s.levels[POCO] || 0, d = gameDay(s.t), w = s.well && s.well.day === d ? s.well : {
+        day: d,
+        free: 0,
+        paid: 0,
+        total: s.well?.total || 0
+    };
+    const gratis = l ? Math.min(m.desejosMax, m.desejosBase + Math.floor(l / m.niveisPorDesejo)) : 0;
+    const custo = l ? payable(s, m.custo.map((v)=>Math.round(v * m.crescimento ** w.paid * (1 + l / 10)))) : zero();
+    const desvio = Math.floor(l / 5), chances = [
+        m.chances[0] - 5 * desvio,
+        m.chances[1] + 2 * desvio,
+        m.chances[2] + 2 * desvio,
+        m.chances[3] + desvio,
+        m.chances[4]
+    ];
+    return {
+        nivel: l,
+        uso: w,
+        gratis,
+        restamGratis: Math.max(0, gratis - w.free),
+        restamPagos: l ? m.pagosPorDia - w.paid : 0,
+        custo,
+        chances
+    };
+}
+const wishYield = (s, k)=>Math.max(500, Math.floor(rate(s, k) / 2));
+function wish(s, k) {
+    const info = wellInfo(s);
+    check(info.nivel > 0 && info.restamGratis > 0, 'REQUIREMENT');
+    check(Number.isSafeInteger(k) && k >= 0 && k < 4, 'INVALID');
+    const n = info.uso.total, dobro = mix(s.base[0], s.base[1], info.uso.day, n, 3) % 10 === 0;
+    const got = zero();
+    got[k] = wishYield(s, k) * (dobro ? 2 : 1);
+    s.well = {
+        ...info.uso,
+        free: info.uso.free + 1,
+        total: n + 1
+    };
+    credit(s, got, 'Poço dos Desejos');
+}
+function wishPaid(s) {
+    const info = wellInfo(s);
+    check(info.nivel > 0 && info.restamPagos > 0, 'REQUIREMENT');
+    check(info.custo.every((v, k)=>v <= s.r[k]), 'INSUFFICIENT_RESOURCES');
+    const n = info.uso.total;
+    let roll = mix(s.base[0], s.base[1], info.uso.day, n, 11) % 100, rank = 1;
+    for (const c of info.chances){
+        if (roll < c) break;
+        roll -= c;
+        rank++;
+    }
+    const id = 'mat' + Math.min(5, rank), extra = mix(s.base[0], s.base[1], info.uso.day, n, 13) % 100 < 8 ? 'speed3600' : '';
+    check(itemCount(s, id) < itemLimit && (!extra || itemCount(s, extra) < itemLimit), 'ITEM_LIMIT');
+    book(s, info.custo.map((v)=>-v), 'Poço dos Desejos · oferenda');
+    s.well = {
+        ...info.uso,
+        paid: info.uso.paid + 1,
+        total: n + 1
+    };
+    modifyItem(s, id, 1);
+    if (extra) modifyItem(s, extra, 1);
+}
+function structureOrder(w, s, type, { i, n, a, p, formation = 0, post = 0 }) {
+    if (type === 'send') sendResources(w, s, p, a);
+    else if (type === 'rallyStart') startRally(w, s, p, a, n, formation, post);
+    else if (type === 'rallyJoin') joinRally(w, s, p, a);
+    else if (type === 'rallyCancel') cancelRally(w, s);
+    else if (type === 'rallyLeave') leaveRally(w, s);
+    else if (type === 'contract') claimContract(s, i);
+    else if (type === 'wish') wish(s, i);
+    else if (type === 'wishPaid') wishPaid(s);
+}
+const GEAR_SLOTS = [
+    'Arma',
+    'Elmo',
+    'Armadura',
+    'Calças',
+    'Botas',
+    'Acessório'
+];
+const GEAR_LINES = [
+    {
+        id: 'militar',
+        nome: 'Militar',
+        efeito: 'ataque',
+        set: 'Conquista'
+    },
+    {
+        id: 'defensiva',
+        nome: 'Defensiva',
+        efeito: 'defesa',
+        set: 'Baluarte'
+    },
+    {
+        id: 'economia',
+        nome: 'Economia',
+        efeito: 'produção',
+        set: 'Prosperidade'
+    },
+    {
+        id: 'coleta',
+        nome: 'Coleta',
+        efeito: 'carga e coleta',
+        set: 'Caravaneiro'
+    }
+];
+const GEAR_RARITY = [
+    'Comum',
+    'Incomum',
+    'Rara',
+    'Épica',
+    'Lendária'
+];
+const gearState = (s)=>s.gear || (s.gear = {
+        next: 0,
+        items: [],
+        worn: [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    });
+const gearItem = (s, id)=>s.gear?.items.find((x)=>x.id === id);
+const gearName = (x)=>GEAR_SLOTS[x.slot] + ' ' + GEAR_LINES[x.line].set + ' ' + GEAR_RARITY[x.rarity].toLowerCase() + (x.plus ? ' +' + x.plus : '');
+function gearValue(x) {
+    const e = RULES.equipamento;
+    return e.base[x.rarity] * (1 + e.porTier * x.tier) * (1 + e.porAprimoramento * x.plus);
+}
+const wornItems = (s)=>s.gear ? s.gear.worn.map((id)=>id ? gearItem(s, id) : null).filter(Boolean) : [];
+function gearBonus(s, line) {
+    const g = s.gear;
+    if (!g) return 0;
+    const e = RULES.equipamento;
+    let n = 0, total = 0;
+    for (const id of g.worn){
+        if (!id) continue;
+        for (const x of g.items)if (x.id === id) {
+            if (x.line === line) {
+                n++;
+                total += gearValue(x);
+            }
+            break;
+        }
+    }
+    if (!n) return 0;
+    return Math.min(e.teto[line], total + (n >= 6 ? e.conjunto[1] : n >= 3 ? e.conjunto[0] : 0));
+}
+const lordTier = (s)=>RULES.equipamento.nivelSenhor.reduce((t, n, i)=>lordLevel(s) >= n ? i : t, 0);
+function forgeCost(s, rarity, tier) {
+    const e = RULES.equipamento;
+    return {
+        cost: payable(s, e.custo.map((v)=>v * e.porRaridade ** rarity * (1 + tier))),
+        sec: e.tempoBase * 4 ** rarity * (1 + tier),
+        mats: {
+            id: 'mat' + (rarity + 1),
+            n: e.materiais
+        }
+    };
+}
+function enhanceCost(s, x) {
+    const e = RULES.equipamento, n = x.plus + 1, f = n * n * (1 + x.rarity) * (1 + x.tier);
+    return {
+        cost: payable(s, e.custoAprimorar.map((v)=>v * f)),
+        mats: {
+            id: 'mat' + (x.rarity + 1),
+            n: Math.ceil(n / 3)
+        },
+        forja: n * 2
+    };
+}
+function addGear(s, slot, line, rarity, tier, plus = 0) {
+    const g = gearState(s);
+    check(g.items.length < RULES.equipamento.maximo, 'ARMORY_FULL');
+    const x = {
+        id: ++g.next,
+        slot,
+        line,
+        rarity,
+        tier,
+        plus
+    };
+    g.items.push(x);
+    return x;
+}
+const gearLocked = (s)=>s.jobs.some((j)=>j.p);
+function equipmentOrder(s, type, d, w) {
+    const e = RULES.equipamento, forge = s.levels[FERRARIA] || 0;
+    if (type === 'equip') {
+        const x = gearItem(s, d.n);
+        check(x, 'INVALID');
+        check(!gearLocked(s), 'GEAR_LOCKED');
+        check(lordLevel(s) >= e.nivelSenhor[x.tier], 'LORD_LEVEL');
+        s.gear.worn[x.slot] = x.id;
+    } else if (type === 'unequip') {
+        check(Number.isInteger(d.i) && d.i >= 0 && d.i < 6 && s.gear?.worn[d.i], 'INVALID');
+        check(!gearLocked(s), 'GEAR_LOCKED');
+        s.gear.worn[d.i] = 0;
+    } else if (type === 'forge') {
+        const { i: slot, line, rarity, tier } = d;
+        check([
+            slot,
+            line,
+            rarity,
+            tier
+        ].every(Number.isInteger) && slot >= 0 && slot < 6 && line >= 0 && line < 4 && rarity >= 0 && rarity < 5 && tier >= 0 && tier < 5, 'INVALID');
+        check(forge > 0 && forge >= e.forjaPorRaridade[rarity] && forge >= e.forjaPorTier[tier], 'REQUIREMENT');
+        check(lordLevel(s) >= e.nivelSenhor[tier], 'LORD_LEVEL');
+        check(!s.jobs.some((j)=>j.q === 'forge'), 'QUEUE_BUSY');
+        check(gearState(s).items.length < e.maximo, 'ARMORY_FULL');
+        const c = forgeCost(s, rarity, tier);
+        check(itemCount(s, c.mats.id) >= c.mats.n, 'NO_MATERIAL');
+        check(c.cost.every((v, k)=>v <= s.r[k]), 'INSUFFICIENT_RESOURCES');
+        modifyItem(s, c.mats.id, -c.mats.n);
+        book(s, c.cost.map((v)=>-v), 'Forja');
+        s.jobs.push({
+            kind: 'forge',
+            q: 'forge',
+            i: slot,
+            line,
+            rarity,
+            tier,
+            mats: c.mats,
+            cost: c.cost,
+            id: ++s.id,
+            start: s.t,
+            end: s.t + 1000 * c.sec
+        });
+    } else if (type === 'enhance') {
+        const x = gearItem(s, d.n);
+        check(x && x.plus < e.aprimoramentoMax, 'REQUIREMENT');
+        check(!gearLocked(s), 'GEAR_LOCKED');
+        const c = enhanceCost(s, x);
+        check(forge >= c.forja, 'REQUIREMENT');
+        check(itemCount(s, c.mats.id) >= c.mats.n, 'NO_MATERIAL');
+        check(c.cost.every((v, k)=>v <= s.r[k]), 'INSUFFICIENT_RESOURCES');
+        modifyItem(s, c.mats.id, -c.mats.n);
+        book(s, c.cost.map((v)=>-v), 'Aprimoramento');
+        x.plus++;
+    } else if (type === 'salvage') {
+        const x = gearItem(s, d.n);
+        check(x && !s.gear.worn.includes(x.id), 'REQUIREMENT');
+        modifyItem(s, 'mat' + (x.rarity + 1), e.desmanche);
+        s.gear.items.splice(s.gear.items.indexOf(x), 1);
+    } else if (type === 'combine') {
+        const n = /^mat([1-4])$/.exec(d.item || '')?.[1];
+        check(n, 'INVALID');
+        check(forge > 0 && forge >= e.forjaPorRaridade[+n], 'REQUIREMENT');
+        check(itemCount(s, d.item) >= e.fundir, 'NO_MATERIAL');
+        modifyItem(s, d.item, -e.fundir);
+        modifyItem(s, 'mat' + (+n + 1), 1);
+    }
+}
+function finishForge(s, j) {
+    addGear(s, j.i, j.line, j.rarity, j.tier);
+}
+function validGear(s) {
+    if (s.gear === undefined) return true;
+    const g = s.gear, n = (v)=>Number.isSafeInteger(v) && v >= 0, e = RULES.equipamento;
+    return n(g.next) && Array.isArray(g.items) && g.items.length <= e.maximo && new Set(g.items.map((x)=>x.id)).size === g.items.length && g.items.every((x)=>n(x.id) && x.id <= g.next && n(x.slot) && x.slot < 6 && n(x.line) && x.line < 4 && n(x.rarity) && x.rarity < 5 && n(x.tier) && x.tier < 5 && n(x.plus) && x.plus <= e.aprimoramentoMax) && Array.isArray(g.worn) && g.worn.length === 6 && g.worn.every((id, slot)=>id === 0 || g.items.some((x)=>x.id === id && x.slot === slot));
+}
+const LEGACY_GEAR = [
+    {
+        slot: 0,
+        line: 0
+    },
+    {
+        slot: 5,
+        line: 3
+    },
+    {
+        slot: 2,
+        line: 1
+    }
+];
+function migrateGear(b) {
+    const old = b.region?.gear;
+    if (!Array.isArray(old) || !old.slice(0, 3).some(Boolean)) return;
+    LEGACY_GEAR.forEach((d, i)=>{
+        if (old[i]) {
+            const x = addGear(b, d.slot, d.line, 2, 0, 4);
+            if (!b.gear.worn[d.slot]) b.gear.worn[d.slot] = x.id;
+            old[i] = 0;
+        }
+    });
+}
+const RANKINGS = [
+    {
+        id: 'poder',
+        nome: 'Poder total',
+        desc: 'Construções, pesquisas e todas as tropas, inclusive feridos.'
+    },
+    {
+        id: 'forca',
+        nome: 'Força militar',
+        desc: 'Só tropas aptas, com o equipamento e as pesquisas atuais. Feridos não contam.'
+    },
+    {
+        id: 'desenvolvimento',
+        nome: 'Desenvolvimento',
+        desc: 'Somente construções e pesquisas.'
+    },
+    {
+        id: 'abates',
+        nome: 'Abates',
+        desc: 'Soldados de outras cidades derrotados. Contam até 2 batalhas por adversário a cada dia.'
+    },
+    {
+        id: 'coleta',
+        nome: 'Coleta',
+        desc: 'Recursos trazidos do mapa.'
+    },
+    {
+        id: 'eventos',
+        nome: 'Eventos',
+        desc: '5 pontos por coroa e 1 por participação nas temporadas recentes da capital.'
+    },
+    {
+        id: 'conquistas',
+        nome: 'Conquistas',
+        desc: 'Fortes tomados. O mesmo forte conta uma vez por dia.'
+    },
+    {
+        id: 'vitorias',
+        nome: 'Vitórias',
+        desc: 'Batalhas vencidas contra o reino.'
+    },
+    {
+        id: 'fortes',
+        nome: 'Territórios',
+        desc: 'Terras dominadas neste momento.'
+    },
+    {
+        id: 'nivel',
+        nome: 'Nível',
+        desc: 'Nível do governante.'
+    }
+];
+const batalhasPorAdversario = 2;
+function fama(b) {
+    const dia = gameDay(b.t);
+    if (!b.fame || b.fame.day !== dia) b.fame = {
+        day: dia,
+        vs: {},
+        forts: [],
+        ruins: [],
+        drops: 0
+    };
+    return b.fame;
+}
+function validFame(f) {
+    return !!f && Number.isSafeInteger(f.day) && f.day >= 0 && !!f.vs && typeof f.vs === 'object' && !Array.isArray(f.vs) && Object.values(f.vs).every((n)=>Number.isSafeInteger(n) && n >= 0) && Array.isArray(f.forts) && f.forts.every((p)=>typeof p === 'string') && (f.ruins === undefined || Array.isArray(f.ruins) && f.ruins.every((p)=>typeof p === 'string')) && (f.drops === undefined || Number.isSafeInteger(f.drops) && f.drops >= 0);
+}
+function honrar(w, quem, contra, abates) {
+    if (!(abates > 0)) return;
+    const k = governors(w).indexOf(contra), f = fama(quem);
+    if (k < 0 || (f.vs[k] || 0) >= batalhasPorAdversario) return;
+    f.vs[k] = (f.vs[k] || 0) + 1;
+    bump(quem, 'honra', abates);
+}
+function registrarConquista(s, p) {
+    const f = fama(s), chave = String(p);
+    if (f.forts.includes(chave)) return;
+    f.forts.push(chave);
+    bump(s, 'conquistas', 1);
+}
+function forcaMilitar(b) {
+    const kit = combatKit(b), aptas = [
+        b.army,
+        ...b.jobs.filter((j)=>j.p && j.a).map((j)=>j.a)
+    ];
+    return Math.round(aptas.reduce((n, a)=>n + a.reduce((m, q, u)=>m + q * (stats[u][0] * kitPower(kit, u, 0) + stats[u][1] * kitPower(kit, u, 1)), 0), 0));
+}
+function rankValue(w, b, id) {
+    if (id === 'poder') return power(b);
+    if (id === 'forca') return forcaMilitar(b);
+    if (id === 'desenvolvimento') return sum(b.levels) * 100 + sum(b.tech) * 70;
+    if (id === 'abates') return b.stats?.honra || 0;
+    if (id === 'coleta') return b.stats?.coleta || 0;
+    if (id === 'conquistas') return b.stats?.conquistas || 0;
+    if (id === 'eventos') {
+        const i = governors(w).indexOf(b);
+        return w.imperialHistory.reduce((n, h)=>n + (h.winner === i ? 5 : 0) + (h.entries.includes(i) ? 1 : 0), 0);
+    }
+    if (id === 'vitorias') return b.region.wins;
+    if (id === 'fortes') return b.estates.lands.length;
+    if (id === 'nivel') return lordLevel(b);
+    return 0;
+}
+const rankTable = (w, id)=>governors(w).map((b, i)=>({
+            i,
+            b,
+            value: rankValue(w, b, id)
+        })).sort((a, b)=>b.value - a.value || a.i - b.i);
+const mapDistance = (p)=>Math.hypot(p[0] - capital[0], p[1] - capital[1]);
+const regionInfo = (p)=>RULES.mapa.regioes.find((r)=>mapDistance(p) <= r.raio) || RULES.mapa.regioes.at(-1);
+function ruinAt(p, t) {
+    return tile(p).k === 4 && !same(p, first) && terrainHash(p[0] + gameDay(t) * 7, p[1] * 3 + gameDay(t)) % RULES.mapa.ruinaUmaEm === 0;
+}
+function siteReward(p, ruina) {
+    const faixa = regionInfo(p).material;
+    return ruina ? {
+        id: 'mat' + Math.min(5, faixa + 1),
+        n: 2
+    } : {
+        id: 'mat' + faixa,
+        n: 1
+    };
+}
+function claimSite(s, p) {
+    const f = fama(s), chave = String(p);
+    f.ruins ??= [];
+    f.drops ??= 0;
+    const ruina = s.levels[0] >= RULES.mapa.ruinaCastelo && ruinAt(p, s.t) && !f.ruins.includes(chave) && f.ruins.length < RULES.mapa.ruinasPorDia;
+    if (!ruina && f.drops >= RULES.mapa.quedasPorDia) return null;
+    const premio = siteReward(p, ruina);
+    if (itemCount(s, premio.id) + premio.n > itemLimit) return null;
+    modifyItem(s, premio.id, premio.n);
+    if (ruina) f.ruins.push(chave);
+    else f.drops++;
+    return premio;
+}
+function territoryBonus(w, s, p) {
+    const perto = (g)=>g.estates.lands.some((l)=>Math.hypot(l.p[0] - p[0], l.p[1] - p[1]) <= RULES.mapa.raioTerritorio);
+    return governors(w).some((g)=>(g === s || allied(s, g)) && perto(g)) ? 1 + RULES.mapa.bonusColeta : 1;
+}
+const cityGap = (a, b)=>Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
+const seatOf = (b)=>Number.isInteger(b.seat) ? b.seat : seats.findIndex((x)=>same(x, b.base));
+function lordOf(b) {
+    const i = seatOf(b);
+    if (i < 0) return 'Valedouro';
+    if (b.human) return i === 0 ? 'Altamar' : 'Jogador ' + (i + 2);
+    return rivals[i] + ' · IA';
+}
+function landForCity(p) {
+    if (!inRealm(p) || capitalDistrict(p) || same(p, first) || same(p, starterWood) || p[0] === riverX) return false;
+    const t = tile(p);
+    return t.k === 8 || t.k === -1 || t.k === 7 && t.name === 'Terreno livre';
+}
+function cityBlock(w, b, p, mode = 'alvo') {
+    const r = RULES.teleporte;
+    if (!landForCity(p)) return 'TERRAIN';
+    if (same(b.base, p)) return 'INVALID';
+    let perto = false;
+    for (const g of governors(w)){
+        if (g === b) continue;
+        if (cityGap(g.base, p) < r.distanciaMinima) return 'OCCUPIED';
+        if (allied(b, g)) perto = perto || cityGap(g.base, p) <= r.raioAliado || g.estates.lands.some((d)=>cityGap(d.p, p) <= r.raioAliado);
+        else if (g.estates.lands.some((d)=>cityGap(d.p, p) <= r.raioInimigo)) return 'TERRITORY';
+    }
+    if (regionInfo(p).material === RULES.mapa.regioes.length && b.levels[0] < r.ermosCastelo) return 'REQUIREMENT';
+    if (mode === 'alianca' && !perto) return 'NOT_ALLY';
+    return '';
+}
+function teleportBlock(b, mode) {
+    const r = RULES.teleporte;
+    if (b.jobs.some((j)=>j.p)) return 'MARCHES';
+    if (b.moved !== undefined && b.moved + r.esperaMs > b.t) return 'COOLDOWN';
+    if (mode === 'inicial' && b.levels[0] > r.inicialCasteloMax) return 'REQUIREMENT';
+    if (mode === 'alianca' && !(b.region.clan >= 0)) return 'NOT_ALLY';
+    return '';
+}
+function randomSpot(w, b) {
+    const semente = ++b.id;
+    for(let n = 0; n < RULES.teleporte.tentativas; n++){
+        const p = [
+            hash(semente, n, b.t % 1000003) % size,
+            hash(n, semente, b.t % 999983 + 1) % size
+        ];
+        if (!cityBlock(w, b, p, 'aleatorio')) return p;
+    }
+    return null;
+}
+function allySpot(w, b) {
+    const lider = w.alliances?.list?.[b.region.clan]?.leader;
+    const aliados = governors(w).filter((g)=>g !== b && allied(b, g));
+    aliados.sort((x, y)=>Number(governors(w).indexOf(y) === lider) - Number(governors(w).indexOf(x) === lider));
+    for (const amigo of aliados)for(let r = RULES.teleporte.distanciaMinima; r <= RULES.teleporte.raioAliado; r++)for(let dx = -r; dx <= r; dx++)for(let dy = -r; dy <= r; dy++){
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const p = [
+            amigo.base[0] + dx,
+            amigo.base[1] + dy
+        ];
+        if (!cityBlock(w, b, p, 'alianca')) return p;
+    }
+    return null;
+}
+function relocateCity(w, b, destino) {
+    const antes = b.base.slice(), p = destino.slice();
+    for (const g of governors(w)){
+        let mexeu = false;
+        for (const j of g.jobs.slice()){
+            if (g === b || !j.p || j.kind === 'back' || !same(j.p, antes) || j.action === 'capital') continue;
+            mexeu = true;
+            if (j.kind === 'hold' && j.rallyHost) {
+                cancelRally(w, g);
+                report(g, j, 'Alvo mudou de lugar · ataque conjunto desfeito');
+                continue;
+            }
+            if (!g.jobs.includes(j)) continue;
+            g.jobs.splice(g.jobs.indexOf(j), 1);
+            if (j.action === 'wrally') releaseRally(w, g, j.rally);
+            const ms = j.kind === 'hold' ? j.duration : Math.max(1, Math.ceil(travelDuration(j) * marchProgress(j, g.t)));
+            j.frac = j.kind === 'hold' ? 1 : marchProgress(j, g.t);
+            back(g, j, ms);
+            report(g, j, j.action === 'send' ? 'Mercado · destino mudou · carga voltando' : j.action === 'assist' ? 'Aliado mudou de lugar · reforço voltando' : 'Alvo mudou de lugar · retorno');
+        }
+        for (const j of g.jobs){
+            if (j.partner && same(j.partner, antes)) {
+                j.partner = p.slice();
+                mexeu = true;
+            }
+            if (j.previous === String(antes)) {
+                j.previous = String(p);
+                mexeu = true;
+            }
+        }
+        if (g.estates.treaty && same(g.estates.treaty.p, antes)) {
+            g.estates.treaty.p = p.slice();
+            mexeu = true;
+        }
+        if (g.grudge && same(g.grudge.p, antes)) {
+            g.grudge = {
+                ...g.grudge,
+                p: p.slice()
+            };
+            mexeu = true;
+        }
+        if (g.spy && same(g.spy.p, antes)) {
+            delete g.spy;
+            mexeu = true;
+        }
+        if (mexeu && g !== b) g.v++;
+    }
+    for (const o of w.offers || [])if (same(o.p, antes)) o.p = p.slice();
+    b.base = p;
+    b.moved = b.t;
+    inform(b, b.t, 'Cidade transferida', p);
+}
+function useTeleport(w, s, mode, p) {
+    const motivo = teleportBlock(s, mode);
+    check(!motivo, motivo);
+    const destino = mode === 'aleatorio' ? randomSpot(w, s) : mode === 'alianca' && !p ? allySpot(w, s) : p;
+    check(destino, 'OCCUPIED');
+    const impede = cityBlock(w, s, destino, mode);
+    check(!impede, impede);
+    relocateCity(w, s, destino);
+}
+function validPositions(w) {
+    const vistos = new Set();
+    return governors(w).every((b, i)=>{
+        if (!inRealm(b.base) || capitalDistrict(b.base)) return false;
+        if (b.seat !== undefined && b.seat !== i - 1) return false;
+        if (b.moved !== undefined && !(Number.isSafeInteger(b.moved) && b.moved >= 0 && b.moved <= b.t)) return false;
+        const k = b.base[0] * size + b.base[1];
+        if (vistos.has(k)) return false;
+        vistos.add(k);
+        return true;
+    });
+}
+const ENTITY_SCHEMA = 1;
+const ENTITY_FIELDS = {
+    city: [
+        'base',
+        'cityName',
+        'levels',
+        'layout',
+        'cityLayoutRevision',
+        'demolitionPeaks',
+        'stock',
+        'held',
+        'stockCarry',
+        'traps',
+        'foodCarry'
+    ],
+    research: [
+        'tech',
+        'tier',
+        'spec',
+        'mast'
+    ],
+    inventory: [
+        'inventory',
+        'pending',
+        'boost',
+        'reward'
+    ],
+    equipment: [
+        'gear'
+    ],
+    army: [
+        'army',
+        'hurt',
+        'dead',
+        'trained',
+        'healed',
+        'strategy'
+    ]
+};
+const KINGDOM_FIELDS = [
+    't',
+    'start',
+    'schema',
+    'mapRevision',
+    'economyRevision',
+    'clockOffset',
+    'used',
+    'veins',
+    'goals',
+    'cup',
+    'imperialHistory',
+    'court',
+    'audit',
+    'pioneer'
+];
+function toEntities(state) {
+    const out = [], usados = new Set();
+    const add = (id, type, owner, data)=>{
+        let chave = id;
+        for(let n = 2; usados.has(chave); n++)chave = id + '~' + n;
+        usados.add(chave);
+        out.push({
+            id: chave,
+            type,
+            owner,
+            data,
+            schema: ENTITY_SCHEMA
+        });
+    };
+    const pick = (o, keys)=>{
+        const r = {};
+        for (const k of keys)if (o[k] !== undefined) r[k] = o[k];
+        return r;
+    };
+    const reino = pick(state, KINGDOM_FIELDS);
+    if (state.alliances) reino.alliancesNext = state.alliances.next;
+    add('kingdom', 'kingdom', -1, reino);
+    for (const a of Object.values(state.alliances?.list || {}))add('alliance:' + a.id, 'alliance', -1, a);
+    governors(state).forEach((g, i)=>{
+        const donos = new Set(i ? [
+            'jobs',
+            'mail',
+            'estates'
+        ] : [
+            'bots',
+            'jobs',
+            'mail',
+            'estates'
+        ]);
+        if (!i) {
+            donos.add('alliances');
+            for (const k of KINGDOM_FIELDS)donos.add(k);
+        }
+        for (const [type, keys] of Object.entries(ENTITY_FIELDS)){
+            add(type + ':' + i, type, i, pick(g, keys));
+            for (const k of keys)donos.add(k);
+        }
+        const resto = {};
+        for (const k of Object.keys(g))if (!donos.has(k) && g[k] !== undefined) resto[k] = g[k];
+        add('player:' + i, 'player', i, resto);
+        g.jobs.forEach((job, order)=>add((job.p ? 'march' : 'queue') + ':' + i + ':' + job.id, job.p ? 'march' : 'queue', i, {
+                order,
+                job
+            }));
+        add('reports:' + i, 'report', i, {
+            mail: g.mail
+        });
+        if (g.estates) {
+            const { lands, ...resumo } = g.estates;
+            add('estates:' + i, 'estates', i, resumo);
+            lands.forEach((land, order)=>add('territory:' + land.p[0] + ',' + land.p[1], 'territory', i, {
+                    order,
+                    land
+                }));
+        }
+    });
+    return structuredClone(out);
+}
+function fromEntities(list) {
+    const porId = new Map(list.map((e)=>[
+            e.id,
+            e
+        ]));
+    const reino = structuredClone(porId.get('kingdom')?.data);
+    check(!!reino, 'SAVE');
+    const governantes = [], filas = [], terras = [];
+    for (const e of list){
+        if (e.owner < 0) continue;
+        const g = governantes[e.owner] ??= {}, d = structuredClone(e.data);
+        if (e.type === 'march' || e.type === 'queue') (filas[e.owner] ??= []).push(d);
+        else if (e.type === 'territory') (terras[e.owner] ??= []).push(d);
+        else if (e.type === 'report') g.mail = d.mail;
+        else if (e.type === 'estates') g.estates = {
+            ...d,
+            lands: []
+        };
+        else Object.assign(g, d);
+    }
+    check(governantes.length === 13 && Array.from({
+        length: 13
+    }, (_, i)=>governantes[i]).every(Boolean), 'SAVE');
+    governantes.forEach((g, i)=>{
+        g.jobs = (filas[i] || []).sort((a, b)=>a.order - b.order).map((x)=>x.job);
+        if (g.estates) g.estates.lands = (terras[i] || []).sort((a, b)=>a.order - b.order).map((x)=>x.land);
+    });
+    const { alliancesNext, ...campos } = reino;
+    const state = {
+        ...governantes[0],
+        ...campos,
+        bots: governantes.slice(1)
+    };
+    if (alliancesNext !== undefined) {
+        state.alliances = {
+            next: alliancesNext,
+            list: {}
+        };
+        for (const e of list)if (e.type === 'alliance') state.alliances.list[e.data.id] = structuredClone(e.data);
+    }
+    return state;
+}
+function diffEntities(anterior, atual, rev) {
+    const changed = [], vistos = new Set();
+    for (const e of atual){
+        vistos.add(e.id);
+        const velho = anterior.get(e.id);
+        if (!velho || velho.owner !== e.owner || JSON.stringify(velho.data) !== JSON.stringify(e.data)) changed.push({
+            ...e,
+            rev
+        });
+    }
+    const removed = [
+        ...anterior.keys()
+    ].filter((id)=>!vistos.has(id));
+    return {
+        changed,
+        removed
     };
 }
 function initial(t) {
@@ -3651,7 +10384,21 @@ function initial(t) {
                 4,
                 13
             ].includes(i)),
+        foodCarry: 0,
+        tier: [
+            1,
+            1,
+            1,
+            1
+        ],
+        traps: 0,
+        branch: [
+            0,
+            0,
+            0
+        ],
         stock: zero(),
+        held: names.map(()=>0),
         stockCarry: zero(),
         army: [
             20,
@@ -3669,11 +10416,7 @@ function initial(t) {
         won: false,
         returned: false,
         second: false,
-        tech: [
-            0,
-            0,
-            0
-        ],
+        tech: research.map(()=>0),
         jobs: [],
         mail: [],
         ledger: [],
@@ -3695,32 +10438,114 @@ function initial(t) {
 function storageAt(l) {
     return l <= 5 ? 2000 + 1000 * l : l <= 10 ? Math.floor(7000 * 1.55 ** (l - 5)) : Math.floor(7000 * 1.55 ** 5 * (1 + (l - 10) / 5) ** 2);
 }
-const cap = (s)=>storageAt(s.levels[4]), beds = (s)=>20 * s.levels[3] + Math.max(0, s.levels[3] - 10) * 15, rate10 = (s, i)=>{
-    const l = s.levels[[
-        1,
-        5,
-        6,
-        7
-    ][i]];
-    return Math.round(l * (s.pioneer ? ECONOMY.pioneerRates : [
-        720,
-        900,
-        540,
-        360
-    ])[i] * 10 * (1 + economyBonus(s.tech[1])) * (1 + Math.max(0, l - 10) * ECONOMY.advancedProductionGrowth));
-}, rate = (s, i)=>rate10(s, i) / 10;
-function accrueStock(s, end) {
-    const elapsed = Math.max(0, end - s.t), ceiling = 3600000 * cap(s);
-    s.stock = s.stock.map((value, i)=>{
-        const r = rate10(s, i), carry = s.stockCarry[i];
-        if (value >= ceiling || r > 0 && elapsed >= Math.ceil((10 * (ceiling - value) - carry) / r)) {
-            s.stockCarry[i] = 0;
-            return ceiling;
+function protectedAt(l) {
+    return !l ? 0 : l <= 5 ? 2000 + 1000 * l : l <= 10 ? Math.floor(7000 * 1.55 ** (l - 5)) : Math.floor(7000 * 1.55 ** 5 * (1 + (l - 10) / 5) ** 2);
+}
+const cap = (s)=>1e12, beds = (s)=>Math.floor(slotsOf(3).reduce((a, i)=>a + HOSPITAL_BEDS * (s.levels[i] || 0), 0) * (1 + RULES.maestria.leitosPorNivel * (s.tech?.[14] || 0))), rate10 = (s, i)=>Math.round(baseRate(s, i) * 10 * (1 + modifierSum(s, 'producao'))), rate = (s, i)=>rate10(s, i) / 10;
+function produceCap(s, i) {
+    return Math.floor(rate(s, i) * BALANCE.hoursStored);
+}
+const HOURU = 3600000;
+function unitRate10(s, i) {
+    return unitRate(typeOf(i), s.levels[i] || 0) * 10 * (1 + modifierSum(s, 'producao'));
+}
+function unitCap(s, i) {
+    return Math.floor(HOURU * unitRate10(s, i) * BALANCE.hoursStored / 10);
+}
+const PRODUCER_SLOTS = [
+    0,
+    1,
+    2,
+    3
+].map((k)=>names.map((_, i)=>i).filter((i)=>PRODUCES[typeOf(i)] === k));
+function producers(s, k) {
+    const a = [];
+    for (const i of PRODUCER_SLOTS[k])if (s.levels[i] > 0) a.push(i);
+    return a;
+}
+function balanceHeld(s) {
+    for(let k = 0; k < 4; k++){
+        let sum = 0, built = 0;
+        for (const i of PRODUCER_SLOTS[k]){
+            if (s.levels[i] > 0) {
+                sum += s.held[i];
+                built++;
+            } else s.held[i] = 0;
         }
-        const increment = elapsed * r + carry;
-        s.stockCarry[i] = increment % 10;
-        return value + Math.floor(increment / 10);
-    });
+        const total = s.stock[k];
+        if (!built || total === sum) continue;
+        const units = producers(s, k);
+        if (sum > total) {
+            let left = total;
+            for (const i of units){
+                s.held[i] = Math.floor(s.held[i] * (total / sum));
+                left -= s.held[i];
+            }
+            for (const i of units)if (left > 0 && s.held[i] < unitCap(s, i)) {
+                const n = Math.min(left, unitCap(s, i) - s.held[i]);
+                s.held[i] += n;
+                left -= n;
+            }
+            continue;
+        }
+        const room = units.map((i)=>Math.max(0, unitCap(s, i) - s.held[i]));
+        let free = 0;
+        for (const v of room)free += v;
+        const give = Math.min(total - sum, free);
+        if (give > 0) {
+            let left = give;
+            units.forEach((i, n)=>{
+                const v = Math.min(left, room[n], Math.floor(give * (room[n] / free)));
+                s.held[i] += v;
+                room[n] -= v;
+                left -= v;
+            });
+            units.forEach((i, n)=>{
+                if (left > 0 && room[n] > 0) {
+                    const v = Math.min(left, room[n]);
+                    s.held[i] += v;
+                    left -= v;
+                }
+            });
+        }
+    }
+}
+const RATE_SCRATCH = [];
+function accrueStock(s, end) {
+    const fimBonus = s.buffs?.producao || 0;
+    if (fimBonus > s.t && fimBonus < end) accrueStock(s, fimBonus);
+    const elapsed = Math.max(0, end - s.t);
+    balanceHeld(s);
+    const bonus = 1 + modifierSum(s, 'producao');
+    const rates = RATE_SCRATCH;
+    for(let k = 0; k < 4; k++){
+        const units = PRODUCER_SLOTS[k];
+        let gross = 0;
+        for(let n = 0; n < units.length; n++){
+            const i = units[n], l = s.levels[i];
+            rates[n] = l > 0 ? unitRate(typeOf(i), l) * 10 * bonus : 0;
+            gross += rates[n];
+        }
+        const net = gross - (k === 1 ? 10 * upkeepPerHour(s) : 0);
+        s.stockCarry[k] = 0;
+        if (net < 0) {
+            const need = Math.floor(elapsed * -net / 10), taken = Math.min(s.stock[k], need), rest = need - taken + (s.foodCarry || 0);
+            s.foodCarry = rest % HOURU;
+            s.r[1] = Math.max(0, s.r[1] - Math.floor(rest / HOURU));
+            s.stock[k] -= taken;
+            continue;
+        }
+        if (!(net > 0)) continue;
+        for(let n = 0; n < units.length; n++){
+            if (!rates[n]) continue;
+            const i = units[n], have = s.held[i], top = Math.floor(HOURU * rates[n] * BALANCE.hoursStored / 10);
+            if (have >= top) continue;
+            const next = Math.min(top, have + Math.floor(elapsed * rates[n] * (net / gross) / 10));
+            s.held[i] = next;
+            s.stock[k] += next - have;
+        }
+    }
+    balanceHeld(s);
     s.t = end;
     syncActivity(s);
     syncStrategy(s);
@@ -3790,29 +10615,50 @@ function armyCommitted(s) {
 function armySpace(s) {
     return Math.max(0, armyCapacity(s) - armyCommitted(s));
 }
-function healMax(s) {
-    return Math.min(sum(s.hurt), Math.floor(s.r[1] / 4));
+function healCost(s, n) {
+    const c = [
+        0,
+        0,
+        0,
+        0
+    ];
+    let rest = n;
+    s.hurt.forEach((v, u)=>{
+        const q = Math.min(v, rest);
+        rest -= q;
+        if (q) payable(s, TRAIN_COST[u]).forEach((x, k)=>c[k] += x * q * tierPrice(tierOf(s, u)) * RULES.tropa.curaFracao);
+    });
+    return c.map((v)=>Math.max(0, Math.ceil(v - 1e-9)));
 }
-function healPlan(n) {
+function healMax(s) {
+    let lo = 0, hi = sum(s.hurt);
+    while(lo < hi){
+        const m = Math.ceil((lo + hi) / 2);
+        if (healCost(s, m).every((v, k)=>v <= s.r[k])) lo = m;
+        else hi = m - 1;
+    }
+    return lo;
+}
+function healPlan(n, s) {
     return {
-        cost: [
+        cost: s ? healCost(s, n) : [
             0,
             n * 4,
             0,
             0
         ],
-        sec: n * 2
+        sec: s ? Math.ceil(n * 2 * studyFactor(s, 'heal')) : n * 2
     };
 }
 function stockFullHours(s, i) {
     const r = rate(s, i);
-    return r > 0 ? Math.max(0, (cap(s) - s.stock[i] / 3600000) / r) : Infinity;
+    return r > 0 ? Math.max(0, (produceCap(s, i) - s.stock[i] / 3600000) / r) : Infinity;
 }
 function funding(s, c) {
     const missing = c.map((v, k)=>Math.max(0, v - s.r[k]));
-    const available = c.map((v, k)=>Math.max(0, Math.min(cap(s) - s.r[k], Math.floor(s.stock[k] / 3600000) + Math.min(s.pending[k], cap(s) - s.r[k]))));
+    const available = c.map((v, k)=>Math.floor(s.stock[k] / 3600000) + s.pending[k]);
     const remaining = missing.map((v, k)=>Math.max(0, v - available[k]));
-    const hours = c.map((v, k)=>v > cap(s) ? Infinity : remaining[k] > 0 ? rate(s, k) > 0 ? remaining[k] / rate(s, k) : Infinity : 0);
+    const hours = c.map((v, k)=>remaining[k] > 0 ? rate(s, k) > 0 ? remaining[k] / rate(s, k) : Infinity : 0);
     return {
         missing,
         available,
@@ -3890,7 +10736,6 @@ function demolitionBlock(s, i, finishing = false) {
     };
     shadow.levels[i] = target;
     if (s.tech.some((n, k)=>n > researchLimit(shadow, k))) return 'Este nível é necessário para manter as pesquisas.';
-    if (i === 4 && (s.r.some((n)=>n > cap(shadow)) || s.stock.some((n)=>n > 3600000 * cap(shadow)))) return 'O estoque ultrapassaria a nova capacidade.';
     if (armyCapacity(shadow) < armyCapacity(s) && armyCommitted(s) > armyCapacity(shadow)) return 'O exército excederia a nova capacidade.';
     if (i === 3 && beds(shadow) < sum(s.hurt) + s.region.reserved + sum(s.jobs.flatMap((j)=>j.wounds || (j.kind === 'heal' ? j.a : [])))) return 'Não há leitos suficientes.';
     if (i === 14 && s.estates.lands.length > territoryLimit(shadow)) return 'O limite de territórios seria excedido.';
@@ -3940,7 +10785,7 @@ function demolitionPlan(s, i) {
     };
 }
 function trainingLimit(s, u) {
-    return Math.min(1000, 100 + Math.max(0, s.levels[schools[u]] - 5) * 25);
+    return Math.max(Math.min(1000, 100 + Math.max(0, s.levels[schools[u]] - 5) * 25), Math.floor(armyCapacity(s) * RULES.tropa.loteParcela)) + tentBonus(s)[0];
 }
 function marchLimit(s) {
     return Math.min(3, 1 + s.tech[0]);
@@ -3962,6 +10807,10 @@ function talentXP(rank) {
 }
 function collectable(s, i) {
     return Math.max(0, Math.min(Math.floor(s.stock[i] / 3600000), cap(s) - s.r[i]));
+}
+function collectableUnit(s, i) {
+    const k = PRODUCES[typeOf(i)];
+    return k === undefined ? 0 : Math.max(0, Math.min(Math.floor(s.held[i] / 3600000), collectable(s, k)));
 }
 function compactHistory(s) {
     s.mail = s.mail.slice(0, 200);
@@ -4112,138 +10961,76 @@ function lateCastleNeeds(n) {
 function lateFactor(n) {
     return (1 + (n - 9) / 5) ** 2;
 }
-function advancedPlan(s, i) {
-    const n = s.levels[i], base = costs[i], starter = {
-        1: [
-            45,
-            0,
-            0,
-            0
-        ],
-        5: [
-            65,
-            0,
-            0,
-            0
-        ],
-        6: [
-            60,
-            35,
-            0,
-            0
-        ],
-        12: [
-            110,
-            75,
-            45,
-            0
-        ]
-    };
-    const c = i ? (starter[i] || base).slice(0, 4).map((v)=>Math.round(v * 1.85 ** 4 * 1.5 * 1.55 ** 4 * lateFactor(n) * (1 + (n - 9) * ECONOMY.advancedCostGrowth * .6))) : [
-        6500,
-        5800,
-        4800,
-        2300
-    ].map((v)=>Math.round(v * 1.52 ** 4 * lateFactor(n) * (1 + (n - 9) * ECONOMY.advancedCostGrowth)));
-    const req = i ? [
-        [
-            0,
-            n + 1
-        ]
-    ] : lateCastleNeeds(n);
-    if (i !== 4) {
-        let l = 0;
-        while(l < MAX_LEVEL && storageAt(l) < Math.max(...c))l++;
-        if (l > 0) req.push([
-            4,
-            l
-        ]);
-    }
-    for (const [k, j] of [
-        1,
-        5,
-        6,
-        7
-    ].entries())if (c[k] > 0 && j !== i) req.push([
-        j,
-        1
-    ]);
-    return {
-        cost: c,
-        sec: Math.round((i ? 72 + Math.ceil((n - 9) * ([
-            1,
-            5,
-            6,
-            7
-        ].includes(i) ? 1 : 1.5)) : 168 + Math.ceil((n - 9) * 7)) * 3600 * (s.pioneer ? 1 : Math.min(1, .045 + .025 * (n - 10)))),
-        req: [
-            ...new Map(req.map(([k, l])=>[
-                    k,
-                    [
-                        k,
-                        Math.max(l, ...req.filter((x)=>x[0] === k).map((x)=>x[1]))
-                    ]
-                ])).values()
-        ].filter(([k, l])=>s.levels[k] < l)
-    };
-}
 function plan(s, i) {
-    const d = basePlan(s, i), req = d.req.slice();
-    if (i !== 4 && d.sec > 0) {
-        let l = 0;
-        while(l < MAX_LEVEL && storageAt(l) < Math.max(...d.cost))l++;
-        if (s.levels[4] < l && !req.some((x)=>x[0] === 4 && x[1] >= l)) req.push([
-            4,
-            l
-        ]);
-    }
-    return {
-        ...d,
-        req,
-        sec: royalTime(s, 'build', d.sec)
-    };
-}
-function basePlan(s, i) {
-    if (s.levels[i] >= MAX_LEVEL) return {
+    const n = s.levels[i];
+    if (n >= MAX_LEVEL) return {
         cost: zero(),
         sec: 0,
         req: []
     };
-    if (s.levels[i] >= 10) return advancedPlan(s, i);
-    if (s.pioneer) return pioneerPlan(s, i);
-    let n = s.levels[i], a = costs[i], e = i ? n : n - 1;
-    const c = a.slice(0, 4).map((v)=>Math.round(v * 1.6 ** e)), req = (i ? [
-        [
+    const type = typeOf(i), d = levelCost(type, n + 1);
+    const req = typeRequirements(type, n + 1).filter(([k, l])=>bestLevel(s, k) < l);
+    const trava = castleLock(s, i);
+    if (trava) {
+        const k = req.findIndex((x)=>x[0] === 0);
+        if (k < 0) req.unshift([
             0,
-            Math.max(n + 1, a[5])
-        ]
-    ] : (n >= 5 ? lateCastleNeeds(n) : needs[n]) || []).map((x)=>x.slice());
-    if (i !== 4) {
-        let l = 0;
-        while(l < MAX_LEVEL && storageAt(l) < Math.max(...c))l++;
-        if (l > 0) req.push([
-            4,
-            l
+            trava
         ]);
+        else req[k] = [
+            0,
+            Math.max(trava, req[k][1])
+        ];
     }
     return {
-        cost: c,
-        sec: Math.round(a[4] * 1.45 ** e),
-        req: req.filter(([b, l])=>s.levels[b] < l)
+        cost: d.cost,
+        sec: royalTime(s, 'build', d.sec),
+        req
     };
 }
+function payable(s, c) {
+    c = c.slice();
+    for (const [k, t] of [
+        [
+            2,
+            6
+        ],
+        [
+            3,
+            7
+        ]
+    ])if (!bestLevel(s, t)) {
+        c[0] += c[k];
+        c[k] = 0;
+    }
+    return c;
+}
 function researchLimit(s, i) {
+    if (i >= 10) {
+        const req = RULES.maestria.requisitos[i - 10];
+        return s.levels[8] < req ? 0 : Math.min(10, s.levels[8] - req + 1);
+    }
+    if (i >= 3) return Math.min(10, Math.floor(s.levels[8] / (i === 5 ? 3 : 2)));
     return i === 0 ? s.levels[8] >= 5 ? 2 + Math.floor(Math.max(0, s.levels[8] - 10) / 5) : Math.min(1, s.levels[8]) : s.levels[8];
 }
 function techPlan(s, i) {
     const rank = s.tech[i];
+    if (i >= 10) {
+        const m = RULES.maestria, f = m.crescimento ** rank;
+        return {
+            cost: payable(s, m.custoBase.map((v)=>Math.round(v * f))),
+            sec: royalTime(s, 'tech', m.tempoBase + m.tempoPasso * rank),
+            storage: 0
+        };
+    }
     if (!s.pioneer && rank < 10) return {
-        cost: [
+        cost: payable(s, [
             90,
             100,
             40,
             10
-        ],
+        ]),
+        storage: 0,
         sec: royalTime(s, 'tech', 24)
     };
     const factor = rank < 10 ? 1.45 ** rank : 1.45 ** 9 * lateFactor(rank);
@@ -4259,61 +11046,58 @@ function techPlan(s, i) {
         108000,
         129600
     ][rank] : 129600 + (rank - 9) * 10800;
-    const cost = [
-        90,
-        100,
-        40,
-        10
-    ].map((v)=>Math.round(v * factor));
-    let storage = 0;
-    while(storage < MAX_LEVEL && storageAt(storage) < Math.max(...cost))storage++;
     return {
-        cost,
+        cost: payable(s, [
+            90,
+            100,
+            40,
+            10
+        ].map((v)=>Math.round(v * factor))),
         sec: royalTime(s, 'tech', sec),
-        storage
+        storage: 0
     };
 }
 function rallyDelay(s) {
     return Math.max(3, 15 - 2 * s.levels[15]);
 }
+const TRAIN_COST = [
+    [
+        5,
+        10,
+        0,
+        0
+    ],
+    [
+        8,
+        9,
+        0,
+        1
+    ],
+    [
+        9,
+        14,
+        0,
+        3
+    ],
+    [
+        14,
+        10,
+        4,
+        5
+    ]
+];
 function train(s, u, n) {
     return {
-        cost: [
-            5,
-            10,
-            0,
-            0
-        ].map((_, i)=>[
-                [
-                    5,
-                    10,
-                    0,
-                    0
-                ],
-                [
-                    8,
-                    9,
-                    0,
-                    1
-                ],
-                [
-                    9,
-                    14,
-                    0,
-                    3
-                ],
-                [
-                    14,
-                    10,
-                    4,
-                    5
-                ]
-            ][u][i] * n),
-        sec: royalTime(s, 'train', Math.ceil(n * (2 + u) * (1 + Math.max(0, s.levels[0] - 5) * .5) / (1 + .2 * (s.levels[schools[u]] - 1))))
+        cost: payable(s, TRAIN_COST[u]).map((v)=>Math.round(v * n * tierPrice(tierOf(s, u)))),
+        sec: royalTime(s, 'train', Math.ceil(n * (2 + u) * tierPrice(tierOf(s, u)) * (1 + Math.max(0, s.levels[0] - 5) * .5) / ((1 + .2 * (s.levels[schools[u]] - 1)) * (1 + tentBonus(s)[1]))))
     };
 }
 function check(ok, code = 'INVALID') {
     if (!ok) throw Error(code);
+}
+let flowWatcher = null;
+function watchFlows(f) {
+    flowWatcher = f;
 }
 function book(s, d, cause) {
     s.r = s.r.map((v, i)=>v + d[i]);
@@ -4322,57 +11106,12 @@ function book(s, d, cause) {
         d,
         cause
     });
+    if (flowWatcher) flowWatcher(d, cause);
 }
 function credit(s, d, cause) {
     let a = d.map((v, i)=>Math.min(v, cap(s) - s.r[i]));
     book(s, a, cause);
     a.forEach((v, i)=>s.pending[i] += d[i] - v);
-}
-function fight(a, b, bonus = 0, wall = 0, defense = 0, formation = 0, defenderFormation = 0) {
-    const fs = [
-        activeFormation(a, formation),
-        activeFormation(b, defenderFormation)
-    ];
-    let hp = [
-        a,
-        b
-    ].map((ar)=>ar.map((n, i)=>n * stats[i][2])), rounds = 0;
-    const count = (h)=>h.map((v, i)=>Math.ceil(v / stats[i][2]));
-    while(rounds < 30 && hp.every((h)=>sum(h) > 0)){
-        let next = hp.map((h)=>h.slice());
-        rounds++;
-        hp.forEach((h, k)=>count(h).forEach((n, i)=>{
-                if (!n) return;
-                let target = (i === 2 ? [
-                    1,
-                    0,
-                    2,
-                    3
-                ] : [
-                    0,
-                    2,
-                    1,
-                    3
-                ]).find((j)=>hp[1 - k][j] > 0);
-                let adv = [
-                    2,
-                    0,
-                    1,
-                    -1
-                ][i] === target || i === 3 && wall && k === 0;
-                let damage = Math.max(1, Math.floor(n * stats[i][0] * (1 + (adv ? 0.2 : 0) + (k ? defense : bonus)) * 10 * formationDamage(fs[k], i, k ? 0 : wall) * formationReceived(fs[1 - k], target) / (10 + stats[target][1] + (k || i === 3 ? 0 : wall))));
-                next[1 - k][target] = Math.max(0, next[1 - k][target] - damage);
-            }));
-        hp = next;
-    }
-    return {
-        win: !sum(hp[1]) && sum(hp[0]) > 0,
-        left: count(hp[0]),
-        enemy: count(hp[1]),
-        rounds,
-        formation: fs[0],
-        defenderFormation: fs[1]
-    };
 }
 function guard(p) {
     let a = tile(p);
@@ -4383,7 +11122,7 @@ function guard(p) {
         0
     ] : [
         10 * a.l,
-        3 * a.l,
+        2 * a.l,
         a.l - 1,
         0
     ];
@@ -4418,30 +11157,35 @@ function finish(s, j, w = s) {
         if (!s.demolitionPeaks) s.demolitionPeaks = names.map(()=>0);
         s.demolitionPeaks[i] = Math.max(s.demolitionPeaks[i], s.levels[i]);
         s.levels[i]--;
-        if (s.layout && !s.levels[i]) s.layout[i] = null;
+        if (s.layout && !s.levels[i]) releaseLot(s, i);
         book(s, zero(), 'Demolição concluída · ' + names[i]);
         return;
     }
     if (kind === 'build') {
         const rebuilt = (s.demolitionPeaks?.[i] || 0) >= s.levels[i] + 1;
         if (!rebuilt && i === 1 && !s.levels[1]) s.stock[0] += 60 * 3600000;
-        if (!rebuilt && s.pioneer && !s.levels[i] && [
-            5,
-            6
-        ].includes(i)) s.stock[i === 5 ? 1 : 2] += (i === 5 ? 115 : 55) * 3600000;
+        if (!rebuilt && s.pioneer && !s.levels[i] && i === 5) s.stock[1] += 115 * 3600000;
         s.levels[i]++;
         if (!rebuilt) {
             addLordXP(s, buildXP(i, s.levels[i]));
             recordActivity(s, 1, 1);
+            bump(s, 'obras', 1);
         }
     }
     if (kind === 'tech') {
         s.tech[i]++;
         addLordXP(s, researchXP(s.tech[i]));
         recordActivity(s, 3, 1);
+        bump(s, 'pesquisa', 1);
+    }
+    if (kind === 'trap') s.traps += j.n;
+    if (kind === 'forge') {
+        finishForge(s, j);
+        return;
     }
     if (kind === 'train' || kind === 'heal') {
         a.forEach((n, k)=>s.army[k] += n);
+        bump(s, kind === 'train' ? 'treino' : 'cura', sum(a));
         if (kind === 'train') {
             s.trained += a[0];
             recordActivity(s, 2, sum(a));
@@ -4451,13 +11195,27 @@ function finish(s, j, w = s) {
         }
     }
     if (kind === 'hold') {
+        if (j.rallyHost) {
+            launchRally(w, s, j);
+            s.jobs.push(j);
+            return;
+        }
+        delete j.capital;
         back(s, j, j.duration);
         if (j.action === 'gather') report(s, j, 'Coleta realizada');
         return;
     }
     if (kind === 'out') {
+        if (j.action === 'send') {
+            deliverTrade(w, s, j);
+            return;
+        }
+        if (j.action === 'wrally') {
+            resolveRally(w, s, j);
+            return;
+        }
         if (j.action === 'capital') {
-            contest(w, s, j);
+            contest(w, s, j, j.rally ? rallyMembers(w, s, j.rally) : []);
             return;
         }
         if (town(w, p)) {
@@ -4485,7 +11243,7 @@ function finish(s, j, w = s) {
         else if (j.action === 'rally') title = jointFight(w, s, j);
         else if (j.action === 'attack') {
             let bonus = attackSkill(s, j), wall = target.k === 5 ? 5 : 0;
-            let result = fight(a, j.guard, bonus, wall, 0, j.formation || 0);
+            let result = fight(a, j.guard, bonus, wall, 0, j.formation || 0, 0, combatKit(s));
             j.battle = {
                 ...result,
                 bonus,
@@ -4518,8 +11276,10 @@ function finish(s, j, w = s) {
                 w.used[String(p)] = s.t + (j.challenge ? challengeCooldown(j.challenge) : 300000);
             }
         } else if (j.action === 'gather') {
-            j.loot[target.k] = gatheringAmount(s, p, j);
-            const harvest = gatheringSeconds(s, j.loot[target.k]) * 1000;
+            const taken = Math.min(gatheringAmount(s, p, j), nodeStock(w, p, s.t));
+            j.loot[target.k] = taken;
+            if (taken) drawNode(w, p, taken, s.t);
+            const harvest = gatheringSeconds(s, j.loot[target.k], territoryBonus(w, s, p)) * 1000;
             w.used[String(p)] = s.t + harvest + ms + 60000;
             if (harvest) {
                 j.kind = 'hold';
@@ -4532,10 +11292,16 @@ function finish(s, j, w = s) {
                 s.jobs.push(j);
                 return;
             }
-            title = 'Coleta realizada';
+            title = taken ? 'Coleta realizada' : 'Ponto esgotado · retorno';
         }
         if (target.k === 5 && j.battle?.win) {
-            title = annex(w, s, j) ? 'Fortaleza conquistada' : 'Vitória · limite de territórios';
+            const anexou = annex(w, s, j);
+            if (anexou) registrarConquista(s, p);
+            title = anexou ? 'Fortaleza conquistada' : 'Vitória · limite de territórios';
+        }
+        if ((target.k === 4 || target.k === 5) && j.action !== 'scout' && j.battle?.win && !special) {
+            const achado = claimSite(s, p);
+            if (achado) j.found = achado;
         }
         back(s, j, ms);
         report(s, j, title);
@@ -4545,6 +11311,8 @@ function finish(s, j, w = s) {
             s.hurt[k] += j.wounds?.[k] || 0;
         });
         if (j.partner) restorePartner(w, j);
+        if (j.load) credit(s, j.load, 'Mercado · devolução');
+        if (j.action === 'gather') bump(s, 'coleta', sum(j.loot || zero()));
         if (j.battle || sum(j.loot || zero())) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER, s.region.xp[officers.indexOf(j.q)] + (j.battle?.win ? 10 : 5));
         if (j.loot) credit(s, j.loot, 'Retorno');
         if (j.frac === undefined && (j.guard || j.battle || sum(j.loot || zero())) && j.action !== 'assist') {
@@ -4568,6 +11336,8 @@ function advance(s, t, w = s) {
         'tech',
         'train',
         'heal',
+        'trap',
+        'forge',
         'back',
         'hold',
         'out'
@@ -4582,7 +11352,9 @@ function advance(s, t, w = s) {
     }
     tick(t);
 }
-function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formation = 0, challenge = 0 }, w = s) {
+function act(s, type, payload, w = s) {
+    check(payload && typeof payload === 'object', 'INVALID');
+    let { i, n, a, p, action, confirm, officer, lot, item, formation = 0, challenge = 0, post = 0 } = payload;
     check(i === undefined || Number.isSafeInteger(i));
     if (p !== undefined) check(Array.isArray(p) && p.length === 2 && p.every((k)=>Number.isInteger(k) && k >= 0 && k < size));
     if (type === 'march') check(Array.isArray(a) && Array.isArray(p));
@@ -4590,16 +11362,16 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
         'build',
         'tech',
         'train',
-        'gear',
         'talent',
-        'join'
+        'promote',
+        'specialize'
     ].includes(type)) check(i >= 0 && i < ({
         build: names.length,
-        tech: 3,
+        tech: research.length,
         train: 4,
-        gear: 3,
-        talent: 3,
-        join: 2
+        promote: 4,
+        specialize: 3,
+        talent: 3
     })[type]);
     const busy = (q)=>s.jobs.some((j)=>j.q === q);
     function add(kind, q, { cost, sec }, extra = {}) {
@@ -4622,6 +11394,24 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
             check(validFormation(i), 'INVALID');
             s.strategy.formation = i;
             break;
+        case 'send':
+        case 'rallyStart':
+        case 'rallyJoin':
+        case 'rallyCancel':
+        case 'rallyLeave':
+        case 'contract':
+        case 'wish':
+        case 'wishPaid':
+            structureOrder(w, s, type, payload);
+            break;
+        case 'equip':
+        case 'unequip':
+        case 'forge':
+        case 'enhance':
+        case 'salvage':
+        case 'combine':
+            equipmentOrder(s, type, payload, w);
+            break;
         case 'allianceBuy':
             buyAlliance(s, i, n);
             break;
@@ -4632,7 +11422,7 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
             withdrawCapital(w, s);
             break;
         case 'useItem':
-            applyItem(s, item, n, i, w);
+            applyItem(s, item, n, i, w, p);
             break;
         case 'claimLord':
             claimLord(s);
@@ -4651,15 +11441,30 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
         case 'fortify':
         case 'supply':
         case 'pact':
+        case 'offer':
             frontierOrder(w, s, type, i, p, n);
             break;
         case 'signup':
             signup(w, s);
             break;
-        case 'gear':
+        case 'join':
+        case 'allyCreate':
+        case 'allyRequest':
+        case 'allyWithdraw':
+        case 'allyLeave':
+        case 'allyAccept':
+        case 'allyReject':
+        case 'allyInvite':
+        case 'allyAnswer':
+        case 'allyKick':
+        case 'allyRole':
+        case 'allyTransfer':
+        case 'allyOpen':
+        case 'allyDiplomacy':
+            allianceOrder(w, s, type, payload);
+            break;
         case 'talent':
         case 'repair':
-        case 'join':
         case 'support':
         case 'give':
         case 'help':
@@ -4691,20 +11496,16 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
                 check(s.levels[i] < MAX_LEVEL && !d.req.length, 'REQUIREMENT');
                 const q = freeBuildQueue(s);
                 check(q && !s.jobs.some((j)=>j.kind === 'build' && j.i === i), 'QUEUE_BUSY');
-                if (s.layout && !s.levels[i]) check(parcelFit(s, i, lot), 'PARCEL');
+                if (!s.levels[i]) check(s.layout ? placeFit(s, i, lot) : i === 0 || i === 12 || lotRoom(s, i).cabe, 'PARCEL');
                 add(type, q, d);
-                if (s.layout && !s.levels[i]) s.layout[i] = [
-                    ...lot
-                ];
+                if (s.layout && !s.levels[i]) s.layout[i] = lot;
                 break;
             }
         case 'relocate':
             {
                 check(s.layout && Number.isInteger(i) && i !== 0 && i !== 12 && s.levels[i] && !s.jobs.some((j)=>j.kind === 'build' && j.i === i), 'REQUIREMENT');
-                check(parcelFit(s, i, lot), 'PARCEL');
-                s.layout[i] = [
-                    ...lot
-                ];
+                check(placeFit(s, i, lot), 'PARCEL');
+                s.layout[i] = lot;
                 break;
             }
         case 'train':
@@ -4720,10 +11521,17 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
             }
         case 'tech':
             {
-                check(s.tech[i] < researchLimit(s, i), 'REQUIREMENT');
+                check(s.tech[i] < researchLimit(s, i) && !researchMissing(s, i).length, 'REQUIREMENT');
                 const d = techPlan(s, i);
-                check(s.levels[4] >= (d.storage || 0), 'REQUIREMENT');
                 add(type, type, d);
+                break;
+            }
+        case 'trap':
+            {
+                check(s.levels[12] && Number.isSafeInteger(n) && n > 0 && n <= trapCapacity(s) - s.traps, 'REQUIREMENT');
+                add('trap', 'trap', trapPlan(s, n), {
+                    n
+                });
                 break;
             }
         case 'heal':
@@ -4738,10 +11546,65 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
                     rest -= take;
                     return take;
                 });
-                add(type, type, healPlan(qty), {
+                add(type, type, healPlan(qty, s), {
                     a: treated
                 });
                 s.hurt = s.hurt.map((v, k)=>v - treated[k]);
+                break;
+            }
+        case 'finish':
+            {
+                const j = s.jobs.find((m)=>m.id === i);
+                check(freeFinish(s, j), 'REQUIREMENT');
+                j.end = s.t;
+                break;
+            }
+        case 'goal':
+            {
+                check(Number.isInteger(i) && i >= 0 && i < GOALS.length);
+                const m = goalState(s, i);
+                check(m.pronta, 'REQUIREMENT');
+                s.goals = GOALS.map((_, k)=>s.goals?.[k] || 0);
+                s.goals[i]++;
+                s.inventory = {
+                    ...s.inventory,
+                    [m.item]: Math.min(itemLimit, (s.inventory?.[m.item] || 0) + m.qtd)
+                };
+                credit(s, m.recursos, 'Meta do reino');
+                break;
+            }
+        case 'promote':
+            {
+                const d = promotionPlan(s, i);
+                check(n === d.tier, 'STALE_VERSION');
+                check(!d.block, 'REQUIREMENT');
+                check(d.cost.every((v, k)=>s.r[k] >= v), 'INSUFFICIENT_RESOURCES');
+                book(s, d.cost.map((v)=>-v), 'Promoção de tropas');
+                s.tier[i] = d.next;
+                break;
+            }
+        case 'specialize':
+            {
+                const d = branchPlan(s, i, n);
+                check(!d.block, 'REQUIREMENT');
+                check(d.cost.every((v, k)=>s.r[k] >= v), 'INSUFFICIENT_RESOURCES');
+                book(s, d.cost.map((v)=>-v), 'Especialização de tropas');
+                s.branch[i] = n;
+                break;
+            }
+        case 'collectUnit':
+            {
+                check(Number.isInteger(i) && i >= 0 && i < names.length && s.levels[i] > 0 && PRODUCES[typeOf(i)] !== undefined, 'INVALID');
+                balanceHeld(s);
+                const k = PRODUCES[typeOf(i)], v = collectableUnit(s, i);
+                check(v > 0, 'EMPTY');
+                const gain = zero();
+                gain[k] = v;
+                book(s, gain, 'Coleta');
+                recordActivity(s, 0, v);
+                if (k === 0) s.taken = true;
+                s.held[i] -= v * 3600000;
+                s.stock[k] -= v * 3600000;
                 break;
             }
         case 'collect':
@@ -4753,6 +11616,7 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
                 recordActivity(s, 0, sum(d));
                 if (d[0]) s.taken = true;
                 d.forEach((v, k)=>s.stock[k] -= v * 3600000);
+                balanceHeld(s);
                 break;
             }
         case 'cancel':
@@ -4761,17 +11625,27 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
             {
                 let j = s.jobs.find((m)=>m.id === i);
                 const harvesting = j?.kind === 'hold' && j.action === 'gather';
-                check(j && j.kind !== 'back' && (j.kind !== 'hold' || harvesting && type === 'recall'));
+                const assisting = j?.kind === 'hold' && j.action === 'assist';
+                check(j && j.kind !== 'back' && (j.kind !== 'hold' || (harvesting || assisting) && type === 'recall'));
                 if (type === 'boost') {
                     applyItem(s, 'speed30', 1, j.id, w);
                     break;
                 }
-                check(type === 'recall' === (j.kind === 'out' || harvesting));
+                check(type === 'recall' === (j.kind === 'out' || harvesting || assisting));
                 s.jobs.splice(s.jobs.indexOf(j), 1);
-                if (s.layout && j.kind === 'build' && !s.levels[j.i]) s.layout[j.i] = null;
+                if (j.action === 'wrally' || j.action === 'capital' && j.kind === 'out' && j.rally) releaseRally(w, s, j.rally);
+                if (s.layout && j.kind === 'build' && !s.levels[j.i]) releaseLot(s, j.i);
                 if (type === 'recall') {
+                    if (assisting) {
+                        back(s, j, j.duration);
+                        report(s, j, 'Reforço recolhido · retorno');
+                        break;
+                    }
                     if (harvesting) {
+                        const full = sum(j.loot);
                         j.loot = gatheredSoFar(j, s.t);
+                        drawNode(w, j.p, sum(j.loot) - full, s.t);
+                        delete w.used[String(j.p)];
                         back(s, j, j.duration);
                         report(s, j, 'Coleta parcial · retorno');
                         break;
@@ -4784,6 +11658,7 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
                 } else {
                     credit(s, j.cost.map((v)=>Math.floor(v * ECONOMY.refundRate)), 'Cancelamento');
                     if (j.kind === 'heal') j.a.forEach((v, k)=>s.hurt[k] += v);
+                    if (j.kind === 'forge') modifyItem(s, j.mats.id, j.mats.n);
                 }
                 if (j.kind === 'build' && j.i === 13 && !s.levels[13]) ensureBeacon(s);
                 break;
@@ -4791,7 +11666,7 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
         case 'march':
         case 'fav':
             {
-                check(p.length === 2 && p.every((x)=>Number.isInteger(x) && x >= 0 && x < size));
+                check(Array.isArray(p) && p.length === 2 && p.every((x)=>Number.isInteger(x) && x >= 0 && x < size));
                 if (type === 'fav') {
                     let idx = s.fav.findIndex((m)=>same(m, p));
                     if (idx < 0) s.fav.push(p);
@@ -4801,20 +11676,26 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
                 let k = tile(p).k;
                 check(validFormation(formation) && challengeValid(s, p, challenge) && (!challenge || action === 'attack'), 'INVALID');
                 check(action !== 'scout' || sum(a) === 1, 'REQUIREMENT');
-                check(inRealm(p) && !same(s.base, p) && a.length === 4 && a.every((v, k)=>Number.isInteger(v) && v >= 0 && v <= s.army[k]) && sum(a) > 0 && sum(a) <= 40 * s.levels[0]);
+                check(inRealm(p) && !same(s.base, p) && a.length === 4 && a.every((v, k)=>Number.isInteger(v) && v >= 0 && v <= s.army[k]) && sum(a) > 0 && sum(a) <= marchSize(s));
                 let dest = town(w, p);
                 check(k !== 6 || action === 'capital' && same(p, capital), 'IMPERIAL_SHIELD');
                 check(action === 'capital' && same(p, capital) || action === 'scout' && k !== 6 && tile(p).name !== 'Rio' || (action === 'attack' || action === 'rally' && (s === w || s.human) && !same(p, first)) && [
                     4,
                     5
-                ].includes(k) || action === 'gather' && k >= 0 && k < 4 || dest && action === 'raid' && !allied(s, dest) || dest && action === 'assist' && !s.human && s !== w && allied(s, dest));
+                ].includes(k) || action === 'gather' && k >= 0 && k < 4 || dest && action === 'raid' && !allied(s, dest) || dest && action === 'assist' && dest !== s && allied(s, dest));
                 if (k === 5 && action !== 'scout') {
                     check(!protectedFort(w, s, p) && !(w.used[String(p)] > s.t), 'PROTECTED');
                     check(s.estates.lands.length < territoryLimit(s), 'TERRITORY_CAPACITY');
                 }
+                if (action === 'assist' && (s === w || s.human)) {
+                    check(dest.levels[14] > 0, 'REQUIREMENT');
+                    const la = governors(w).flatMap((g)=>g.jobs.filter((x)=>x.action === 'assist' && x.kind !== 'back' && same(x.p, p))).reduce((n, x)=>n + sum(x.a), 0);
+                    check(la + sum(a) <= RULES.alianca.reforcoPorEmbaixada * dest.levels[14], 'ASSIST_FULL');
+                }
                 if (action === 'raid') {
                     check(!pact(s, dest, w.t), 'TREATY');
                     check(safeUntil(dest) <= s.t, 'PROTECTED');
+                    check(!newcomer(dest, s.t), 'NEWCOMER');
                     check(s.t >= s.region.shield || confirm === true, 'SHIELD');
                 }
                 let q = officer ?? officers.find((x)=>!busy(x));
@@ -4822,7 +11703,12 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
                 let ally = action === 'rally' ? reservePartner(w, s) : null;
                 let sec = marchSeconds(w, s, p, a);
                 if (action === 'capital') {
-                    check(canContend(w, s, sec), 'CUP');
+                    check([
+                        0,
+                        1,
+                        2
+                    ].includes(post), 'INVALID');
+                    check(canContend(w, s, sec, post), 'CUP');
                     launchCapital(w, s);
                 }
                 add('out', q, {
@@ -4834,7 +11720,13 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
                     action,
                     formation,
                     challenge,
-                    route: route(p, s.base)
+                    route: route(p, s.base),
+                    ...action === 'capital' ? {
+                        post
+                    } : {},
+                    ...dest ? {
+                        who: lordOf(dest)
+                    } : {}
                 });
                 if (k === 5) s.jobs.at(-1).previous = String(owner(w, p)?.base || '');
                 if (ally) {
@@ -4849,10 +11741,14 @@ function act(s, type, { i, n, a, p, action, confirm, officer, lot, item, formati
                 }
                 if (action === 'raid') {
                     s.region.shield = 0;
+                    s.region.peace = 0;
+                    s.region.hostil = s.t;
                     s.region.raids++;
                 }
+                const marcha = s.jobs.at(-1);
                 s.region.dispatches++;
                 a.forEach((v, k)=>s.army[k] -= v);
+                if (action === 'raid') requestReinforcement(w, dest, marcha);
                 if (s.returned) s.second = true;
                 break;
             }
@@ -4918,17 +11814,20 @@ function power(s) {
 function newWorld(t) {
     let s = initial(t);
     s.start = t;
+    s.seat = -1;
     s.bots = rivals.map((_, i)=>{
         let b = initial(t);
         b.next = t + (i + 1) * 30000;
-        b.base = seats[i];
+        b.base = seats[i].slice();
+        b.seat = i;
         b.region.shield = 0;
         b.region.clan = i % 2;
         return b;
     });
+    ensureAlliances(s);
     return s;
 }
-function turnBot(s, b, i) {
+function turnBot(s, b, i, ativo = true) {
     let role = i % 4, rank = [
         1,
         5,
@@ -4955,6 +11854,14 @@ function turnBot(s, b, i) {
         12
     ];
     if (b.levels[0] >= 4) rank.push(10, 11, 13, 14, 15);
+    for (const t of [
+        5,
+        1,
+        16
+    ]){
+        const k = slotsOf(t).find((k)=>b.levels[k] < b.levels[0] && !castleLock(b, k));
+        if (k !== undefined) rank.push(k);
+    }
     if (!b.levels[1]) rank = [
         1
     ];
@@ -4967,10 +11874,54 @@ function turnBot(s, b, i) {
         }
     };
     askHelp(s, b);
+    if (!ativo) {
+        proposePact(s, b, i);
+        botAlliance(s, b, i);
+        if (!b.jobs.some((j)=>j.p) && !botCup(s, b, i)) botWar(s, b, i);
+        return;
+    }
     send('collect');
     if (b.pending.some((v, k)=>v > 0 && b.r[k] < cap(b))) send('pending');
     if (taxes(b, b.t).some((v)=>v >= 3600000) && b.r.some((v)=>v < cap(b) * .8)) send('tax');
     let reserveCost = zero();
+    const faminto = rate(b, 1) < upkeepPerHour(b) * 1.25;
+    if (faminto && !busyBot(b, 'build')) {
+        for (const i of slotsOf(5).filter((i)=>!castleLock(b, i) && b.levels[i] < b.levels[0]).sort((x, y)=>b.levels[x] - b.levels[y]))if (send('build', {
+            i
+        })) break;
+    }
+    if (!b.levels[3] && !busyBot(b, 'build')) {
+        const h = nextInvestment(b, 3);
+        if (h && !h.inProgress && !h.d.req.length) send('build', {
+            i: h.i
+        });
+    }
+    if (role < 2 && !b.levels[14] && !busyBot(b, 'build')) {
+        const h = nextInvestment(b, 14);
+        if (h && !h.inProgress && !h.d.req.length) send('build', {
+            i: h.i
+        });
+    }
+    if (!faminto && !busyBot(b, 'build')) for(let u = 1; u < (role > 1 ? 4 : 3); u++){
+        const t = schools[u];
+        if (b.levels[0] < 10 || b.levels[t] >= Math.max(1, b.levels[0] - 7)) continue;
+        const h = nextInvestment(b, t);
+        if (h && !h.inProgress && !h.d.req.length && h.d.cost.every((v, k)=>v * (b.levels[t] ? 8 : 3) <= b.r[k]) && send('build', {
+            i: h.i
+        })) break;
+    }
+    if (role > 1 && !faminto && !busyBot(b, 'build') && marchSize(b) < sum(b.army) && b.levels[15] < b.levels[0]) {
+        const h = nextInvestment(b, 15);
+        if (h && !h.inProgress && !h.d.req.length && h.d.cost.every((v, k)=>v * 2 <= b.r[k])) send('build', {
+            i: h.i
+        });
+    }
+    if (b.levels[0] >= RULES.maestria.requisitos[0] && b.levels[8] < b.levels[0] && !faminto && !busyBot(b, 'build')) {
+        const h = nextInvestment(b, 8);
+        if (h && !h.inProgress && !h.d.req.length && h.d.cost.every((v, k)=>v * 2 <= b.r[k])) send('build', {
+            i: h.i
+        });
+    }
     if (!busyBot(b, 'build')) {
         const target = nextInvestment(b);
         if (target && !target.inProgress) {
@@ -4995,6 +11946,25 @@ function turnBot(s, b, i) {
             if (!busyBot(b, 'build') && !sum(b.army) && !b.levels[2]) send('build', {
                 i: 2
             });
+            if (!busyBot(b, 'build')) {
+                const falta = [
+                    0,
+                    1,
+                    2,
+                    3
+                ].filter((k)=>target.d.cost[k] > b.r[k]);
+                const p = bestProducer(b, [
+                    ...new Set([
+                        ...falta,
+                        ...rate(b, 1) * .7 < armyCapacity(b) * ARMY_SHARE[personalityAt(i).nome] ? [
+                            1
+                        ] : []
+                    ])
+                ]);
+                if (p) send('build', {
+                    i: p.i
+                });
+            }
         }
         if (!target) {
             for (const k of rank)if (b.levels[k] < b.levels[0] && send('build', {
@@ -5002,15 +11972,50 @@ function turnBot(s, b, i) {
             })) break;
         }
     }
+    botCivic(b, send, i, faminto, reserveCost);
     const afford = (d)=>d.cost.every((v, k)=>v <= Math.max(0, b.r[k] - reserveCost[k]));
-    if (sum(b.hurt) && b.levels[3] && healMax(b)) send('heal');
-    if (b.levels[8]) {
-        const i = role === 0 ? 1 : 2;
-        if (b.tech[i] < researchLimit(b, i) && afford(techPlan(b, i))) send('tech', {
-            i
+    if (b.levels[12] && !faminto && !b.jobs.some((j)=>j.q === 'trap')) {
+        const n = Math.min(20, Math.floor(trapCapacity(b) * personalityAt(i).armadilhas) - b.traps);
+        if (n > 0 && trapPlan(b, n).cost.every((v, k)=>v * 4 <= Math.max(0, b.r[k] - reserveCost[k]))) send('trap', {
+            n
         });
     }
-    if (sum(b.army) < Math.max(role === 1 ? 120 : 60, b.levels[0] * 25)) {
+    if (sum(b.hurt) && b.levels[3] && healMax(b)) send('heal');
+    if (b.levels[8]) {
+        const k = nextResearch(b, i);
+        if (k >= 0) {
+            const d = techPlan(b, k);
+            if (afford(d) || d.cost.every((v, n)=>v <= Math.min(b.r[n], rate(b, n) * 48))) send('tech', {
+                i: k
+            });
+        }
+    }
+    proposePact(s, b, i);
+    botAlliance(s, b, i);
+    if (!faminto) for(let u = 0; u < 4; u++){
+        const d = promotionPlan(b, u);
+        if (!d.block && b.army[u] >= 20 && d.cost.every((v, k)=>v * 3 <= Math.max(0, b.r[k] - reserveCost[k]))) {
+            send('promote', {
+                i: u,
+                n: d.tier
+            });
+            break;
+        }
+    }
+    if (!faminto) for(let u = 0; u < 3; u++){
+        const x = personalityAt(i).ramos[u];
+        if (!x || b.branch[u]) continue;
+        const d = branchPlan(b, u, x);
+        if (!d.block && b.army[u] >= 20 && d.cost.every((v, k)=>v * 3 <= Math.max(0, b.r[k] - reserveCost[k]))) {
+            send('specialize', {
+                i: u,
+                n: x
+            });
+            break;
+        }
+    }
+    const alvo = armyGoal(b, i);
+    if (!faminto && sum(b.army) < alvo) {
         const ratio = role === 2 ? [
             .45,
             .25,
@@ -5036,8 +12041,8 @@ function turnBot(s, b, i) {
             3
         ].filter((u)=>b.levels[schools[u]]).sort((u, v)=>b.army[u] / ratio[u] - b.army[v] / ratio[v]);
         for (const u of options){
-            const n = Math.min(trainingLimit(b, u), armySpace(b), Math.max(10, Math.floor(b.levels[0] * 2)));
-            if (n > 0 && afford(train(b, u, n)) && send('train', {
+            const n = recruitOrder(b, u, alvo, reserveCost);
+            if (n > 0 && send('train', {
                 i: u,
                 n
             })) break;
@@ -5052,7 +12057,7 @@ function turnBot(s, b, i) {
             x + dx,
             y + dy
         ], { k, l } = tile(p);
-        if (k === 5 && role === 2 && b.estates.lands.length < territoryLimit(b) && b.army[0] >= l * 23 && b.levels[3] && !protectedFort(s, b, p) && !(s.used[String(p)] > s.t)) {
+        if (k === 5 && role === 2 && b.estates.lands.length < territoryLimit(b) && b.army[0] >= l * 23 && b.levels[3] && !protectedFort(s, b, p) && !(s.used[String(p)] > s.t) && pveWorth(s, b, p, 5)) {
             opts.push({
                 p,
                 k,
@@ -5060,8 +12065,8 @@ function turnBot(s, b, i) {
             });
             continue;
         }
-        if (k < 0 || k > 4 || same(p, first) || s.used[String(p)] > s.t) continue;
-        if (k === 4 && (role === 0 || role === 1 || l * 17 > b.army[0] || !b.levels[3])) continue;
+        if (k < 0 || k > 4 || same(p, first) || s.used[String(p)] > s.t || k < 4 && nodeStock(s, p, s.t) < 100) continue;
+        if (k === 4 && (role === 0 || role === 1 || l * 17 > b.army[0] || !b.levels[3] || !pveWorth(s, b, p, 4))) continue;
         let score = Math.hypot(dx, dy) + (k === 4 ? -6 : (b.r[k] + Math.floor(b.stock[k] / 3600000)) / cap(b) * 12 - (reserveCost[k] > b.r[k] ? 12 : 0)) + hash(x + dx, y + dy, Math.floor(s.t / 900000)) % 5;
         opts.push({
             score,
@@ -5082,27 +12087,145 @@ function turnBot(s, b, i) {
         action: pick.k >= 4 ? 'attack' : 'gather'
     });
 }
+function botCivic(b, send, i, faminto, reserva) {
+    const sobra = (cost, vezes)=>cost.every((v, k)=>v * vezes <= Math.max(0, b.r[k] - reserva[k])) || cost.every((v, k)=>v * vezes * 4 <= b.r[k]);
+    if (!faminto && !busyBot(b, 'build') && b.levels[0] >= 8) {
+        let t = -1;
+        for (const c of CIVIC_TYPES)if (!castleLock(b, c) && b.levels[c] < b.levels[0] && (t < 0 || b.levels[c] < b.levels[t])) t = c;
+        const h = t < 0 ? null : nextInvestment(b, t);
+        if (h && !h.inProgress && !h.d.req.length && sobra(h.d.cost, 6)) send('build', {
+            i: h.i
+        });
+    }
+    if (b.levels[POCO]) {
+        const w = wellInfo(b);
+        for(let n = 0; n < w.restamGratis; n++)send('wish', {
+            i: (n + i) % 4
+        });
+        const g = gearState(b), forja = b.levels[FERRARIA], teto = RULES.equipamento.forjaPorRaridade.reduce((r, n, k)=>forja >= n ? k : r, 0);
+        const quer = forja > 0 && [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+        ].some((s)=>{
+            const x = gearItem(b, g.worn[s]);
+            return !x || x.rarity < teto;
+        });
+        if (quer && w.restamPagos && w.uso.paid < 8 && sobra(wellInfo(b).custo, 20)) send('wishPaid');
+    }
+    if (b.levels[TAVERNA]) {
+        for (const c of contracts(b))if (!c.claimed && c.progress >= c.goal) send('contract', {
+            i: c.i
+        });
+    }
+    if (b.levels[FERRARIA]) botForge(b, send, i, reserva);
+}
+function botForge(b, send, i, reserva) {
+    const e = RULES.equipamento, level = b.levels[FERRARIA], line = [
+        2,
+        1,
+        0,
+        0
+    ][i % 4], g = gearState(b);
+    const sobra = (cost, vezes)=>cost.every((v, k)=>v * vezes <= Math.max(0, b.r[k] - reserva[k])) || cost.every((v, k)=>v * vezes * 4 <= b.r[k]), livre = !b.jobs.some((j)=>j.p);
+    if (livre) for (const x of g.items){
+        const atual = gearItem(b, g.worn[x.slot]);
+        if (atual !== x && lordLevel(b) >= e.nivelSenhor[x.tier] && (!atual || gearValue(x) > gearValue(atual))) send('equip', {
+            n: x.id
+        });
+    }
+    for (const x of g.items.slice())if (!g.worn.includes(x.id) && livre) send('salvage', {
+        n: x.id
+    });
+    for(let n = 1; n <= 4; n++)if (itemCount(b, 'mat' + n) >= 12) send('combine', {
+        item: 'mat' + n
+    });
+    if (!b.jobs.some((j)=>j.q === 'forge')) {
+        let tier = lordTier(b);
+        while(tier > 0 && level < e.forjaPorTier[tier])tier--;
+        for(let rarity = 4; rarity >= 0; rarity--){
+            if (level < e.forjaPorRaridade[rarity] || itemCount(b, 'mat' + (rarity + 1)) < e.materiais || !sobra(forgeCost(b, rarity, tier).cost, 3)) continue;
+            const novo = {
+                rarity,
+                tier,
+                plus: 0
+            }, slot = [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+            ].find((s)=>{
+                const a = gearItem(b, g.worn[s]);
+                return !a || gearValue(novo) > gearValue(a) * 1.15;
+            });
+            if (slot !== undefined) {
+                send('forge', {
+                    i: slot,
+                    line,
+                    rarity,
+                    tier
+                });
+                break;
+            }
+        }
+    }
+    const alvo = wornItems(b).filter((x)=>x.plus < e.aprimoramentoMax).sort((x, y)=>x.plus - y.plus)[0];
+    if (alvo && livre && sobra(enhanceCost(b, alvo).cost, 4)) send('enhance', {
+        n: alvo.id
+    });
+}
 function busyBot(b, q) {
     return b.jobs.some((j)=>q === 'build' ? j.kind === 'build' : j.q === q);
 }
-function simulate(s, t) {
+const simFaults = [];
+function survives(s, b, step) {
+    const probe = ()=>{
+        const c = structuredClone(s);
+        c.bots.forEach((x)=>x.next = Math.max(x.next, c.t + 1));
+        return c;
+    };
+    const c = probe(), k = [
+        s,
+        ...s.bots
+    ].indexOf(b), antes = valid(c);
+    try {
+        step(c, [
+            c,
+            ...c.bots
+        ][k]);
+        c.bots.forEach((x)=>x.next = Math.max(x.next, c.t + 1));
+        return valid(c) || !antes;
+    } catch (e) {
+        simFaults.push(String(e?.message || e));
+        return false;
+    }
+}
+const catchUpStep = (ausencia)=>RULES.mundo.recuperacao.find((f)=>ausencia <= f.ate).passo;
+function simulate(s, t, safe = false) {
     if (t < s.t) return;
     let bots = s.bots, all = [
         s,
         ...bots
-    ], limit = s.t + day;
+    ];
+    presentAt = s.t;
     const priority = [
         'build',
         'tech',
         'train',
         'heal',
+        'trap',
         'back',
         'hold',
         'out'
     ];
     while(true){
-        let bell = wakeCup(s, limit);
-        let at = Math.min(bell, ...all.flatMap((b)=>b.jobs.map((j)=>j.end)), ...bots.map((b)=>b.next <= limit ? b.next : Infinity));
+        let bell = wakeCup(s, Math.min(t, presentAt + RULES.mundo.capitalRecuperacaoMs));
+        let at = Math.min(bell, ...all.flatMap((b)=>b.jobs.map((j)=>j.end)), ...bots.map((b)=>b.human ? Infinity : b.next));
         if (at > t) break;
         for (let b of all){
             accrueStock(b, at);
@@ -5122,8 +12245,15 @@ function simulate(s, t) {
                 })));
         due.sort((a, b)=>priority.indexOf(a.j.kind) - priority.indexOf(b.j.kind) || a.i - b.i || a.j.id - b.j.id);
         for (let { b, j } of due){
-            b.jobs.splice(b.jobs.indexOf(j), 1);
-            finish(b, j, s);
+            const n = b.jobs.indexOf(j);
+            if (safe && !survives(s, b, (c, x)=>finish(x, x.jobs.splice(n, 1)[0], c))) {
+                b.jobs.splice(n, 1);
+                discardJob(s, b, j);
+                simFaults.push('fila ' + j.kind);
+            } else {
+                b.jobs.splice(n, 1);
+                finish(b, j, s);
+            }
             b.v++;
         }
         for (let [i, b] of bots.entries()){
@@ -5132,8 +12262,13 @@ function simulate(s, t) {
                 continue;
             }
             if (b.next === at) {
-                turnBot(s, b, i);
-                b.next += 900000;
+                const passo = catchUpStep(at - presentAt);
+                let ativo = false;
+                for(let k = 0; k < passo && !ativo; k += RULES.mundo.turnoMs)ativo = botAwake(s, i, at - k);
+                turnSpan = passo / RULES.mundo.turnoMs;
+                if (!safe || survives(s, b, (c, x)=>turnBot(c, x, i, ativo))) turnBot(s, b, i, ativo);
+                turnSpan = 1;
+                b.next += passo;
             }
             b.used = {};
             b.mail.length = Math.min(3, b.mail.length);
@@ -5149,10 +12284,12 @@ function simulate(s, t) {
         if (b.human) advance(b, t, s);
         else {
             accrueStock(b, t);
-            if (b.next <= t) b.next = t + 900000;
+            if (b.next <= t) b.next = t + RULES.mundo.turnoMs;
         }
     }
+    presentAt = 0;
     for (const k of Object.keys(s.used))if (s.used[k] <= s.t) delete s.used[k];
+    pruneNodes(s);
 }
 function pioneerWorld(t) {
     const s = newWorld(t);
@@ -5171,7 +12308,8 @@ function pioneerWorld(t) {
     ];
     s.boost = 0;
     s.inventory = {
-        supplies: 1
+        supplies: 1,
+        tpStart: 1
     };
     s.region.shield = t + day * 3;
     return s;
@@ -5180,7 +12318,7 @@ const chapters = [
     'Construa a serraria',
     'Recolha a madeira',
     'Plante a primeira fazenda',
-    'Abra a pedreira',
+    'Monte a tenda militar',
     'Erga o muro',
     'Amplie o castelo para o nível 2',
     'Construa o quartel',
@@ -5204,7 +12342,7 @@ const guidance = [
     1,
     1,
     5,
-    6,
+    16,
     12,
     0,
     2,
@@ -5228,7 +12366,7 @@ function chapter(s) {
         l[1],
         s.taken,
         l[5],
-        l[6],
+        l[16],
         l[12],
         l[0] >= 2,
         l[2],
@@ -5244,196 +12382,696 @@ function chapter(s) {
         }, (_, i)=>l[0] >= i + 6)
     ].findIndex((v)=>!v);
 }
-function pioneerPlan(s, i) {
-    const n = s.levels[i];
-    const castleNeeds = [
-        [],
-        [
-            [
-                1,
-                1
-            ],
-            [
-                5,
-                1
-            ],
-            [
-                6,
-                1
-            ],
-            [
-                12,
-                1
-            ]
-        ],
-        [
-            [
-                12,
-                2
-            ],
-            [
-                1,
-                2
-            ],
-            [
-                2,
-                2
-            ],
-            [
-                3,
-                1
-            ],
-            [
-                4,
-                1
-            ]
-        ],
-        [
-            [
-                12,
-                3
-            ],
-            [
-                5,
-                3
-            ],
-            [
-                6,
-                3
-            ],
-            [
-                8,
-                2
-            ],
-            [
-                4,
-                2
-            ]
-        ],
-        [
-            [
-                12,
-                4
-            ],
-            [
-                4,
-                3
-            ],
-            [
-                10,
-                2
-            ],
-            [
-                8,
-                3
-            ],
-            [
-                7,
-                3
-            ]
-        ]
-    ];
-    const starter = {
-        1: [
-            45,
-            0,
-            0,
-            0
-        ],
-        5: [
-            65,
-            0,
-            0,
-            0
-        ],
-        6: [
-            60,
-            35,
-            0,
-            0
-        ],
-        12: [
-            110,
-            75,
-            45,
-            0
-        ]
-    };
-    const build = ECONOMY.pioneerBuildBase;
-    let req = i === 0 ? (n >= 5 ? lateCastleNeeds(n) : castleNeeds[n]) || [] : [
-        [
-            0,
-            Math.max(n + 1, i === 12 ? 1 : [
-                2,
-                3,
-                4
-            ].includes(i) ? 2 : costs[i][5])
-        ]
-    ];
-    if (i === 5) req.push([
-        1,
-        1
-    ]);
-    if (i === 6) req.push([
-        5,
-        1
-    ]);
-    if (i === 12) req.push([
-        6,
-        1
-    ]);
-    if (i === 10 || i === 11) req.push([
-        7,
-        1
-    ]);
-    if (n >= 5) {
-        return {
-            req: req.filter(([k, l])=>s.levels[k] < l),
-            cost: i ? (starter[i] || costs[i]).slice(0, 4).map((v)=>Math.round(v * 1.85 ** 4 * 1.5 * 1.55 ** (n - 5))) : [
-                6500,
-                5800,
-                4800,
-                2300
-            ].map((v)=>Math.round(v * 1.52 ** (n - 5))),
-            sec: i ? ECONOMY.pioneerLateBuildHours[n - 5] * 3600 : ECONOMY.pioneerCastleSec[n]
-        };
+function validRecord(j) {
+    const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
+    const nats = (a)=>Array.from(a).every(nat);
+    if (!j || typeof j !== 'object') return false;
+    if (j.formation !== undefined && !validFormation(j.formation)) return false;
+    if (j.challenge !== undefined && (!nat(j.challenge) || j.challenge > MAX_LEVEL || j.challenge > 0 && (j.challenge < 5 || j.action !== 'attack' || tile(j.p).k !== 4 || same(j.p, first)))) return false;
+    if (j.intel !== undefined && (!nat(j.intel.castle) || j.intel.castle < 1 || j.intel.castle > MAX_LEVEL || !validFormation(j.intel.formation) || j.intel.defense !== undefined && (!Number.isFinite(j.intel.defense) || j.intel.defense < 0) || !Array.isArray(j.intel.loot) || j.intel.loot.length !== 4 || !nats(j.intel.loot))) return false;
+    if (j.partner && (!inRealm(j.partner) || !nat(j.assist) || j.assist > 10)) return false;
+    if (j.route && (!Array.isArray(j.route.stops) || !Array.isArray(j.route.weight) || !j.route.stops.every((p)=>Array.isArray(p) && p.length === 2 && p.every(nat)) || !j.route.weight.every(Number.isFinite))) return false;
+    if (j.motionAt !== undefined || j.motionFraction !== undefined || j.travelDuration !== undefined) {
+        if (![
+            'out',
+            'back'
+        ].includes(j.kind) || !nat(j.motionAt) || j.motionAt < j.start || j.motionAt > j.end || !Number.isFinite(j.motionFraction) || j.motionFraction < 0 || j.motionFraction > 1 || !nat(j.travelDuration) || j.travelDuration < 1) return false;
     }
-    return {
-        req: req.filter(([k, l])=>s.levels[k] < l),
-        cost: i ? (starter[i] || costs[i]).slice(0, 4).map((v)=>Math.round(v * 1.85 ** n)) : [
-            [
-                0,
-                0,
-                0,
-                0
-            ],
-            [
-                160,
-                120,
-                70,
-                0
-            ],
-            [
-                850,
-                740,
-                450,
-                0
-            ],
-            [
-                2400,
-                2000,
-                1500,
-                0
-            ],
-            [
-                4600,
-                4200,
-                3100,
-                1250
-            ]
-        ][n] || zero(),
-        sec: i ? Math.round((build[i] || 30) * ECONOMY.pioneerBuildGrowth ** n) : ECONOMY.pioneerCastleSec[n] || 0
+    if (j.kind === 'hold' && (!nat(j.duration) || !j.wounds || !j.loss)) return false;
+    if (j.battle && (!Array.isArray(j.battle.left) || !Array.isArray(j.battle.enemy))) return false;
+    if (j.allyLoot && (!Array.isArray(j.allyLoot) || !nats(j.allyLoot))) return false;
+    if (!nat(j.id) || !nat(j.start) || !nat(j.end) || typeof j.q !== 'string' || ![
+        'Lia',
+        'Breno',
+        'Íris',
+        'build',
+        'build2',
+        'build3',
+        'tech',
+        'heal',
+        'trap',
+        'forge',
+        'train0',
+        'train1',
+        'train2',
+        'train3'
+    ].includes(j.q)) return false;
+    if ([
+        'out',
+        'back',
+        'hold'
+    ].includes(j.kind) && (!Array.isArray(j.p) || j.p.length !== 2 || !j.p.every((v)=>nat(v) && v < size) || !Array.isArray(j.a))) return false;
+    if ([
+        'build',
+        'train',
+        'tech'
+    ].includes(j.kind) && (!nat(j.i) || j.i >= ({
+        build: names.length,
+        train: 4,
+        tech: research.length
+    })[j.kind])) return false;
+    if ([
+        'heal',
+        'train'
+    ].includes(j.kind) && !j.a) return false;
+    for (let k of [
+        'a',
+        'original',
+        'loot',
+        'wounds',
+        'guard',
+        'loss'
+    ])if (j[k] && (!Array.isArray(j[k]) || j[k].length !== 4 || !nats(j[k]))) return false;
+    return true;
+}
+const validMail = (m)=>validRecord(m) && Array.isArray(m.p) && m.p.length === 2 && Array.isArray(m.a) && m.a.length === 4 && Array.from(m.a).every((n)=>Number.isSafeInteger(n) && n >= 0) && (m.title === undefined || typeof m.title === 'string');
+function scrubText(o, depth = 0) {
+    if (!o || typeof o !== 'object' || depth > 12) return o;
+    for (const k of Object.keys(o)){
+        const v = o[k];
+        if (typeof v === 'string') o[k] = v.replace(/[<>"`]/g, '');
+        else scrubText(v, depth + 1);
+    }
+    return o;
+}
+const count = (v)=>Number.isSafeInteger(v) && v >= 0;
+function whole(v, reserve = 0) {
+    const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+    if (typeof n === 'number' && n >= 0 && n <= Number.MAX_SAFE_INTEGER) return Math.floor(n);
+    return count(reserve) ? reserve : 0;
+}
+const wholeList = (a, n, reserve)=>Array.from({
+        length: n
+    }, (_, i)=>whole(a?.[i], reserve?.[i]));
+const isWholeList = (a, n)=>{
+    if (!Array.isArray(a) || a.length !== n) return false;
+    for(let i = 0; i < n; i++)if (!count(a[i])) return false;
+    return true;
+};
+const point = (p)=>Array.isArray(p) && p.length === 2 && p.every((v)=>count(v) && v < size);
+const jobKinds = [
+    'out',
+    'back',
+    'hold',
+    'heal',
+    'tech',
+    'build',
+    'train',
+    'trap'
+];
+const jobContent = (j)=>JSON.stringify([
+        j.kind,
+        j.start,
+        j.end,
+        j.i,
+        j.p,
+        j.a,
+        j.cost,
+        j.action
+    ]);
+function discardJob(w, b, j) {
+    if (!j || typeof j !== 'object') return;
+    const add = (k, v, max)=>{
+        if (isWholeList(v, 4) && Array.isArray(b[k]) && sum(v) <= max) b[k] = b[k].map((x, i)=>whole(x) + v[i]);
     };
+    const troops = 2 * armyCapacity(b);
+    if (isWholeList(j.cost, 4) && j.cost.every((v)=>v <= cap(b))) b.r = b.r.map((x, i)=>Math.min(cap(b), whole(x) + j.cost[i]));
+    if (j.kind === 'heal') add('hurt', j.a, beds(b) + troops);
+    if ([
+        'out',
+        'back',
+        'hold'
+    ].includes(j.kind)) {
+        add('army', j.a, troops);
+        add('hurt', j.wounds, troops);
+        if (j.partner && town(w, j.partner)) try {
+            restorePartner(w, j);
+        } catch  {}
+        if (j.action === 'capital' && w.cup) {
+            const i = position(w, b);
+            if (j.post) {
+                const t = w.cup.towers?.[j.post - 1];
+                if (t && t.owner === i) t.owner = -1;
+            } else if (w.cup.owner === i) w.cup.owner = -1;
+        }
+    }
+    if (j.kind === 'build' && b.layout && Number.isInteger(j.i) && !b.levels?.[j.i]) try {
+        releaseLot(b, j.i);
+    } catch  {
+        b.layout[j.i] = null;
+    }
+}
+function repairLevels(b, bk) {
+    const levels = wholeList(b.levels, names.length, bk?.levels);
+    let castle = levels[0];
+    const above = levels.slice(1).filter((v)=>v > castle && v <= MAX_LEVEL).length;
+    if (castle < 1 || castle > MAX_LEVEL || above > 1) castle = Math.max(1, whole(bk?.levels?.[0]), ...levels.slice(1).filter((v)=>v <= MAX_LEVEL));
+    b.levels = levels.map((v, i)=>i ? Math.min(v, castle) : castle);
+}
+function repairLayout(b) {
+    const fits = ()=>{
+        try {
+            return validLayout(b);
+        } catch  {
+            return false;
+        }
+    };
+    if (b.layout === undefined || fits()) return false;
+    if (Array.isArray(b.layout)) {
+        const old = b.layout;
+        b.layout = Array.from({
+            length: names.length
+        }, (_, i)=>Number.isInteger(old[i]) || Array.isArray(old[i]) && old[i].length === 2 && old[i].every(Number.isInteger) ? old[i] : null);
+        const broken = [
+            ...b.layout.keys()
+        ].reverse().filter((i)=>i && b.layout[i] !== null);
+        const retry = ()=>{
+            try {
+                ensureLayout(b);
+            } catch  {}
+            return fits();
+        };
+        if (retry()) return true;
+        for (const i of broken){
+            const lot = b.layout[i];
+            b.layout[i] = null;
+            if (retry()) return true;
+            b.layout[i] = lot;
+        }
+    }
+    delete b.layout;
+    delete b.cityLayoutRevision;
+    ensureLayout(b);
+    return true;
+}
+function repairGovernor(w, b, notes, bk = null) {
+    const note = (k)=>notes.push(k);
+    const model = initial(count(b.t) ? b.t : w.t);
+    for (const k of Object.keys(model))if (!Object.hasOwn(b, k)) {
+        b[k] = structuredClone(bk?.[k] ?? model[k]);
+        note('campo ' + k);
+    }
+    if (b !== w && !(Array.isArray(b.bots) && !b.bots.length)) {
+        b.bots = [];
+        note('campo bots');
+    }
+    let audit = false;
+    try {
+        audit = validAudit(b);
+    } catch  {}
+    if (!audit) {
+        b.audit = Array.isArray(b.audit) ? b.audit.filter((x)=>validAudit({
+                audit: [
+                    x
+                ]
+            })) : [];
+        note('auditoria');
+    }
+    const list = (k, n)=>{
+        if (!isWholeList(b[k], n)) {
+            b[k] = wholeList(b[k], n, bk?.[k]);
+            note(k);
+        }
+    };
+    for (const k of [
+        'r',
+        'stock',
+        'army',
+        'hurt',
+        'pending',
+        'dead'
+    ])list(k, 4);
+    list('held', names.length);
+    list('stockCarry', 4);
+    if (b.stockCarry.some((v)=>v > 9)) b.stockCarry = zero();
+    for (const k of [
+        'boost',
+        'reward',
+        'trained',
+        'healed',
+        'lordXP',
+        'lordClaimed',
+        'dailyStep',
+        'aid',
+        'traps',
+        'foodCarry',
+        'id',
+        'v',
+        'next'
+    ])if (!count(b[k])) {
+        b[k] = whole(b[k], bk?.[k]);
+        note(k);
+    }
+    b.boost = Math.min(itemLimit, b.boost);
+    b.lordXP = Math.min(lordXPFor(LORD_MAX), b.lordXP);
+    if (b.dailyStep >= dailyItems.length) b.dailyStep = 0;
+    if (!count(b.dailyNext)) {
+        b.dailyNext = whole(b.dailyNext, b.t + day);
+        note('dailyNext');
+    }
+    if (b.fame !== undefined && !validFame(b.fame)) {
+        delete b.fame;
+        note('fama');
+    }
+    if (!validBuffs(b)) {
+        delete b.buffs;
+        note('bônus temporários');
+    }
+    if (!count(b.start) || b.start > b.t) {
+        b.start = Math.min(whole(b.start, bk?.start ?? b.t), b.t);
+        note('start');
+    }
+    if (!isWholeList(b.levels, names.length) || b.levels[0] < 1 || b.levels.some((v)=>v > b.levels[0] || v > MAX_LEVEL)) {
+        repairLevels(b, bk);
+        note('levels');
+    }
+    if (b.demolitionPeaks !== undefined && !(isWholeList(b.demolitionPeaks, names.length) && b.demolitionPeaks.every((v)=>v <= MAX_LEVEL))) {
+        b.demolitionPeaks = wholeList(b.demolitionPeaks, names.length).map((v)=>Math.min(v, MAX_LEVEL));
+        note('demolitionPeaks');
+    }
+    if (b.lordClaimed > Math.floor(lordLevel(b) / 5)) b.lordClaimed = Math.floor(lordLevel(b) / 5);
+    if (!isWholeList(b.tech, research.length) || b.tech.some((v, i)=>v > researchLimit(b, i))) {
+        b.tech = wholeList(b.tech, research.length, bk?.tech).map((v, i)=>Math.min(v, researchLimit(b, i)));
+        note('tech');
+    }
+    if (!isWholeList(b.tier, 4) || b.tier.some((v)=>v < 1 || v > MAX_TIER)) {
+        b.tier = wholeList(b.tier, 4, bk?.tier).map((v)=>Math.max(1, Math.min(MAX_TIER, v)));
+        note('tier');
+    }
+    if (!isWholeList(b.branch, 3) || b.branch.some((v)=>v > 2)) {
+        b.branch = wholeList(b.branch, 3, bk?.branch).map((v)=>v > 2 ? 0 : v);
+        note('branch');
+    }
+    b.r = b.r.map((v, i)=>v <= cap(b) ? v : v <= 10 * cap(b) ? cap(b) : Math.min(cap(b), whole(bk?.r?.[i])));
+    if (!b.inventory || typeof b.inventory !== 'object' || Array.isArray(b.inventory)) {
+        b.inventory = {
+            ...bk?.inventory || {}
+        };
+        note('inventory');
+    }
+    for (const [k, v] of Object.entries(b.inventory)){
+        const n = whole(v);
+        if (!Object.hasOwn(itemsById, k) || k === 'speed30' || !(n > 0 && n <= itemLimit)) {
+            delete b.inventory[k];
+            note('item ' + k);
+        } else if (n !== v) {
+            b.inventory[k] = n;
+            note('item ' + k);
+        }
+    }
+    if (!validStrategy(b)) {
+        b.strategy = validStrategy({
+            ...b,
+            strategy: bk?.strategy
+        }) ? structuredClone(bk.strategy) : strategyState(b.t);
+        note('strategy');
+    }
+    try {
+        if (!validActivity(b)) throw 0;
+    } catch  {
+        b.activity = activityState(b.t, b.levels[0]);
+        note('activity');
+    }
+    const base = district(b.t), region = b.region && typeof b.region === 'object' ? b.region : structuredClone(bk?.region || base), spare = bk?.region;
+    for (const k of Object.keys(base)){
+        if ([
+            'xp',
+            'talents',
+            'gear'
+        ].includes(k)) {
+            if (!isWholeList(region[k], 4)) region[k] = wholeList(region[k], 4, spare?.[k]);
+        } else if (k === 'points') {
+            if (!isWholeList(region[k], 2)) region[k] = wholeList(region[k], 2, spare?.[k]);
+        } else if (k === 'tech') {
+            if (!(Array.isArray(region[k]) && region[k].length === 2 && region[k].every((c)=>isWholeList(c, 2) && c.every((v)=>v <= 20)))) region[k] = base.tech;
+        } else if (k === 'clan') {
+            if (![
+                -1,
+                0,
+                1
+            ].includes(region[k])) region[k] = [
+                -1,
+                0,
+                1
+            ].includes(spare?.clan) ? spare.clan : -1;
+        } else if (!count(region[k])) region[k] = whole(region[k], spare?.[k]);
+    }
+    if (region.given !== undefined && !count(region.given)) region.given = whole(region.given);
+    region.talents = region.talents.map((v)=>Math.min(v, talentLimit(b)));
+    region.breach = Math.min(region.breach, 100 * b.levels[12]);
+    b.region = region;
+    if (!Array.isArray(b.mail)) {
+        b.mail = [];
+        note('mail');
+    }
+    const mail = b.mail.filter(validMail);
+    if (mail.length !== b.mail.length) {
+        b.mail = mail;
+        note('correio');
+    }
+    if (!Array.isArray(b.ledger) || b.ledger.some((x)=>!x || typeof x !== 'object' || !Array.isArray(x.d))) {
+        b.ledger = Array.isArray(b.ledger) ? b.ledger.filter((x)=>x && typeof x === 'object' && Array.isArray(x.d)) : [];
+        note('extrato');
+    }
+    if (!Array.isArray(b.fav) || !b.fav.every(point)) {
+        b.fav = Array.isArray(b.fav) ? b.fav.filter(point) : [];
+        note('favoritos');
+    }
+    if (!b.used || typeof b.used !== 'object') {
+        b.used = {};
+        note('used');
+    }
+    if (!Array.isArray(b.jobs)) {
+        b.jobs = [];
+        note('jobs');
+    }
+    const jobs = [], queues = new Set(), ids = new Set(), building = new Set(), seen = new Set();
+    for (const j of b.jobs){
+        if (!j || typeof j !== 'object') {
+            note('fila ?');
+            continue;
+        }
+        for (const k of [
+            'start',
+            'end',
+            'id'
+        ])if (typeof j[k] === 'string' && count(Number(j[k]))) {
+            j[k] = Number(j[k]);
+            note('fila ' + k);
+        }
+        for (const k of [
+            'a',
+            'cost',
+            'loot',
+            'wounds',
+            'guard',
+            'loss',
+            'original'
+        ])if (Array.isArray(j[k]) && j[k].length === 4 && !isWholeList(j[k], 4)) {
+            j[k] = wholeList(j[k], 4);
+            note('fila ' + k);
+        }
+        const content = jobContent(j);
+        if (seen.has(content)) {
+            note('fila repetida');
+            continue;
+        }
+        seen.add(content);
+        if (!count(j.id) || ids.has(j.id)) {
+            j.id = b.jobs.reduce((n, x)=>count(x?.id) ? Math.max(n, x.id) : n, b.id) + 1;
+            note('fila id');
+        }
+        if (count(j.end) && j.end < b.t) {
+            j.end = b.t;
+            if (j.start > j.end) j.start = j.end;
+            note('prazo');
+        }
+        let ok = validRecord(j) && jobKinds.includes(j.kind) && isWholeList(j.cost, 4) && !queues.has(j.q) && j.end >= j.start && (j.kind === 'train' ? j.q === 'train' + j.i : j.kind === 'build' ? [
+            'build',
+            'build2',
+            'build3'
+        ].slice(0, buildLimit(b)).includes(j.q) && !building.has(j.i) : j.kind === 'tech' || j.kind === 'heal' ? j.q === j.kind : j.kind === 'trap' ? j.q === 'trap' && Number.isSafeInteger(j.n) && j.n > 0 : officers.includes(j.q));
+        if (ok && j.kind === 'build') ok = j.demolition ? b.levels[j.i] === j.from && j.from > 0 : b.levels[j.i] < MAX_LEVEL && (!j.i || b.levels[j.i] < b.levels[0]);
+        if (!ok) {
+            discardJob(w, b, j);
+            note('fila ' + (j.kind || '?'));
+            continue;
+        }
+        queues.add(j.q);
+        ids.add(j.id);
+        if (j.kind === 'build') building.add(j.i);
+        b.id = Math.max(b.id, j.id);
+        jobs.push(j);
+    }
+    b.jobs = jobs;
+    if (repairLayout(b)) note('layout');
+    const e = b.estates && typeof b.estates === 'object' ? b.estates : structuredClone(bk?.estates || estates());
+    const keep = (k, f)=>{
+        if (!Array.isArray(e[k])) {
+            e[k] = [];
+            note(k);
+        } else if (!e[k].every(f)) {
+            e[k] = e[k].filter(f);
+            note(k);
+        }
+    };
+    keep('lands', (d)=>d && point(d.p) && tile(d.p).k === 5 && count(d.since) && count(d.rank) && d.rank <= 3);
+    keep('requests', (m)=>m && count(m.end) && count(m.id));
+    keep('notices', (m)=>m && point(m.p) && count(m.t) && typeof m.kind === 'string');
+    if (!isWholeList(e.tributes, 4)) {
+        e.tributes = wholeList(e.tributes, 4, bk?.estates?.tributes);
+        note('tributos');
+    }
+    for (const k of [
+        'honor',
+        'taken'
+    ])if (!count(e[k])) {
+        e[k] = whole(e[k], bk?.estates?.[k]);
+        note(k);
+    }
+    if (e.treaty && !(point(e.treaty.p) && count(e.treaty.until))) {
+        e.treaty = null;
+        note('pacto');
+    }
+    b.estates = e;
+}
+function repairCup(b, notes) {
+    let ok = false;
+    try {
+        ok = validImperial(b) && cupShape(b.cup) && b.cup.start <= b.t;
+    } catch  {}
+    if (ok && towersShape(b.cup.towers)) return;
+    const c = b.cup && typeof b.cup === 'object' ? b.cup : season(b.t), id = (i)=>Number.isInteger(i) && i >= 0 && i < 13;
+    c.start = Math.min(whole(c.start, b.t), b.t);
+    c.entries = Array.isArray(c.entries) ? [
+        ...new Set(c.entries.filter(id))
+    ] : [];
+    c.attempts = Array.isArray(c.attempts) ? c.attempts.filter((i)=>id(i) && c.entries.includes(i)) : [];
+    c.totals = wholeList(c.totals, 13);
+    c.lastDispatch = wholeList(c.lastDispatch, 13).map((v)=>Math.min(v, b.t));
+    c.events = Array.isArray(c.events) ? c.events.filter((e)=>e && imperialEventTypes.includes(e.type) && id(e.actor) && (id(e.other) || e.other === -1) && count(e.t) && e.t >= c.start && e.t <= b.t && (e.post === undefined || e.post === 1 || e.post === 2)).slice(-40) : [];
+    for (const k of [
+        'owner',
+        'winner'
+    ])if (!(id(c[k]) || c[k] === -1)) c[k] = -1;
+    if (!count(c.since)) c.since = whole(c.since);
+    if (!towersShape(c.towers)) c.towers = towerState().map((t, p)=>({
+            owner: Number.isInteger(c.towers?.[p]?.owner) && c.towers[p].owner >= -1 && c.towers[p].owner <= 12 ? c.towers[p].owner : -1,
+            since: whole(c.towers?.[p]?.since, c.since)
+        }));
+    b.cup = c;
+    b.imperialHistory = Array.isArray(b.imperialHistory) ? b.imperialHistory.filter((h)=>h && count(h.start) && h.start <= b.t && (id(h.winner) || h.winner === -1) && Array.isArray(h.entries) && new Set(h.entries).size === h.entries.length && h.entries.every(id) && isWholeList(h.totals, 13)).filter((h, i, all)=>all.findIndex((x)=>x.start === h.start) === i).slice(0, imperialHistoryLimit) : [];
+    try {
+        if (!validImperial(b)) throw 0;
+    } catch  {
+        b.cup = season(b.t);
+        b.imperialHistory = [];
+    }
+    notes.push('torneio');
+}
+const towersShape = (t)=>t === undefined || Array.isArray(t) && t.length === 2 && [
+        0,
+        1
+    ].every((p)=>t[p] && count(t[p].since) && Number.isInteger(t[p].owner) && t[p].owner >= -1 && t[p].owner <= 12);
+const cupShape = (c)=>!!c && count(c.start) && Array.isArray(c.entries) && Array.isArray(c.attempts) && isWholeList(c.totals, 13) && [
+        c.owner,
+        c.winner,
+        ...c.entries,
+        ...c.attempts
+    ].every((i)=>Number.isInteger(i) && i >= -1 && i <= 12);
+function repairSave(original, backup = null) {
+    try {
+        const w = structuredClone(original), notes = [];
+        if (!w || typeof w !== 'object' || !Array.isArray(w.bots)) return null;
+        const spare = backup && Array.isArray(backup.bots) ? backup : null;
+        if (w.bots.length !== 12) {
+            w.bots = Array.from({
+                length: 12
+            }, (_, i)=>w.bots[i] || structuredClone(spare?.bots[i]) || null);
+            notes.push('lista de rivais');
+        }
+        if (!count(w.t)) {
+            const known = [
+                spare?.t,
+                ...w.bots.map((b)=>b?.t)
+            ].filter(count);
+            if (!known.length) return null;
+            w.t = Math.max(...known);
+            notes.push('relógio');
+        }
+        for (const [k, v] of [
+            [
+                'schema',
+                3
+            ],
+            [
+                'mapRevision',
+                mapRevision
+            ],
+            [
+                'economyRevision',
+                ECONOMY.revision
+            ]
+        ])for (const b of [
+            w,
+            ...w.bots
+        ])if (b && b[k] !== v && (b === w || b[k] !== undefined)) {
+            b[k] = v;
+            notes.push(k);
+        }
+        if (!point(w.base) || capitalDistrict(w.base)) {
+            w.base = home.slice();
+            notes.push('base');
+        }
+        if (w.seat !== undefined && w.seat !== -1) {
+            w.seat = -1;
+            notes.push('identidade');
+        }
+        const fresh = (i)=>{
+            const b = initial(w.t);
+            b.base = seats[i].slice();
+            b.seat = i;
+            b.pioneer = w.pioneer;
+            b.region.clan = i % 2;
+            b.region.shield = 0;
+            b.next = w.t + (i + 1) * 30000;
+            return b;
+        };
+        const taken = new Set([
+            String(w.base)
+        ]);
+        const freeNear = (origem, usados)=>{
+            for(let r = 0; r < size; r++)for(let dx = -r; dx <= r; dx++)for(let dy = -r; dy <= r; dy++){
+                const p = [
+                    origem[0] + dx,
+                    origem[1] + dy
+                ];
+                if (Math.max(Math.abs(dx), Math.abs(dy)) === r && !usados.has(String(p)) && inRealm(p) && !capitalDistrict(p)) return p;
+            }
+            return origem.slice();
+        };
+        const fix = (b, i)=>{
+            if (b.seat !== undefined && b.seat !== i) {
+                b.seat = i;
+                notes.push('identidade do rival');
+            }
+            if (!point(b.base) || capitalDistrict(b.base) || taken.has(String(b.base))) {
+                b.base = freeNear(seats[i], taken);
+                notes.push('base do rival');
+            }
+            taken.add(String(b.base));
+            if (!count(b.t) || b.t > w.t) {
+                b.t = Math.min(whole(b.t, w.t), w.t);
+                notes.push('relógio do rival');
+            }
+            repairGovernor(w, b, notes, spare?.bots[i]);
+            repairCup(b, notes);
+            if (!count(b.next) || b.next <= b.t) b.next = b.t + 1;
+            let court = false;
+            try {
+                court = validCourt(b, true);
+            } catch  {}
+            if (!court) {
+                b.court = courtState();
+                b.royalRole = -1;
+                notes.push('corte');
+            }
+            check(valid(b, true), 'SAVE');
+            return b;
+        };
+        w.bots = w.bots.map((b, i)=>{
+            for (const [source, label] of [
+                [
+                    b,
+                    ''
+                ],
+                [
+                    spare?.bots[i],
+                    'rival ' + i + ' da cópia anterior'
+                ]
+            ])if (source) try {
+                const x = fix(structuredClone(source), i);
+                if (label) notes.push(label);
+                return x;
+            } catch  {}
+            notes.push('rival ' + i + ' reiniciado');
+            return fresh(i);
+        });
+        repairGovernor(w, w, notes, spare);
+        repairCup(w, notes);
+        if (w.veins !== undefined) {
+            if (!w.veins || typeof w.veins !== 'object') {
+                delete w.veins;
+                notes.push('jazidas');
+            } else for (const [k, n] of Object.entries(w.veins))if (!(count(n?.left) && count(n.t))) {
+                delete w.veins[k];
+                notes.push('jazida');
+            }
+        }
+        if (w.goals !== undefined && !(Array.isArray(w.goals) && w.goals.length === GOALS.length && w.goals.every((n, i)=>Number.isInteger(n) && n >= 0 && n <= GOALS[i].passos.length))) {
+            delete w.goals;
+            notes.push('metas');
+        }
+        const guarda = (i, post)=>governors(w)[i]?.jobs.some((j)=>j.action === 'capital' && j.kind === 'hold' && (j.post || 0) === post);
+        if (w.cup?.owner >= 0 && !guarda(w.cup.owner, 0)) {
+            w.cup.owner = -1;
+            notes.push('torneio');
+        }
+        w.cup?.towers?.forEach((t, p)=>{
+            if (t.owner >= 0 && !guarda(t.owner, p + 1)) {
+                t.owner = -1;
+                notes.push('torneio');
+            }
+        });
+        let court = false;
+        try {
+            court = validCourt(w, false);
+        } catch  {}
+        if (!court) {
+            w.court = courtState();
+            for (const b of [
+                w,
+                ...w.bots
+            ])b.royalRole = -1;
+            notes.push('corte');
+        }
+        let audit = false;
+        try {
+            audit = validAudit(w);
+        } catch  {}
+        if (!audit) {
+            w.audit = Array.isArray(w.audit) ? w.audit.filter((x)=>validAudit({
+                    audit: [
+                        x
+                    ]
+                })) : [];
+            notes.push('auditoria');
+        }
+        let alianca = false;
+        try {
+            alianca = validAlliances(w);
+        } catch  {}
+        if (!alianca) {
+            delete w.alliances;
+            for (const b of [
+                w,
+                ...w.bots
+            ])if (![
+                -1,
+                0,
+                1
+            ].includes(b.region.clan)) b.region.clan = -1;
+            notes.push('alianças');
+        }
+        ensureAlliances(w);
+        syncAlliance(w);
+        return valid(w) ? {
+            world: w,
+            notes
+        } : null;
+    } catch  {
+        return null;
+    }
 }
 function decide(s, c, old, privileged = false) {
     const key = JSON.stringify(c);
@@ -5473,9 +13111,12 @@ function decide(s, c, old, privileged = false) {
     return r;
 }
 function valid(s, bot = false) {
+    if (s.clockOffset !== undefined && !(Number.isSafeInteger(s.clockOffset) && s.clockOffset >= 0)) return false;
+    if (s.veins !== undefined && !(s.veins && Object.values(s.veins).every((n)=>Number.isSafeInteger(n?.left) && n.left >= 0 && Number.isSafeInteger(n.t) && n.t >= 0))) return false;
+    if (s.goals !== undefined && !(Array.isArray(s.goals) && s.goals.length === GOALS.length && s.goals.every((n, i)=>Number.isInteger(n) && n >= 0 && n <= GOALS[i].passos.length))) return false;
     try {
         const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
-        if (!s || !Array.isArray(s.bots) || s.bots.length !== (bot ? 0 : 12) || !s.bots.every((b, i)=>valid(b, true) && same(b.base, seats[i]) && b.next > s.t)) return false;
+        if (!s || !Array.isArray(s.bots) || s.bots.length !== (bot ? 0 : 12) || !s.bots.every((b)=>valid(b, true) && b.next > s.t)) return false;
         if (![
             s.t,
             s.start,
@@ -5487,7 +13128,8 @@ function valid(s, bot = false) {
             s.healed,
             s.next
         ].every(nat) || !s.used || typeof s.used !== 'object') return false;
-        if (!Array.isArray(s.base) || s.base.length !== 2 || !s.base.every((n)=>nat(n) && n < size) || !bot && !same(s.base, home)) return false;
+        if (!Array.isArray(s.base) || s.base.length !== 2 || !s.base.every((n)=>nat(n) && n < size)) return false;
+        if (!bot && !validPositions(s)) return false;
         let cup = s.cup;
         if (!cup || !nat(cup.start) || cup.start > s.t || !Array.isArray(cup.entries) || !Array.isArray(cup.attempts) || !Array.isArray(cup.totals) || cup.totals.length !== 13 || !cup.totals.every(nat) || ![
             cup.owner,
@@ -5501,77 +13143,19 @@ function valid(s, bot = false) {
             if (new Set(ids).size !== ids.length) return false;
         }
         if (!bot && s.bots.some((b)=>b.t > s.t)) return false;
-        if (!bot && cup.owner >= 0 && !governors(s)[cup.owner].jobs.some((j)=>j.action === 'capital' && j.kind === 'hold')) return false;
-        if (!s.region || ![
-            -1,
-            0,
-            1
-        ].includes(s.region.clan) || !Object.keys(district(0)).every((k)=>[
+        if (!bot && cup.towers !== undefined && !(Array.isArray(cup.towers) && cup.towers.length === 2 && cup.towers.every((t, p)=>nat(t.since) && Number.isInteger(t.owner) && t.owner >= -1 && t.owner <= 12 && (t.owner < 0 || governors(s)[t.owner].jobs.some((j)=>j.action === 'capital' && j.kind === 'hold' && j.post === p + 1))))) return false;
+        if (!bot && cup.owner >= 0 && !governors(s)[cup.owner].jobs.some((j)=>j.action === 'capital' && j.kind === 'hold' && !j.post)) return false;
+        if (!s.region || !(s.region.clan === -1 || Number.isSafeInteger(s.region.clan) && s.region.clan >= 0) || !Object.keys(district(0)).every((k)=>[
                 'xp',
                 'talents',
                 'gear'
-            ].includes(k) ? Array.isArray(s.region[k]) && s.region[k].length === 4 && s.region[k].every(nat) : k === 'points' || k === 'clan' || nat(s.region[k])) || s.region.points.length !== 2 || !s.region.points.every(nat) || s.region.breach > 100 * s.levels[12] || s.region.talents.some((v)=>v > talentLimit(s))) return false;
-        for (let j of [
+            ].includes(k) ? Array.isArray(s.region[k]) && s.region[k].length === 4 && s.region[k].every(nat) : k === 'points' || k === 'tech' || k === 'clan' || nat(s.region[k])) || s.region.points.length !== 2 || !s.region.points.every(nat) || !(s.region.given === undefined || nat(s.region.given)) || !(s.region.tech === undefined || s.region.tech.length === 2 && s.region.tech.every((c)=>c.length === 2 && c.every((v)=>nat(v) && v <= 20))) || s.region.breach > 100 * s.levels[12] || s.region.talents.some((v)=>v > talentLimit(s))) return false;
+        if (![
             ...s.jobs,
             ...s.mail
-        ]){
-            if (j.formation !== undefined && !validFormation(j.formation)) return false;
-            if (j.challenge !== undefined && (!nat(j.challenge) || j.challenge > MAX_LEVEL || j.challenge > 0 && (j.challenge < 5 || j.action !== 'attack' || tile(j.p).k !== 4 || same(j.p, first)))) return false;
-            if (j.intel !== undefined && (!nat(j.intel.castle) || j.intel.castle < 1 || j.intel.castle > MAX_LEVEL || !validFormation(j.intel.formation) || !Number.isFinite(j.intel.defense) || j.intel.defense < 0 || !Array.isArray(j.intel.loot) || j.intel.loot.length !== 4 || !j.intel.loot.every(nat))) return false;
-            if (j.partner && (!seats.some((p)=>same(p, j.partner)) || !nat(j.assist) || j.assist > 10)) return false;
-            if (j.route && (!Array.isArray(j.route.stops) || !Array.isArray(j.route.weight) || !j.route.stops.every((p)=>Array.isArray(p) && p.length === 2 && p.every(nat)) || !j.route.weight.every(Number.isFinite))) return false;
-            if (j.motionAt !== undefined || j.motionFraction !== undefined || j.travelDuration !== undefined) {
-                if (![
-                    'out',
-                    'back'
-                ].includes(j.kind) || !nat(j.motionAt) || j.motionAt < j.start || j.motionAt > j.end || !Number.isFinite(j.motionFraction) || j.motionFraction < 0 || j.motionFraction > 1 || !nat(j.travelDuration) || j.travelDuration < 1) return false;
-            }
-            if (j.kind === 'hold' && (!nat(j.duration) || !j.wounds || !j.loss)) return false;
-            if (j.battle && (!Array.isArray(j.battle.left) || !Array.isArray(j.battle.enemy))) return false;
-            if (j.allyLoot && (!Array.isArray(j.allyLoot) || !j.allyLoot.every(nat))) return false;
-            if (!nat(j.id) || !nat(j.start) || !nat(j.end) || typeof j.q !== 'string' || ![
-                'Lia',
-                'Breno',
-                'Íris',
-                'build',
-                'build2',
-                'build3',
-                'tech',
-                'heal',
-                'train0',
-                'train1',
-                'train2',
-                'train3'
-            ].includes(j.q)) return false;
-            if ([
-                'out',
-                'back',
-                'hold'
-            ].includes(j.kind) && (!Array.isArray(j.p) || j.p.length !== 2 || !j.p.every((v)=>nat(v) && v < size) || !Array.isArray(j.a))) return false;
-            if ([
-                'build',
-                'train',
-                'tech'
-            ].includes(j.kind) && (!nat(j.i) || j.i >= ({
-                build: names.length,
-                train: 4,
-                tech: 3
-            })[j.kind])) return false;
-            if ([
-                'heal',
-                'train'
-            ].includes(j.kind) && !j.a) return false;
-            for (let k of [
-                'a',
-                'original',
-                'loot',
-                'wounds',
-                'guard',
-                'loss'
-            ])if (j[k] && (!Array.isArray(j[k]) || j[k].length !== 4 || !j[k].every(nat))) return false;
-        }
-        const arr = (a, n)=>Array.isArray(a) && a.length === n && a.every((v)=>Number.isSafeInteger(v) && v >= 0);
-        return s && s.schema === 3 && s.mapRevision === mapRevision && s.economyRevision === ECONOMY.revision && nat(s.lordXP) && s.lordXP <= lordXPFor(LORD_MAX) && nat(s.lordClaimed) && s.lordClaimed <= Math.floor(lordLevel(s) / 5) && validInventory(s) && validAudit(s) && nat(s.dailyNext) && nat(s.dailyStep) && s.dailyStep < dailyItems.length && validCourt(s, bot) && validLayout(s) && validEstate(s) && validStrategy(s) && Object.keys(initial(0)).every((k)=>Object.hasOwn(s, k)) && Number.isSafeInteger(s.t) && nat(s.v) && s.start <= s.t && arr(s.stockCarry, 4) && s.stockCarry.every((n)=>n < 10) && s.jobs.filter((j)=>j.kind === 'build').every((j)=>[
+        ].every(validRecord)) return false;
+        const arr = (a, n)=>Array.isArray(a) && a.length === n && Array.from(a).every((v)=>Number.isSafeInteger(v) && v >= 0);
+        return s && s.schema === 3 && s.mapRevision === mapRevision && s.economyRevision === ECONOMY.revision && nat(s.lordXP) && s.lordXP <= lordXPFor(LORD_MAX) && nat(s.lordClaimed) && s.lordClaimed <= Math.floor(lordLevel(s) / 5) && validInventory(s) && validAudit(s) && nat(s.dailyNext) && nat(s.dailyStep) && s.dailyStep < dailyItems.length && validCourt(s, bot) && validLayout(s) && validStructures(s) && validBuffs(s) && (bot || validAlliances(s)) && validGear(s) && validEstate(s) && validStrategy(s) && Object.keys(initial(0)).every((k)=>Object.hasOwn(s, k)) && Number.isSafeInteger(s.t) && nat(s.v) && s.start <= s.t && arr(s.stockCarry, 4) && arr(s.held, names.length) && Number.isSafeInteger(s.traps) && s.traps >= 0 && arr(s.tier, 4) && arr(s.branch, 3) && s.branch.every((b)=>b <= 2) && s.tier.every((t)=>t >= 1 && t <= MAX_TIER) && s.stockCarry.every((n)=>n < 10) && s.jobs.filter((j)=>j.kind === 'build').every((j)=>[
                 'build',
                 'build2',
                 'build3'
@@ -5579,14 +13163,14 @@ function valid(s, bot = false) {
                 'build',
                 'build2',
                 'build3'
-            ].includes(j.q) : j.kind === 'train' ? j.q === 'train' + j.i : j.kind === 'tech' || j.kind === 'heal' ? j.q === j.kind : officers.includes(j.q))) && (s.demolitionPeaks === undefined || arr(s.demolitionPeaks, names.length) && s.demolitionPeaks.every((n)=>n <= MAX_LEVEL)) && arr(s.levels, names.length) && s.levels[0] >= 1 && s.levels.every((v)=>v <= s.levels[0] && v <= MAX_LEVEL) && [
+            ].includes(j.q) : j.kind === 'train' ? j.q === 'train' + j.i : j.kind === 'tech' || j.kind === 'heal' || j.kind === 'trap' || j.kind === 'forge' ? j.q === j.kind && (j.kind !== 'trap' || Number.isSafeInteger(j.n) && j.n > 0) : officers.includes(j.q))) && (s.demolitionPeaks === undefined || arr(s.demolitionPeaks, names.length) && s.demolitionPeaks.every((n)=>n <= MAX_LEVEL)) && arr(s.levels, names.length) && s.levels[0] >= 1 && s.levels.every((v)=>v <= s.levels[0] && v <= MAX_LEVEL) && [
             s.army,
             s.r,
             s.stock,
             s.hurt,
             s.pending,
             s.dead
-        ].every((a)=>arr(a, 4)) && arr(s.tech, 3) && s.tech.every((v, i)=>v <= researchLimit(s, i)) && validActivity(s) && s.r.every((v)=>v <= cap(s)) && [
+        ].every((a)=>arr(a, 4)) && arr(s.tech, research.length) && s.tech.every((v, i)=>v <= researchLimit(s, i)) && validActivity(s) && s.r.every((v)=>v <= cap(s)) && [
             s.mail,
             s.ledger,
             s.jobs,
@@ -5598,21 +13182,47 @@ function valid(s, bot = false) {
                 'heal',
                 'tech',
                 'build',
-                'train'
-            ].includes(j.kind) && Number.isSafeInteger(j.end) && j.end >= s.t && arr(j.cost, 4) && (!j.a || arr(j.a, 4))) && s.fav.every((p)=>arr(p, 2) && p.every((n)=>n < size)) && s.mail.every((m)=>arr(m.p, 2) && arr(m.a, 4));
+                'train',
+                'trap',
+                'forge'
+            ].includes(j.kind) && Number.isSafeInteger(j.end) && j.end >= s.t && arr(j.cost, 4) && (!j.a || arr(j.a, 4)) && (j.post === undefined || [
+                0,
+                1,
+                2
+            ].includes(j.post))) && s.fav.every((p)=>arr(p, 2) && p.every((n)=>n < size)) && s.mail.every((m)=>arr(m.p, 2) && arr(m.a, 4));
     } catch  {
         return false;
     }
+}
+function migrateSafe(raw) {
+    try {
+        return migrate(structuredClone(raw));
+    } catch  {
+        return raw;
+    }
+}
+function gameNow(savedT, offset = 0, clock = Date.now) {
+    const real = clock() + offset;
+    let skew = 0;
+    try {
+        skew = Number(localStorage.clockSkew) || 0;
+    } catch  {}
+    if (real >= savedT) skew = 0;
+    else if (real + skew < savedT) skew = savedT - real;
+    try {
+        localStorage.clockSkew = String(skew);
+    } catch  {}
+    return real + skew;
 }
 class LocalGateway {
     listeners = new Set();
     #offlineAdmin = false;
     adminAllowed() {
-        return this.#offlineAdmin;
+        return DEV_TOOLS.habilitado && this.#offlineAdmin;
     }
     async adminLogin(_key = '') {
-        this.#offlineAdmin = true;
-        return true;
+        this.#offlineAdmin = DEV_TOOLS.habilitado;
+        return this.#offlineAdmin;
     }
     async adminLogout() {
         this.#offlineAdmin = false;
@@ -5625,8 +13235,11 @@ class LocalGateway {
     }
     db;
     classic;
-    constructor(classic = localStorage.classic === '1'){
+    onRecover;
+    clock;
+    constructor(classic = localStorage.classic === '1', clock = ()=>Date.now()){
         this.classic = classic;
+        this.clock = clock;
         this.db = new Promise((ok, no)=>{
             const r = indexedDB.open(classic ? 'Valedouro1' : 'CoroasVale', 1);
             r.onupgradeneeded = ()=>r.result.createObjectStore('data');
@@ -5649,15 +13262,55 @@ class LocalGateway {
     async run(c = null, replace = null) {
         let db = await this.db;
         return new Promise((ok, no)=>{
-            let tx = db.transaction('data', 'readwrite'), o = tx.objectStore('data'), get = o.get('world'), old = o.get(c ? 'cmd' + c.commandId : 'backup'), receiptOrder = o.get('receiptOrder'), s, r;
+            let tx = db.transaction('data', 'readwrite'), o = tx.objectStore('data'), get = o.get('world'), bak = o.get('backup'), recovered = null, old = o.get(c ? 'cmd' + c.commandId : 'backup'), receiptOrder = o.get('receiptOrder'), s, r;
             receiptOrder.onsuccess = ()=>{
                 try {
-                    let raw = get.result, t = Date.now();
-                    s = replace === 'backup' ? old.result : replace || (raw ? structuredClone(raw) : this.classic ? newWorld(t) : pioneerWorld(t));
-                    check(valid(migrate(s)), 'SAVE');
-                    const layoutAdded = ensureLayout(s);
+                    let raw = get.result, t = this.clock();
+                    const chosen = replace === 'backup' ? old.result : replace || (raw ? raw : this.classic ? newWorld(t) : pioneerWorld(t));
+                    const ready = (source)=>{
+                        const w = migrate(structuredClone(source));
+                        check(valid(w), 'SAVE');
+                        return w;
+                    };
+                    let source = chosen;
+                    try {
+                        s = ready(chosen);
+                    } catch (error) {
+                        if (replace || !raw) throw error;
+                        const fixed = repairSave(migrateSafe(raw), bak.result ? migrateSafe(bak.result) : null);
+                        if (fixed) {
+                            s = fixed.world;
+                            recovered = fixed.notes;
+                        } else {
+                            s = ready(bak.result);
+                            recovered = [
+                                'cópia anterior'
+                            ];
+                        }
+                        source = structuredClone(s);
+                    }
+                    t = gameNow(s.t, s.clockOffset || 0, this.clock);
+                    let layoutAdded = ensureLayout(s);
                     let v = s.v;
-                    simulate(s, t);
+                    try {
+                        simulate(s, t);
+                        check(valid(s), 'SAVE');
+                    } catch (error) {
+                        console.error('Simulação refeita em modo seguro', error);
+                        s = ready(source);
+                        layoutAdded = ensureLayout(s);
+                        v = s.v;
+                        simulate(s, t, true);
+                        if (!valid(s)) {
+                            const fixed = repairSave(s);
+                            check(fixed, 'SAVE');
+                            s = fixed.world;
+                        }
+                        recovered = [
+                            ...recovered || [],
+                            'simulação'
+                        ];
+                    }
                     if (c) {
                         r = decide(s, c, old.result, this.adminAllowed());
                         if (!old.result) {
@@ -5670,7 +13323,19 @@ class LocalGateway {
                     }
                     compactHistory(s);
                     check(valid(s), 'SAVE');
-                    if (!raw || raw.stockCarry === undefined || t - raw.t >= 60000 || layoutAdded || raw.cityLayoutRevision !== CITY_LAYOUT_REVISION || raw.economyRevision !== ECONOMY.revision || raw.lordXP === undefined || raw.activity?.dayLevel === undefined || raw.schema !== 3 || raw.mapRevision !== mapRevision || raw.inventory === undefined || raw.audit === undefined || raw.dailyNext === undefined || raw.dailyStep === undefined || raw.activity === undefined || raw.strategy === undefined || raw.court === undefined || raw.royalRole === undefined || raw.imperialHistory === undefined || raw.cup?.lastDispatch === undefined || raw.cup?.events === undefined || v !== s.v || replace || raw.bots.some((b, i)=>b.next !== s.bots[i].next || b.v !== s.bots[i].v)) {
+                    if (recovered && raw) {
+                        o.put(raw, 'quarantine');
+                        const log = o.get('recoveryLog'), entry = {
+                            t,
+                            notes: recovered.slice(0, 30),
+                            faults: simFaults.slice(-5)
+                        };
+                        log.onsuccess = ()=>o.put([
+                                ...Array.isArray(log.result) ? log.result : [],
+                                entry
+                            ].slice(-20), 'recoveryLog');
+                    }
+                    if (recovered || !raw || raw.branch === undefined || raw.traps === undefined || raw.tier === undefined || raw.held === undefined || raw.stockCarry === undefined || t - raw.t >= 60000 || layoutAdded || raw.cityLayoutRevision !== CITY_LAYOUT_REVISION || raw.economyRevision !== ECONOMY.revision || raw.lordXP === undefined || raw.activity?.dayLevel === undefined || raw.schema !== 3 || raw.mapRevision !== mapRevision || raw.inventory === undefined || raw.audit === undefined || raw.dailyNext === undefined || raw.dailyStep === undefined || raw.activity === undefined || raw.strategy === undefined || raw.court === undefined || raw.royalRole === undefined || raw.imperialHistory === undefined || raw.cup?.lastDispatch === undefined || raw.cup?.events === undefined || v !== s.v || replace || raw.bots.some((b, i)=>b.next !== s.bots[i].next || b.v !== s.bots[i].v)) {
                         if (raw) {
                             try {
                                 if (valid(migrate(structuredClone(raw)))) o.put(raw, 'backup');
@@ -5684,6 +13349,10 @@ class LocalGateway {
                 }
             };
             tx.oncomplete = ()=>{
+                if (recovered) {
+                    console.error('Partida recuperada', recovered);
+                    this.onRecover?.(recovered);
+                }
                 ok({
                     s,
                     r

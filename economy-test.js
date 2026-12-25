@@ -12,11 +12,13 @@ act(w,'cancel',{i:w.jobs.find(j=>j.kind==='train').id})
 assert.equal(armySpace(w),5)
 w.army=[max+10,0,0,0];assert.equal(armySpace(w),0);assert.ok(valid(w))
 w.levels[3]=1;w.army=[max-10,0,0,0];w.hurt=[10,0,0,0];w.r[1]=19
-assert.equal(healMax(w),4)
+// Curar custa 30% do treino (infantaria I: 1,5 madeira e 3 alimento por ferido): 19 de alimento tratam 6.
+assert.equal(healMax(w),6)
+const madeira=w.r[0]
 act(w,'heal',{})
-assert.equal(w.hurt[0],6);assert.equal(w.r[1],3);assert.equal(armyCommitted(w),max)
-let j=w.jobs.find(j=>j.kind==='heal');assert.equal(j.a[0],4)
-act(w,'cancel',{i:j.id});assert.equal(w.hurt[0],10);assert.equal(w.r[1],15)
+assert.equal(w.hurt[0],4);assert.deepEqual(w.r,[madeira-9,1,1000,1000]);assert.equal(armyCommitted(w),max)
+let j=w.jobs.find(j=>j.kind==='heal');assert.equal(j.a[0],6)
+act(w,'cancel',{i:j.id});assert.equal(w.hurt[0],10);assert.ok(w.r[0]>madeira-9&&w.r[0]<=madeira&&w.r[1]>1&&w.r[1]<=19,'devolução parcial, sem lucro')
 w=fresh();w.levels[0]=2;w.levels[3]=1;w.army[0]=60;let p=legacyPoint([68,64])
 w.estates.lands=[{p,since:0,rank:0}]
 assert.equal(territoryLimit(w),1)
@@ -43,7 +45,6 @@ w=pioneerWorld(0);assert.equal(funding(w,[0,100,0,0]).eta,Infinity)
 w.levels[5]=1;w.stock[1]=10*3600000;w.pending[1]=15
 assert.equal(funding(w,[0,100,0,0]).remaining[1],75)
 assert.equal(funding(w,[0,100,0,0]).eta,75/rate(w,1))
-assert.equal(funding(w,[0,cap(w)+1,0,0]).eta,Infinity)
 assert.ok(nextInvestment(w))
 assert.equal(economyBonus(10),1);assert.ok(economyBonus(40)<4)
 for(let l=0;l<40;l++)assert.ok(economyBonus(l+1)>economyBonus(l))

@@ -1,0 +1,64 @@
+# Coroas de Ferro — guia do projeto
+
+MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.60.0**, versionCode **63**.
+
+## Como trabalhar
+- Responder em português do Brasil; textos do jogo e comentários de código também.
+- Executar direto nos arquivos existentes, sem planejamento longo nem código no chat. Relatar só alterações, testes e impedimentos.
+- Só declarar correção, teste, build ou push com evidência. Separar motor, navegador e aparelho real (POCO X6 Pro, nunca testado).
+- Nunca reconstruir do zero. Não acrescentar mecânica fora do pedido.
+- Não afrouxar asserção para o teste passar. Regra mudou de propósito: atualizar o teste e dizer.
+- Gerar APK, publicar versão ou enviar ao GitHub só quando for pedido. Nunca `force push`.
+- Sem emojis no jogo e nos documentos. Sem serviços pagos, contratação ou servidor exposto à internet.
+
+## Comandos
+```bash
+npm install && pip install -r requirements.txt && playwright install chromium
+bash build.sh                        # core.js, texturas e HTML (~2 min limpo; exige ImageMagick)
+node build-win.cjs                   # Windows, sem ImageMagick; --pack se a arte mudou
+bash ferramentas/testar.sh motor     # motor|navegador|saves|servidor|tudo  (tudo: ~9 min)
+cat core.js X-test.js | node         # um teste de motor
+node X-test.cjs                      # um teste de arte, interface ou domínio
+```
+Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node compile-core.cjs`; depois de editar `*.js`, `build.sh`.
+
+## Mapa do código
+| O quê | Onde |
+|---|---|
+| Números das regras (fonte única) | `rules.ts` (subir `RULES_VERSION` ao mudar), `economy.ts`, `catalog.ts` |
+| Motor (sem tela, relógio ou sorteio próprios) | demais `*.ts`, na ordem de `compile-core.cjs` |
+| Comandos: `decide()` valida, aplica numa cópia e devolve recibo | `commands.ts` |
+| Gravação no aparelho e recuperação | `gateway.ts`, `recovery.ts` |
+| Cidade: planta, lotes, ruas, desenho | `assets/cidade/plano.py` → `plano.ts`; `lotes.ts`; `ruas.ts`; `cidade.js` |
+| Arte de prédios e castelo | `sprites.js` (`CASTLE_SKINS`, `OBRA_ART`), `arte-fora.cjs` |
+| Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js` |
+| Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` |
+
+Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo novo entra em `compile-core.cjs` **e** `build.sh`
+(`build-win.cjs` lê a lista do `build.sh`).
+
+## O que não pode quebrar
+1. **Partidas salvas.** Banco `CoroasVale`, `schema` 3 e revisões. Mudou formato ou lote: migração determinística + teste + novo
+   save em `ferramentas/fixtures`. Ver `docs/SAVES.md`. Nunca sugerir desinstalar o app: apaga o progresso.
+2. **Identidade Android.** Pacote `br.com.valedouro.coroas.v2`, versionCode sempre maior, certificado `f7e4d9e9…92cf`. Há outras
+   duas chaves antigas; usar a errada impede a atualização. Ver `docs/BUILD.md`.
+3. **Segredos.** `*.p12`, senha e tokens ficam fora do repositório, que é **público**. Nunca imprimir o conteúdo deles.
+4. **Determinismo.** Motor sem `Math.random`, `Date.now`, `window` ou `localStorage` (só `gateway.ts` acessa o ambiente).
+5. **Mesma regra para todos.** Jogador, rivais e servidor passam pelas mesmas funções; proteção PvP vale para qualquer atacante.
+6. **Arte própria.** Clash of Kings é referência de gênero: não copiar arte, nomes ou tabelas proprietárias. Número sem fonte é
+   declarado como estimativa.
+
+## Decisões consolidadas (não reabrir sem pedido)
+- A cidade é uma pintura única em 30 ladrilhos (Blender), com camada animada por cima. Não há grade, névoa interna nem muralha de madeira.
+- 48 lotes fixos (14 principais, 34 produtivos), liberados pelo castelo; 13 espaços decorativos sem toque nem bônus.
+- Obra excedente de save antigo vira anexo, nunca some.
+- Combate determinístico, sem sorte. Proteção de iniciante até o castelo 8.
+- Desempenho: nada de filtro, sombra com desfoque ou repintura da cidade por quadro; em movimento a camada viva redesenha quadro sim,
+  quadro não. Medir com `ferramentas/desempenho.py` antes e depois de mexer no desenho.
+- Administração sem senha só no modo local de desenvolvimento (`DEV_TOOLS`, `COROAS_DEV_ADMIN=1`).
+
+## Documentos
+`docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.60.0.md` · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

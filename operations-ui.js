@@ -1,6 +1,6 @@
 // Live operations panel; all commands still pass through the domain/gateway.
 function jobArt(j){
-  return j.kind==='build'?(j.demolition?constructionIllustration(j):site(j.i,s.levels[j.i]||1)):j.kind==='tech'?'academia':j.kind==='train'?soldiers[j.i]:j.kind==='heal'?'item_medkit':'item_march25'
+  return j.kind==='build'?(j.demolition?constructionIllustration(j):site(j.i,s.levels[j.i]||1)):j.kind==='tech'?'academia':j.kind==='train'?soldiers[j.i]:j.kind==='heal'?'item_medkit':j.kind==='trap'?'medal_army':j.kind==='forge'?'ferraria':j.action==='rally'||j.action==='wrally'?'medal_army':j.action==='send'?'march_supply':'item_march25'
 }
 function queueCenter(){
   show(()=>['Central de atividades',
@@ -45,6 +45,10 @@ function trainSelected(u){
 function collectButton(i){
   return '<button class="go resource-collect" data-collect="'+i+'" onclick="cmd(\'collect\',{i:'+i+'})" '+(collectable(s,i)?'':'disabled')+'>Recolher · '+collectable(s,i)+'</button>'
 }
+function unitCollect(i){
+  const v=collectableUnit(s,i),top=Math.floor(unitCap(s,i)/3600000)
+  return '<small data-held="'+i+'">Acumulado aqui: '+Math.floor(s.held[i]/3600000)+' / '+top+'</small><progress max="'+Math.max(1,top)+'" value="'+Math.floor(s.held[i]/3600000)+'"></progress><button class="go resource-collect" data-unit="'+i+'" onclick="cmd(\'collectUnit\',{i:'+i+'})" '+(v?'':'disabled')+'>Recolher desta construção · '+v+'</button>'
+}
 function liveMenu(){
   if(!panel)return
   for(const e of aside.querySelectorAll('[data-gather]')){const j=s.jobs.find(x=>x.id===Number(e.dataset.gather));if(j?.kind==='hold'&&j.action==='gather')e.textContent='Coletado até agora: '+fmt(gatheredSoFar(j,s.t))}
@@ -53,6 +57,8 @@ function liveMenu(){
     const n=collectable(s,Number(e.dataset.collect))
     e.disabled=n===0;e.textContent='Recolher · '+n
   }
+  for(const e of aside.querySelectorAll('button.resource-collect[data-unit]')){const i=Number(e.dataset.unit),n=collectableUnit(s,i);e.disabled=n===0;e.textContent='Recolher desta construção · '+n}
+  for(const e of aside.querySelectorAll('[data-held]'))e.textContent='Acumulado aqui: '+Math.floor(s.held[Number(e.dataset.held)]/3600000)+' / '+Math.floor(unitCap(s,Number(e.dataset.held))/3600000)
   const all=$('#collectAll')
   if(all)all.disabled=!s.stock.some((v,i)=>collectable(s,i)>0)
   for(const e of aside.querySelectorAll('[data-clock]')){

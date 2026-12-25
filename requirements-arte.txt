@@ -1,0 +1,8 @@
+# Só para refazer a arte (Blender headless e acabamento)
+bpy==5.3.1
+numpy==2.5.3
+opencv-python==5.0.0.93
+OpenEXR==3.5.5
+pillow==13.0.0.post1
+scipy==1.18.1
+fonttools==4.67.0

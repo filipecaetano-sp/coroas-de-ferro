@@ -1,17 +1,17 @@
 const assert=require('node:assert/strict')
 // Simulate the real queue scheduler starting at a valid level 10 settlement.
 let w=pioneerWorld(100000)
-w.levels=names.map(()=>10);delete w.layout;ensureLayout(w)
+w.levels=names.map((_,i)=>i<16?10:0);delete w.layout;ensureLayout(w)
 w.r=Array(4).fill(cap(w));let start=w.t,iterations=0
 function refresh(t){advance(w,t);w.bots.forEach(b=>b.next=w.t+900000)}
-const target=names.map(()=>MAX_LEVEL)
+const target=names.map((_,i)=>i<16?MAX_LEVEL:0)
 const checkpoints=[]
 while(w.levels[0]<MAX_LEVEL){
  assert(++iterations<10000,'Scheduler stuck')
  if(w.stock.some((v,k)=>collectable(w,k)>0))act(w,'collect',{})
  // Prioritize castle, then its actual requirements, economy and other buildings.
  const req=plan(w,0).req.map(x=>x[0])
- const ranked=[...new Set([0,...req,4,1,5,6,7,12,8,...names.map((_,i)=>i)])]
+ const ranked=[...new Set([0,...req,4,1,5,6,7,12,8,...names.map((_,i)=>i).slice(0,16)])]
  let available=ranked.filter(i=>w.levels[i]<target[i]&&!w.jobs.some(j=>j.kind==='build'&&j.i===i))
  let ordered=available.map(i=>[i,plan(w,i)]).filter(([,d])=>!d.req.length)
  while(freeBuildQueue(w)){
@@ -35,7 +35,7 @@ assert(w.levels[0]===MAX_LEVEL)
 assert(buildLimit(w)===3)
 assert((w.t-start)/day<1400)
 console.log('Parallel, castle 10→40 from fully developed level 10, no accelerations:',JSON.stringify(checkpoints))
-let q=pioneerWorld(0);q.levels=names.map(()=>20);q.levels[0]=21;q.r=Array(4).fill(cap(q))
+let q=pioneerWorld(0);q.levels=names.map((_,i)=>i<16?20:0);q.levels[0]=21;q.r=Array(4).fill(cap(q))
 for(const i of [1,5,6])act(q,'build',{i})
 assert.equal(q.jobs.length,3)
 assert.deepEqual(q.jobs.map(j=>j.q),['build','build2','build3'])

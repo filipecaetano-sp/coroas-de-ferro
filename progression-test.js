@@ -11,6 +11,7 @@ function raise(i,n){
  while(state.levels[i]<n){
  const d=plan(state,i)
  for(let [k,m] of d.req)raise(k,m)
+ d.cost.forEach((c,k)=>{if(c>state.r[k]&&rate(state,k)===0)raise([1,5,6,7][k],1)})
  gather()
  for(let tries=0;!d.cost.every((v,k)=>v<=state.r[k])&&tries<30;tries++){
  let delay=Math.max(0,...d.cost.map((v,k)=>v>state.r[k]?Math.ceil((v-state.r[k])*3600000/rate(state,k)):0))

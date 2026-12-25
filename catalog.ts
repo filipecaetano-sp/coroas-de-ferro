@@ -1,16 +1,10 @@
 const MAX_LEVEL = 40
 // Local and server economy use these shared rules. No external or paid currency.
 const ECONOMY=Object.freeze({
-  revision:1, fortHours:72, aidCooldownHours:6, advancedCostGrowth:.014, advancedProductionGrowth:.08,
+  revision:2, fortHours:72, aidCooldownHours:6, advancedCostGrowth:.014, advancedProductionGrowth:.08,
   researchEconomyEarly:.10, researchEconomyLate:.035,
   refundRate:.80, armyBase:120, armyCastleLinear:60, armyCastleSquare:10,
-  armySchool:30, armyAssembly:100,
-  // Centralized pioneer build durations (seconds): fast seconds-long start, smooth climb to lv 10.
-  pioneerBuildBase:[0,15,40,45,30,20,25,50,60,55,75,90,35,30,45,45],
-  pioneerBuildGrowth:2.35,
-  pioneerCastleSec:[0,45,180,600,1500,3600,9000,21600,64800,172800],
-  pioneerLateBuildHours:[18,26,38,54,72],
-  pioneerRates:[340,400,270,200],
+  armySchool:30, armyAssembly:100
 })
 
 const LORD_MAX = 100
@@ -36,25 +30,7 @@ const names = [
 const goods = ['Madeira', 'Comida', 'Pedra', 'Ferro'],
   units = ['Infantaria', 'Arqueiros', 'Cavalaria', 'Cerco'],
   schools = [2, 9, 10, 11],
-  research = ['Logística', 'Economia', 'Táticas militares']
-const plots = [
-  [0, -165],
-  [-163, 77],
-  [163, 77],
-  [-140, -55],
-  [140, -55],
-  [-152, 306],
-  [152, 306],
-  [221, 182],
-  [0, 9],
-  [-221, 182],
-  [-88, 414],
-  [88, 414],
-  [0, 228],
-  [211, -171],
-  [-183, -193],
-  [0, 129],
-]
+  research = ['Logística', 'Economia', 'Táticas militares', 'Arquitetura', 'Instrução', 'Medicina', 'Erudição', 'Estradas militares', 'Cofres', 'Engenharia de armadilhas', 'Maestria de infantaria', 'Maestria de arqueiros', 'Maestria de cavalaria', 'Maestria de cerco', 'Medicina de campanha', 'Logística imperial']
 // wood, food, stone, iron, seconds, minimum castle
 const costs = [
   [300, 0, 150, 0, 30, 1],
@@ -90,13 +66,8 @@ const needs = [
     [10, 2],
   ],
 ]
-// attack, defense, hp, speed, load
-const stats = [
-  [10, 6, 30, 1, 12],
-  [14, 3, 19, 1, 9],
-  [17, 5, 35, 1.6, 17],
-  [23, 2, 40, 0.6, 26],
-]
+// attack, defense, hp, speed, load (valores em rules.ts)
+const stats = RULES.combate.atributos
 // The old valley is moved as a single region, keeping its resource seed and distances.
 const legacyOffset=[160,192], mapRevision=2, size=512, riverX=58+legacyOffset[0], seed=619
 const legacyPoint=(p:number[])=>[p[0]+legacyOffset[0],p[1]+legacyOffset[1]]
@@ -111,7 +82,8 @@ const worldZoomMin=.003,worldZoomMax=4.5
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0),
   zero = () => [0, 0, 0, 0],
-  same = (a, b) => String(a) == String(b)
+  // Chamada milhares de vezes por turno: compara coordenadas sem converter em texto.
+  same = (a, b) => Array.isArray(a)&&Array.isArray(b)&&a.length===2&&b.length===2 ? a[0]===b[0]&&a[1]===b[1] : String(a)==String(b)
 function hash(x, y, s = seed) {
   let n = Math.imul(x + 731, 374761393) ^ Math.imul(y + s, 668265263)
   n = Math.imul(n ^ (n >>> 13), 1274126177)
@@ -198,3 +170,51 @@ const seats = [
   [81, 81],
 ].map(legacyPoint)
 const profiles = ['Agricultor', 'Defensivo', 'Expansionista', 'Oportunista']
+
+// Fonte única do desbloqueio: nível do castelo e função de cada estrutura (mesma ordem de names).
+// Para ajustar a progressão, altere somente o campo nivel.
+const UNLOCKS=[
+  {nivel:1,funcao:'Sede do reino; libera estruturas e territórios.'},
+  {nivel:1,funcao:'Produz madeira.'},
+  {nivel:2,funcao:'Treina a infantaria.'},
+  {nivel:2,funcao:'Trata as tropas feridas.'},
+  {nivel:1,funcao:'Aumenta a capacidade de recursos.'},
+  {nivel:1,funcao:'Produz comida.'},
+  {nivel:1,funcao:'Produz pedra.'},
+  {nivel:3,funcao:'Produz ferro.'},
+  {nivel:3,funcao:'Libera pesquisas do reino.'},
+  {nivel:3,funcao:'Treina arqueiros.'},
+  {nivel:4,funcao:'Treina a cavalaria.'},
+  {nivel:6,funcao:'Constrói armas de cerco.'},
+  {nivel:1,funcao:'Defende o castelo contra invasões.'},
+  {nivel:1,funcao:'Vigia e avisa sobre ataques inimigos.'},
+  {nivel:8,funcao:'Sede das relações com a aliança.'},
+  {nivel:10,funcao:'Reduz o tempo de reunião das tropas.'},
+]
+// Nível de castelo que ainda falta para construir; 0 quando liberado ou já existente.
+function castleLock(s,i){return !s.levels[i]&&!s.demolitionPeaks?.[i]&&!s.jobs.some(j=>j.kind==='build'&&j.i===i)&&s.levels[0]<UNLOCKS[i].nivel?UNLOCKS[i].nivel:0}
+costs.forEach((c,i)=>{c[5]=UNLOCKS[i].nivel})
+
+// Obras e pesquisas com até 5 minutos restantes podem ser concluídas sem custo.
+const FREE_SECONDS=300
+function freeFinish(s,j){return !!j&&(j.kind==='build'||j.kind==='tech')&&j.start<=s.t&&j.end>s.t&&j.end-s.t<=FREE_SECONDS*1000}
+// Metas do reino: objetivos de longo prazo em etapas, medidos pelo estado real da partida.
+const GOALS=[
+  {nome:'Castelo',texto:'Nível do castelo',passos:[2,3,5,7,10,13,16,20,25,30,35,40],valor:s=>s.levels[0]},
+  {nome:'Cidade',texto:'Soma dos níveis das construções',passos:[8,15,25,40,60,90,130,180,250,340,450,560],valor:s=>s.levels.reduce((a,b)=>a+b,0)},
+  {nome:'Exército',texto:'Soldados disponíveis',passos:[30,100,250,500,1000,2000,3500,5500,8000,12000],valor:s=>s.army.reduce((a,b)=>a+b,0)},
+  {nome:'Saber',texto:'Níveis de pesquisa',passos:[1,3,6,10,15,21,28,36],valor:s=>s.tech.reduce((a,b)=>a+b,0)},
+]
+function goalState(s,i){
+  const g=GOALS[i],n=s.goals?.[i]||0,alvo=g.passos[n],valor=g.valor(s),base=300*(n+1)*(n+1)
+  return {n,alvo,valor,pronta:alvo!==undefined&&valor>=alvo,recursos:[base,base,Math.floor(base/2),Math.floor(base/4)],item:n<4?'speed300':'speed3600',qtd:n<4?2:1+Math.floor((n-4)/3)}
+}
+
+// Pesquisas de cidade (índices 3 a 6): cada nível reduz o tempo de um tipo de fila.
+const STUDY={build:[3,.03],train:[4,.04],heal:[5,.05],tech:[6,.03],march:[7,.02]}
+// Árvore da Academia (regra Coroas, estimada): para pesquisar, o estudo anterior precisa do nível indicado.
+// Níveis já pesquisados em saves antigos são mantidos; a exigência vale só para o próximo nível.
+const RESEARCH_NEEDS={3:[[1,1]],4:[[2,1]],5:[[4,1]],6:[[3,2]],7:[[0,1]],8:[[1,3]],9:[[2,3]],10:[[2,10]],11:[[2,10]],12:[[2,10]],13:[[2,15]],14:[[5,5]],15:[[7,3]]}
+const RESEARCH_BRANCHES=[['Economia',[1,3,6,8]],['Logística',[0,7]],['Militar',[2,4,5,9]],['Maestria',[10,11,12,13,14,15]]]
+function researchMissing(s,i){return (RESEARCH_NEEDS[i]||[]).filter(([k,n])=>(s.tech[k]||0)<n)}
+function studyFactor(s,kind){const e=STUDY[kind];return e?1-(s.tech?.[e[0]]||0)*e[1]:1}

@@ -1,6 +1,6 @@
 const {readFileSync}=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const art=readFileSync('art.js','utf8'),ui=readFileSync('ui.js','utf8')
-const c=vm.createContext({console,structuredClone,assert})
+const c=vm.createContext({console,structuredClone,assert,cancelLot(){},CITY_ZOOM_MAX:2.6})
 vm.runInContext(readFileSync('core.js','utf8')+'\n'+
   art.slice(art.indexOf('function clampRealmPoint'),art.indexOf('const cv'))+
   '\nlet W=320,H=640,world=1,s=newWorld(0),cams=[[0,0,1],[...project(home),1]];function switchMap(k){world=k}function saveCam(){}function hud(){}function queueRealmCoordinates(){}function scaleNow(){return cams[world][2]}function clampTownCamera(){}\n'+

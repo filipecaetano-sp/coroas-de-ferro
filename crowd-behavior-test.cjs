@@ -1,14 +1,16 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(f,'utf8'),amb=read('ambience.js'),cut=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b))
-const context=vm.createContext({assert,structuredClone,console})
-vm.runInContext(read('core.js')+'\n'+`let s=pioneerWorld(100000),W=1050,H=1575,z=1,world=0,time=0,low=false,cams=[[0,0,1]],villageRoutes=new Map(),villagePromenades=[],populationRoutes=[],villageRouteKey='',motionStats={};const mod1=n=>((n%1)+1)%1;const onCamera=(x,y,m)=>Math.abs(x-cams[0][0])<=W/(2*z)+m&&Math.abs(y-cams[0][1])<=H/(2*z)+m;`+
-cut(amb,'function freeParcels()','function track(')+cut(amb,'const populationArt=','function villageMotion()')+`
+const context=vm.createContext({textures:new Map(),assert,structuredClone,console})
+vm.runInContext(read('core.js')+'\n'+`let s=pioneerWorld(100000),W=1050,H=1575,z=1,world=0,time=0,low=false,cams=[[0,0,1]],villageRoutes=new Map(),populationRoutes=[],motionStats={};const mod1=n=>((n%1)+1)%1;const onCamera=(x,y,m)=>Math.abs(x-cams[0][0])<=W/(2*z)+m&&Math.abs(y-cams[0][1])<=H/(2*z)+m;`+
+'const pathPoint=p=>parcelPoint(p[0],p[1],p[2]);let cartRoutes=[];'+cut(amb,'// The population is presentation-only','const night=')+cut(amb,'const populationArt=','function villageMotion()')+`
 function configure(l){
- s.levels=names.map((_,i)=>i===0?l:l===1?0:l<5?([1,4,5].includes(i)?1:0):Math.min(l,40))
+ s.levels=names.map((_,i)=>i>15?0:i===0?l:l===1?0:l<5?([1,4,5].includes(i)?1:0):Math.min(l,40))
  s.jobs=[];delete s.layout;ensureLayout(s);assert(validLayout(s));rebuildRoutes()
 }
 function collect(t,eco,zoom=1){z=zoom;low=eco;time=t;const actors=[];populateVillage(actors);return {actors,stats:{...motionStats}}}
-function verifyPoints(){const free=freeParcels();for(const {points} of populationRoutes)for(const p of points){assert(free.has(parcelInverse(...p).map(Math.floor).join(',')))}}
+// Todo ponto de passagem é um nó de rua ou a porta de um lote: ninguém corta caminho por água, muro ou obra.
+const ruaPontos=new Set([...STREET_NODES.map(p=>String(pathPoint(p))),...CITY_LOTS.flatMap(l=>{const [,u,v,pu,pv]=CITY_PLAN.portas[l.id-1];return [String(pathPoint([u,v,l.h])),String(pathPoint([pu,pv,l.h]))]})])
+function verifyPoints(){for(const {points} of populationRoutes)for(const p of points)assert(ruaPontos.has(String(p)),'morador fora da rua')}
 `,context)
 const run=s=>vm.runInContext(s,context)
 const values=run('Array.from({length:40},(_,i)=>residentCount(i+1))')
@@ -23,7 +25,7 @@ for(let level=1;level<=40;level++){
  assert(a.stats.crowdCandidates<=200)
  assert.notEqual(JSON.stringify(a.actors),JSON.stringify(b.actors))
  const lowA=run('collect(1000,true)'),lowB=run('collect(1800,true)')
- assert.deepEqual(lowA.actors,lowB.actors);assert(lowA.actors.length<=45)
+ assert.deepEqual(lowA.actors,lowB.actors);assert(lowA.actors.length<=16)
  assert(lowA.actors.every(a=>a.frame===12))
  assert(run('collect(1400,false,.35)').stats.crowdCandidates<=85)
 }

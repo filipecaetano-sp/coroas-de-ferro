@@ -1,14 +1,14 @@
 // Original tactical and alliance rules. All rewards and choices are authoritative.
 const formations=[
   {name:'Equilibrada',desc:'Sem requisitos ou modificadores. Adequada a qualquer exército.',unit:-1,ratio:0},
-  {name:'Muralha de escudos',desc:'Com pelo menos 35% de infantaria: infantaria recebe 15% menos dano; arqueiros causam 8% mais dano.',unit:0,ratio:.35},
-  {name:'Investida montada',desc:'Com pelo menos 25% de cavalaria: cavaleiros causam 18% mais dano; infantaria causa 5% menos dano.',unit:2,ratio:.25},
+  {name:'Muralha de escudos',desc:'Com pelo menos 35% de infantaria: infantaria recebe 6% menos dano; cavaleiros causam 8% menos dano. Segura investidas.',unit:0,ratio:.35},
+  {name:'Investida montada',desc:'Com pelo menos 25% de cavalaria: cavaleiros causam 10% mais dano e recebem 5% mais; infantaria causa 5% menos dano.',unit:2,ratio:.25},
   {name:'Linha de cerco',desc:'Com pelo menos 15% de máquinas de cerco: cerco causa 20% mais dano contra muros; máquinas recebem 10% mais dano.',unit:3,ratio:.15}
 ]
 function validFormation(i){return Number.isInteger(i)&&i>=0&&i<formations.length}
 function activeFormation(a,i){const f=formations[i];return f&&sum(a)>0&&(i===0||a[f.unit]>=sum(a)*f.ratio)?i:0}
-function formationDamage(f,i,wall){return f===1&&i===1?1.08:f===2&&i===2?1.18:f===2&&i===0?.95:f===3&&i===3&&wall>0?1.2:1}
-function formationReceived(f,i){return f===1&&i===0?.85:f===3&&i===3?1.1:1}
+function formationDamage(f,i,wall){return f===1&&i===2?.92:f===2&&i===2?1.1:f===2&&i===0?.95:f===3&&i===3&&wall>0?1.2:1}
+function formationReceived(f,i){return f===1&&i===0?.94:f===2&&i===2?1.05:f===3&&i===3?1.1:1}
 const allianceStore=[
   {id:'supplies',price:12,limit:4,level:1},
   {id:'speed300',price:15,limit:4,level:1},
@@ -20,16 +20,24 @@ const allianceStore=[
   {id:'iron625',price:40,limit:2,level:5},
   {id:'campaignChest',price:75,limit:1,level:10},
   {id:'speed28800',price:120,limit:1,level:15},
-  {id:'shield24',price:180,limit:1,level:20}
+  {id:'shield24',price:180,limit:1,level:20},
+  {id:'buffProd8',price:30,limit:1,level:3},
+  {id:'buffDef4',price:35,limit:1,level:6},
+  {id:'buffAtk1',price:35,limit:1,level:8},
+  {id:'tpRandom',price:40,limit:1,level:4},
+  {id:'tpAlliance',price:45,limit:1,level:5},
+  {id:'tpTarget',price:120,limit:1,level:10}
 ]
 const maxMerit=5000
 function strategyState(t){return {formation:0,merit:0,day:periodDay(t),donations:0,campaignRewards:0,bought:allianceStore.map(()=>0),victories:0,best:0}}
 function syncStrategy(s){
   if(s.strategy.day!==periodDay(s.t)){s.strategy.day=periodDay(s.t);s.strategy.donations=0;s.strategy.campaignRewards=0;s.strategy.bought=allianceStore.map(()=>0)}
+  // Saves de antes de uma oferta nova chegam com a lista mais curta.
+  while(s.strategy.bought.length<allianceStore.length)s.strategy.bought.push(0)
 }
 function validStrategy(s){
   const a=s.strategy,nat=n=>Number.isSafeInteger(n)&&n>=0
-  return !!a&&validFormation(a.formation)&&nat(a.merit)&&a.merit<=maxMerit&&a.day===periodDay(s.t)&&nat(a.donations)&&a.donations<=6&&nat(a.campaignRewards)&&a.campaignRewards<=8&&Array.isArray(a.bought)&&a.bought.length===allianceStore.length&&a.bought.every((n,i)=>nat(n)&&n<=allianceStore[i].limit)&&nat(a.victories)&&nat(a.best)&&a.best<=MAX_LEVEL
+  return !!a&&validFormation(a.formation)&&nat(a.merit)&&a.merit<=maxMerit&&a.day===periodDay(s.t)&&nat(a.donations)&&a.donations<=6&&nat(a.campaignRewards)&&a.campaignRewards<=8&&Array.isArray(a.bought)&&a.bought.length<=allianceStore.length&&a.bought.every((n,i)=>nat(n)&&n<=allianceStore[i].limit)&&nat(a.victories)&&nat(a.best)&&a.best<=MAX_LEVEL
 }
 function donationCost(s){
   const scale=1+Math.floor((s.levels[0]-1)/5)
@@ -40,7 +48,7 @@ function addMerit(s,n){s.strategy.merit=Math.min(maxMerit,s.strategy.merit+n)}
 function storeAvailability(s,i){
   const d=allianceStore[i]
   if(!d||s.region.clan<0||s.levels[0]<d.level)return 0
-  return Math.max(0,Math.min(d.limit-s.strategy.bought[i],Math.floor(s.strategy.merit/d.price),itemLimit-itemCount(s,d.id)))
+  return Math.max(0,Math.min(d.limit-(s.strategy.bought[i]||0),Math.floor(s.strategy.merit/d.price),itemLimit-itemCount(s,d.id)))
 }
 function buyAlliance(s,i,n){
   check(Number.isInteger(i)&&Number.isSafeInteger(n)&&n>0,'INVALID')
@@ -53,9 +61,10 @@ function buyAlliance(s,i,n){
 function challengeMax(s,p){return tile(p).k===4&&!same(p,first)&&s.levels[0]>=5?Math.min(MAX_LEVEL,s.levels[0]):0}
 function challengeValid(s,p,n){return Number.isInteger(n)&&(n===0||n>=5&&n<=challengeMax(s,p))}
 function challengeGuard(p,n){
-  if(!n)return guard(p)
+  const regiao=regionInfo(p).guarda
+  if(!n)return guard(p).map(v=>Math.round(v*regiao))
   const lvl=tile(p).l,scale=1+(lvl-1)*.045
-  return [Math.round(12*n*scale),Math.round(5*n*scale),Math.round(3*n*scale),Math.round(n*scale)]
+  return [12,3.4,3,1].map(v=>Math.round(v*n*scale*regiao))
 }
 function challengeLoot(n){return [165,125,80,40].map(v=>Math.round(v*n*(1+(n-5)*.025)))}
 function challengeCooldown(n){return Math.min(3600000,300000+60000*n)}
@@ -73,7 +82,7 @@ function challengeReward(s,j){
 }
 
 function botMarchArmy(b,fraction){
-  const limit=Math.min(b.levels[0]*40,Math.max(1,Math.floor(sum(b.army)*fraction))),a=zero(),total=sum(b.army)
+  const limit=Math.min(marchSize(b),Math.max(1,Math.floor(sum(b.army)*fraction))),a=zero(),total=sum(b.army)
   if(!total)return a
   for(let i=0;i<4;i++)a[i]=Math.min(b.army[i],Math.floor(limit*b.army[i]/total))
   let rest=limit-sum(a)
@@ -82,6 +91,35 @@ function botMarchArmy(b,fraction){
 }
 
 // Early tutorial gathering stays quick; established kingdoms harvest in stages.
-function gatheringSeconds(s,n){return s.levels[0]<5||n<=0?0:Math.min(600,Math.max(10,Math.ceil(n/(5+Math.max(0,s.tech[0]-2)*2))))}
+function gatheringSeconds(s,n,territorio=1){return s.levels[0]<5||n<=0?0:Math.min(600,Math.max(10,Math.ceil(n/((5+Math.max(0,s.tech[0]-2)*2)*(1+gearBonus(s,3))*territorio))))}
 function gatheringAmount(s,p,j){return Math.min(cargo(s,j),Math.round(tile(p).l*160*(1+Math.max(0,s.levels[0]-10)*.10)))}
 function gatheredSoFar(j,t){const fraction=Math.max(0,Math.min(1,(t-j.start)/Math.max(1,j.end-j.start)));return j.loot.map(n=>Math.floor(n*fraction))}
+
+// ---------- Mapa vivo: pontos de coleta com estoque finito (regra Coroas, estimada) ----------
+// Um ponto comporta várias viagens e se recupera por completo em duas horas.
+const WORLD={nodeVisits:RULES.mundo.visitasPorPonto,regenMs:RULES.mundo.regeneracaoMs}
+const nodeCapacity=p=>tile(p).l*160*WORLD.nodeVisits
+function nodeStock(w,p,t){
+  const cap=nodeCapacity(p),n=w.veins?.[String(p)]
+  return n?Math.min(cap,n.left+Math.floor(cap*Math.max(0,t-n.t)/WORLD.regenMs)):cap
+}
+// Quantidade positiva retira do ponto; negativa devolve o que a marcha não chegou a coletar.
+function drawNode(w,p,amount,t){
+  const left=Math.max(0,Math.min(nodeCapacity(p),nodeStock(w,p,t)-amount))
+  w.veins={...(w.veins||{}),[String(p)]:{left,t}}
+}
+function pruneNodes(w){
+  for(const k of Object.keys(w.veins||{}))if(nodeStock(w,k.split(',').map(Number),w.t)>=nodeCapacity(k.split(',').map(Number)))delete w.veins[k]
+}
+const TARGET_TYPES=['Madeira','Comida','Pedra','Ferro','Acampamento','Fortaleza','Rival']
+// Alvos disponíveis mais próximos da cidade, por tipo e nível (0 = qualquer).
+function findTargets(s,type,level=0,limit=6){
+  const [x,y]=s.base,out=[]
+  if(type===6)return s.bots.filter(b=>!level||b.levels[0]===level).map(b=>({p:b.base.slice(),level:b.levels[0],d:distance(b.base,s.base)})).sort((a,b)=>a.d-b.d).slice(0,limit)
+  for(let dx=-40;dx<=40;dx++)for(let dy=-40;dy<=40;dy++){
+    const p=[x+dx,y+dy],{k,l}=tile(p)
+    if(k!==type||(level&&l!==level)||same(p,first)||s.used[String(p)]>s.t||type<4&&nodeStock(s,p,s.t)<1)continue
+    out.push({p,level:l,d:Math.hypot(dx,dy),stock:type<4?nodeStock(s,p,s.t):undefined})
+  }
+  return out.sort((a,b)=>a.d-b.d).slice(0,limit)
+}

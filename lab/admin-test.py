@@ -1,7 +1,6 @@
 import os, subprocess,tempfile,urllib.request,urllib.error,json,time,uuid
-key=os.environ['OWNER_KEY']
 with tempfile.TemporaryDirectory() as d:
- env=dict(os.environ,PORT='18178',REALM_DB=d+'/test.sqlite')
+ env=dict(os.environ,PORT='18178',REALM_DB=d+'/test.sqlite',COROAS_DEV_ADMIN='1')
  server=subprocess.Popen(['node','lab/server.cjs'],env=env,stdout=subprocess.PIPE,text=True)
  try:
   tokens=[server.stdout.readline().strip().split('#')[-1] for _ in range(2)]
@@ -18,10 +17,9 @@ with tempfile.TemporaryDirectory() as d:
    return call(actor,'/command',{'worldId':'vale-01','commandId':str(uuid.uuid4()),'expectedVersion':s['s']['v'],'type':typ,'payload':payload},owner)[1]
   assert call(0,'/state')[1]['ownerEligible'] is True
   assert call(1,'/state')[1]['ownerEligible'] is False
-  assert call(1,'/admin/login',{'key':key})[0]==403
-  assert call(0,'/admin/login',{'key':'wrong'})[0]==403
+  assert call(1,'/admin/login',{})[0]==403
   assert cmd(0,'admin',{'target':0,'action':'item','item':'royal','n':5})['r']['error']=='FORBIDDEN'
-  status,owner=call(0,'/admin/login',{'key':key});assert status==200
+  status,owner=call(0,'/admin/login',{});assert status==200
   token=owner['token']
   assert call(1,'/admin/overview',owner=token)[0]==403
   assert cmd(1,'admin',{'target':0,'action':'item','item':'royal','n':5},token)['r']['error']=='FORBIDDEN'
@@ -33,6 +31,6 @@ with tempfile.TemporaryDirectory() as d:
   assert call(0,'/admin/logout',{},token)[0]==200
   assert call(0,'/admin/overview',owner=token)[0]==403
   assert cmd(0,'admin',{'target':0,'action':'item','item':'royal','n':3},token)['r']['error']=='FORBIDDEN'
-  print('Exclusive owner actor, wrong password, forged privilege, inventory, target grants, audit and revoke OK')
+  print('Exclusive owner actor, forged privilege, inventory, target grants, audit and revoke OK')
  finally:
   server.terminate();server.wait(timeout=5)

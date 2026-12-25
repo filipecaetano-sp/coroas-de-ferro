@@ -9,7 +9,7 @@ const use=(item,n=1,i)=>run('useItem',{item,n,i})
 const failed=(item,n,i,code)=>{const before=structuredClone(w);A.equal(use(item,n,i).error,code);A.deepEqual(w,before)}
 w.bots.forEach(b=>b.next=w.t+day)
 A.equal(run('admin',{target:0,action:'building',i:0,n:5},true).error,undefined)
-for(let i=1;i<names.length;i++)if(!w.levels[i])A.equal(run('admin',{target:0,action:'building',i,n:1},true).error,undefined)
+for(let i=1;i<16;i++)if(!w.levels[i])A.equal(run('admin',{target:0,action:'building',i,n:1},true).error,undefined)
 grant('shield8',12);grant('shield1',4);w.region.shield=w.t+24*3600000
 A.equal(itemAvailability(w,itemsById.shield8).max,6)
 A.equal(use('shield8',6).error,undefined);A.equal(w.region.shield-w.t,72*3600000)
@@ -17,8 +17,9 @@ failed('shield1',1,undefined,'ITEM_TARGET')
 w.region.shield=w.t+71*3600000;A.equal(itemAvailability(w,itemsById.shield8).max,0)
 A.equal(use('shield1').error,undefined)
 grant('sword',3);const beforeXp=w.region.xp[0]
-A.equal(use('sword').error,undefined);A.equal(w.region.gear[0],1)
-A.equal(use('sword').error,undefined);A.equal(w.region.xp[0],beforeXp+20)
+// Cada cópia vira uma peça no arsenal (a Ferraria equipa, aprimora ou desmancha).
+A.equal(use('sword').error,undefined);A.equal(w.gear.items.length,1);A.equal(w.gear.items[0].slot,0)
+A.equal(use('sword').error,undefined);A.equal(w.gear.items.length,2);A.equal(w.region.xp[0],beforeXp)
 grant('supplies');w.inventory.wood100=itemLimit
 failed('supplies',1,undefined,'ITEM_LIMIT');delete w.inventory.wood100
 grant('repair');w.region.breach=0;failed('repair',1,undefined,'ITEM_TARGET')
@@ -41,7 +42,7 @@ A.equal(run('admin',{target:0,action:'allItems',n:10}).error,'FORBIDDEN');A.deep
 A.equal(run('admin',{target:0,action:'allItems',n:10},true).error,undefined)
 A.ok(itemCatalog.every(i=>itemCount(w,i.id)>=10))
 A.equal(run('admin',{target:0,action:'allResources',n:10000},true).error,undefined)
-A.ok(w.pending.some(n=>n>0))
+A.ok(w.r.every(n=>n>=10000))
 w.inventory.wood100=itemLimit;const snap=structuredClone(w)
 A.equal(run('admin',{target:0,action:'allItems',n:10},true).error,'ITEM_LIMIT');A.deepEqual(w,snap)
 A.ok(valid(w))

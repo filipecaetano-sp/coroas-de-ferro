@@ -27,8 +27,8 @@ vm.runInContext(`
 let g,z=1,low=false,time=0,motionStats={workDust:0},renderedArt=new Set()
 const sat=x=>Math.max(0,Math.min(1,x))
 `+cut(read('ambience.js'),'const hammerEnds=','let workPhaseMotion=')+
-cut(read('art.js'),'let cityFrameDue=','let sceneFrames =')+`
-function countFrames(hz,eco){cityFrameDue=0;cityFrameInterval=0;let n=0;for(let k=0;k<hz*10;k++)if(cityFrameReady(k*1000/hz,eco))n++;return n}
+cut(read('cidade.js'),'let cityFrameDue=','let sceneFrames=')+`
+function countFrames(hz,eco){cityFrameDue=0;cityFrameInterval=0;let n=0;for(let k=0;k<hz*10;k++)if(cityFrameReady(k*1000/hz,eco?30:60))n++;return n}
 function renderDust(p,t,eco,scale=1){const c=createCanvas(300,300);g=c.getContext('2d');time=t;low=eco;z=scale;motionStats.workDust=0;workCloud({i:0,demolition:false},150,230,130,p);return {c,n:motionStats.workDust}}
 `,context)
 const run=s=>vm.runInContext(s,context)

@@ -1,0 +1,105 @@
+# Arquitetura e migração para o jogo online (0.60.0, regras 2026-12-24.4)
+
+## Situação
+O jogo ainda é local: o próprio aparelho decide. Não há servidor, conta, autenticação nem proteção contra um jogador que
+altere o arquivo salvo. O que está pronto é a separação que permite mover a decisão para um servidor.
+
+## Camadas
+| Camada | Arquivos | Usa tela ou armazenamento? |
+|---|---|---|
+| Configuração de regras | rules.ts, catalog.ts | não |
+| Motor (economia, mapa, guerra, capital, itens, pesquisa, combate) | economy, plano, lotes, ruas, frontier, war, alliances, capital, inventory, activities, strategy, modifiers, military, combat, structures, equipment, rankings, mapa, relocation, entities, domain | não |
+| IA (simula jogadores) | realm-ai, owner | não |
+| Administração | admin.ts | não |
+| Contrato de comandos e decisão | commands.ts | não |
+| Persistência local | gateway.ts, recovery.ts | IndexedDB |
+| Interface e desenho | *.js | sim |
+
+Conferido: o motor não cita `document`, `localStorage`, `window`, `Math.random` nem `Date.now`.
+Ressalva: os arquivos são concatenados num escopo único (sem módulos). Um servidor precisa carregá-los na mesma ordem
+(`compile-core.cjs`) ou convertê-los para módulos.
+
+## Contrato de comandos (commands.ts)
+`{commandId, worldId, expectedVersion, type, payload}` → `decide(estado, pedido, respostaAnterior, privilegiado)`.
+- Idempotência: mesmo `commandId` e conteúdo devolve a mesma resposta; conteúdo diferente → `REUSED_ID`.
+- Concorrência: `expectedVersion` diferente → `STALE_VERSION`.
+- Atomicidade: aplica numa cópia, valida (`valid`) e só então grava.
+- Permissão: `admin` exige `privilegiado`. No servidor, isso vem da sessão autenticada, nunca do pedido.
+- Coberto por `marchas-concorrencia-test.js` e `admin-time-test.js`.
+
+## Tempo
+- O estado guarda o tempo do mundo (`t`). `gameNow(t, clockOffset, relogio)` recebe um relógio injetável.
+- `simulate(mundo, t)` processa os eventos agendados em ordem, com resolução mais grossa em ausências longas
+  (`RULES.mundo.recuperacao`). Ausência longa é uma aproximação: os rivais decidem em janelas maiores.
+- No servidor: relógio do servidor, fila de eventos por vencimento, sem salto grosso.
+
+## O que precisa mudar para o online
+1. Estado por entidade. Hoje há um objeto só (jogador + 12 rivais em `bots`). Separar em cidade, marcha, batalha,
+   aliança, ponto do mapa e disputa, cada um com ID estável e versão própria.
+2. Regras que ainda pressupõem um jogador local: `presentAt` (presença), capital com 13 lugares (`cup.totals`),
+   sedes fixas dos rivais (`seats`), duas alianças (`clan` 0/1), líder de aliança simulado.
+3. Transação por operação que toca duas cidades (saque, reforço, mobilização), com trava em ordem fixa de ID.
+4. Fila de eventos persistente e reprocessável (um evento aplicado uma única vez).
+5. Consultas por região do mapa; o cliente recebe só o que pode ver (hoje o estado dos rivais está no aparelho).
+6. Autenticação, autorização por dono, limite de pedidos, auditoria e administração no servidor.
+7. Migração de saves: decidir se contas de teste entram na temporada oficial. Recomendação: não entram; o save local
+   fica como laboratório, porque o aparelho pode tê-lo alterado.
+
+## Ordem sugerida
+Módulos → armazenamento por entidade com o motor atual → servidor de referência local → autenticação → clientes reais.
+Nada disso foi contratado ou publicado.
+
+## Dados por entidade (etapa 8, `entities.ts`)
+`toEntities` / `fromEntities` / `diffEntities`: reino, aliança, jogador, cidade, pesquisa, inventário, equipamento, exército, marcha, fila, relatórios, propriedades e território, cada um com identificador, dono e versão de esquema. A conversão é sem perdas (`entities-test.js`); o save local continua no formato de sempre.
+
+## Servidor local de referência (etapa 9, `lab/server.cjs`)
+- `node lab/server.cjs`: só `127.0.0.1`, mesmo motor do jogo, SQLite com tabelas de entidades, registro de operações, recibos (idempotência) e sessões. Relógio do servidor. Grava só o que mudou, em transação.
+- `COROAS_PLAYERS=2..13`: quantos jogadores humanos de teste. `COROAS_DEV_ADMIN=1`: habilita a administração sem senha (só o jogador 0). Sem a variável, todo comando administrativo é recusado.
+- `GET /sync?since=N`: entidades alteradas desde a versão N, sem dados privados de outros jogadores.
+- Testes: `node lab/teste-servidor.cjs` (18 cenários, entre eles: ataques simultâneos, coleta no mesmo ponto, ataque conjunto, reforços, envios, comandos repetidos e fora de ordem, reconexão, queda por SIGKILL, item usado duas vezes).
+
+**Não é produção:** um processo, sem autenticação real, sem TLS, sem teste de capacidade. A concorrência testada são requisições HTTP simultâneas atendidas em fila por um processo.
+
+## Limites de arquitetura conhecidos
+- Posição e identidade são separadas: `base` muda (só por `relocateCity`), `seat` não. A validação recusa duas cidades na mesma casa e o servidor serializa os comandos, então só um ocupa um lote.
+- `town()` e a checagem de destino percorrem todos os governadores (suficiente para 13; para milhares, índice espacial mantido por `relocateCity`). O mapa tem 512×512 casas.
+- O motor percorre todos os governadores a cada evento; para milhares de jogadores, processar por entidade afetada.
+- As simulações de 5.000 jogadores medem a economia do motor num processo, não a capacidade de um servidor.
+
+## Capacidade medida do servidor local (2026-12-24, `lab/carga.cjs`)
+Uma máquina de 2 núcleos, **gerador de carga e servidor juntos**, 13 contas registradas; cada conexão envia cerca de
+1 pedido por segundo (estado 30%, sincronização 20%, reconexão 5%, comandos 45%). Conexões simultâneas não são contas
+nem jogadores simulados.
+
+| Conexões | p50 ms | p95 ms | p99 ms | pedidos/s | CPU | memória | falhas |
+|---|---|---|---|---|---|---|---|
+| 10 | 1,1 | 4,6 | 6,3 | 9,7 | 3% | 202 MB | 0 |
+| 50 | 1,8 | 4,5 | 6,8 | 46,7 | 9% | 233 MB | 0 |
+| 100 | 3,4 | 6,2 | 9,1 | 93 | 18% | 239 MB | 0 |
+| 250 | 4,6 | 15,1 | 25,6 | 232 | 50% | 242 MB | 0 |
+| 500 | 110 | 1.508 | 5.442 | 348 | 92% | — | 1 |
+| 1.000 | 147 | 19.896 | 20.501 | 209 | 67% | — | 8 |
+
+- Limite observado: cerca de 250 pedidos/s com folga; satura perto de 350/s (um núcleo, transações em fila). Em 1.000 o
+  próprio gerador vira gargalo, então o valor não mede só o servidor.
+- Otimização feita: a cópia do mundo por transação era 23% do tempo; cópia própria é 2,2× mais rápida (500 conexões:
+  280 → 348/s).
+- Queda forçada: reinício em 138 ms; banco de 4 MB.
+- **Não há evidência de suporte a milhares de jogadores**: o mundo tem poucas contas e roda em um processo. Para escalar:
+  processar por entidade (sem copiar o mundo inteiro por comando) e separar o reino em regiões.
+
+## Telemetria local
+- Tabela `flows` (dia de jogo, motivo, 4 recursos): só o que foi confirmado em disco, sem nomes.
+- Tabela `oplog` (já existente): comando, autor e resultado.
+- `node lab/metricas.cjs [banco] [--anexar historico.jsonl]`: níveis, poder, recursos, Gini, produção, consumo, tropas
+  (disponíveis, treinando, feridas, curando), itens, peças, alianças, capital, territórios, comandos e fluxo por motivo.
+- Parâmetros de equilíbrio continuam centralizados em `rules.ts`, `economy.ts` e `war.ts: PVP`.
+
+## Segurança revisada
+- O servidor escuta só em `127.0.0.1`; administração só com `COROAS_DEV_ADMIN=1` e só para o jogador 0.
+- De outros jogadores saem apenas dados públicos; marchas hostis revelam tropas conforme o nível do Farol.
+- `lab/seguranca.cjs`: milhares de comandos aleatórios e corpos hostis; nenhum 500, nenhum outro jogador alterado,
+  nenhum privilégio obtido.
+- Limites: sem autenticação de produção, contas alternativas não são detectáveis (imposto, limite diário e capacidade
+  da Embaixada apenas reduzem o abuso). A rota de uma marcha hostil permite deduzir a origem antes do Farol 3.
+

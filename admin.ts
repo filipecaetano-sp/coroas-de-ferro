@@ -1,10 +1,14 @@
 // Privileged orders are never accepted by the public act() switch.
 // The authenticated gateway alone may call adminOrder on a cloned transaction.
+// Configuração central das ferramentas de desenvolvimento. Ligadas durante o desenvolvimento, sem senha no
+// modo offline. Numa versão de produção, basta trocar `habilitado` para false: o menu some e o motor recusa.
+const DEV_TOOLS={habilitado:true}
 const auditLimit=150
 function validAudit(s) {
   return Array.isArray(s.audit)&&s.audit.length<=auditLimit&&s.audit.every(x=>x&&Number.isSafeInteger(x.t)&&Number.isSafeInteger(x.target)&&x.target>=0&&x.target<13&&typeof x.action==='string'&&x.action.length<30&&typeof x.detail==='string'&&x.detail.length<=200)
 }
 function adminOrder(w,payload) {
+  check(DEV_TOOLS.habilitado,'FORBIDDEN')
   const {target,action,i,n,item} = payload||{}
   const all=governors(w)
   check(Number.isSafeInteger(target)&&target>=0&&target<all.length,'INVALID')
@@ -13,6 +17,15 @@ function adminOrder(w,payload) {
   const index=(v,max)=>integer(v,0,max-1)
   let detail=''
   switch(action){
+    case 'advanceTime': {
+      // Avança o MUNDO inteiro pelo motor real de tempo (filas, marchas, rivais, produção, capital),
+      // não só o relógio da tela. O deslocamento fica gravado na partida.
+      check(integer(n,1,RULES.mundo.avancoMaximoMs/60000),'INVALID')
+      const ms=n*60000
+      w.clockOffset=(w.clockOffset||0)+ms
+      simulate(w,w.t+ms)
+      detail='Tempo avançado: '+(n%1440===0?n/1440+' d':n%60===0?n/60+' h':n+' min');break
+    }
     case 'allItems':
       check(integer(n,1,1000),'INVALID')
       for(const d of itemCatalog)check(itemCount(b,d.id)+n<=itemLimit,'ITEM_LIMIT')
@@ -42,9 +55,11 @@ function adminOrder(w,payload) {
       b.army[i]+=n;detail=units[i]+' '+(n>0?'+':'')+n;break
     case 'building':
       check(index(i,names.length)&&integer(n,1,MAX_LEVEL)&&n>b.levels[i]&&(!i||n<=b.levels[0]),'REQUIREMENT')
+      // Unidades extras seguem o limite por nível de castelo.
+      check(i<16||b.levels[0]>=UNLOCKS[i].nivel,'REQUIREMENT')
       check(!b.jobs.some(j=>j.kind==='build'&&j.i===i),'QUEUE_BUSY')
       if(b.layout&&!b.levels[i]){
-        let p=suggestParcel(b,i);check(p,'PARCEL');b.layout[i]=p
+        let p=suggestParcel(b,i);check(p!==null,'PARCEL');b.layout[i]=p
       }
       b.levels[i]=n;detail=names[i]+' → Nv. '+n;break
     case 'complete':
@@ -72,5 +87,5 @@ function adminOrder(w,payload) {
   return detail
 }
 function adminOverview(w,remote=false) {
-  return {players:governors(w).map((b,i)=>({id:i,name:b.cityName||(i===0?'Valedouro':remote&&i===1?'Altamar':rivals[i-1]+' · IA'),levels:b.levels.slice(),resources:b.r.slice(),pending:b.pending.slice(),troops:b.army.slice(),hurt:b.hurt.slice(),tech:b.tech.slice(),xp:b.region.xp.slice(),shield:b.region.shield,breach:b.region.breach,jobs:b.jobs.length,storage:cap(b),armyCapacity:armyCapacity(b),power:power(b),lordLevel:lordLevel(b),base:b.base.slice(),gear:b.region.gear.slice(),inventory:Object.fromEntries(itemCatalog.map(x=>[x.id,itemCount(b,x.id)]))})),audit:w.audit.slice(0,30),t:w.t}
+  return {now:w.t,offset:w.clockOffset||0,players:governors(w).map((b,i)=>({id:i,name:b.cityName||(i===0?'Valedouro':remote&&i===1?'Altamar':rivals[i-1]+' · IA'),levels:b.levels.slice(),resources:b.r.slice(),pending:b.pending.slice(),troops:b.army.slice(),hurt:b.hurt.slice(),tech:b.tech.slice(),xp:b.region.xp.slice(),shield:b.region.shield,breach:b.region.breach,jobs:b.jobs.length,storage:cap(b),armyCapacity:armyCapacity(b),power:power(b),lordLevel:lordLevel(b),base:b.base.slice(),gear:b.region.gear.slice(),inventory:Object.fromEntries(itemCatalog.map(x=>[x.id,itemCount(b,x.id)]))})),audit:w.audit.slice(0,30),t:w.t}
 }

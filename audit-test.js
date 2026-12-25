@@ -4,8 +4,8 @@ w.levels[0]=3;w.levels[1]=1;w.levels[5]=1;w.levels[6]=1;w.levels[8]=1;w.tech[1]=
 ensureLayout(w)
 let t=w.t
 simulate(w,t+1)
-assert.equal(w.stock[2],104)
-assert.equal(w.stockCarry[2],5)
+assert.equal(w.stock[2],22)
+assert.equal(w.stockCarry[2],0)
 assert(valid(w))
 const single=structuredClone(w),many=structuredClone(w)
 simulate(single,t+10007)
@@ -35,7 +35,7 @@ let corrupt=structuredClone(w);corrupt.fav=[[999,999]];assert(!valid(corrupt))
 corrupt=structuredClone(w);corrupt.jobs.push(structuredClone(corrupt.jobs[0]));assert(!valid(corrupt))
 w.levels[3]=1;w.hurt=[5,0,0,0]
 let job={id:++w.id,start:w.t,end:w.t+10000,kind:'heal',q:'heal',a:[10,0,0,0],cost:zero()}
-w.jobs.push(job);assert.equal(freeBeds(w),5)
+w.jobs.push(job);assert.equal(freeBeds(w),485)
 const long=pioneerWorld(100000);ensureLayout(long);simulate(long,long.t+30*day);assert(valid(long))
 for(const b of governors(long)){assert.equal(b.t,long.t);assert(b.stock.every(v=>v<=3600000*cap(b)))}
 w.mail=Array.from({length:250},()=>({}));w.ledger=Array.from({length:500},()=>({}));compactHistory(w)

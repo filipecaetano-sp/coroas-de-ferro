@@ -2,7 +2,7 @@
   [switch]$BuildApk,
   [switch]$Push,
   [switch]$Pack,
-  [string]$CommitMessage = "v0.32.x: camera, muralhas, nevoa, estradas, barras, carrinho e tempos iniciais"
+  [string]$CommitMessage = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -76,7 +76,10 @@ $keyFile = if (-not [string]::IsNullOrWhiteSpace($env:KEY)) { $env:KEY } else { 
 $passFile = if (-not [string]::IsNullOrWhiteSpace($env:KEY_PASSWORD_FILE)) { $env:KEY_PASSWORD_FILE } else { Join-Path $defaultKeyDir "Coroas-de-Ferro-Senha-Assinatura.txt" }
 $hasKeyFiles = (Test-Path $keyFile) -and (Test-Path $passFile)
 
-if ($BuildApk -or $hasKeyFiles) {
+# Certificado dos APKs 0.57 a 0.60: so ele atualiza o app instalado sem apagar o progresso.
+$CertSha256 = "f7e4d9e955fa7b3277b58b609ba363f38e7b29987177a366f59ffd3e02e492cf"
+
+if ($BuildApk) {
   Write-Host "`n[apk] Verificando credenciais e manifesto Android..." -ForegroundColor Cyan
   if (-not $hasKeyFiles) {
     Write-Host "[aviso] Chave de assinatura nao encontrada em '$keyFile' ou senha ausente em '$passFile'. Nenhuma chave nova foi gerada." -ForegroundColor Yellow
@@ -112,7 +115,7 @@ if ($BuildApk -or $hasKeyFiles) {
 
     Write-Host "[apk] Validando assinatura v2 e integridade ZIP..." -ForegroundColor Cyan
     $verifyArgs = @("android/repack.py", "verify", $tempApkPath)
-    if ((Split-Path -Leaf $pythonExe) -eq "py.exe") {
+    $verifyOut = if ((Split-Path -Leaf $pythonExe) -eq "py.exe") {
       & $pythonExe -3 @verifyArgs
     } else {
       & $pythonExe @verifyArgs
@@ -120,6 +123,10 @@ if ($BuildApk -or $hasKeyFiles) {
     if ($LASTEXITCODE -ne 0) {
       Remove-Item -Force $tempApkPath
       throw "Verificacao criptografica do APK falhou. Arquivo temporario descartado."
+    }
+    if (-not ("$verifyOut" -match $CertSha256)) {
+      Remove-Item -Force $tempApkPath
+      throw "APK assinado com outra chave ($verifyOut). Ele nao atualizaria o app instalado; arquivo descartado. Veja docs/BUILD.md."
     }
 
     New-Item -ItemType Directory -Force -Path $deliveryDir | Out-Null
@@ -184,13 +191,15 @@ if ($apkGenerated) {
 
 if ($Push) {
   if (-not $gitExe) { throw "Git nao encontrado para commit/push." }
-  Write-Host "`n[git] Preparando commit e push para origin main..." -ForegroundColor Cyan
-  & $gitExe add AGENTS.md docs/ build-win.cjs build-win.ps1 art.js ui.js ambience.js catalog.ts domain.ts pioneer-test.js core.js Coroas-de-Ferro.html
+  Write-Host "`n[git] Preparando commit e push do ramo atual (arquivos novos exigem git add antes)..." -ForegroundColor Cyan
+  if ([string]::IsNullOrWhiteSpace($CommitMessage)) { throw "Informe -CommitMessage." }
+  $branch = (& $gitExe rev-parse --abbrev-ref HEAD).Trim()
+  & $gitExe add -u
   if ($LASTEXITCODE -ne 0) { throw "git add falhou." }
   & $gitExe diff --cached --stat
   & $gitExe commit -m $CommitMessage
   if ($LASTEXITCODE -ne 0) { throw "git commit falhou." }
-  & $gitExe push origin main
+  & $gitExe push origin $branch
   if ($LASTEXITCODE -ne 0) { throw "git push falhou." }
-  Write-Host "[ok] Alteracoes enviadas para origin/main." -ForegroundColor Green
+  Write-Host "[ok] Alteracoes enviadas para origin/$branch." -ForegroundColor Green
 }

@@ -127,6 +127,12 @@ for (const f of fs.readdirSync('assets/inventario').filter(x=>x.endsWith('.json'
 }
 if(inventoryCount!==32)throw Error('Inventário incompleto')
 fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
+// Arquitetura modelada (assets/arquitetura/frames, gerada por acabamento.py): já no tamanho final.
+for(const f of fs.readdirSync('assets/arquitetura/frames').filter(x=>x.endsWith('.png')).sort()){
+  const key=f.slice(0,-4),src='assets/arquitetura/frames/'+f,dst='out/textures/'+key+'.webp'
+  if(!fs.existsSync(dst)||fs.statSync(src).mtimeMs>fs.statSync(dst).mtimeMs)execFileSync('convert',[src,'-quality',/piso|terra|relva/.test(key)?'86':'91','-define','webp:alpha-quality=100',dst])
+  frames[key]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
+}
 // Auxiliary game art: original RGBA sheets, independently sliced and optimized.
 // UI and character images are at least as large as their largest mobile card.
 let expansionCount=0
@@ -165,7 +171,7 @@ fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 for(const [id,file] of [['realm_relief','02-Relevo.png'],['realm_minimap','04-Minimapa.png']]){
   const src=geoDir+'/'+file,dst='out/textures/'+id+'.webp'
   if(!fs.existsSync(dst)||[src,__filename].some(p=>fs.statSync(p).mtimeMs>fs.statSync(dst).mtimeMs))
-    execFileSync('convert',[src,'-strip','-quality','96','-define','webp:alpha-quality=100',dst])
+    execFileSync('convert',[src,'-modulate','98,60,95','-strip','-quality','96','-define','webp:alpha-quality=100',dst])
   frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
 fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
@@ -231,7 +237,7 @@ fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 // Original fortress expansion: 48 modular palace/wall/tower/gate pieces,
 // six fog banks and 32 late-game buildings. Converted once, packed locally.
 const fortressManifest=JSON.parse(fs.readFileSync('assets/fortaleza/manifest.json'))
-if(Object.keys(fortressManifest).length!==86)throw Error('Atlas da fortaleza incompleto')
+if(Object.keys(fortressManifest).length!==44)throw Error('Atlas da fortaleza incompleto')
 for(const [id,{file}] of Object.entries(fortressManifest)){
  const src='assets/fortaleza/'+file,dst='out/textures/'+id+'.webp'
  if(!fs.existsSync(dst)||fs.statSync(src).mtimeMs>fs.statSync(dst).mtimeMs)
@@ -239,6 +245,18 @@ for(const [id,{file}] of Object.entries(fortressManifest)){
  frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
 fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
+// Portões de pedra usados como ilustração da Muralha nos painéis (assets/muralhas guarda a coleção completa).
+for(let n=4;n<=10;n++){
+ const id='portao_'+n,src='assets/muralhas/portao-'+n+'.png',dst='out/textures/'+id+'.webp'
+ if(!fs.existsSync(dst)||fs.statSync(src).mtimeMs>fs.statSync(dst).mtimeMs)
+   execFileSync('convert',[src,'-resize','340x340>','-strip','-quality','92','-define','webp:alpha-quality=100',dst])
+ frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
+}
+// Cidade pintada: ladrilhos prontos de assets/cidade/acabamento.py e uma visão geral pequena.
+for(const f of fs.readdirSync('assets/cidade/frames').sort()){
+ const id=f.slice(0,-5);fs.copyFileSync('assets/cidade/frames/'+f,'out/textures/'+f)
+ frames[id]='data:image/webp;base64,'+fs.readFileSync('assets/cidade/frames/'+f).toString('base64')
+}
 const valleyManifest=JSON.parse(fs.readFileSync('assets/vale-interno/manifest.json'))
 if(Object.keys(valleyManifest).length!==24)throw Error('Atlas Vale interno incompleto')
 for(const [id,{file}] of Object.entries(valleyManifest)){
@@ -246,5 +264,12 @@ for(const [id,{file}] of Object.entries(valleyManifest)){
  if(!fs.existsSync(dst)||fs.statSync(src).mtimeMs>fs.statSync(dst).mtimeMs)
    execFileSync('convert',[src,'-strip','-quality','91','-define','webp:alpha-quality=100',dst])
  frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
+}
+// Arte que só serve de matéria-prima para a pintura da cidade, ou que ficou sem uso, não vai para o jogo.
+const FORA=require('./arte-fora.cjs')
+for(const id of Object.keys(frames))if(FORA.test(id))delete frames[id]
+// Seis pinturas congeladas: usam o arquivo já codificado para o pacote sair idêntico em qualquer ImageMagick.
+for(const f of fs.readdirSync('assets/imagens-fixas').sort()){
+ const id=f.slice(0,-5);if(Object.hasOwn(frames,id))frames[id]='data:image/webp;base64,'+fs.readFileSync('assets/imagens-fixas/'+f).toString('base64')
 }
 fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')

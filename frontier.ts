@@ -18,7 +18,8 @@ function owner(w, p) {
 }
 function fortGuard(w, p) {
   let d = owner(w, p)?.estates.lands.find((v) => same(v.p, p))
-  let a = guard(p)
+  const regiao=regionInfo(p).guarda
+  let a = guard(p).map(v=>Math.round(v*regiao))
   if (d) a[0] += d.rank * 6
   return a
 }
@@ -44,6 +45,7 @@ function inform(b, t, kind, p) {
   b.v++
 }
 function pact(a, b, t) {
+  if(a.naps?.includes(b.region.clan))return true
   let x = a.estates.treaty
   return x && same(x.p, b.base) && x.until > t
 }
@@ -93,18 +95,25 @@ function frontierOrder(w, b, type, i, p, n) {
       f.rank++
       break
     }
+    case 'offer': {
+      check(n===0||n===1,'INVALID')
+      answerOffer(w,b,p,n===1)
+      break
+    }
     case 'pact': {
       check(d && d !== b && !d.human && !allied(b, d) && b.levels[14] > 0, 'REQUIREMENT')
       check(![d, b].some((x) => x.estates.treaty?.until > w.t), 'TREATY')
       check(
         ![d, b].some((x) =>
           x.jobs.some(
-            (j) => j.action === 'raid' && j.kind === 'out' && same(j.p, x === b ? d.base : b.base),
+            (j) => hostile(j.action) && j.kind === 'out' && same(j.p, x === b ? d.base : b.base),
           ),
         ),
         'TREATY',
       )
-      spend(b, [0, 120, 0, 25], 'Tratado')
+      const terms=pactTerms(w,b,d)
+      check(!terms.motivo,'PACT_REFUSED')
+      spend(b, terms.cost, 'Tratado')
       let until = w.t + 1800000 * b.levels[14]
       b.estates.treaty = { p: d.base, until }
       d.estates.treaty = { p: b.base, until }

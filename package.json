@@ -1,0 +1,12 @@
+{
+  "name": "coroas-de-ferro",
+  "version": "0.60.0",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "build": "bash build.sh",
+    "test": "bash ferramentas/testar.sh motor",
+    "test:tudo": "bash ferramentas/testar.sh tudo"
+  },
+  "devDependencies": { "@napi-rs/canvas": "1.2.1" }
+}

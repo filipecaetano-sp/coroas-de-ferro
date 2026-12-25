@@ -15,7 +15,12 @@ function initial(t: number) {
     id: 0,
     r: [1500, 1500, 600, 200],
     levels: names.map((_, i) => +[0, 2, 4, 13].includes(i)),
+    foodCarry: 0,
+    tier: [1,1,1,1],
+    traps: 0,
+    branch: [0,0,0],
     stock: zero(),
+    held: names.map(()=>0),
     stockCarry: zero(),
     army: [20, 0, 0, 0],
     hurt: zero(),
@@ -27,7 +32,7 @@ function initial(t: number) {
     won: false,
     returned: false,
     second: false,
-    tech: [0, 0, 0],
+    tech: research.map(()=>0),
     jobs: [] as any[],
     mail: [] as any[],
     ledger: [] as any[],
@@ -52,23 +57,88 @@ function storageAt(l){
   return l<=5 ? 2000+1000*l : l<=10 ? Math.floor(7000*1.55**(l-5)) :
     Math.floor(7000*1.55**5*(1+(l-10)/5)**2)
 }
-const cap = s => storageAt(s.levels[4]),
-  beds = s => 20*s.levels[3]+Math.max(0,s.levels[3]-10)*15,
-  rate10 = (s,i) => {
-    const l=s.levels[[1,5,6,7][i]]
-    return Math.round(l*(s.pioneer?ECONOMY.pioneerRates:[720,900,540,360])[i]*10*(1+economyBonus(s.tech[1]))*(1+Math.max(0,l-10)*ECONOMY.advancedProductionGrowth))
-  },
+function protectedAt(l){
+  return !l?0:l<=5 ? 2000+1000*l : l<=10 ? Math.floor(7000*1.55**(l-5)) : Math.floor(7000*1.55**5*(1+(l-10)/5)**2)
+}
+// O estoque da cidade não tem teto (como na referência); o armazém define quanto fica protegido.
+const cap = s => 1e12,
+  beds = s => Math.floor(slotsOf(3).reduce((a,i)=>a+HOSPITAL_BEDS*(s.levels[i]||0),0)*(1+RULES.maestria.leitosPorNivel*(s.tech?.[14]||0))),
+  rate10 = (s,i) => Math.round(baseRate(s,i)*10*(1+modifierSum(s,'producao'))),
   rate = (s,i) => rate10(s,i)/10
+// Teto da produção acumulada: 10 horas das construções produtoras.
+function produceCap(s,i){return Math.floor(rate(s,i)*BALANCE.hoursStored)}
+// Produção por construção: cada produtor acumula o próprio estoque (s.held, em recurso/3.600.000)
+// até o teto de 10 h. s.stock continua sendo o total por recurso.
+const HOURU=3600000
+function unitRate10(s,i){return unitRate(typeOf(i),s.levels[i]||0)*10*(1+modifierSum(s,'producao'))}
+function unitCap(s,i){return Math.floor(HOURU*unitRate10(s,i)*BALANCE.hoursStored/10)}
+// Os lotes produtores nunca mudam: calculados uma vez (a simulação chama isto milhares de vezes).
+const PRODUCER_SLOTS=[0,1,2,3].map(k=>names.map((_,i)=>i).filter(i=>PRODUCES[typeOf(i)]===k))
+function producers(s,k){const a:number[]=[];for(const i of PRODUCER_SLOTS[k])if(s.levels[i]>0)a.push(i);return a}
+function balanceHeld(s){
+  for(let k=0;k<4;k++){
+    let sum=0,built=0
+    for(const i of PRODUCER_SLOTS[k]){
+      if(s.levels[i]>0){sum+=s.held[i];built++}else s.held[i]=0
+    }
+    const total=s.stock[k]
+    if(!built||total===sum)continue
+    const units=producers(s,k)
+    // As sobras de arredondamento também são repartidas: sem isso soma e total nunca fechavam e este
+    // ajuste caro se repetia a cada passo da simulação.
+    if(sum>total){
+      let left=total
+      for(const i of units){s.held[i]=Math.floor(s.held[i]*(total/sum));left-=s.held[i]}
+      for(const i of units)if(left>0&&s.held[i]<unitCap(s,i)){const n=Math.min(left,unitCap(s,i)-s.held[i]);s.held[i]+=n;left-=n}
+      continue
+    }
+    // Estoque sem dono (save antigo, demolição, concessão): vai para quem tem espaço.
+    const room=units.map(i=>Math.max(0,unitCap(s,i)-s.held[i]))
+    let free=0;for(const v of room)free+=v
+    const give=Math.min(total-sum,free)
+    if(give>0){
+      let left=give
+      units.forEach((i,n)=>{const v=Math.min(left,room[n],Math.floor(give*(room[n]/free)));s.held[i]+=v;room[n]-=v;left-=v})
+      units.forEach((i,n)=>{if(left>0&&room[n]>0){const v=Math.min(left,room[n]);s.held[i]+=v;left-=v}})
+    }
+  }
+}
+// Área de trabalho reaproveitada: a produção é o trecho mais repetido da simulação e não deve alocar.
+const RATE_SCRATCH:number[]=[]
 function accrueStock(s,end) {
-  const elapsed=Math.max(0,end-s.t), ceiling=3600000*cap(s)
-  s.stock=s.stock.map((value,i)=>{
-    const r=rate10(s,i),carry=s.stockCarry[i]
-    // Compare before multiplying, including very long periods offline.
-    if(value>=ceiling||(r>0&&elapsed>=Math.ceil((10*(ceiling-value)-carry)/r))){s.stockCarry[i]=0;return ceiling}
-    const increment=elapsed*r+carry
-    s.stockCarry[i]=increment%10
-    return value+Math.floor(increment/10)
-  })
+  // Bônus de produção que termina no meio do intervalo: acumula em dois trechos, também offline.
+  const fimBonus=s.buffs?.producao||0
+  if(fimBonus>s.t&&fimBonus<end)accrueStock(s,fimBonus)
+  const elapsed=Math.max(0,end-s.t)
+  balanceHeld(s)
+  // O bônus de produção é o mesmo para todos os lotes: calculado uma vez por passo.
+  const bonus=1+modifierSum(s,'producao')
+  const rates=RATE_SCRATCH
+  for(let k=0;k<4;k++){
+    const units=PRODUCER_SLOTS[k]
+    let gross=0
+    for(let n=0;n<units.length;n++){const i=units[n],l=s.levels[i];rates[n]=l>0?unitRate(typeOf(i),l)*10*bonus:0;gross+=rates[n]}
+    const net=gross-(k===1?10*upkeepPerHour(s):0)
+    s.stockCarry[k]=0
+    if(net<0){
+      // Consumo das tropas: sai primeiro do que falta recolher, depois da reserva. Ninguém morre.
+      const need=Math.floor(elapsed*-net/10),taken=Math.min(s.stock[k],need),rest=need-taken+(s.foodCarry||0)
+      s.foodCarry=rest%HOURU
+      s.r[1]=Math.max(0,s.r[1]-Math.floor(rest/HOURU))
+      s.stock[k]-=taken
+      continue
+    }
+    if(!(net>0))continue
+    for(let n=0;n<units.length;n++){
+      if(!rates[n])continue
+      const i=units[n],have=s.held[i],top=Math.floor(HOURU*rates[n]*BALANCE.hoursStored/10)
+      if(have>=top)continue
+      const next=Math.min(top,have+Math.floor(elapsed*rates[n]*(net/gross)/10))
+      s.held[i]=next
+      s.stock[k]+=next-have
+    }
+  }
+  balanceHeld(s)
   s.t=end
   syncActivity(s)
   syncStrategy(s)
@@ -114,19 +184,29 @@ function armyCommitted(s){
   return sum(s.army)+sum(s.hurt)+s.region.loan+sum(s.jobs.filter(j=>j.p||j.kind==='train'||j.kind==='heal').flatMap(j=>[...(j.a||[]),...(j.wounds||[])]))
 }
 function armySpace(s){return Math.max(0,armyCapacity(s)-armyCommitted(s))}
-function healMax(s){return Math.min(sum(s.hurt),Math.floor(s.r[1]/4))}
-function healPlan(n){return {cost:[0,n*4,0,0],sec:n*2}}
+// Os feridos são tratados na ordem das classes; o custo é uma fração do treino no degrau atual.
+function healCost(s,n){
+  const c=[0,0,0,0];let rest=n
+  s.hurt.forEach((v,u)=>{const q=Math.min(v,rest);rest-=q;if(q)payable(s,TRAIN_COST[u]).forEach((x,k)=>c[k]+=x*q*tierPrice(tierOf(s,u))*RULES.tropa.curaFracao)})
+  return c.map(v=>Math.max(0,Math.ceil(v-1e-9)))
+}
+function healMax(s){
+  let lo=0,hi=sum(s.hurt)
+  while(lo<hi){const m=Math.ceil((lo+hi)/2);if(healCost(s,m).every((v,k)=>v<=s.r[k]))lo=m;else hi=m-1}
+  return lo
+}
+function healPlan(n,s){return {cost:s?healCost(s,n):[0,n*4,0,0],sec:s?Math.ceil(n*2*studyFactor(s,'heal')):n*2}}
 function stockFullHours(s,i){
   const r=rate(s,i)
-  return r>0?Math.max(0,(cap(s)-s.stock[i]/3600000)/r):Infinity
+  return r>0?Math.max(0,(produceCap(s,i)-s.stock[i]/3600000)/r):Infinity
 }
 function funding(s,c){
   // Simulated financing by existing stock/reserve and further production.
   // If the resource cannot fit, it must be unlocked first, never "wait forever".
   const missing=c.map((v,k)=>Math.max(0,v-s.r[k]))
-  const available=c.map((v,k)=>Math.max(0,Math.min(cap(s)-s.r[k],Math.floor(s.stock[k]/3600000)+Math.min(s.pending[k],cap(s)-s.r[k]))))
+  const available=c.map((v,k)=>Math.floor(s.stock[k]/3600000)+s.pending[k])
   const remaining=missing.map((v,k)=>Math.max(0,v-available[k]))
-  const hours=c.map((v,k)=>v>cap(s)?Infinity:remaining[k]>0?(rate(s,k)>0?remaining[k]/rate(s,k):Infinity):0)
+  const hours=c.map((v,k)=>remaining[k]>0?(rate(s,k)>0?remaining[k]/rate(s,k):Infinity):0)
   return {missing,available,remaining,hours,eta:Math.max(...hours)}
 }
 function nextInvestment(s,target=0){
@@ -163,7 +243,6 @@ function demolitionBlock(s,i,finishing=false){
     (schools.includes(i)&&s.jobs.some(j=>j.kind==='train'&&schools[j.i]===i)))return 'Conclua a atividade deste edifício primeiro.'
   const shadow={...s,levels:s.levels.slice()};shadow.levels[i]=target
   if(s.tech.some((n,k)=>n>researchLimit(shadow,k)))return 'Este nível é necessário para manter as pesquisas.'
-  if(i===4&&(s.r.some(n=>n>cap(shadow))||s.stock.some(n=>n>3600000*cap(shadow))))return 'O estoque ultrapassaria a nova capacidade.'
   if(armyCapacity(shadow)<armyCapacity(s)&&armyCommitted(s)>armyCapacity(shadow))return 'O exército excederia a nova capacidade.'
   if(i===3&&beds(shadow)<sum(s.hurt)+s.region.reserved+sum(s.jobs.flatMap(j=>j.wounds||(j.kind==='heal'?j.a:[]))))return 'Não há leitos suficientes.'
   if(i===14&&s.estates.lands.length>territoryLimit(shadow))return 'O limite de territórios seria excedido.'
@@ -189,7 +268,7 @@ function demolitionPlan(s,i){
   const preview={...s,levels:s.levels.slice()};preview.levels[i]--
   return {target:preview.levels[i],sec:Math.max(15,Math.min(14400,Math.ceil(plan(preview,i).sec*.12)))}
 }
-function trainingLimit(s,u){return Math.min(1000,100+Math.max(0,s.levels[schools[u]]-5)*25)}
+function trainingLimit(s,u){return Math.max(Math.min(1000,100+Math.max(0,s.levels[schools[u]]-5)*25),Math.floor(armyCapacity(s)*RULES.tropa.loteParcela))+tentBonus(s)[0]}
 function marchLimit(s){return Math.min(3,1+s.tech[0])}
 function doctrineBonus(n){return .05*Math.min(10,n)+.025*Math.max(0,n-10)}
 function logisticsExtra(n){return Math.max(0,n-2)}
@@ -197,6 +276,7 @@ function castleRank(l){return l<=10?'Fundação':l<=20?'Expansão':l<=30?'Domín
 function talentLimit(s){return Math.min(TALENT_MAX,4+Math.floor(Math.max(0,s.levels[0]-5)/2))}
 function talentXP(rank){return rank<=4?20*rank:80+30*(rank-4)*(rank-3)/2}
 function collectable(s,i) {return Math.max(0,Math.min(Math.floor(s.stock[i]/3600000),cap(s)-s.r[i]))}
+function collectableUnit(s,i){const k=PRODUCES[typeOf(i)];return k===undefined?0:Math.max(0,Math.min(Math.floor(s.held[i]/3600000),collectable(s,k)))}
 function compactHistory(s){ s.mail=s.mail.slice(0,200); s.ledger=s.ledger.slice(-300) }
 function quest(s) {
   if (s.pioneer) return chapter(s)
@@ -222,99 +302,58 @@ function lateCastleNeeds(n) {
   return [...new Map(req.map(([i,l])=>[i,[i,Math.max(l,...req.filter(x=>x[0]===i).map(x=>x[1]))]])).values()]
 }
 function lateFactor(n){return (1+(n-9)/5)**2}
-function advancedPlan(s,i){
-  const n=s.levels[i],base=costs[i],starter={1:[45,0,0,0],5:[65,0,0,0],6:[60,35,0,0],12:[110,75,45,0]}
-  const c=i?(starter[i]||base).slice(0,4).map(v=>Math.round(v*1.85**4*1.5*1.55**4*lateFactor(n)*(1+(n-9)*ECONOMY.advancedCostGrowth*.6))):
-    [6500,5800,4800,2300].map(v=>Math.round(v*1.52**4*lateFactor(n)*(1+(n-9)*ECONOMY.advancedCostGrowth)))
-  const req=i?[[0,n+1]]:lateCastleNeeds(n)
-  // Require sufficient storage for the order instead of displaying an impossible cost.
-  if(i!==4){let l=0;while(l<MAX_LEVEL&&storageAt(l)<Math.max(...c))l++;if(l>0)req.push([4,l])}
-  // Any paid resource can be sustainably produced, even after unbalanced early upgrades.
-  for(const [k,j] of [1,5,6,7].entries())if(c[k]>0&&j!==i)req.push([j,1])
-  return {cost:c,sec:Math.round((i?(72+Math.ceil((n-9)*([1,5,6,7].includes(i)?1:1.5))):168+Math.ceil((n-9)*7))*3600*(s.pioneer?1:Math.min(1,.045+.025*(n-10)))),
-    req:[...new Map(req.map(([k,l])=>[k,[k,Math.max(l,...req.filter(x=>x[0]===k).map(x=>x[1]))]])).values()].filter(([k,l])=>s.levels[k]<l)}
-}
 function plan(s,i){
-  const d=basePlan(s,i),req=d.req.slice()
-  if(i!==4 && d.sec>0){let l=0;while(l<MAX_LEVEL&&storageAt(l)<Math.max(...d.cost))l++;if(s.levels[4]<l&&!req.some(x=>x[0]===4&&x[1]>=l))req.push([4,l])}
-  return {...d,req,sec:royalTime(s,'build',d.sec)}
+  const n=s.levels[i]
+  if(n>=MAX_LEVEL)return {cost:zero(),sec:0,req:[] as number[][]}
+  const type=typeOf(i),d=levelCost(type,n+1)
+  const req=typeRequirements(type,n+1).filter(([k,l])=>bestLevel(s,k)<l)
+  const trava=castleLock(s,i)
+  if(trava){const k=req.findIndex(x=>x[0]===0);if(k<0)req.unshift([0,trava]);else req[k]=[0,Math.max(trava,req[k][1])]}
+  return {cost:d.cost,sec:royalTime(s,'build',d.sec),req}
 }
-function basePlan(s, i) {
-  if (s.levels[i]>=MAX_LEVEL) return {cost:zero(),sec:0,req:[]}
-  if (s.levels[i]>=10) return advancedPlan(s,i)
-  if (s.pioneer) return pioneerPlan(s, i)
-  let n = s.levels[i],
-    a = costs[i],
-    e = i ? n : n - 1
-  const c=a.slice(0,4).map(v=>Math.round(v*1.6**e)),req=(i?[[0,Math.max(n+1,a[5])]]:(n>=5?lateCastleNeeds(n):needs[n])||[]).map(x=>x.slice())
-  if(i!==4){let l=0;while(l<MAX_LEVEL&&storageAt(l)<Math.max(...c))l++;if(l>0)req.push([4,l])}
-  return {cost:c,sec:Math.round(a[4]*1.45**e),req:req.filter(([b,l])=>s.levels[b]<l)}
+// Pedra e ferro só entram em custos depois que a produção existe; antes, viram madeira.
+function payable(s,c){
+  c=c.slice()
+  for(const [k,t] of [[2,6],[3,7]])if(!bestLevel(s,t)){c[0]+=c[k];c[k]=0}
+  return c
 }
-function researchLimit(s,i){return i===0?(s.levels[8]>=5?2+Math.floor(Math.max(0,s.levels[8]-10)/5):Math.min(1,s.levels[8])):s.levels[8]}
+function researchLimit(s,i){if(i>=10){const req=RULES.maestria.requisitos[i-10];return s.levels[8]<req?0:Math.min(10,s.levels[8]-req+1)}if(i>=3)return Math.min(10,Math.floor(s.levels[8]/(i===5?3:2)));return i===0?(s.levels[8]>=5?2+Math.floor(Math.max(0,s.levels[8]-10)/5):Math.min(1,s.levels[8])):s.levels[8]}
 function techPlan(s,i){
   const rank=s.tech[i]
-  if(!s.pioneer&&rank<10)return {cost:[90,100,40,10],sec:royalTime(s,'tech',24)}
+  if(i>=10){const m=RULES.maestria,f=m.crescimento**rank;return {cost:payable(s,m.custoBase.map(v=>Math.round(v*f))),sec:royalTime(s,'tech',m.tempoBase+m.tempoPasso*rank),storage:0}}
+  if(!s.pioneer&&rank<10)return {cost:payable(s,[90,100,40,10]),storage:0,sec:royalTime(s,'tech',24)}
   const factor=rank<10?1.45**rank:1.45**9*lateFactor(rank)
   const sec=rank<10?[600,1800,5400,10800,21600,43200,64800,86400,108000,129600][rank]:129600+(rank-9)*10800
-  const cost=[90,100,40,10].map(v=>Math.round(v*factor));let storage=0;while(storage<MAX_LEVEL&&storageAt(storage)<Math.max(...cost))storage++;return {cost,sec:royalTime(s,'tech',sec),storage}
+  return {cost:payable(s,[90,100,40,10].map(v=>Math.round(v*factor))),sec:royalTime(s,'tech',sec),storage:0}
 }
 function rallyDelay(s){return Math.max(3,15-2*s.levels[15])}
+const TRAIN_COST=[[5, 10, 0, 0],[8, 9, 0, 1],[9, 14, 0, 3],[14, 10, 4, 5]]
 function train(s, u, n) {
   return {
-    cost: [5, 10, 0, 0].map(
-      (_, i) =>
-        [
-          [5, 10, 0, 0],
-          [8, 9, 0, 1],
-          [9, 14, 0, 3],
-          [14, 10, 4, 5],
-        ][u][i] * n,
-    ),
-    sec: royalTime(s,'train',Math.ceil((n*(2+u)*(1+Math.max(0,s.levels[0]-5)*.5))/(1+.2*(s.levels[schools[u]]-1)))),
+    cost: payable(s,TRAIN_COST[u]).map(v=>Math.round(v*n*tierPrice(tierOf(s,u)))),
+    sec: royalTime(s,'train',Math.ceil((n*(2+u)*tierPrice(tierOf(s,u))*(1+Math.max(0,s.levels[0]-5)*.5))/((1+.2*(s.levels[schools[u]]-1))*(1+tentBonus(s)[1])))),
   }
 }
 function check(ok, code = 'INVALID') {
   if (!ok) throw Error(code)
 }
+// Telemetria local: quem hospeda o motor pode observar o fluxo de recursos; o motor não depende disso.
+let flowWatcher = null
+function watchFlows(f) { flowWatcher = f }
 function book(s, d, cause) {
   s.r = s.r.map((v, i) => v + d[i])
   s.ledger.push({ t: s.t, d, cause })
+  if (flowWatcher) flowWatcher(d, cause)
 }
 function credit(s, d, cause) {
   let a = d.map((v, i) => Math.min(v, cap(s) - s.r[i]))
   book(s, a, cause)
   a.forEach((v, i) => (s.pending[i] += d[i] - v))
 }
-function fight(a, b, bonus = 0, wall = 0, defense = 0, formation=0, defenderFormation=0) {
-  const fs=[activeFormation(a,formation),activeFormation(b,defenderFormation)]
-  let hp = [a, b].map((ar) => ar.map((n, i) => n * stats[i][2])),
-    rounds = 0
-  const count = (h) => h.map((v, i) => Math.ceil(v / stats[i][2]))
-  while (rounds < 30 && hp.every((h) => sum(h) > 0)) {
-    let next = hp.map((h) => h.slice())
-    rounds++
-    hp.forEach((h, k) =>
-      count(h).forEach((n, i) => {
-        if (!n) return
-        let target = (i === 2 ? [1, 0, 2, 3] : [0, 2, 1, 3]).find((j) => hp[1 - k][j] > 0)
-        let adv = [2, 0, 1, -1][i] === target || (i === 3 && wall && k === 0)
-        let damage = Math.max(
-          1,
-          Math.floor(
-            (n * stats[i][0] * (1 + (adv ? 0.2 : 0) + (k ? defense : bonus)) * 10 * formationDamage(fs[k],i,k?0:wall)*formationReceived(fs[1-k],target)) /
-              (10 + stats[target][1] + (k || i === 3 ? 0 : wall)),
-          ),
-        )
-        next[1 - k][target] = Math.max(0, next[1 - k][target] - damage)
-      }),
-    )
-    hp = next
-  }
-  return { win: !sum(hp[1]) && sum(hp[0]) > 0, left: count(hp[0]), enemy: count(hp[1]), rounds, formation:fs[0], defenderFormation:fs[1] }
-}
 function guard(p) {
   let a = tile(p)
-  return same(p, first) ? [8, 0, 0, 0] : [10 * a.l, 3 * a.l, a.l - 1, 0]
+  // Menos arqueiros que antes do ajuste da classe: o acampamento mantém a mesma força contra infantaria.
+  return same(p, first) ? [8, 0, 0, 0] : [10 * a.l, 2 * a.l, a.l - 1, 0]
 }
 function distance(p, base = home) {
   return Math.hypot(p[0] - base[0], p[1] - base[1])
@@ -337,31 +376,37 @@ function finish(s, j, w = s) {
     if(!s.demolitionPeaks)s.demolitionPeaks=names.map(()=>0)
     s.demolitionPeaks[i]=Math.max(s.demolitionPeaks[i],s.levels[i])
     s.levels[i]--
-    if(s.layout&&!s.levels[i])s.layout[i]=null
+    if(s.layout&&!s.levels[i])releaseLot(s,i)
     book(s,zero(),'Demolição concluída · '+names[i]);return
   }
   if (kind === 'build') {
     const rebuilt=(s.demolitionPeaks?.[i]||0)>=s.levels[i]+1
     if (!rebuilt && i === 1 && !s.levels[1]) s.stock[0] += 60 * 3600000
-    if (!rebuilt && s.pioneer && !s.levels[i] && [5, 6].includes(i))
-      s.stock[i === 5 ? 1 : 2] += (i === 5 ? 115 : 55) * 3600000
+    if (!rebuilt && s.pioneer && !s.levels[i] && i===5) s.stock[1] += 115 * 3600000
     s.levels[i]++
-    if(!rebuilt){addLordXP(s,buildXP(i,s.levels[i]));recordActivity(s,1,1)}
+    if(!rebuilt){addLordXP(s,buildXP(i,s.levels[i]));recordActivity(s,1,1);bump(s,'obras',1)}
   }
-  if (kind === 'tech') {s.tech[i]++;addLordXP(s,researchXP(s.tech[i]));recordActivity(s,3,1)}
+  if (kind === 'tech') {s.tech[i]++;addLordXP(s,researchXP(s.tech[i]));recordActivity(s,3,1);bump(s,'pesquisa',1)}
+  if (kind === 'trap') s.traps += j.n
+  if (kind === 'forge') { finishForge(s, j); return }
   if (kind === 'train' || kind === 'heal') {
     a.forEach((n, k) => (s.army[k] += n))
+    bump(s, kind === 'train' ? 'treino' : 'cura', sum(a))
     if (kind === 'train') {s.trained += a[0];recordActivity(s,2,sum(a))}
     else {s.healed += sum(a);recordActivity(s,2,sum(a))}
   }
   if (kind === 'hold') {
+    if (j.rallyHost) { launchRally(w, s, j); s.jobs.push(j); return }
+    delete j.capital
     back(s, j, j.duration)
     if(j.action==='gather')report(s,j,'Coleta realizada')
     return
   }
   if (kind === 'out') {
+    if (j.action === 'send') { deliverTrade(w, s, j); return }
+    if (j.action === 'wrally') { resolveRally(w, s, j); return }
     if (j.action === 'capital') {
-      contest(w, s, j)
+      contest(w, s, j, j.rally ? rallyMembers(w, s, j.rally) : [])
       return
     }
     if (town(w,p)) {
@@ -391,7 +436,7 @@ function finish(s, j, w = s) {
     else if (j.action === 'attack') {
       let bonus = attackSkill(s, j),
         wall = target.k === 5 ? 5 : 0
-      let result = fight(a, j.guard, bonus, wall,0,j.formation||0)
+      let result = fight(a, j.guard, bonus, wall,0,j.formation||0,0,combatKit(s))
       j.battle = { ...result, bonus, wall, rules: 1 }
       title = result.win ? 'Vitória' : 'Derrota'
       let space = freeBeds(s)
@@ -415,19 +460,24 @@ function finish(s, j, w = s) {
         w.used[String(p)] = s.t + (j.challenge?challengeCooldown(j.challenge):300000)
       }
     } else if (j.action === 'gather') {
-      j.loot[target.k] = gatheringAmount(s,p,j)
-      const harvest=gatheringSeconds(s,j.loot[target.k])*1000
+      const taken = Math.min(gatheringAmount(s,p,j), nodeStock(w,p,s.t))
+      j.loot[target.k] = taken
+      if (taken) drawNode(w,p,taken,s.t)
+      const harvest=gatheringSeconds(s,j.loot[target.k],territoryBonus(w,s,p))*1000
       w.used[String(p)] = s.t + harvest + ms + 60000
       if(harvest){
         j.kind='hold';j.duration=ms;j.start=s.t;j.end=s.t+harvest
         delete j.motionAt;delete j.motionFraction;delete j.travelDuration
         s.jobs.push(j);return
       }
-      title = 'Coleta realizada'
+      title = taken ? 'Coleta realizada' : 'Ponto esgotado · retorno'
     }
     if (target.k === 5 && j.battle?.win) {
-      title = annex(w,s,j)?'Fortaleza conquistada':'Vitória · limite de territórios'
+      const anexou=annex(w,s,j)
+      if(anexou)registrarConquista(s,p)
+      title = anexou?'Fortaleza conquistada':'Vitória · limite de territórios'
     }
+    if((target.k===4||target.k===5)&&j.action!=='scout'&&j.battle?.win&&!special){const achado=claimSite(s,p);if(achado)j.found=achado}
     back(s, j, ms)
     report(s, j, title)
   } else if (kind === 'back') {
@@ -436,6 +486,8 @@ function finish(s, j, w = s) {
       s.hurt[k] += j.wounds?.[k] || 0
     })
     if (j.partner) restorePartner(w, j)
+    if (j.load) credit(s, j.load, 'Mercado · devolução')
+    if (j.action === 'gather') bump(s, 'coleta', sum(j.loot || zero()))
     if (j.battle || sum(j.loot || zero())) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER,s.region.xp[officers.indexOf(j.q)]+(j.battle?.win ? 10 : 5))
     if (j.loot) credit(s, j.loot, 'Retorno')
     if(j.frac===undefined && (j.guard||j.battle||sum(j.loot||zero())) && j.action!=='assist'){recordActivity(s,4,1);if(j.battle?.win)recordActivity(s,5,1);if(j.action==='gather'&&sum(j.loot||zero()))recordActivity(s,7,sum(j.loot))}
@@ -450,7 +502,7 @@ function advance(s, t, w = s) {
     accrueStock(s,end)
   }
   if (t < s.t) return
-  const order = ['build', 'tech', 'train', 'heal', 'back', 'hold', 'out']
+  const order = ['build', 'tech', 'train', 'heal', 'trap', 'forge', 'back', 'hold', 'out']
   s.jobs.sort((a, b) => a.end - b.end || order.indexOf(a.kind) - order.indexOf(b.kind) || a.id - b.id)
   while (s.jobs.length && s.jobs[0].end <= t) {
     let j = s.jobs.shift()
@@ -461,15 +513,17 @@ function advance(s, t, w = s) {
   }
   tick(t)
 }
-function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot, item, formation=0, challenge=0 }: any, w = s) {
+function act(s: State, type: string, payload: any, w = s) {
+  check(payload&&typeof payload==='object','INVALID')
+  let { i, n, a, p, action, confirm, officer, lot, item, formation=0, challenge=0, post=0 } = payload
   check(i === undefined || Number.isSafeInteger(i))
   if (p !== undefined)
     check(
       Array.isArray(p) && p.length === 2 && p.every((k) => Number.isInteger(k) && k >= 0 && k < size),
     )
   if (type === 'march') check(Array.isArray(a) && Array.isArray(p))
-  if (['build', 'tech', 'train', 'gear', 'talent', 'join'].includes(type))
-    check(i >= 0 && i < { build: names.length, tech: 3, train: 4, gear: 3, talent: 3, join: 2 }[type])
+  if (['build', 'tech', 'train', 'talent', 'promote', 'specialize'].includes(type))
+    check(i >= 0 && i < { build: names.length, tech: research.length, train: 4, promote: 4, specialize: 3, talent: 3 }[type])
   const busy = (q) => s.jobs.some((j) => j.q === q)
   function add(kind, q, { cost, sec }, extra = {}) {
     check(!busy(q), 'QUEUE_BUSY')
@@ -486,11 +540,15 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
   }
   switch (type) {
     case 'formation': check(validFormation(i),'INVALID');s.strategy.formation=i;break
+    case 'send': case 'rallyStart': case 'rallyJoin': case 'rallyCancel': case 'rallyLeave': case 'contract': case 'wish': case 'wishPaid':
+      structureOrder(w,s,type,payload);break
+    case 'equip': case 'unequip': case 'forge': case 'enhance': case 'salvage': case 'combine':
+      equipmentOrder(s,type,payload,w);break
     case 'allianceBuy': buyAlliance(s,i,n);break
     case 'royalAppoint': royalOrder(w,s,i,p,n);break
     case 'capitalWithdraw': withdrawCapital(w,s);break
     case 'useItem':
-      applyItem(s,item,n,i,w)
+      applyItem(s,item,n,i,w,p)
       break
     case 'claimLord':
       claimLord(s)
@@ -509,15 +567,17 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
     case 'fortify':
     case 'supply':
     case 'pact':
+    case 'offer':
       frontierOrder(w, s, type, i, p, n)
       break
     case 'signup':
       signup(w, s)
       break
-    case 'gear':
+     
+    case 'join':case 'allyCreate':case 'allyRequest':case 'allyWithdraw':case 'allyLeave':case 'allyAccept':case 'allyReject':case 'allyInvite':case 'allyAnswer':case 'allyKick':case 'allyRole':case 'allyTransfer':case 'allyOpen':case 'allyDiplomacy':
+      allianceOrder(w,s,type,payload);break
     case 'talent':
     case 'repair':
-    case 'join':
     case 'support':
     case 'give':
     case 'help':
@@ -537,9 +597,10 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
       check(s.levels[i] < MAX_LEVEL && !d.req.length, 'REQUIREMENT')
       const q=freeBuildQueue(s)
       check(q&&!s.jobs.some(j=>j.kind==='build'&&j.i===i),'QUEUE_BUSY')
-      if (s.layout && !s.levels[i]) check(parcelFit(s, i, lot), 'PARCEL')
+      // Quem administra sem planta desenhada (rivais) segue a mesma conta de lotes.
+      if (!s.levels[i]) check(s.layout ? placeFit(s, i, lot) : i === 0 || i === 12 || lotRoom(s, i).cabe, 'PARCEL')
       add(type, q, d)
-      if (s.layout && !s.levels[i]) s.layout[i] = [...lot]
+      if (s.layout && !s.levels[i]) s.layout[i] = lot
       break
     }
     case 'relocate': {
@@ -550,8 +611,8 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
           !s.jobs.some((j) => j.kind === 'build' && j.i === i),
         'REQUIREMENT',
       )
-      check(parcelFit(s, i, lot), 'PARCEL')
-      s.layout[i] = [...lot]
+      check(placeFit(s, i, lot), 'PARCEL')
+      s.layout[i] = lot
       break
     }
     case 'train': {
@@ -563,9 +624,14 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
       break
     }
     case 'tech': {
-      check(s.tech[i] < researchLimit(s,i),'REQUIREMENT')
-      const d=techPlan(s,i);check(s.levels[4]>=(d.storage||0),'REQUIREMENT')
+      check(s.tech[i] < researchLimit(s,i)&&!researchMissing(s,i).length,'REQUIREMENT')
+      const d=techPlan(s,i)
       add(type,type,d)
+      break
+    }
+    case 'trap': {
+      check(s.levels[12]&&Number.isSafeInteger(n)&&n>0&&n<=trapCapacity(s)-s.traps,'REQUIREMENT')
+      add('trap','trap',trapPlan(s,n),{n})
       break
     }
     case 'heal': {
@@ -575,8 +641,53 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
       check(qty<=healMax(s),'INSUFFICIENT_RESOURCES')
       let rest=qty
       const treated=s.hurt.map(v=>{const take=Math.min(v,rest);rest-=take;return take})
-      add(type,type,healPlan(qty),{a:treated})
+      add(type,type,healPlan(qty,s),{a:treated})
       s.hurt=s.hurt.map((v,k)=>v-treated[k])
+      break
+    }
+    case 'finish': {
+      const j=s.jobs.find(m=>m.id===i)
+      check(freeFinish(s,j),'REQUIREMENT')
+      j.end=s.t
+      break
+    }
+    case 'goal': {
+      check(Number.isInteger(i)&&i>=0&&i<GOALS.length)
+      const m=goalState(s,i)
+      check(m.pronta,'REQUIREMENT')
+      s.goals=GOALS.map((_,k)=>s.goals?.[k]||0);s.goals[i]++
+      s.inventory={...s.inventory,[m.item]:Math.min(itemLimit,(s.inventory?.[m.item]||0)+m.qtd)}
+      credit(s,m.recursos,'Meta do reino')
+      break
+    }
+    case 'promote': {
+      const d=promotionPlan(s,i)
+      check(n===d.tier,'STALE_VERSION')
+      check(!d.block,'REQUIREMENT')
+      check(d.cost.every((v,k)=>s.r[k]>=v),'INSUFFICIENT_RESOURCES')
+      book(s,d.cost.map(v=>-v),'Promoção de tropas')
+      s.tier[i]=d.next
+      break
+    }
+    case 'specialize': {
+      const d=branchPlan(s,i,n)
+      check(!d.block,'REQUIREMENT')
+      check(d.cost.every((v,k)=>s.r[k]>=v),'INSUFFICIENT_RESOURCES')
+      book(s,d.cost.map(v=>-v),'Especialização de tropas')
+      s.branch[i]=n
+      break
+    }
+    case 'collectUnit': {
+      check(Number.isInteger(i)&&i>=0&&i<names.length&&s.levels[i]>0&&PRODUCES[typeOf(i)]!==undefined,'INVALID')
+      balanceHeld(s)
+      const k=PRODUCES[typeOf(i)],v=collectableUnit(s,i)
+      check(v>0,'EMPTY')
+      const gain=zero();gain[k]=v
+      book(s,gain,'Coleta')
+      recordActivity(s,0,v)
+      if(k===0)s.taken=true
+      s.held[i]-=v*3600000
+      s.stock[k]-=v*3600000
       break
     }
     case 'collect': {
@@ -587,6 +698,7 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
       recordActivity(s,0,sum(d))
       if (d[0]) s.taken = true
       d.forEach((v, k) => (s.stock[k] -= v * 3600000))
+      balanceHeld(s)
       break
     }
     case 'cancel':
@@ -594,16 +706,19 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
     case 'recall': {
       let j = s.jobs.find((m) => m.id === i)
       const harvesting=j?.kind==='hold'&&j.action==='gather'
-      check(j && j.kind!=='back'&& (j.kind!=='hold'||harvesting&&type==='recall'))
+      const assisting=j?.kind==='hold'&&j.action==='assist'
+      check(j && j.kind!=='back'&& (j.kind!=='hold'||(harvesting||assisting)&&type==='recall'))
       if (type === 'boost') {
         applyItem(s,'speed30',1,j.id,w)
         break
       }
-      check((type === 'recall') === (j.kind === 'out'||harvesting))
+      check((type === 'recall') === (j.kind === 'out'||harvesting||assisting))
       s.jobs.splice(s.jobs.indexOf(j), 1)
-      if (s.layout && j.kind === 'build' && !s.levels[j.i]) s.layout[j.i] = null
+      if (j.action === 'wrally' || j.action === 'capital' && j.kind === 'out' && j.rally) releaseRally(w, s, j.rally)
+      if (s.layout && j.kind === 'build' && !s.levels[j.i]) releaseLot(s, j.i)
       if (type === 'recall') {
-        if(harvesting){j.loot=gatheredSoFar(j,s.t);back(s,j,j.duration);report(s,j,'Coleta parcial · retorno');break}
+        if(assisting){back(s,j,j.duration);report(s,j,'Reforço recolhido · retorno');break}
+        if(harvesting){const full=sum(j.loot);j.loot=gatheredSoFar(j,s.t);drawNode(w,j.p,sum(j.loot)-full,s.t);delete w.used[String(j.p)];back(s,j,j.duration);report(s,j,'Coleta parcial · retorno');break}
         let frac=marchProgress(j,s.t),dt=Math.ceil(travelDuration(j)*frac)
         j.frac = frac
         back(s, j, Math.max(1, dt))
@@ -616,13 +731,14 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
           'Cancelamento',
         )
         if (j.kind === 'heal') j.a.forEach((v, k) => (s.hurt[k] += v))
+        if (j.kind === 'forge') modifyItem(s, j.mats.id, j.mats.n)
       }
       if(j.kind==='build'&&j.i===13&&!s.levels[13])ensureBeacon(s)
       break
     }
     case 'march':
     case 'fav': {
-      check(p.length === 2 && p.every((x) => Number.isInteger(x) && x >= 0 && x < size))
+      check(Array.isArray(p) && p.length === 2 && p.every((x) => Number.isInteger(x) && x >= 0 && x < size))
       if (type === 'fav') {
         let idx = s.fav.findIndex((m) => same(m, p))
         if (idx < 0) s.fav.push(p)
@@ -637,7 +753,7 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
           a.length === 4 &&
           a.every((v, k) => Number.isInteger(v) && v >= 0 && v <= s.army[k]) &&
           sum(a) > 0 &&
-          sum(a) <= 40 * s.levels[0],
+          sum(a) <= marchSize(s),
       )
       let dest = town(w, p)
       check(k!==6||(action==='capital'&&same(p,capital)),'IMPERIAL_SHIELD')
@@ -648,15 +764,22 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
             [4, 5].includes(k)) ||
           (action === 'gather' && k >= 0 && k < 4) ||
           (dest && action === 'raid' && !allied(s, dest)) ||
-          (dest && action === 'assist' && !s.human && s !== w && allied(s, dest)),
+          (dest && action === 'assist' && dest !== s && allied(s, dest)),
       )
       if (k === 5 && action !== 'scout') {
         check(!protectedFort(w,s,p)&&!(w.used[String(p)]>s.t),'PROTECTED')
         check(s.estates.lands.length<territoryLimit(s),'TERRITORY_CAPACITY')
       }
+      if (action === 'assist' && (s === w || s.human)) {
+        // Capacidade pela Embaixada do aliado: conta o que já está lá e o que vem a caminho.
+        check(dest.levels[14]>0,'REQUIREMENT')
+        const la=governors(w).flatMap(g=>g.jobs.filter(x=>x.action==='assist'&&x.kind!=='back'&&same(x.p,p))).reduce((n,x)=>n+sum(x.a),0)
+        check(la+sum(a)<=RULES.alianca.reforcoPorEmbaixada*dest.levels[14],'ASSIST_FULL')
+      }
       if (action === 'raid') {
         check(!pact(s, dest, w.t), 'TREATY')
         check(safeUntil(dest) <= s.t, 'PROTECTED')
+        check(!newcomer(dest, s.t), 'NEWCOMER')
         check(s.t >= s.region.shield || confirm === true, 'SHIELD')
       }
 
@@ -668,10 +791,10 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
       let ally = action === 'rally' ? reservePartner(w, s) : null
       let sec = marchSeconds(w,s,p,a)
       if (action === 'capital') {
-        check(canContend(w, s, sec), 'CUP')
+        check([0,1,2].includes(post),'INVALID');check(canContend(w, s, sec, post), 'CUP')
         launchCapital(w,s)
       }
-      add('out', q, { cost: zero(), sec }, { a, p, action, formation, challenge, route: route(p, s.base) })
+      add('out', q, { cost: zero(), sec }, { a, p, action, formation, challenge, route: route(p, s.base), ...(action==='capital'?{post}:{}), ...(dest?{who:lordOf(dest)}:{}) })
       if (k === 5) s.jobs.at(-1).previous = String(owner(w, p)?.base || '')
       if (ally) {
         let j = s.jobs.at(-1)
@@ -684,11 +807,16 @@ function act(s: State, type: string, { i, n, a, p, action, confirm, officer, lot
         j.end += delay
       }
       if (action === 'raid') {
+        // Quem ataca abre mão da própria proteção, inclusive da trégua pós-derrota.
         s.region.shield = 0
+        s.region.peace = 0
+        s.region.hostil = s.t
         s.region.raids++
       }
+      const marcha = s.jobs.at(-1)
       s.region.dispatches++
       a.forEach((v, k) => (s.army[k] -= v))
+      if (action === 'raid') requestReinforcement(w, dest, marcha)
       if (s.returned) s.second = true
       break
     }
@@ -731,22 +859,26 @@ function power(s) {
 function newWorld(t) {
   let s = initial(t)
   s.start = t
+  s.seat = -1
   s.bots = rivals.map((_, i) => {
     let b = initial(t)
     b.next = t + (i + 1) * 30000
-    b.base = seats[i]
+    b.base = seats[i].slice()
+    b.seat = i
     b.region.shield = 0
     b.region.clan = i % 2
     return b
   })
+  ensureAlliances(s)
   return s
 }
 // One decision per governor every 15 minutes. Only public targets, no tutorial attacks.
-function turnBot(s, b, i) {
+function turnBot(s, b, i, ativo=true) {
   let role = i % 4,
     rank = [1, 5, 6, 3, 0, 7, 8, 2, 4, 9, 12]
   if (role === 1) rank = [1, 3, 5, 6, 0, 2, 7, 8, 4, 12]
   if(b.levels[0]>=4)rank.push(10,11,13,14,15)
+  for(const t of [5,1,16]){const k=slotsOf(t).find(k=>b.levels[k]<b.levels[0]&&!castleLock(b,k));if(k!==undefined)rank.push(k)}
   if (!b.levels[1]) rank = [1]
   let send = (type, data = {}) => {
     try {
@@ -757,10 +889,39 @@ function turnBot(s, b, i) {
     }
   }
   askHelp(s,b)
+  // Fora do seu horário o rival não administra a cidade, mas continua reagindo na guerra e na diplomacia.
+  if(!ativo){
+    proposePact(s,b,i);botAlliance(s,b,i)
+    if(!b.jobs.some(j=>j.p)&&!botCup(s,b,i))botWar(s,b,i)
+    return
+  }
   send('collect')
   if(b.pending.some((v,k)=>v>0&&b.r[k]<cap(b)))send('pending')
   if(taxes(b,b.t).some(v=>v>=3600000)&&b.r.some(v=>v<cap(b)*.8))send('tax')
   let reserveCost=zero()
+  // Comida antes de tudo: sem folga sobre o consumo do exército, o rival amplia as fazendas.
+  const faminto=rate(b,1)<upkeepPerHour(b)*1.25
+  if(faminto&&!busyBot(b,'build'))for(const i of slotsOf(5).filter(i=>!castleLock(b,i)&&b.levels[i]<b.levels[0]).sort((x,y)=>b.levels[x]-b.levels[y]))if(send('build',{i}))break
+  // Sem hospital o rival nunca ataca; o hospital exige antes uma tenda militar.
+  if(!b.levels[3]&&!busyBot(b,'build')){const h=nextInvestment(b,3);if(h&&!h.inProgress&&!h.d.req.length)send('build',{i:h.i})}
+  // Mercador e Guardião erguem a Embaixada para poder propor pactos.
+  if(role<2&&!b.levels[14]&&!busyBot(b,'build')){const h=nextInvestment(b,14);if(h&&!h.inProgress&&!h.d.req.length)send('build',{i:h.i})}
+  // Sem as escolas o rival só teria infantaria: ergue arqueiros e cavalaria (e cerco, se for de guerra) e as mantém perto do castelo.
+  if(!faminto&&!busyBot(b,'build'))for(let u=1;u<(role>1?4:3);u++){
+    const t=schools[u];if(b.levels[0]<10||b.levels[t]>=Math.max(1,b.levels[0]-7))continue
+    const h=nextInvestment(b,t)
+    if(h&&!h.inProgress&&!h.d.req.length&&h.d.cost.every((v,k)=>v*(b.levels[t]?8:3)<=b.r[k])&&send('build',{i:h.i}))break
+  }
+  // Perfis de guerra ampliam a Praça de reunião quando a marcha já não leva o exército.
+  if(role>1&&!faminto&&!busyBot(b,'build')&&marchSize(b)<sum(b.army)&&b.levels[15]<b.levels[0]){
+    const h=nextInvestment(b,15)
+    if(h&&!h.inProgress&&!h.d.req.length&&h.d.cost.every((v,k)=>v*2<=b.r[k]))send('build',{i:h.i})
+  }
+  // A partir do Castelo 21 a Academia volta a valer (maestrias): sobe quando há folga de recursos.
+  if(b.levels[0]>=RULES.maestria.requisitos[0]&&b.levels[8]<b.levels[0]&&!faminto&&!busyBot(b,'build')){
+    const h=nextInvestment(b,8)
+    if(h&&!h.inProgress&&!h.d.req.length&&h.d.cost.every((v,k)=>v*2<=b.r[k]))send('build',{i:h.i})
+  }
   if(!busyBot(b,'build')){
     const target=nextInvestment(b)
     if(target&&!target.inProgress){
@@ -773,17 +934,39 @@ function turnBot(s, b, i) {
       const missing=target.d.cost.map((v,k)=>v>b.r[k]&&rate(b,k)===0?k:-1).filter(k=>k>=0)
       for(const k of missing){const producer=nextInvestment(b,[1,5,6,7][k]);if(producer&&!producer.inProgress&&!producer.d.req.length&&send('build',{i:producer.i}))break}
       if(!busyBot(b,'build')&&!sum(b.army)&&!b.levels[2])send('build',{i:2})
+      // Enquanto junta para a próxima obra, o rival amplia a produção do que falta (e a comida do exército).
+      if(!busyBot(b,'build')){
+        const falta=[0,1,2,3].filter(k=>target.d.cost[k]>b.r[k])
+        const p=bestProducer(b,[...new Set([...falta,...(rate(b,1)*.7<armyCapacity(b)*ARMY_SHARE[personalityAt(i).nome]?[1]:[])])])
+        if(p)send('build',{i:p.i})
+      }
     }
     if(!target)for(const k of rank)if(b.levels[k]<b.levels[0]&&send('build',{i:k}))break
   }
+  botCivic(b,send,i,faminto,reserveCost)
   const afford=d=>d.cost.every((v,k)=>v<=Math.max(0,b.r[k]-reserveCost[k]))
+  if(b.levels[12]&&!faminto&&!b.jobs.some(j=>j.q==='trap')){
+    const n=Math.min(20,Math.floor(trapCapacity(b)*personalityAt(i).armadilhas)-b.traps)
+    if(n>0&&trapPlan(b,n).cost.every((v,k)=>v*4<=Math.max(0,b.r[k]-reserveCost[k])))send('trap',{n})
+  }
   if(sum(b.hurt)&&b.levels[3]&&healMax(b))send('heal')
-  if(b.levels[8]){const i=role===0?1:2;if(b.tech[i]<researchLimit(b,i)&&afford(techPlan(b,i)))send('tech',{i})}
-  if(sum(b.army)<Math.max(role===1?120:60,b.levels[0]*25)){
+  // Guardar para a próxima obra não pode parar a Academia por dias: um estudo que custa até dois dias
+  // de produção é pago mesmo que atrase um pouco a obra.
+  if(b.levels[8]){const k=nextResearch(b,i);if(k>=0){const d=techPlan(b,k);if(afford(d)||d.cost.every((v,n)=>v<=Math.min(b.r[n],rate(b,n)*48)))send('tech',{i:k})}}
+  proposePact(s,b,i)
+  botAlliance(s,b,i)
+  if(!faminto)for(let u=0;u<4;u++){const d=promotionPlan(b,u)
+    if(!d.block&&b.army[u]>=20&&d.cost.every((v,k)=>v*3<=Math.max(0,b.r[k]-reserveCost[k]))){send('promote',{i:u,n:d.tier});break}}
+  if(!faminto)for(let u=0;u<3;u++){const x=personalityAt(i).ramos[u]
+    if(!x||b.branch[u])continue
+    const d=branchPlan(b,u,x)
+    if(!d.block&&b.army[u]>=20&&d.cost.every((v,k)=>v*3<=Math.max(0,b.r[k]-reserveCost[k]))){send('specialize',{i:u,n:x});break}}
+  const alvo=armyGoal(b,i)
+  if(!faminto&&sum(b.army)<alvo){
     const ratio=role===2?[.45,.25,.25,.05]:role===3?[.5,.18,.12,.2]:[.6,.24,.12,.04]
     const options=b.levels[0]<5?[0]:[0,1,2,3].filter(u=>b.levels[schools[u]]).sort((u,v)=>(b.army[u]/ratio[u])-(b.army[v]/ratio[v]))
-    for(const u of options){const n=Math.min(trainingLimit(b,u),armySpace(b),Math.max(10,Math.floor(b.levels[0]*2)))
-      if(n>0&&afford(train(b,u,n))&&send('train',{i:u,n}))break}
+    for(const u of options){const n=recruitOrder(b,u,alvo,reserveCost)
+      if(n>0&&send('train',{i:u,n}))break}
     if(b.levels[0]>=5)b.strategy.formation=activeFormation(b.army,1)
   }
   if(!sum(b.army)&&!b.jobs.some(j=>j.p))send('aid')
@@ -800,13 +983,13 @@ function turnBot(s, b, i) {
         b.army[0] >= l * 23 &&
         b.levels[3] &&
         !protectedFort(s, b, p) &&
-        !(s.used[String(p)] > s.t)
+        !(s.used[String(p)] > s.t) && pveWorth(s,b,p,5)
       ) {
         opts.push({ p, k, score: Math.hypot(dx, dy) - 10 })
         continue
       }
-      if (k < 0 || k > 4 || same(p, first) || s.used[String(p)] > s.t) continue
-      if (k === 4 && (role === 0 || role === 1 || l * 17 > b.army[0] || !b.levels[3])) continue
+      if (k < 0 || k > 4 || same(p, first) || s.used[String(p)] > s.t || k < 4 && nodeStock(s, p, s.t) < 100) continue
+      if (k === 4 && (role === 0 || role === 1 || l * 17 > b.army[0] || !b.levels[3] || !pveWorth(s,b,p,4))) continue
       let score =
         Math.hypot(dx, dy) +
         (k === 4 ? -6 : (b.r[k]+Math.floor(b.stock[k]/3600000))/cap(b)*12-(reserveCost[k]>b.r[k]?12:0)) +
@@ -822,22 +1005,73 @@ function turnBot(s, b, i) {
       action: pick.k >= 4 ? 'attack' : 'gather',
     })
 }
+// Estruturas do reino e Ferraria: os rivais usam as mesmas funções do jogador, só com folga de recursos.
+function botCivic(b,send,i,faminto,reserva){
+  const sobra=(cost,vezes)=>cost.every((v,k)=>v*vezes<=Math.max(0,b.r[k]-reserva[k]))||cost.every((v,k)=>v*vezes*4<=b.r[k])
+  if(!faminto&&!busyBot(b,'build')&&b.levels[0]>=8){
+    let t=-1;for(const c of CIVIC_TYPES)if(!castleLock(b,c)&&b.levels[c]<b.levels[0]&&(t<0||b.levels[c]<b.levels[t]))t=c
+    const h=t<0?null:nextInvestment(b,t)
+    if(h&&!h.inProgress&&!h.d.req.length&&sobra(h.d.cost,6))send('build',{i:h.i})
+  }
+  if(b.levels[POCO]){
+    const w=wellInfo(b)
+    for(let n=0;n<w.restamGratis;n++)send('wish',{i:(n+i)%4})
+    // Oferenda enquanto houver peça a melhorar: é o destino do excedente de madeira e comida.
+    const g=gearState(b),forja=b.levels[FERRARIA],teto=RULES.equipamento.forjaPorRaridade.reduce((r,n,k)=>forja>=n?k:r,0)
+    const quer=forja>0&&[0,1,2,3,4,5].some(s=>{const x=gearItem(b,g.worn[s]);return !x||x.rarity<teto})
+    if(quer&&w.restamPagos&&w.uso.paid<8&&sobra(wellInfo(b).custo,20))send('wishPaid')
+  }
+  if(b.levels[TAVERNA])for(const c of contracts(b))if(!c.claimed&&c.progress>=c.goal)send('contract',{i:c.i})
+  if(b.levels[FERRARIA])botForge(b,send,i,reserva)
+}
+function botForge(b,send,i,reserva){
+  const e=RULES.equipamento,level=b.levels[FERRARIA],line=[2,1,0,0][i%4],g=gearState(b)
+  const sobra=(cost,vezes)=>cost.every((v,k)=>v*vezes<=Math.max(0,b.r[k]-reserva[k]))||cost.every((v,k)=>v*vezes*4<=b.r[k]),livre=!b.jobs.some(j=>j.p)
+  if(livre)for(const x of g.items){
+    const atual=gearItem(b,g.worn[x.slot])
+    if(atual!==x&&lordLevel(b)>=e.nivelSenhor[x.tier]&&(!atual||gearValue(x)>gearValue(atual)))send('equip',{n:x.id})
+  }
+  for(const x of g.items.slice())if(!g.worn.includes(x.id)&&livre)send('salvage',{n:x.id})
+  for(let n=1;n<=4;n++)if(itemCount(b,'mat'+n)>=12)send('combine',{item:'mat'+n})
+  if(!b.jobs.some(j=>j.q==='forge')){
+    let tier=lordTier(b);while(tier>0&&level<e.forjaPorTier[tier])tier--
+    for(let rarity=4;rarity>=0;rarity--){
+      if(level<e.forjaPorRaridade[rarity]||itemCount(b,'mat'+(rarity+1))<e.materiais||!sobra(forgeCost(b,rarity,tier).cost,3))continue
+      // forja só quando a peça nova supera a pior em uso
+      const novo={rarity,tier,plus:0},slot=[0,1,2,3,4,5].find(s=>{const a=gearItem(b,g.worn[s]);return !a||gearValue(novo)>gearValue(a)*1.15})
+      if(slot!==undefined){send('forge',{i:slot,line,rarity,tier});break}
+    }
+  }
+  const alvo=wornItems(b).filter(x=>x.plus<e.aprimoramentoMax).sort((x,y)=>x.plus-y.plus)[0]
+  if(alvo&&livre&&sobra(enhanceCost(b,alvo).cost,4))send('enhance',{n:alvo.id})
+}
 function busyBot(b, q) {
   return b.jobs.some((j) => q==='build'?j.kind==='build':j.q===q)
 }
-function simulate(s, t) {
+// Falhas internas isoladas no modo seguro (usado só quando a simulação normal não fecha).
+const simFaults:string[]=[]
+// Experimenta um passo numa cópia: falso quando ele lança erro ou estraga um estado que estava válido.
+function survives(s,b,step){
+  const probe=()=>{const c=structuredClone(s);c.bots.forEach(x=>x.next=Math.max(x.next,c.t+1));return c}
+  const c=probe(),k=[s,...s.bots].indexOf(b),antes=valid(c)
+  try{step(c,[c,...c.bots][k]);c.bots.forEach(x=>x.next=Math.max(x.next,c.t+1));return valid(c)||!antes}
+  catch(e){simFaults.push(String(e?.message||e));return false}
+}
+const catchUpStep=(ausencia:number)=>RULES.mundo.recuperacao.find(f=>ausencia<=f.ate).passo
+function simulate(s, t, safe=false) {
   if (t < s.t) return
   let bots = s.bots,
-    all = [s, ...bots],
-    limit = s.t + day
+    all = [s, ...bots]
+  // Quem abriu o jogo estava presente até o último instante salvo; a ausência conta a partir dele.
+  presentAt = s.t
   // Prioritize completed upgrades, training and returns across the entire kingdom.
-  const priority = ['build', 'tech', 'train', 'heal', 'back', 'hold', 'out']
+  const priority = ['build', 'tech', 'train', 'heal', 'trap', 'back', 'hold', 'out']
   while (true) {
-    let bell = wakeCup(s, limit)
+    let bell = wakeCup(s, Math.min(t, presentAt + RULES.mundo.capitalRecuperacaoMs))
     let at = Math.min(
       bell,
       ...all.flatMap((b) => b.jobs.map((j) => j.end)),
-      ...bots.map((b) => (b.next <= limit ? b.next : Infinity)),
+      ...bots.map((b) => (b.human ? Infinity : b.next)),
     )
     if (at > t) break
     for (let b of all) {
@@ -856,8 +1090,9 @@ function simulate(s, t) {
       (a, b) => priority.indexOf(a.j.kind) - priority.indexOf(b.j.kind) || a.i - b.i || a.j.id - b.j.id,
     )
     for (let { b, j } of due) {
-      b.jobs.splice(b.jobs.indexOf(j), 1)
-      finish(b, j, s)
+      const n=b.jobs.indexOf(j)
+      if(safe&&!survives(s,b,(c,x)=>finish(x,x.jobs.splice(n,1)[0],c))){b.jobs.splice(n,1);discardJob(s,b,j);simFaults.push('fila '+j.kind)}
+      else{b.jobs.splice(n,1);finish(b, j, s)}
       b.v++
     }
     for (let [i, b] of bots.entries()) {
@@ -866,8 +1101,14 @@ function simulate(s, t) {
         continue
       }
       if (b.next === at) {
-        turnBot(s, b, i)
-        b.next += 900000
+        // Numa ausência longa cada passo cobre vários turnos; o ritmo de cada rival é preservado.
+        const passo=catchUpStep(at-presentAt)
+        let ativo=false
+        for(let k=0;k<passo&&!ativo;k+=RULES.mundo.turnoMs)ativo=botAwake(s,i,at-k)
+        turnSpan=passo/RULES.mundo.turnoMs
+        if(!safe||survives(s,b,(c,x)=>turnBot(c,x,i,ativo)))turnBot(s, b, i, ativo)
+        turnSpan=1
+        b.next += passo
       }
       b.used = {}
       b.mail.length = Math.min(3, b.mail.length)
@@ -881,9 +1122,11 @@ function simulate(s, t) {
   }
   for (let b of bots) {
     if (b.human) advance(b,t,s)
-    else {accrueStock(b,t);if(b.next<=t)b.next=t+900000}
+    else {accrueStock(b,t);if(b.next<=t)b.next=t+RULES.mundo.turnoMs}
   }
+  presentAt = 0
   for(const k of Object.keys(s.used))if(s.used[k]<=s.t)delete s.used[k]
+  pruneNodes(s)
 }
 
 function pioneerWorld(t) {
@@ -894,7 +1137,7 @@ function pioneerWorld(t) {
   s.army = zero()
   s.r = [200, 0, 0, 0]
   s.boost = 0
-  s.inventory = {supplies:1}
+  s.inventory = {supplies:1,tpStart:1}
   s.region.shield = t + day * 3
   return s
 }
@@ -902,7 +1145,7 @@ const chapters = [
   'Construa a serraria',
   'Recolha a madeira',
   'Plante a primeira fazenda',
-  'Abra a pedreira',
+  'Monte a tenda militar',
   'Erga o muro',
   'Amplie o castelo para o nível 2',
   'Construa o quartel',
@@ -920,14 +1163,14 @@ const chapters = [
   'Conclua a era do burgo · nível 10',
   ...Array.from({length:30},(_,i)=>'Evolua o castelo para o nível '+(i+11)),
 ]
-const guidance = [1,1,5,6,12,0,2,2,3,-1,-1,0,0,0,0,0,0,0,0,...Array(30).fill(0)]
+const guidance = [1,1,5,16,12,0,2,2,3,-1,-1,0,0,0,0,0,0,0,0,...Array(30).fill(0)]
 function chapter(s) {
   let l = s.levels
   return [
     l[1],
     s.taken,
     l[5],
-    l[6],
+    l[16],
     l[12],
     l[0] >= 2,
     l[2],
@@ -940,67 +1183,4 @@ function chapter(s) {
     l[0] >= 5,
     ...Array.from({length:35},(_,i)=>l[0]>=i+6),
   ].findIndex((v) => !v)
-}
-function pioneerPlan(s, i) {
-  const n = s.levels[i]
-  const castleNeeds = [
-    [],
-    [
-      [1, 1],
-      [5, 1],
-      [6, 1],
-      [12, 1],
-    ],
-    [
-      [12, 2],
-      [1, 2],
-      [2, 2],
-      [3, 1],
-      [4, 1],
-    ],
-    [
-      [12, 3],
-      [5, 3],
-      [6, 3],
-      [8, 2],
-      [4, 2],
-    ],
-    [
-      [12, 4],
-      [4, 3],
-      [10, 2],
-      [8, 3],
-      [7, 3],
-    ],
-  ]
-  const starter = { 1: [45, 0, 0, 0], 5: [65, 0, 0, 0], 6: [60, 35, 0, 0], 12: [110, 75, 45, 0] }
-  const build = ECONOMY.pioneerBuildBase
-  let req =
-    i === 0
-      ? (n>=5?lateCastleNeeds(n):castleNeeds[n]) || []
-      : [[0, Math.max(n + 1, i === 12 ? 1 : [2, 3, 4].includes(i) ? 2 : costs[i][5])]]
-  if (i === 5) req.push([1, 1])
-  if (i === 6) req.push([5, 1])
-  if (i === 12) req.push([6, 1])
-  if (i === 10 || i === 11) req.push([7, 1])
-  if(n>=5){
-    return {
-      req:req.filter(([k,l])=>s.levels[k]<l),
-      cost:i?(starter[i]||costs[i]).slice(0,4).map(v=>Math.round(v*1.85**4*1.5*1.55**(n-5))):[6500,5800,4800,2300].map(v=>Math.round(v*1.52**(n-5))),
-      sec:i?ECONOMY.pioneerLateBuildHours[n-5]*3600:ECONOMY.pioneerCastleSec[n]
-    }
-  }
-  return {
-    req: req.filter(([k, l]) => s.levels[k] < l),
-    cost: i
-      ? (starter[i] || costs[i]).slice(0, 4).map((v) => Math.round(v * 1.85 ** n))
-      : [
-          [0, 0, 0, 0],
-          [160, 120, 70, 0],
-          [850, 740, 450, 0],
-          [2400, 2000, 1500, 0],
-          [4600, 4200, 3100, 1250],
-        ][n] || zero(),
-    sec: i ? Math.round((build[i] || 30) * ECONOMY.pioneerBuildGrowth ** n) : ECONOMY.pioneerCastleSec[n] || 0,
-  }
 }

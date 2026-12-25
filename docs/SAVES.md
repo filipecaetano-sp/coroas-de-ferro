@@ -1,0 +1,28 @@
+# Compatibilidade de partidas salvas
+
+| Item | Valor na 0.60.0 | Onde |
+|---|---|---|
+| Banco | IndexedDB `CoroasVale` v1, coleção `data` (campanha clássica: `Valedouro1`) | `gateway.ts` |
+| Chaves | `world`, `backup`, `quarantine`, `recoveryLog`, `receiptOrder`, `cmd<id>` (até 512 recibos) | `gateway.ts` |
+| `schema` | 3 | `domain.ts` |
+| `mapRevision` | 2 | `catalog.ts` |
+| `economyRevision` | 2 | `catalog.ts` (`ECONOMY.revision`) |
+| `cityLayoutRevision` | 12 | `lotes.ts` |
+| Entidades (servidor) | 1 | `entities.ts` |
+
+- **Abertura:** `migrate` → `ensureLayout` → `simulate` → `valid`. Falhou: `repairSave` ou cópia anterior; o original vai para `quarantine`.
+- **Lotes:** `layout[i]` = número do lote; `0` = posição fixa (castelo e muro); negativo `-k` = anexo no lote da construção `k`;
+  `null` = não construída. Revisão 11 (66 lotes da 0.59.0) e grades anteriores convertem sempre com o mesmo resultado.
+- **Filas** guardam custo e prazo próprios: mudar regra não altera obra, marcha ou pesquisa em andamento.
+- **Troca de versão:** `cache.js` apaga só câmera e cópias de página; nunca o banco.
+- O banco pertence à origem do WebView e ao pacote: mudar a URL em `android/Main.java`, o pacote ou o certificado perde o acesso.
+
+## Ao mudar o formato
+1. Aumentar a revisão correspondente e escrever a conversão a partir de **todas** as anteriores, sem sorteio.
+2. Preservar níveis, recursos, tropas, itens, pesquisas e filas; o que não couber precisa de destino explícito.
+3. Acrescentar o save da versão que sai em `ferramentas/fixtures/save-NNN.json.gz`.
+4. Rodar `bash ferramentas/testar.sh saves` e `python3 ferramentas/atualizacao.py <html antigo> <html novo>`.
+
+## Fixtures (sintéticas, sem dados de jogador)
+`save-046` a `save-059`, `save-mmo0` (0.57.0 após a orientação a MMO), `save-059-cheia` (66 obras) e `motor-0.31.js.gz`
+(motor da 0.31.0, usado por `valley-domain-test.cjs` e `fortress-domain-test.cjs`).

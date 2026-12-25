@@ -1,6 +1,6 @@
 let inventoryCategory='Todos', inventoryOwned=true, inventoryJob=null,inventorySelection=null
-const itemCategories=['Todos','Recursos','Aceleradores','Proteção','Comandantes','Recrutamento','Baús']
-const itemRarities={common:'Comum',uncommon:'Incomum',rare:'Raro'}
+const itemCategories=['Todos','Recursos','Aceleradores','Proteção','Equipamentos','Materiais','Comandantes','Recrutamento','Baús','Bônus','Teletransporte']
+const itemRarities={common:'Comum',uncommon:'Incomum',rare:'Raro',epic:'Épico',legendary:'Lendário'}
 function inventoryCount(){return itemCatalog.reduce((sum,d)=>sum+itemCount(s,d.id),0)}
 function inventoryIcon(item,cls='itemArt'){return portrait('item_'+(item.art||item.id),cls)}
 function bag(jobId=null) {
@@ -49,7 +49,9 @@ function itemDetails(id,prefer=null){
     const hint=d.kind==='resource'?'O que exceder a capacidade do armazém vai para a reserva.':
       d.kind==='shield'?'Uma invasão iniciada por você remove a proteção. A duração é somada à proteção atual, até o limite de 72 horas.':
       d.kind==='recruit'?'É necessário o edifício militar correspondente e vagas na capacidade total do exército.':
-      d.kind==='gear'?'O equipamento é permanente. Cópias extras concedem 20 XP ao comandante.':''
+      d.kind==='gear'?'A peça vai para o arsenal. Equipe-a na tela da Ferraria.':
+      d.kind==='teleport'?(d.mode==='aleatorio'?'O destino é sorteado. Marchas recolhidas; 30 minutos entre mudanças.':d.mode==='alianca'?'Sem escolher no mapa, a cidade vai para perto do líder.':'Toque em um terreno livre no mapa para escolher o destino.'):
+      d.kind==='buff'?((s.buffs?.[d.buff]||0)>s.t?'Ativo por mais '+secs(Math.ceil((s.buffs[d.buff]-s.t)/1000)*1000)+'.':'Vale assim que for usado e continua contando com o jogo fechado.'):''
     return [d.name,
       '<div class="itemDetail '+(d.rarity||'common')+'">'+inventoryIcon(d,'itemDetailArt')+'<span>'+itemRarities[d.rarity||'common']+'</span><b>Em posse: '+itemCount(s,id)+'</b></div>'+
       '<p class="itemDescription">'+esc(d.description)+'</p>'+
@@ -57,7 +59,8 @@ function itemDetails(id,prefer=null){
       (d.kind==='chest'?'<div class="chestContents">'+Object.entries(d.contents).map(([k,n])=>'<div>'+inventoryIcon(itemsById[k],'chestItem')+'<small>'+esc(itemsById[k].name)+' ×'+n+'</small></div>').join('')+'</div>':'')+
       (needsTarget?'<label class="invLabel" for="itemTarget">Destino</label><select id="itemTarget" onchange="refreshItemQty(\''+id+'\')">'+options.map(([k,n])=>'<option value="'+k+'"'+(k===selected?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>':'')+
       (max>0?'<label class="invLabel" for="itemQty">Quantidade</label><div class="invQtyRow"><button aria-label="Diminuir quantidade" onclick="stepItem(-1)">−</button><input type="number" id="itemQty" data-item="'+id+'" min="1" max="'+max+'" value="1" inputmode="numeric" step="1" oninput="validateItemQty()"><button aria-label="Aumentar quantidade" onclick="stepItem(1)">+</button><button onclick="maxItem()">Máx.</button></div>'+
-        go(d.kind==='chest'?'Abrir baú':d.kind==='gear'?(s.region.gear[d.target]?'Trocar por 20 XP':'Equipar'):'Usar item',"useSelectedItem('"+id+"')"):
+        (d.kind==='teleport'&&['alvo','inicial'].includes(d.mode)?go('Escolher no mapa',"closeAll();toast('Toque em um terreno livre para mudar a cidade')"):
+        go(d.kind==='chest'?'Abrir baú':d.kind==='gear'?'Guardar no arsenal':d.kind==='teleport'?'Mudar a cidade':'Usar item',"useSelectedItem('"+id+"')")):
         '<p class="invHint">'+(itemAvailability(s,d,selected).reason)+'</p>')+
       btn('Voltar ao inventário','prev()')
     ]
@@ -90,9 +93,8 @@ function maxItem(){const i=$('#itemQty');if(i){i.value=i.max;validateItemQty()}}
 async function useSelectedItem(id){
   const d=itemsById[id],i=$('#itemTarget')?Number($('#itemTarget').value):undefined,n=Number($('#itemQty')?.value||0)
   if(!Number.isSafeInteger(n)||n<1||n>itemUseLimit(d,i))return toast('Quantidade ou destino inválido: confira o limite')
-  const duplicate=d.kind==='gear'&&s.region.gear[d.target]
-  if(await cmd('useItem',{item:id,i,n})){
-    toast(duplicate?'Equipamento repetido convertido em 20 XP':d.name+' · '+(d.kind==='chest'?'aberto':'utilizado'))
+    if(await cmd('useItem',{item:id,i,n})){
+    toast(d.name+' · '+(d.kind==='chest'?'aberto':'utilizado'))
     // Keep a useful inventory view after consumption.
     if(!itemCount(s,id)&&panel)prev()
   }

@@ -5,7 +5,7 @@ with tempfile.TemporaryDirectory() as d:
  seed=r"""
 const fs=require('node:fs'),{DatabaseSync}=require('node:sqlite')
 const w=Function(fs.readFileSync('core.js','utf8')+
-';const now=Date.now(), w=newWorld(now-registration-180000);w.bots.forEach(b=>b.next=now+day);w.human=w.bots[0].human=true;w.bots[0].region.clan=-1;act(w,"signup",{});act(w.bots[0],"signup",{},w);simulate(w,w.start+registration);act(w.bots[0],"march",{p:capital,action:"capital",a:[2,0,0,0]},w);simulate(w,w.bots[0].jobs.find(j=>j.p).end+500);if(!valid(w)||w.cup.owner!==1)throw Error("seed");return w')()
+';const now=Date.now(), w=newWorld(now-registration-180000);w.bots.forEach(b=>b.next=now+day);w.human=w.bots[0].human=true;exitAlliance(w,1,"saiu");w.bots[0].region.joined=0;act(w,"signup",{});act(w.bots[0],"signup",{},w);simulate(w,w.start+registration);act(w.bots[0],"march",{p:capital,action:"capital",a:[2,0,0,0]},w);simulate(w,w.bots[0].jobs.find(j=>j.p).end+500);if(!valid(w)||w.cup.owner!==1)throw Error("seed");return w')()
 const db=new DatabaseSync(process.argv[1]);db.exec('CREATE TABLE realm(id INTEGER PRIMARY KEY,seq INTEGER,body TEXT)');db.prepare('INSERT INTO realm VALUES(1,0,?)').run(JSON.stringify(w));db.close()
 """
  subprocess.run(['node','-e',seed,db],check=True,capture_output=True)

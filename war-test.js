@@ -6,7 +6,7 @@ simulate(old, 130000)
 ok(old.returned)
 ok.equal(old.levels[1], 1)
 ok.equal(sum(old.army) + sum(old.hurt), 20)
-ok.equal(old.stock[0], 60 * 3600000 + 22000 * 720)
+ok.equal(old.stock[0], 60 * 3600000 + 22000 * 120)
 ok(valid(old))
 function kingdoms() {
   let w = newWorld(0)
@@ -30,7 +30,8 @@ w.levels[3] = 1
 b.army[0] = 6
 b.levels[3] = 1
 b.levels[12] = 1
-b.r = [315, 250, 310, 200]
+b.levels[0] = 8 // só cidade estabelecida (castelo 8) pode ser saqueada: proteção de iniciante universal
+b.r = [3065, 3000, 3060, 2950] // armazém nível 1 protege 3.000
 ok.throws(() => act(w, 'march', raid), /SHIELD/)
 ok.equal(w.army[0], 40)
 act(w, 'march', { ...raid, confirm: true })
@@ -42,7 +43,7 @@ ok.deepEqual(w.jobs[0].route.stops.slice(1, 3), [
 ])
 simulate(w, eta)
 ok.equal(w.mail[0].title, 'Cidade vencida')
-ok.deepEqual(b.r, [250, 250, 250, 200])
+ok.deepEqual(b.r, [3000, 3000, 3000, 2950])
 ok.deepEqual(w.r, [1500, 1500, 600, 200])
 ok.equal(hpWall(b), 80)
 ok.equal(b.mail[0].title, 'Cidade saqueada')
@@ -60,7 +61,7 @@ act(r, 'give', {})
 ok.throws(() => act(r, 'give', {}))
 act(r, 'build', { i: 1 })
 act(r, 'help', { i: 1 })
-ok.equal(r.jobs[0].end, 6400)
+ok.equal(r.jobs[0].end, 1600)
 ok.throws(() => act(r, 'help', { i: 1 }))
 act(r, 'support', {})
 let f = stationed(r, r)[0].b
@@ -70,6 +71,7 @@ ok.equal(stationed(r, r)[0].j.kind, 'hold')
 let enemy = r.bots[1]
 ok.throws(() => act(enemy, 'march', { a: [20, 0, 0, 0], p: home, action: 'raid' }, r), /PROTECTED/)
 r.region.shield = 0
+r.levels[0] = 8 // o alvo precisa estar fora da proteção de iniciante
 act(enemy, 'march', { a: [20, 0, 0, 0], p: home, action: 'raid' }, r)
 simulate(r, 800000)
 ok.equal(stationed(r, r).length, 0)
@@ -102,17 +104,17 @@ for (let recall of [true, false]) {
   ok(valid(v))
 }
 let u = newWorld(0)
-simulate(u, day * 2)
+simulate(u, day * 35) // rivais só saqueiam cidades estabelecidas (castelo 8+)
 ok(valid(u))
 ok(u.bots.some((b) => b.region.raids))
 let y = kingdoms()
 y.army[0] = 100
 y.levels[0] = 3
 y.levels[3] = 1
-y.hurt[0] = 20
+y.hurt[0] = 500 // hospital nível 1 lotado (500 leitos)
 act(y, 'march', { p: targetPoint, a: [3, 0, 0, 0], action: 'attack' })
 simulate(y, 400000)
-ok.equal(y.hurt[0], 20)
+ok.equal(y.hurt[0], 500)
 ok.equal(y.dead[0], 3)
 console.log('Regional rules OK')
 let eventWorld = kingdoms(),
@@ -134,7 +136,8 @@ simulate(eventWorld, finalBell)
 ok.equal(eventWorld.cup.winner, 2)
 let rewards = challenger.r.slice()
 simulate(eventWorld, finalBell + 200000)
-ok.deepEqual(challenger.r, rewards)
+ok.deepEqual([0,2,3].map(k=>challenger.r[k]), [0,2,3].map(k=>rewards[k])) // comida cai com o consumo das tropas
+ok(challenger.r[1] <= rewards[1])
 ok.equal(challenger.boost, 6)
 ok.equal(soldiers(eventWorld), 20)
 ok.equal(soldiers(challenger), 20)

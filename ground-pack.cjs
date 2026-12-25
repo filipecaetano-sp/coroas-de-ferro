@@ -23,8 +23,10 @@ function seamless(name,source,size,mod){
 const meadow=seamless('pradaria-viva',newDir+'/Pradaria.png',1024,'108,86,100')
 const water=seamless('rio-vivo',newDir+'/Agua.png',768,'110,88,100')
 const dirt=seamless('caminho-vivo',newDir+'/Cascalho.png',512,'104,82,100')
-add('realm_ground',meadow,[],92)
-add('realm_ground_mip',meadow,['-resize','384x384!'],88)
+// Verde de campo, sem saturação de néon: combina com a relva da cidade.
+const campo=['-modulate','98,58,94']
+add('realm_ground',meadow,campo,92)
+add('realm_ground_mip',meadow,[...campo,'-resize','384x384!'],88)
 add('realm_water',water,[],91)
 add('realm_water_mip',water,['-resize','256x256!'],87)
 add('realm_earth',dirt,[],89)
@@ -38,10 +40,11 @@ for(const [id,e] of Object.entries(atlas.frames)){
  const {x,y,w,h}=e.frame
  add('terrain_'+id.replaceAll('-','_'),dir+'/03-Atlas-Vegetacao.png',['-crop',w+'x'+h+'+'+x+'+'+y,'+repage','-resize','256x256>'])
 }
-// Original worn cobblestone and four independently packed roadside details.
-const pavement=seamless('pavimento-real','assets/estradas/Pavimento.png',512,'105,86,100')
-add('realm_road_paving',pavement,[],91)
-add('realm_road_paving_mip',pavement,['-resize','192x192!'],86)
+// Estradas de terra batida (ver roads-texture.py) e detalhes de beira de estrada.
+for(const [id,file,half] of [['realm_trail','Trilha','192x48!'],['realm_trail_core','Miolo','192x48!'],['realm_trail_node','Entroncamento','60x44!']]){
+ add(id,'assets/estradas/'+file+'.png',[],92)
+ add(id+'_mip','assets/estradas/'+file+'.png',['-resize',half],90)
+}
 const props=[['sign',0,0],['milestone',656,0],['wall',0,599],['cart',656,599]]
 for(const [id,x,y] of props)add('terrain_road_'+id,'assets/estradas/Acessorios.png',['-crop','656x599+'+x+'+'+y,'+repage','-trim','+repage','-resize','256x256>'],94)
 module.exports=sources

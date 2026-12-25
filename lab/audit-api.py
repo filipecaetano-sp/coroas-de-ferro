@@ -1,7 +1,7 @@
 """HTTP/SQLite regression suite, without a browser or owner credentials."""
 import os, subprocess, tempfile, urllib.request, urllib.error, json, uuid
 with tempfile.TemporaryDirectory() as d:
- env=dict(os.environ,PORT='18179',REALM_DB=d+'/audit.sqlite')
+ env=dict(os.environ,PORT='18179',REALM_DB=d+'/audit.sqlite',COROAS_DEV_ADMIN='1')
  base='http://127.0.0.1:18179'
  def boot():
   p=subprocess.Popen(['node','lab/server.cjs'],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)

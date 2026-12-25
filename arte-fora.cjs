@@ -1,0 +1,3 @@
+// Arte que não vai para o jogo: matéria-prima da pintura da cidade (assets/cidade) e desenhos que ficaram sem uso.
+// O empacotador e os testes usam esta mesma lista.
+module.exports=/^(fog_|ward_nature_|prop_(lantern|flag)$|arq_(muro|canal|piso|plataforma|escada|pilar|lote|base|cascata|jardim|fonte|braseiro|relva|terra)|era\d+_(capela|muralha|torre_vigia|castelo)$|(imperial|royal)_(torre_vigia|capela|castelo|muralha)$|throne_([3-9]|11)$|muralha_|plaza_|worker_mason|workfx_(hammer|pick|carry$)|works_(carpenter|mason)_|works_barrow|(lenhador|operario|agricultor|alimento|ferro_pedra|bau_ouro)$|hud_(army|bag|build|kingdom|mail|power|queue|settings)$)/

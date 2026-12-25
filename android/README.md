@@ -1,3 +1,5 @@
+> Notas históricas da 0.11–0.13. Procedimento, chave e certificado atuais: `docs/BUILD.md`.
+
 # Atualização 0.13.0
 
 Mesmo identificador e assinatura da 0.12.0, versionCode 14. Atualização direta; exporte a partida por precaução.

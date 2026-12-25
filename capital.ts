@@ -5,9 +5,29 @@ const prize = [400, 400, 220, 100]
 const capitalAttempts=3, capitalCooldown=90000, imperialHistoryLimit=8
 const imperialEventTypes=['dispatch','occupy','defend','repel','withdraw','recall','crown']
 function cupAttempts(c,i){return c.attempts.filter(n=>n===i).length}
-function cupScore(w,i){const c=w.cup;return c.totals[i]+(c.owner===i?Math.max(0,Math.min(w.t,c.start+finalBell)-c.since):0)}
-function cupEvent(w,type,actor,other=-1){
-  w.cup.events.push({type,actor,other,t:w.t})
+// Postos em disputa: 0 é o trono, 1 e 2 são as torres que o flanqueiam.
+const capitalPosts=['Trono','Torre Norte','Torre Sul']
+const towerState=()=>[{owner:-1,since:0},{owner:-1,since:0}]
+const postOwner=(c,post)=>post?c.towers?.[post-1]?.owner??-1:c.owner
+function setPostOwner(w,post,owner){
+  const c=w.cup
+  if(!post){c.owner=owner;c.since=w.t}
+  else{c.towers??=towerState();c.towers[post-1]={owner,since:w.t}}
+}
+const garrisonJobs=(w,post)=>governors(w).flatMap((b,i)=>b.jobs.filter(j=>j.action==='capital'&&j.kind==='hold'&&(j.post||0)===post).map(j=>({b,j,i})))
+  .sort((x,y)=>Number(y.i===postOwner(w.cup,post))-Number(x.i===postOwner(w.cup,post)))
+const towerCount=(w,b)=>[1,2].filter(p=>{const o=postOwner(w.cup,p);return o>=0&&(governors(w)[o]===b||allied(b,governors(w)[o]))}).length
+const running=(w,since)=>Math.max(0,Math.min(w.t,w.cup.start+finalBell)-since)
+function cupScore(w,i){const c=w.cup
+  return c.totals[i]+(c.owner===i?running(w,c.since):0)+(c.towers||[]).reduce((n,t)=>n+(t.owner===i?Math.floor(running(w,t.since)*RULES.capital.pontosTorre):0),0)}
+// Campeão repetido pontua menos: a coroa anterior nunca torna a próxima disputa impossível.
+function championFatigue(w,i){
+  let seguidas=0
+  for(const r of w.imperialHistory){if(r.start===w.cup.start)continue;if(r.winner!==i)break;seguidas++}
+  return Math.max(RULES.capital.fadigaMinima,1-RULES.capital.fadigaPorCoroa*seguidas)
+}
+function cupEvent(w,type,actor,other=-1,post=0){
+  w.cup.events.push({type,actor,other,t:w.t,...(post?{post}:{})})
   w.cup.events=w.cup.events.slice(-40)
   w.v++
 }
@@ -21,16 +41,17 @@ function archiveCup(w){
     w.imperialHistory=w.imperialHistory.slice(0,imperialHistoryLimit)
   }
 }
-function cupStatus(w,b,seconds=0){
+function cupStatus(w,b,seconds=0,post=0){
   const c=w.cup,i=position(w,b),elapsed=clockCapital(w)
   if(i<0||elapsed<registration||elapsed>=finalBell||c.done)return 'closed'
   if(!c.entries.includes(i))return 'unregistered'
-  if(b.jobs.some(j=>j.action==='capital'&&j.p))return 'busy'
+  if(b.jobs.some(j=>(j.action==='capital'||j.capital)&&j.p))return 'busy'
   if(cupAttempts(c,i)>=capitalAttempts)return 'limit'
   if(c.lastDispatch[i]&&w.t<c.lastDispatch[i]+capitalCooldown)return 'cooldown'
-  if(c.owner>=0&&(c.owner===i||allied(b,governors(w)[c.owner])))return 'ally'
+  const owner=postOwner(c,post),amigo=owner>=0&&allied(b,governors(w)[owner])
+  if(owner===i)return 'ally'
   if(elapsed+seconds*1000>=finalBell)return 'late'
-  return 'ready'
+  return amigo?'reinforce':'ready'
 }
 function launchCapital(w,b){
   const i=position(w,b)
@@ -38,11 +59,14 @@ function launchCapital(w,b){
   w.cup.lastDispatch[i]=w.t
   cupEvent(w,'dispatch',i)
 }
+// Retira a guarnição própria. Se quem sai é o ocupante, o posto passa ao primeiro reforço que ficar.
 function withdrawCapital(w,b){
   const c=w.cup,i=position(w,b),j=b.jobs.find(j=>j.action==='capital'&&j.kind==='hold')
-  check(i>=0&&c.owner===i&&j&&!c.done&&clockCapital(w)<finalBell,'CUP')
-  tally(w);c.owner=-1
+  check(i>=0&&j&&!c.done&&clockCapital(w)<finalBell,'CUP')
+  const post=j.post||0
+  tally(w)
   b.jobs.splice(b.jobs.indexOf(j),1)
+  if(postOwner(c,post)===i)setPostOwner(w,post,garrisonJobs(w,post)[0]?.i??-1)
   back(b,j,j.duration)
   report(b,j,'Capital · retirada estratégica')
   cupEvent(w,'withdraw',i)
@@ -56,6 +80,7 @@ function season(start) {
     totals: Array(13).fill(0),
     since: 0,
     owner: -1,
+    towers: towerState(),
     winner: -1,
     done: false,
   }
@@ -77,11 +102,12 @@ function signup(w, b) {
   c.entries.push(i)
   w.v++
 }
-function canContend(w,b,seconds){return cupStatus(w,b,seconds)==='ready'}
+function canContend(w,b,seconds,post=0){return ['ready','reinforce'].includes(cupStatus(w,b,seconds,post))}
 function tally(w) {
   let c = w.cup
-  if (c.owner >= 0) c.totals[c.owner] += Math.max(0, Math.min(w.t,c.start+finalBell) - c.since)
+  if (c.owner >= 0) c.totals[c.owner] += running(w,c.since)
   c.since = w.t
+  for(const t of c.towers||[]){if(t.owner>=0)c.totals[t.owner]+=Math.floor(running(w,t.since)*RULES.capital.pontosTorre);t.since=w.t}
 }
 function settleCup(w) {
   let c = w.cup
@@ -89,12 +115,15 @@ function settleCup(w) {
   tally(w)
   c.done = true
   c.owner = -1
+  for(const t of c.towers||[])t.owner=-1
   let best = 0
-  for (let id of c.entries)
-    if (c.totals[id] > best) {
-      best = c.totals[id]
+  for (let id of c.entries){
+    const pontos=Math.floor(c.totals[id]*championFatigue(w,id))
+    if (pontos > best) {
+      best = pontos
       c.winner = id
     }
+  }
   if (c.winner >= 0) {
     let champion = governors(w)[c.winner]
     credit(champion, prize, 'Coroa de Valedouro')
@@ -106,71 +135,74 @@ function settleCup(w) {
   if(c.winner>=0)cupEvent(w,'crown',c.winner)
   w.v++
 }
-function contest(w, b, j) {
-  let c = w.cup,
-    i = position(w, b),
-    holder = governors(w)[c.owner],
-    ms = j.end - j.start
-  j.original = j.a.slice()
-  j.loot = zero()
-  j.wounds = zero()
-  j.loss = zero()
-  if (c.done || (holder && allied(b, holder))) {
-    back(b, j, ms)
-    report(b, j, 'Capital aliada · retirada')
-    return
-  }
-  if (holder) {
-    let h = holder.jobs.find((k) => k.kind === 'hold' && k.action === 'capital')
-    j.guard = h.a.slice()
-    let bonus = attackSkill(b, j),
-      defense = defenseSkill(holder),
-      result = fight(j.a, h.a, bonus, 0, defense,j.formation||0,h.formation||0)
-    let ours = harm(b, j.a, result.left),
-      theirs = harm(holder, h.a, result.enemy)
-    j.a = result.left
-    j.loss = ours.loss
-    j.wounds = ours.w
-    h.a = result.enemy
-    h.wounds = h.wounds.map((v, k) => v + theirs.w[k])
-    h.loss = h.loss.map((v, k) => v + theirs.loss[k])
-    j.battle = { ...result, bonus, defense, wall: 0, rules: 2 }
-    holder.v++
-    if (!sum(h.a)) {
-      tally(w)
-      c.owner = -1
-      holder.jobs.splice(holder.jobs.indexOf(h), 1)
-      back(holder, h, h.duration)
-      report(holder, h, 'Capital perdida')
-    } else {report(holder, h, 'Posição defendida');cupEvent(w,'defend',position(w,holder),i)}
-    if (!result.win) {
-      back(b, j, ms)
-      report(b, j, 'Investida repelida')
-      cupEvent(w,'repel',i,position(w,holder))
-      return
+// Chegada à capital. `escort` são os participantes de um ataque conjunto que acompanham o líder.
+function contest(w, b, j, escort: {b:any,j:any}[] = []) {
+  const c = w.cup, i = position(w, b), post = j.post||0, ms = travelDuration(j)
+  const atk=[{b,j},...escort]
+  for(const x of atk){x.j.original=x.j.original&&x.j!==j?x.j.original:x.j.a.slice();x.j.loot=zero();x.j.wounds=zero();x.j.loss=zero()}
+  const dur=x=>x.j===j?ms:x.j.duration
+  const retreat=(title)=>{for(const x of atk){delete x.j.capital;delete x.j.rally;delete x.j.host;x.j.action='capital';back(x.b, x.j, dur(x));report(x.b, x.j, title)}}
+  const settle=(support)=>{for(const x of atk){
+    const h=x.j
+    delete h.rally;delete h.host;delete h.rallyHost;delete h.capital
+    Object.assign(h,{action:'capital',kind:'hold',post,support:support||x.j!==j,p:capital.slice(),start:w.t,end:c.start+finalBell,duration:dur(x),release:c.start+finalBell+dur(x)})
+    if(!x.b.jobs.includes(h))x.b.jobs.push(h)
+  }}
+  // Quem está em reunião continua na fila própria até aqui: sai para ser recolocado conforme o resultado.
+  for(const x of escort)if(x.b.jobs.includes(x.j))x.b.jobs.splice(x.b.jobs.indexOf(x.j),1)
+  if(c.done){retreat('Capital encerrada · retirada');return}
+  tally(w)
+  let owner=postOwner(c,post),holder=governors(w)[owner]
+  if(holder&&allied(b,holder)){settle(true);report(b,j,capitalPosts[post]+' reforçado');w.v++;return}
+  if (holder&&owner!==i) {
+    const def=garrisonJobs(w,post)
+    const soma=list=>[0,1,2,3].map(u=>list.reduce((n,x)=>n+x.j.a[u],0))
+    const total=soma(atk),guard=soma(def)
+    for(const x of atk)x.j.guard=guard.slice()
+    const h=def[0].j
+    let bonus = attackSkill(b, j)+(post?0:RULES.capital.bonusTorre*towerCount(w,b)),
+      defense = defenseSkill(holder,b.t),
+      result = fight(total, guard, bonus, 0, defense,j.formation||0,h.formation||0,rallyKit(atk),rallyKit(def))
+    const mine=shareLosses(atk.map(x=>x.j.a),result.left),theirs=shareLosses(def.map(x=>x.j.a),result.enemy)
+    honrar(w,b,holder,sum(guard)-sum(result.enemy));honrar(w,holder,b,sum(total)-sum(result.left))
+    atk.forEach((x,k)=>{const d=harm(x.b,x.j.a,mine[k]);x.j.a=mine[k];x.j.wounds=d.w;x.j.loss=d.loss;x.j.battle={ ...result, bonus, defense, wall: 0, rules: 2 }})
+    def.forEach((x,k)=>{const d=harm(x.b,x.j.a,theirs[k]);x.j.a=theirs[k];x.j.wounds=(x.j.wounds||zero()).map((v,u)=>v+d.w[u]);x.j.loss=(x.j.loss||zero()).map((v,u)=>v+d.loss[u]);x.b.v++})
+    for(const x of def)if(!sum(x.j.a)){x.b.jobs.splice(x.b.jobs.indexOf(x.j),1);back(x.b,x.j,x.j.duration);report(x.b,x.j,'Capital perdida')}
+      else report(x.b,x.j,'Posição defendida')
+    const vivos=garrisonJobs(w,post)
+    if(vivos.length){
+      setPostOwner(w,post,vivos.some(x=>x.i===owner)?owner:vivos[0].i)
+      cupEvent(w,'defend',owner,i,post);cupEvent(w,'repel',i,owner,post)
+      retreat('Investida repelida');return
     }
+    setPostOwner(w,post,-1)
+    if(!result.win){cupEvent(w,'repel',i,owner,post);retreat('Investida repelida');return}
   }
-  c.owner = i
-  c.since = w.t
+  setPostOwner(w,post,i)
   w.v++
-  j.kind = 'hold'
-  j.start = w.t
-  j.end = c.start + finalBell
-  j.duration = ms
-  j.release = j.end + ms
-  b.jobs.push(j)
-  report(b, j, 'Capital ocupada')
-  cupEvent(w,'occupy',i,holder?position(w,holder):-1)
+  settle(false)
+  for(const x of atk)report(x.b, x.j, capitalPosts[post]+(post?' tomada':' ocupado'))
+  cupEvent(w,'occupy',i,holder&&owner!==i?owner:-1,post)
 }
 function botCup(w, b, i) {
-  if (![2, 3, 6, 11].includes(i)) return false
+  // Rodízio: um terço dos rivais se prepara para cada disputa, para o trono não ficar sempre com os mesmos.
+  const turno=Math.floor(w.cup.start/cycle)
+  if ((i+turno)%3) return false
   if (clockCapital(w) < registration) {
     if (!w.cup.entries.includes(i + 1)) signup(w, b)
     return false
   }
-  let a = [Math.min(35, Math.floor(b.army[0] * 0.55)), 0, 0, 0]
-  if (a[0] < 10 || !canContend(w, b, marchSeconds(w,b,capital,a))) return false
-  act(b, 'march', { action: 'capital', p: capital, a }, w)
+  // A disputa do trono não pode consumir o exército: só entra quem está recomposto.
+  if(recovering(b)||sum(b.army)<armyGoal(b,i)*.8)return false
+  // Contingente proporcional ao castelo, com variação por disputa (antes: sempre 35 soldados).
+  const forca=35+b.levels[0]*8+hash(i,turno,7)%(b.levels[0]*4+1)
+  let a = [Math.min(forca, Math.floor(b.army[0] * 0.55), marchSize(b)), 0, 0, 0]
+  if (a[0] < 10) return false
+  // Alguns governantes preferem as torres; os demais vão ao trono, reforçando-o se for de um aliado.
+  const preferido=[0,0,1,2][hash(i,turno,3)%4],sec=marchSeconds(w,b,capital,a)
+  const post=[preferido,0,1,2].find(p=>canContend(w,b,sec,p))
+  if(post===undefined)return false
+  act(b, 'march', { action: 'capital', p: capital, a, post }, w)
   return true
 }
 
@@ -191,7 +223,7 @@ const royalRoles = [
 ]
 function courtState(){return {holders:Array(royalRoles.length).fill(-1),influence:Array(13).fill(0),crownedAt:0}}
 function royalInfluence(b,held=0){return Math.min(Number.MAX_SAFE_INTEGER,power(b)+100*b.region.wins+250*b.estates.lands.length+2*Math.floor(held/1000))}
-function royalTie(w,i){const p=governors(w)[i].base;return same(p,home)?0:1+seats.findIndex(x=>same(x,p))}
+function royalTie(w,i){return 1+seatOf(governors(w)[i])}
 function courtRank(w){return w.court.influence.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v||royalTie(w,a.i)-royalTie(w,b.i)).map(x=>x.i)}
 function courtCandidates(w){return courtRank(w).filter(i=>i!==w.court.holders[0]).slice(0,8)}
 function syncCourt(w){governors(w).forEach((b,i)=>{let role=w.court.holders.indexOf(i);if(b.royalRole!==role){b.royalRole=role;b.v++}})}
@@ -201,7 +233,7 @@ function crownCourt(w,winner){
   syncCourt(w)
 }
 function royalActive(s){const phase=(s.t-s.start)%cycle;return phase<registration||phase>=finalBell}
-function royalTime(s,kind,sec){return sec>0&&royalActive(s)&&s.royalRole===({march:1,train:2,build:3,tech:4}[kind])?Math.max(1,Math.ceil(sec*.9)):sec}
+function royalTime(s,kind,sec){return modifierTime(s,kind,sec)}
 function royalAttack(s){return royalActive(s)&&s.royalRole===0?.05:0}
 function royalDefense(s){return royalActive(s)&&[0,6].includes(s.royalRole)?.05:0}
 function royalCargo(s){return royalActive(s)&&s.royalRole===5?1.1:1}
@@ -239,7 +271,7 @@ function validCourt(s,bot){
 function validImperial(s){
   const c=s.cup, nat=n=>Number.isSafeInteger(n)&&n>=0, id=n=>Number.isInteger(n)&&n>=0&&n<13
   if(!Array.isArray(c.lastDispatch)||c.lastDispatch.length!==13||!c.lastDispatch.every(n=>nat(n)&&n<=s.t)
-    ||!Array.isArray(c.events)||c.events.length>40||!c.events.every(e=>e&&imperialEventTypes.includes(e.type)&&id(e.actor)&&(id(e.other)||e.other===-1)&&nat(e.t)&&e.t>=c.start&&e.t<=s.t)
+    ||!Array.isArray(c.events)||c.events.length>40||!c.events.every(e=>e&&imperialEventTypes.includes(e.type)&&id(e.actor)&&(id(e.other)||e.other===-1)&&nat(e.t)&&e.t>=c.start&&e.t<=s.t&&(e.post===undefined||e.post===1||e.post===2))
     ||!Array.isArray(s.imperialHistory)||s.imperialHistory.length>imperialHistoryLimit)return false
   if(new Set(c.entries).size!==c.entries.length||!c.entries.every(id)||!c.attempts.every(i=>id(i)&&c.entries.includes(i))||c.entries.some(i=>cupAttempts(c,i)>capitalAttempts))return false
   return new Set(s.imperialHistory.map(h=>h.start)).size===s.imperialHistory.length&&s.imperialHistory.every(h=>h&&nat(h.start)&&h.start<=s.t&&(id(h.winner)||h.winner===-1)&&Array.isArray(h.entries)&&new Set(h.entries).size===h.entries.length&&h.entries.every(id)&&Array.isArray(h.totals)&&h.totals.length===13&&h.totals.every(nat))
