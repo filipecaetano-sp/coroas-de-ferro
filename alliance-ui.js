@@ -32,7 +32,7 @@ function allianceRoster(){
     let actions=[]
     if(k&&role===2)actions.push(btn(a.officers.includes(k)?'Rebaixar':'Tornar oficial',"cmd('allyRole',{i:"+k+'})'),btn('Passar liderança',"cmd('allyTransfer',{i:"+k+'})'))
     if(k&&role>allyRole(a,k))actions.push(btn('Remover',"cmd('allyKick',{i:"+k+'})'))
-    return '<div class="strategy-panel"><b>'+esc(allyIndexName(k))+'</b><small>'+ALLY_ROLE_NAMES[allyRole(a,k)]+' · castelo '+memberCity(s,k).levels[0]+' · '+power(memberCity(s,k)).toLocaleString('pt-BR')+' de poder</small>'+(actions.length?row(...actions):'')+'</div>'
+    return '<div class="strategy-panel com-brasao">'+brasaoImg(brasaoDe(s,memberCity(s,k)),'rank-brasao',72,true)+'<b>'+esc(allyIndexName(k))+'</b><small>'+ALLY_ROLE_NAMES[allyRole(a,k)]+' · castelo '+memberCity(s,k).levels[0]+' · '+power(memberCity(s,k)).toLocaleString('pt-BR')+' de poder</small>'+(actions.length?row(...actions):'')+'</div>'
   }).join('')
   if(role>0){
     if(a.requests.length)html+='<b>Pedidos de entrada</b>'+a.requests.map(k=>'<div class="strategy-panel"><b>'+esc(allyIndexName(k))+'</b><small>Castelo '+memberCity(s,k).levels[0]+'</small>'+row(btn('Aceitar',"cmd('allyAccept',{i:"+k+'})'),btn('Recusar',"cmd('allyReject',{i:"+k+'})'))+'</div>').join('')

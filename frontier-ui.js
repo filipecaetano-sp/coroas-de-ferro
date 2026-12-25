@@ -30,7 +30,7 @@ function fortInfo(p) {
       crest(
         b?.region.clan ?? -1,
         name,
-        'Nível ' + l + ' · ' + p.join(', ') + ' · ' + route(p).len.toFixed(1) + ' unidades de distância',
+        'Nível ' + l + ' · ' + p.join(', ') + ' · ' + route(p).len.toFixed(1).replace('.',',') + ' unidades de distância',
       ) +
         '<p>Milícia · ' +
         fmt(fortGuard(s, p), units) +

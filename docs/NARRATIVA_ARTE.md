@@ -6,23 +6,20 @@ Abertura, prólogo, tutorial e crônicas (`intro.js`, `story-ui.js`). Dados e re
 - `python ferramentas/arte-narrativa.py` compõe `assets/narrativa/{loading_1..3,prologo_1..4,splash}.webp` (720×1280; splash
   270×480) e regrava `narrativa-arte.js`. Só usa arte própria: capital imperial, ladrilhos da cidade, vale e atlas. Depois, `node build-win.cjs`.
 - Logotipo: emblema vetorial (coroa de ferro sobre escudo) em `index.html`.
-- Retratos dos quatro personagens: **provisórios**, reaproveitados (`hero_iris`, `portrait_dinis`, `portrait_gil`, `portrait_raul`).
+- Narrador único: Sir Aldric, seis expressões em `assets/identidade` (`python ferramentas/arte-identidade.py`), derivadas do retrato que já
+  era dele. São deformações locais e correções de luz sobre a mesma pintura, não seis pinturas novas.
 - Capítulos usam os medalhões `medal_city`, `medal_alliance`, `medal_army`, `medal_map`, `medal_crown`.
 
 ## Como substituir
-- Retrato: salvar `assets/narrativa/retrato_<id>.webp` (`helena`, `aldric`, `edmund`, `varrick`; 384×448, fundo transparente),
-  rodar o script e montar. A tela passa a preferi-lo sozinha.
+- Expressão de Aldric: trocar a imagem `aldric_<expressao>` gerada em `assets/identidade/frames`, mesmo tamanho e fundo transparente, e montar com `--pack`.
 - Pintura: salvar com o mesmo nome em `assets/narrativa/`, tirar o id de `CENAS` no script (senão ele a sobrescreve) e rodar.
   Vertical, assunto entre 20% e 65% da altura, terço inferior escuro (texto), sem letras na imagem.
 
-## Prompts para os retratos
+## Prompt para o retrato
 Base comum: "Retrato pintado de fantasia medieval realista, busto em três quartos, luz quente vinda da esquerda, fundo
 transparente, sem contorno de desenho, sem texto. Personagem original."
 
-- `retrato_helena`: "Conselheira real, cerca de 30 anos, cabelo loiro-cinza trançado, manto azul-noite com fecho de prata, olhar sereno."
 - `retrato_aldric`: "Comandante da guarda, 55 anos, cabelo e barba grisalhos, cicatriz na sobrancelha, armadura de aço gasta e capa vinho."
-- `retrato_edmund`: "Arquiteto real, 65 anos, capuz de lã marrom, barba branca curta, rolo de plantas e compasso de bronze."
-- `retrato_varrick`: "Governante rival, 40 anos, cabelo negro puxado para trás, gola de pele, broche de ferro, meio sorriso frio."
 
 ## Prompts para as pinturas
 Base comum: "Pintura digital vertical 9:16, fantasia medieval realista, cinematográfica, névoa e profundidade, assunto
@@ -38,10 +35,12 @@ central, terço inferior escuro, sem texto, mundo original."
 
 ## Assets definitivos que faltam
 As pinturas atuais do prólogo são composições provisórias por código. Faltam:
-- Quatro retratos exclusivos (acima) e expressões alternativas opcionais (preocupado, satisfeito).
+- Seis expressões de Aldric pintadas uma a uma (hoje são ajustes sobre um só retrato).
+- Retratos de governante pintados para o jogo: os 12 atuais são os retratos próprios já existentes, ampliados.
 - Quatro pinturas do prólogo em 720x1280 (WebP, meta de até 80 KB cada).
 - Orcs (ainda não desenhados de propósito). Base: "Guerreiro orc de fantasia sombria realista, pele cinza-oliva, presas curtas,
   armadura de couro e ferro saqueado, machado gasto, luz quente à esquerda, personagem original, fundo transparente."
   Variantes: batedor (arco curto, capa de pele), bruto (maça, ombreira de osso), chefe de tribo (elmo de ferro, estandarte
   rasgado). Acampamento: "Paliçada orc em projeção isométrica 2:1, fogueiras, peles e estacas, sombra de contato."
-- Emblemas VIP pintados (hoje vetoriais em `vip-ui.js`) e um baú pintado para a celebração (hoje formas CSS).
+- Emblemas VIP pintados (hoje vetoriais em `vip-ui.js`).
+- Mais quadros de abertura da tampa do baú (o modelo 3D próprio está em 6).

@@ -106,6 +106,11 @@ function migrate(w) {
   if(missing&&w.cup.done&&w.cup.winner>=0)crownCourt(w,w.cup.winner)
   // Narrativa (0.61.0): só a cidade do jogador; determinístico a partir do próprio save.
   if(w.story===undefined&&Array.isArray(w.levels)&&Array.isArray(w.jobs)&&Array.isArray(w.ledger))w.story=storyFrom(w)
+  // Identidade e roteiro novo (0.63.0): só acrescenta campos; nenhum progresso, nome ou prêmio é refeito.
+  storyMigrate(w)
+  if(w.perfil===undefined&&w.story)w.perfil=perfilNew()
+  // Cartas antigas passam a ter o mesmo remetente: o conselheiro é um só.
+  if(Array.isArray(w.post))for(const m of w.post)if(m&&['Lady Helena','Mestre Edmund','Lord Varrick'].includes(m.de))m.de='Sir Aldric'
   // VIP (0.62.0): quem já passou do tutorial recebe VIP 1 e o pacote uma única vez.
   if(w.vip===undefined&&w.story&&(w.story.tutorial!=='ativo'||w.story.premio))vipConceder(w)
   }

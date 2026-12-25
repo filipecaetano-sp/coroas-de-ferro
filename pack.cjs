@@ -257,6 +257,13 @@ for(const f of fs.readdirSync('assets/cidade/frames').sort()){
  const id=f.slice(0,-5);fs.copyFileSync('assets/cidade/frames/'+f,'out/textures/'+f)
  frames[id]='data:image/webp;base64,'+fs.readFileSync('assets/cidade/frames/'+f).toString('base64')
 }
+// Identidade do governante: retratos, expressões de Sir Aldric, heráldica, emblemas, molduras, baú e medalhão GRÁTIS,
+// prontos de ferramentas/arte-identidade.py. Substituem os retratos antigos de mesmo nome.
+for(const f of fs.readdirSync('assets/identidade/frames').sort()){
+ const id=f.slice(0,-5);fs.copyFileSync('assets/identidade/frames/'+f,'out/textures/'+f)
+ frames[id]='data:image/webp;base64,'+fs.readFileSync('assets/identidade/frames/'+f).toString('base64')
+}
+delete frames.portrait_dinis
 const valleyManifest=JSON.parse(fs.readFileSync('assets/vale-interno/manifest.json'))
 if(Object.keys(valleyManifest).length!==24)throw Error('Atlas Vale interno incompleto')
 for(const [id,{file}] of Object.entries(valleyManifest)){

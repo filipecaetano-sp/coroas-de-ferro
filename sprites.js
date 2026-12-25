@@ -11,7 +11,7 @@ function decodeTextureBytes(src){
   return bytes
 }
 const ARTE_ESSENCIAL=/^(hud_|ui_|cidade_geral)/
-const SEM_MASCARA=/^(ui_|gear_|arq_(?!salao|poco|tenda)|realm_|terrain_|hud_|item_|hero_|crest_|portrait_|motion_|pop_|medal_|plaza_|cidade_|decor_|portao_|ward_nature_)/
+const SEM_MASCARA=/^(ui_|gear_|arq_(?!salao|poco|tenda)|realm_|terrain_|hud_|item_|hero_|crest_|portrait_|aldric_|simbolo_|escudo_|estandarte_|ornamento_|estilo_|moldura_|bau_|gratis$|seta$|elmo_|motion_|pop_|medal_|plaza_|cidade_|decor_|portao_|ward_nature_)/
 // Máscara de toque 64×64, calculada na primeira vez que o desenho é consultado.
 function maskOf(id){
   let m=masks.get(id)
@@ -136,11 +136,15 @@ const hudIcons=['medal_crown','hud_wood','hud_food','hud_stone','hud_iron','meda
 const officerArt=['hero_lia','hero_breno','hero_iris']
 function crestArt(c){return c===0?'crest_wolf':c===1?'crest_sun':'crest_neutral'}
 // Retrato do governador (objeto ou coordenada): acompanha a pessoa quando a cidade muda de lugar.
+// O rosto escolhido pelo jogador é só dele: o reino do jogo que o usava passa a aparecer de elmo fechado.
+// Dinis também usa elmo: aquele rosto pertence a Sir Aldric.
 function governorArt(x){
-  const b=Array.isArray(x)?town(s,x):x
-  if(b===s)return 'hero_governor'
+  const b=Array.isArray(x)?town(s,x):x,meu=perfilItem('retratos',s.perfil?.retrato||'governador').arte
+  if(b===s)return meu
   const i=b?seatOf(b):seats.findIndex(k=>same(k,x))
-  return i<0||!rivals[i]?'hero_governor':'portrait_'+rivals[i].toLowerCase()
+  if(i<0||!rivals[i])return meu==='hero_governor'?'elmo_2':'hero_governor'
+  const id='portrait_'+rivals[i].toLowerCase()
+  return id==='portrait_dinis'?'elmo_1':id===meu?'elmo_2':id
 }
 function worldArt(k,l){
   if(k>=0&&k<4)return 'map_'+['wood','food','stone','iron'][k]+'_'+Math.max(1,Math.min(3,Math.ceil(l/2)))

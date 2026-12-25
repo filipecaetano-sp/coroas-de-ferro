@@ -409,7 +409,8 @@ function newVisualEvent(old, next) {
   if(next.region.breach>old.region.breach&&next.levels[12])visualBursts.push({kind:'damage',i:12,t:now})
   if (completed.length) {
     for (let i of completed) visualBursts.push({ kind: 'complete', i, t: performance.now() })
-    toast(
+    // Quem tocou em GRÁTIS já vê o selo sobre a obra; o aviso no alto fica para as que terminam sozinhas.
+    if (!(completed.length === 1 && obraFechando.size)) toast(
       completed.length === 1
         ? names[completed[0]] + ' · obra concluída'
         : completed.length + ' obras concluídas',

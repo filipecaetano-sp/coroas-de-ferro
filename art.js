@@ -97,16 +97,14 @@ function at(x, y, z, fn) {
 const dark = '#263740',
   gold = '#f5cc74',
   shadow = '#16292d65'
-function flag(x, y, z = 1) {
-  at(x, y, z, () => {
-    let d = low ? 0 : Math.sin(time / 300 + x) * 3
-    rect('#593821', -1, -29, 2, 33)
-    oval(gold, 0, -30, 2)
-    poly('#821832', 0, -28, 12, -26 + d, 29, -28 + d, 23, -20, 29, -14 + d, 12, -12 + d, 0, -15)
-    poly('#c03a44', 0, -28, 12, -26 + d, 12, -12 + d, 0, -15)
-    poly(gold, 7, -24, 10, -21, 7, -18, 4, -21)
-  })
+// Identidade de cada reino no mapa: estandarte fincado ao lado da cidade ou da coluna e brasão na etiqueta.
+function mapaEstandarte(b,x,y,w){
+  if(!b||z<.16)return
+  const im=estandarteTela(brasaoDe(s,b),z*w>90?128:72),h=w*.62
+  if(!im)return
+  rect('#4a3018',x-1.1,y-h*1.02,2.2,h*1.02);g.drawImage(im,x-h*.5,y-h*1.16,h,h)
 }
+const mapaBrasao=b=>b&&brasaoTela(brasaoDe(s,b),72)||'medal_city'
 // Aerial meadow material with a seamless fine-scale texture plus distant relief.
 let reliefTerrain=null,grassDetail=null,realmMiniImage=''
 const terrainPatterns=new WeakMap()
@@ -707,6 +705,7 @@ function kingdom() {
         g.fill();g.strokeStyle=col;g.lineWidth=1.65;g.stroke();g.restore()
       }
       let height = place(id, x, y + 19, w)
+      if(k===-1||k===8)mapaEstandarte(town(s,p),x-w*.5,y+20,w)
       if(k===-1||k===8){const t=town(s,p);if(t?.region.shield>s.t)peaceDome(x,y+19,w,height)}
       let open = () => target(p)
       hitSprites.push([...screen(x, y + 19), w * z, height * z, id, open])
@@ -723,7 +722,7 @@ function kingdom() {
           v,
           open,
           style,
-          title: name + (k >= 0 && k !== 8 ? ' ' + l : ''),badgeArt:k===-1?'medal_city':k===8?'medal_alliance':k===5?'medal_target':k===4?'medal_army':null,level:k===-1||k===8?town(s,p)?.levels[0]:l,
+          title: name + (k >= 0 && k !== 8 ? ' ' + l : ''),badgeArt:k===-1||k===8?mapaBrasao(town(s,p)):k===5?'medal_target':k===4?'medal_army':null,level:k===-1||k===8?town(s,p)?.levels[0]:l,
           priority: k === -1 ? 4 : same(first, p) ? 3 : style === 'mine' ? 2 : k >= 4 ? 1 : 0,
         })
     })
@@ -806,9 +805,9 @@ function kingdomOverview(){
     const [x,y]=project(gov.base)
     if(Math.abs(x-cx)>r||Math.abs(y-cy)>b)continue
     const me=gov===s,style=me?'mine':allied(s,gov)?'ally':'enemy',ink=me?'#ffdc74':style==='ally'?'#7cdbdb':'#dc8268'
-    if(z>=.06){const id=castle(gov.levels[0]),w=me?140:98,h=stamp(id,x,y+19,w);if(gov.region.shield>s.t)peaceDome(x,y+19,w,h);hitSprites.push([...screen(x,y+19),w*z,h*z,id,()=>target(gov.base)])}
+    if(z>=.06){const id=castle(gov.levels[0]),w=me?140:98,h=stamp(id,x,y+19,w);mapaEstandarte(gov,x-w*.5,y+20,w);if(gov.region.shield>s.t)peaceDome(x,y+19,w,h);hitSprites.push([...screen(x,y+19),w*z,h*z,id,()=>target(gov.base)])}
     else oval(ink,x,y,Math.max(3/z,60),Math.max(2/z,30))
-    if(me||z>=.065){const [u,v]=screen(x,y+Math.max(30,8/z));markers.push({u,v,open:()=>target(gov.base),style,title:me?s.cityName||'Valedouro':gov.cityName||lordOf(gov),priority:me?4:2,badgeArt:'medal_city',level:gov.levels[0]})}
+    if(me||z>=.065){const [u,v]=screen(x,y+Math.max(30,8/z));markers.push({u,v,open:()=>target(gov.base),style,title:me?s.cityName||'Valedouro':gov.cityName||lordOf(gov),priority:me?4:2,badgeArt:mapaBrasao(gov),level:gov.levels[0]})}
   }
   for(const gov of governors(s))for(const fort of gov.estates.lands){
     const [x,y]=project(fort.p)
@@ -855,7 +854,7 @@ function paintKingdomLabels(markers){
       occupied.push([u, v, width])
       overlay.push(() => {
         if(namesVisible){const w=banner(u,v,title,style,z<.8?11:12);hitLabels.push([u,v,w,open]);return}
-        const medal=showIcon&&textures.get(badgeArt)
+        const medal=showIcon&&(typeof badgeArt==='string'?textures.get(badgeArt):badgeArt)
         if(display){
           const x=u+(medal?9:0),w=banner(x,v,display,style,11)
           if(medal)g.drawImage(medal,u-width/2-1,v-13,26,26)
@@ -906,6 +905,6 @@ function convoys() {
         ground(xx,yy,width*.8)
         stamp(col,xx,yy+2-step,width,dir)
       }
-      flag(x - 17, y - 22, 0.7)
+      mapaEstandarte(b,x-(dir?-1:1)*width*.5,y+4-step,52)
     }
 }

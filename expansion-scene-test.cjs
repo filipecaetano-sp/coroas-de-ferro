@@ -13,7 +13,7 @@ const oval=()=>{},capitalUI=()=>{},civic=[],clearing=()=>{},roadNetwork=()=>{},b
 const document={querySelectorAll:()=>[]}
 const screen=(x,y)=>[W/2+(x-cams[world][0])*z,H/2+(y-cams[world][1])*z]
 function stamp(id,x,y,w){assert.ok(sources[id],id);assert.ok([x,y,w].every(Number.isFinite),id+' invalid dimension');seen.push(id);return w}
-const place=stamp
+const place=stamp,mapaEstandarte=(b,x,y,w)=>assert.ok(brasaoDe(s,b).simbolo&&[x,y,w].every(Number.isFinite)),mapaBrasao=b=>brasaoDe(s,b).simbolo
 `+spriteHelpers+'\n'+worldMap,c)
 const run=x=>vm.runInContext(x,c)
 run('hitSprites=[];overlay=[];seen=[];world=1;kingdom()')

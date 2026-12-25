@@ -152,16 +152,16 @@ function cityTarget(p) {
       scout = s.mail.find((m) => same(m.p, p) && m.action === 'scout' && m.guard)
     return [
       lord(p,s),
-      '<div class="governor-banner">'+portrait(governorArt(b),'governor-hero')+'<div><strong>'+esc(lord(p,s))+'</strong><small>Castelo · '+b.levels[0]+'</small><small>'+power(b).toLocaleString('pt-BR')+' de poder</small></div></div>'+crest(
+      perfilCartao(perfilPublico(s,b),governorArt(b),'<small>Castelo '+b.levels[0]+' · '+power(b).toLocaleString('pt-BR')+' de poder</small><button type="button" class="pf-ver" onclick="governanteUI(town(s,['+p+']))">Ver perfil</button>')+crest(
         b.region.clan,
         b.region.clan<0?'Independente':allianceName(s,b.region.clan),
-        (friendly ? 'Aliado' : 'Rival') + (b.human ? ' · Conta de teste' : ' · IA'),
+        (friendly ? 'Aliado' : 'Rival') + (b.human ? ' · Conta de teste' : ' · Conduzido pelo jogo'),
       ) +
         (personalityOf(s,b)?'<p><b>'+personalityOf(s,b).nome+'</b> · '+personalityOf(s,b).texto+'</p>':'')+
         (!b.human&&!friendly?relationText(b):'')+
         (holdsGrudge(b,s,s.t)&&s.bots.indexOf(b)%4>=2?'<p><small>Este reino lembra do seu ataque e prefere revidar em você até '+clock(b.grudge.until)+'.</small></p>':'')+
         '<p>Coordenadas · ' + p + '</p><small>' +
-        route(p,s.base).len.toFixed(1) +
+        route(p,s.base).len.toFixed(1).replace('.',',') +
         ' unidades de distância · ' +
         (route(p).stops.length > 2 ? 'Via ponte' : 'Rota direta') +
         '</small>' +
@@ -306,8 +306,8 @@ function dispatchUI(action,p=selected) {
         )
         .join('') +
       '<div id="estimate"></div>' +
-      (raid && s.region.shield > s.t
-        ? '<div class="alert">Invadir desativa seu Escudo da Paz. Outras cidades poderão atacar sua cidade.</div>'
+      (raid && protecaoPerdas(s).length
+        ? '<div class="alert">Invadir encerra: '+esc(protecaoPerdas(s).join(', '))+'. Outros reinos poderão saquear sua cidade.</div>'
         : '') +
       (sum(s.army)
         ? go(raid ? 'Confirmar invasão' : 'Enviar marcha', 'sendMarch()')
@@ -344,12 +344,7 @@ function dispatchUI(action,p=selected) {
   window.sendMarch = async () => {
     if (!officers.includes(officer)||s.jobs.some(j=>j.q===officer)||a.some((n,i)=>!Number.isSafeInteger(n)||n>s.army[i])||!sum(a) || sum(a) > (action==='scout'?1:marchSize(s)))
       return toast(action==='scout'?'Envie exatamente um batedor.':'Escolha entre 1 e '+marchSize(s)+' soldados disponíveis.')
-    if (
-      raid &&
-      s.region.shield > s.t &&
-      !confirm('Seu Escudo da Paz está ativo ('+secs(s.region.shield-s.t)+').\n\nInvadir '+lord(p,s)+' ENCERRA a proteção e sua cidade poderá ser atacada.\n\nInvadir mesmo assim?')
-    )
-      return
+    if (raid && !await protecaoConfirmar('Invadir '+lord(p,s))) return
     await cmd('march', { a, p, action, officer, confirm: raid,formation,challenge,...(action==='capital'?{post}:{}) })
     if (!panel && raid) overview(p)
   }
@@ -365,7 +360,7 @@ function ranks(mode = 'poder') {
       (aliancas?'Soma do poder dos membros.':info.desc)+'</small></div>'
     const rows=aliancas
       ?allianceRanking(s,power).map((a,j)=>'<div class="court-rank"><b>'+(j+1)+'</b><span>'+esc(a.name)+' ['+esc(a.tag)+'] · '+a.members+' membros</span><strong>'+a.power.toLocaleString('pt-BR')+'</strong></div>').join('')
-      :rankTable(s,mode).map(({b,value},j)=>btn('<span class="rank-position">'+(j+1)+'</span>'+portrait(governorArt(b),'governor-thumb')+'<span class="list-text"><span class="list-title">'+esc(lordOf(b))+'</span><small>'+esc(b.region.clan<0?'Independente':allianceName(s,b.region.clan))+' · Nv. '+lordLevel(b)+' · Castelo '+b.levels[0]+'</small></span><b class="rank-score">'+value.toLocaleString('pt-BR')+'</b>','target(['+b.base+'])','menu-list ranking-entry')).join('')
+      :rankTable(s,mode).map(({b,value},j)=>btn('<span class="rank-position">'+(j+1)+'</span>'+portrait(governorArt(b),'governor-thumb')+brasaoImg(brasaoDe(s,b),'rank-brasao',72,true)+'<span class="list-text"><span class="list-title">'+esc(lordOf(b))+'</span><small>'+esc(b.region.clan<0?'Independente':allianceName(s,b.region.clan))+' · Nv. '+lordLevel(b)+' · Castelo '+b.levels[0]+'</small></span><b class="rank-score">'+value.toLocaleString('pt-BR')+'</b>','target(['+b.base+'])','menu-list ranking-entry')).join('')
     return ['Classificação',picker+(aliancas?'':'<small>Toque em uma cidade para abrir as ações.</small>')+rows]
   })
 }
@@ -384,6 +379,13 @@ function officersUI() {
     }).join('')
   ])
 }
+// Os dois lados do relatório pelo brasão: o seu e o de quem estava do outro lado, quando era um reino.
+function relatorioPartes(m,defendendo){
+  const outro=town(s,m.p),lado=(b,nome,papel)=>'<div>'+(b?brasaoImg(brasaoDe(s,b),'',96,true):portrait('map_bandit',''))+'<b>'+esc(nome)+'</b><small>'+papel+'</small></div>'
+  if(!m.battle&&!m.guard)return ''
+  const rival=outro&&outro!==s?outro:null
+  return '<div class="rl-partes">'+lado(s,reinoNome(s),defendendo?'Defesa':'Ataque')+'<i>×</i>'+lado(rival,rival?(m.who||lord(m.p,s)):tile(m.p).name,defendendo?'Ataque':'Defesa')+'</div>'
+}
 function combatInfo(m) {
   if (m.sighted) return ['Espião avistado', menuBanner(governorArt(m.p), (m.who||lord(m.p,s)), 'Coordenadas · ' + m.p) + '<small>' + clock(m.t) + '</small><p>Sua Torre de vigia percebeu um batedor deste reino. Um ataque pode vir em seguida.</p>']
   let side = m.defending,
@@ -391,7 +393,7 @@ function combatInfo(m) {
     b = m.battle
   return [
     m.title,
-    menuBanner(side?governorArt(m.p):marchArt(m),side?'Invasor · '+(m.who||lord(m.p,s)):esc(m.q)+' · '+tile(m.p).name,'Coordenadas · '+m.p)+'<small>' +
+    relatorioPartes(m,side)+menuBanner(side?governorArt(m.p):marchArt(m),side?'Invasor · '+(m.who||lord(m.p,s)):esc(m.q)+' · '+tile(m.p).name,'Coordenadas · '+m.p)+'<small>' +
       clock(m.t) +
       (side ? '' : m.kind === 'hold' ? (m.action==='rally'?' · Reunião até ':' · Defesa até ') + clock(m.end) : ' · Retorno ' + clock(m.end)) +
       '</small>' +

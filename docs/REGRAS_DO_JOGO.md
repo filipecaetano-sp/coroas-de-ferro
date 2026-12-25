@@ -123,10 +123,24 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 - **Lote de treino:** até 40% da capacidade do exército por ordem (custo e tempo por soldado inalterados).
 
 ## Narrativa, tutorial e capítulos (`story.ts`; números Coroas, estimados)
-"A Coroa Fragmentada": prólogo de 4 cenas, tutorial de 17 passos (o 13.º é a conclusão grátis) e 5 capítulos. O avanço vem do estado real; passo cumprido não
-se desfaz. Cada prêmio (`RULES.historia`) sai uma única vez, validado no motor pelo comando `story`; pular o tutorial não perde o
-prêmio de quem depois cumprir os passos. Capítulos abrem pelo nível do castelo (1, 2, 4, 5, 6) e após o resgate do anterior.
-No início pioneiro, a primeira fazenda entrega 350 de comida (antes 115). Rivais não participam.
+- Tutorial de 14 objetivos em 6 capítulos (I A identidade da Coroa a VI Um novo reinado). O avanço vem do estado real; objetivo cumprido
+  não se desfaz e vale mesmo se feito antes de ser pedido. `storySituacao` diz o que fazer agora: agir, concluir grátis, esperar a fila ou buscar o que falta.
+- Medido no motor: 26 ações e 46 s de espera somada; em 60 ordens diferentes, a maior espera foi de 52 s. Combate e coleta usam as regras normais.
+- Terminar ou pular dá o mesmo pacote, uma vez. As crônicas VII a XI abrem depois do tutorial, pelo castelo (1, 2, 4, 5, 6) e após o
+  resgate da anterior (`RULES.historia`).
+- No início pioneiro, a primeira fazenda entrega 350 de comida (antes 115). Rivais não participam.
+
+## Perfil do governante (`perfil.ts`; 0.63.0)
+- Só aparência e identificação: retrato, brasão, moldura, título, estilo e destaques não alteram recurso, tempo ou combate.
+- Nome de 3 a 18 e reino de 3 a 20 caracteres; nomes reservados e ofensivos são recusados. Brasão exige contraste mínimo entre as duas cores.
+- Itens do catálogo têm id fixo e requisito verificável (castelo, pesquisa, marchas, vitórias, evento). Não há venda.
+- Descrição pública só para quem informar 13 anos ou mais. É preparo de política, não verificação de idade nem conformidade legal.
+- Reinos do jogo são identificados como "Conduzido pelo jogo".
+
+## Jornada do reino e proteção (`jornada.ts`; 0.63.0)
+- Categorias: História principal, Desenvolvimento, Economia, Exército, Exploração, Alianças e Opcionais. Nada impossível no momento é recomendado.
+- "Receber tudo" envia um comando por prêmio: cada um é validado e pago uma vez.
+- Saque e ataque conjunto encerram escudo e trégua e suspendem a proteção de iniciante por 24 h. A regra exige `confirm`; a tela lista o que se perde.
 
 ## VIP, correio e boas-vindas (0.62.0, regras 2026-12-25.2)
 - Terminar ou pular o tutorial concede VIP 1 e envia a carta `boasvindas` com o pacote (uma vez; o antigo prêmio do tutorial

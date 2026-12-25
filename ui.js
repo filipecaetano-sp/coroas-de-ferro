@@ -170,7 +170,7 @@ const errors = {
   PROTECTED: 'Destino protegido.',
   NEWCOMER: 'Proteção de iniciante: cidade abaixo do castelo 8 que não atacou ninguém nas últimas 24 h.',
   NO_ALLY: 'Nenhum aliado disponível no momento.',
-  SHIELD: 'Confirme a perda do Escudo da Paz.',
+  SHIELD: 'Confirme a perda da proteção da cidade.',
   STALE_VERSION: 'A cidade mudou. Confira e tente novamente.',
   QUEUE_BUSY: 'Fila ocupada. Aguarde ou use um acelerador.',
   ASSIST_FULL: 'A Embaixada do aliado não comporta mais reforços.',
@@ -194,6 +194,10 @@ const errors = {
   OCCUPIED:'Já há uma cidade perto demais deste local.',
   TERRITORY:'Este local está no território de um forte inimigo.',
   NOT_ALLY:'Só funciona com aliados: entre em uma aliança ou escolha um local perto de um aliado.',
+  NAME:'Esse nome não pode ser usado. Confira o tamanho e os caracteres.',
+  CONTRAST:'As duas cores do brasão são parecidas demais. Escolha um tom mais claro ou mais escuro.',
+  LOCKED_ITEM:'Esse item ainda não foi conquistado.',
+  SOCIAL:'A descrição pública exige informar 13 anos ou mais.',
   STORE_LIMIT:'Créditos, estoque diário ou requisito de nível insuficientes.',
 }
 let confirmedAt = 0
@@ -215,11 +219,15 @@ async function sendCommand(type, payload) {
 }
 async function cmd(type, payload = {}) {
   if (sending || (window.testServer && !gateway.ready)) return
-  // Ataque conjunto também encerra o Escudo da Paz: pedir confirmação explícita.
-  if ((type==='rallyStart'||type==='rallyJoin') && s.region.shield>s.t && !confirm('Seu Escudo da Paz está ativo ('+secs(s.region.shield-s.t)+').\n\nParticipar de um ataque conjunto ENCERRA a proteção e sua cidade poderá ser atacada.\n\nContinuar mesmo assim?')) return false
+  // Ataque conjunto também encerra a proteção: a regra exige a confirmação e a pergunta diz o que se perde.
+  if ((type==='rallyStart'&&!same(payload.p,capital)||type==='rallyJoin'&&!rallyOf(town(s,payload.p)||{jobs:[]})?.capital) && !payload.confirm && protecaoPerdas(s).length) {
+    if(!await protecaoConfirmar('Participar de um ataque conjunto'))return false
+    payload={...payload,confirm:true}
+  }
   sending = true
   try {
     let r = await sendCommand(type, payload)
+    medirComando(type,payload,r.error)
     if (r.error) {
       if (panel && !$('#estimate')) render()
       toast((errosTela[type]||{})[r.error] || errors[r.error] || 'Não foi possível concluir esta ação. Tente novamente.')
@@ -230,8 +238,8 @@ async function cmd(type, payload = {}) {
         type
       ] || [320, 490],
     )
-    if ((['fav','reward','pending','useItem','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')||typeof storyStayOpen==='function'&&storyStayOpen(type)) && panel) render()
-    else if(panel||!['finish','vip','post','story'].includes(type)) closeAll()
+    if ((['fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
+    else if(panel||!['finish','vip','post','story','perfil'].includes(type)) closeAll()
     if (type === 'tax' || type === 'pact' || type === 'supply' || type === 'fortify')
       toast(
         {
@@ -438,7 +446,7 @@ function progressionUI(){
     const fmtNum=n=>n.toLocaleString('pt-BR')
     const phases=[['Fundação',1,10],['Expansão',11,20],['Domínio',21,30],['Soberania',31,40]]
     return ['Evolução do governante',
-      menuBanner('hero_governor',s.cityName||'Valedouro','Governante · Nível '+l+' / '+LORD_MAX+' · '+residentCount(castle).toLocaleString('pt-BR')+' habitantes')+
+      menuBanner(governorArt(s),perfilNome(s),'Governante · Nível '+l+' / '+LORD_MAX+' · '+residentCount(castle).toLocaleString('pt-BR')+' habitantes')+
       '<div class="lord-progress"><div><strong>'+l+'</strong><span>'+fmtNum(xp)+' XP acumulados</span></div><progress max="'+Math.max(1,goal-floor)+'" value="'+(l===LORD_MAX?1:xp-floor)+'"></progress><small>'+(l===LORD_MAX?'Nível máximo alcançado':fmtNum(goal-xp)+' XP até o nível '+(l+1))+'</small></div>'+
       listAction('hud_wood','Planejamento econômico','Próximo investimento, recursos e previsão','economyUI()')+
       statStrip([['Castelo',castle+' / '+MAX_LEVEL],['Obras',s.jobs.filter(j=>j.kind==='build').length+' / '+buildLimit(s)],['Pesquisas',sum(s.tech)]])+
@@ -455,23 +463,24 @@ function iconControl(label,art,op,extra='',css='',caption=label){
 }
 function hud(){
   const q=quest(s),cur=inverse(cams[1][0],cams[1][1]),ready=activityReady(s),stock=sum(s.stock.map((v,i)=>collectable(s,i)))
-  const key=[s.cityName,typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,world?!!realmMiniImage:false,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
+  const key=[s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,world?!!realmMiniImage:false,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
   if(key===lastHud){if(world)updateRealmCoordinates();updateJobMeters();return}
   lastHud=key
   focusId=s.skip?-1:s.pioneer?guidance[q]:[1,1,0,2,-1,-1,3,3][q]
   const escudo=s.region.shield>s.t?s.region.shield-s.t:0
   setHud($('#settlement'),world?'<span class="coordinate-pair">'+cur.join(' · ')+'</span>':
     (typeof vipSelo==='function'?vipSelo():'')+'<button class="power-plate" aria-label="Poder '+power(s).toLocaleString('pt-BR')+'" title="Poder" data-hint="Poder '+power(s).toLocaleString('pt-BR')+'" onclick="progressionUI()">'+portrait('medal_army','settlement-medal')+'<b class="powerAmount">'+power(s).toLocaleString('pt-BR')+'</b></button>'+
-    (escudo?'<button class="shield-chip" aria-label="Escudo da Paz · '+secs(escudo)+'" data-hint="Escudo da Paz · '+secs(escudo)+'" onclick="defense()">'+portrait('medal_alliance','settlement-medal')+'<span>'+shortTime(escudo)+'</span></button>':''))
+    (s.perfil?.estilo?'<button class="estilo-selo" aria-label="Estilo de governo: '+esc(perfilItem('estilos',s.perfil.estilo).nome)+'" data-hint="Estilo de governo: '+esc(perfilItem('estilos',s.perfil.estilo).nome)+'" onclick="perfilUI()">'+estiloImg(s.perfil.estilo)+'<b>'+s.levels[0]+'</b></button>':'')+
+    (escudo?'<button class="shield-chip" aria-label="Escudo da Paz · '+secs(escudo)+'" data-hint="Escudo da Paz · '+secs(escudo)+'" onclick="protecaoUI()">'+portrait('item_shield8','settlement-medal')+'<span>'+shortTime(escudo)+'</span></button>':newcomer(s,s.t)?'<button class="shield-chip" aria-label="Proteção de iniciante, até o castelo '+PVP.casteloMinimo+'" data-hint="Proteção de iniciante, até o castelo '+PVP.casteloMinimo+'" onclick="protecaoUI()">'+portrait('item_shield8','settlement-medal')+'</button>':''))
   const lv=lordLevel(s),piso=lordXPFor(lv),teto=lordXPFor(Math.min(LORD_MAX,lv+1)),xp=lv>=LORD_MAX?1:sat((s.lordXP-piso)/Math.max(1,teto-piso))
   setHud($('header'),
-    '<button class="governor-hud" aria-label="'+esc(s.cityName||'Valedouro')+' · Governante nível '+lv+'" title="Governante" data-hint="'+esc(s.cityName||'Valedouro')+' · Governante nível '+lv+'" onclick="progressionUI()">'+portrait('hero_governor','governor-face')+'<span class="governor-frame"></span><span class="profile-level">'+lv+'</span><span class="xp-bar"><i style="width:'+Math.round(xp*100)+'%"></i></span></button>'+
+    '<button class="governor-hud" aria-label="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" title="Perfil do governante" data-hint="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" onclick="perfilUI()">'+portrait(governorArt(s),'governor-face')+'<span class="governor-frame moldura-'+(s.perfil?.moldura||'ferro')+'"></span><span class="profile-level">'+lv+'</span><span class="xp-bar"><i style="width:'+Math.round(xp*100)+'%"></i></span></button>'+
     s.r.map((v,i)=>iconControl(goods[i]+' '+v.toLocaleString('pt-BR'),materials[i],'resources()','<span class="resourceAmount">'+compactNumber(v)+'</span>','resource-hud',goods[i])).join('')+
     iconControl('Ajustes','medal_settings','settings()','','hud-settings'))
   const invasions=invasionList()
   const threat=invasions.length?iconControl('Invasão a caminho','medal_army','defense()',navCount(invasions.length)+'<span class="medal-clock">'+shortTime(Math.max(0,Math.min(...invasions.map(x=>x.j.end))-s.t))+'</span>','danger threat-medal'):''
   // Só o que importa agora: filas ocupadas mostram o tempo ao lado do próprio ícone.
-  const relogio=(j,art,rotulo)=>{const gratis=freeFinish(s,j),nome=rotulo||jobName(j);return '<button class="icon-control timer-medal'+(gratis?' ready':'')+'" aria-label="'+esc(nome)+'" title="'+esc(nome)+'" data-hint="'+esc(nome)+'" onclick="'+(gratis?"cmd('finish',{i:"+j.id+"})":'job('+j.id+')')+'">'+portrait(art,'medal-art')+'<span class="medal-clock"'+(gratis?'>GRÁTIS':' data-job-time="'+j.id+'">'+secs((j.start>s.t?j.start:j.end)-s.t))+'</span>'+jobMeter(j)+'</button>'}
+  const relogio=(j,art,rotulo)=>{const gratis=freeFinish(s,j),nome=rotulo||jobName(j);return '<button class="icon-control timer-medal'+(gratis?' ready':'')+'" aria-label="'+esc(nome)+'" title="'+esc(nome)+'" data-hint="'+esc(nome)+'" onclick="'+(gratis?'obraConcluir('+j.id+')':'job('+j.id+')')+'">'+portrait(gratis?'gratis':art,'medal-art')+'<span class="medal-clock"'+(gratis?'>GRÁTIS':' data-job-time="'+j.id+'">'+secs((j.start>s.t?j.start:j.end)-s.t))+'</span>'+jobMeter(j)+'</button>'}
   const obras=s.jobs.filter(j=>j.kind==='build'),outras=s.jobs.filter(j=>['tech','train','heal','forge','trap'].includes(j.kind)),marchas=s.jobs.filter(j=>j.p)
   setHud($('#tasks'),threat+
       (!world?(obras.length?obras.slice(0,2).map(j=>relogio(j,'medal_build')).join(''):'')+(freeBuildQueue(s)?iconControl('Construir','medal_build','construction()','<span class="medal-clock idle">Livre</span>','buildMenu'):''):'')+
@@ -490,9 +499,10 @@ function hud(){
   $('#region').classList.toggle('realm-tools',!!world)
   setHud($('#region'),right)
   const task=s.jobs.find(j=>j.kind==='build'&&j.i===focusId)
-  const objective=task?jobName(task)+' · '+secs(task.end-s.t):s.skip||q<0?'Missões':(s.pioneer?chapters:quests)[q]
+  const passo=s.story?.tutorial==='ativo'?storySituacao(s):null
+  const objective=passo?passo.objetivo:task?jobName(task)+' · '+secs(task.end-s.t):s.skip||q<0?'Jornada do reino':(s.pioneer?chapters:quests)[q]
   const goalArt=Number.isInteger(focusId)&&focusId>=0?site(focusId,s.levels[focusId]||1):'medal_book'
-  const prontas=s.reward<(q<0?(s.pioneer?chapters:quests).length:q)||s.lordClaimed<Math.floor(lordLevel(s)/5)||typeof storyPending==='function'&&storyPending()?1:0
+  const prontas=jornadaProntas(s)+(s.lordClaimed<Math.min(LORD_MAX/5,Math.floor(lordLevel(s)/5))?1:0)
   setHud($('footer'),
     '<button id="mission" class="'+(prontas?'ready':'')+'" aria-label="'+esc(objective)+'" title="'+esc(objective)+'" data-hint="'+esc(objective)+'" onclick="mission()"><span class="mission-seal">'+portrait(goalArt,'objective-art')+'</span><span class="mission-text">'+(prontas?'Recompensa disponível':esc(objective))+'</span></button>'+
     '<button id="switch" class="icon-control navMedal" aria-label="'+(world?'Cidade':'Reino')+'" title="'+(world?'Cidade':'Reino')+'" data-hint="'+(world?'Cidade':'Reino')+'" onclick="switchMap(1-world)">'+portrait(world?'medal_city':'medal_map','medal-art')+'<span class="nav-label">'+(world?'Cidade':'Reino')+'</span></button>'+
@@ -523,7 +533,7 @@ function job(id) {
       '<div class="job-hero">'+(j.kind==='build'?'<img draggable="false" alt="" class="job-art" data-construction-art="'+id+'" data-art-id="'+art+'" src="'+textures.get(art).src+'">':portrait(art,'job-art'))+'<div>'+(j.kind==='build'?'<small data-construction-phase="'+id+'">'+workLabel(j)+'</small>':'')+'<small>' +(j.start>s.t?'Aguardando partida':'Tempo restante')+'</small><b class="job-clock" data-job-time="'+id+'">'+secs(j.end-s.t)+'</b><small>'+new Date(j.end).toLocaleDateString('pt-BR')+' · '+clock(j.end)+'</small></div></div>'+
       (j.start>s.t?'<p>Partida às '+clock(j.start)+' · '+lord(j.partner,s)+'</p>':'')+
         jobMeter(j) +
-        (j.kind==='build'||j.kind==='tech'?'<div data-free="'+j.id+'"'+(freeFinish(s,j)?'':' hidden')+'>'+go('Concluir grátis',"cmd('finish',{i:"+j.id+"})")+'</div>':'') +
+        (j.kind==='build'||j.kind==='tech'?gratisPainel(j):'') +
         (j.p
           ? '<p>' +
             j.q +
@@ -536,7 +546,7 @@ function job(id) {
           : (s.region.clan >= 0 && !j.helped
               ? btn('Pedir ajuda da aliança', "cmd('help',{i:" + id + '})')
               : '') +
-            go('Usar aceleradores', 'bag('+id+')') +
+            btn(portrait('item_speed300','')+'Usar aceleradores', 'bag('+id+')','usa-item') + btn('Localizar na cidade','filaLocalizar('+id+')') +
             btn(
               j.demolition?'Cancelar demolição':'Cancelar · recuperar ' + fmt(j.cost.map((v) => Math.floor(v * ECONOMY.refundRate))),
               "confirmOrder('cancel'," + id + ')',
@@ -672,7 +682,7 @@ function buildingUI(i) {
               : d.req.length
                 ? ''
                 : go(
-                    l ? 'Melhorar' : s.layout ? 'Escolher local' : 'Construir',
+                    l ? 'Melhorar' : s.layout && !(chosenLot && placeFit(s,i,chosenLot)) ? 'Escolher local' : 'Construir',
                     'buildAction(' + i + ')',
                   ))) +
         '<hr>' + (i===0 ? extra : '') +
@@ -774,49 +784,12 @@ function army() {
     btn('Academia','buildingUI(8)')+btn('Classificação do reino','ranks()')
   ])
 }
-function missionList() {
-  show(() => [
-    'Missões',
-    listAction('hero_governor','Evolução do governante','Nível '+lordLevel(s)+' de '+LORD_MAX,'progressionUI()')+
-    listAction('item_royal','Eventos e tarefas diárias',activityReady(s)?activityReady(s)+' recompensas disponíveis':'Ganhe recompensas ao jogar','activityUI()')+
-    (typeof storyChronicles==='function'?storyChronicles():'')+
-    menuBanner('item_royal','Jornada do reino',(quest(s)<0?(s.pioneer?chapters:quests).length:quest(s))+' / '+(s.pioneer?chapters:quests).length+' objetivos concluídos')+
-    '<progress max="'+(s.pioneer?chapters:quests).length+'" value="'+(quest(s)<0?(s.pioneer?chapters:quests).length:quest(s))+'"></progress>'+
-    (s.pioneer && s.reward < (quest(s) < 0 ? chapters.length : quest(s))
-      ? go('Receber recompensa · '+fmt(missionReward(s,true))+' e acelerador', "cmd('reward')")
-      : '') +
-      (s.pioneer ? chapters : quests)
-        .map(
-          (v, i) =>
-            '<div class="mission-card '+(i===quest(s)?'current':quest(s)<0||i<quest(s)?'done':'')+'"><span class="mission-dot">'+(quest(s)<0||i<quest(s)?'✓':i+1)+'</span><span>'+esc(v)+'</span></div>',
-        )
-        .join('') +
-      (!s.pioneer && s.reward < (quest(s) < 0 ? 9 : quest(s))
-        ? go('Resgatar recursos e acelerador', "cmd('reward')")
-        : '') +
-      (quest(s) < 0 ? '' : btn('Ir ao objetivo', 'mission(true)')) +
-      (!s.skip ? btn('Pular orientação', "cmd('skip')") : ''),
-  ])
-}
 function mission(force = false) {
   let q = quest(s)
-  if ((s.skip && !force) || q < 0) return missionList()
-  if (s.pioneer) {
-    const i = guidance[q],
-      pending = s.jobs.find(
-        (j) =>
-          (j.kind === 'build' && j.i === i) ||
-          (q === 7 && j.q === 'train0') ||
-          ([9, 10].includes(q) && j.p && same(j.p, first)),
-      )
-    if (pending) return job(pending.id)
-    if (q === 9) {
-      overview(first)
-      return target(first)
-    }
-    if (q === 10) return mail()
-    return buildingUI(i)
-  }
+  const passo=s.story?.tutorial==='ativo'?storySituacao(s):null
+  if(passo)return irPara(passo.alvo)
+  if ((s.skip && !force) || q < 0 || !force&&jornadaProntas(s)) return missionList()
+  if (s.pioneer) return irPara(jornadaDestino(s,q).ir)
   let i = [1, 1, 0, 2, -1, -1, 3, 3][q],
     j = s.jobs.find(
       (m) =>
@@ -908,7 +881,7 @@ function target(p) {
       '<b>' +
       p.join(' , ') +
       ' · ' +
-      route(p).len.toFixed(1) +
+      route(p).len.toFixed(1).replace('.',',') +
       ' unidades de distância · ' +
       (k === 4 ? 'Inimigos' : 'Neutro') +
       '</b><p>' +
@@ -971,7 +944,7 @@ function settings() {
     ])
   show(() => [
     'Ajustes',
-    menuBanner('hero_governor',s.cityName||'Valedouro','Coroas de Ferro · v'+GAME_BUILD+' · Modo offline')+
+    menuBanner(governorArt(s),reinoNome(s),'Coroas de Ferro · v'+GAME_BUILD+' · Modo offline')+
     (DEV_TOOLS.habilitado?listAction('item_royal','Área do desenvolvedor','Ferramentas de teste · acesso direto offline','ownerAccess()'):'')+
     '<div class="settings-group"><h3>Áudio e experiência</h3>'+
     ['fx','music'].map((k,i)=>row('<label>'+ (i?'Música':'Efeitos')+'</label>','<input aria-label="'+(i?'Música':'Efeitos')+'" type="range" min="0" max="1" step=".05" value="'+audioVolume(k,i?0:.6)+'" oninput="localStorage.'+k+'=this.value">')).join('')+
@@ -989,7 +962,7 @@ function settings() {
     btn('Exportar partida','backup()')+
     btn('Importar partida',"document.querySelector('#file').click()")+
     btn('Recuperar cópia anterior',"restore('backup')")+
-    btn('Reiniciar partida',"restore(localStorage.classic==='1'?newWorld(Date.now()):pioneerWorld(Date.now()))",'destructive')+'</div>'
+    btn('Medições locais','metricasUI()')+btn('Reiniciar partida',"restore(localStorage.classic==='1'?newWorld(Date.now()):pioneerWorld(Date.now()))",'destructive')+'</div>'
   ])
 }
 async function backup() {
@@ -1186,7 +1159,7 @@ gateway.assinarEventos((next) => {
   if (placement && updated) refreshPlacement()
   if(typeof storyTick==='function')storyTick()
   updateJobMeters()
-  if (updated && panel && !$('#estimate') && !$('#x') && !$('#adminForm') && !$('#ownerKey') && !$('#itemQty') && !$('#trainQty') && !sending) render()
+  if (updated && panel && !$('#estimate') && !$('#x') && !$('#adminForm') && !$('#ownerKey') && !$('#itemQty') && !$('#trainQty') && !$('[data-rascunho]') && !sending) render()
   liveMenu()
 })
 gateway.onRecover=()=>toast('Um dado inválido foi corrigido. A cópia original foi guardada.')

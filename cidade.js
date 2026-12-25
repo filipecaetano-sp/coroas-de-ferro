@@ -277,7 +277,9 @@ function cityLabels(){
 // ---------- vida: fogo, água, panos, tropas ----------
 // Todos os efeitos saem de uma folha só (cidade_fx); cada ponto tem fase própria e nada é desenhado fora da tela.
 function fxDraw(id,quadro,x,y,w,h,espelho=false){
-  const [sx,sy,fw,fh,n,c]=CITY_FX[id],q=((quadro%n)+n)%n,im=liveArt('cidade_fx');if(!im)return
+  let [sx,sy,fw,fh,n,c]=CITY_FX[id],q=((quadro%n)+n)%n,im=liveArt('cidade_fx');if(!im)return
+  // Panos nas cores do brasão do jogador: mesma grade de quadros, em folha própria.
+  if(PANO_MARCA[id]){const p=panosDaCidade();if(p){im=p[id];sx=sy=0}}
   if(espelho){g.save();g.translate(2*x+w,0);g.scale(-1,1)}
   g.drawImage(im,sx+(q%c)*fw,sy+Math.floor(q/c)*fh,fw,fh,x,y,w,h);if(espelho)g.restore()
 }

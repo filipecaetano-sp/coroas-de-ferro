@@ -1,5 +1,23 @@
 # Progresso do plano mestre
 
+## Identidade do governante, narrador único e início refeito (2026-12-25, 0.63.0, versionCode 66)
+- **Registro:** nome do governante, personagem, um de 12 retratos, tratamento, nome do reino, brasão, estilo opcional e data de
+  nascimento opcional. A data vira faixa de idade na hora e não é gravada. Partidas existentes não passam pelo registro.
+- **Perfil** (`perfil.ts`): brasão com 10 símbolos, 11 cores, 4 escudos, partições, ornamentos e estandarte; molduras, títulos,
+  conquistas em destaque e 7 estilos só cosméticos. O brasão aparece nos panos da cidade, no mapa, nas marchas, nos relatórios, na
+  classificação e na aliança.
+- **Narrativa:** Sir Aldric é o único narrador, com 6 expressões. Introdução de 3 falas sobre a cidade; a "História da Coroa" virou
+  opcional. Seis capítulos cobrem o tutorial; as crônicas seguem de VII a XI e só abrem depois dele.
+- **Tutorial:** 14 objetivos no lugar de 17 passos, reconhecidos pelo estado real em qualquer ordem. O destino de cada passo é
+  calculado a cada momento (falta recurso, obra em fila, treino em curso), então retoma, pula e volta sem ficar preso.
+- **Telas:** Jornada do reino (categorias, próximo castelo, Receber tudo), proteção, central de ajuda, Livro do reinado, retorno
+  após ausência, cerimônia com baú animado, medalhão GRÁTIS e grade única de recompensas.
+- **Corrigido:** presentes em coluna de letras (a grade caía na coluna do retrato do cartão de tutorial); botões sobrepostos;
+  missões que pediam o impossível; perda da proteção de iniciante e da trégua sem aviso (só o escudo avisava); preço de
+  aceleração sem distinção de grátis; VIP 0 mostrando 0 s de conclusão grátis (a regra é 5 min); toque repetido; painel de treino fora da tela em celular baixo; reinos do jogo com o rosto do narrador.
+- Regras `2026-12-25.3`. Save: campo opcional `s.perfil`, `story.versao` 2, `schema` 3.
+- Testes e medições em `TESTES_0.63.0.md`. Não testado: aparelho real e áudio.
+
 ## VIP, correio, recompensas e refinamento (2026-12-25, 0.62.0, versionCode 65)
 - VIP 1-10 (tabela em `BALANCEAMENTO.md`), correio com anexos, pacote de boas-vindas, botão GRÁTIS sob a obra,
   celebração do tutorial, prólogo com os orcs e `BESTIARIO` (só dados). Sem missão PvE: faltam assets.

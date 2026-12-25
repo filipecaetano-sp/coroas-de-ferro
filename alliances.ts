@@ -23,7 +23,7 @@ function ensureAlliances(w){
   return w
 }
 function chronicle(w,a,text){a.history.unshift({t:w.t,text});a.history.length=Math.min(a.history.length,RULES.alianca.historico)}
-const rulerName=(w,k)=>k===0?(w.cityName||'Seu governante'):lordOf(w.bots[k-1]).split(' ·')[0]
+const rulerName=(w,k)=>k===0?(w.perfil?.nome||w.cityName||'Seu governante'):lordOf(w.bots[k-1]).split(' ·')[0]
 // Motivo que impede trocar de aliança agora (marchas, reforços e espera), ou ''.
 function moveBlock(w,s){
   if(s.jobs.some(j=>j.p))return 'Recolha as marchas antes.'

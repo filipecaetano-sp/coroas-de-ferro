@@ -28,7 +28,7 @@ const exactRender=()=>{g=sceneContext;z=cams[1][2];g.setTransform(dpr,0,0,dpr,0,
  const ctx=(legacy)=>vm.createContext({console,structuredClone,performance,atob,localStorage:{iconLabels:'0'},textures:legacy?oldTextures:textures,createCanvas,assert,sources:legacy?prior:src})
  function initialize(legacy){
   const c=ctx(legacy),aa=legacy?oldArt:art,sp=legacy?oldSprites:sprites
-  vm.runInContext(core+'\n'+features+'\n'+shared+'\n'+helpers(sp)+'\n'+artSegment(aa)+'\n'+(legacy?'function kingdomRiverPoint(v){return visualRiverPoint(v)}':ambience.slice(ambience.indexOf('function kingdomRiverPoint('),ambience.indexOf('function kingdomWaterMotion(')))+'\n'+(legacy?'':fs.readFileSync('realm-render.js','utf8')),c)
+  vm.runInContext(core+'\n'+features+'\n'+shared+'\n'+helpers(sp)+'\n'+artSegment(aa)+'\n'+(legacy?'function kingdomRiverPoint(v){return visualRiverPoint(v)}':ambience.slice(ambience.indexOf('function kingdomRiverPoint('),ambience.indexOf('function kingdomWaterMotion(')))+'\n'+(legacy?'':fs.readFileSync('heraldica.js','utf8')+'\n'+fs.readFileSync('realm-render.js','utf8')),c)
   return c
  }
  const old=baseline?initialize(true):null,cur=initialize(false)

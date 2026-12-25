@@ -9,6 +9,7 @@ let soldiers=['infantaria','arqueiro','cavalaria','catapulta']
 const $=id=>el[id],esc=String,fmt=x=>x.join(', '),portrait=(id,cls='')=>{assert.ok(sources[id],id);return '<img data-art="'+id+'">'}
 const btn=(t,a,cls='')=>'<button data-action="'+a+'">'+t+'</button>',go=btn,row=(...a)=>a.join(''),menuBanner=(id,t,d)=>portrait(id)+t+d,listAction=(id,t,d,a)=>btn(portrait(id)+t+d,a),clock=String,secs=String
 const show=fn=>{panel=fn;render()},render=()=>{[title,html]=panel()},toast=()=>{},cmd=async(type,p)=>{sent={type,p};return true}
+const brasaoImg=()=>'',estiloImg=()=>'',retratoMoldura=()=>'',perfilCartao=(p,arte)=>portrait(arte)+p.nome
 `+helpers+'\n'+fs.readFileSync('inventory-ui.js','utf8')+'\n'+fs.readFileSync('region.js','utf8')+'\n'+fs.readFileSync('alliance-ui.js','utf8'),c)
 const run=x=>vm.runInContext(x,c)
 ;(async()=>{

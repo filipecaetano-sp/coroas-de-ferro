@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const context=vm.createContext({console,structuredClone,window:{}})
 const ui=fs.readFileSync('ui.js','utf8'),helper=ui.slice(ui.indexOf('function duration('),ui.indexOf('// Situação dos lotes, em palavras'))
-const panels=ui.slice(ui.indexOf('function cost(d)'),ui.indexOf('function missionList()'))
+const panels=ui.slice(ui.indexOf('function cost(d)'),ui.indexOf('function mission(force'))
 vm.runInContext(fs.readFileSync('core.js','utf8')+`
 let s=pioneerWorld(100000),panel,title='',html='',selected
 const soldiers=['infantaria','arqueiro','cavalaria','catapulta'], materials=['madeira','comida','pedra','ferro']

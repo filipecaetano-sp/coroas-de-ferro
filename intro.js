@@ -1,4 +1,5 @@
-// Abertura: tela de carregamento com andamento real, prólogo, cinemática da cidade e som de ambiência.
+// Abertura: tela de carregamento com andamento real, entrada na cidade narrada por Sir Aldric, História da Coroa (opcional)
+// e som de ambiência.
 // Só apresentação. `?sem-intro` no endereço abre direto na cidade (usado pelos testes de navegador).
 const semIntro = /sem-intro/.test(location.search+location.hash) || !!window.COROAS_SEM_INTRO
 window.introAtiva = false
@@ -71,10 +72,13 @@ function introCargaFim(pronto){
   const el=carga.el
   if(semIntro||!el.isConnected){el.remove();return}
   if(pronto){el.querySelector('.ld-barra i').style.transform='scaleX(1)';el.querySelector('.ld-pct').textContent='100%'}
-  const prologo=pronto&&typeof storyView==='function'&&!storyView(s).prologo
-  if(prologo)introAbrir()
+  // Primeira abertura: criação do governante e, em seguida, a entrada na cidade. Quem fechou o jogo entre as duas
+  // retoma na entrada.
+  const criar=pronto&&registroPreciso(),entrar=pronto&&!criar&&!!s.story&&!s.story.prologo&&s.story.tutorial==='ativo'&&s.perfil?.registrado
+  if(criar)registroAbrir()
+  else if(entrar)introCinema()
   el.classList.add('saindo')
-  setTimeout(()=>{el.remove();if(!prologo&&typeof storyTick==='function')storyTick()},450)
+  setTimeout(()=>{el.remove();if(!criar&&!entrar){storyTick();retornoMostrar()}},450)
 }
 if(carga.el){
   const arte=introArte(LOAD_ARTE[Math.floor(performance.timeOrigin/1000)%LOAD_ARTE.length])
@@ -83,30 +87,29 @@ if(carga.el){
   carga.timer=setInterval(introCargaPasso,50);introCargaPasso()
 }
 
-// ---------- prólogo ----------
+// ---------- História da Coroa: quatro pinturas, abertas pelo Livro do reinado ----------
 let prologo=null
 const introParado=()=>low||localStorage.fxr==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches
-function introAbrir(rever=false){
+function introAbrir(){
   if(prologo||typeof STORY==='undefined')return
   closeAll();if(typeof closeRing==='function')closeRing();if(world)switchMap(0)
   window.introAtiva=true;document.body.classList.add('cinema')
   const el=document.createElement('div');el.id='prologo';el.className=introParado()?'parado':''
-  el.setAttribute('role','dialog');el.setAttribute('aria-label','Prólogo')
+  el.setAttribute('role','dialog');el.setAttribute('aria-label','História da Coroa')
   let po=''
   for(let i=0;i<22;i++)po+='<i style="left:'+(i*47%101)+'%;animation-delay:-'+(i*1.37%9).toFixed(2)+'s;animation-duration:'+(7+i%5*1.3)+'s;--s:'+(2+i%3)+'px"></i>'
   el.innerHTML='<div class="pl-cenas"></div><div class="pl-nevoa a"></div><div class="pl-nevoa b"></div><div class="pl-po">'+po+'</div>'+
-    '<div class="pl-texto" aria-live="polite"><div class="pl-contas">'+STORY.prologo.map(()=>'<i></i>').join('')+'</div><h2></h2><p></p><div class="pl-acoes"><button type="button" class="pl-pular">Pular</button><button type="button" class="pl-avancar go">Avançar</button></div></div>'
+    '<div class="pl-texto" aria-live="polite"><div class="pl-contas">'+STORY.prologo.map(()=>'<i></i>').join('')+'</div><h2></h2><p></p><div class="pl-acoes"><button type="button" class="pl-pular">Fechar</button><button type="button" class="pl-avancar go">Avançar</button></div></div>'
   document.body.appendChild(el)
-  prologo={el,i:-1,rever,timer:0}
-  el.querySelector('.pl-pular').onclick=()=>introFimPrologo(true)
+  prologo={el,i:-1}
+  el.querySelector('.pl-pular').onclick=introFimPrologo
   el.querySelector('.pl-avancar').onclick=()=>introCena(prologo.i+1)
   el.addEventListener('pointerdown',introSomLigar,{passive:true})
   introSomLigar();introCena(0)
 }
 function introCena(i){
   if(!prologo)return
-  clearTimeout(prologo.timer)
-  if(i>=STORY.prologo.length)return introFimPrologo(false)
+  if(i>=STORY.prologo.length)return introFimPrologo()
   prologo.i=i
   prologo.el.dataset.cena=i
   const {el}=prologo,c=STORY.prologo[i],cenas=el.querySelector('.pl-cenas'),img=new Image()
@@ -119,66 +122,75 @@ function introCena(i){
   img.decode().then(mostrar,mostrar)
   el.querySelector('h2').textContent=c.titulo;el.querySelector('.pl-texto p').textContent=c.texto
   el.querySelectorAll('.pl-contas i').forEach((d,k)=>d.className=k<=i?'on':'')
-  el.querySelector('.pl-avancar').textContent=i===STORY.prologo.length-1?'Entrar no reino':'Avançar'
+  el.querySelector('.pl-avancar').textContent=i===STORY.prologo.length-1?'Voltar ao reino':'Avançar'
   const t=el.querySelector('.pl-texto');if(!introParado())for(const n of [t.querySelector('h2'),t.querySelector('p')])n.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:600,easing:'ease-out'})
   if(i)introToque()
-  // Cerca de 30 s no total; quem lê devagar pode tocar em Avançar ou esperar.
-  prologo.timer=setTimeout(()=>introCena(i+1),7600)
 }
-async function introFimPrologo(pulou){
+function introFimPrologo(){
   if(!prologo)return
-  const {el,rever,timer}=prologo;clearTimeout(timer);prologo=null
-  if(!rever&&typeof storyView==='function'&&!storyView(s).prologo)await cmd('story',{op:'prologo'})
-  if(!pulou&&!introParado())introCinema()
-  else introEncerrar()
+  const {el}=prologo;prologo=null;introEncerrar()
   el.classList.add('saindo');setTimeout(()=>{el.querySelectorAll('img').forEach(i=>i.src='');el.remove()},650)
 }
 
-// ---------- cinemática da cidade real ----------
+// ---------- entrada na cidade: poucos segundos, sobre o cenário real ----------
 let cinema=null
+const CINEMA_FALA_MS=3900
 function introEnquadre([x,y,zoom]){
   const antes=cams[0];cams[0]=[x,y,zoom];clampTownCamera();const r=cams[0].slice();cams[0]=antes;return r
 }
 function introCinema(){
-  if(world)switchMap(0)
-  stopCamera()
+  if(cinema)return
+  closeAll();if(world)switchMap(0)
+  stopCamera();window.introAtiva=true;document.body.classList.add('cinema')
   const castelo=buildingPosition(s,0),portao=cityGatePoint(),fit=cityFitZoom()
-  const roteiro=[
-    [0,[0,-60,fit],'O Vale dos Três Caminhos'],
-    [3000,[portao[0]-60,portao[1]-90,.92],'Muralhas que já resistiram a três invernos de guerra'],
-    [6200,[-620,330,1.02],'Torres, quedas d’água e campos à espera de mãos'],
-    [9600,[castelo[0],castelo[1]-90,1.34],'E, no alto, o que resta do trono'],
-    [13200,townHome(),'Seu reino, meu senhor'],
-  ].map(([t,p,texto])=>({t,p:introEnquadre(p),texto}))
-  const el=document.createElement('div');el.id='cinema'
-  el.innerHTML='<div class="cn-faixa topo"></div><div class="cn-faixa base"><p aria-live="polite"></p><button type="button">Pular</button></div>'
+  const planos={vale:[[0,-60,fit],[-60,60,Math.max(fit,.62)]],muro:[[portao[0]-150,portao[1]-120,.86],[portao[0]-20,portao[1]-60,1.02]],castelo:[[castelo[0]-60,castelo[1]-20,1.02],[castelo[0],castelo[1]-70,1.3]]}
+  const el=document.createElement('div');el.id='cinema';el.setAttribute('role','dialog');el.setAttribute('aria-label','Entrada no reino')
+  el.innerHTML='<div class="cn-faixa topo"></div><div class="cn-titulo" hidden>'+brasaoImg(s.perfil?.brasao||BRASAO_PADRAO,'',200)+'<b>'+esc(reinoNome(s))+'</b><small>'+esc(perfilNome(s))+'</small></div><div class="cn-faixa base"><span class="cn-rosto"></span><div class="cn-fala" aria-live="polite"><b>'+esc(STORY.conselheiro.nome)+'</b><p></p><span class="cn-contas">'+STORY.abertura.map(()=>'<i></i>').join('')+'</span></div><button type="button" class="cn-pular">Pular</button></div>'
   document.body.appendChild(el)
-  cinema={el,roteiro,inicio:performance.now(),trecho:-1,raf:0}
-  el.querySelector('button').onclick=introEncerrar
-  cams[0]=roteiro[0].p.slice()
-  const passo=agora=>{
-    if(!cinema)return
-    const t=agora-cinema.inicio,r=cinema.roteiro;let i=0;while(i<r.length-2&&t>=r[i+1].t)i++
-    const a=r[i],b=r[i+1],f=Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t))),e=f*f*(3-2*f)
-    cams[0]=[a.p[0]+(b.p[0]-a.p[0])*e,a.p[1]+(b.p[1]-a.p[1])*e,a.p[2]*Math.pow(b.p[2]/a.p[2],e)]
-    const leg=f>.6&&i===r.length-2?r.length-1:i
-    if(cinema.trecho!==leg){cinema.trecho=leg;const p=el.querySelector('p');p.textContent=r[leg].texto;p.animate([{opacity:0},{opacity:1}],{duration:500})}
-    if(t>=r[r.length-1].t+900)return introEncerrar()
-    cinema.raf=requestAnimationFrame(passo)
-  }
-  cinema.raf=requestAnimationFrame(passo)
+  cinema={el,planos,fala:-1,inicio:0,raf:0,parado:introParado()}
+  el.querySelector('.cn-pular').onclick=e=>{e.stopPropagation();medir('introducao_pulada');introCinemaFim()}
+  // Tocar na cena passa para a fala seguinte.
+  el.onclick=()=>cinema&&cinemaFala(cinema.fala+1)
+  introSomLigar();cinemaFala(0)
+  cinema.raf=requestAnimationFrame(cinemaQuadro)
+}
+function cinemaFala(i){
+  if(!cinema)return
+  if(i>=STORY.abertura.length)return introCinemaFim()
+  const f=STORY.abertura[i],{el}=cinema,p=el.querySelector('.cn-fala p');cinema.fala=i;cinema.inicio=performance.now()
+  p.textContent=tratar(s,f.texto);el.querySelector('.cn-rosto').innerHTML=aldricImg(f.rosto)
+  el.querySelectorAll('.cn-contas i').forEach((d,k)=>d.className=k<=i?'on':'')
+  el.querySelector('.cn-titulo').hidden=f.plano!=='castelo'
+  if(!cinema.parado)p.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'})
+  if(i)introToque()
+}
+function cinemaQuadro(agora){
+  if(!cinema)return
+  const [a,b]=cinema.planos[STORY.abertura[cinema.fala].plano],f=Math.max(0,Math.min(1,(agora-cinema.inicio)/CINEMA_FALA_MS)),e=cinema.parado?1:f*f*(3-2*f)
+  cams[0]=introEnquadre([a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,a[2]*Math.pow(b[2]/a[2],e)])
+  if(f>=1)cinemaFala(cinema.fala+1)
+  if(cinema)cinema.raf=requestAnimationFrame(cinemaQuadro)
+}
+async function introCinemaFim(){
+  if(!cinema)return
+  introEncerrar()
+  if(s.story&&!s.story.prologo)await cmd('story',{op:'prologo'})
 }
 function introEncerrar(){
   if(cinema){cancelAnimationFrame(cinema.raf);cinema.el.remove();cinema=null}
   if(s){cams[0]=townHome();saveCam()}
   introSomDesligar()
   window.introAtiva=false;document.body.classList.remove('cinema')
-  if(typeof storyTick==='function')storyTick()
+  storyTick()
 }
-// Voltar do Android pula a cena em curso.
+// Voltar do Android: fecha primeiro o que está por cima.
 const introVoltar=window.backGame
 window.backGame=()=>{
-  if(prologo){introFimPrologo(true);return true}
-  if(cinema){introEncerrar();return true}
+  if(perguntaAberta){perguntaAberta.fechar(false);return true}
+  if(prologo){introFimPrologo();return true}
+  if(cinema){introCinemaFim();return true}
+  if(registro){if(!registro.etapa)return false;registroVoltar();return true}
+  const tela=[...document.querySelectorAll('.sobretela')].at(-1)
+  if(tela){if(tela.aoVoltar)tela.aoVoltar();else tela.remove();return true}
   return introVoltar()
 }

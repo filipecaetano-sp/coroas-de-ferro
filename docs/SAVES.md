@@ -1,6 +1,6 @@
 # Compatibilidade de partidas salvas
 
-| Item | Valor na 0.61.0 | Onde |
+| Item | Valor na 0.63.0 | Onde |
 |---|---|---|
 | Banco | IndexedDB `CoroasVale` v1, coleção `data` (campanha clássica: `Valedouro1`) | `gateway.ts` |
 | Chaves | `world`, `backup`, `quarantine`, `recoveryLog`, `receiptOrder`, `cmd<id>` (até 512 recibos) | `gateway.ts` |
@@ -35,3 +35,11 @@ Campos opcionais, `schema` 3: `s.vip {pontos,diario,hist}`, `s.post[]`, `s.aviso
 o pacote a quem já passou do tutorial; `s.story.pacote` impede o segundo. `repairSave` não reabre presentes nem o diário.
 O diário compara o dia de `s.t`, que não recua; sem servidor, adiantar o relógio do aparelho ainda antecipa. Fixture: `save-061`.
 
+## 0.63.0: perfil do governante e tutorial por objetivos
+- Campo opcional `s.perfil` (`schema` 3): nome, personagem, tratamento, retrato, moldura, título, estilo, brasão, destaques, descrição e
+  `privado {faixa}`. `migrate` cria o perfil inicial em partida antiga, sem registro obrigatório: o convite para se identificar aparece
+  uma vez e pode ser dispensado. O nome do reino continua em `s.cityName`.
+- `privado` nunca sai em `perfilPublico()`, relatório, classificação ou resposta do servidor. A data de nascimento não é gravada nem enviada.
+- `story.versao` 2: os 17 passos antigos são convertidos em objetivos cumpridos; tutorial pulado, concluído, prêmios e capítulos ficam como estavam.
+- Cartas antigas de outros remetentes passam a ser assinadas por Sir Aldric; conteúdo e anexos não mudam.
+- `perfilRepair` recupera campo inválido um a um, sem descartar o resto. Fixtures: `save-062` e `save-062-cheia`.

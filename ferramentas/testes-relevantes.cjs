@@ -23,9 +23,9 @@ const EXTRAS = {
   military: ['units'], combat: ['military', 'units'], 'realm-ai': ['ai', 'rivals', 'world-sim'], owner: ['admin'],
   admin: ['admin-time'], structures: ['estruturas', 'building', 'demolition', 'torres', 'traps'], equipment: ['equipamento', 'maestria'],
   mapa: ['map'], relocation: ['teleporte'], domain: ['fluxo', 'time', 'fuzz'], recovery: ['recovery-fuzz'],
-  commands: ['audit', 'fuzz', 'assist'], gateway: ['recovery', 'recovery-fuzz'], frontier: ['realm'],
+  commands: ['audit', 'fuzz', 'assist'], perfil: ['story'], jornada: ['story', 'perfil'], story: ['perfil'], gateway: ['recovery', 'recovery-fuzz'], frontier: ['realm'],
 }
-const SALVAMENTO = ['catalog', 'economy', 'lotes', 'domain', 'recovery', 'gateway', 'structures', 'inventory', 'entities']
+const SALVAMENTO = ['catalog', 'economy', 'lotes', 'domain', 'recovery', 'gateway', 'structures', 'inventory', 'entities', 'story', 'perfil']
 
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'))
 const alterados = (args.length ? args : execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=all'], { encoding: 'utf8' })

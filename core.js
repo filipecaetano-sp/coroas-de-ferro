@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-25.2';
+const RULES_VERSION = '2026-12-25.3';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -5174,6 +5174,15 @@ function migrate(w) {
         }
         if (missing && w.cup.done && w.cup.winner >= 0) crownCourt(w, w.cup.winner);
         if (w.story === undefined && Array.isArray(w.levels) && Array.isArray(w.jobs) && Array.isArray(w.ledger)) w.story = storyFrom(w);
+        storyMigrate(w);
+        if (w.perfil === undefined && w.story) w.perfil = perfilNew();
+        if (Array.isArray(w.post)) {
+            for (const m of w.post)if (m && [
+                'Lady Helena',
+                'Mestre Edmund',
+                'Lord Varrick'
+            ].includes(m.de)) m.de = 'Sir Aldric';
+        }
         if (w.vip === undefined && w.story && (w.story.tutorial !== 'ativo' || w.story.premio)) vipConceder(w);
     }
     return w;
@@ -6091,7 +6100,7 @@ function chronicle(w, a, text) {
     });
     a.history.length = Math.min(a.history.length, RULES.alianca.historico);
 }
-const rulerName = (w, k)=>k === 0 ? w.cityName || 'Seu governante' : lordOf(w.bots[k - 1]).split(' ·')[0];
+const rulerName = (w, k)=>k === 0 ? w.perfil?.nome || w.cityName || 'Seu governante' : lordOf(w.bots[k - 1]).split(' ·')[0];
 function moveBlock(w, s) {
     if (s.jobs.some((j)=>j.p)) return 'Recolha as marchas antes.';
     if (stationed(w, s).length) return 'Há reforços aliados na cidade.';
@@ -7609,6 +7618,14 @@ function applyItem(s, id, n = 1, i, w = s, p) {
     }
     modifyItem(s, id, -n);
 }
+function missionItemsAhead(s, n) {
+    const r = {};
+    for(let k = 0; k < n; k++){
+        const id = missionItems[(s.reward + k) % missionItems.length];
+        r[id] = (r[id] || 0) + 1;
+    }
+    return r;
+}
 const missionItems = [
     'wood100',
     'food100',
@@ -7747,10 +7764,10 @@ function vipConceder(s) {
     postAdd(s, {
         id: 'boasvindas',
         cat: 'presentes',
-        de: 'Lady Helena',
+        de: 'Sir Aldric',
         titulo: 'Boas-vindas ao vale',
         importante: true,
-        texto: 'Meu senhor, as casas fiéis enviaram mantimentos. O VIP 1 já vale para o seu reino. Guarde o Escudo da Paz para quando precisar.',
+        texto: tratar(s, '{Meu senhor|Minha senhora}, as casas fiéis enviaram mantimentos. O VIP 1 já vale para o seu reino. Guarde o Escudo da Paz para quando precisar.'),
         itens: {
             ...RULES.boasVindas
         }
@@ -9629,7 +9646,7 @@ function declareWar(b) {
     b.region.hostil = b.t;
     b.region.raids++;
 }
-function startRally(w, s, p, a, minutes, formation = 0, post = 0) {
+function startRally(w, s, p, a, minutes, formation = 0, post = 0, confirmado = false) {
     check(s.levels[SALAO] > 0 && s.region.clan >= 0, 'REQUIREMENT');
     check(RULES.salao.preparoMin.includes(minutes), 'INVALID');
     check(!rallyOf(s), 'QUEUE_BUSY');
@@ -9659,6 +9676,7 @@ function startRally(w, s, p, a, minutes, formation = 0, post = 0) {
     check(!pact(s, dest, s.t), 'TREATY');
     check(safeUntil(dest) <= s.t, 'PROTECTED');
     check(!newcomer(dest, s.t), 'NEWCOMER');
+    check(confirmado || !(s === w || s.human) || !protecaoPerdas(s).length, 'SHIELD');
     const j = rallyJob(s, a, {
         p: dest.base.slice(),
         end: s.t + minutes * 60000,
@@ -10078,9 +10096,9 @@ function wishPaid(s) {
     modifyItem(s, id, 1);
     if (extra) modifyItem(s, extra, 1);
 }
-function structureOrder(w, s, type, { i, n, a, p, formation = 0, post = 0 }) {
+function structureOrder(w, s, type, { i, n, a, p, formation = 0, post = 0, confirm = false }) {
     if (type === 'send') sendResources(w, s, p, a);
-    else if (type === 'rallyStart') startRally(w, s, p, a, n, formation, post);
+    else if (type === 'rallyStart') startRally(w, s, p, a, n, formation, post, confirm === true);
     else if (type === 'rallyJoin') joinRally(w, s, p, a);
     else if (type === 'rallyCancel') cancelRally(w, s);
     else if (type === 'rallyLeave') leaveRally(w, s);
@@ -11597,7 +11615,6 @@ function finish(s, j, w = s) {
             recordActivity(s, 2, sum(a));
         }
     }
-    if (kind === 'build' || kind === 'train') storySync(s);
     if (kind === 'hold') {
         if (j.rallyHost) {
             launchRally(w, s, j);
@@ -12008,7 +12025,6 @@ function act(s, type, payload, w = s) {
                 book(s, gain, 'Coleta');
                 recordActivity(s, 0, v);
                 if (k === 0) s.taken = true;
-                if (k === 1) storyMark(s, 'comida');
                 s.held[i] -= v * 3600000;
                 s.stock[k] -= v * 3600000;
                 break;
@@ -12021,7 +12037,6 @@ function act(s, type, payload, w = s) {
                 book(s, d, 'Coleta');
                 recordActivity(s, 0, sum(d));
                 if (d[0]) s.taken = true;
-                if (d[1]) storyMark(s, 'comida');
                 d.forEach((v, k)=>s.stock[k] -= v * 3600000);
                 balanceHeld(s);
                 break;
@@ -12103,7 +12118,7 @@ function act(s, type, payload, w = s) {
                     check(!pact(s, dest, w.t), 'TREATY');
                     check(safeUntil(dest) <= s.t, 'PROTECTED');
                     check(!newcomer(dest, s.t), 'NEWCOMER');
-                    check(s.t >= s.region.shield || confirm === true, 'SHIELD');
+                    check(confirm === true || !(s === w || s.human ? protecaoPerdas(s).length : s.t < s.region.shield), 'SHIELD');
                 }
                 let q = officer ?? officers.find((x)=>!busy(x));
                 check(officers.includes(q) && !busy(q) && s.jobs.filter((j)=>j.p).length < marchLimit(s), 'QUEUE_BUSY');
@@ -12163,14 +12178,19 @@ function act(s, type, payload, w = s) {
             s.skip = true;
             break;
         case 'reward':
-            check(s.reward < (quest(s) < 0 ? (s.pioneer ? chapters : quests).length : quest(s)));
-            s.reward++;
-            s.boost = Math.min(itemLimit, s.boost + 1);
-            rewardItem(s);
-            credit(s, missionReward(s), 'Missão');
-            vipPontos(s, VIP.pontos.missao, 'Missão');
-            addLordXP(s, s.reward > 19 ? 100 : 40);
-            break;
+            {
+                const prontas = storyMissoes(s);
+                check(prontas > 0, 'EMPTY');
+                for(let k = payload.todas === true ? prontas : 1; k > 0; k--){
+                    s.reward++;
+                    s.boost = Math.min(itemLimit, s.boost + 1);
+                    rewardItem(s);
+                    credit(s, missionReward(s), 'Missão');
+                    vipPontos(s, VIP.pontos.missao, 'Missão');
+                    addLordXP(s, s.reward > 19 ? 100 : 40);
+                }
+                break;
+            }
         case 'pending':
             {
                 check(s.pending.some((v, k)=>v > 0 && s.r[k] < cap(s)), 'EMPTY');
@@ -12200,6 +12220,10 @@ function act(s, type, payload, w = s) {
         case 'story':
             check(s === w, 'FORBIDDEN');
             storyOrder(s, payload);
+            break;
+        case 'perfil':
+            check(s === w, 'FORBIDDEN');
+            perfilOrder(s, payload);
             break;
         default:
             throw Error('INVALID');
@@ -12677,6 +12701,7 @@ function simulate(s, t, safe = false) {
                 b.jobs.splice(n, 1);
                 finish(b, j, s);
             }
+            if (b === s) storySync(s);
             b.v++;
         }
         for (let [i, b] of bots.entries()){
@@ -12737,6 +12762,7 @@ function pioneerWorld(t) {
     };
     s.region.shield = t + day * 3;
     s.story = storyNew();
+    s.perfil = perfilNew();
     return s;
 }
 const chapters = [
@@ -13494,6 +13520,14 @@ function repairSave(original, backup = null) {
             w.story = storyRepair(spare?.story);
             notes.push('narrativa');
         }
+        if (w.perfil !== undefined && !validPerfil(w.perfil)) {
+            w.perfil = perfilRepair(w.perfil, spare?.perfil);
+            notes.push('perfil');
+        }
+        if (w.cityName !== undefined && typeof w.cityName !== 'string') {
+            delete w.cityName;
+            notes.push('nome do reino');
+        }
         if (w.vip !== undefined && !validVip(w.vip)) {
             w.vip = validVip(spare?.vip) ? structuredClone(spare.vip) : {
                 pontos: 0,
@@ -13514,6 +13548,7 @@ function repairSave(original, backup = null) {
         if (w.avisoEscudo !== undefined && !Number.isSafeInteger(w.avisoEscudo)) delete w.avisoEscudo;
         for (const b of w.bots){
             delete b.story;
+            delete b.perfil;
             delete b.vip;
             delete b.post;
             delete b.avisoEscudo;
@@ -13526,14 +13561,1085 @@ function repairSave(original, backup = null) {
         return null;
     }
 }
-const STORY_LINHAS = (id, quem, texto, objetivo, tipo, extra = {})=>({
+const PERFIL_VERSAO = 1;
+const PERFIL_LIMITES = {
+    nome: [
+        3,
+        18
+    ],
+    reino: [
+        3,
+        20
+    ],
+    descricao: 90,
+    destaques: 3,
+    idadeMaxima: 120,
+    idadeSocial: 13,
+    idadeAdulta: 18
+};
+const PERFIL_REQ = {
+    castelo: {
+        valor: (s)=>s.levels[0],
+        texto: (n)=>'Castelo no nível ' + n
+    },
+    senhor: {
+        valor: (s)=>lordLevel(s),
+        texto: (n)=>'Governante no nível ' + n
+    },
+    vitoria: {
+        valor: (s)=>+!!s.won,
+        texto: ()=>'Vencer o primeiro acampamento'
+    },
+    soldados: {
+        valor: (s)=>s.trained,
+        texto: (n)=>'Treinar ' + n.toLocaleString('pt-BR') + ' soldados de infantaria'
+    },
+    curados: {
+        valor: (s)=>s.healed,
+        texto: (n)=>'Curar ' + n + ' feridos'
+    },
+    estudos: {
+        valor: (s)=>sum(s.tech),
+        texto: (n)=>n + ' níveis de pesquisa'
+    },
+    marchas: {
+        valor: (s)=>s.region.dispatches,
+        texto: (n)=>n > 1 ? 'Enviar ' + n + ' marchas' : 'Enviar a primeira marcha'
+    },
+    muralha: {
+        valor: (s)=>s.levels[12],
+        texto: (n)=>'Muralha no nível ' + n
+    },
+    alianca: {
+        valor: (s)=>+(s.region.clan >= 0),
+        texto: ()=>'Participar de uma aliança'
+    },
+    capital: {
+        valor: (s)=>(s.imperialHistory || []).filter((h)=>h.winner === 0).length,
+        texto: ()=>'Vencer a disputa da capital'
+    },
+    evento: {
+        valor: ()=>0,
+        texto: ()=>'Recompensa de evento'
+    },
+    temporada: {
+        valor: ()=>0,
+        texto: ()=>'Recompensa de temporada'
+    }
+};
+const PERFIL_ITEM = (id, nome, extra = {}, req = null)=>({
         id,
-        quem,
-        texto,
-        objetivo,
-        tipo,
+        nome,
+        req,
         ...extra
     });
+const PERFIL = {
+    retratos: [
+        PERFIL_ITEM('alda', 'Dama do manto azul', {
+            personagem: 'f',
+            arte: 'portrait_alda'
+        }),
+        PERFIL_ITEM('iara', 'Senhora do manto verde', {
+            personagem: 'f',
+            arte: 'portrait_iara'
+        }),
+        PERFIL_ITEM('maura', 'Castelã ruiva', {
+            personagem: 'f',
+            arte: 'portrait_maura'
+        }),
+        PERFIL_ITEM('cora', 'Regente do capuz ocre', {
+            personagem: 'f',
+            arte: 'portrait_cora'
+        }),
+        PERFIL_ITEM('nara', 'Soberana das tranças', {
+            personagem: 'f',
+            arte: 'portrait_nara'
+        }),
+        PERFIL_ITEM('elisa', 'Herdeira de veludo', {
+            personagem: 'f',
+            arte: 'portrait_elisa'
+        }),
+        PERFIL_ITEM('governador', 'Senhor da coroa', {
+            personagem: 'm',
+            arte: 'hero_governor'
+        }),
+        PERFIL_ITEM('rui', 'Cavaleiro de malha', {
+            personagem: 'm',
+            arte: 'portrait_rui'
+        }),
+        PERFIL_ITEM('raul', 'Veterano da cicatriz', {
+            personagem: 'm',
+            arte: 'portrait_raul'
+        }),
+        PERFIL_ITEM('enzo', 'Lorde da armadura negra', {
+            personagem: 'm',
+            arte: 'portrait_enzo'
+        }),
+        PERFIL_ITEM('gil', 'Mestre encapuzado', {
+            personagem: 'm',
+            arte: 'portrait_gil'
+        }),
+        PERFIL_ITEM('bento', 'Barão do manto rubro', {
+            personagem: 'm',
+            arte: 'portrait_bento'
+        })
+    ],
+    formas: [
+        PERFIL_ITEM('gotico', 'Gótico'),
+        PERFIL_ITEM('iberico', 'Ibérico'),
+        PERFIL_ITEM('torneio', 'Torneio'),
+        PERFIL_ITEM('redondo', 'Broquel')
+    ],
+    divisoes: [
+        PERFIL_ITEM('pleno', 'Pleno'),
+        PERFIL_ITEM('partido', 'Partido'),
+        PERFIL_ITEM('cortado', 'Cortado'),
+        PERFIL_ITEM('esquartelado', 'Esquartelado'),
+        PERFIL_ITEM('banda', 'Banda'),
+        PERFIL_ITEM('chevron', 'Asna')
+    ],
+    simbolos: [
+        PERFIL_ITEM('leao', 'Leão'),
+        PERFIL_ITEM('aguia', 'Águia'),
+        PERFIL_ITEM('lobo', 'Lobo'),
+        PERFIL_ITEM('cervo', 'Cervo'),
+        PERFIL_ITEM('espada', 'Espada'),
+        PERFIL_ITEM('torre', 'Torre'),
+        PERFIL_ITEM('coroa', 'Coroa'),
+        PERFIL_ITEM('arvore', 'Árvore'),
+        PERFIL_ITEM('lis', 'Flor-de-lis', {}, {
+            tipo: 'castelo',
+            n: 6
+        }),
+        PERFIL_ITEM('sol', 'Sol', {}, {
+            tipo: 'estudos',
+            n: 10
+        })
+    ],
+    cores: [
+        PERFIL_ITEM('goles', 'Vermelho', {
+            hex: '#8c1f22',
+            claro: false
+        }),
+        PERFIL_ITEM('blau', 'Azul', {
+            hex: '#1f4a86',
+            claro: false
+        }),
+        PERFIL_ITEM('sinople', 'Verde', {
+            hex: '#23603b',
+            claro: false
+        }),
+        PERFIL_ITEM('purpura', 'Púrpura', {
+            hex: '#5a2a6e',
+            claro: false
+        }),
+        PERFIL_ITEM('sable', 'Negro', {
+            hex: '#24262b',
+            claro: false
+        }),
+        PERFIL_ITEM('vinho', 'Vinho', {
+            hex: '#54182a',
+            claro: false
+        }),
+        PERFIL_ITEM('petroleo', 'Petróleo', {
+            hex: '#155a63',
+            claro: false
+        }),
+        PERFIL_ITEM('ouro', 'Ouro', {
+            hex: '#d6a63c',
+            claro: true
+        }),
+        PERFIL_ITEM('prata', 'Prata', {
+            hex: '#cfd3d6',
+            claro: true
+        }),
+        PERFIL_ITEM('marfim', 'Marfim', {
+            hex: '#e4d3ad',
+            claro: true
+        }),
+        PERFIL_ITEM('cobre', 'Cobre', {
+            hex: '#b86a35',
+            claro: true
+        })
+    ],
+    ornamentos: [
+        PERFIL_ITEM('nenhum', 'Nenhum'),
+        PERFIL_ITEM('faixa', 'Faixa'),
+        PERFIL_ITEM('espadas', 'Espadas cruzadas', {}, {
+            tipo: 'vitoria',
+            n: 1
+        }),
+        PERFIL_ITEM('louros', 'Louros', {}, {
+            tipo: 'soldados',
+            n: 100
+        }),
+        PERFIL_ITEM('coroa', 'Coroa', {}, {
+            tipo: 'castelo',
+            n: 10
+        })
+    ],
+    estandartes: [
+        PERFIL_ITEM('reto', 'Reto'),
+        PERFIL_ITEM('cauda', 'Cauda de andorinha'),
+        PERFIL_ITEM('ponta', 'Flâmula')
+    ],
+    molduras: [
+        PERFIL_ITEM('ferro', 'Ferro forjado'),
+        PERFIL_ITEM('bronze', 'Bronze'),
+        PERFIL_ITEM('prata', 'Prata lavrada', {}, {
+            tipo: 'castelo',
+            n: 5
+        }),
+        PERFIL_ITEM('louros', 'Louros da vitória', {}, {
+            tipo: 'vitoria',
+            n: 1
+        }),
+        PERFIL_ITEM('ouro', 'Ouro senhorial', {}, {
+            tipo: 'senhor',
+            n: 10
+        }),
+        PERFIL_ITEM('imperial', 'Imperial', {}, {
+            tipo: 'capital',
+            n: 1
+        })
+    ],
+    titulos: [
+        PERFIL_ITEM('nenhum', 'Sem título'),
+        PERFIL_ITEM('restaurador', '{Restaurador|Restauradora} do vale', {}, {
+            tipo: 'castelo',
+            n: 3
+        }),
+        PERFIL_ITEM('castelao', '{Castelão|Castelã}', {}, {
+            tipo: 'castelo',
+            n: 5
+        }),
+        PERFIL_ITEM('desbravador', '{Desbravador|Desbravadora} das estradas', {}, {
+            tipo: 'marchas',
+            n: 25
+        }),
+        PERFIL_ITEM('patrono', '{Patrono|Patrona} dos sábios', {}, {
+            tipo: 'estudos',
+            n: 10
+        }),
+        PERFIL_ITEM('marechal', '{Marechal|Marechala} de campo', {}, {
+            tipo: 'soldados',
+            n: 1000
+        }),
+        PERFIL_ITEM('conde', '{Conde|Condessa} do vale', {}, {
+            tipo: 'castelo',
+            n: 10
+        }),
+        PERFIL_ITEM('duque', '{Duque|Duquesa} da fronteira', {}, {
+            tipo: 'castelo',
+            n: 20
+        }),
+        PERFIL_ITEM('coroado', '{Portador|Portadora} da Coroa de Ferro', {}, {
+            tipo: 'capital',
+            n: 1
+        })
+    ],
+    conquistas: [
+        PERFIL_ITEM('fundacao', 'Primeira pedra', {
+            arte: 'medal_build'
+        }, {
+            tipo: 'castelo',
+            n: 2
+        }),
+        PERFIL_ITEM('estrada', 'Primeira marcha', {
+            arte: 'medal_map'
+        }, {
+            tipo: 'marchas',
+            n: 1
+        }),
+        PERFIL_ITEM('vitoria', 'Primeira vitória', {
+            arte: 'medal_target'
+        }, {
+            tipo: 'vitoria',
+            n: 1
+        }),
+        PERFIL_ITEM('juramento', 'Juramento de aliança', {
+            arte: 'medal_alliance'
+        }, {
+            tipo: 'alianca',
+            n: 1
+        }),
+        PERFIL_ITEM('hoste', 'Cem espadas', {
+            arte: 'medal_army'
+        }, {
+            tipo: 'soldados',
+            n: 100
+        }),
+        PERFIL_ITEM('misericordia', 'Cuidar dos feridos', {
+            arte: 'item_medkit'
+        }, {
+            tipo: 'curados',
+            n: 25
+        }),
+        PERFIL_ITEM('saber', 'Portas da Academia', {
+            arte: 'medal_book'
+        }, {
+            tipo: 'estudos',
+            n: 5
+        }),
+        PERFIL_ITEM('baluarte', 'Muralha firme', {
+            arte: 'item_shield8'
+        }, {
+            tipo: 'muralha',
+            n: 8
+        }),
+        PERFIL_ITEM('burgo', 'Era do burgo', {
+            arte: 'medal_city'
+        }, {
+            tipo: 'castelo',
+            n: 10
+        }),
+        PERFIL_ITEM('capital', 'A Coroa de Ferro', {
+            arte: 'medal_crown'
+        }, {
+            tipo: 'capital',
+            n: 1
+        })
+    ],
+    estilos: [
+        PERFIL_ITEM('conquistador', 'Conquistador', {
+            lema: 'O vale pertence a quem o defende de pé.',
+            texto: 'Prefere tropas prontas e campo aberto.',
+            ordens: [
+                {
+                    texto: 'Exército com 150 soldados',
+                    alvo: 150,
+                    valor: (s)=>sum(s.army),
+                    ir: 'treinar'
+                },
+                {
+                    texto: 'Acampamentos e marchas: 10 saídas',
+                    alvo: 10,
+                    valor: (s)=>s.region.dispatches,
+                    ir: 'mapa'
+                },
+                {
+                    texto: 'Quartel no nível 5',
+                    alvo: 5,
+                    valor: (s)=>s.levels[2],
+                    ir: 'lote:2'
+                }
+            ]
+        }),
+        PERFIL_ITEM('guardiao', 'Guardião', {
+            lema: 'Nenhum portão cai enquanto alguém vigia.',
+            texto: 'Prefere muralha alta e povo seguro.',
+            ordens: [
+                {
+                    texto: 'Muralha no nível 5',
+                    alvo: 5,
+                    valor: (s)=>s.levels[12],
+                    ir: 'lote:12'
+                },
+                {
+                    texto: 'Hospital no nível 3',
+                    alvo: 3,
+                    valor: (s)=>s.levels[3],
+                    ir: 'lote:3'
+                },
+                {
+                    texto: '20 armadilhas prontas',
+                    alvo: 20,
+                    valor: (s)=>s.traps,
+                    ir: 'lote:12'
+                }
+            ]
+        }),
+        PERFIL_ITEM('mercador', 'Mercador', {
+            lema: 'Celeiro cheio vence inverno e cerco.',
+            texto: 'Prefere produção forte e estoque folgado.',
+            ordens: [
+                {
+                    texto: 'Serraria no nível 5',
+                    alvo: 5,
+                    valor: (s)=>s.levels[1],
+                    ir: 'lote:1'
+                },
+                {
+                    texto: 'Fazenda no nível 5',
+                    alvo: 5,
+                    valor: (s)=>s.levels[5],
+                    ir: 'lote:5'
+                },
+                {
+                    texto: '5 mil de madeira em estoque',
+                    alvo: 5000,
+                    valor: (s)=>s.r[0],
+                    ir: 'recursos'
+                }
+            ]
+        }),
+        PERFIL_ITEM('diplomata', 'Diplomata', {
+            lema: 'Uma palavra cumprida vale dez lanças.',
+            texto: 'Prefere alianças e acordos.',
+            ordens: [
+                {
+                    texto: 'Participar de uma aliança',
+                    alvo: 1,
+                    valor: (s)=>+(s.region.clan >= 0),
+                    ir: 'alianca'
+                },
+                {
+                    texto: 'Embaixada construída',
+                    alvo: 1,
+                    valor: (s)=>s.levels[14],
+                    ir: 'lote:14'
+                },
+                {
+                    texto: 'Castelo no nível 8',
+                    alvo: 8,
+                    valor: (s)=>s.levels[0],
+                    ir: 'lote:0'
+                }
+            ]
+        }),
+        PERFIL_ITEM('estrategista', 'Estrategista', {
+            lema: 'A batalha se ganha na mesa de mapas.',
+            texto: 'Prefere pesquisa e tropas variadas.',
+            ordens: [
+                {
+                    texto: 'Academia construída',
+                    alvo: 1,
+                    valor: (s)=>s.levels[8],
+                    ir: 'lote:8'
+                },
+                {
+                    texto: '3 níveis de pesquisa',
+                    alvo: 3,
+                    valor: (s)=>sum(s.tech),
+                    ir: 'pesquisa'
+                },
+                {
+                    texto: 'Dois tipos de tropa',
+                    alvo: 2,
+                    valor: (s)=>s.army.filter((n)=>n > 0).length,
+                    ir: 'treinar'
+                }
+            ]
+        }),
+        PERFIL_ITEM('explorador', 'Explorador', {
+            lema: 'Mapa em branco é convite.',
+            texto: 'Prefere colunas na estrada e novas terras.',
+            ordens: [
+                {
+                    texto: '5 marchas enviadas',
+                    alvo: 5,
+                    valor: (s)=>s.region.dispatches,
+                    ir: 'mapa'
+                },
+                {
+                    texto: 'Primeiro acampamento vencido',
+                    alvo: 1,
+                    valor: (s)=>+!!s.won,
+                    ir: 'mapa'
+                },
+                {
+                    texto: '3 lugares favoritos no mapa',
+                    alvo: 3,
+                    valor: (s)=>s.fav.length,
+                    ir: 'mapa'
+                }
+            ]
+        }),
+        PERFIL_ITEM('construtor', 'Construtor', {
+            lema: 'Pedra bem assentada dura mais que reis.',
+            texto: 'Prefere ver a cidade crescer.',
+            ordens: [
+                {
+                    texto: 'Soma de 25 níveis de construção',
+                    alvo: 25,
+                    valor: (s)=>sum(s.levels),
+                    ir: 'construir'
+                },
+                {
+                    texto: 'Castelo no nível 5',
+                    alvo: 5,
+                    valor: (s)=>s.levels[0],
+                    ir: 'lote:0'
+                },
+                {
+                    texto: 'Dez construções de pé',
+                    alvo: 10,
+                    valor: (s)=>s.levels.filter((n)=>n > 0).length,
+                    ir: 'construir'
+                }
+            ]
+        })
+    ]
+};
+const BRASAO_PADRAO = {
+    forma: 'gotico',
+    divisao: 'pleno',
+    simbolo: 'coroa',
+    cor1: 'goles',
+    cor2: 'ouro',
+    ornamento: 'nenhum',
+    estandarte: 'cauda'
+};
+const BRASAO_CAMPOS = {
+    forma: 'formas',
+    divisao: 'divisoes',
+    simbolo: 'simbolos',
+    cor1: 'cores',
+    cor2: 'cores',
+    ornamento: 'ornamentos',
+    estandarte: 'estandartes'
+};
+const PERFIL_FAIXAS = [
+    'nd',
+    'menor13',
+    '13a17',
+    'adulto'
+];
+const perfilItem = (grupo, id)=>PERFIL[grupo].find((x)=>x.id === id);
+const perfilChave = (grupo, id)=>grupo + ':' + id;
+function perfilLiberado(s, grupo, item) {
+    return !item.req || (s.perfil?.desbloqueios || []).includes(perfilChave(grupo, item.id)) || PERFIL_REQ[item.req.tipo].valor(s) >= item.req.n;
+}
+const perfilTextoReq = (item)=>item.req ? PERFIL_REQ[item.req.tipo].texto(item.req.n) : 'Disponível desde o início';
+const perfilResumo = (t)=>{
+    let h = 2166136261;
+    for(let i = 0; i < t.length; i++)h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0;
+    return h;
+};
+const NOMES_BARRADOS = new Set([
+    68726703,
+    448852510,
+    464706525,
+    530301816,
+    562353425,
+    641486548,
+    819805123,
+    825071621,
+    943661769,
+    1007568896,
+    1047407909,
+    1242455562,
+    1277788517,
+    1418208120,
+    1535979800,
+    1613951685,
+    1633526216,
+    1698156692,
+    1702699262,
+    1750095183,
+    1784027501,
+    1825958011,
+    2090526271,
+    2119365752,
+    2123226675,
+    2154276371,
+    2204273493,
+    2206182249,
+    2228707569,
+    2279489446,
+    2283036957,
+    2356900980,
+    2361741486,
+    2389163037,
+    2430874549,
+    2444789715,
+    2523928442,
+    2562532229,
+    2571441072,
+    2618999422,
+    2645720917,
+    2679453010,
+    2776528240,
+    2824268595,
+    2844969038,
+    2884191896,
+    3104104341,
+    3104482549,
+    3113704797,
+    3114006918,
+    3168946342,
+    3330427572,
+    3370398128,
+    3421054578,
+    3510611045,
+    3642782465,
+    3657011761,
+    3739672974,
+    3743212698,
+    3758695880,
+    3765703602,
+    3779569730,
+    3866578250,
+    3873811249,
+    3881725479,
+    3974777505,
+    4195943655,
+    4292307151
+]);
+const NOMES_RESERVADOS = [
+    'admin',
+    'administrador',
+    'administradora',
+    'moderador',
+    'moderadora',
+    'suporte',
+    'sistema',
+    'oficial',
+    'coroasdeferro',
+    'aldric',
+    'siraldric',
+    'equipe'
+];
+const TROCAS = {
+    '0': 'o',
+    '1': 'i',
+    '3': 'e',
+    '4': 'a',
+    '5': 's',
+    '7': 't'
+};
+const nomeSimples = (t)=>t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[013457]/g, (c)=>TROCAS[c]).replace(/(.)\1+/g, '$1');
+const nomeLimpo = (t)=>String(t ?? '').normalize('NFC').replace(/[\u2018\u2019\u00b4`]/g, "'").replace(/[\s\u00a0]+/g, ' ').trim();
+function nomeRecusado(valor, campo) {
+    const t = nomeLimpo(valor), [min, max] = PERFIL_LIMITES[campo], n = [
+        ...t
+    ].length;
+    if (!n) return 'vazio';
+    if (n < min) return 'curto';
+    if (n > max) return 'longo';
+    if (!/^[\p{L}][\p{L}\p{M}0-9' -]*$/u.test(t) || /[' -]{2}/.test(t) || /[' -]$/.test(t)) return 'caracteres';
+    if ((t.match(/[0-9]/g) || []).length > 3) return 'numeros';
+    if (/(.)\1{3}/iu.test(t)) return 'repetido';
+    const partes = t.split(/[' -]/).map(nomeSimples), junto = nomeSimples(t.replace(/[' -]/g, ''));
+    if ([
+        junto,
+        ...partes
+    ].some((p)=>NOMES_RESERVADOS.some((r)=>nomeSimples(r) === p))) return 'reservado';
+    if ([
+        junto,
+        ...partes
+    ].some((p)=>NOMES_BARRADOS.has(perfilResumo(p)))) return 'improprio';
+    return null;
+}
+const NOME_MOTIVO = {
+    vazio: 'Escreva um nome.',
+    curto: 'Use pelo menos ' + PERFIL_LIMITES.nome[0] + ' letras.',
+    longo: 'Nome longo demais.',
+    caracteres: 'Use letras, números, espaço, hífen ou apóstrofo, começando por letra.',
+    numeros: 'Use no máximo três números.',
+    repetido: 'Evite repetir a mesma letra.',
+    reservado: 'Esse nome é reservado.',
+    improprio: 'Escolha outro nome.'
+};
+function descricaoRecusada(valor) {
+    const t = nomeLimpo(valor);
+    if ([
+        ...t
+    ].length > PERFIL_LIMITES.descricao) return 'longo';
+    if (/[<>{}\\]|https?:|www\.|@/i.test(t) || /\d{5}/.test(t.replace(/[\s.-]/g, ''))) return 'caracteres';
+    return t.split(/[^\p{L}0-9]+/u).some((p)=>NOMES_BARRADOS.has(perfilResumo(nomeSimples(p)))) ? 'improprio' : null;
+}
+function idadeFaixa(dia, mes, ano, hoje) {
+    if ([
+        dia,
+        mes,
+        ano
+    ].every((v)=>v === '' || v === null || v === undefined)) return {
+        faixa: 'nd'
+    };
+    const [d, m, a] = [
+        dia,
+        mes,
+        ano
+    ].map(Number);
+    if (![
+        d,
+        m,
+        a
+    ].every(Number.isInteger) || m < 1 || m > 12 || d < 1 || a < 1000) return {
+        erro: 'invalida'
+    };
+    const bissexto = a % 4 === 0 && a % 100 !== 0 || a % 400 === 0;
+    if (d > [
+        31,
+        bissexto ? 29 : 28,
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31
+    ][m - 1]) return {
+        erro: 'invalida'
+    };
+    const antes = hoje.mes < m || hoje.mes === m && hoje.dia < d, anos = hoje.ano - a - +antes;
+    if (anos < 0) return {
+        erro: 'futura'
+    };
+    if (anos > PERFIL_LIMITES.idadeMaxima) return {
+        erro: 'invalida'
+    };
+    return {
+        faixa: anos < PERFIL_LIMITES.idadeSocial ? 'menor13' : anos < PERFIL_LIMITES.idadeAdulta ? '13a17' : 'adulto'
+    };
+}
+function perfilNew() {
+    return {
+        versao: PERFIL_VERSAO,
+        registrado: false,
+        convite: true,
+        nome: '',
+        personagem: 'm',
+        tratamento: '',
+        retrato: 'governador',
+        brasao: {
+            ...BRASAO_PADRAO
+        },
+        moldura: 'ferro',
+        titulo: 'nenhum',
+        estilo: '',
+        descricao: '',
+        destaques: [],
+        desbloqueios: [],
+        privado: {
+            faixa: 'nd'
+        }
+    };
+}
+function validPerfil(p) {
+    const textos = (a)=>Array.isArray(a) && a.every((v)=>typeof v === 'string') && new Set(a).size === a.length;
+    return !!p && p.versao === PERFIL_VERSAO && typeof p.registrado === 'boolean' && typeof p.convite === 'boolean' && typeof p.nome === 'string' && [
+        ...p.nome
+    ].length <= PERFIL_LIMITES.nome[1] && (!p.registrado || !!p.nome) && [
+        'f',
+        'm'
+    ].includes(p.personagem) && [
+        '',
+        'f',
+        'm'
+    ].includes(p.tratamento) && !!perfilItem('retratos', p.retrato) && !!p.brasao && Object.keys(p.brasao).length === Object.keys(BRASAO_CAMPOS).length && Object.entries(BRASAO_CAMPOS).every(([k, g])=>!!perfilItem(g, p.brasao[k])) && !!perfilItem('molduras', p.moldura) && !!perfilItem('titulos', p.titulo) && (p.estilo === '' || !!perfilItem('estilos', p.estilo)) && typeof p.descricao === 'string' && [
+        ...p.descricao
+    ].length <= PERFIL_LIMITES.descricao && textos(p.destaques) && p.destaques.length <= PERFIL_LIMITES.destaques && p.destaques.every((id)=>!!perfilItem('conquistas', id)) && textos(p.desbloqueios) && !!p.privado && PERFIL_FAIXAS.includes(p.privado.faixa) && Object.keys(p.privado).length === 1;
+}
+function perfilRepair(p, spare) {
+    if (validPerfil(spare) && (!p || typeof p !== 'object')) return structuredClone(spare);
+    const b = perfilNew(), x = p && typeof p === 'object' ? p : {};
+    for (const k of Object.keys(b)){
+        const t = structuredClone(b);
+        if (k === 'brasao') {
+            for (const c of Object.keys(BRASAO_CAMPOS))if (perfilItem(BRASAO_CAMPOS[c], x.brasao?.[c])) b.brasao[c] = x.brasao[c];
+            continue;
+        }
+        if (k === 'registrado') continue;
+        t[k] = x[k];
+        if (validPerfil(t)) b[k] = x[k];
+    }
+    b.registrado = x.registrado === true && !!b.nome;
+    return b;
+}
+const perfilNome = (s)=>s.perfil?.nome || 'Governante';
+const reinoNome = (s)=>s.cityName || 'Valedouro';
+function tratar(s, texto) {
+    const t = s.perfil?.tratamento || '';
+    return texto.replace(/\{nome\}/g, perfilNome(s)).replace(/\{reino\}/g, reinoNome(s)).replace(/\{([^{}|]*)\|([^{}|]*)(?:\|([^{}|]*))?\}/g, (_, m, f, n)=>t === 'f' ? f : t === 'm' || n === undefined ? m : n);
+}
+const perfilTitulo = (s)=>{
+    const t = perfilItem('titulos', s.perfil?.titulo);
+    return !t || t.id === 'nenhum' ? '' : tratar(s, t.nome);
+};
+const perfilSocial = (p)=>[
+        '13a17',
+        'adulto'
+    ].includes(p?.privado?.faixa);
+function perfilCatalogo(s, grupo) {
+    return PERFIL[grupo].map((x)=>({
+            ...x,
+            liberado: perfilLiberado(s, grupo, x),
+            requisito: perfilTextoReq(x)
+        }));
+}
+function perfilConceder(s, grupo, id) {
+    check(s.perfil && perfilItem(grupo, id), 'INVALID');
+    const k = perfilChave(grupo, id);
+    if (!s.perfil.desbloqueios.includes(k)) s.perfil.desbloqueios.push(k);
+}
+const corLuz = (hex)=>{
+    const v = [
+        1,
+        3,
+        5
+    ].map((i)=>parseInt(hex.slice(i, i + 2), 16) / 255).map((c)=>c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+};
+const corContraste = (a, b)=>{
+    const [x, y] = [
+        corLuz(a),
+        corLuz(b)
+    ].sort((p, q)=>q - p);
+    return (x + .05) / (y + .05);
+};
+function brasaoLeitura(b) {
+    const c1 = perfilItem('cores', b.cor1).hex, c2 = perfilItem('cores', b.cor2).hex, razao = corContraste(c1, c2);
+    return {
+        razao,
+        boa: b.cor1 !== b.cor2 && razao >= 2
+    };
+}
+function perfilAplicar(s, d) {
+    const p = s.perfil, campos = Object.keys(d);
+    check(campos.length > 0 && campos.every((k)=>[
+            'nome',
+            'reino',
+            'personagem',
+            'tratamento',
+            'retrato',
+            'brasao',
+            'moldura',
+            'titulo',
+            'estilo',
+            'descricao',
+            'destaques'
+        ].includes(k)), 'INVALID');
+    if ('nome' in d) {
+        check(!nomeRecusado(d.nome, 'nome'), 'NAME');
+        p.nome = nomeLimpo(d.nome);
+    }
+    if ('reino' in d) {
+        check(!nomeRecusado(d.reino, 'reino'), 'NAME');
+        s.cityName = nomeLimpo(d.reino);
+    }
+    if ('personagem' in d) {
+        check([
+            'f',
+            'm'
+        ].includes(d.personagem), 'INVALID');
+        p.personagem = d.personagem;
+    }
+    if ('tratamento' in d) {
+        check([
+            'f',
+            'm'
+        ].includes(d.tratamento), 'INVALID');
+        p.tratamento = d.tratamento;
+    }
+    const usar = (grupo, id)=>{
+        const x = perfilItem(grupo, id);
+        check(x, 'INVALID');
+        check(perfilLiberado(s, grupo, x), 'LOCKED_ITEM');
+        return id;
+    };
+    if ('retrato' in d) p.retrato = usar('retratos', d.retrato);
+    if ('moldura' in d) p.moldura = usar('molduras', d.moldura);
+    if ('titulo' in d) p.titulo = usar('titulos', d.titulo);
+    if ('estilo' in d) p.estilo = d.estilo === '' ? '' : usar('estilos', d.estilo);
+    if ('brasao' in d) {
+        check(d.brasao && Object.keys(d.brasao).every((k)=>Object.hasOwn(BRASAO_CAMPOS, k)), 'INVALID');
+        const b = {
+            ...p.brasao
+        };
+        for (const [k, id] of Object.entries(d.brasao))b[k] = usar(BRASAO_CAMPOS[k], id);
+        check(brasaoLeitura(b).boa, 'CONTRAST');
+        p.brasao = b;
+    }
+    if ('descricao' in d) {
+        check(perfilSocial(p) || !d.descricao, 'SOCIAL');
+        check(!descricaoRecusada(d.descricao), 'NAME');
+        p.descricao = nomeLimpo(d.descricao);
+    }
+    if ('destaques' in d) {
+        check(Array.isArray(d.destaques) && d.destaques.length <= PERFIL_LIMITES.destaques && new Set(d.destaques).size === d.destaques.length, 'INVALID');
+        p.destaques = d.destaques.map((id)=>usar('conquistas', id));
+    }
+}
+function perfilOrder(s, { op, faixa, grupo, ...d }) {
+    const p = s.perfil;
+    check(p, 'REQUIREMENT');
+    if (op === 'registrar') {
+        check(!p.registrado, 'REQUIREMENT');
+        check('nome' in d && 'reino' in d && 'personagem' in d && 'retrato' in d && PERFIL_FAIXAS.includes(faixa), 'INVALID');
+        perfilAplicar(s, {
+            ...d,
+            tratamento: d.tratamento || d.personagem
+        });
+        p.privado = {
+            faixa
+        };
+        p.registrado = true;
+        p.convite = false;
+    } else if (op === 'editar') {
+        if (faixa !== undefined) {
+            check(PERFIL_FAIXAS.includes(faixa), 'INVALID');
+            p.privado = {
+                faixa
+            };
+            if (!perfilSocial(p)) p.descricao = '';
+        }
+        if (faixa === undefined || Object.keys(d).length) perfilAplicar(s, d);
+        if (p.nome && !p.registrado) {
+            p.registrado = true;
+            p.convite = false;
+            if (!p.tratamento) p.tratamento = p.personagem;
+        }
+    } else if (op === 'padrao') {
+        const base = perfilNew();
+        if (grupo === 'brasao') p.brasao = base.brasao;
+        else if (grupo === 'aparencia') {
+            p.brasao = base.brasao;
+            p.moldura = base.moldura;
+            p.titulo = base.titulo;
+            p.estilo = '';
+            p.destaques = [];
+        } else check(false, 'INVALID');
+    } else if (op === 'convite') p.convite = false;
+    else check(false, 'INVALID');
+}
+const BRASOES_RIVAIS = [
+    [
+        'gotico',
+        'partido',
+        'cervo',
+        'sinople',
+        'marfim'
+    ],
+    [
+        'iberico',
+        'pleno',
+        'torre',
+        'petroleo',
+        'prata'
+    ],
+    [
+        'torneio',
+        'chevron',
+        'aguia',
+        'goles',
+        'ouro'
+    ],
+    [
+        'redondo',
+        'banda',
+        'lobo',
+        'sable',
+        'cobre'
+    ],
+    [
+        'iberico',
+        'esquartelado',
+        'arvore',
+        'purpura',
+        'marfim'
+    ],
+    [
+        'gotico',
+        'cortado',
+        'espada',
+        'vinho',
+        'prata'
+    ],
+    [
+        'torneio',
+        'pleno',
+        'leao',
+        'cobre',
+        'sable'
+    ],
+    [
+        'redondo',
+        'partido',
+        'aguia',
+        'blau',
+        'marfim'
+    ],
+    [
+        'gotico',
+        'banda',
+        'cervo',
+        'petroleo',
+        'ouro'
+    ],
+    [
+        'iberico',
+        'cortado',
+        'torre',
+        'sable',
+        'marfim'
+    ],
+    [
+        'torneio',
+        'esquartelado',
+        'coroa',
+        'sinople',
+        'ouro'
+    ],
+    [
+        'redondo',
+        'chevron',
+        'leao',
+        'vinho',
+        'ouro'
+    ]
+];
+const ESTILO_RIVAL = {
+    mercador: 'mercador',
+    guardiao: 'guardiao',
+    conquistador: 'conquistador',
+    saqueador: 'estrategista'
+};
+function brasaoDe(w, b) {
+    if (b === w || b.perfil) return (b.perfil || w.perfil)?.brasao || BRASAO_PADRAO;
+    const i = w.bots.indexOf(b), [forma, divisao, simbolo, cor1, cor2] = BRASOES_RIVAIS[(i < 0 ? 0 : i) % BRASOES_RIVAIS.length];
+    return {
+        forma,
+        divisao,
+        simbolo,
+        cor1,
+        cor2,
+        ornamento: 'nenhum',
+        estandarte: [
+            'reto',
+            'cauda',
+            'ponta'
+        ][Math.max(0, i) % 3]
+    };
+}
+function perfilPublico(w, b) {
+    const p = b.perfil, i = w.bots.indexOf(b), eu = b === w;
+    const base = {
+        castelo: b.levels[0],
+        nivel: lordLevel(b),
+        brasao: {
+            ...brasaoDe(w, b)
+        }
+    };
+    if (eu || p) return {
+        ...base,
+        nome: perfilNome(b),
+        reino: reinoNome(b),
+        retrato: perfilItem('retratos', p?.retrato || 'governador').arte,
+        moldura: p?.moldura || 'ferro',
+        titulo: perfilTitulo(b),
+        estilo: p?.estilo || '',
+        descricao: p && perfilSocial(p) ? p.descricao : '',
+        destaques: (p?.destaques || []).slice(),
+        humano: true
+    };
+    return {
+        ...base,
+        nome: lordOf(b).split(' ·')[0],
+        reino: b.cityName || 'Reino de ' + (rivals[i] || 'fronteira'),
+        retrato: '',
+        moldura: 'bronze',
+        titulo: '',
+        estilo: b.human ? '' : ESTILO_RIVAL[personalityAt(i).id],
+        descricao: '',
+        destaques: [],
+        humano: !!b.human
+    };
+}
 const storyObra = (i, n)=>(s)=>Math.min(n, s.levels[i]);
 const storyCastelo = (n, texto = 'Castelo no nível ' + n)=>({
         texto,
@@ -13545,163 +14651,489 @@ const storyPremio = (i)=>({
         recursos: RULES.historia.capitulos[i].recursos,
         acelerador: RULES.historia.capitulos[i].acelerador
     });
+const STORY_VERSAO = 2;
 const STORY = {
-    personagens: {
-        helena: {
-            nome: 'Lady Helena',
-            cargo: 'Conselheira Real',
-            arte: 'hero_iris'
+    conselheiro: {
+        id: 'aldric',
+        nome: 'Sir Aldric',
+        cargo: 'Conselheiro da Coroa',
+        rostos: [
+            'neutra',
+            'satisfeita',
+            'preocupada',
+            'determinada',
+            'solene',
+            'comemorativa'
+        ]
+    },
+    abertura: [
+        {
+            rosto: 'solene',
+            plano: 'vale',
+            texto: 'Durante anos, estas muralhas protegeram nosso povo.'
         },
-        aldric: {
-            nome: 'Sir Aldric',
-            cargo: 'Comandante da Guarda',
-            arte: 'portrait_dinis'
+        {
+            rosto: 'preocupada',
+            plano: 'muro',
+            texto: 'Mas nenhuma fortaleza permanece de pé sem trabalhadores, alimento e soldados.'
         },
-        edmund: {
-            nome: 'Mestre Edmund',
-            cargo: 'Arquiteto Real',
-            arte: 'portrait_gil'
-        },
-        varrick: {
-            nome: 'Lord Varrick',
-            cargo: 'Governante rival',
-            arte: 'portrait_raul'
+        {
+            rosto: 'determinada',
+            plano: 'castelo',
+            texto: 'Hoje começa o seu reinado, {meu senhor|minha senhora}. {reino} espera por {nome}.'
         }
+    ],
+    cerimonia: {
+        rosto: 'comemorativa',
+        texto: 'Quando chegamos aqui havia cinza e silêncio. Hoje há pão, muro e guarda. {Meu senhor|Minha senhora}, o vale já sabe de quem é esta casa.'
+    },
+    retorno: {
+        rosto: 'satisfeita',
+        texto: 'Que bom ver {o senhor|a senhora} de volta. Enquanto esteve fora:'
     },
     prologo: [
         {
             arte: 'prologo_1',
-            titulo: 'A queda da Coroa de Ferro',
-            texto: 'O último soberano morreu sem herdeiro. Na mesma noite de inverno, a Coroa de Ferro se partiu.'
+            titulo: 'A noite em que a Coroa se partiu',
+            texto: 'Eu estava de guarda quando o velho rei morreu sem herdeiro. A Coroa de Ferro rachou sobre o peito dele, e ninguém ousou recolher os pedaços.'
         },
         {
             arte: 'prologo_2',
-            titulo: 'Os reinos partidos',
-            texto: 'Cada casa tomou um fragmento e reclamou o trono. Irmãos marcharam contra irmãos, e as fronteiras ficaram sem guarda.'
+            titulo: 'Os reinos separados',
+            texto: 'Cada casa levou um fragmento e chamou aquilo de trono. Vi irmãos marcharem contra irmãos enquanto as fronteiras ficavam sem sentinela.'
         },
         {
             arte: 'prologo_3',
-            titulo: 'Os tambores da montanha',
-            texto: 'Além do vale, as tribos orcs se uniram. Fortalezas abandonadas têm fogo outra vez, caravanas somem e povoados ardem.'
+            titulo: 'Tambores na montanha',
+            texto: 'Quando os reinos brigam, as tribos orcs contam os nossos mortos. Os fortes abandonados voltaram a ter fogo, e não é fogo nosso.'
         },
         {
             arte: 'prologo_4',
-            titulo: 'O novo senhor',
-            texto: 'Você chega a uma fortaleza em ruínas, no coração do vale. Do que erguer aqui depende o destino dos reinos.'
+            titulo: 'O castelo que restou',
+            texto: 'Este castelo não caiu porque alguém ficou. Agora há quem o governe, e eu continuo de guarda.'
+        }
+    ],
+    livro: [
+        {
+            id: 'identidade',
+            numero: 'I',
+            titulo: 'A identidade da Coroa',
+            texto: 'Um reino precisa saber a quem seguir. Diga-me o seu nome e o nome destas terras.'
+        },
+        {
+            id: 'trono',
+            numero: 'II',
+            titulo: 'A ascensão ao trono',
+            texto: 'O trono estava vazio fazia anos. Venha ver o que lhe cabe.'
+        },
+        {
+            id: 'reconstrucao',
+            numero: 'III',
+            titulo: 'A reconstrução do reino',
+            texto: 'Antes de estandartes, telhados e pão.'
+        },
+        {
+            id: 'defesa',
+            numero: 'IV',
+            titulo: 'A defesa da Coroa',
+            texto: 'Quem tem celeiro precisa de muro, e quem tem muro precisa de gente sobre ele.'
+        },
+        {
+            id: 'muralhas',
+            numero: 'V',
+            titulo: 'Além das muralhas',
+            texto: 'O vale não termina no nosso portão. O perigo também não.'
+        },
+        {
+            id: 'reinado',
+            numero: 'VI',
+            titulo: 'Um novo reinado',
+            texto: 'O povo quer ver quem reergueu esta casa.'
         }
     ],
     passos: [
-        STORY_LINHAS('castelo', 'helena', 'Bem-vindo, meu senhor. Este castelo é o que nos resta, e é por ele que vamos recomeçar.', 'Conheça o seu castelo', 'ver', {
-            lote: 0,
-            alvo: 'castelo'
-        }),
-        STORY_LINHAS('recursos', 'helena', 'Madeira, comida, pedra e ferro. Sem eles não há obra nem exército.', 'Conheça os recursos', 'ver', {
-            alvo: 'recursos'
-        }),
-        STORY_LINHAS('serraria', 'edmund', 'Comecemos pela madeira. Erga uma serraria.', 'Construa a serraria', 'construir', {
-            lote: 1
-        }),
-        STORY_LINHAS('fazenda', 'edmund', 'O povo precisa comer. Uma fazenda, logo ali.', 'Construa a fazenda', 'construir', {
-            lote: 5
-        }),
-        STORY_LINHAS('coletar', 'helena', 'As primeiras remessas chegaram. Recolha a madeira e a comida.', 'Recolha madeira e comida', 'coletar', {
+        {
+            id: 'identidade',
+            cap: 'identidade',
+            tipo: 'registro',
+            req: [],
+            evento: 'perfil',
+            objetivo: 'Apresente-se ao reino',
+            rosto: 'solene',
+            texto: 'Diga-me o seu nome, para que eu o anuncie nas muralhas.'
+        },
+        {
+            id: 'castelo',
+            cap: 'trono',
+            tipo: 'ver',
+            req: [
+                'identidade'
+            ],
+            evento: 'visto',
+            alvo: 'lote:0',
+            objetivo: 'Toque no castelo',
+            rosto: 'neutra',
+            texto: 'Este castelo é o que nos restou, {meu senhor|minha senhora}. É por ele que vamos recomeçar. Toque nele.'
+        },
+        {
+            id: 'serraria',
+            cap: 'reconstrucao',
+            tipo: 'construir',
+            lote: 1,
+            req: [
+                'castelo'
+            ],
+            evento: 'obra',
+            objetivo: 'Construa a serraria',
+            rosto: 'determinada',
+            texto: 'Sem madeira não há telhado, ponte nem lança. Comece pela serraria.'
+        },
+        {
+            id: 'madeira',
+            cap: 'reconstrucao',
+            tipo: 'coletar',
+            lote: 1,
+            recurso: 0,
+            req: [
+                'serraria'
+            ],
+            evento: 'coleta',
+            objetivo: 'Recolha a madeira',
+            rosto: 'satisfeita',
+            texto: 'As primeiras toras estão cortadas. Recolha-as antes que a chuva as apodreça.'
+        },
+        {
+            id: 'fazenda',
+            cap: 'reconstrucao',
+            tipo: 'construir',
             lote: 5,
-            alvo: 'recursos'
-        }),
-        STORY_LINHAS('missoes', 'helena', 'O povo vê o seu esforço. Receba as recompensas das missões.', 'Receba 3 recompensas de missão', 'recompensa', {
-            alvo: 'missao',
-            minimo: 3
-        }),
-        STORY_LINHAS('tenda', 'aldric', 'Soldados precisam de abrigo. Monte a tenda militar.', 'Construa a tenda militar', 'construir', {
-            lote: 16
-        }),
-        STORY_LINHAS('muralha', 'aldric', 'Batedores orcs foram vistos na estrada. Levante a muralha.', 'Construa a muralha', 'construir', {
+            req: [
+                'madeira'
+            ],
+            evento: 'obra',
+            objetivo: 'Construa a fazenda',
+            rosto: 'neutra',
+            texto: 'Serradores com fome não serram por muito tempo. O povo precisa de uma fazenda.'
+        },
+        {
+            id: 'missoes',
+            cap: 'reconstrucao',
+            tipo: 'recompensa',
+            minimo: 3,
+            req: [
+                'fazenda'
+            ],
+            evento: 'recompensa',
+            objetivo: 'Receba as recompensas da jornada',
+            rosto: 'satisfeita',
+            texto: 'Cada obra sua é lembrada. As casas fiéis mandaram o que podiam: receba.'
+        },
+        {
+            id: 'tenda',
+            cap: 'defesa',
+            tipo: 'construir',
+            lote: 16,
+            req: [
+                'missoes'
+            ],
+            evento: 'obra',
+            objetivo: 'Construa a tenda militar',
+            rosto: 'determinada',
+            texto: 'Há gente disposta a lutar por nós, dormindo no barro. Dê-lhes uma tenda.'
+        },
+        {
+            id: 'muralha',
+            cap: 'defesa',
+            tipo: 'construir',
             lote: 12,
-            alvo: 'muralha'
-        }),
-        STORY_LINHAS('suprimentos', 'helena', 'Mais recompensas esperam. Vamos precisar delas para o castelo.', 'Receba 5 recompensas de missão', 'recompensa', {
-            alvo: 'missao',
-            minimo: 5
-        }),
-        STORY_LINHAS('acelerar', 'edmund', 'Comece a ampliar o castelo e use uma aceleração para apressar os pedreiros.', 'Acelere uma obra', 'acelerar', {
+            req: [
+                'tenda'
+            ],
+            evento: 'obra',
+            objetivo: 'Construa a muralha',
+            rosto: 'preocupada',
+            texto: 'Vi pegadas de batedores orcs perto do rio. Quero um muro antes da próxima lua.'
+        },
+        {
+            id: 'nivel2',
+            cap: 'defesa',
+            tipo: 'melhorar',
             lote: 0,
-            alvo: 'castelo'
-        }),
-        STORY_LINHAS('nivel2', 'edmund', 'Um castelo maior abre novas obras. Leve-o ao nível 2.', 'Castelo no nível 2', 'melhorar', {
-            lote: 0,
-            alvo: 'castelo'
-        }),
-        STORY_LINHAS('gratis', 'edmund', 'Obra curta não precisa esperar. Amplie a fazenda e conclua na hora, sem custo.', 'Fazenda no nível 2, sem custo', 'gratis', {
-            lote: 5
-        }),
-        STORY_LINHAS('soldo', 'helena', 'Antes de erguer o quartel, receba o que a coroa lhe deve.', 'Receba 6 recompensas de missão', 'recompensa', {
-            alvo: 'missao',
-            minimo: 6
-        }),
-        STORY_LINHAS('quartel', 'aldric', 'Agora, um quartel de verdade.', 'Construa o quartel', 'construir', {
-            lote: 2
-        }),
-        STORY_LINHAS('treinar', 'aldric', 'Há homens dispostos a lutar. Treine ao menos 10 soldados.', 'Treine 10 soldados de infantaria', 'treinar', {
+            nivel: 2,
+            req: [
+                'muralha'
+            ],
+            evento: 'obra',
+            objetivo: 'Castelo no nível 2',
+            rosto: 'determinada',
+            texto: 'Nada no reino cresce além do castelo. Amplie-o e poderemos erguer um quartel.'
+        },
+        {
+            id: 'quartel',
+            cap: 'defesa',
+            tipo: 'construir',
             lote: 2,
-            unidade: 0
-        }),
-        STORY_LINHAS('mapa', 'varrick', 'Então alguém ocupou o velho vale. Aproveite, antes que eu ou os orcs o tomemos.', 'Abra o mapa do reino', 'mapa', {
-            alvo: 'mapa'
-        }),
-        STORY_LINHAS('marcha', 'aldric', 'Deixe Varrick falar. Envie uma tropa para explorar e coletar.', 'Envie a primeira marcha', 'marcha', {
-            alvo: 'mapa'
-        })
+            req: [
+                'nivel2'
+            ],
+            evento: 'obra',
+            objetivo: 'Construa o quartel',
+            rosto: 'neutra',
+            texto: 'Coragem temos. Falta quem a ensine a segurar um escudo. Erga o quartel.'
+        },
+        {
+            id: 'treinar',
+            cap: 'defesa',
+            tipo: 'treinar',
+            lote: 2,
+            unidade: 0,
+            minimo: 10,
+            req: [
+                'quartel'
+            ],
+            evento: 'treino',
+            objetivo: 'Treine 10 soldados',
+            rosto: 'determinada',
+            texto: 'Dez voluntários esperam no pátio. Treine-os, e o vale saberá que há guarda outra vez.'
+        },
+        {
+            id: 'marcha',
+            cap: 'muralhas',
+            tipo: 'marcha',
+            acao: 'gather',
+            req: [
+                'treinar'
+            ],
+            evento: 'marcha',
+            objetivo: 'Busque madeira no vale',
+            rosto: 'neutra',
+            texto: 'Há um bosque a poucos passos do portão. Mande os soldados buscar madeira; é caminho seguro.'
+        },
+        {
+            id: 'acampamento',
+            cap: 'muralhas',
+            tipo: 'marcha',
+            acao: 'attack',
+            minimo: 10,
+            req: [
+                'marcha'
+            ],
+            evento: 'vitoria',
+            objetivo: 'Vença o acampamento próximo',
+            rosto: 'preocupada',
+            texto: 'Bandidos acamparam perto da estrada. São poucos. Dez dos nossos bastam, se formos agora.'
+        },
+        {
+            id: 'cerimonia',
+            cap: 'reinado',
+            tipo: 'cerimonia',
+            req: [
+                'acampamento'
+            ],
+            evento: 'premio',
+            objetivo: 'Receba a homenagem do reino',
+            rosto: 'comemorativa',
+            texto: 'O povo está no pátio, {meu senhor|minha senhora}. Eles vieram ver quem reergueu esta casa.'
+        }
     ],
+    apoio: {
+        gratis: {
+            rosto: 'satisfeita',
+            texto: 'Falta pouco nesta obra. Toque no medalhão GRÁTIS e os pedreiros terminam agora, sem custo.',
+            objetivo: 'Conclua a obra sem custo'
+        },
+        obra: {
+            rosto: 'neutra',
+            texto: 'Os pedreiros já trabalham. Aguarde ou use uma aceleração.',
+            objetivo: 'Obra em andamento'
+        },
+        fila: {
+            rosto: 'neutra',
+            texto: 'Os pedreiros ainda estão em outra obra. Assim que terminarem, seguimos.',
+            objetivo: 'Aguarde a obra atual'
+        },
+        treino: {
+            rosto: 'satisfeita',
+            texto: 'Os recrutas já estão no pátio. Aguarde o fim do treino ou use uma aceleração.',
+            objetivo: 'Treino em andamento'
+        },
+        recolher: {
+            rosto: 'neutra',
+            texto: 'Falta {recurso} para o próximo passo, e há produção pronta. Recolha.',
+            objetivo: 'Recolha {recurso}'
+        },
+        missao: {
+            rosto: 'satisfeita',
+            texto: 'Falta {recurso}, mas há recompensas da jornada à sua espera.',
+            objetivo: 'Receba as recompensas'
+        },
+        mochila: {
+            rosto: 'neutra',
+            texto: 'Falta {recurso}. Há mantimentos guardados na mochila; abra e use.',
+            objetivo: 'Use um pacote da mochila'
+        },
+        socorro: {
+            rosto: 'preocupada',
+            texto: 'Falta {recurso}. Posso pedir socorro às casas fiéis.',
+            objetivo: 'Peça socorro'
+        },
+        volta: {
+            rosto: 'neutra',
+            texto: 'A coluna volta com carga. Quando ela entrar pelo portão, teremos {recurso}.',
+            objetivo: 'Aguarde a coluna'
+        },
+        espera: {
+            rosto: 'neutra',
+            texto: 'Falta {recurso}. A produção da cidade cobre isso em pouco tempo.',
+            objetivo: 'Aguarde a produção'
+        },
+        semTropa: {
+            rosto: 'preocupada',
+            texto: 'Não há soldados suficientes na cidade. Treine mais alguns antes de sair.',
+            objetivo: 'Treine mais soldados'
+        },
+        indo: {
+            rosto: 'neutra',
+            texto: 'A coluna está na estrada. Acompanhe pelo mapa; ela volta sozinha.',
+            objetivo: 'Acompanhe a marcha'
+        },
+        voltando: {
+            rosto: 'satisfeita',
+            texto: 'Os nossos estão voltando com o que conseguiram carregar.',
+            objetivo: 'Aguarde o retorno'
+        },
+        livre: {
+            rosto: 'neutra',
+            texto: 'Seguimos quando quiser. Eu guardo o lugar onde paramos.',
+            objetivo: 'Continue quando quiser'
+        }
+    },
     dicas: [
         {
+            id: 'dica_identidade',
+            rosto: 'solene',
+            texto: 'O reino cresce e ainda não sei como anunciar o seu nome. Quer escolher nome, rosto e brasão?',
+            alvo: 'perfil',
+            acao: 'Escolher',
+            ajuda: 'identidade'
+        },
+        {
             id: 'dica_correio',
-            quem: 'helena',
-            texto: 'Chegaram cartas com presentes. Abra o correio e recolha o que é seu.',
-            alvo: 'correio'
+            rosto: 'satisfeita',
+            texto: 'Chegaram cartas com presentes. O que vier por elas só é seu depois de receber.',
+            alvo: 'correio',
+            acao: 'Abrir correio',
+            ajuda: 'inventario'
+        },
+        {
+            id: 'dica_cronica',
+            rosto: 'comemorativa',
+            texto: 'Mais um capítulo do seu reinado está completo. Há prêmio à sua espera.',
+            alvo: 'cronica',
+            acao: 'Ver capítulo',
+            ajuda: 'missoes'
+        },
+        {
+            id: 'dica_hospital',
+            rosto: 'preocupada',
+            texto: 'Temos feridos e nenhum leito. Com um hospital, eles voltam à tropa em vez de definhar.',
+            alvo: 'lote:3',
+            acao: 'Ver hospital',
+            ajuda: 'tropas'
+        },
+        {
+            id: 'dica_curar',
+            rosto: 'preocupada',
+            texto: 'Há feridos no hospital. A cura custa pouco e devolve soldados já treinados.',
+            alvo: 'lote:3',
+            acao: 'Curar',
+            ajuda: 'tropas'
         },
         {
             id: 'dica_mochila',
-            quem: 'helena',
-            texto: 'O que recebe fica guardado na mochila. Use quando for mais útil.',
-            alvo: 'mochila'
+            rosto: 'neutra',
+            texto: 'O que você recebe fica na mochila até ser usado. Guarde as acelerações longas para obras longas.',
+            alvo: 'mochila',
+            acao: 'Abrir mochila',
+            ajuda: 'inventario'
+        },
+        {
+            id: 'dica_acelerar',
+            rosto: 'neutra',
+            texto: 'Esta obra vai demorar. Uma aceleração da mochila encurta a espera.',
+            alvo: 'acelerar',
+            acao: 'Ver obra',
+            ajuda: 'aceleracao'
         },
         {
             id: 'dica_vip',
-            quem: 'helena',
-            texto: 'O seu prestígio cresce com missões e feitos. O VIP traz um presente por dia.',
-            alvo: 'vip'
+            rosto: 'satisfeita',
+            texto: 'O seu prestígio abre portas: há um presente VIP por dia, sem custo.',
+            alvo: 'vip',
+            acao: 'Ver VIP',
+            ajuda: 'aceleracao'
         },
         {
-            id: 'dica_gratis',
-            quem: 'edmund',
-            texto: 'Há uma obra quase pronta. Pode concluí-la agora, sem custo.',
-            alvo: 'gratis'
+            id: 'dica_pesquisa',
+            rosto: 'determinada',
+            texto: 'A Academia está de portas abertas. Um estudo por vez, e cada um vale para sempre.',
+            alvo: 'pesquisa',
+            acao: 'Pesquisar',
+            ajuda: 'pesquisa'
+        },
+        {
+            id: 'dica_alianca',
+            rosto: 'neutra',
+            texto: 'Outros reinos do vale formam alianças. Quem tem amigos termina obras mais cedo. A escolha é sua.',
+            alvo: 'alianca',
+            acao: 'Ver alianças',
+            ajuda: 'aliancas'
+        },
+        {
+            id: 'dica_espiao',
+            rosto: 'preocupada',
+            texto: 'Antes de atacar, mande um só homem olhar. Um batedor conta o que há atrás do muro.',
+            alvo: 'mapa',
+            acao: 'Abrir mapa',
+            ajuda: 'marchas'
+        },
+        {
+            id: 'dica_armadilha',
+            rosto: 'determinada',
+            texto: 'A muralha comporta armadilhas. Elas lutam por nós mesmo quando a tropa está fora.',
+            alvo: 'lote:12',
+            acao: 'Ver muralha',
+            ajuda: 'protecao'
+        },
+        {
+            id: 'dica_forja',
+            rosto: 'satisfeita',
+            texto: 'A Ferraria já aceita encomendas. Peças de equipamento valem para todas as suas tropas.',
+            alvo: 'forja',
+            acao: 'Ver ferraria',
+            ajuda: 'tropas'
         },
         {
             id: 'dica_escudo',
-            quem: 'aldric',
-            texto: 'O Escudo da Paz impede saques. Atacar outro senhor o desfaz.',
-            alvo: 'escudo'
-        },
-        {
-            id: 'dica_mapa',
-            quem: 'aldric',
-            texto: 'Há madeira e caça além dos muros. Envie colunas pelo mapa.',
-            alvo: 'mapa'
+            rosto: 'neutra',
+            texto: 'O Escudo da Paz impede saques à cidade. Atacar outro senhor o desfaz na hora.',
+            alvo: 'escudo',
+            acao: 'Ver proteção',
+            ajuda: 'protecao'
         }
     ],
     capitulos: [
         {
             id: 'cap1',
-            titulo: 'I. O nascimento de um reino',
+            titulo: 'VII. Fumaça nas chaminés',
             castelo: 1,
             abertura: {
-                quem: 'helena',
+                rosto: 'neutra',
                 texto: 'Todo reino começa com um teto, um campo e um muro. O nosso não será diferente.'
             },
             conclusao: {
-                quem: 'helena',
-                texto: 'O vale voltou a ter um senhor. As famílias estão retornando.'
+                rosto: 'satisfeita',
+                texto: 'Contei doze chaminés acesas esta noite. As famílias estão voltando.'
             },
             objetivos: [
                 storyCastelo(2),
@@ -13728,15 +15160,15 @@ const STORY = {
         },
         {
             id: 'cap2',
-            titulo: 'II. As muralhas da esperança',
+            titulo: 'VIII. Pedra sobre pedra',
             castelo: 2,
             abertura: {
-                quem: 'edmund',
-                texto: 'Os tambores soam mais perto à noite. Pedra sobre pedra, que o povo durma sem medo.'
+                rosto: 'preocupada',
+                texto: 'Os tambores soam mais perto à noite. Muro alto não assusta orc, mas deixa criança dormir.'
             },
             conclusao: {
-                quem: 'edmund',
-                texto: 'Estas muralhas já contam uma história. A nossa.'
+                rosto: 'satisfeita',
+                texto: 'Encostei a mão no muro novo. Ele não treme. Nós também não.'
             },
             objetivos: [
                 storyCastelo(4),
@@ -13757,15 +15189,15 @@ const STORY = {
         },
         {
             id: 'cap3',
-            titulo: 'III. O despertar do exército',
+            titulo: 'IX. Estandartes no pátio',
             castelo: 4,
             abertura: {
-                quem: 'aldric',
-                texto: 'Muros não detêm orcs para sempre. Dê-me homens e eu lhe darei um exército.'
+                rosto: 'determinada',
+                texto: 'Muros não detêm ninguém para sempre. Dê-me gente treinada e eu lhe dou um exército.'
             },
             conclusao: {
-                quem: 'aldric',
-                texto: 'Os estandartes estão de pé. Ninguém nos chamará de presa fácil.'
+                rosto: 'comemorativa',
+                texto: 'Hoje passei a tropa em revista. Ninguém baixou os olhos.'
             },
             objetivos: [
                 storyCastelo(5),
@@ -13792,15 +15224,15 @@ const STORY = {
         },
         {
             id: 'cap4',
-            titulo: 'IV. Além das fronteiras',
+            titulo: 'X. A estrada além do portão',
             castelo: 5,
             abertura: {
-                quem: 'varrick',
-                texto: 'O vale é pequeno para nós dois. Saia dos seus muros, se os orcs deixarem.'
+                rosto: 'neutra',
+                texto: 'Os outros senhores do vale já ouviram falar de {reino}. Melhor que nos vejam na estrada do que atrás da porta.'
             },
             conclusao: {
-                quem: 'helena',
-                texto: 'Nossas colunas cruzaram a fronteira e voltaram. Varrick agora nos leva a sério.'
+                rosto: 'satisfeita',
+                texto: 'Nossas colunas foram longe e voltaram. Isso, no vale, vale mais que ameaça.'
             },
             objetivos: [
                 storyCastelo(6),
@@ -13819,15 +15251,15 @@ const STORY = {
         },
         {
             id: 'cap5',
-            titulo: 'V. A disputa pela coroa',
+            titulo: 'XI. Os fragmentos da Coroa',
             castelo: 6,
             abertura: {
-                quem: 'helena',
-                texto: 'As grandes casas voltaram os olhos para cá. Os fragmentos da coroa estão em jogo.'
+                rosto: 'solene',
+                texto: 'As grandes casas voltaram os olhos para cá. Cada uma guarda um pedaço da Coroa e teme quem possa reuni-los.'
             },
             conclusao: {
-                quem: 'varrick',
-                texto: 'Muito bem. A coroa ainda não tem dono, e eu não esquecerei o seu nome.'
+                rosto: 'comemorativa',
+                texto: 'A Coroa ainda não tem dono. Mas hoje, no vale, já se diz o seu nome sem baixar a voz.'
             },
             objetivos: [
                 storyCastelo(8),
@@ -13853,32 +15285,47 @@ const STORY_ESTADOS = [
     'pulado',
     'concluido'
 ];
+const storyMarchas = (s)=>s.jobs.filter((j)=>j.p);
+const storyJogou = (s)=>s.reward > 0 || s.trained > 0 || s.id > 0 || s.jobs.length > 0 || s.ledger.length > 0 || s.levels.some((l, i)=>l > (i === 0 || i === 13 ? 1 : 0));
 const STORY_FEITO = {
+    identidade: (s)=>s.perfil?.registrado,
+    castelo: (s)=>s.levels[1] > 0 || s.jobs.length > 0,
     serraria: (s)=>s.levels[1] > 0,
+    madeira: (s)=>s.taken || s.levels[0] >= 2,
     fazenda: (s)=>s.levels[5] > 0,
-    coletar: (s, m)=>s.taken && m.includes('comida') || s.levels[0] >= 2,
     missoes: (s)=>s.reward >= 3,
     tenda: (s)=>s.levels[16] > 0,
     muralha: (s)=>s.levels[12] > 0,
-    suprimentos: (s)=>s.reward >= 5,
-    acelerar: (s)=>s.levels[0] >= 2,
     nivel2: (s)=>s.levels[0] >= 2,
     quartel: (s)=>s.levels[2] > 0,
-    soldo: (s)=>s.reward >= 6,
     treinar: (s)=>s.trained >= 10,
-    marcha: (s)=>s.region.dispatches > 0,
-    gratis: (s)=>s.levels[5] >= 2 || s.levels[2] > 0
+    marcha: (s)=>s.won || s.region.dispatches > 0 && !storyMarchas(s).length,
+    acampamento: (s)=>s.won
 };
+const storyPrecisaAcelerar = (s)=>s.jobs.find((j)=>[
+            'build',
+            'tech',
+            'train'
+        ].includes(j.kind) && j.end - s.t > vipGratis(s) * 1000 && j.end - s.t > 600000);
 const STORY_DICA = {
+    dica_identidade: (s)=>s.perfil && !s.perfil.registrado && s.perfil.convite,
     dica_correio: (s)=>(s.post || []).some(postPendente),
+    dica_cronica: (s)=>storyCronicaPronta(s),
+    dica_hospital: (s)=>sum(s.hurt) > 0 && !s.levels[3] && s.levels[0] >= 2,
+    dica_curar: (s)=>sum(s.hurt) > 0 && s.levels[3] > 0 && !s.jobs.some((j)=>j.kind === 'heal'),
     dica_mochila: (s)=>Object.keys(s.inventory || {}).length > 0,
-    dica_vip: (s)=>s.vip,
-    dica_gratis: (s)=>s.jobs.some((j)=>freeFinish(s, j)),
-    dica_escudo: (s)=>itemCount(s, 'shield24') + itemCount(s, 'shield8') + itemCount(s, 'shield1') > 0,
-    dica_mapa: (s)=>s.levels[0] >= 2 && !s.region.dispatches
+    dica_acelerar: (s)=>storyPrecisaAcelerar(s) && itemCatalog.some((d)=>d.kind === 'speed' && itemCount(s, d.id) > 0),
+    dica_vip: (s)=>s.vip && vipView(s).diarioDisponivel,
+    dica_pesquisa: (s)=>s.levels[8] > 0 && !sum(s.tech) && !s.jobs.some((j)=>j.kind === 'tech'),
+    dica_alianca: (s)=>s.levels[0] >= 4 && s.region.clan < 0,
+    dica_espiao: (s)=>s.levels[0] >= 5 && s.won && sum(s.army) > 0,
+    dica_armadilha: (s)=>s.levels[12] >= 2 && !s.traps && trapCapacity(s) > 0,
+    dica_forja: (s)=>s.levels[FERRARIA] > 0,
+    dica_escudo: (s)=>itemCount(s, 'shield24') + itemCount(s, 'shield8') + itemCount(s, 'shield1') > 0
 };
 function storyNew() {
     return {
+        versao: STORY_VERSAO,
         prologo: false,
         tutorial: 'ativo',
         feitos: [],
@@ -13887,34 +15334,296 @@ function storyNew() {
     };
 }
 function storyFrom(s) {
-    const jogou = !s.pioneer || s.reward > 0 || s.trained > 0 || s.id > 0 || s.jobs.length > 0 || s.ledger.length > 0 || s.levels.some((l, i)=>l > (i === 0 || i === 13 ? 1 : 0));
-    return jogou ? {
+    return !s.pioneer || storyJogou(s) ? {
         ...storyNew(),
         prologo: true,
         tutorial: 'pulado',
         premio: true
     } : storyNew();
 }
+const STORY_ANTIGOS = [
+    'castelo',
+    'recursos',
+    'serraria',
+    'fazenda',
+    'coletar',
+    'missoes',
+    'tenda',
+    'muralha',
+    'suprimentos',
+    'acelerar',
+    'nivel2',
+    'gratis',
+    'soldo',
+    'quartel',
+    'treinar',
+    'mapa',
+    'marcha'
+];
+function storyMigrate(s) {
+    const x = s.story;
+    if (!x || x.versao === STORY_VERSAO) return;
+    if (!Array.isArray(x.feitos)) return;
+    const marca = (id)=>{
+        if (!x.feitos.includes(id)) x.feitos.push(id);
+    };
+    if (STORY_ANTIGOS.every((id)=>x.feitos.includes(id))) marca('acampamento');
+    if (x.prologo || x.feitos.length || storyJogou(s)) {
+        marca('identidade');
+        x.prologo = true;
+    }
+    x.versao = STORY_VERSAO;
+}
 function validStory(x) {
     const textos = (a)=>Array.isArray(a) && a.every((v)=>typeof v === 'string') && new Set(a).size === a.length;
-    return !!x && typeof x.prologo === 'boolean' && STORY_ESTADOS.includes(x.tutorial) && typeof x.premio === 'boolean' && textos(x.feitos) && textos(x.capitulos) && (x.pacote === undefined || typeof x.pacote === 'boolean');
+    return !!x && x.versao === STORY_VERSAO && typeof x.prologo === 'boolean' && STORY_ESTADOS.includes(x.tutorial) && typeof x.premio === 'boolean' && textos(x.feitos) && textos(x.capitulos) && (x.pacote === undefined || typeof x.pacote === 'boolean') && (x.semDicas === undefined || typeof x.semDicas === 'boolean');
 }
-const storyDone = (s, feitos, id)=>feitos.includes(id) || !!STORY_FEITO[id]?.(s, feitos);
+const storyDone = (s, feitos, id)=>feitos.includes(id) || !!STORY_FEITO[id]?.(s);
 function storyMark(s, id) {
     if (s.story && !s.story.feitos.includes(id)) s.story.feitos.push(id);
 }
+const storyPassos = STORY.passos.filter((p)=>p.tipo !== 'cerimonia');
 function storySync(s) {
     if (!s.story) return;
-    for (const p of STORY.passos)if (storyDone(s, s.story.feitos, p.id)) storyMark(s, p.id);
+    for (const p of storyPassos)if (storyDone(s, s.story.feitos, p.id)) storyMark(s, p.id);
     const x = s.story;
-    if (x.tutorial === 'ativo' && x.premio && STORY.passos.every((p)=>x.feitos.includes(p.id))) x.tutorial = 'concluido';
+    if (x.tutorial === 'ativo' && x.premio && storyPassos.every((p)=>x.feitos.includes(p.id))) x.tutorial = 'concluido';
+}
+const storyIndice = (s, x)=>x.tutorial === 'concluido' ? -1 : storyPassos.findIndex((p)=>!storyDone(s, x.feitos, p.id));
+const storyCronicaPronta = (s)=>{
+    const x = s.story;
+    return !!x && x.tutorial !== 'ativo' && STORY.capitulos.some((c, i)=>!x.capitulos.includes(c.id) && s.levels[0] >= c.castelo && (!i || x.capitulos.includes(STORY.capitulos[i - 1].id)) && c.objetivos.every((o)=>o.valor(s) >= o.alvo));
+};
+const STORY_RECURSOS = [
+    'madeira',
+    'comida',
+    'pedra',
+    'ferro'
+];
+function storyMissoes(s) {
+    const q = quest(s);
+    return Math.max(0, (q < 0 ? (s.pioneer ? chapters : quests).length : q) - s.reward);
+}
+function storyApoio(s, custo) {
+    const falta = custo.map((v, k)=>Math.max(0, v - s.r[k])), k = falta.findIndex((v)=>v > 0);
+    if (k < 0) return null;
+    const recurso = STORY_RECURSOS[k], dado = (chave, alvo, extra = {})=>({
+            estado: 'falta',
+            chave,
+            alvo,
+            recurso,
+            falta,
+            ...extra
+        });
+    if (collectable(s, k) >= Math.min(falta[k], 20) && collectable(s, k) > 0) return dado('recolher', 'recolher:' + k);
+    if (storyMissoes(s)) return dado('missao', 'missao');
+    if ([
+        'wood',
+        'food',
+        'stone',
+        'iron'
+    ].some((n, i)=>i === k && itemCatalog.some((d)=>d.id.startsWith(n) && itemCount(s, d.id) > 0)) || itemCount(s, 'supplies') > 0 && k < 3) return dado('mochila', 'mochila');
+    const volta = storyMarchas(s).find((j)=>j.kind === 'back' && j.loot?.[k] > 0);
+    if (volta) return dado('volta', 'fila:' + volta.id, {
+        fim: volta.end
+    });
+    if (s.t >= s.aid && sum(aidPlan(s)) > 0) return dado('socorro', 'socorro');
+    const hora = rate(s, k);
+    return dado('espera', [
+        'lote:1',
+        'lote:5',
+        'lote:6',
+        'lote:7'
+    ][k], hora > 0 ? {
+        fim: s.t + Math.ceil((falta[k] - collectable(s, k)) / hora * 3600000)
+    } : {
+        bloqueio: 'sem produção de ' + recurso
+    });
+}
+function storyColeta(s) {
+    const livre = (p)=>inRealm(p) && !(s.used[String(p)] > s.t) && tile(p).k >= 0 && tile(p).k < 4 && nodeStock(s, p, s.t) >= 50;
+    const perto = (p)=>Math.hypot(p[0] - s.base[0], p[1] - s.base[1]);
+    if (livre(starterWood) && perto(starterWood) <= 12) return starterWood.slice();
+    let melhor = null;
+    for(let dx = -12; dx <= 12; dx++)for(let dy = -12; dy <= 12; dy++){
+        const p = [
+            s.base[0] + dx,
+            s.base[1] + dy
+        ];
+        if (livre(p) && (!melhor || perto(p) < perto(melhor))) melhor = p;
+    }
+    return melhor || starterWood.slice();
+}
+function storyPassoEstado(s, p) {
+    if (p.tipo === 'registro') return {
+        estado: 'pronto',
+        alvo: 'registro'
+    };
+    if (p.tipo === 'ver') return {
+        estado: 'pronto',
+        alvo: p.alvo
+    };
+    if (p.tipo === 'cerimonia') return {
+        estado: 'pronto',
+        alvo: 'cerimonia'
+    };
+    if (p.tipo === 'construir' || p.tipo === 'melhorar') {
+        const obras = s.jobs.filter((j)=>j.kind === 'build'), minha = obras.find((j)=>j.i === p.lote);
+        if (minha) return freeFinish(s, minha) ? {
+            estado: 'andamento',
+            chave: 'gratis',
+            alvo: 'gratis:' + minha.id,
+            fim: minha.end
+        } : {
+            estado: 'andamento',
+            chave: 'obra',
+            alvo: 'fila:' + minha.id,
+            fim: minha.end
+        };
+        if (obras.length >= buildLimit(s)) {
+            const j = obras.slice().sort((a, b)=>a.end - b.end)[0];
+            return freeFinish(s, j) ? {
+                estado: 'fila',
+                chave: 'gratis',
+                alvo: 'gratis:' + j.id,
+                fim: j.end
+            } : {
+                estado: 'fila',
+                chave: 'fila',
+                alvo: 'fila:' + j.id,
+                fim: j.end
+            };
+        }
+        return storyApoio(s, plan(s, p.lote).cost) || {
+            estado: 'pronto',
+            alvo: 'lote:' + p.lote
+        };
+    }
+    if (p.tipo === 'coletar') {
+        if (collectable(s, p.recurso) > 0) return {
+            estado: 'pronto',
+            alvo: 'recolher:' + p.recurso
+        };
+        const hora = rate(s, p.recurso);
+        return {
+            estado: 'espera',
+            chave: 'espera',
+            recurso: STORY_RECURSOS[p.recurso],
+            alvo: 'lote:' + p.lote,
+            ...hora > 0 ? {
+                fim: s.t + Math.ceil(3600000 / hora)
+            } : {
+                bloqueio: 'sem produção'
+            }
+        };
+    }
+    if (p.tipo === 'recompensa') return storyMissoes(s) ? {
+        estado: 'pronto',
+        alvo: 'missao',
+        atual: s.reward,
+        total: p.minimo
+    } : {
+        estado: 'espera',
+        chave: 'livre',
+        alvo: 'missao',
+        bloqueio: 'nenhuma recompensa pronta'
+    };
+    const treino = s.jobs.find((j)=>j.kind === 'train' && j.i === 0);
+    const treinar = (n, chave)=>treino ? {
+            estado: 'andamento',
+            chave: 'treino',
+            alvo: 'fila:' + treino.id,
+            fim: treino.end
+        } : storyApoio(s, train(s, 0, n).cost) || {
+            estado: chave ? 'falta' : 'pronto',
+            alvo: 'treinar',
+            ...chave ? {
+                chave
+            } : {}
+        };
+    if (p.tipo === 'treinar') return treinar(Math.max(1, p.minimo - s.trained));
+    const alvo = p.acao === 'attack' ? first : storyColeta(s), colunas = storyMarchas(s), minha = colunas.find((j)=>j.kind !== 'back' && (p.acao !== 'attack' || same(j.p, first))) || colunas[0];
+    if (minha) return {
+        estado: 'andamento',
+        chave: minha.kind === 'back' ? 'voltando' : 'indo',
+        alvo: 'fila:' + minha.id,
+        fim: minha.end
+    };
+    const minimo = p.minimo || 1;
+    if (sum(s.army) < minimo) return treinar(minimo - sum(s.army), 'semTropa');
+    return {
+        estado: 'pronto',
+        alvo: 'marcha:' + alvo.join(',')
+    };
+}
+function storySituacao(s) {
+    const x = s.story || storyFrom(s), n = storyIndice(s, x), fim = n < 0;
+    if (fim && (x.premio || x.tutorial === 'concluido')) return null;
+    const p = fim ? STORY.passos[STORY.passos.length - 1] : storyPassos[n];
+    const e = storyPassoEstado(s, p), apoio = e.chave ? STORY.apoio[e.chave] : null;
+    const troca = (t)=>tratar(s, t.replace(/\{recurso\}/g, e.recurso || ''));
+    const cap = STORY.livro.find((c)=>c.id === p.cap);
+    return {
+        passo: p.id,
+        tipo: p.tipo,
+        indice: fim ? storyPassos.length : n,
+        total: STORY.passos.length,
+        capitulo: {
+            id: cap.id,
+            numero: cap.numero,
+            titulo: cap.titulo
+        },
+        estado: e.estado,
+        alvo: e.alvo,
+        fim: e.fim,
+        falta: e.falta,
+        bloqueio: e.bloqueio,
+        rosto: apoio?.rosto || p.rosto,
+        texto: troca(apoio?.texto || p.texto),
+        objetivo: troca(apoio?.objetivo || p.objetivo),
+        meta: p.objetivo
+    };
+}
+function storyDiagnostico(s) {
+    const x = s.story || storyFrom(s), q = storySituacao(s);
+    return {
+        tutorial: x.tutorial,
+        passo: q?.passo || null,
+        estado: q?.estado || 'encerrado',
+        alvo: q?.alvo || null,
+        bloqueio: q?.bloqueio || null,
+        falta: q?.falta || null,
+        dependencias: STORY.passos.map((p)=>({
+                id: p.id,
+                feito: p.tipo === 'cerimonia' ? x.premio : storyDone(s, x.feitos, p.id),
+                req: p.req,
+                aberto: p.req.every((r)=>storyDone(s, x.feitos, r))
+            }))
+    };
+}
+function storyLivro(s) {
+    const x = s.story || storyFrom(s), feito = (p)=>x.tutorial === 'concluido' || (p.tipo === 'cerimonia' ? x.premio : storyDone(s, x.feitos, p.id));
+    return STORY.livro.map((c)=>{
+        const ps = STORY.passos.filter((p)=>p.cap === c.id);
+        return {
+            ...c,
+            feitos: ps.filter(feito).length,
+            total: ps.length,
+            passos: ps.map((p)=>({
+                    id: p.id,
+                    objetivo: p.objetivo,
+                    feito: feito(p)
+                }))
+        };
+    });
 }
 function storyView(s) {
     const x = s.story || storyFrom(s);
-    const passo = x.tutorial === 'concluido' ? -1 : STORY.passos.findIndex((p)=>!storyDone(s, x.feitos, p.id));
-    const dica = x.tutorial === 'ativo' ? null : STORY.dicas.find((d)=>!x.feitos.includes(d.id) && STORY_DICA[d.id](s))?.id || null;
+    const passo = storyIndice(s, x);
+    const dica = x.tutorial === 'ativo' || x.semDicas ? null : STORY.dicas.find((d)=>!x.feitos.includes(d.id) && STORY_DICA[d.id](s))?.id || null;
     return {
         dica,
+        dicas: !x.semDicas,
         prologo: x.prologo,
         tutorial: x.tutorial,
         passo,
@@ -13936,7 +15645,7 @@ function storyView(s) {
                 }));
             return {
                 id: c.id,
-                liberado: resgatado || s.levels[0] >= c.castelo && (!i || x.capitulos.includes(STORY.capitulos[i - 1].id)),
+                liberado: resgatado || x.tutorial !== 'ativo' && s.levels[0] >= c.castelo && (!i || x.capitulos.includes(STORY.capitulos[i - 1].id)),
                 objetivos,
                 completo: objetivos.every((o)=>o.atual >= o.alvo),
                 resgatado
@@ -13953,8 +15662,11 @@ function storyOrder(s, { op, id }) {
     check(x, 'REQUIREMENT');
     if (op === 'prologo') x.prologo = true;
     else if (op === 'visto') {
-        check(STORY.passos.some((p)=>p.id === id && (p.tipo === 'ver' || p.tipo === 'mapa')) || STORY.dicas.some((d)=>d.id === id), 'INVALID');
+        check(STORY.passos.some((p)=>p.id === id && p.tipo === 'ver') || STORY.dicas.some((d)=>d.id === id), 'INVALID');
         storyMark(s, id);
+    } else if (op === 'dicas') {
+        if (x.semDicas) delete x.semDicas;
+        else x.semDicas = true;
     } else if (op === 'pular') {
         if (x.tutorial === 'ativo') {
             x.tutorial = 'pulado';
@@ -13977,9 +15689,9 @@ function storyOrder(s, { op, id }) {
         postAdd(s, {
             id: 'capitulo-' + c.id,
             cat: 'sistema',
-            de: STORY.personagens[dados.conclusao.quem].nome,
+            de: STORY.conselheiro.nome,
             titulo: 'Capítulo concluído · ' + dados.titulo,
-            texto: dados.conclusao.texto
+            texto: tratar(s, dados.conclusao.texto)
         });
         vipPontos(s, VIP.pontos.capitulo[n], 'Capítulo');
     } else check(false, 'INVALID');
@@ -14165,6 +15877,484 @@ const BESTIARIO = {
         }
     ]
 };
+const JORNADA_CATEGORIAS = [
+    {
+        id: 'historia',
+        nome: 'História principal',
+        arte: 'medal_book'
+    },
+    {
+        id: 'desenvolvimento',
+        nome: 'Desenvolvimento',
+        arte: 'medal_build'
+    },
+    {
+        id: 'economia',
+        nome: 'Economia',
+        arte: 'medal_collect'
+    },
+    {
+        id: 'exercito',
+        nome: 'Exército',
+        arte: 'medal_army'
+    },
+    {
+        id: 'exploracao',
+        nome: 'Exploração',
+        arte: 'medal_map'
+    },
+    {
+        id: 'aliancas',
+        nome: 'Alianças',
+        arte: 'medal_alliance'
+    },
+    {
+        id: 'opcionais',
+        nome: 'Opcionais',
+        arte: 'medal_crown'
+    }
+];
+const obraRotulo = (s, i)=>s.levels[i] ? 'Melhorar' : 'Construir';
+function jornadaDestino(s, q) {
+    if (q === 1) return {
+        ir: s.levels[1] ? 'recolher:0' : 'lote:1',
+        acao: s.levels[1] ? 'Recolher' : 'Construir'
+    };
+    if (q === 7) return {
+        ir: s.levels[2] ? 'treinar' : 'lote:2',
+        acao: s.levels[2] ? 'Treinar' : 'Construir'
+    };
+    if (q === 9) return {
+        ir: 'marcha:' + first.join(','),
+        acao: 'Ir'
+    };
+    if (q === 10) return {
+        ir: 'marchas',
+        acao: 'Acompanhar'
+    };
+    return {
+        ir: 'lote:' + guidance[q],
+        acao: obraRotulo(s, guidance[q])
+    };
+}
+function proximoCastelo(s) {
+    const nivel = s.levels[0] + 1;
+    if (nivel > MAX_LEVEL) return null;
+    const libera = UNLOCKS.map((u, i)=>({
+            i,
+            ...u
+        })).filter((u)=>u.nivel === nivel && !s.levels[u.i]).map((u)=>names[u.i]);
+    return {
+        nivel,
+        libera: [
+            ...new Set(libera)
+        ],
+        falta: plan(s, 0).req.map(([i, n])=>names[i] + ' no nível ' + n)
+    };
+}
+function jornadaView(s) {
+    const itens = [], add = (cat, x)=>itens.push({
+            cat,
+            atual: 0,
+            alvo: 1,
+            pronta: false,
+            recebida: false,
+            ...x
+        });
+    const v = storyView(s), passo = s.story?.tutorial === 'ativo' ? storySituacao(s) : null;
+    if (passo) add('historia', {
+        id: 'passo',
+        titulo: passo.objetivo,
+        detalhe: 'Capítulo ' + passo.capitulo.numero + ' · ' + passo.capitulo.titulo,
+        atual: passo.indice,
+        alvo: passo.total - 1,
+        ir: passo.alvo,
+        acao: passo.tipo === 'cerimonia' ? 'Continuar' : 'Ir'
+    });
+    v.capitulos.forEach((c, i)=>{
+        const d = STORY.capitulos[i];
+        if (!c.liberado || c.resgatado) return;
+        const falta = c.objetivos.find((o)=>o.atual < o.alvo);
+        add('historia', {
+            id: c.id,
+            titulo: d.titulo,
+            detalhe: falta ? falta.texto : tratar(s, d.conclusao.texto),
+            atual: c.objetivos.filter((o)=>o.atual >= o.alvo).length,
+            alvo: c.objetivos.length,
+            pronta: c.completo,
+            recursos: d.premio.recursos,
+            aceleradores: d.premio.acelerador,
+            vip: VIP.pontos.capitulo[i],
+            receber: {
+                type: 'story',
+                payload: {
+                    op: 'capitulo',
+                    id: c.id
+                }
+            },
+            ir: falta?.lote !== undefined ? 'lote:' + falta.lote : 'mapa',
+            acao: falta?.lote === undefined ? 'Ir' : obraRotulo(s, falta.lote)
+        });
+    });
+    const lista = s.pioneer ? chapters : quests, q = quest(s), prontas = storyMissoes(s);
+    if (prontas) add('desenvolvimento', {
+        id: 'campanha',
+        titulo: prontas > 1 ? prontas + ' objetivos cumpridos' : lista[s.reward],
+        detalhe: prontas > 1 ? 'De "' + lista[s.reward] + '" a "' + lista[s.reward + prontas - 1] + '"' : 'Objetivo cumprido',
+        atual: prontas,
+        alvo: prontas,
+        pronta: true,
+        recursos: Array.from({
+            length: prontas
+        }, (_, k)=>missionReward({
+                pioneer: s.pioneer,
+                reward: s.reward + k
+            }, true)).reduce((a, b)=>a.map((n, i)=>n + b[i])),
+        aceleradores: prontas,
+        itens: missionItemsAhead(s, prontas),
+        vip: VIP.pontos.missao * prontas,
+        receber: {
+            type: 'reward',
+            payload: {
+                todas: true
+            }
+        }
+    });
+    if (q >= 0) add('desenvolvimento', {
+        id: 'objetivo',
+        titulo: lista[q],
+        detalhe: 'Objetivo ' + (q + 1) + ' de ' + lista.length,
+        recursos: missionReward({
+            pioneer: s.pioneer,
+            reward: q
+        }, true),
+        aceleradores: 1,
+        ...s.pioneer ? jornadaDestino(s, q) : {
+            ir: 'campanha',
+            acao: 'Ir'
+        },
+        ...s.pioneer && q === 7 ? {
+            atual: Math.min(30, s.trained),
+            alvo: 30
+        } : s.pioneer && q > 10 ? {
+            atual: s.levels[0],
+            alvo: q - 8
+        } : {}
+    });
+    GOALS.forEach((g, i)=>{
+        const m = goalState(s, i);
+        if (m.alvo === undefined) return;
+        add([
+            'desenvolvimento',
+            'desenvolvimento',
+            'exercito',
+            'economia'
+        ][i], {
+            id: 'meta' + i,
+            titulo: 'Meta · ' + g.nome,
+            detalhe: g.texto,
+            atual: Math.min(m.valor, m.alvo),
+            alvo: m.alvo,
+            pronta: m.pronta,
+            recursos: m.recursos,
+            itens: {
+                [m.item]: m.qtd
+            },
+            vip: VIP.pontos.meta,
+            receber: {
+                type: 'goal',
+                payload: {
+                    i
+                }
+            },
+            ir: [
+                'lote:0',
+                'construir',
+                s.levels[2] ? 'treinar' : 'lote:2',
+                s.levels[8] ? 'pesquisa' : 'lote:8'
+            ][i],
+            acao: i === 2 && s.levels[2] ? 'Treinar' : 'Ir'
+        });
+    });
+    const dia = s.activity?.daily || [], cats = [
+        'economia',
+        'desenvolvimento',
+        'exercito',
+        'desenvolvimento',
+        'exploracao',
+        'exploracao',
+        'aliancas',
+        'exploracao'
+    ];
+    const ir = [
+        'recursos',
+        'construir',
+        s.levels[2] ? 'treinar' : 'lote:2',
+        s.levels[8] ? 'pesquisa' : 'lote:8',
+        'mapa',
+        'mapa',
+        'alianca',
+        'mapa'
+    ];
+    const cabe = [
+        true,
+        true,
+        true,
+        s.levels[0] >= UNLOCKS[8].nivel,
+        sum(s.army) > 0,
+        sum(s.army) > 0,
+        s.region.clan >= 0,
+        sum(s.army) > 0
+    ];
+    if (s.levels[0] >= 2) dailyTasks.forEach((d, i)=>{
+        if (!cabe[i]) return;
+        const alvo = dailyGoal(s, i), atual = Math.min(alvo, dia[i] || 0);
+        add(cats[i], {
+            id: 'dia' + i,
+            titulo: d[0],
+            detalhe: 'Tarefa do dia · ' + d[2] + ' pontos',
+            atual,
+            alvo,
+            recebida: atual >= alvo,
+            ir: ir[i],
+            acao: 'Ir',
+            diaria: true
+        });
+    });
+    if (activityReady(s)) add('opcionais', {
+        id: 'baus',
+        titulo: 'Baús de eventos',
+        detalhe: activityReady(s) + ' prontos para receber',
+        atual: 1,
+        alvo: 1,
+        ir: 'eventos',
+        acao: 'Ver baús'
+    });
+    if (s.pioneer && !s.won && s.levels[2]) add('exploracao', {
+        id: 'acampamento',
+        titulo: 'Vença o acampamento próximo',
+        detalhe: 'Guarda de 8 soldados, perto da estrada',
+        ir: 'marcha:' + first.join(','),
+        acao: 'Ir'
+    });
+    if (s.region.clan < 0 && s.levels[0] >= 2) add('aliancas', {
+        id: 'entrar',
+        titulo: 'Entre em uma aliança',
+        detalhe: 'Opcional: ajuda em obras e reforços',
+        ir: 'alianca',
+        acao: 'Ver alianças'
+    });
+    const estilo = perfilItem('estilos', s.perfil?.estilo);
+    if (estilo) estilo.ordens.forEach((o, k)=>{
+        const atual = Math.min(o.alvo, o.valor(s));
+        add('opcionais', {
+            id: 'ordem' + k,
+            titulo: o.texto,
+            detalhe: 'Sugestão do estilo ' + estilo.nome + ' · sem prêmio',
+            atual,
+            alvo: o.alvo,
+            recebida: atual >= o.alvo,
+            ir: o.ir,
+            acao: 'Ir'
+        });
+    });
+    return JORNADA_CATEGORIAS.map((c)=>{
+        const l = itens.filter((x)=>x.cat === c.id);
+        return {
+            ...c,
+            itens: l,
+            prontas: l.filter((x)=>x.pronta).length
+        };
+    }).filter((c)=>c.itens.length);
+}
+const jornadaProntas = (s)=>storyMissoes(s) + GOALS.filter((_, i)=>goalState(s, i).pronta).length + storyView(s).capitulos.filter((c)=>c.liberado && c.completo && !c.resgatado).length;
+function protecaoView(s) {
+    const escudo = Math.max(0, s.region.shield - s.t), tregua = Math.max(0, s.region.peace - s.t), iniciante = newcomer(s, s.t);
+    const agressor = s.levels[0] < PVP.casteloMinimo && !iniciante;
+    return {
+        ativa: escudo > 0 || tregua > 0 || iniciante,
+        iniciante,
+        escudo,
+        tregua,
+        fim: Math.max(s.region.shield, s.region.peace),
+        castelo: s.levels[0],
+        casteloMinimo: PVP.casteloMinimo,
+        volta: agressor ? s.region.hostil + PVP.agressaoMs : 0,
+        agressaoHoras: PVP.agressaoMs / 3600000,
+        foraDosMuros: storyMarchas(s).filter((j)=>j.kind !== 'back').reduce((n, j)=>n + sum(j.a || []), 0)
+    };
+}
+function protecaoPerdas(s) {
+    const p = protecaoView(s), r = [];
+    if (p.escudo) r.push('Escudo da Paz');
+    if (p.tregua) r.push('Trégua');
+    if (p.iniciante) r.push('Proteção de iniciante, por ' + p.agressaoHoras + ' horas');
+    return r;
+}
+const RESUMO_MINIMO_MS = 1800000;
+function resumoAusencia(antes, depois) {
+    const ausencia = depois.t - antes.t;
+    if (!(ausencia >= RESUMO_MINIMO_MS)) return null;
+    const ficou = new Set(depois.jobs.map((j)=>j.id)), fim = antes.jobs.filter((j)=>!ficou.has(j.id)), de = (k)=>fim.filter((j)=>j.kind === k);
+    const r = {
+        ausencia,
+        obras: de('build').filter((j)=>!j.demolition && depois.levels[j.i] > antes.levels[j.i]).map((j)=>({
+                i: j.i,
+                nivel: depois.levels[j.i]
+            })),
+        pesquisas: de('tech').map((j)=>({
+                i: j.i,
+                nivel: depois.tech[j.i]
+            })),
+        treinados: de('train').reduce((n, j)=>n + sum(j.a), 0),
+        curados: de('heal').reduce((n, j)=>n + sum(j.a), 0),
+        colunas: antes.jobs.filter((j)=>j.p && !depois.jobs.some((x)=>x.p && x.id === j.id)).length,
+        producao: [
+            0,
+            1,
+            2,
+            3
+        ].map((k)=>Math.max(0, collectable(depois, k) - collectable(antes, k))),
+        ataques: depois.mail.filter((m)=>m.t > antes.t && m.defending && !m.sighted).length,
+        cartas: (depois.post || []).filter((m)=>m.t > antes.t && !m.lido).length,
+        escudoCaiu: antes.region.shield > antes.t && depois.region.shield <= depois.t
+    };
+    return {
+        ...r,
+        vazio: !r.obras.length && !r.pesquisas.length && !r.treinados && !r.curados && !r.colunas && !sum(r.producao) && !r.ataques && !r.cartas && !r.escudoCaiu
+    };
+}
+const AJUDA = [
+    {
+        id: 'recursos',
+        titulo: 'Recursos',
+        arte: 'item_supplies',
+        ir: 'recursos',
+        acao: 'Ver recursos',
+        texto: ()=>[
+                'Madeira e comida sustentam obras e tropa; pedra e ferro entram nas construções maiores.',
+                'A produção se acumula nas próprias construções. Toque no balão sobre elas, ou recolha tudo de uma vez.',
+                'O Depósito protege uma parte do estoque contra saques.'
+            ]
+    },
+    {
+        id: 'construcoes',
+        titulo: 'Construções',
+        arte: 'medal_build',
+        ir: 'construir',
+        acao: 'Abrir construções',
+        texto: ()=>[
+                'O castelo limita o nível de tudo: nenhuma construção passa dele.',
+                'Obra com até ' + Math.round(FREE_SECONDS / 60) + ' minutos restantes pode ser concluída sem custo pelo medalhão GRÁTIS. O nível VIP amplia esse limite.',
+                'Cancelar uma obra devolve ' + Math.round(ECONOMY.refundRate * 100) + '% dos recursos.'
+            ]
+    },
+    {
+        id: 'aceleracao',
+        titulo: 'Acelerações',
+        arte: 'item_speed300',
+        ir: 'mochila',
+        acao: 'Abrir mochila',
+        texto: ()=>[
+                'O medalhão dourado GRÁTIS só aparece quando a conclusão não custa nada.',
+                'O botão azul Acelerar usa itens da sua mochila. O jogo não vende acelerações.',
+                'Acelerações de construção, pesquisa, treino e cura só servem para a fila com o mesmo nome.'
+            ]
+    },
+    {
+        id: 'tropas',
+        titulo: 'Tropas e hospital',
+        arte: 'medal_army',
+        ir: 'treinar',
+        acao: 'Treinar',
+        texto: ()=>[
+                'Infantaria sai do Quartel. Arqueiros, cavalaria e cerco têm as próprias escolas.',
+                'Parte de quem cai em combate volta ferida. O Hospital cura; sem leito, a pessoa se perde.',
+                'Tropa consome comida. Se faltar, amplie as fazendas antes de treinar mais.'
+            ]
+    },
+    {
+        id: 'marchas',
+        titulo: 'Marchas',
+        arte: 'medal_map',
+        ir: 'mapa',
+        acao: 'Abrir mapa',
+        texto: ()=>[
+                'No mapa, toque em um bosque, campo ou jazida e escolha Coletar. A carga depende de quantos soldados vão.',
+                'Acampamentos têm guarda. A tela de marcha mostra a previsão do combate antes de você confirmar.',
+                'Você pode chamar uma coluna de volta a qualquer momento. O relatório chega pelo correio.'
+            ]
+    },
+    {
+        id: 'pesquisa',
+        titulo: 'Pesquisa',
+        arte: 'medal_book',
+        ir: 'pesquisa',
+        acao: 'Abrir Academia',
+        texto: ()=>[
+                'A Academia abre no castelo ' + UNLOCKS[8].nivel + '. Cada estudo melhora uma área da cidade ou da tropa e vale para sempre.',
+                'Só um estudo por vez. Comece pelo que alivia o recurso que mais falta.'
+            ]
+    },
+    {
+        id: 'protecao',
+        titulo: 'Proteção',
+        arte: 'item_shield8',
+        ir: 'protecao',
+        acao: 'Ver proteção',
+        texto: ()=>[
+                'Cidade abaixo do castelo ' + PVP.casteloMinimo + ' que não saqueou ninguém nas últimas ' + PVP.agressaoMs / 3600000 + ' horas não pode ser saqueada.',
+                'Escudo e trégua protegem a cidade, não as tropas que estão fora dela.',
+                'Saquear outra cidade encerra a sua proteção na hora. O jogo sempre pede confirmação antes.'
+            ]
+    },
+    {
+        id: 'aliancas',
+        titulo: 'Alianças',
+        arte: 'medal_alliance',
+        ir: 'alianca',
+        acao: 'Ver alianças',
+        texto: ()=>[
+                'Aliança é opcional. Aliados encurtam obras, mandam reforços e dividem território.',
+                'Nesta versão local, os outros reinos são conduzidos pelo jogo, e isso aparece no perfil deles.'
+            ]
+    },
+    {
+        id: 'inventario',
+        titulo: 'Mochila e correio',
+        arte: 'medal_bag',
+        ir: 'mochila',
+        acao: 'Abrir mochila',
+        texto: ()=>[
+                'Pacotes de recursos, acelerações e escudos ficam na mochila até você usar.',
+                'Presentes chegam pelo correio e não somem enquanto não forem recebidos.'
+            ]
+    },
+    {
+        id: 'missoes',
+        titulo: 'Jornada do reino',
+        arte: 'medal_book',
+        ir: 'missoes',
+        acao: 'Abrir jornada',
+        texto: ()=>[
+                'A jornada reúne história, metas e tarefas do dia. Receber tudo paga cada recompensa uma única vez.',
+                'Objetivos cumpridos fora de ordem contam do mesmo jeito.'
+            ]
+    },
+    {
+        id: 'identidade',
+        titulo: 'Identidade e brasão',
+        arte: 'medal_crown',
+        ir: 'perfil',
+        acao: 'Abrir perfil',
+        texto: ()=>[
+                'Nome, retrato, brasão, moldura e estilo podem ser trocados quando quiser, sem custo.',
+                'O estilo de governo muda apenas o emblema e as sugestões. Não dá bônus nem fecha caminhos.',
+                'A data de nascimento não é guardada: o aparelho registra só a faixa de idade, fora do perfil público.'
+            ]
+    }
+];
+const ajudaTema = (id)=>AJUDA.find((a)=>a.id === id);
 function decide(s, c, old, privileged = false) {
     const key = JSON.stringify(c);
     if (c.type === 'admin' && !privileged) return {
@@ -14207,6 +16397,8 @@ function valid(s, bot = false) {
     if (s.veins !== undefined && !(s.veins && Object.values(s.veins).every((n)=>Number.isSafeInteger(n?.left) && n.left >= 0 && Number.isSafeInteger(n.t) && n.t >= 0))) return false;
     if (s.goals !== undefined && !(Array.isArray(s.goals) && s.goals.length === GOALS.length && s.goals.every((n, i)=>Number.isInteger(n) && n >= 0 && n <= GOALS[i].passos.length))) return false;
     if (s.story !== undefined && (bot || !validStory(s.story))) return false;
+    if (s.perfil !== undefined && (bot || !validPerfil(s.perfil))) return false;
+    if (s.cityName !== undefined && typeof s.cityName !== 'string') return false;
     if (s.vip !== undefined && (bot || !validVip(s.vip))) return false;
     if (s.post !== undefined && (bot || !validPost(s.post))) return false;
     if (s.avisoEscudo !== undefined && !Number.isSafeInteger(s.avisoEscudo)) return false;
@@ -14332,6 +16524,7 @@ class LocalGateway {
     db;
     classic;
     onRecover;
+    onReturn;
     clock;
     constructor(classic = localStorage.classic === '1', clock = ()=>Date.now()){
         this.classic = classic;
@@ -14358,7 +16551,7 @@ class LocalGateway {
     async run(c = null, replace = null) {
         let db = await this.db;
         return new Promise((ok, no)=>{
-            let tx = db.transaction('data', 'readwrite'), o = tx.objectStore('data'), get = o.get('world'), bak = o.get('backup'), recovered = null, old = o.get(c ? 'cmd' + c.commandId : 'backup'), receiptOrder = o.get('receiptOrder'), s, r;
+            let tx = db.transaction('data', 'readwrite'), o = tx.objectStore('data'), get = o.get('world'), bak = o.get('backup'), recovered = null, retorno = null, old = o.get(c ? 'cmd' + c.commandId : 'backup'), receiptOrder = o.get('receiptOrder'), s, r;
             receiptOrder.onsuccess = ()=>{
                 try {
                     let raw = get.result, t = this.clock();
@@ -14388,6 +16581,7 @@ class LocalGateway {
                     t = gameNow(s.t, s.clockOffset || 0, this.clock);
                     let layoutAdded = ensureLayout(s);
                     let v = s.v;
+                    const antes = raw && !replace && t - s.t >= RESUMO_MINIMO_MS ? structuredClone(s) : null;
                     try {
                         simulate(s, t);
                         check(valid(s), 'SAVE');
@@ -14407,6 +16601,7 @@ class LocalGateway {
                             'simulação'
                         ];
                     }
+                    if (antes) retorno = resumoAusencia(antes, s);
                     if (c) {
                         r = decide(s, c, old.result, this.adminAllowed());
                         if (!old.result) {
@@ -14431,7 +16626,7 @@ class LocalGateway {
                                 entry
                             ].slice(-20), 'recoveryLog');
                     }
-                    if (recovered || !raw || raw.branch === undefined || raw.traps === undefined || raw.tier === undefined || raw.held === undefined || raw.stockCarry === undefined || t - raw.t >= 60000 || layoutAdded || !!raw.vip !== !!s.vip || raw.cityLayoutRevision !== CITY_LAYOUT_REVISION || raw.economyRevision !== ECONOMY.revision || raw.lordXP === undefined || raw.activity?.dayLevel === undefined || raw.schema !== 3 || raw.mapRevision !== mapRevision || raw.inventory === undefined || raw.audit === undefined || raw.dailyNext === undefined || raw.dailyStep === undefined || raw.activity === undefined || raw.strategy === undefined || raw.court === undefined || raw.royalRole === undefined || raw.imperialHistory === undefined || raw.cup?.lastDispatch === undefined || raw.cup?.events === undefined || v !== s.v || replace || raw.bots.some((b, i)=>b.next !== s.bots[i].next || b.v !== s.bots[i].v)) {
+                    if (recovered || !raw || raw.branch === undefined || raw.traps === undefined || raw.tier === undefined || raw.held === undefined || raw.stockCarry === undefined || t - raw.t >= 60000 || layoutAdded || !!raw.vip !== !!s.vip || !!raw.perfil !== !!s.perfil || raw.story?.versao !== s.story?.versao || raw.cityLayoutRevision !== CITY_LAYOUT_REVISION || raw.economyRevision !== ECONOMY.revision || raw.lordXP === undefined || raw.activity?.dayLevel === undefined || raw.schema !== 3 || raw.mapRevision !== mapRevision || raw.inventory === undefined || raw.audit === undefined || raw.dailyNext === undefined || raw.dailyStep === undefined || raw.activity === undefined || raw.strategy === undefined || raw.court === undefined || raw.royalRole === undefined || raw.imperialHistory === undefined || raw.cup?.lastDispatch === undefined || raw.cup?.events === undefined || v !== s.v || replace || raw.bots.some((b, i)=>b.next !== s.bots[i].next || b.v !== s.bots[i].v)) {
                         if (raw) {
                             try {
                                 if (valid(migrate(structuredClone(raw)))) o.put(raw, 'backup');
@@ -14449,6 +16644,7 @@ class LocalGateway {
                     console.error('Partida recuperada', recovered);
                     this.onRecover?.(recovered);
                 }
+                if (retorno && !retorno.vazio) this.onReturn?.(retorno);
                 ok({
                     s,
                     r

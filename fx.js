@@ -11,32 +11,42 @@ function fxQuadro(agora){
   for(const p of fxParts){
     p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt
     g.globalAlpha=Math.min(1,p.vida*2);g.fillStyle=p.cor;g.save();g.translate(p.x,p.y);g.rotate(p.a)
-    if(p.confete){g.scale(1,Math.abs(Math.cos(p.a*2))*.8+.2);g.beginPath();g.moveTo(-p.r,-p.r*1.6);g.lineTo(p.r,-p.r*1.6);g.lineTo(p.r,p.r*1.6);g.lineTo(0,p.r*.8);g.lineTo(-p.r,p.r*1.6);g.fill()}
-    else{g.beginPath();g.moveTo(0,-p.r*2);g.lineTo(p.r*.7,0);g.lineTo(0,p.r*2);g.lineTo(-p.r*.7,0);g.fill()}
+    g.beginPath();g.moveTo(0,-p.r*2);g.lineTo(p.r*.7,0);g.lineTo(0,p.r*2);g.lineTo(-p.r*.7,0);g.fill()
     g.restore()
   }
   fxRaf=fxParts.length?requestAnimationFrame(fxQuadro):0
   if(!fxRaf){c.remove();fxTela=null}
 }
-// tipo: 'faisca' sai em leque do ponto; 'confete' cai do alto.
+// Faíscas de forja que saem em leque do ponto; 'brasa' sobe devagar, para cerimônias.
 function fxParticulas(x,y,n=34,tipo='faisca'){
   if(fxReduzido())return
   if(!fxTela){fxTela=document.createElement('canvas');fxTela.id='fx';fxTela.width=innerWidth;fxTela.height=innerHeight;document.body.appendChild(fxTela)}
-  const cores=tipo==='confete'?['#f3d49a','#b8862f','#8e2f2f','#2f5b4a','#d9c9a0']:['#fff0be','#f2c76a','#d9933a','#ffdf8e']
+  const cores=['#fff0be','#f2c76a','#d9933a','#ffdf8e'],brasa=tipo==='brasa'
   for(let i=0;i<n&&fxParts.length<FX_MAX;i++){
-    const a=i*2.399,v=70+(i*53%130),conf=tipo==='confete'
-    fxParts.push({confete:conf,x:conf?(i*97%101)/101*innerWidth:x,y:conf?-20-(i*31%160):y,vx:conf?Math.sin(a)*30:Math.cos(a)*v,vy:conf?60+i*17%90:Math.sin(a)*v-80,g:conf?40:260,a,va:2+i%5,r:conf?4+i%3:1.6+i%3*.8,vida:conf?3+i%4*.3:.8+i%5*.12,cor:cores[i%cores.length]})
+    const a=i*2.399,v=70+(i*53%130)
+    fxParts.push({x:brasa?x+Math.sin(a)*innerWidth*.34:x,y:brasa?y+(i*31%60):y,vx:Math.cos(a)*(brasa?14:v),vy:brasa?-50-i*17%60:Math.sin(a)*v-80,g:brasa?-6:260,a,va:brasa?.8:2+i%5,r:(brasa?1.2:1.6)+i%3*.8,vida:brasa?1.6+i%6*.25:.8+i%5*.12,cor:cores[i%cores.length]})
   }
   if(!fxRaf){fxAntes=performance.now();fxRaf=requestAnimationFrame(fxQuadro)}
 }
 function fxFanfarra(){sound([392,392,523,659,784,659,784,1047])}
 const fxCentro=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}
 function itensLista(itens){return Object.entries(itens||{}).filter(([id,n])=>n>0&&itemsById[id])}
-// Grade de anexos; a descrição aparece ao tocar no item.
-function itensGrade(itens){
-  return '<div class="anexos">'+itensLista(itens).map(([id,n])=>{const d=itemsById[id];return '<button type="button" class="anexo '+(d.rarity||'common')+'" data-item-id="'+id+'" onclick="anexoInfo(this)">'+portrait('item_'+(d.art||d.id),'')+'<b>×'+n.toLocaleString('pt-BR')+'</b><small>'+esc(d.name)+'</small></button>'}).join('')+'</div><p class="anexo-info" aria-live="polite"></p>'
+// Prêmio de qualquer origem numa lista só: recursos, aceleradores do reino, itens e pontos VIP.
+function premioLista({recursos,aceleradores,itens,vip}={}){
+  return [...(recursos||[]).map((n,i)=>n>0&&{art:materials[i],n,nome:goods[i],desc:'Vai direto para o armazém.'}),
+    aceleradores>0&&{art:'medal_queue',n:aceleradores,nome:aceleradores>1?'Aceleradores':'Acelerador',desc:'Acelerador do reino, usado na tela de cada atividade.'},
+    ...itensLista(itens).map(([id,n])=>{const d=itemsById[id];return {art:'item_'+(d.art||d.id),n,nome:d.name,desc:d.description,raro:d.rarity,id}}),
+    vip>0&&{art:'medal_crown',n:vip,nome:'Pontos VIP',desc:'Somam para o próximo nível VIP.'}].filter(Boolean)
 }
-function anexoInfo(el){const p=el.parentElement.nextElementSibling;if(p)p.textContent=itemsById[el.dataset.itemId].description}
+// Grade única de recompensas (mochila de presentes, missões, capítulos, VIP e cerimônia). A largura mínima do cartão e a
+// quebra só entre palavras impedem coluna de letras em qualquer tela; a descrição aparece ao tocar.
+function premioGrade(lista,cls=''){
+  return '<div class="premio-grade '+cls+'">'+lista.map(p=>'<button type="button" class="peca anexo '+(p.raro||'common')+'"'+(p.id?' data-item-id="'+p.id+'"':'')+' data-desc="'+esc(p.desc)+'" onclick="anexoInfo(this)">'+portrait(p.art,'')+'<b>×'+p.n.toLocaleString('pt-BR')+'</b><small>'+esc(p.nome)+'</small></button>').join('')+'</div><p class="anexo-info" aria-live="polite"></p>'
+}
+const itensGrade=itens=>premioGrade(premioLista({itens}))
+// Versão de uma linha, para cartões de missão: ícone e quantidade, fora do botão.
+const premioFita=premio=>'<div class="premio-fita">'+premioLista(premio).map(p=>'<span title="'+esc(p.nome)+'">'+portrait(p.art,'')+'<b>'+compactNumber(p.n)+'</b></span>').join('')+'</div>'
+function anexoInfo(el){const p=el.parentElement.nextElementSibling;if(p)p.textContent=el.dataset.desc}
 // Cópias dos ícones voam até o destino (mochila ou contador de recurso).
 function fxVoar(artes,destino,origem){
   if(fxReduzido()||!destino||!artes.length)return
@@ -51,13 +61,14 @@ function fxVoar(artes,destino,origem){
 }
 const fxMochila=()=>document.querySelector('footer [onclick="bag()"]')
 // Confirmação única do que foi recebido; ao fechar, os ícones voam para a mochila.
-function fxResumo(itens,titulo){
-  const lista=itensLista(itens)
+function fxResumo(premio,titulo,nota='Guardado na sua mochila'){
+  const lista=premioLista(premio)
   if(!lista.length)return
   document.querySelector('#resumo')?.remove()
   const el=document.createElement('div');el.id='resumo';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label',titulo)
-  el.innerHTML='<div class="quadro"><h2>'+esc(titulo)+'</h2><small>Guardado na sua mochila</small>'+itensGrade(itens)+'<button type="button" class="go">Continuar</button></div>'
-  el.querySelector('.go').onclick=()=>{el.remove();fxVoar(lista.map(([id])=>'item_'+(itemsById[id].art||id)),fxMochila())}
-  document.body.appendChild(el);sound([523,659,880])
+  el.innerHTML='<div class="quadro"><header><h2>'+esc(titulo)+'</h2><small>'+esc(nota)+'</small></header><div class="rolagem">'+premioGrade(lista)+'</div><button type="button" class="go">Continuar</button></div>'
+  el.aoVoltar=()=>{el.remove();fxVoar(lista.map(p=>p.art),fxMochila())}
+  el.querySelector('.go').onclick=el.aoVoltar
+  document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true});sound([523,659,880])
 }
 syncFx()

@@ -51,7 +51,7 @@ function initial(t: number) {
     fav: [] as number[][],
   }
 }
-type State = ReturnType<typeof initial> & { pioneer?: boolean; story?: any;layout?: any[]; demolitionPeaks?: number[] }
+type State = ReturnType<typeof initial> & { pioneer?: boolean; story?: any;perfil?: any;layout?: any[]; demolitionPeaks?: number[] }
 // Progression constants share one economy between the local game and test server.
 function storageAt(l){
   return l<=5 ? 2000+1000*l : l<=10 ? Math.floor(7000*1.55**(l-5)) :
@@ -395,7 +395,6 @@ function finish(s, j, w = s) {
     if (kind === 'train') {s.trained += a[0];recordActivity(s,2,sum(a))}
     else {s.healed += sum(a);recordActivity(s,2,sum(a))}
   }
-  if (kind === 'build' || kind === 'train') storySync(s)
   if (kind === 'hold') {
     if (j.rallyHost) { launchRally(w, s, j); s.jobs.push(j); return }
     delete j.capital
@@ -688,7 +687,6 @@ function act(s: State, type: string, payload: any, w = s) {
       book(s,gain,'Coleta')
       recordActivity(s,0,v)
       if(k===0)s.taken=true
-      if(k===1)storyMark(s,'comida')
       s.held[i]-=v*3600000
       s.stock[k]-=v*3600000
       break
@@ -700,7 +698,6 @@ function act(s: State, type: string, payload: any, w = s) {
       book(s, d, 'Coleta')
       recordActivity(s,0,sum(d))
       if (d[0]) s.taken = true
-      if (d[1]) storyMark(s,'comida')
       d.forEach((v, k) => (s.stock[k] -= v * 3600000))
       balanceHeld(s)
       break
@@ -784,7 +781,8 @@ function act(s: State, type: string, payload: any, w = s) {
         check(!pact(s, dest, w.t), 'TREATY')
         check(safeUntil(dest) <= s.t, 'PROTECTED')
         check(!newcomer(dest, s.t), 'NEWCOMER')
-        check(s.t >= s.region.shield || confirm === true, 'SHIELD')
+        // Quem perde proteção ao atacar confirma antes; os rivais decidem sozinhos.
+        check(confirm === true || !(s === w || s.human ? protecaoPerdas(s).length : s.t < s.region.shield), 'SHIELD')
       }
 
       let q = officer ?? officers.find((x) => !busy(x))
@@ -827,15 +825,20 @@ function act(s: State, type: string, payload: any, w = s) {
     case 'skip':
       s.skip = true
       break
-    case 'reward':
-      check(s.reward < (quest(s) < 0 ? (s.pioneer ? chapters : quests).length : quest(s)))
-      s.reward++
-      s.boost = Math.min(itemLimit,s.boost+1)
-      rewardItem(s)
-      credit(s, missionReward(s), 'Missão')
-      vipPontos(s,VIP.pontos.missao,'Missão')
-      addLordXP(s,s.reward>19?100:40)
+    case 'reward': {
+      // Uma recompensa por objetivo cumprido; {todas:true} recebe as pendentes num só comando, com um recibo.
+      const prontas=storyMissoes(s)
+      check(prontas>0,'EMPTY')
+      for(let k=payload.todas===true?prontas:1;k>0;k--){
+        s.reward++
+        s.boost = Math.min(itemLimit,s.boost+1)
+        rewardItem(s)
+        credit(s, missionReward(s), 'Missão')
+        vipPontos(s,VIP.pontos.missao,'Missão')
+        addLordXP(s,s.reward>19?100:40)
+      }
       break
+    }
     case 'pending': {
       check(s.pending.some((v,k)=>v>0&&s.r[k]<cap(s)),'EMPTY')
       let d = s.pending
@@ -863,6 +866,10 @@ function act(s: State, type: string, payload: any, w = s) {
     case 'story':
       check(s===w,'FORBIDDEN')
       storyOrder(s,payload)
+      break
+    case 'perfil':
+      check(s===w,'FORBIDDEN')
+      perfilOrder(s,payload)
       break
     default:
       throw Error('INVALID')
@@ -1113,6 +1120,8 @@ function simulate(s, t, safe=false) {
       const n=b.jobs.indexOf(j)
       if(safe&&!survives(s,b,(c,x)=>finish(x,x.jobs.splice(n,1)[0],c))){b.jobs.splice(n,1);discardJob(s,b,j);simFaults.push('fila '+j.kind)}
       else{b.jobs.splice(n,1);finish(b, j, s)}
+      // Obra, treino ou marcha: o objetivo cumprido fica gravado na hora, sem esperar o próximo comando.
+      if(b===s)storySync(s)
       b.v++
     }
     for (let [i, b] of bots.entries()) {
@@ -1161,6 +1170,7 @@ function pioneerWorld(t) {
   s.inventory = {supplies:1,tpStart:1}
   s.region.shield = t + day * 3
   s.story = storyNew()
+  s.perfil = perfilNew()
   return s
 }
 const chapters = [

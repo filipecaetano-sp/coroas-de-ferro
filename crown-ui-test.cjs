@@ -12,12 +12,18 @@ const fmt=a=>a.join(','),esc=String,portrait=(id,cls='')=>{assert.ok(textures.ha
 const setHud=(el,h)=>{el.innerHTML=h},warning=()=>'',invasionList=()=>[],unreadMail=()=>0,updateRealmCoordinates=()=>{},updateJobMeters=()=>{},secs=n=>String(Math.ceil(n/1000)),jobMeter=()=>'',jobName=j=>names[j.i]
 const go=(t,o)=>btn(t,o,'go'),show=fn=>{panel=fn;html=fn()[1]},render=()=>{html=panel()[1]},animateCards=()=>{}
 ensureLayout(s)
+const estiloImg=id=>'<img data-art="estilo_'+id+'">'
 const sat=x=>Math.max(0,Math.min(1,x)),TOWN_ZOOM=1
-`+cut(ui,'function shortTime','function jobMeter(')+cut(sprites,'const soldiers','// Every two building levels')+cut(sprites,'const eraKeys','// Contextual assets')+cut(ui,'function compactNumber','function researchBenefit')+cut(ui,'function iconControl','function cost(')+cut(ui,'// Situação dos lotes, em palavras','function recenterTown()')+cut(fs.readFileSync('inventory-ui.js','utf8'),'let inventoryCategory','function itemDetails(')+`
+`+cut(ui,'function shortTime','function jobMeter(')+cut(sprites,'const soldiers','// Every two building levels')+cut(sprites,'const eraKeys','// Contextual assets')+cut(sprites,'function governorArt','function worldArt')+cut(ui,'function compactNumber','function researchBenefit')+cut(ui,'function iconControl','function cost(')+cut(ui,'// Situação dos lotes, em palavras','function recenterTown()')+cut(fs.readFileSync('inventory-ui.js','utf8'),'let inventoryCategory','function itemDetails(')+`
 const navCount=n=>n?'<b>'+n+'</b>':''
 hud();assert.equal(($('header').innerHTML.match(/class="icon-control /g)||[]).length,5);assert.equal(($('header').innerHTML.match(/class="governor-hud"/g)||[]).length,1)
 assert.match($('#settlement').innerHTML,/powerAmount/);assert.match($('#tasks').innerHTML,/Exército/);assert.match($('#tasks').innerHTML,/Construir/)
 assert.equal(($('footer').innerHTML.match(/navMedal/g)||[]).length,5)
+assert.match($('header').innerHTML,/hero_governor/)
+// O cabeçalho acompanha o retrato, a moldura e o estilo do perfil; o nível do castelo fica junto do estilo
+s.perfil={...perfilNew(),registrado:true,nome:'Helena',retrato:'cora',moldura:'bronze',estilo:'guardiao'};lastHud='';hud()
+assert.match($('header').innerHTML,/portrait_cora/);assert.match($('header').innerHTML,/moldura-bronze/);assert.match($('#settlement').innerHTML,/estilo_guardiao/);assert.ok($('#settlement').innerHTML.includes('<b>1</b>'))
+delete s.perfil;lastHud='';hud()
 assert.match($('header').innerHTML,/hero_governor/);assert.match($('footer').innerHTML,/medal_map/)
 assert.match($('footer').innerHTML,/aria-label="Itens"/)
 construction();assert.equal((html.match(/class="constructionCard /g)||[]).length,22);assert.match(html,/Muro/);assert.match(html,/throne_1/)

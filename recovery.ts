@@ -276,6 +276,8 @@ function repairSave(original,backup:any=null){
     if(!alianca){delete w.alliances;for(const b of [w,...w.bots])if(![-1,0,1].includes(b.region.clan))b.region.clan=-1;notes.push('alianças')}
     ensureAlliances(w);syncAlliance(w)
     if(w.story!==undefined&&!validStory(w.story)){w.story=storyRepair(spare?.story);notes.push('narrativa')}
+    if(w.perfil!==undefined&&!validPerfil(w.perfil)){w.perfil=perfilRepair(w.perfil,spare?.perfil);notes.push('perfil')}
+    if(w.cityName!==undefined&&typeof w.cityName!=='string'){delete w.cityName;notes.push('nome do reino')}
     // VIP e correio ilegíveis: nada volta a ficar disponível (presente vindo da cópia anterior já conta como resgatado).
     if(w.vip!==undefined&&!validVip(w.vip)){w.vip=validVip(spare?.vip)?structuredClone(spare.vip):{pontos:0,diario:-1,hist:[]};w.vip.diario=Math.max(w.vip.diario,periodDay(w.t));notes.push('vip')}
     if(w.post!==undefined&&!validPost(w.post)){
@@ -285,7 +287,7 @@ function repairSave(original,backup:any=null){
       notes.push('correio')
     }
     if(w.avisoEscudo!==undefined&&!Number.isSafeInteger(w.avisoEscudo))delete w.avisoEscudo
-    for(const b of w.bots){delete b.story;delete b.vip;delete b.post;delete b.avisoEscudo}
+    for(const b of w.bots){delete b.story;delete b.perfil;delete b.vip;delete b.post;delete b.avisoEscudo}
     return valid(w)?{world:w,notes}:null
   }catch{return null}
 }

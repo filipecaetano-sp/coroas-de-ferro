@@ -10,6 +10,7 @@ let s=newWorld(100000),selected,panel,html='',world=0
 s.cityName='Valedouro'
 let el={'#estimate':{innerHTML:''}},aside={scrollTop:0};const render=()=>{html=panel()[1]},duration=String;const soldiers=['infantaria','arqueiro','cavalaria','catapulta']
 const $=id=>el[id]||null, esc=String,portrait=(id,cls='')=>'<img data-art="'+id+'" class="'+cls+'">',btn=(title,action,cls='')=>'<button class="'+cls+'" data-action="'+action+'">'+title+'</button>',go=(t,a)=>btn(t,a,'go'),row=(...a)=>a.join(''),fmt=(a)=>a?.join(',')||'',secs=n=>String(n),clock=n=>String(n),show=fn=>{panel=fn;html=fn()[1]},menuBanner=(id,t,d)=>portrait(id)+' '+t+' '+d,listAction=(id,t,d,a)=>btn(portrait(id)+t+d,a),toast=()=>{},prev=()=>{},textures=new Map([['hero_lia',{src:'lia'}],['hero_breno',{src:'breno'}],['hero_iris',{src:'iris'}]]),cost=()=>'',shieldTextStub=()=>'',site=()=>'',workFraction=()=>.5
+const brasaoImg=()=>'',estiloImg=()=>'',retratoMoldura=()=>'',perfilCartao=(p,arte)=>portrait(arte)+p.nome
 `+helpers+'\n'+region+'\n'+fs.readFileSync('alliance-ui.js','utf8'),c)
 const run=x=>vm.runInContext(x,c)
 run('officersUI()')

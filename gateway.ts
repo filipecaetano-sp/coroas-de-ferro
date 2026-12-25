@@ -25,6 +25,7 @@ class LocalGateway implements GameGateway {
   db: Promise<IDBDatabase>
   classic: boolean
   onRecover?: (notes: string[]) => void
+  onReturn?: (resumo: any) => void
   // Relógio injetável: testes (e um servidor, no futuro) informam a hora autoritativa.
   clock:()=>number
   constructor(classic=localStorage.classic==='1',clock=()=>Date.now()) {
@@ -57,6 +58,7 @@ class LocalGateway implements GameGateway {
         get = o.get('world'),
         bak = o.get('backup'),
         recovered:string[]|null = null,
+        retorno:any = null,
         old = o.get(c ? 'cmd' + c.commandId : 'backup'),
         receiptOrder=o.get('receiptOrder'),
         s,
@@ -87,6 +89,8 @@ class LocalGateway implements GameGateway {
           t = gameNow(s.t,s.clockOffset||0,this.clock)
           let layoutAdded = ensureLayout(s)
           let v = s.v
+          // Volta depois de um tempo fora: guarda o antes para a tela contar só o que aconteceu de fato.
+          const antes=raw&&!replace&&t-s.t>=RESUMO_MINIMO_MS?structuredClone(s):null
           try{simulate(s, t);check(valid(s),'SAVE')}
           catch(error){
             console.error('Simulação refeita em modo seguro',error)
@@ -95,6 +99,7 @@ class LocalGateway implements GameGateway {
             if(!valid(s)){const fixed=repairSave(s);check(fixed,'SAVE');s=fixed.world}
             recovered=[...(recovered||[]),'simulação']
           }
+          if(antes)retorno=resumoAusencia(antes,s)
           if (c) {
             r = decide(s, c, old.result, this.adminAllowed())
             if (!old.result) {
@@ -115,7 +120,7 @@ class LocalGateway implements GameGateway {
           }
           if (
             recovered || !raw || raw.branch===undefined || raw.traps===undefined || raw.tier===undefined || raw.held===undefined || raw.stockCarry===undefined || t-raw.t>=60000 ||
-            layoutAdded || !!raw.vip!==!!s.vip || raw.cityLayoutRevision!==CITY_LAYOUT_REVISION ||
+            layoutAdded || !!raw.vip!==!!s.vip || !!raw.perfil!==!!s.perfil || raw.story?.versao!==s.story?.versao || raw.cityLayoutRevision!==CITY_LAYOUT_REVISION ||
             raw.economyRevision!==ECONOMY.revision || raw.lordXP===undefined || raw.activity?.dayLevel===undefined || raw.schema !== 3 || raw.mapRevision!==mapRevision || raw.inventory===undefined || raw.audit===undefined || raw.dailyNext===undefined || raw.dailyStep===undefined || raw.activity===undefined || raw.strategy===undefined || raw.court===undefined || raw.royalRole===undefined || raw.imperialHistory===undefined || raw.cup?.lastDispatch===undefined || raw.cup?.events===undefined ||
             v !== s.v ||
             replace ||
@@ -131,6 +136,7 @@ class LocalGateway implements GameGateway {
       }
       tx.oncomplete = () => {
         if(recovered){console.error('Partida recuperada',recovered);this.onRecover?.(recovered)}
+        if(retorno&&!retorno.vazio)this.onReturn?.(retorno)
         ok({s,r})
         this.listeners.forEach(cb=>{try{cb(s)}catch(e){console.error('Erro de interface',e)}})
       }

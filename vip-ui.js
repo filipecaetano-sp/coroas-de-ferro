@@ -12,7 +12,7 @@ function vipEmblema(n,cls='vip-emblema'){
 }
 const vipTempo=seg=>seg>=3600?(seg/3600).toLocaleString('pt-BR',{maximumFractionDigits:1})+' h':seg>=60?Math.round(seg/60)+' min':seg+' s'
 const vipPct=v=>'+'+Math.round((v<1?v*100:v))+'%'
-const vipDados=n=>VIP.niveis.find(x=>x.n===n)||{n,pontos:0,gratisSeg:0,producao:0,diario:{}}
+const vipDados=n=>VIP.niveis.find(x=>x.n===n)||{n,pontos:0,gratisSeg:FREE_SECONDS,producao:0,diario:{}}
 function vipBeneficios(n,anterior){
   const a=vipDados(n),b=anterior===undefined?null:vipDados(anterior),muda=k=>b&&a[k]!==b[k]?' class="melhora"':''
   return '<ul class="vip-lista"><li'+muda('gratisSeg')+'><span>Conclusão grátis de obra</span><b>'+vipTempo(a.gratisSeg)+'</b></li><li'+muda('producao')+'><span>Produção de recursos</span><b>'+vipPct(a.producao)+'</b></li><li><span>Presente diário</span><b>'+itensLista(a.diario).length+(itensLista(a.diario).length===1?' item':' itens')+'</b></li></ul>'
@@ -38,7 +38,7 @@ async function vipDiario(){
   if(vipOcupado)return
   vipOcupado=true
   const itens={...vipView(s).diario}
-  try{if(await cmd('vip',{op:'diario'}))fxResumo(itens,'Presente diário VIP')}finally{vipOcupado=false}
+  try{if(await cmd('vip',{op:'diario'}))fxResumo({itens},'Presente diário VIP')}finally{vipOcupado=false}
 }
 function vipSelo(){
   if(!vipPronto())return ''
@@ -47,7 +47,7 @@ function vipSelo(){
 }
 // Subida de nível: compara com o último nível já comemorado neste aparelho.
 function vipConferir(){
-  if(!vipPronto()||window.introAtiva||document.querySelector('#loading,#festa'))return
+  if(!vipPronto()||window.introAtiva||document.querySelector('#loading,#cerimonia,#registro'))return
   const chave='coroasVip_'+s.start,antes=Number(localStorage[chave]??-1),n=vipView(s).nivel
   if(n===antes)return
   localStorage[chave]=n

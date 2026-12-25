@@ -219,6 +219,8 @@ function applyItem(s,id,n=1,i?,w=s,p?) {
   }
   modifyItem(s,id,-n)
 }
+// Itens das próximas n recompensas da campanha, somados: a tela mostra antes o que será pago.
+function missionItemsAhead(s,n){const r:Record<string,number>={};for(let k=0;k<n;k++){const id=missionItems[(s.reward+k)%missionItems.length];r[id]=(r[id]||0)+1}return r}
 const missionItems=['wood100','food100','stone50','speed300','build900','supplies','recruit0','military','medkit','xp20','shield1','research900','royal','speed3600']
 function rewardItem(s) {
   const id=missionItems[(s.reward-1)%missionItems.length]
@@ -267,8 +269,8 @@ function vipConceder(s:any){
   const enviado=!novo||s.story.pacote
   s.story.pacote=s.story.premio=true
   if(enviado)return
-  postAdd(s,{id:'boasvindas',cat:'presentes',de:'Lady Helena',titulo:'Boas-vindas ao vale',importante:true,
-    texto:'Meu senhor, as casas fiéis enviaram mantimentos. O VIP 1 já vale para o seu reino. Guarde o Escudo da Paz para quando precisar.',
+  postAdd(s,{id:'boasvindas',cat:'presentes',de:'Sir Aldric',titulo:'Boas-vindas ao vale',importante:true,
+    texto:tratar(s,'{Meu senhor|Minha senhora}, as casas fiéis enviaram mantimentos. O VIP 1 já vale para o seu reino. Guarde o Escudo da Paz para quando precisar.'),
     itens:{...RULES.boasVindas}})
 }
 function vipOrder(s:any,{op}:any){

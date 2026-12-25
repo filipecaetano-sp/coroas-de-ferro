@@ -39,6 +39,8 @@ function valid(s, bot = false) {
   if(s.veins!==undefined&&!(s.veins&&Object.values(s.veins).every((n:any)=>Number.isSafeInteger(n?.left)&&n.left>=0&&Number.isSafeInteger(n.t)&&n.t>=0)))return false
   if(s.goals!==undefined&&!(Array.isArray(s.goals)&&s.goals.length===GOALS.length&&s.goals.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=GOALS[i].passos.length)))return false
   if(s.story!==undefined&&(bot||!validStory(s.story)))return false
+  if(s.perfil!==undefined&&(bot||!validPerfil(s.perfil)))return false
+  if(s.cityName!==undefined&&typeof s.cityName!=='string')return false
   if(s.vip!==undefined&&(bot||!validVip(s.vip)))return false
   if(s.post!==undefined&&(bot||!validPost(s.post)))return false
   if(s.avisoEscudo!==undefined&&!Number.isSafeInteger(s.avisoEscudo))return false

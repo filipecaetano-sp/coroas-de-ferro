@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.62.0**, versionCode **65**.
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.63.0**, versionCode **66**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -50,8 +50,11 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Arte de prédios e castelo | `sprites.js` (`CASTLE_SKINS`, `OBRA_ART`), `arte-fora.cjs` |
 | Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js` |
 | Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` |
-| Abertura, prólogo, tutorial, capítulos | `story.ts` (textos e regras), `intro.js`, `story-ui.js`, `ferramentas/arte-narrativa.py` → `narrativa-arte.js` |
-| VIP, correio, botão GRÁTIS, efeitos | `inventory.ts` (regras), `vip-ui.js`, `correio-ui.js`, `ancoras-ui.js`, `fx.js` |
+| Perfil, heráldica, estilos, privacidade | `perfil.ts` (catálogo e regras), `perfil-ui.js`, `registro-ui.js`, `heraldica.js` (cache de brasões), `ferramentas/arte-identidade.py` → `assets/identidade` |
+| Abertura, tutorial por objetivos, capítulos | `story.ts` (textos e regras; narrador único: Sir Aldric), `intro.js`, `story-ui.js` |
+| Missões, proteção, ajuda, retorno | `jornada.ts` (regras), `jornada-ui.js` (`irPara(destino)` é a navegação única) |
+| Medições locais | `telemetria.js` (nada sai do aparelho; nunca nome ou idade) |
+| VIP, correio, botão GRÁTIS, efeitos | `inventory.ts` (regras), `vip-ui.js`, `correio-ui.js`, `ancoras-ui.js`, `fx.js` (`premioGrade`: grade única de recompensas) |
 
 Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo novo entra em `compile-core.cjs` **e** `build.sh`
 (`build-win.cjs` lê a lista do `build.sh`).
@@ -78,5 +81,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.60.0.md` · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.63.0.md` · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

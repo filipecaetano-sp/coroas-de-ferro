@@ -1,4 +1,4 @@
-# Problemas conhecidos e pendências (0.60.0)
+# Problemas conhecidos e pendências (0.63.0)
 
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
@@ -12,6 +12,15 @@
 - Recursos acumulam no fim de jogo (mediana ~125 M no dia 730 simulado): falta consumo com retorno estratégico.
 - Rivais simulados não cobrem capital, diplomacia e ataque conjunto nas simulações longas.
 - Relógio e partida são do aparelho: no modo local o jogador pode alterá-los.
+
+**Identidade e início (0.63.0)**
+- Perfil é local: não há conta, autenticação nem verificação de idade. A faixa de idade é declarada e só limita a descrição pública.
+- Denúncia, bloqueio e moderação entre jogadores **não existem**. Há só o que os antecede: ids estáveis, `perfilPublico()` sem dado privado e
+  filtro local de nomes. Os outros reinos são do jogo e não há conversa; construir isso depende do servidor online.
+- Não existe moeda premium no jogo; o pacote de boas-vindas não a inclui.
+- Arraste da cidade em densidade 2,75: a 0.63.0 ficou cerca de 6% abaixo da 0.62.0 em Chromium sem placa de vídeo, dentro da oscilação da
+  máquina e sem trabalho a mais identificado (`TESTES_0.63.0.md`). Confirmar no aparelho.
+- `time-test.js` ("salto lento") exige 4 s e falha em máquina lenta, também na 0.62.0.
 
 **Multiplayer** (detalhes em `ARQUITETURA_MMO.md`)
 - O servidor copia o mundo inteiro por comando e atende num processo só; satura perto de 350 pedidos/s. Falta processar por entidade.

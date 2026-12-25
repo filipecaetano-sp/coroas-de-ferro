@@ -67,12 +67,12 @@ async function correioColetar(){
   const m=correioDados().mensagens.find(x=>x.id===correioAberta)
   if(!m||m.resgatado)return
   const itens={...m.itens}
-  if(await correioCmd({op:'coletar',id:m.id}))fxResumo(itens,'Presente recebido')
+  if(await correioCmd({op:'coletar',id:m.id}))fxResumo({itens},'Presente recebido')
 }
 async function correioColetarTudo(){
   const soma={}
   for(const m of correioDados().mensagens)if(!m.resgatado)for(const [id,n] of itensLista(m.itens))soma[id]=(soma[id]||0)+n
-  if(await correioCmd({op:'coletarTudo'}))fxResumo(soma,'Presentes recebidos')
+  if(await correioCmd({op:'coletarTudo'}))fxResumo({itens:soma},'Presentes recebidos')
 }
 async function correioApagar(){
   if(!confirm('Apagar esta mensagem?'))return

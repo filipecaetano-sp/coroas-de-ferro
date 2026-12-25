@@ -15,8 +15,11 @@ function menuTheme(title,html) {
   if (/Aliança|Loja da aliança/.test(title)) return ['nature',crestArt(s.region.clan)]
   if (/Embaixada|Territórios|Capital|Classificação|Fronteiras|Mapa/.test(title)) return ['nature','medal_map']
   if (/Armazém|Recursos|Planejamento econômico/.test(title)) return ['nature','hud_wood']
-  if (/Missões|Eventos/.test(title)) return ['gold','medal_event']
-  if (/Coroas de Ferro|Reino de teste|Ajustes|Evolução do governante/.test(title)) return ['gold','hero_governor']
+  if (/Jornada|Eventos/.test(title)) return ['gold','medal_event']
+  if (/Perfil do governante|Nome, rosto|Reino de teste|Ajustes|Evolução do governante|Faixa de idade/.test(title)) return ['gold',governorArt(s)]
+  if (/Brasão|Aparência do perfil|Estilo de governo/.test(title)) return ['gold','moldura_ouro']
+  if (/Proteção/.test(title)) return ['nature','item_shield8']
+  if (/ajuda|Livro do reinado/i.test(title)) return ['gold','medal_book']
   return ['blue',null]
 }
 function menuBanner(id,title,description) {
@@ -34,7 +37,7 @@ function navCount(n,gold=false) {
 }
 function animateCards(){
   if(!motionOn())return
-  const cards=aside.querySelectorAll('.constructionCard,.itemCard,.mission-card,.menu-list,.resource-card,.officer-card,.activity-task,.activity-prize,.royal-role,.formation-option,.alliance-offer,.campaign-target')
+  const cards=aside.querySelectorAll('.constructionCard,.itemCard,.menu-list,.resource-card,.officer-card,.activity-task,.activity-prize,.royal-role,.formation-option,.alliance-offer,.campaign-target')
   Array.from(cards).slice(0,9).forEach((card,i)=>card.animate([
     {opacity:.25,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}
   ],{duration:190,delay:i*18,easing:'ease-out',fill:'backwards'}))

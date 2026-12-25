@@ -93,7 +93,7 @@ function rallyJob(s,a,extra){
 }
 // Quem participa de um ataque abre mão da própria proteção, como no saque individual.
 function declareWar(b){b.region.shield=0;b.region.peace=0;b.region.hostil=b.t;b.region.raids++}
-function startRally(w,s,p,a,minutes,formation=0,post=0){
+function startRally(w,s,p,a,minutes,formation=0,post=0,confirmado=false){
   check(s.levels[SALAO]>0&&s.region.clan>=0,'REQUIREMENT')
   check(RULES.salao.preparoMin.includes(minutes),'INVALID')
   check(!rallyOf(s),'QUEUE_BUSY')
@@ -109,6 +109,8 @@ function startRally(w,s,p,a,minutes,formation=0,post=0){
   }
   check(dest&&dest!==s&&!allied(s,dest),'INVALID_TARGET')
   check(!pact(s,dest,s.t),'TREATY');check(safeUntil(dest)<=s.t,'PROTECTED');check(!newcomer(dest,s.t),'NEWCOMER')
+  // Mesma regra do saque: quem perde proteção ao convocar o ataque confirma antes.
+  check(confirmado||!(s===w||s.human)||!protecaoPerdas(s).length,'SHIELD')
   const j=rallyJob(s,a,{p:dest.base.slice(),end:s.t+minutes*60000,duration:1000*marchSeconds(w,s,p,a),rallyHost:true,formation,route:route(p,s.base)})
   j.rally=j.id;declareWar(s)
   chamarAliados(w,s,dest)
@@ -301,9 +303,9 @@ function wishPaid(s){
   s.well={...info.uso,paid:info.uso.paid+1,total:n+1}
   modifyItem(s,id,1);if(extra)modifyItem(s,extra,1)
 }
-function structureOrder(w,s,type,{i,n,a,p,formation=0,post=0}){
+function structureOrder(w,s,type,{i,n,a,p,formation=0,post=0,confirm=false}){
   if(type==='send')sendResources(w,s,p,a)
-  else if(type==='rallyStart')startRally(w,s,p,a,n,formation,post)
+  else if(type==='rallyStart')startRally(w,s,p,a,n,formation,post,confirm===true)
   else if(type==='rallyJoin')joinRally(w,s,p,a)
   else if(type==='rallyCancel')cancelRally(w,s)
   else if(type==='rallyLeave')leaveRally(w,s)
