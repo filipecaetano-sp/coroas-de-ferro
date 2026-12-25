@@ -5,9 +5,9 @@ Node 22.13+ (validado em 22.24.0), Python 3.12+ (validado em 3.13.18), ImageMagi
 `requirements.txt` cobre navegador e APK; `requirements-arte.txt` só é preciso para refazer arte.
 
 ## Montagem
-- `bash build.sh` gera tudo a partir de `assets/`. Referência da 0.60.0:
-  - `Coroas-de-Ferro.html` `48599f60a258314cf0bdba755f5144280181c9075cfe37c7dfc91bf8c28320b8` (30.255.110 bytes, igual ao HTML do APK entregue)
-  - `core.js` `97fd4215fb125425344de90997415df31aeba3615d6e1598f3d4870fd69cc8d5`
+- `bash build.sh` gera tudo a partir de `assets/`. Referência da 0.61.0:
+  - `Coroas-de-Ferro.html` `cc69d1a7045d1fe4945e3fe0249b07249949cd824ff37a9ba4d626354b645e3c` (30.790.745 bytes)
+  - `core.js` `a2e5289a6e67c6b1ee82e871006fd9f23ae5b22a6d9cd23bb2315e18843717e6`
 - Outra versão do ImageMagick pode codificar as imagens com bytes diferentes; o jogo é o mesmo, a soma não.
 - Windows: `node build-win.cjs` reaproveita as texturas do HTML versionado e chega à mesma soma. Alterou arte: `--pack`, com o
   ImageMagick antes de `System32` no PATH (o `convert.exe` do Windows é outro programa).
@@ -27,7 +27,7 @@ O Android só atualiza o app se o certificado for o mesmo. Existem três identid
 
 | SHA-256 do certificado | Usada em |
 |---|---|
-| `048df8173fb96d08755f9a04212b0bffb1778ea2d8c77cfd9a69e072e04a430b` | **atual**: 0.60.0 publicada a partir de 2026-12-25 (e, antes, 0.32.1–0.32.4) |
+| `048df8173fb96d08755f9a04212b0bffb1778ea2d8c77cfd9a69e072e04a430b` | **atual**: 0.60.0 republicada em 2026-12-25 em diante (e, antes, 0.32.1–0.32.4) |
 | `f7e4d9e955fa7b3277b58b609ba363f38e7b29987177a366f59ffd3e02e492cf` | 0.33.0–0.60.0 anteriores; chave não localizada |
 | `d83bca8c6c8b4d23231386ffad46e94674b7d6869c89f5a0e74565f757b9d7c5` | 0.11.1–0.32.0 |
 

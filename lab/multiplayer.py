@@ -12,6 +12,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pl:
  try:
   b=pl.chromium.launch(executable_path=os.getenv('CHROME','../sdk/chrome-headless-shell-linux64/chrome-headless-shell'),args=['--no-sandbox'])
   clients=[b.new_context(viewport={'width':412,'height':915}).new_page() for _ in links];errors=[]
+  for p in clients:p.add_init_script('window.COROAS_SEM_INTRO=1')
   for p,url in zip(clients,links):
    p.on('pageerror',lambda e:errors.append(str(e)))
    p.goto(url);p.wait_for_timeout(500)

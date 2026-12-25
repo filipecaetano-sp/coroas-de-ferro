@@ -11,7 +11,7 @@ async def main():
     thr=float(sys.argv[1])
     async with async_playwright() as p:
         for u in sys.argv[2:]:
-            b=await p.chromium.launch();c=await b.new_context(viewport={'width':393,'height':850},device_scale_factor=2.75,has_touch=True);pg=await c.new_page();nome=u;u='file://'+os.path.abspath(u);R='typeof artReady!="undefined"&&artReady&&!!s'
+            b=await p.chromium.launch();c=await b.new_context(viewport={'width':393,'height':850},device_scale_factor=2.75,has_touch=True);pg=await c.new_page();nome=u;u='file://'+os.path.abspath(u)+'?sem-intro';R='typeof artReady!="undefined"&&artReady&&!!s'
             await pg.goto(u);await pg.wait_for_function(R,timeout=90000);await pg.evaluate(MUNDO)
             t0=asyncio.get_event_loop().time();await pg.goto(u);await pg.wait_for_function(R+'&&sceneFrames>0',timeout=90000);ab=asyncio.get_event_loop().time()-t0
             await pg.evaluate("()=>{cams[0]=defaultCamera()[0]}");await pg.wait_for_timeout(5000)

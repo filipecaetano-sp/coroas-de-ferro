@@ -64,7 +64,7 @@ document.addEventListener('pointerdown', () => {
   try{ac=new AudioContext()}catch{return}
   let k = 0
   setInterval(() => {
-    if (!audioVolume('music',0) || document.hidden) return
+    if (!audioVolume('music',0) || document.hidden || window.introAtiva) return
     let a = ac.createGain(),
       o = ac.createOscillator()
     o.frequency.value = [147, 220, 294, 349, 330, 220, 196, 165][k++ % 8]
@@ -223,7 +223,7 @@ async function cmd(type, payload = {}) {
         type
       ] || [320, 490],
     )
-    if ((['fav','reward','pending','useItem','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','join','forge','equip','unequip','enhance','salvage','combine'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
+    if ((['fav','reward','pending','useItem','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine'].includes(type)||type==='recall'&&$('#capitalPanel')||typeof storyStayOpen==='function'&&storyStayOpen(type)) && panel) render()
     else closeAll()
     if (type === 'tax' || type === 'pact' || type === 'supply' || type === 'fortify')
       toast(
@@ -485,7 +485,7 @@ function hud(){
   const task=s.jobs.find(j=>j.kind==='build'&&j.i===focusId)
   const objective=task?jobName(task)+' · '+secs(task.end-s.t):s.skip||q<0?'Missões':(s.pioneer?chapters:quests)[q]
   const goalArt=Number.isInteger(focusId)&&focusId>=0?site(focusId,s.levels[focusId]||1):'medal_book'
-  const prontas=s.reward<(q<0?(s.pioneer?chapters:quests).length:q)||s.lordClaimed<Math.floor(lordLevel(s)/5)?1:0
+  const prontas=s.reward<(q<0?(s.pioneer?chapters:quests).length:q)||s.lordClaimed<Math.floor(lordLevel(s)/5)||typeof storyPending==='function'&&storyPending()?1:0
   setHud($('footer'),
     '<button id="mission" class="'+(prontas?'ready':'')+'" aria-label="'+esc(objective)+'" title="'+esc(objective)+'" data-hint="'+esc(objective)+'" onclick="mission()"><span class="mission-seal">'+portrait(goalArt,'objective-art')+'</span><span class="mission-text">'+(prontas?'Recompensa disponível':esc(objective))+'</span></button>'+
     '<button id="switch" class="icon-control navMedal" aria-label="'+(world?'Cidade':'Reino')+'" title="'+(world?'Cidade':'Reino')+'" data-hint="'+(world?'Cidade':'Reino')+'" onclick="switchMap(1-world)">'+portrait(world?'medal_city':'medal_map','medal-art')+'<span class="nav-label">'+(world?'Cidade':'Reino')+'</span></button>'+
@@ -579,7 +579,7 @@ function buildingUI(i) {
         ' disponíveis</b>' +
         (t
           ? btn('Treinamento em curso', 'job(' + t.id + ')')
-          : trainingControls(u,s.pioneer&&u===0&&s.trained===0?30:10))
+          : trainingControls(u,s.pioneer&&u===0&&s.trained===0&&!(typeof storyGuiding==='function'&&storyGuiding())?30:10))
     }
     if (typeOf(i) === 3)
       extra =
@@ -772,6 +772,7 @@ function missionList() {
     'Missões',
     listAction('hero_governor','Evolução do governante','Nível '+lordLevel(s)+' de '+LORD_MAX,'progressionUI()')+
     listAction('item_royal','Eventos e tarefas diárias',activityReady(s)?activityReady(s)+' recompensas disponíveis':'Ganhe recompensas ao jogar','activityUI()')+
+    (typeof storyChronicles==='function'?storyChronicles():'')+
     menuBanner('item_royal','Jornada do reino',(quest(s)<0?(s.pioneer?chapters:quests).length:quest(s))+' / '+(s.pioneer?chapters:quests).length+' objetivos concluídos')+
     '<progress max="'+(s.pioneer?chapters:quests).length+'" value="'+(quest(s)<0?(s.pioneer?chapters:quests).length:quest(s))+'"></progress>'+
     (s.pioneer && s.reward < (quest(s) < 0 ? chapters.length : quest(s))
@@ -988,6 +989,7 @@ function settings() {
     btn('Ciclo de luz · '+(cinematicLight?'Ativado':'Desativado'),'cinematicLight=!cinematicLight;localStorage.light=+cinematicLight;sceneBirth=performance.now();render()')+
     btn('Clima animado · '+(weatherEnabled?'Ativado':'Desativado'),'weatherEnabled=!weatherEnabled;localStorage.weather=+weatherEnabled;render()')+
     btn('Vibração · '+(+localStorage.vib?'Sim':'Não'),'localStorage.vib=+!Number(localStorage.vib);render()')+'</div>'+
+    (typeof storySettings==='function'?storySettings():'')+
     '<div class="settings-group"><h3>Partida</h3>'+
     btn(localStorage.classic==='1'?'Voltar ao Vale de Madeira':'Abrir campanha anterior','swapCampaign()')+
     btn('Restaurar câmera','cams=defaultCamera();saveCam();closeAll()')+
@@ -1189,6 +1191,7 @@ gateway.assinarEventos((next) => {
   if(typeof drawRing==='function')drawRing()
   pulseResourceChanges(previous,next)
   if (placement && updated) refreshPlacement()
+  if(typeof storyTick==='function')storyTick()
   updateJobMeters()
   if (updated && panel && !$('#estimate') && !$('#x') && !$('#adminForm') && !$('#ownerKey') && !$('#itemQty') && !$('#trainQty') && !sending) render()
   liveMenu()

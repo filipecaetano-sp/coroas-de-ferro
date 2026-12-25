@@ -275,6 +275,8 @@ function repairSave(original,backup:any=null){
     let alianca=false;try{alianca=validAlliances(w)}catch{}
     if(!alianca){delete w.alliances;for(const b of [w,...w.bots])if(![-1,0,1].includes(b.region.clan))b.region.clan=-1;notes.push('alianças')}
     ensureAlliances(w);syncAlliance(w)
+    if(w.story!==undefined&&!validStory(w.story)){w.story=storyRepair(spare?.story);notes.push('narrativa')}
+    for(const b of w.bots)delete b.story
     return valid(w)?{world:w,notes}:null
   }catch{return null}
 }

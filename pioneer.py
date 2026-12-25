@@ -8,7 +8,7 @@ with sync_playwright() as pl:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.set_default_timeout(3500)
  p.add_init_script('const now=Date.now;Date.now=()=>now()+Number(localStorage.diff||0)')
- p.goto(Path('Coroas-de-Ferro.html').absolute().as_uri())
+ p.goto(Path('Coroas-de-Ferro.html').absolute().as_uri()+'?sem-intro')
  p.wait_for_function('artReady && s && hitLabels.length===1')
  def tap(l):
   p.locator(l).first.tap();p.wait_for_timeout(220);assert not errors,errors

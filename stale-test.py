@@ -1,7 +1,7 @@
 # Reenvio de comando com versão atrasada: um toque produz no máximo um efeito. Uso: python3 stale-test.py
 import pathlib,sys
 from playwright.sync_api import sync_playwright
-URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()
+URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()+'?sem-intro'
 with sync_playwright() as pl:
  b=pl.chromium.launch(args=['--no-sandbox']);p=b.new_page();e=[];p.on('pageerror',lambda x:e.append(str(x)))
  p.goto(URL,timeout=90000);p.wait_for_function('typeof artReady!="undefined"&&artReady&&!!s',timeout=60000)

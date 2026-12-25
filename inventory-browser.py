@@ -7,7 +7,7 @@ with sync_playwright() as pl:
   p=b.new_page(viewport={'width':width,'height':915 if width<600 else 850},device_scale_factor=2,has_touch=width<600,offline=True)
   p.set_default_timeout(5000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('dialog',lambda d:d.accept())
-  p.goto(Path('Coroas-de-Ferro.html').absolute().as_uri());p.wait_for_function('artReady&&s&&hitLabels.length>0')
+  p.goto(Path('Coroas-de-Ferro.html').absolute().as_uri()+'?sem-intro');p.wait_for_function('artReady&&s&&hitLabels.length>0')
   assert p.evaluate("itemCatalog.every(d=>textures.has('item_'+d.id))")
   p.evaluate('bag()');assert p.locator('.itemCard').count()==1
   p.locator('.itemCard').click();p.locator('aside .go').click()

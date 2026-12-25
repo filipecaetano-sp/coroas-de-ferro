@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.com.valedouro.coroas.v2" android:versionCode="63" android:versionName="0.60.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.com.valedouro.coroas.v2" android:versionCode="64" android:versionName="0.61.0">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
 <uses-permission android:name="android.permission.VIBRATE"/>
 <application android:allowBackup="false" android:icon="@drawable/crown" android:label="Coroas de Ferro (novo)" android:theme="@android:style/Theme.Material.NoActionBar">

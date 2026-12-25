@@ -121,3 +121,9 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 - **Pacto entre alianças:** um oficial propõe, um oficial da outra aceita. Guerra e neutralidade valem na hora.
 - **Capital:** a cada disputa um terço dos rivais participa, com força proporcional ao castelo.
 - **Lote de treino:** até 40% da capacidade do exército por ordem (custo e tempo por soldado inalterados).
+
+## Narrativa, tutorial e capítulos (`story.ts`; números Coroas, estimados)
+"A Coroa Fragmentada": prólogo de 4 cenas, tutorial de 17 passos e 5 capítulos. O avanço vem do estado real; passo cumprido não
+se desfaz. Cada prêmio (`RULES.historia`) sai uma única vez, validado no motor pelo comando `story`; pular o tutorial não perde o
+prêmio de quem depois cumprir os passos. Capítulos abrem pelo nível do castelo (1, 2, 4, 5, 6) e após o resgate do anterior.
+No início pioneiro, a primeira fazenda entrega 350 de comida (antes 115). Rivais não participam.

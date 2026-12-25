@@ -1,7 +1,7 @@
 # Sessão longa: abre e fecha telas centenas de vezes e mede memória, nós e ouvintes para achar vazamentos.
 import pathlib,sys
 from playwright.sync_api import sync_playwright
-URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()
+URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()+'?sem-intro'
 TELAS=['construction','army','resources','goalsUI','economyUI','mail','settings','progressionUI','queueCenter','diplomacyUI','newsUI','landUI','bag','activityUI','nearby']
 with sync_playwright() as pl:
  b=pl.chromium.launch(args=['--no-sandbox','--enable-precise-memory-info']);p=b.new_page(viewport={'width':412,'height':860});erros=[]

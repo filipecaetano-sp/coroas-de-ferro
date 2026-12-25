@@ -9,7 +9,7 @@ with sync_playwright() as pl:
  p.set_default_timeout(3500)
  p.add_init_script('const now=Date.now;Date.now=()=>now()+Number(localStorage.diff||0)')
  p.add_init_script("localStorage.classic='1'")
- p.goto(Path('Coroas-de-Ferro.html').absolute().as_uri());p.wait_for_selector('#mission')
+ p.goto(Path('Coroas-de-Ferro.html').absolute().as_uri()+'?sem-intro');p.wait_for_selector('#mission')
  def tap(l):
   p.locator(l).first.tap();p.wait_for_timeout(200);assert not errors,errors
  def action(name):tap('aside button:has-text("'+name+'")')

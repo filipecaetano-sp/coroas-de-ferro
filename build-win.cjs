@@ -21,6 +21,7 @@ else if (!fs.existsSync(TEX) || !fs.existsSync(GEO)) {
   console.log('[build] texturas e geografia extraídas de ' + HTML + ' (arte alterada em assets/ exige --pack)')
 }
 const html = le('index.html').replace('/*MENUSTYLE*/', () => le('menu.css'))
+  .replace('/*SPLASH*/', () => '#loading .ld-arte{background-image:url(data:image/webp;base64,' + fs.readFileSync('assets/narrativa/splash.webp').toString('base64') + ')}')
   .replace('/*GAME*/', () => le(TEX) + CORTE + ordem.map(le).join('\n'))
 fs.writeFileSync(HTML, html)
 console.log('[ok] ' + HTML + ' sha256 ' + require('node:crypto').createHash('sha256').update(html).digest('hex'))

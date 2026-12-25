@@ -8,7 +8,7 @@ with sync_playwright() as pl:
  p.on("pageerror",lambda e:print(str(e)))
  for page in [p,q]:
   page.add_init_script("localStorage.classic='1'")
-  page.goto(Path('Coroas-de-Ferro.html').absolute().as_uri())
+  page.goto(Path('Coroas-de-Ferro.html').absolute().as_uri()+'?sem-intro')
   page.wait_for_selector('#mission')
  command=dict(commandId='shared',type='build',worldId='vale-01',expectedVersion=0,payload=dict(i=1,lot=p.evaluate('suggestParcel(s,1)')))
  p.evaluate('c=>gateway.enviarComando(c)',command)

@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 import sys
 import pathlib
-URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()
+URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()+'?sem-intro'
 # Altera o estado e grava no MESMO passo: a atualização automática (550 ms) troca `s` entre dois passos.
 def edit(js):return '()=>{'+js+';const copia=structuredClone(s);return gateway.db.then(db=>new Promise(r=>{const t=db.transaction("data","readwrite");t.objectStore("data").put(copia,"world");t.oncomplete=()=>r()}))}'
 with sync_playwright() as pl:

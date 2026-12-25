@@ -104,6 +104,8 @@ function migrate(w) {
     if(w.pioneer&&b!==w&&!b.human)b.pioneer=true
   }
   if(missing&&w.cup.done&&w.cup.winner>=0)crownCourt(w,w.cup.winner)
+  // Narrativa (0.61.0): só a cidade do jogador; determinístico a partir do próprio save.
+  if(w.story===undefined&&Array.isArray(w.levels)&&Array.isArray(w.jobs)&&Array.isArray(w.ledger))w.story=storyFrom(w)
   }
   return w
 }

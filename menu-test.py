@@ -7,7 +7,7 @@ with sync_playwright() as pl:
  for w,h in [(320,640),(360,800),(412,915),(740,400),(1366,768)]:
   p=b.new_page(viewport={'width':w,'height':h},has_touch=w<850,offline=True,device_scale_factor=1)
   errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
-  p.goto(Path('Coroas-de-Ferro.html').absolute().as_uri())
+  p.goto(Path('Coroas-de-Ferro.html').absolute().as_uri()+'?sem-intro')
   p.wait_for_function('artReady&&s&&hitLabels.length>0')
   assert p.evaluate('''()=>{let r=[...document.querySelectorAll('footer>button:not(#mission,.book)')].map(x=>x.getBoundingClientRect()); return r.length===5&&Math.max(...r.map(x=>x.y))-Math.min(...r.map(x=>x.y))<5&&r.every(x=>x.width>=40&&x.x>=-1&&x.right<=innerWidth+1)&&document.querySelector('#mission').getBoundingClientRect().bottom<=r[0].top+4}'''),'footer '+str(w)
   assert 'radial-gradient' in p.locator('#switch').evaluate('(e)=>getComputedStyle(e).backgroundImage')

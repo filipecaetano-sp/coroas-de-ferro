@@ -3,6 +3,8 @@ const textures = new Map(),
   masks = new Map(),
   renderedArt = new Set()
 let artReady = false
+// Andamento real da decodificação, lido pela tela de carregamento (intro.js).
+let artDone = 0, artTotal = 0, artFailed = false
 function decodeTextureBytes(src){
   const raw=atob(src.slice(src.indexOf(',')+1)),bytes=new Uint8Array(raw.length)
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
@@ -20,6 +22,7 @@ function maskOf(id){
   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,64,64)
   m=x.getImageData(0,0,64,64).data;masks.set(id,m);return m
 }
+artTotal = Object.keys(sources).length
 const artwork = Promise.all(
   Object.entries(sources).map(async ([id, src]) => {
     const img = new Image()
@@ -35,6 +38,7 @@ const artwork = Promise.all(
     // usada; o essencial da primeira tela é decodificado já, para não engasgar no primeiro quadro.
     await new Promise((ok,no)=>{if(img.complete&&img.naturalWidth)return ok(0);img.onload=ok;img.onerror=no})
     if(ARTE_ESSENCIAL.test(id))await img.decode()
+    artDone++
   }),
 )
   .then(() => {
@@ -42,12 +46,9 @@ const artwork = Promise.all(
     for(const [id,key] of [['hud_metal','--hud-metal'],['hud_leather','--hud-leather'],...['retrato','placa','painel','cartao','botao_ferro','botao_ouro','botao_rubro','slot_comum','slot_incomum','slot_raro','slot_epico','slot_lendario'].map(n=>['ui_'+n,'--ui-'+n.replace('_','-')])]){
       if(textures.has(id))document.documentElement.style.setProperty(key,'url("'+textures.get(id).src+'")')
     }
-    document.querySelector('#loading').remove()
+    if(/sem-intro/.test(location.search+location.hash)||window.COROAS_SEM_INTRO)document.querySelector('#loading')?.remove()
   })
-  .catch(() => {
-    document.querySelector('#loading').innerHTML =
-      '<button onclick="location.reload()">Falha ao abrir a arte · Tentar novamente</button>'
-  })
+  .catch(() => { artFailed = true })
 const soldiers = ['infantaria', 'arqueiro', 'cavalaria', 'catapulta']
 const materials = ['hud_wood','hud_food','hud_stone','hud_iron']
 const sites = [

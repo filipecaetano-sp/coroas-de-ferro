@@ -51,7 +51,7 @@ function initial(t: number) {
     fav: [] as number[][],
   }
 }
-type State = ReturnType<typeof initial> & { pioneer?: boolean; layout?: any[]; demolitionPeaks?: number[] }
+type State = ReturnType<typeof initial> & { pioneer?: boolean; story?: any;layout?: any[]; demolitionPeaks?: number[] }
 // Progression constants share one economy between the local game and test server.
 function storageAt(l){
   return l<=5 ? 2000+1000*l : l<=10 ? Math.floor(7000*1.55**(l-5)) :
@@ -382,7 +382,7 @@ function finish(s, j, w = s) {
   if (kind === 'build') {
     const rebuilt=(s.demolitionPeaks?.[i]||0)>=s.levels[i]+1
     if (!rebuilt && i === 1 && !s.levels[1]) s.stock[0] += 60 * 3600000
-    if (!rebuilt && s.pioneer && !s.levels[i] && i===5) s.stock[1] += 115 * 3600000
+    if (!rebuilt && s.pioneer && !s.levels[i] && i===5) s.stock[1] += RULES.historia.comidaPrimeiraFazenda * 3600000
     s.levels[i]++
     if(!rebuilt){addLordXP(s,buildXP(i,s.levels[i]));recordActivity(s,1,1);bump(s,'obras',1)}
   }
@@ -395,6 +395,7 @@ function finish(s, j, w = s) {
     if (kind === 'train') {s.trained += a[0];recordActivity(s,2,sum(a))}
     else {s.healed += sum(a);recordActivity(s,2,sum(a))}
   }
+  if (kind === 'build' || kind === 'train') storySync(s)
   if (kind === 'hold') {
     if (j.rallyHost) { launchRally(w, s, j); s.jobs.push(j); return }
     delete j.capital
@@ -686,6 +687,7 @@ function act(s: State, type: string, payload: any, w = s) {
       book(s,gain,'Coleta')
       recordActivity(s,0,v)
       if(k===0)s.taken=true
+      if(k===1)storyMark(s,'comida')
       s.held[i]-=v*3600000
       s.stock[k]-=v*3600000
       break
@@ -697,6 +699,7 @@ function act(s: State, type: string, payload: any, w = s) {
       book(s, d, 'Coleta')
       recordActivity(s,0,sum(d))
       if (d[0]) s.taken = true
+      if (d[1]) storyMark(s,'comida')
       d.forEach((v, k) => (s.stock[k] -= v * 3600000))
       balanceHeld(s)
       break
@@ -847,9 +850,15 @@ function act(s: State, type: string, payload: any, w = s) {
       if(troops)s.army[0]+=troops
       break
     }
+    case 'story':
+      check(s===w,'FORBIDDEN')
+      storyOrder(s,payload)
+      break
     default:
       throw Error('INVALID')
   }
+  if(type==='boost'||type==='finish'||type==='useItem'&&itemsById[item].kind==='speed')storyMark(s,'acelerar')
+  storySync(s)
   s.v++
 }
 function missionReward(s,next=false){const r=s.reward+(next?1:0);return s.pioneer?(r<=19?[70,50,30,0]:[1500,1250,900,450].map(v=>v*(r-18))):[40,40,20,5]}
@@ -1139,6 +1148,7 @@ function pioneerWorld(t) {
   s.boost = 0
   s.inventory = {supplies:1,tpStart:1}
   s.region.shield = t + day * 3
+  s.story = storyNew()
   return s
 }
 const chapters = [

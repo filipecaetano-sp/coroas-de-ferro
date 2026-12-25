@@ -1,5 +1,15 @@
 # Progresso do plano mestre
 
+## Abertura, prólogo, tutorial e capítulos (2026-12-25, 0.61.0, versionCode 64)
+- Carregamento com andamento real, prólogo de 4 cenas, cinemática da cidade, tutorial guiado por ações reais e 5 capítulos.
+  Motor em `story.ts`; telas em `intro.js` e `story-ui.js`; arte em `narrativa-arte.js` (ver `NARRATIVA_ARTE.md`).
+- Save: campo opcional `s.story`, `schema` 3. Partidas com progresso entram sem prólogo nem tutorial.
+- Regra mudada: a 1ª fazenda do início pioneiro entrega 350 de comida (antes 115), para o tutorial alcançar o castelo 2.
+- Medido em Chromium de mesa (393x873), mediana de 3, até a cidade tocável, 0.60.0 -> 0.61.0: 886 -> 931 ms; com CPU 4x,
+  3303 -> 3325 ms; reabertura 742 -> 761 ms (4x: 2548 -> 2851 ms). Memória JS 70-82 MB nas duas. HTML +524 KB.
+- Testado: motor, 9 testes de navegador, saves, atualização de 0.60.0 e servidor local. Não testado: aparelho real e áudio.
+- Pendente: 4 retratos exclusivos (os atuais são retratos já existentes) e pinturas no lugar das composições.
+
 ## Migração para o Claude Code (2026-12-25, 0.60.0 sem mudança de versão)
 Sem alteração de gameplay e sem APK. Código 0.60.0 colocado sobre o histórico do repositório (linha 0.32.4) no ramo `migracao-0.60.0`;
 build independente de arquivos externos (`assets/imagens-fixas`, `ferramentas/fixtures`), executor único de testes, `CLAUDE.md` e

@@ -38,6 +38,7 @@ function valid(s, bot = false) {
   if(s.clockOffset!==undefined&&!(Number.isSafeInteger(s.clockOffset)&&s.clockOffset>=0))return false
   if(s.veins!==undefined&&!(s.veins&&Object.values(s.veins).every((n:any)=>Number.isSafeInteger(n?.left)&&n.left>=0&&Number.isSafeInteger(n.t)&&n.t>=0)))return false
   if(s.goals!==undefined&&!(Array.isArray(s.goals)&&s.goals.length===GOALS.length&&s.goals.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=GOALS[i].passos.length)))return false
+  if(s.story!==undefined&&(bot||!validStory(s.story)))return false
   try {
     const nat = (n) => Number.isSafeInteger(n) && n >= 0
     if (

@@ -6,7 +6,7 @@ RAIZ=pathlib.Path(__file__).resolve().parent
 with sync_playwright() as pl:
  b=pl.chromium.launch(args=['--no-sandbox']);p=b.new_page();erros=[]
  p.on('pageerror',lambda x:erros.append(str(x)[:200]))
- p.goto((RAIZ/'Coroas-de-Ferro.html').as_uri(),timeout=90000);p.wait_for_function('typeof artReady!="undefined"&&artReady&&!!s',timeout=90000)
+ p.goto((RAIZ/'Coroas-de-Ferro.html').as_uri()+'?sem-intro',timeout=90000);p.wait_for_function('typeof artReady!="undefined"&&artReady&&!!s',timeout=90000)
  r=p.evaluate('''()=>{
   const faltam=new Set(),ver=(id,de)=>{if(!textures.has(id))faltam.add(de+':'+id)}
   for(let l=0;l<=MAX_LEVEL;l++)ver(castle(l),'castelo '+l)

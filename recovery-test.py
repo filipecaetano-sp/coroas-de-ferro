@@ -1,7 +1,7 @@
 # No navegador: partida gravada com defeito volta a aceitar ações e a original é guardada. Uso: python3 recovery-test.py
 import pathlib,sys
 from playwright.sync_api import sync_playwright
-URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()
+URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()+'?sem-intro'
 PUT='(chave,valor)=>gateway.db.then(db=>new Promise(r=>{const t=db.transaction("data","readwrite");t.objectStore("data").put(valor,chave);t.oncomplete=()=>r()}))'
 GET='chave=>gateway.db.then(db=>new Promise(r=>{const q=db.transaction("data").objectStore("data").get(chave);q.onsuccess=()=>r(q.result)}))'
 with sync_playwright() as pl:

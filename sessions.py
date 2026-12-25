@@ -2,7 +2,7 @@
 # precisa estar válida e ainda aceitar comandos. Uso: python3 sessions.py [primeira] [quantas]
 import pathlib,sys,random,collections
 from playwright.sync_api import sync_playwright
-URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()
+URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()+'?sem-intro'
 a=int(sys.argv[1]) if len(sys.argv)>1 else 0;n=int(sys.argv[2]) if len(sys.argv)>2 else 60
 TELAS=['construction','army','resources','goalsUI','economyUI','mail','settings','progressionUI','queueCenter','diplomacyUI','newsUI','landUI','bag','activityUI','nearby']
 TOQUE='''k=>{const v=[...document.querySelectorAll("button,[role=button]")].filter(b=>{if(!b.offsetParent||b.disabled)return false;const t=(b.getAttribute("onclick")||"")+b.textContent+(b.getAttribute("aria-label")||"");return !/admin|desenvolvedor|reiniciar|apagar|importar|exportar|restaur|backup|c[oó]pia/i.test(t)});if(!v.length)return null;/* na maioria das vezes toca num botão que age, para exercitar comandos e não só navegação */const age=v.filter(b=>/cmd\\(|order\\(|act\\(|confirm|build|train|march|collect|heal|tech|use|claim|promot|special|attack|gather|scout|raid|send/i.test(b.getAttribute("onclick")||""));const u=age.length&&k%10<6?age:v;const b=u[k%u.length],r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,t:(b.getAttribute("aria-label")||b.textContent).trim().slice(0,30),i:k%v.length}}'''

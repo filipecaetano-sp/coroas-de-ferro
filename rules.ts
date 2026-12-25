@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-24.4'
+const RULES_VERSION='2026-12-25.1'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -77,6 +77,18 @@ const RULES=deepFreeze({
     porNivel:.02,                // ataque e vida da classe, por nível
     leitosPorNivel:.03, marchaPorNivel:.02,
     custoBase:[600000,600000,60000,6000], crescimento:1.35, tempoBase:86400, tempoPasso:43200,
+  },
+  // Narrativa e tutorial (ESTIMATIVAS próprias, sem fonte). Acelerador = unidades de 30 s.
+  historia:{
+    comidaPrimeiraFazenda:350,   // remessa inicial da 1ª fazenda (início pioneiro): cobre muro, castelo 2 e 10 soldados
+    tutorial:{recursos:[1000,1000,250,0],acelerador:5},
+    capitulos:[
+      {recursos:[500,500,0,0],acelerador:2},
+      {recursos:[1500,1500,500,0],acelerador:3},
+      {recursos:[3000,3000,1000,250],acelerador:4},
+      {recursos:[5000,5000,2000,500],acelerador:5},
+      {recursos:[10000,10000,4000,1000],acelerador:10},
+    ],
   },
   // Proteções UNIVERSAIS: valem para qualquer atacante e qualquer defensor, humano ou IA.
   protecao:{

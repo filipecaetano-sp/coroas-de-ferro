@@ -1,7 +1,7 @@
 # Orçamentos de memória no navegador (não substitui medição em aparelho Android real).
 import asyncio,pathlib
 from playwright.async_api import async_playwright
-URL=(pathlib.Path(__file__).parent/'Coroas-de-Ferro.html').resolve().as_uri()
+URL=(pathlib.Path(__file__).parent/'Coroas-de-Ferro.html').resolve().as_uri()+'?sem-intro'
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':780})

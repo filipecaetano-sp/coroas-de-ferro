@@ -7,7 +7,7 @@ with sync_playwright() as pl:
   p=c.new_page()
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
-  p.goto(Path('Coroas-de-Ferro.html').absolute().as_uri())
+  p.goto(Path('Coroas-de-Ferro.html').absolute().as_uri()+'?sem-intro')
   p.wait_for_function('artReady && hitLabels.length>0')
   print(w,errors[:2],flush=True)
   p.screenshot(path=f'Cidade{w}.png')

@@ -2,7 +2,7 @@
 # rolagem horizontal, valores quebrados e telas que não fecham. Uso: python3 ui-audit.py
 import pathlib,sys,collections
 from playwright.sync_api import sync_playwright
-URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()
+URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()+'?sem-intro'
 TELAS=['construction','army','resources','goalsUI','economyUI','mail','settings','progressionUI','queueCenter','diplomacyUI','newsUI','landUI','bag','activityUI','nearby']
 CHECK='''()=>{const out=[],aside=document.querySelector("aside"),a=aside.getBoundingClientRect(),W=innerWidth,H=innerHeight
  if(a.left<-1||a.right>W+1||a.top<-1||a.bottom>H+1)out.push("painel fora da tela "+[a.left,a.top,a.right,a.bottom].map(Math.round))

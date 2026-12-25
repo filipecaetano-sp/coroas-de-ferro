@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.60.0**, versionCode **63**.
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.61.0**, versionCode **64**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -50,6 +50,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Arte de prédios e castelo | `sprites.js` (`CASTLE_SKINS`, `OBRA_ART`), `arte-fora.cjs` |
 | Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js` |
 | Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` |
+| Abertura, prólogo, tutorial, capítulos | `story.ts` (textos e regras), `intro.js`, `story-ui.js`, `ferramentas/arte-narrativa.py` → `narrativa-arte.js` |
 
 Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo novo entra em `compile-core.cjs` **e** `build.sh`
 (`build-win.cjs` lê a lista do `build.sh`).

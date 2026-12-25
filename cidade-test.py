@@ -2,7 +2,7 @@
 # menu contextual, treino pela tela, câmera sempre dentro da pintura e aparências do castelo de 1 a 40.
 import asyncio,pathlib
 from playwright.async_api import async_playwright
-URL=(pathlib.Path(__file__).parent/'Coroas-de-Ferro.html').resolve().as_uri()
+URL=(pathlib.Path(__file__).parent/'Coroas-de-Ferro.html').resolve().as_uri()+'?sem-intro'
 GRAVA='''(js)=>{const w_=structuredClone(s);(new Function('w_',js))(w_);localStorage.removeItem('parcelCamera');delete w_.layout;delete w_.cityLayoutRevision;ensureLayout(w_);return gateway.db.then(db=>new Promise(r=>{const t=db.transaction("data","readwrite");t.objectStore("data").put(w_,"world");t.oncomplete=()=>r()}))}'''
 PRONTO='typeof artReady!="undefined"&&artReady&&!!s'
 async def main():

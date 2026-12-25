@@ -1,7 +1,7 @@
 # A tela da Embaixada abre com a construção erguida, firma pacto e responde a proposta. Uso: python3 diplomacy-ui-test.py
 import pathlib,sys
 from playwright.sync_api import sync_playwright
-URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()
+URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()+'?sem-intro'
 with sync_playwright() as pl:
  b=pl.chromium.launch(args=['--no-sandbox']);p=b.new_page(viewport={'width':412,'height':860});e=[];p.on('pageerror',lambda x:e.append(str(x)))
  def load():
