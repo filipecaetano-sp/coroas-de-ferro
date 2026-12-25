@@ -85,7 +85,7 @@ if(carga.el){
 
 // ---------- prólogo ----------
 let prologo=null
-const introParado=()=>low||matchMedia('(prefers-reduced-motion: reduce)').matches
+const introParado=()=>low||localStorage.fxr==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches
 function introAbrir(rever=false){
   if(prologo||typeof STORY==='undefined')return
   closeAll();if(typeof closeRing==='function')closeRing();if(world)switchMap(0)
@@ -108,6 +108,7 @@ function introCena(i){
   clearTimeout(prologo.timer)
   if(i>=STORY.prologo.length)return introFimPrologo(false)
   prologo.i=i
+  prologo.el.dataset.cena=i
   const {el}=prologo,c=STORY.prologo[i],cenas=el.querySelector('.pl-cenas'),img=new Image()
   img.alt='';img.draggable=false;img.className='pl-img v'+(i%4);img.src=introArte(c.arte)||textures.get('cidade_geral')?.src||''
   const mostrar=()=>{

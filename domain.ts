@@ -659,6 +659,7 @@ function act(s: State, type: string, payload: any, w = s) {
       s.goals=GOALS.map((_,k)=>s.goals?.[k]||0);s.goals[i]++
       s.inventory={...s.inventory,[m.item]:Math.min(itemLimit,(s.inventory?.[m.item]||0)+m.qtd)}
       credit(s,m.recursos,'Meta do reino')
+      vipPontos(s,VIP.pontos.meta,'Meta do reino')
       break
     }
     case 'promote': {
@@ -832,6 +833,7 @@ function act(s: State, type: string, payload: any, w = s) {
       s.boost = Math.min(itemLimit,s.boost+1)
       rewardItem(s)
       credit(s, missionReward(s), 'Missão')
+      vipPontos(s,VIP.pontos.missao,'Missão')
       addLordXP(s,s.reward>19?100:40)
       break
     case 'pending': {
@@ -850,6 +852,14 @@ function act(s: State, type: string, payload: any, w = s) {
       if(troops)s.army[0]+=troops
       break
     }
+    case 'vip':
+      check(s===w,'FORBIDDEN')
+      vipOrder(s,payload)
+      break
+    case 'post':
+      check(s===w,'FORBIDDEN')
+      postOrder(s,payload)
+      break
     case 'story':
       check(s===w,'FORBIDDEN')
       storyOrder(s,payload)
@@ -858,6 +868,7 @@ function act(s: State, type: string, payload: any, w = s) {
       throw Error('INVALID')
   }
   if(type==='boost'||type==='finish'||type==='useItem'&&itemsById[item].kind==='speed')storyMark(s,'acelerar')
+  if(type==='finish')storyMark(s,'gratis')
   storySync(s)
   s.v++
 }
@@ -1134,6 +1145,7 @@ function simulate(s, t, safe=false) {
     else {accrueStock(b,t);if(b.next<=t)b.next=t+RULES.mundo.turnoMs}
   }
   presentAt = 0
+  postAviso(s)
   for(const k of Object.keys(s.used))if(s.used[k]<=s.t)delete s.used[k]
   pruneNodes(s)
 }

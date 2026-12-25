@@ -153,6 +153,11 @@ window.backGame = () => {
 onkeydown = (e) => {
   if (e.key === 'Escape') backGame()
 }
+// Vale VIP e correio: o mesmo código de erro, dito no contexto da tela.
+const errosTela={
+  vip:{REQUIREMENT:'O presente diário ainda não está disponível.',EMPTY:'Este nível não tem presente para receber.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. Use alguns e tente de novo.',INVALID:'Não foi possível receber o presente.'},
+  post:{REQUIREMENT:'Colete o presente antes de apagar esta mensagem.',EMPTY:'Não há nada aqui para esta ação.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. O presente continua guardado no correio.',INVALID:'Esta mensagem não está mais disponível.'}
+}
 const errors = {
   REUSED_ID: 'Este pedido já foi processado. Atualize a tela e tente novamente.',
   SAVE: 'Não foi possível validar ou salvar a partida. Nenhuma alteração foi confirmada.',
@@ -210,12 +215,14 @@ async function sendCommand(type, payload) {
 }
 async function cmd(type, payload = {}) {
   if (sending || (window.testServer && !gateway.ready)) return
+  // Ataque conjunto também encerra o Escudo da Paz: pedir confirmação explícita.
+  if ((type==='rallyStart'||type==='rallyJoin') && s.region.shield>s.t && !confirm('Seu Escudo da Paz está ativo ('+secs(s.region.shield-s.t)+').\n\nParticipar de um ataque conjunto ENCERRA a proteção e sua cidade poderá ser atacada.\n\nContinuar mesmo assim?')) return false
   sending = true
   try {
     let r = await sendCommand(type, payload)
     if (r.error) {
       if (panel && !$('#estimate')) render()
-      toast(errors[r.error] || 'Não foi possível concluir esta ação. Tente novamente.')
+      toast((errosTela[type]||{})[r.error] || errors[r.error] || 'Não foi possível concluir esta ação. Tente novamente.')
       return false
     }
     sound(
@@ -223,8 +230,8 @@ async function cmd(type, payload = {}) {
         type
       ] || [320, 490],
     )
-    if ((['fav','reward','pending','useItem','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine'].includes(type)||type==='recall'&&$('#capitalPanel')||typeof storyStayOpen==='function'&&storyStayOpen(type)) && panel) render()
-    else closeAll()
+    if ((['fav','reward','pending','useItem','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')||typeof storyStayOpen==='function'&&storyStayOpen(type)) && panel) render()
+    else if(panel||!['finish','vip','post','story'].includes(type)) closeAll()
     if (type === 'tax' || type === 'pact' || type === 'supply' || type === 'fortify')
       toast(
         {
@@ -448,13 +455,13 @@ function iconControl(label,art,op,extra='',css='',caption=label){
 }
 function hud(){
   const q=quest(s),cur=inverse(cams[1][0],cams[1][1]),ready=activityReady(s),stock=sum(s.stock.map((v,i)=>collectable(s,i)))
-  const key=[s.cityName,Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,world?!!realmMiniImage:false,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
+  const key=[s.cityName,typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,world?!!realmMiniImage:false,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
   if(key===lastHud){if(world)updateRealmCoordinates();updateJobMeters();return}
   lastHud=key
   focusId=s.skip?-1:s.pioneer?guidance[q]:[1,1,0,2,-1,-1,3,3][q]
   const escudo=s.region.shield>s.t?s.region.shield-s.t:0
   setHud($('#settlement'),world?'<span class="coordinate-pair">'+cur.join(' · ')+'</span>':
-    '<button class="power-plate" aria-label="Poder '+power(s).toLocaleString('pt-BR')+'" title="Poder" data-hint="Poder '+power(s).toLocaleString('pt-BR')+'" onclick="progressionUI()">'+portrait('medal_army','settlement-medal')+'<b class="powerAmount">'+power(s).toLocaleString('pt-BR')+'</b></button>'+
+    (typeof vipSelo==='function'?vipSelo():'')+'<button class="power-plate" aria-label="Poder '+power(s).toLocaleString('pt-BR')+'" title="Poder" data-hint="Poder '+power(s).toLocaleString('pt-BR')+'" onclick="progressionUI()">'+portrait('medal_army','settlement-medal')+'<b class="powerAmount">'+power(s).toLocaleString('pt-BR')+'</b></button>'+
     (escudo?'<button class="shield-chip" aria-label="Escudo da Paz · '+secs(escudo)+'" data-hint="Escudo da Paz · '+secs(escudo)+'" onclick="defense()">'+portrait('medal_alliance','settlement-medal')+'<span>'+shortTime(escudo)+'</span></button>':''))
   const lv=lordLevel(s),piso=lordXPFor(lv),teto=lordXPFor(Math.min(LORD_MAX,lv+1)),xp=lv>=LORD_MAX?1:sat((s.lordXP-piso)/Math.max(1,teto-piso))
   setHud($('header'),
@@ -490,7 +497,7 @@ function hud(){
     '<button id="mission" class="'+(prontas?'ready':'')+'" aria-label="'+esc(objective)+'" title="'+esc(objective)+'" data-hint="'+esc(objective)+'" onclick="mission()"><span class="mission-seal">'+portrait(goalArt,'objective-art')+'</span><span class="mission-text">'+(prontas?'Recompensa disponível':esc(objective))+'</span></button>'+
     '<button id="switch" class="icon-control navMedal" aria-label="'+(world?'Cidade':'Reino')+'" title="'+(world?'Cidade':'Reino')+'" data-hint="'+(world?'Cidade':'Reino')+'" onclick="switchMap(1-world)">'+portrait(world?'medal_city':'medal_map','medal-art')+'<span class="nav-label">'+(world?'Cidade':'Reino')+'</span></button>'+
     [['Missões','medal_book','missionList()',navCount(prontas,true)],['Itens','medal_bag','bag()',navCount(inventoryCount(),true)],['Correio','medal_mail','mail()',navCount(unreadMail())],['Aliança','medal_alliance','alliance()','']]
-      .map(([n,art,op,extra])=>'<button class="icon-control navMedal" aria-label="'+n+'" title="'+n+'" data-hint="'+n+'" onclick="'+op+'">'+portrait(art,'medal-art')+extra+'<span class="nav-label">'+n+'</span></button>').join(''))
+      .map(([n,art,op,extra])=>'<button class="icon-control navMedal'+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?' com-presente':'')+'" aria-label="'+n+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?' · presente a coletar':'')+'" title="'+n+'" data-hint="'+n+'" onclick="'+op+'">'+portrait(art,'medal-art')+extra+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?'<i class="co-marca"></i>':'')+'<span class="nav-label">'+n+'</span></button>').join(''))
   updateJobMeters()
 }
 function cost(d) {
@@ -933,7 +940,6 @@ function readReportSet(){
   seenCampaign=campaign
   try{const old=JSON.parse(localStorage['coroasRead_'+campaign]||'[]');seenReports=new Set(Array.isArray(old)?old.filter(x=>typeof x==='string'):[])}catch{seenReports=new Set()}
 }
-function unreadMail(){readReportSet();return s.mail.filter(m=>!seenReports.has(reportKey(m))).length}
 function markReport(m){
   readReportSet();seenReports.add(reportKey(m))
   const retained=s.mail.map(reportKey).filter(k=>seenReports.has(k))
@@ -941,27 +947,13 @@ function markReport(m){
   try{localStorage['coroasRead_'+seenCampaign]=JSON.stringify(retained)}catch{}
   hud()
 }
-function mail() {
-  mailPage=0
-  show(() => [
-    'Correio',
-    '<div class="mail-summary"><span class="mail-icon">'+icon(5)+'</span><div><b>'+s.mail.length+' relatórios</b><small>'+unreadMail()+' não lidos</small></div></div>'+
-    (s.estates.notices.length ? btn('Fronteiras · ' + s.estates.notices.length, 'newsUI()') : '') +
-      (s.mail.slice(mailPage*20,mailPage*20+20)
-        .map((m, j) =>
-          btn(
-            icon(5)+'<span class="list-text"><span class="list-title">'+(!seenReports.has(reportKey(m))?'<span class="mail-unread" aria-label="Não lido"></span>':'')+esc(m.title)+'</span><small>'+clock(m.t)+' · '+esc(m.p)+' · '+esc(m.q)+'</small></span><span class="list-chevron">›</span>',
-            'detail(' + (mailPage*20+j) + ')','menu-list',
-          ),
-        )
-        .join('') || '<div class="invEmpty"><b>Correio vazio</b><p>Os relatórios aparecerão aqui após a primeira marcha.</p></div>') + (s.mail.length>20?row(btn('Anterior','mailPage=Math.max(0,mailPage-1);render()'),'<span>Página '+(mailPage+1)+' / '+Math.ceil(s.mail.length/20)+'</span>',btn('Próxima','mailPage=Math.min(Math.ceil(s.mail.length/20)-1,mailPage+1);render()')):''),
-  ])
-}
+let relatorioAberto=null
 function detail(i) {
   let m = s.mail[i]
   if(!m)return toast('Relatório indisponível')
   markReport(m)
-  show(() => combatInfo(m))
+  relatorioAberto=m
+  show(() => {const [titulo,html]=combatInfo(m);return [titulo,html+(postPronto()?btn('Apagar relatório','relatorioApagar(relatorioAberto)','destructive'):'')]})
 }
 function swapCampaign() {
   localStorage.classic = localStorage.classic === '1' ? '0' : '1'
@@ -984,7 +976,8 @@ function settings() {
     '<div class="settings-group"><h3>Áudio e experiência</h3>'+
     ['fx','music'].map((k,i)=>row('<label>'+ (i?'Música':'Efeitos')+'</label>','<input aria-label="'+(i?'Música':'Efeitos')+'" type="range" min="0" max="1" step=".05" value="'+audioVolume(k,i?0:.6)+'" oninput="localStorage.'+k+'=this.value">')).join('')+
     btn('Legendas dos ícones · '+(localStorage.iconLabels==='1'?'Visíveis':'Ocultas'),'toggleIconLabels()')+
-    btn('Movimento reduzido e 30 FPS · '+(low?'Sim':'Não'),'low=!low;localStorage.low=+low;syncMenuMotion();render()')+
+    btn('Movimento reduzido e 30 FPS · '+(low?'Sim':'Não'),'low=!low;localStorage.low=+low;syncMenuMotion();syncFx();render()')+
+    btn('Efeitos visuais reduzidos · '+(localStorage.fxr==='1'?'Sim':'Não'),"localStorage.fxr=+(localStorage.fxr!=='1');syncFx();render()")+
     '<div class="row"><label>Qualidade gráfica</label><select aria-label="Qualidade gráfica" onchange="setGraphicMode(this.value)">'+[['auto','Automática'],['high','Alta'],['medium','Média'],['eco','Baixa']].map(([k,v])=>'<option value="'+k+'" '+(graphicMode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
     btn('Ciclo de luz · '+(cinematicLight?'Ativado':'Desativado'),'cinematicLight=!cinematicLight;localStorage.light=+cinematicLight;sceneBirth=performance.now();render()')+
     btn('Clima animado · '+(weatherEnabled?'Ativado':'Desativado'),'weatherEnabled=!weatherEnabled;localStorage.weather=+weatherEnabled;render()')+

@@ -16,7 +16,7 @@ assert.equal(STORY.prologo.length,4);assert.equal(STORY.capitulos.length,5)
 assert.equal(new Set(STORY.passos.map(p=>p.id)).size,STORY.passos.length)
 for(const x of [...STORY.passos,...STORY.capitulos.flatMap(c=>[c.abertura,c.conclusao])])assert.ok(STORY.personagens[x.quem],x.quem)
 const palavras=STORY.prologo.map(c=>c.titulo+' '+c.texto).join(' ').split(/\s+/).length
-assert.ok(palavras>=50&&palavras<=110,'prólogo com '+palavras+' palavras')
+assert.ok(palavras>=60&&palavras<=120,'prólogo com '+palavras+' palavras')
 const antes=JSON.stringify(w);storyView(w);assert.equal(JSON.stringify(w),antes,'storyView não muda o estado')
 assert.equal(cmd(w,'story',{op:'premio'}).error,'REQUIREMENT')
 assert.equal(cmd(w,'story',{op:'visto',id:'serraria'}).error,'INVALID')
@@ -27,7 +27,7 @@ assert.throws(()=>act(w.bots[0],'story',{op:'pular'},w))
 // Tutorial completo só com comandos e tempo simulado
 let espera=0
 const esperar=()=>{
-  const fim=Math.max(...w.jobs.filter(j=>!j.p).map(j=>j.end))
+  const fim=Math.max(w.t,...w.jobs.filter(j=>!j.p).map(j=>j.end))
   espera+=fim-w.t;simulate(w,fim);assert.ok(valid(w))
 }
 const obra=i=>{ok(w,'build',{i});esperar()}
@@ -42,11 +42,11 @@ const roteiro={
   tenda:()=>obra(16),
   muralha:()=>obra(12),
   suprimentos:()=>missoes(5),
-  acelerar:()=>{ok(w,'build',{i:0});ok(w,'boost',{i:w.jobs.find(j=>j.kind==='build').id})},
+  acelerar:()=>{ok(w,'build',{i:0});ok(w,'boost',{i:w.jobs.find(j=>j.kind==='build').id});esperar()},
   nivel2:()=>{if(w.jobs.length)esperar()},
-  melhorar:()=>obra(5),
   quartel:()=>obra(2),
   soldo:()=>missoes(6),
+  gratis:()=>{ok(w,'build',{i:5});ok(w,'finish',{i:w.jobs.find(j=>j.kind==='build').id});esperar()},
   treinar:()=>{ok(w,'train',{i:0,n:10});esperar()},
   mapa:()=>historia(w,'visto','mapa'),
   marcha:()=>{if(!w.army[0])ok(w,'aid');ok(w,'march',{p:starterWood,a:[w.army[0],0,0,0],action:'gather'})},
@@ -61,9 +61,12 @@ while(storyView(w).passo>=0){
 assert.ok(espera<=300000,'espera total de '+espera/1000+' s')
 assert.ok(storyView(w).premioDisponivel)
 assert.equal(storyView(w).tutorial,'ativo')
-const bolsa=[w.r.slice(),w.boost],premio=RULES.historia.tutorial
+// Regra mudou na 0.62.0: o prêmio do tutorial é o pacote de boas-vindas, entregue pelo correio.
+assert.deepEqual(storyView(w).premio,{itens:{...RULES.boasVindas}})
+const bolsa=JSON.stringify([w.r,w.boost,w.inventory])
 historia(w,'premio')
-assert.deepEqual(w.r,bolsa[0].map((v,k)=>v+premio.recursos[k]));assert.equal(w.boost,bolsa[1]+premio.acelerador)
+assert.equal(JSON.stringify([w.r,w.boost,w.inventory]),bolsa,'nada é creditado direto')
+assert.equal(vipView(w).nivel,1);assert.equal(postView(w).pendentes,1)
 assert.equal(storyView(w).tutorial,'concluido');assert.equal(storyView(w).premioDisponivel,false)
 assert.equal(cmd(w,'story',{op:'premio'}).error,'REQUIREMENT')
 historia(w,'retomar');historia(w,'pular')
@@ -98,6 +101,7 @@ assert.equal(cmd(w,'story',{op:'capitulo',id:'cap2'}).error,'REQUIREMENT')
   historia(n,'pular');assert.equal(storyView(n).tutorial,'pulado')
   historia(n,'retomar');assert.equal(storyView(n).tutorial,'ativo')
   assert.equal(storyView(n).passo,0)
+  assert.equal(n.post.filter(m=>m.id==='boasvindas').length,1)
 }
 
 // Recibo repetido não paga duas vezes

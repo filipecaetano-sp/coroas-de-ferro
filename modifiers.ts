@@ -3,6 +3,7 @@
 // Somas ('producao','ataque','defesa') partem de zero; fatores ('carga', 'tempo_*') multiplicam a base.
 const SOMAS={
   producao:[
+    {id:'vip',nome:'Benefício VIP',valor:s=>vipProducao(s)},
     {id:'pesquisa_economia',nome:'Pesquisa de economia',valor:s=>economyBonus(s.tech[1])},
     {id:'alianca_colheita',nome:'Aliança: colheita comum',valor:s=>.02*(s.ally?.[1]||0)},
     {id:'equipamento',nome:'Equipamento',valor:s=>gearBonus(s,2)},

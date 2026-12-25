@@ -113,7 +113,7 @@ function itemAvailability(s,d:Item,i?:number){
   }
   if(d.kind==='material')return no('Materiais são usados na Ferraria.')
   if(d.kind==='shield'){
-    if(s.jobs.some(j=>(j.kind==='out'&&hostile(j.action))||j.action==='rally'&&j.rallyHost))return no('Aguarde o término da invasão para ativar o escudo.')
+    if(s.jobs.some(j=>(j.kind==='out'&&hostile(j.action))||j.kind==='hold'&&j.action==='rally'&&(j.rallyHost||!j.capital)))return no('Aguarde o término da invasão para ativar o escudo.')
     max=Math.min(max,Math.floor((s.t+shieldLimitHours*3600000-Math.max(s.t,s.region.shield))/(d.amount*1000)))
     reason='A proteção acumulada não pode passar de 72 horas.'
   }
@@ -227,3 +227,99 @@ function rewardItem(s) {
 
 // One rotating item per day, beginning after the first 24 hours; all catalogue types obtainable without owner privileges.
 const dailyItems=['wood100','food100','stone50','speed30','iron25','supplies','speed300','xp20','medkit','repair','build900','recruit0','train900','wood500','food500','stone250','shield1','iron125','research900','heal900','march25','recruit1','military','recruit2','xp100','recruit3','shield8','sword','bow','armor','speed3600','royal','buffProd8','buffAtk1','buffDef4','tpRandom']
+
+// ---------- VIP e correio. Só a cidade do jogador tem s.vip e s.post; rivais ficam no nível 0. ----------
+const vipNivel=(s:any)=>{if(!s.vip)return 0;let n=1;for(const l of VIP.niveis)if(s.vip.pontos>=l.pontos)n=l.n;return n}
+const vipGratis=(s:any)=>{const n=vipNivel(s);return n?VIP.niveis[n-1].gratisSeg:FREE_SECONDS}
+const vipProducao=(s:any)=>{const n=vipNivel(s);return n?VIP.niveis[n-1].producao:0}
+function vipView(s:any){
+  const nivel=vipNivel(s),dados=nivel?VIP.niveis[nivel-1]:null
+  return {
+    nivel,pontos:s.vip?.pontos||0,proximo:VIP.niveis[nivel]?.pontos??null,
+    gratisSeg:vipGratis(s),producao:vipProducao(s),
+    diarioDisponivel:!!s.vip&&periodDay(s.t)>s.vip.diario,
+    diario:{...(dados?.diario||{})} as Record<string,number>,
+    historico:(s.vip?.hist||[]).map((h:any)=>({...h})),
+  }
+}
+function postAdd(s:any,m:any){
+  s.post=s.post||[]
+  if(s.post.some((x:any)=>x.id===m.id))return
+  s.post.unshift({de:'Chancelaria do vale',t:s.t,lido:false,itens:{},resgatado:false,expira:null,importante:false,...m})
+  // O excedente sai do mais antigo; presente por resgatar nunca é cortado.
+  for(let i=s.post.length-1;i>=0&&s.post.length>RULES.correio.maximo;i--)if(!postPendente(s.post[i]))s.post.splice(i,1)
+}
+const postPendente=(m:any)=>!m.resgatado&&Object.keys(m.itens).length>0
+function vipPontos(s:any,n:number,origem:string){
+  if(!s.vip||!(n>0))return
+  const antes=vipNivel(s)
+  s.vip.pontos+=n
+  s.vip.hist=[{t:s.t,pontos:n,origem},...s.vip.hist].slice(0,VIP.historico)
+  for(let l=antes+1;l<=vipNivel(s);l++)postAdd(s,{id:'vip-'+l,cat:'sistema',titulo:'VIP '+l+' alcançado',
+    texto:'Conclusão grátis até '+VIP.niveis[l-1].gratisSeg/60+' minutos e produção '+Math.round(VIP.niveis[l-1].producao*100)+'% maior.'})
+}
+// VIP 1 e pacote de boas-vindas, uma única vez por jogador. O registro VIP só nasce aqui: se já existe, o pacote
+// já foi enviado, mesmo que a narrativa tenha voltado de uma cópia anterior. O pacote é o prêmio do tutorial.
+function vipConceder(s:any){
+  const novo=!s.vip
+  if(novo)s.vip={pontos:0,diario:-1,hist:[]}
+  if(!s.story)return
+  const enviado=!novo||s.story.pacote
+  s.story.pacote=s.story.premio=true
+  if(enviado)return
+  postAdd(s,{id:'boasvindas',cat:'presentes',de:'Lady Helena',titulo:'Boas-vindas ao vale',importante:true,
+    texto:'Meu senhor, as casas fiéis enviaram mantimentos. O VIP 1 já vale para o seu reino. Guarde o Escudo da Paz para quando precisar.',
+    itens:{...RULES.boasVindas}})
+}
+function vipOrder(s:any,{op}:any){
+  check(op==='diario','INVALID')
+  check(s.vip&&periodDay(s.t)>s.vip.diario,'REQUIREMENT')
+  for(const [id,n] of Object.entries(vipView(s).diario))modifyItem(s,id,n)
+  s.vip.diario=periodDay(s.t)
+  vipPontos(s,VIP.pontos.diario,'Presente diário VIP')
+}
+// Aviso único por proteção ativada: vale pelo instante em que ela termina, não pelo ritmo da simulação.
+function postAviso(s:any){
+  const fim=s.region.shield
+  if(!s.vip||s.avisoEscudo===fim||fim<=s.t||s.t<fim-RULES.correio.avisoEscudoMs)return
+  s.avisoEscudo=fim
+  postAdd(s,{id:'escudo-'+fim,cat:'militar',de:'Sir Aldric',titulo:'A proteção está no fim',t:s.t,expira:fim,
+    texto:'O Escudo da Paz termina em menos de duas horas. Reforce a muralha ou use outro escudo.'})
+}
+function postView(s:any){
+  const mensagens=(s.post||[]).filter((m:any)=>m.expira===null||m.expira>s.t||postPendente(m))
+    .map((m:any)=>({...m,itens:{...m.itens}})).sort((a:any,b:any)=>b.t-a.t)
+  return {mensagens,naoLidas:mensagens.filter((m:any)=>!m.lido).length,pendentes:mensagens.filter(postPendente).length}
+}
+const postCabe=(s:any,m:any)=>Object.entries(m.itens).every(([id,n]:any)=>itemCount(s,id)+n<=itemLimit)
+function postColetar(s:any,m:any){
+  for(const [id,n] of Object.entries(m.itens) as any)modifyItem(s,id,n)
+  m.resgatado=true;m.lido=true
+}
+function postOrder(s:any,d:any){
+  const {op,id}=d,lista:any[]=s.post||[]
+  if(op==='apagarRelatorio'){
+    const i=s.mail.findIndex((m:any)=>m.t===d.t&&m.id===d.id&&m.title===d.titulo)
+    check(i>=0,'INVALID');s.mail.splice(i,1);return
+  }
+  if(op==='lerTudo'){for(const m of lista)m.lido=true;return}
+  if(op==='apagarLidas'){s.post=lista.filter(m=>!m.lido||postPendente(m));return}
+  if(op==='coletarTudo'){
+    check(lista.some(postPendente),'EMPTY')
+    let n=0
+    for(const m of lista)if(postPendente(m)&&postCabe(s,m)){postColetar(s,m);n++}
+    check(n>0,'ITEM_LIMIT');return
+  }
+  const m=lista.find(x=>x.id===id)
+  check(m,'INVALID')
+  if(op==='ler')m.lido=true
+  else if(op==='coletar'){check(postPendente(m),'REQUIREMENT');check(postCabe(s,m),'ITEM_LIMIT');postColetar(s,m)}
+  else if(op==='apagar'){check(!postPendente(m),'REQUIREMENT');s.post=lista.filter(x=>x!==m)}
+  else check(false,'INVALID')
+}
+const validVip=(v:any)=>!!v&&Number.isSafeInteger(v.pontos)&&v.pontos>=0&&Number.isSafeInteger(v.diario)&&v.diario>=-1&&
+  Array.isArray(v.hist)&&v.hist.every((h:any)=>h&&Number.isSafeInteger(h.t)&&Number.isSafeInteger(h.pontos)&&typeof h.origem==='string')
+const validMensagem=(m:any)=>!!m&&['id','de','titulo','texto'].every(k=>typeof m[k]==='string')&&['sistema','presentes','militar'].includes(m.cat)&&
+  Number.isSafeInteger(m.t)&&(m.expira===null||Number.isSafeInteger(m.expira))&&['lido','resgatado','importante'].every(k=>typeof m[k]==='boolean')&&
+  !!m.itens&&typeof m.itens==='object'&&!Array.isArray(m.itens)&&Object.entries(m.itens).every(([k,n]:any)=>Object.hasOwn(itemsById,k)&&Number.isSafeInteger(n)&&n>0&&n<=itemLimit)
+const validPost=(p:any)=>Array.isArray(p)&&p.every(validMensagem)&&new Set(p.map((m:any)=>m.id)).size===p.length

@@ -111,6 +111,24 @@ function hoste(g,y,n,h,cor,seed){semente=seed;g.save();g.fillStyle=cor;g.strokeS
   g.save();g.translate(x,b);g.rotate(inc);g.lineWidth=a*.02;g.beginPath();g.moveTo(a*.16,-a*.1);g.lineTo(a*.2,-a*1.25-rnd()*a*.3);g.stroke()
   g.beginPath();g.moveTo(-a*.2,a*.2);g.quadraticCurveTo(-a*.2,-a*.38,0,-a*.4);g.quadraticCurveTo(a*.2,-a*.38,a*.2,a*.2);g.fill();g.beginPath();g.arc(0,-a*.48,a*.1,0,7);g.fill();g.beginPath();g.moveTo(-a*.1,-a*.52);g.quadraticCurveTo(0,-a*.68,a*.1,-a*.52);g.fill();g.restore()}
   g.fillRect(0,y+h*.3,W,H);g.restore()}
+// Coroa de ferro: um só aro, partido por uma fenda irregular; as metades se afastam na queda.
+function coroa(g,x,y,e){g.save();g.translate(x,y);g.scale(e,e);g.lineJoin='round'
+  const corpo=()=>{g.beginPath();g.moveTo(-84,34);g.lineTo(-90,-30);g.quadraticCurveTo(-70,-12,-60,-8);g.lineTo(-48,-50);g.quadraticCurveTo(-34,-14,-22,-10);g.lineTo(0,-64);g.quadraticCurveTo(12,-18,22,-10);g.lineTo(48,-50);g.quadraticCurveTo(52,-14,60,-8);g.quadraticCurveTo(74,-14,90,-30);g.lineTo(84,34);g.quadraticCurveTo(0,54,-84,34);g.closePath()}
+  const metade=(lado)=>{g.save();g.translate(lado*15,lado>0?16:0);g.rotate(lado*.13)
+    g.beginPath();g.moveTo(lado*130,-90);g.lineTo(6,-90);g.lineTo(-4,-34);g.lineTo(12,-10);g.lineTo(-8,14);g.lineTo(7,34);g.lineTo(-2,70);g.lineTo(lado*130,70);g.closePath();g.clip()
+    corpo();g.fillStyle=degrade(g,0,0,[[0,'#b7955a'],[.22,'#5a4a34'],[.5,'#2a241c'],[.8,'#4a3b27'],[1,'#1a140e']],-90,90);g.fill();g.lineWidth=2.2;g.strokeStyle='#d8b877';g.stroke()
+    g.save();g.clip();g.fillStyle='rgba(20,14,8,.7)';g.fillRect(-90,12,180,24);g.strokeStyle='#c9a45e';g.lineWidth=2;for(const yy of [10,36]){g.beginPath();g.moveTo(-86,yy);g.quadraticCurveTo(0,yy+18,86,yy);g.stroke()}
+    for(const [px,cor] of [[-60,'#6e2420'],[-28,'#27405c'],[28,'#27405c'],[60,'#6e2420']]){const py=29+8*(1-px*px/7000);g.fillStyle=cor;g.beginPath();g.moveTo(px,py-9);g.lineTo(px+6,py);g.lineTo(px,py+9);g.lineTo(px-6,py);g.closePath();g.fill();g.lineWidth=1.2;g.strokeStyle='#e8cc8a';g.stroke()}g.restore()
+    for(const [px,py] of [[-90,-30],[-48,-50],[0,-64],[48,-50],[90,-30]]){g.fillStyle='#d8b877';g.beginPath();g.arc(px,py,4.5,0,7);g.fill()}
+    g.restore()}
+  brilho(g,0,4,70,'255,200,120',.8);metade(-1);metade(1)
+  g.restore();semente=33;for(let i=0;i<44;i++){const px=x+(rnd()-.5)*70*e,py=y+rnd()*170*e,r=1+rnd()*3.4;g.fillStyle='rgba(235,190,110,'+(.25+rnd()*.6)+')';g.beginPath();g.moveTo(px,py-r*2);g.lineTo(px+r,py);g.lineTo(px,py+r);g.lineTo(px-r*.6,py);g.fill()}}
+// Estandarte em haste; rasgado quando tomado.
+function estandarte(g,x,base,h,cor,emblema,seed,rasgado){semente=seed;g.save();const w=h*.34,topo=base-h
+  g.strokeStyle='#1a1008';g.lineWidth=Math.max(3,h*.022);g.beginPath();g.moveTo(x,base);g.lineTo(x,topo-h*.05);g.stroke()
+  g.beginPath();g.moveTo(x,topo);g.lineTo(x+w,topo+h*.04);g.lineTo(x+w*.94,topo+h*.5);if(rasgado)for(let i=4;i>=0;i--)g.lineTo(x+w*(i/5+.04),topo+h*(.3+rnd()*.24));else g.lineTo(x+w*.5,topo+h*.4);g.lineTo(x,topo+h*.5);g.closePath()
+  g.fillStyle=degrade(g,0,0,[[0,cor],[.5,cor],[1,'#0b0806']],x,x+w);g.fill();g.lineWidth=2;g.strokeStyle=emblema;g.globalAlpha=.7;g.stroke()
+  g.fillStyle=emblema;g.beginPath();g.moveTo(x+w*.25,topo+h*.22);g.lineTo(x+w*.3,topo+h*.12);g.lineTo(x+w*.42,topo+h*.18);g.lineTo(x+w*.5,topo+h*.09);g.lineTo(x+w*.58,topo+h*.18);g.lineTo(x+w*.7,topo+h*.12);g.lineTo(x+w*.75,topo+h*.22);g.fill();g.restore()}
 const CENAS={
  // Amanhecer sobre a capital da antiga coroa.
  loading_1(g){semente=11
@@ -152,7 +170,7 @@ const CENAS={
   brilho(g,368,860,230,'255,140,50',.2);nevoa(g,880,210,'96,118,166',.55,27)
   serra(g,{y:1180,amp:90,topo:'#0a0d14',base:'#050609',seed:61,escala:2.4});pinheiros(g,1185,85,'#06080d',130,60,150,13)
   fagulhas(g,34,660,1150,'255,170,80',4);vinheta(g,.66)},
- // I. A coroa unida: o palácio sob a luz de ouro.
+ // I. A queda da Coroa de Ferro: o aro partido sobre o palácio do antigo reino.
  prologo_1(g){semente=41
   ceu(g,[[0,'#31222a'],[.2,'#93603e'],[.36,'#f2c77e'],[.5,'#e7b373'],[1,'#2a1c10']])
   nuvens(g,{y:-10,h:520,cor:[255,224,160],sombra:[118,76,62],alfa:.85,corte:.46,seed:51})
@@ -162,8 +180,9 @@ const CENAS={
   k.globalCompositeOperation='source-atop';k.fillStyle=degrade(k,0,0,[[0,'rgba(255,180,60,.42)'],[.5,'rgba(255,200,110,.1)'],[1,'rgba(70,30,20,.45)']],0,w);k.fillRect(0,0,w,h)
   k.fillStyle=degrade(k,0,h,[[0,'rgba(255,215,150,.15)'],[.6,'rgba(0,0,0,0)'],[.95,'rgba(30,16,6,.8)']]);k.fillRect(0,0,w,h)
   g.drawImage(t,(W-w)/2,330);nevoa(g,890,260,'226,176,110',.65,18)
-  serra(g,{y:1170,amp:80,topo:'#2c1c0e',base:'#120b05',seed:57,escala:2.5,luz:'240,180,90'});aves(g,190,250,10,15,'rgba(70,40,24,.85)');fagulhas(g,70,200,1100,'255,214,130',16);vinheta(g,.62)},
- // II. A queda: capital em chamas e a hoste às portas.
+  serra(g,{y:1170,amp:80,topo:'#2c1c0e',base:'#120b05',seed:57,escala:2.5,luz:'240,180,90'});tom(g,'#4a2418','multiply',.38);brilho(g,360,300,330,'255,190,110',.7)
+  coroa(g,360,330,1.55);aves(g,190,250,10,15,'rgba(40,22,14,.85)');fagulhas(g,90,200,1100,'255,184,100',16);vinheta(g,.66)},
+ // II. Os reinos fragmentados: três estandartes rivais diante da capital em chamas.
  prologo_2(g){semente=51
   ceu(g,[[0,'#0e0807'],[.22,'#3a1610'],[.4,'#a2391a'],[.5,'#d46a24'],[1,'#0c0605']])
   nuvens(g,{y:-30,h:640,cor:[212,92,44],sombra:[24,12,12],alfa:1,corte:.42,seed:63,sy:8})
@@ -181,9 +200,31 @@ const CENAS={
   for(const [x,y,s] of focos.slice(0,6)){for(let i=0;i<34;i++){const f=i/34,px=x+f*f*200*s+(rnd()-.5)*40*(1+f*3),py=y-40-f*520*s,r=(14+f*78)*s,d=g.createRadialGradient(px-r*.25,py+r*.2,0,px,py,r);d.addColorStop(0,'rgba('+(f<.25?'96,40,22':'34,22,22')+','+(.42*(1-f*.7))+')');d.addColorStop(1,'rgba(20,12,12,0)');g.fillStyle=d;g.beginPath();g.arc(px,py,r,0,7);g.fill()}}
   nevoa(g,900,220,'150,62,30',.6,29)
   hoste(g,1050,60,80,'#2a0f09',71);hoste(g,1150,40,135,'#0e0504',73);
-  fagulhas(g,150,120,1200,'255,150,60',19);vinheta(g,.66)},
- // III. O vale esquecido: um salão de madeira, fumaça e uma fogueira.
- prologo_3(g){semente=61
+  for(const [x,y,c,e,s] of [[96,1040,'#6d1f1c','#e0b56a',3],[360,985,'#1f3553','#cfd8e6',5],[628,1045,'#24452c','#d8c27a',7]])estandarte(g,x,y,300,c,e,s,false)
+  fagulhas(g,120,120,1200,'255,150,60',19);vinheta(g,.66)},
+ // III. O despertar das tribos orcs: montanhas, fogueiras e uma fortaleza tomada (sem figuras).
+ prologo_3(g){semente=91
+  ceu(g,[[0,'#06090f'],[.24,'#141d26'],[.4,'#33382c'],[.48,'#6a4a2a'],[1,'#07080a']])
+  nuvens(g,{y:-20,h:600,cor:[126,134,104],sombra:[14,20,24],alfa:.95,corte:.45,sy:8,seed:131})
+  brilho(g,600,170,230,'178,206,168',.45);g.fillStyle='#cfdcc2';g.beginPath();g.arc(600,170,30,0,7);g.fill()
+  serra(g,{y:600,amp:230,topo:'#1c2730',base:'#2c322e',seed:133,escala:1.8,luz:'170,190,160'});nevoa(g,520,190,'112,110,88',.7,7)
+  serra(g,{y:720,amp:150,topo:'#10171b',base:'#171b16',seed:137,escala:2.8,luz:'190,130,70'})
+  semente=17;for(let i=0;i<46;i++){const x=rnd()*W,y=640+rnd()*150,s=.3+rnd()*.7;brilho(g,x,y,26*s,'255,128,40',.85);brilho(g,x,y,6*s,'255,220,150',1)}
+  nevoa(g,700,170,'120,80,52',.55,11)
+  // Penhasco e fortaleza abandonada em silhueta, tomada pelas chamas.
+  g.fillStyle='#090b0b';g.beginPath();g.moveTo(-10,1090);g.bezierCurveTo(130,960,150,900,230,890);g.lineTo(520,884);g.bezierCurveTo(600,910,640,1010,740,1050);g.lineTo(740,H);g.lineTo(-10,H);g.fill()
+  const torre=(x,y,w,h,quebrada)=>{g.fillStyle='#0b0d0e';g.beginPath();g.moveTo(x,y);g.lineTo(x+w*.08,y-h);if(quebrada){g.lineTo(x+w*.3,y-h-22);g.lineTo(x+w*.48,y-h+14);g.lineTo(x+w*.66,y-h-6);g.lineTo(x+w*.92,y-h+30)}else{for(let k=0;k<5;k++){const a=x+w*.08+k*w*.168;g.lineTo(a,y-h-(k%2?0:18));g.lineTo(a+w*.168,y-h-(k%2?0:18))}}g.lineTo(x+w,y);g.fill()
+    g.strokeStyle='rgba(255,140,60,.45)';g.lineWidth=2;g.beginPath();g.moveTo(x+1,y);g.lineTo(x+w*.08+1,y-h);g.stroke()}
+  torre(200,900,92,250,false);torre(440,896,100,200,true);torre(300,898,130,150,true);torre(540,930,60,130,false)
+  g.fillStyle='#0b0d0e';g.fillRect(236,812,320,92);for(let x=240;x<550;x+=34)g.fillRect(x,798,20,16)
+  semente=23;for(const [x,y,s] of [[246,720,1],[344,812,.7],[388,800,.6],[492,780,.9],[566,862,.6]]){brilho(g,x,y,56*s,'255,110,30',.9);g.fillStyle='#ffc56a';g.fillRect(x-4*s,y-9*s,8*s,18*s)}
+  g.fillStyle='#160c08';g.beginPath();g.moveTo(352,904);g.lineTo(352,862);g.quadraticCurveTo(378,836,404,862);g.lineTo(404,904);g.fill();brilho(g,378,890,110,'255,120,40',.6)
+  estandarte(g,246,652,120,'#3b1712','#8a7a5a',41,true);estandarte(g,478,698,110,'#2b2a20','#8a7a5a',43,true)
+  for(const [x,y,s] of [[120,1060,1.3],[596,1090,1.1],[356,1010,.7]]){brilho(g,x,y,150*s,'255,112,28',.85);for(let i=0;i<14;i++){const px=x+(rnd()-.5)*34*s,hh=(20+rnd()*46)*s;g.fillStyle='rgba(255,'+(110+rnd()*110|0)+',30,.78)';g.beginPath();g.moveTo(px-8*s,y);g.quadraticCurveTo(px-5*s,y-hh*.5,px+(rnd()-.5)*10*s,y-hh);g.quadraticCurveTo(px+9*s,y-hh*.4,px+8*s,y);g.fill()}}
+  estandarte(g,92,1150,330,'#4a1410','#b89a64',47,true);estandarte(g,646,1190,280,'#22251c','#b89a64',49,true)
+  pinheiros(g,1225,90,'#040605',70,80,190,19);aves(g,210,280,9,27,'rgba(8,10,12,.9)');fagulhas(g,110,500,1180,'255,150,60',37);vinheta(g,.64)},
+ // IV. A chegada ao vale: o novo governante diante do salão de madeira, ao amanhecer.
+ prologo_4(g){semente=61
   ceu(g,[[0,'#141a2c'],[.24,'#3d4766'],[.38,'#a77b73'],[.46,'#d9a079'],[1,'#10140e']])
   nuvens(g,{y:0,h:500,cor:[240,178,140],sombra:[52,56,86],alfa:.85,corte:.5,seed:81})
   brilho(g,110,520,400,'255,180,110',.65)
@@ -201,21 +242,7 @@ const CENAS={
   brilho(g,168,978,190,'255,140,40',.7);for(let i=0;i<14;i++){const x=168+(rnd()-.5)*30,hh=16+rnd()*34;g.fillStyle='rgba(255,'+(130+rnd()*110|0)+',40,.75)';g.beginPath();g.moveTo(x-7,986);g.quadraticCurveTo(x-4,986-hh*.5,x+(rnd()-.5)*8,986-hh);g.quadraticCurveTo(x+8,986-hh*.4,x+7,986);g.fill()}
   g.strokeStyle='#1d1008';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(144,994);g.lineTo(194,982);g.moveTo(146,981);g.lineTo(192,996);g.stroke()
   serra(g,{y:1210,amp:100,topo:'#0b100a',base:'#050704',seed:91,escala:2});pinheiros(g,1220,96,'#070b07',90,90,200,29)
-  aves(g,530,300,7,21,'rgba(26,22,34,.8)');fagulhas(g,30,760,1010,'255,180,90',23);vinheta(g,.66)},
- // IV. A nova coroa: o castelo renasce ao nascer do sol.
- prologo_4(g){semente=71
-  ceu(g,[[0,'#1b2440'],[.24,'#5c5a7a'],[.4,'#e29a62'],[.5,'#ffd08a'],[1,'#1d160e']])
-  nuvens(g,{y:-10,h:540,cor:[255,206,140],sombra:[62,56,92],alfa:.92,corte:.48,seed:101})
-  brilho(g,250,590,560,'255,214,130',1);raios(g,250,600,'255,224,160',.15,24,[-3.14,0],1000);brilho(g,250,590,90,'255,244,214',1)
-  serra(g,{y:660,amp:130,topo:'#8a6468',base:'#b0806a',seed:103,escala:2.2,luz:'255,224,170'});nevoa(g,570,190,'255,204,146',.8,5)
-  serra(g,{y:750,amp:90,topo:'#4a3c44',base:'#66503e',seed:107,escala:3.2,luz:'255,200,130'});nevoa(g,680,150,'240,190,140',.7,9)
-  // A própria cidade aos pés do castelo, mergulhada na névoa.
-  const c=cidadeViva(),k=c.width/2240,t=tela(W,560),q=t.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,(-700+1120)*k,(-500+1340)*k,1400*k,1400*k*560/W*.99,0,0,W,560)
-  q.globalCompositeOperation='source-atop';q.fillStyle='rgba(70,36,38,.45)';q.fillRect(0,0,W,560);q.globalCompositeOperation='destination-in';q.fillStyle=degrade(q,0,200,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,1)']]);q.fillRect(0,0,W,560);g.drawImage(t,0,740)
-  nevoa(g,750,210,'255,196,140',.85,47)
-  figura(g,recorte(IM.castelos,CASTELO.pedra),374,975,520,{amb:'rgba(64,30,40,.3)',luz:'rgba(255,200,110,.55)',sombra:.7})
-  nevoa(g,930,220,'226,160,120',.55,53)
-  aves(g,530,330,11,31,'rgba(60,34,30,.85)');fagulhas(g,80,300,1150,'255,214,140',29);vinheta(g,.6)},
+  brilho(g,60,540,460,'255,206,130',.75);raios(g,40,520,'255,218,150',.11,14,[-.3,.9]);aves(g,530,300,7,21,'rgba(26,22,34,.8)');fagulhas(g,30,760,1010,'255,180,90',23);vinheta(g,.66)},
 }
 async function pintar(id,q){const c=tela(W,H),g=c.getContext('2d');g.imageSmoothingQuality='high';CENAS[id](g);return c.toDataURL('image/webp',q)}
 async function miniatura(src,w,h,q){const i=new Image();i.src=src;await i.decode();const c=tela(w,h),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,w,h);return c.toDataURL('image/webp',q)}

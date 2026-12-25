@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-25.1';
+const RULES_VERSION = '2026-12-25.2';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -303,15 +303,6 @@ const RULES = deepFreeze({
     },
     historia: {
         comidaPrimeiraFazenda: 350,
-        tutorial: {
-            recursos: [
-                1000,
-                1000,
-                250,
-                0
-            ],
-            acelerador: 5
-        },
         capitulos: [
             {
                 recursos: [
@@ -359,6 +350,167 @@ const RULES = deepFreeze({
                 acelerador: 10
             }
         ]
+    },
+    vip: {
+        niveis: [
+            {
+                n: 1,
+                pontos: 0,
+                gratisSeg: 300,
+                producao: .02,
+                diario: {
+                    speed300: 1
+                }
+            },
+            {
+                n: 2,
+                pontos: 100,
+                gratisSeg: 360,
+                producao: .03,
+                diario: {
+                    speed300: 1,
+                    wood100: 1
+                }
+            },
+            {
+                n: 3,
+                pontos: 300,
+                gratisSeg: 420,
+                producao: .04,
+                diario: {
+                    speed300: 1,
+                    wood100: 1,
+                    food100: 1
+                }
+            },
+            {
+                n: 4,
+                pontos: 700,
+                gratisSeg: 480,
+                producao: .05,
+                diario: {
+                    speed300: 2,
+                    wood100: 2,
+                    food100: 2
+                }
+            },
+            {
+                n: 5,
+                pontos: 1500,
+                gratisSeg: 600,
+                producao: .06,
+                diario: {
+                    speed300: 2,
+                    wood500: 1,
+                    food500: 1
+                }
+            },
+            {
+                n: 6,
+                pontos: 3000,
+                gratisSeg: 720,
+                producao: .07,
+                diario: {
+                    speed300: 2,
+                    wood500: 1,
+                    food500: 1,
+                    stone250: 1
+                }
+            },
+            {
+                n: 7,
+                pontos: 6000,
+                gratisSeg: 840,
+                producao: .08,
+                diario: {
+                    speed300: 3,
+                    wood500: 2,
+                    food500: 2,
+                    stone250: 1
+                }
+            },
+            {
+                n: 8,
+                pontos: 12000,
+                gratisSeg: 960,
+                producao: .09,
+                diario: {
+                    speed300: 3,
+                    wood500: 2,
+                    food500: 2,
+                    stone250: 1,
+                    iron125: 1
+                }
+            },
+            {
+                n: 9,
+                pontos: 24000,
+                gratisSeg: 1080,
+                producao: .1,
+                diario: {
+                    speed3600: 1,
+                    wood500: 3,
+                    food500: 3,
+                    stone250: 2,
+                    iron125: 1
+                }
+            },
+            {
+                n: 10,
+                pontos: 48000,
+                gratisSeg: 1200,
+                producao: .12,
+                diario: {
+                    speed3600: 1,
+                    speed300: 2,
+                    wood2500: 1,
+                    food2500: 1,
+                    stone250: 2,
+                    iron125: 2
+                }
+            }
+        ],
+        pontos: {
+            missao: 5,
+            meta: 40,
+            capitulo: [
+                100,
+                150,
+                200,
+                300,
+                400
+            ],
+            diario: 20,
+            atividade: [
+                20,
+                30,
+                50
+            ],
+            semana: [
+                50,
+                100,
+                150
+            ]
+        },
+        historico: 30
+    },
+    correio: {
+        maximo: 60,
+        avisoEscudoMs: 7200000
+    },
+    boasVindas: {
+        wood500: 4,
+        food500: 4,
+        stone250: 2,
+        iron125: 2,
+        speed30: 5,
+        speed300: 4,
+        build900: 2,
+        speed3600: 1,
+        shield24: 1,
+        recruit0: 2,
+        xp20: 2,
+        supplies: 1
     },
     protecao: {
         casteloMinimo: 8,
@@ -433,6 +585,7 @@ const RULES = deepFreeze({
         regeneracaoMs: 7200000
     }
 });
+const VIP = RULES.vip;
 const MAX_LEVEL = 40;
 const ECONOMY = Object.freeze({
     revision: 2,
@@ -978,7 +1131,7 @@ costs.forEach((c, i)=>{
 });
 const FREE_SECONDS = 300;
 function freeFinish(s, j) {
-    return !!j && (j.kind === 'build' || j.kind === 'tech') && j.start <= s.t && j.end > s.t && j.end - s.t <= FREE_SECONDS * 1000;
+    return !!j && (j.kind === 'build' || j.kind === 'tech') && j.start <= s.t && j.end > s.t && j.end - s.t <= vipGratis(s) * 1000;
 }
 const GOALS = [
     {
@@ -5021,6 +5174,7 @@ function migrate(w) {
         }
         if (missing && w.cup.done && w.cup.winner >= 0) crownCourt(w, w.cup.winner);
         if (w.story === undefined && Array.isArray(w.levels) && Array.isArray(w.jobs) && Array.isArray(w.ledger)) w.story = storyFrom(w);
+        if (w.vip === undefined && w.story && (w.story.tutorial !== 'ativo' || w.story.premio)) vipConceder(w);
     }
     return w;
 }
@@ -7310,7 +7464,7 @@ function itemAvailability(s, d, i) {
     }
     if (d.kind === 'material') return no('Materiais são usados na Ferraria.');
     if (d.kind === 'shield') {
-        if (s.jobs.some((j)=>j.kind === 'out' && hostile(j.action) || j.action === 'rally' && j.rallyHost)) return no('Aguarde o término da invasão para ativar o escudo.');
+        if (s.jobs.some((j)=>j.kind === 'out' && hostile(j.action) || j.kind === 'hold' && j.action === 'rally' && (j.rallyHost || !j.capital))) return no('Aguarde o término da invasão para ativar o escudo.');
         max = Math.min(max, Math.floor((s.t + shieldLimitHours * 3600000 - Math.max(s.t, s.region.shield)) / (d.amount * 1000)));
         reason = 'A proteção acumulada não pode passar de 72 horas.';
     }
@@ -7513,6 +7667,189 @@ const dailyItems = [
     'buffDef4',
     'tpRandom'
 ];
+const vipNivel = (s)=>{
+    if (!s.vip) return 0;
+    let n = 1;
+    for (const l of VIP.niveis)if (s.vip.pontos >= l.pontos) n = l.n;
+    return n;
+};
+const vipGratis = (s)=>{
+    const n = vipNivel(s);
+    return n ? VIP.niveis[n - 1].gratisSeg : FREE_SECONDS;
+};
+const vipProducao = (s)=>{
+    const n = vipNivel(s);
+    return n ? VIP.niveis[n - 1].producao : 0;
+};
+function vipView(s) {
+    const nivel = vipNivel(s), dados = nivel ? VIP.niveis[nivel - 1] : null;
+    return {
+        nivel,
+        pontos: s.vip?.pontos || 0,
+        proximo: VIP.niveis[nivel]?.pontos ?? null,
+        gratisSeg: vipGratis(s),
+        producao: vipProducao(s),
+        diarioDisponivel: !!s.vip && periodDay(s.t) > s.vip.diario,
+        diario: {
+            ...dados?.diario || {}
+        },
+        historico: (s.vip?.hist || []).map((h)=>({
+                ...h
+            }))
+    };
+}
+function postAdd(s, m) {
+    s.post = s.post || [];
+    if (s.post.some((x)=>x.id === m.id)) return;
+    s.post.unshift({
+        de: 'Chancelaria do vale',
+        t: s.t,
+        lido: false,
+        itens: {},
+        resgatado: false,
+        expira: null,
+        importante: false,
+        ...m
+    });
+    for(let i = s.post.length - 1; i >= 0 && s.post.length > RULES.correio.maximo; i--)if (!postPendente(s.post[i])) s.post.splice(i, 1);
+}
+const postPendente = (m)=>!m.resgatado && Object.keys(m.itens).length > 0;
+function vipPontos(s, n, origem) {
+    if (!s.vip || !(n > 0)) return;
+    const antes = vipNivel(s);
+    s.vip.pontos += n;
+    s.vip.hist = [
+        {
+            t: s.t,
+            pontos: n,
+            origem
+        },
+        ...s.vip.hist
+    ].slice(0, VIP.historico);
+    for(let l = antes + 1; l <= vipNivel(s); l++)postAdd(s, {
+        id: 'vip-' + l,
+        cat: 'sistema',
+        titulo: 'VIP ' + l + ' alcançado',
+        texto: 'Conclusão grátis até ' + VIP.niveis[l - 1].gratisSeg / 60 + ' minutos e produção ' + Math.round(VIP.niveis[l - 1].producao * 100) + '% maior.'
+    });
+}
+function vipConceder(s) {
+    const novo = !s.vip;
+    if (novo) s.vip = {
+        pontos: 0,
+        diario: -1,
+        hist: []
+    };
+    if (!s.story) return;
+    const enviado = !novo || s.story.pacote;
+    s.story.pacote = s.story.premio = true;
+    if (enviado) return;
+    postAdd(s, {
+        id: 'boasvindas',
+        cat: 'presentes',
+        de: 'Lady Helena',
+        titulo: 'Boas-vindas ao vale',
+        importante: true,
+        texto: 'Meu senhor, as casas fiéis enviaram mantimentos. O VIP 1 já vale para o seu reino. Guarde o Escudo da Paz para quando precisar.',
+        itens: {
+            ...RULES.boasVindas
+        }
+    });
+}
+function vipOrder(s, { op }) {
+    check(op === 'diario', 'INVALID');
+    check(s.vip && periodDay(s.t) > s.vip.diario, 'REQUIREMENT');
+    for (const [id, n] of Object.entries(vipView(s).diario))modifyItem(s, id, n);
+    s.vip.diario = periodDay(s.t);
+    vipPontos(s, VIP.pontos.diario, 'Presente diário VIP');
+}
+function postAviso(s) {
+    const fim = s.region.shield;
+    if (!s.vip || s.avisoEscudo === fim || fim <= s.t || s.t < fim - RULES.correio.avisoEscudoMs) return;
+    s.avisoEscudo = fim;
+    postAdd(s, {
+        id: 'escudo-' + fim,
+        cat: 'militar',
+        de: 'Sir Aldric',
+        titulo: 'A proteção está no fim',
+        t: s.t,
+        expira: fim,
+        texto: 'O Escudo da Paz termina em menos de duas horas. Reforce a muralha ou use outro escudo.'
+    });
+}
+function postView(s) {
+    const mensagens = (s.post || []).filter((m)=>m.expira === null || m.expira > s.t || postPendente(m)).map((m)=>({
+            ...m,
+            itens: {
+                ...m.itens
+            }
+        })).sort((a, b)=>b.t - a.t);
+    return {
+        mensagens,
+        naoLidas: mensagens.filter((m)=>!m.lido).length,
+        pendentes: mensagens.filter(postPendente).length
+    };
+}
+const postCabe = (s, m)=>Object.entries(m.itens).every(([id, n])=>itemCount(s, id) + n <= itemLimit);
+function postColetar(s, m) {
+    for (const [id, n] of Object.entries(m.itens))modifyItem(s, id, n);
+    m.resgatado = true;
+    m.lido = true;
+}
+function postOrder(s, d) {
+    const { op, id } = d, lista = s.post || [];
+    if (op === 'apagarRelatorio') {
+        const i = s.mail.findIndex((m)=>m.t === d.t && m.id === d.id && m.title === d.titulo);
+        check(i >= 0, 'INVALID');
+        s.mail.splice(i, 1);
+        return;
+    }
+    if (op === 'lerTudo') {
+        for (const m of lista)m.lido = true;
+        return;
+    }
+    if (op === 'apagarLidas') {
+        s.post = lista.filter((m)=>!m.lido || postPendente(m));
+        return;
+    }
+    if (op === 'coletarTudo') {
+        check(lista.some(postPendente), 'EMPTY');
+        let n = 0;
+        for (const m of lista)if (postPendente(m) && postCabe(s, m)) {
+            postColetar(s, m);
+            n++;
+        }
+        check(n > 0, 'ITEM_LIMIT');
+        return;
+    }
+    const m = lista.find((x)=>x.id === id);
+    check(m, 'INVALID');
+    if (op === 'ler') m.lido = true;
+    else if (op === 'coletar') {
+        check(postPendente(m), 'REQUIREMENT');
+        check(postCabe(s, m), 'ITEM_LIMIT');
+        postColetar(s, m);
+    } else if (op === 'apagar') {
+        check(!postPendente(m), 'REQUIREMENT');
+        s.post = lista.filter((x)=>x !== m);
+    } else check(false, 'INVALID');
+}
+const validVip = (v)=>!!v && Number.isSafeInteger(v.pontos) && v.pontos >= 0 && Number.isSafeInteger(v.diario) && v.diario >= -1 && Array.isArray(v.hist) && v.hist.every((h)=>h && Number.isSafeInteger(h.t) && Number.isSafeInteger(h.pontos) && typeof h.origem === 'string');
+const validMensagem = (m)=>!!m && [
+        'id',
+        'de',
+        'titulo',
+        'texto'
+    ].every((k)=>typeof m[k] === 'string') && [
+        'sistema',
+        'presentes',
+        'militar'
+    ].includes(m.cat) && Number.isSafeInteger(m.t) && (m.expira === null || Number.isSafeInteger(m.expira)) && [
+        'lido',
+        'resgatado',
+        'importante'
+    ].every((k)=>typeof m[k] === 'boolean') && !!m.itens && typeof m.itens === 'object' && !Array.isArray(m.itens) && Object.entries(m.itens).every(([k, n])=>Object.hasOwn(itemsById, k) && Number.isSafeInteger(n) && n > 0 && n <= itemLimit);
+const validPost = (p)=>Array.isArray(p) && p.every(validMensagem) && new Set(p.map((m)=>m.id)).size === p.length;
 const dailyTasks = [
     [
         'Recolher produção',
@@ -7761,6 +8098,7 @@ function claimActivity(s, weekly, i) {
     for (const [id, n] of Object.entries(prize))check(itemCount(s, id) + n <= itemLimit, 'ITEM_LIMIT');
     for (const [id, n] of Object.entries(prize))modifyItem(s, id, n);
     flags[i] = true;
+    vipPontos(s, (weekly ? VIP.pontos.semana : VIP.pontos.atividade)[i], weekly ? 'Atividade semanal' : 'Atividade diária');
     addLordXP(s, (weekly ? 80 : 30) * (i + 1));
 }
 const formations = [
@@ -8077,6 +8415,11 @@ function findTargets(s, type, level = 0, limit = 6) {
 }
 const SOMAS = {
     producao: [
+        {
+            id: 'vip',
+            nome: 'Benefício VIP',
+            valor: (s)=>vipProducao(s)
+        },
         {
             id: 'pesquisa_economia',
             nome: 'Pesquisa de economia',
@@ -11632,6 +11975,7 @@ function act(s, type, payload, w = s) {
                     [m.item]: Math.min(itemLimit, (s.inventory?.[m.item] || 0) + m.qtd)
                 };
                 credit(s, m.recursos, 'Meta do reino');
+                vipPontos(s, VIP.pontos.meta, 'Meta do reino');
                 break;
             }
         case 'promote':
@@ -11824,6 +12168,7 @@ function act(s, type, payload, w = s) {
             s.boost = Math.min(itemLimit, s.boost + 1);
             rewardItem(s);
             credit(s, missionReward(s), 'Missão');
+            vipPontos(s, VIP.pontos.missao, 'Missão');
             addLordXP(s, s.reward > 19 ? 100 : 40);
             break;
         case 'pending':
@@ -11844,6 +12189,14 @@ function act(s, type, payload, w = s) {
                 if (troops) s.army[0] += troops;
                 break;
             }
+        case 'vip':
+            check(s === w, 'FORBIDDEN');
+            vipOrder(s, payload);
+            break;
+        case 'post':
+            check(s === w, 'FORBIDDEN');
+            postOrder(s, payload);
+            break;
         case 'story':
             check(s === w, 'FORBIDDEN');
             storyOrder(s, payload);
@@ -11852,6 +12205,7 @@ function act(s, type, payload, w = s) {
             throw Error('INVALID');
     }
     if (type === 'boost' || type === 'finish' || type === 'useItem' && itemsById[item].kind === 'speed') storyMark(s, 'acelerar');
+    if (type === 'finish') storyMark(s, 'gratis');
     storySync(s);
     s.v++;
 }
@@ -12357,6 +12711,7 @@ function simulate(s, t, safe = false) {
         }
     }
     presentAt = 0;
+    postAviso(s);
     for (const k of Object.keys(s.used))if (s.used[k] <= s.t) delete s.used[k];
     pruneNodes(s);
 }
@@ -13139,7 +13494,30 @@ function repairSave(original, backup = null) {
             w.story = storyRepair(spare?.story);
             notes.push('narrativa');
         }
-        for (const b of w.bots)delete b.story;
+        if (w.vip !== undefined && !validVip(w.vip)) {
+            w.vip = validVip(spare?.vip) ? structuredClone(spare.vip) : {
+                pontos: 0,
+                diario: -1,
+                hist: []
+            };
+            w.vip.diario = Math.max(w.vip.diario, periodDay(w.t));
+            notes.push('vip');
+        }
+        if (w.post !== undefined && !validPost(w.post)) {
+            const antiga = Array.isArray(w.post) ? null : spare?.post;
+            w.post = (Array.isArray(w.post) ? w.post : Array.isArray(antiga) ? antiga.map((m)=>({
+                    ...m,
+                    resgatado: true
+                })) : []).filter((m, i, all)=>validMensagem(m) && all.findIndex((x)=>x?.id === m.id) === i);
+            notes.push('correio');
+        }
+        if (w.avisoEscudo !== undefined && !Number.isSafeInteger(w.avisoEscudo)) delete w.avisoEscudo;
+        for (const b of w.bots){
+            delete b.story;
+            delete b.vip;
+            delete b.post;
+            delete b.avisoEscudo;
+        }
         return valid(w) ? {
             world: w,
             notes
@@ -13193,27 +13571,27 @@ const STORY = {
     prologo: [
         {
             arte: 'prologo_1',
-            titulo: 'A queda da coroa',
-            texto: 'Por gerações, uma só coroa manteve os reinos em paz. Numa noite de inverno, o soberano morreu sem deixar a sucessão firmada.'
+            titulo: 'A queda da Coroa de Ferro',
+            texto: 'O último soberano morreu sem herdeiro. Na mesma noite de inverno, a Coroa de Ferro se partiu.'
         },
         {
             arte: 'prologo_2',
-            titulo: 'O reino partido',
-            texto: 'Casas nobres ergueram suas bandeiras. Irmãos viraram inimigos, e o continente se partiu em guerra.'
+            titulo: 'Os reinos partidos',
+            texto: 'Cada casa tomou um fragmento e reclamou o trono. Irmãos marcharam contra irmãos, e as fronteiras ficaram sem guarda.'
         },
         {
             arte: 'prologo_3',
-            titulo: 'O vale',
-            texto: 'A você coube uma fortaleza enfraquecida, num vale que todos os senhores querem atravessar.'
+            titulo: 'Os tambores da montanha',
+            texto: 'Além do vale, as tribos orcs se uniram. Fortalezas abandonadas têm fogo outra vez, caravanas somem e povoados ardem.'
         },
         {
             arte: 'prologo_4',
-            titulo: 'O juramento',
-            texto: 'Diante do povo, você jurou reerguer estas muralhas. A história da nova coroa começa aqui.'
+            titulo: 'O novo senhor',
+            texto: 'Você chega a uma fortaleza em ruínas, no coração do vale. Do que erguer aqui depende o destino dos reinos.'
         }
     ],
     passos: [
-        STORY_LINHAS('castelo', 'helena', 'Bem-vindo, meu senhor. Este castelo é tudo o que nos resta, e é por ele que vamos recomeçar.', 'Conheça o seu castelo', 'ver', {
+        STORY_LINHAS('castelo', 'helena', 'Bem-vindo, meu senhor. Este castelo é o que nos resta, e é por ele que vamos recomeçar.', 'Conheça o seu castelo', 'ver', {
             lote: 0,
             alvo: 'castelo'
         }),
@@ -13230,14 +13608,14 @@ const STORY = {
             lote: 5,
             alvo: 'recursos'
         }),
-        STORY_LINHAS('missoes', 'helena', 'O povo reconhece o seu esforço. Receba as recompensas das missões.', 'Receba 3 recompensas de missão', 'recompensa', {
+        STORY_LINHAS('missoes', 'helena', 'O povo vê o seu esforço. Receba as recompensas das missões.', 'Receba 3 recompensas de missão', 'recompensa', {
             alvo: 'missao',
             minimo: 3
         }),
         STORY_LINHAS('tenda', 'aldric', 'Soldados precisam de abrigo. Monte a tenda militar.', 'Construa a tenda militar', 'construir', {
             lote: 16
         }),
-        STORY_LINHAS('muralha', 'aldric', 'Sem muro, qualquer bando nos toma o vale. Levante a muralha.', 'Construa a muralha', 'construir', {
+        STORY_LINHAS('muralha', 'aldric', 'Batedores orcs foram vistos na estrada. Levante a muralha.', 'Construa a muralha', 'construir', {
             lote: 12,
             alvo: 'muralha'
         }),
@@ -13253,7 +13631,7 @@ const STORY = {
             lote: 0,
             alvo: 'castelo'
         }),
-        STORY_LINHAS('melhorar', 'edmund', 'Obras também evoluem. Amplie a fazenda.', 'Fazenda no nível 2', 'melhorar', {
+        STORY_LINHAS('gratis', 'edmund', 'Obra curta não precisa esperar. Amplie a fazenda e conclua na hora, sem custo.', 'Fazenda no nível 2, sem custo', 'gratis', {
             lote: 5
         }),
         STORY_LINHAS('soldo', 'helena', 'Antes de erguer o quartel, receba o que a coroa lhe deve.', 'Receba 6 recompensas de missão', 'recompensa', {
@@ -13267,12 +13645,50 @@ const STORY = {
             lote: 2,
             unidade: 0
         }),
-        STORY_LINHAS('mapa', 'varrick', 'Então alguém ocupou o velho vale. Aproveite enquanto é seu.', 'Abra o mapa do reino', 'mapa', {
+        STORY_LINHAS('mapa', 'varrick', 'Então alguém ocupou o velho vale. Aproveite, antes que eu ou os orcs o tomemos.', 'Abra o mapa do reino', 'mapa', {
             alvo: 'mapa'
         }),
-        STORY_LINHAS('marcha', 'aldric', 'Não ligue para as ameaças de Varrick. Envie uma tropa para explorar e coletar.', 'Envie a primeira marcha', 'marcha', {
+        STORY_LINHAS('marcha', 'aldric', 'Deixe Varrick falar. Envie uma tropa para explorar e coletar.', 'Envie a primeira marcha', 'marcha', {
             alvo: 'mapa'
         })
+    ],
+    dicas: [
+        {
+            id: 'dica_correio',
+            quem: 'helena',
+            texto: 'Chegaram cartas com presentes. Abra o correio e recolha o que é seu.',
+            alvo: 'correio'
+        },
+        {
+            id: 'dica_mochila',
+            quem: 'helena',
+            texto: 'O que recebe fica guardado na mochila. Use quando for mais útil.',
+            alvo: 'mochila'
+        },
+        {
+            id: 'dica_vip',
+            quem: 'helena',
+            texto: 'O seu prestígio cresce com missões e feitos. O VIP traz um presente por dia.',
+            alvo: 'vip'
+        },
+        {
+            id: 'dica_gratis',
+            quem: 'edmund',
+            texto: 'Há uma obra quase pronta. Pode concluí-la agora, sem custo.',
+            alvo: 'gratis'
+        },
+        {
+            id: 'dica_escudo',
+            quem: 'aldric',
+            texto: 'O Escudo da Paz impede saques. Atacar outro senhor o desfaz.',
+            alvo: 'escudo'
+        },
+        {
+            id: 'dica_mapa',
+            quem: 'aldric',
+            texto: 'Há madeira e caça além dos muros. Envie colunas pelo mapa.',
+            alvo: 'mapa'
+        }
     ],
     capitulos: [
         {
@@ -13281,7 +13697,7 @@ const STORY = {
             castelo: 1,
             abertura: {
                 quem: 'helena',
-                texto: 'Todo reino começa com um teto, um campo e um muro.'
+                texto: 'Todo reino começa com um teto, um campo e um muro. O nosso não será diferente.'
             },
             conclusao: {
                 quem: 'helena',
@@ -13316,7 +13732,7 @@ const STORY = {
             castelo: 2,
             abertura: {
                 quem: 'edmund',
-                texto: 'Pedra sobre pedra, meu senhor. Que o povo durma sem medo.'
+                texto: 'Os tambores soam mais perto à noite. Pedra sobre pedra, que o povo durma sem medo.'
             },
             conclusao: {
                 quem: 'edmund',
@@ -13345,7 +13761,7 @@ const STORY = {
             castelo: 4,
             abertura: {
                 quem: 'aldric',
-                texto: 'Muros não bastam. Dê-me homens e eu lhe darei um exército.'
+                texto: 'Muros não detêm orcs para sempre. Dê-me homens e eu lhe darei um exército.'
             },
             conclusao: {
                 quem: 'aldric',
@@ -13380,11 +13796,11 @@ const STORY = {
             castelo: 5,
             abertura: {
                 quem: 'varrick',
-                texto: 'O vale é pequeno para nós dois. Atreva-se a sair dos seus muros.'
+                texto: 'O vale é pequeno para nós dois. Saia dos seus muros, se os orcs deixarem.'
             },
             conclusao: {
                 quem: 'helena',
-                texto: 'Nossas colunas cruzaram a fronteira. Varrick agora nos leva a sério.'
+                texto: 'Nossas colunas cruzaram a fronteira e voltaram. Varrick agora nos leva a sério.'
             },
             objetivos: [
                 storyCastelo(6),
@@ -13407,7 +13823,7 @@ const STORY = {
             castelo: 6,
             abertura: {
                 quem: 'helena',
-                texto: 'As grandes casas voltaram os olhos para cá. É hora de disputar o futuro.'
+                texto: 'As grandes casas voltaram os olhos para cá. Os fragmentos da coroa estão em jogo.'
             },
             conclusao: {
                 quem: 'varrick',
@@ -13447,11 +13863,19 @@ const STORY_FEITO = {
     suprimentos: (s)=>s.reward >= 5,
     acelerar: (s)=>s.levels[0] >= 2,
     nivel2: (s)=>s.levels[0] >= 2,
-    melhorar: (s)=>s.levels[5] >= 2,
     quartel: (s)=>s.levels[2] > 0,
     soldo: (s)=>s.reward >= 6,
     treinar: (s)=>s.trained >= 10,
-    marcha: (s)=>s.region.dispatches > 0
+    marcha: (s)=>s.region.dispatches > 0,
+    gratis: (s)=>s.levels[5] >= 2 || s.levels[2] > 0
+};
+const STORY_DICA = {
+    dica_correio: (s)=>(s.post || []).some(postPendente),
+    dica_mochila: (s)=>Object.keys(s.inventory || {}).length > 0,
+    dica_vip: (s)=>s.vip,
+    dica_gratis: (s)=>s.jobs.some((j)=>freeFinish(s, j)),
+    dica_escudo: (s)=>itemCount(s, 'shield24') + itemCount(s, 'shield8') + itemCount(s, 'shield1') > 0,
+    dica_mapa: (s)=>s.levels[0] >= 2 && !s.region.dispatches
 };
 function storyNew() {
     return {
@@ -13473,7 +13897,7 @@ function storyFrom(s) {
 }
 function validStory(x) {
     const textos = (a)=>Array.isArray(a) && a.every((v)=>typeof v === 'string') && new Set(a).size === a.length;
-    return !!x && typeof x.prologo === 'boolean' && STORY_ESTADOS.includes(x.tutorial) && typeof x.premio === 'boolean' && textos(x.feitos) && textos(x.capitulos);
+    return !!x && typeof x.prologo === 'boolean' && STORY_ESTADOS.includes(x.tutorial) && typeof x.premio === 'boolean' && textos(x.feitos) && textos(x.capitulos) && (x.pacote === undefined || typeof x.pacote === 'boolean');
 }
 const storyDone = (s, feitos, id)=>feitos.includes(id) || !!STORY_FEITO[id]?.(s, feitos);
 function storyMark(s, id) {
@@ -13482,19 +13906,23 @@ function storyMark(s, id) {
 function storySync(s) {
     if (!s.story) return;
     for (const p of STORY.passos)if (storyDone(s, s.story.feitos, p.id)) storyMark(s, p.id);
+    const x = s.story;
+    if (x.tutorial === 'ativo' && x.premio && STORY.passos.every((p)=>x.feitos.includes(p.id))) x.tutorial = 'concluido';
 }
 function storyView(s) {
     const x = s.story || storyFrom(s);
-    const passo = STORY.passos.findIndex((p)=>!storyDone(s, x.feitos, p.id));
-    const premio = RULES.historia.tutorial;
+    const passo = x.tutorial === 'concluido' ? -1 : STORY.passos.findIndex((p)=>!storyDone(s, x.feitos, p.id));
+    const dica = x.tutorial === 'ativo' ? null : STORY.dicas.find((d)=>!x.feitos.includes(d.id) && STORY_DICA[d.id](s))?.id || null;
     return {
+        dica,
         prologo: x.prologo,
         tutorial: x.tutorial,
         passo,
         premioDisponivel: passo < 0 && !x.premio,
         premio: {
-            recursos: premio.recursos.slice(),
-            acelerador: premio.acelerador
+            itens: {
+                ...RULES.boasVindas
+            }
         },
         capitulos: STORY.capitulos.map((c, i)=>{
             const resgatado = x.capitulos.includes(c.id);
@@ -13525,22 +13953,35 @@ function storyOrder(s, { op, id }) {
     check(x, 'REQUIREMENT');
     if (op === 'prologo') x.prologo = true;
     else if (op === 'visto') {
-        check(STORY.passos.some((p)=>p.id === id && (p.tipo === 'ver' || p.tipo === 'mapa')), 'INVALID');
+        check(STORY.passos.some((p)=>p.id === id && (p.tipo === 'ver' || p.tipo === 'mapa')) || STORY.dicas.some((d)=>d.id === id), 'INVALID');
         storyMark(s, id);
     } else if (op === 'pular') {
-        if (x.tutorial === 'ativo') x.tutorial = 'pulado';
+        if (x.tutorial === 'ativo') {
+            x.tutorial = 'pulado';
+            x.premio = true;
+            vipConceder(s);
+        }
     } else if (op === 'retomar') {
         if (x.tutorial === 'pulado') x.tutorial = 'ativo';
     } else if (op === 'premio') {
         check(storyView(s).premioDisponivel, 'REQUIREMENT');
         x.premio = true;
         x.tutorial = 'concluido';
-        storyGrant(s, RULES.historia.tutorial, 'Tutorial');
+        vipConceder(s);
     } else if (op === 'capitulo') {
         const c = storyView(s).capitulos.find((c)=>c.id === id);
         check(c && c.liberado && c.completo && !c.resgatado, 'REQUIREMENT');
         x.capitulos.push(c.id);
-        storyGrant(s, STORY.capitulos.find((k)=>k.id === c.id).premio, 'Capítulo');
+        const dados = STORY.capitulos.find((k)=>k.id === c.id), n = STORY.capitulos.indexOf(dados);
+        storyGrant(s, dados.premio, 'Capítulo');
+        postAdd(s, {
+            id: 'capitulo-' + c.id,
+            cat: 'sistema',
+            de: STORY.personagens[dados.conclusao.quem].nome,
+            titulo: 'Capítulo concluído · ' + dados.titulo,
+            texto: dados.conclusao.texto
+        });
+        vipPontos(s, VIP.pontos.capitulo[n], 'Capítulo');
     } else check(false, 'INVALID');
 }
 function storyRepair(backup) {
@@ -13549,9 +13990,181 @@ function storyRepair(backup) {
         prologo: true,
         tutorial: 'pulado',
         premio: true,
+        pacote: true,
         capitulos: STORY.capitulos.map((c)=>c.id)
     };
 }
+const BESTIARIO = {
+    versao: 1,
+    faccoes: {
+        orcs: {
+            nome: 'Tribos Orcs',
+            origem: 'As montanhas além do vale'
+        },
+        feras: {
+            nome: 'Feras dos Ermos',
+            origem: 'Florestas sem guarda'
+        }
+    },
+    tipos: [
+        {
+            id: 'batedor',
+            faccao: 'orcs',
+            nome: 'Batedor orc',
+            nivel: 1,
+            atributos: [
+                9,
+                5,
+                24,
+                1.6,
+                6
+            ],
+            comportamento: 'ronda'
+        },
+        {
+            id: 'guerreiro',
+            faccao: 'orcs',
+            nome: 'Guerreiro orc',
+            nivel: 2,
+            atributos: [
+                15,
+                9,
+                40,
+                1,
+                10
+            ],
+            comportamento: 'guarda'
+        },
+        {
+            id: 'arqueiro',
+            faccao: 'orcs',
+            nome: 'Atirador orc',
+            nivel: 2,
+            atributos: [
+                18,
+                5,
+                30,
+                1,
+                8
+            ],
+            comportamento: 'guarda'
+        },
+        {
+            id: 'ogro',
+            faccao: 'orcs',
+            nome: 'Ogro de cerco',
+            nivel: 4,
+            atributos: [
+                34,
+                12,
+                160,
+                0.6,
+                30
+            ],
+            comportamento: 'cerco'
+        },
+        {
+            id: 'chefe',
+            faccao: 'orcs',
+            nome: 'Chefe de clã',
+            nivel: 5,
+            atributos: [
+                42,
+                20,
+                220,
+                1,
+                40
+            ],
+            comportamento: 'comando'
+        },
+        {
+            id: 'lobo',
+            faccao: 'feras',
+            nome: 'Lobo cinzento',
+            nivel: 1,
+            atributos: [
+                11,
+                4,
+                22,
+                1.8,
+                4
+            ],
+            comportamento: 'caça'
+        }
+    ],
+    acampamentos: [
+        {
+            id: 'posto',
+            nome: 'Posto de batedores',
+            faccao: 'orcs',
+            dificuldade: 1,
+            tropas: {
+                batedor: 20
+            },
+            regiao: 0,
+            desbloqueio: 4,
+            comportamento: 'foge quando cercado',
+            recompensas: {
+                wood100: 2,
+                xp20: 1
+            }
+        },
+        {
+            id: 'toca',
+            nome: 'Toca de lobos',
+            faccao: 'feras',
+            dificuldade: 1,
+            tropas: {
+                lobo: 25
+            },
+            regiao: 0,
+            desbloqueio: 4,
+            comportamento: 'ataca quem se aproxima',
+            recompensas: {
+                food100: 3
+            }
+        },
+        {
+            id: 'acampamento',
+            nome: 'Acampamento de guerra',
+            faccao: 'orcs',
+            dificuldade: 2,
+            tropas: {
+                guerreiro: 60,
+                arqueiro: 30
+            },
+            regiao: 1,
+            desbloqueio: 8,
+            comportamento: 'saqueia caravanas',
+            recompensas: {
+                wood500: 1,
+                stone250: 1,
+                speed300: 2
+            }
+        },
+        {
+            id: 'fortaleza',
+            nome: 'Fortaleza ocupada',
+            faccao: 'orcs',
+            dificuldade: 4,
+            tropas: {
+                guerreiro: 200,
+                arqueiro: 120,
+                ogro: 6,
+                chefe: 1
+            },
+            regiao: 2,
+            desbloqueio: 15,
+            comportamento: 'exige ataque conjunto',
+            recompensas: {
+                wood2500: 1,
+                iron625: 1,
+                speed3600: 1,
+                mat3: 2
+            }
+        }
+    ]
+};
 function decide(s, c, old, privileged = false) {
     const key = JSON.stringify(c);
     if (c.type === 'admin' && !privileged) return {
@@ -13575,7 +14188,7 @@ function decide(s, c, old, privileged = false) {
         } else act(next, c.type, c.payload);
         check(valid(next), 'SAVE');
         r.version = next.v;
-        r.events = next.mail.slice(0, next.mail.length - s.mail.length);
+        r.events = next.mail.slice(0, Math.max(0, next.mail.length - s.mail.length));
         r.changes = next.ledger.slice(s.ledger.length);
         compactHistory(next);
         Object.assign(s, next);
@@ -13594,6 +14207,9 @@ function valid(s, bot = false) {
     if (s.veins !== undefined && !(s.veins && Object.values(s.veins).every((n)=>Number.isSafeInteger(n?.left) && n.left >= 0 && Number.isSafeInteger(n.t) && n.t >= 0))) return false;
     if (s.goals !== undefined && !(Array.isArray(s.goals) && s.goals.length === GOALS.length && s.goals.every((n, i)=>Number.isInteger(n) && n >= 0 && n <= GOALS[i].passos.length))) return false;
     if (s.story !== undefined && (bot || !validStory(s.story))) return false;
+    if (s.vip !== undefined && (bot || !validVip(s.vip))) return false;
+    if (s.post !== undefined && (bot || !validPost(s.post))) return false;
+    if (s.avisoEscudo !== undefined && !Number.isSafeInteger(s.avisoEscudo)) return false;
     try {
         const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
         if (!s || !Array.isArray(s.bots) || s.bots.length !== (bot ? 0 : 12) || !s.bots.every((b)=>valid(b, true) && b.next > s.t)) return false;
@@ -13815,7 +14431,7 @@ class LocalGateway {
                                 entry
                             ].slice(-20), 'recoveryLog');
                     }
-                    if (recovered || !raw || raw.branch === undefined || raw.traps === undefined || raw.tier === undefined || raw.held === undefined || raw.stockCarry === undefined || t - raw.t >= 60000 || layoutAdded || raw.cityLayoutRevision !== CITY_LAYOUT_REVISION || raw.economyRevision !== ECONOMY.revision || raw.lordXP === undefined || raw.activity?.dayLevel === undefined || raw.schema !== 3 || raw.mapRevision !== mapRevision || raw.inventory === undefined || raw.audit === undefined || raw.dailyNext === undefined || raw.dailyStep === undefined || raw.activity === undefined || raw.strategy === undefined || raw.court === undefined || raw.royalRole === undefined || raw.imperialHistory === undefined || raw.cup?.lastDispatch === undefined || raw.cup?.events === undefined || v !== s.v || replace || raw.bots.some((b, i)=>b.next !== s.bots[i].next || b.v !== s.bots[i].v)) {
+                    if (recovered || !raw || raw.branch === undefined || raw.traps === undefined || raw.tier === undefined || raw.held === undefined || raw.stockCarry === undefined || t - raw.t >= 60000 || layoutAdded || !!raw.vip !== !!s.vip || raw.cityLayoutRevision !== CITY_LAYOUT_REVISION || raw.economyRevision !== ECONOMY.revision || raw.lordXP === undefined || raw.activity?.dayLevel === undefined || raw.schema !== 3 || raw.mapRevision !== mapRevision || raw.inventory === undefined || raw.audit === undefined || raw.dailyNext === undefined || raw.dailyStep === undefined || raw.activity === undefined || raw.strategy === undefined || raw.court === undefined || raw.royalRole === undefined || raw.imperialHistory === undefined || raw.cup?.lastDispatch === undefined || raw.cup?.events === undefined || v !== s.v || replace || raw.bots.some((b, i)=>b.next !== s.bots[i].next || b.v !== s.bots[i].v)) {
                         if (raw) {
                             try {
                                 if (valid(migrate(structuredClone(raw)))) o.put(raw, 'backup');

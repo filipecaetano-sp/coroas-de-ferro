@@ -31,7 +31,17 @@ central, terço inferior escuro, sem texto, mundo original."
 - `loading_1`: "Capital murada branca de telhados azul-ardósia ao amanhecer, montanhas em camadas."
 - `loading_2`: "Fortaleza em patamares num vale, quedas d'água e floresta de outono, vista alta ao amanhecer."
 - `loading_3`: "Castelo de pedra sobre um penhasco sob lua cheia, tochas acesas, mar de névoa."
-- `prologo_1`: "Palácio real em luz dourada no auge do reino, bandeiras carmesim."
-- `prologo_2`: "Capital em chamas sob céu rubro, hoste de lanças em silhueta."
-- `prologo_3`: "Salão de madeira isolado num vale ao anoitecer, fogueira e fumaça, montanhas ao fundo."
-- `prologo_4`: "Castelo reerguido ao nascer do sol, raios de luz, estandartes no alto."
+- `prologo_1`: "A queda da Coroa de Ferro: coroa de ferro escuro partida em duas sobre o palácio do antigo reino, luz de brasa."
+- `prologo_2`: "Reinos fragmentados: três estandartes de casas rivais, hoste em silhueta, capital em chamas."
+- `prologo_3`: "Montanhas à noite com fogueiras das tribos, fortaleza de fronteira tomada, estandartes rasgados, fumaça."
+- `prologo_4`: "Chegada ao vale ao amanhecer: viajante diante de um salão de madeira em ruínas, raios de luz."
+
+## Assets definitivos que faltam
+As pinturas atuais do prólogo são composições provisórias por código. Faltam:
+- Quatro retratos exclusivos (acima) e expressões alternativas opcionais (preocupado, satisfeito).
+- Quatro pinturas do prólogo em 720x1280 (WebP, meta de até 80 KB cada).
+- Orcs (ainda não desenhados de propósito). Base: "Guerreiro orc de fantasia sombria realista, pele cinza-oliva, presas curtas,
+  armadura de couro e ferro saqueado, machado gasto, luz quente à esquerda, personagem original, fundo transparente."
+  Variantes: batedor (arco curto, capa de pele), bruto (maça, ombreira de osso), chefe de tribo (elmo de ferro, estandarte
+  rasgado). Acampamento: "Paliçada orc em projeção isométrica 2:1, fogueiras, peles e estacas, sombra de contato."
+- Emblemas VIP pintados (hoje vetoriais em `vip-ui.js`) e um baú pintado para a celebração (hoje formas CSS).

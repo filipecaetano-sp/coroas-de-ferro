@@ -8,6 +8,7 @@ function storyRetrato(quem,cls){
   return '<img class="'+cls+'" draggable="false" alt="'+esc(p.nome)+'" src="'+src+'">'
 }
 function storyPremioHtml(p){
+  if(p.itens)return itensGrade(p.itens)
   return '<div class="premio">'+p.recursos.map((v,i)=>v?'<span>'+portrait(materials[i],'')+'<b>'+v.toLocaleString('pt-BR')+'</b><small>'+goods[i]+'</small></span>':'').join('')+
     (p.acelerador?'<span>'+portrait('medal_queue','')+'<b>'+p.acelerador+'</b><small>'+(p.acelerador>1?'Aceleradores':'Acelerador')+'</small></span>':'')+'</div>'
 }
@@ -34,6 +35,7 @@ function guiaNaTela(i){
 const guiaRet=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,el}}
 function guiaNoMenu(p){
   const i=p.lote,na=sel=>guiaVisivel(sel,aside)
+  if(p.tipo==='gratis')return na('[onclick*="\'finish\'"]')||na('[onclick^="job("]')||na('button[onclick="buildingUI('+i+')"]')
   const obra=()=>na('button[onclick="buildAction('+i+')"]')||na('button.go[onclick="buildingUI('+i+')"]')||na('.constructionCard[onclick="buildingUI('+i+')"]')||
     s.jobs.filter(j=>j.kind==='build'&&j.i===i).map(j=>na('[onclick="job('+j.id+')"]')||na('[onclick*="\'finish\'"]'))[0]||na('button[onclick="buildingUI('+i+')"]')
   if(p.tipo==='construir'||p.tipo==='melhorar')return obra()
@@ -57,7 +59,8 @@ function guiaPonto(){
   return starterWood
 }
 function guiaAlvo(p){
-  if(panel){const el=guiaNoMenu(p);return el?guiaRet(el):null}
+  // Menu sem o alvo do passo (ação fora do roteiro): destaca o fechar para o jogador voltar ao caminho.
+  if(panel){const el=guiaNoMenu(p)||guiaVisivel('button[aria-label="Fechar"]',aside);return el?guiaRet(el):null}
   if(placement){const b=guiaVisivel('#confirmPlace');return b?guiaRet(b):null}
   const botao=sel=>{const el=guiaVisivel(sel);return el?guiaRet(el):null}
   if(p.tipo==='mapa')return world?null:botao('#switch')
@@ -72,6 +75,7 @@ function guiaAlvo(p){
     return {x:r[0].x,y:r[0].y,w:r.at(-1).right-r[0].x,h:r[0].height}
   }
   if(world)return botao('#switch')
+  if(p.tipo==='gratis'){const b=botao('.obra-btn.pronto[data-lote="'+p.lote+'"]')||botao('.obra-btn.pronto')||botao('.ring-act[aria-label^="Concluir"]')||botao('#tasks .timer-medal.ready');if(b)return b}
   if(typeof ring!=='undefined'&&ring&&ring.i===p.lote){
     const nome={construir:'Melhorar',melhorar:'Melhorar',acelerar:'Acelerar',coletar:'Recolher',treinar:'Treinar'}[p.tipo]
     const b=(['construir','melhorar','acelerar','treinar'].includes(p.tipo)&&(botao('.ring-act[aria-label^="Concluir"]')||botao('.ring-act[aria-label^="Acelerar"]')))||(nome&&botao('.ring-act[aria-label^="'+nome+'"]'))
@@ -115,15 +119,25 @@ function storyTick(){
   if(typeof STORY==='undefined'||!s||window.introAtiva||document.querySelector('#loading'))return
   const rever=guia&&guia.rever>=0
   if(semIntro&&!rever)return
+  if(document.querySelector('#festa'))return
   const v=storyView(s),ativo=v.tutorial==='ativo'&&(v.passo>=0||v.premioDisponivel)
-  if(!ativo&&!rever)return guiaRemover()
+  if(!ativo&&!rever){guiaRemover();return dicaTick(v)}
+  dicaFechar()
   if(!guia){guiaMontar();guia.raf=requestAnimationFrame(guiaQuadro)}
   guia.view=v
   if(!rever&&v.passo!==guia.passo){
-    if(guia.passo>=0){sound([392,523,659]);guia.recolhido=false}
+    if(guia.passo>=0){sound([392,523,659]);guia.recolhido=false;guiaAcerto()}
+    // Resgates concluídos: a lista de missões sai da frente do próximo passo.
+    if(panel&&STORY.passos[guia.passo]?.tipo==='recompensa')closeAll()
     guia.passo=v.passo;guia.focar=v.passo>=0?STORY.passos[v.passo]:null;guia.rolado=''
   }
   guiaDesenhar()
+}
+// Selo de acerto a cada passo cumprido.
+function guiaAcerto(){
+  document.querySelector('.gd-acerto')?.remove()
+  const el=document.createElement('div');el.className='gd-acerto';el.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M13 25l8 8 15-17"/></svg><b>Muito bem</b>'
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1100);fxParticulas(innerWidth/2,innerHeight*.34,22)
 }
 function guiaDesenhar(){
   if(!guia||!guia.view)return
@@ -183,12 +197,33 @@ function guiaQuadro(agora){
 async function storyVisto(){const p=STORY.passos[storyView(s).passo];if(p)await cmd('story',{op:'visto',id:p.id})}
 async function storySkip(){
   if(!confirm('Pular o tutorial? Você pode retomá-lo em Ajustes.'))return
-  await cmd('story',{op:'pular'});storyTick()
+  if(await cmd('story',{op:'pular'})&&correioPendente())toast('Seus presentes de boas-vindas estão no Correio')
+  storyTick()
 }
 async function storyResume(){closeAll();await cmd('story',{op:'retomar'});if(guia)guia.passo=-2;storyTick()}
 function storyReview(){closeAll();guiaRemover();guiaMontar().view=storyView(s);guia.rever=0;guia.raf=requestAnimationFrame(guiaQuadro);guiaDesenhar()}
 function storyReplayIntro(){guiaRemover();introAbrir(true)}
-async function storyFinalPrize(){if(await cmd('story',{op:'premio'})){toast('Presente do povo recebido');storyTick()}}
+async function storyFinalPrize(){
+  const premio=storyView(s).premio
+  if(await cmd('story',{op:'premio'})){guiaRemover();celebrarTutorial(premio)}
+}
+
+// ---------- dicas depois do tutorial ----------
+const DICA_ALVOS={correio:'footer [onclick="mail()"]',mochila:'footer [onclick="bag()"]',vip:'.vip-selo',escudo:'.redoma-selo,.shield-chip',gratis:'.obra-btn.pronto,.obra-btn',mapa:'#switch'}
+let dica=null
+function dicaFechar(){if(!dica)return;dica.el.remove();dica.marca?.classList.remove('dica-alvo');dica=null}
+function dicaTick(v){
+  const d=v.tutorial!=='ativo'&&v.dica&&(STORY.dicas||[]).find(x=>x.id===v.dica)
+  const alvo=d&&!panel&&!placement&&!world&&!document.querySelector('.sobretela,#festa')?guiaVisivel(DICA_ALVOS[d.alvo]||'#nada'):null
+  if(!alvo)return dicaFechar()
+  if(dica&&dica.id===d.id&&dica.marca===alvo)return
+  dicaFechar()
+  const el=document.createElement('div');el.id='dica';const p=STORY.personagens[d.quem]
+  el.innerHTML=storyRetrato(d.quem,'gd-rosto')+'<div><b>'+esc(p.nome)+'</b><p>'+esc(d.texto)+'</p></div><button type="button" aria-label="Dispensar dica">Entendi</button>'
+  el.querySelector('button').onclick=async()=>{dicaFechar();await cmd('story',{op:'visto',id:d.id})}
+  document.body.appendChild(el);alvo.classList.add('dica-alvo');dica={el,id:d.id,marca:alvo}
+}
+setInterval(()=>{if(typeof STORY!=='undefined'&&s&&!guia&&!window.introAtiva&&!semIntro&&!document.querySelector('#loading'))dicaTick(storyView(s))},1200)
 
 // ---------- crônicas ----------
 function storyPending(){
@@ -232,4 +267,24 @@ function storySettings(){
   const t=storyView(s).tutorial
   return '<div class="settings-group"><h3>História</h3>'+btn('Rever introdução','storyReplayIntro()')+btn('Revisar tutorial (só os diálogos)','storyReview()')+
     (t==='pulado'?btn('Retomar tutorial','storyResume()'):t==='ativo'?btn('Pular tutorial','storySkip()'):'')+'</div>'
+}
+
+// ---------- celebração do fim do tutorial ----------
+const FALA_FINAL='Meu senhor, o reino está pronto para iniciar uma nova era. Sua coragem trouxe esperança ao nosso povo. A Coroa reconhece seus esforços e enviou presentes para ajudá-lo a prosperar.'
+function celebrarTutorial(premio){
+  document.querySelector('#festa')?.remove()
+  const el=document.createElement('div');el.id='festa';el.className='sobretela'+(fxReduzido()?' parado':'');el.setAttribute('role','dialog');el.setAttribute('aria-label','Tutorial concluído')
+  el.innerHTML='<div class="quadro"><div class="raios"></div>'+
+    '<svg class="brasao" viewBox="0 0 96 104" aria-hidden="true"><path class="e" d="M10 26h76v32c0 22-22 36-38 44-16-8-38-22-38-44z"/><path class="f" d="M19 35h58v23c0 16-16 27-29 34-13-7-29-18-29-34z"/><path class="c" d="M26 74V50l10 9 12-19 12 19 10-9v24z"/><path class="t" d="M30 24l4-17 8 9 6-14 6 14 8-9 4 17z"/></svg>'+
+    '<h2>PARABÉNS, MEU SENHOR!</h2>'+
+    '<div class="bau"><i class="tampa"></i><i class="luz"></i><i class="caixa"></i></div>'+
+    '<div class="revelado">'+(premio&&premio.itens?itensGrade(premio.itens):'')+(vipPronto()?'<div class="festa-vip">'+vipEmblema(Math.max(1,vipView(s).nivel),'vip-grande')+'<b>VIP '+Math.max(1,vipView(s).nivel)+' concedido</b></div>':'')+'</div>'+
+    '<div class="festa-fala">'+storyRetrato('helena','gd-rosto')+'<p><b>'+esc(STORY.personagens.helena.nome)+'</b>'+FALA_FINAL+'</p></div>'+
+    '<button type="button" class="go">'+(correioPendente()?'Continuar':'Continuar')+'</button></div>'
+  el.querySelector('.go').onclick=()=>{
+    el.remove();const c=document.querySelector('footer [onclick="mail()"]')
+    if(c&&correioPendente()){c.classList.add('dica-alvo');toast('Seus presentes esperam no Correio');setTimeout(()=>document.querySelector('footer .dica-alvo')?.classList.remove('dica-alvo'),8000)}
+  }
+  el.addEventListener('click',()=>el.classList.add('parado'))
+  document.body.appendChild(el);fxFanfarra();fxParticulas(0,0,90,'confete')
 }

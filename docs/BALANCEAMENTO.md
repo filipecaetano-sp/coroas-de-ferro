@@ -134,3 +134,33 @@ capacidade de servidor.
   gastem recursos com retorno estratégico (nada foi inventado nesta etapa).
 - O perfil militar termina com cerca do dobro do exército e 3–5 castelos abaixo do econômico.
 
+## VIP e pacote (0.62.0; estimativas próprias, sem fonte; `RULES.vip` e `RULES.boasVindas`)
+| VIP | Pontos | Grátis (min) | Produção |
+|---|---|---|---|
+| 1 | 0 | 5 | 2% |
+| 2 | 100 | 6 | 3% |
+| 3 | 300 | 7 | 4% |
+| 4 | 700 | 8 | 5% |
+| 5 | 1500 | 10 | 6% |
+| 6 | 3000 | 12 | 7% |
+| 7 | 6000 | 14 | 8% |
+| 8 | 12000 | 16 | 9% |
+| 9 | 24000 | 18 | 10% |
+| 10 | 48000 | 20 | 12% |
+
+Diário: de 1 aceleração de 5 min (VIP 1) a 1 h + 10 min e pacotes de recursos (VIP 10). Pontos: missão 5, meta 40, capítulos
+100/150/200/300/400, atividade diária 20/30/50, semanal 50/100/150, presente diário 20. A referência inicial (grátis até 30 min,
+produção até 20%) foi reduzida para o VIP não virar obrigação nem zerar obras em sequência.
+
+Pacote: 2.000 madeira, 2.000 comida, 500 pedra, 250 ferro, 5 de 30 s, 4 de 5 min, 2 de construção 15 min, 1 de 1 h,
+escudo 24 h, 20 soldados em cartas, 40 XP de comandante e 1 baú de recursos. Castelo 1 a 8 custa 16.176 madeira e comida e
+5.127 s de obra: o pacote cobre só o começo.
+
+Simulação (jogador automático, tutorial pulado; castelo / soma de níveis; VIP):
+
+| Perfil | 0.61: d1 · d7 · d30 | 0.62: d1 · d7 · d30 |
+|---|---|---|
+| iniciante (2x/dia) | 6/22 · 11/93 · 16/261 | 6/22 V3 · 11/97 V5 · 16/285 V7 |
+| casual (3x/dia) | 8/50 · 13/137 · 16/331 | 8/60 V4 · 13/161 V5 · 17/353 V6 |
+| ativo (1x/h) | 10/140 · 14/264 · 18/375 | 10/144 V5 · 14/285 V5 · 18/400 V6 |
+

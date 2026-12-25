@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-25.1'
+const RULES_VERSION='2026-12-25.2'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -81,7 +81,6 @@ const RULES=deepFreeze({
   // Narrativa e tutorial (ESTIMATIVAS próprias, sem fonte). Acelerador = unidades de 30 s.
   historia:{
     comidaPrimeiraFazenda:350,   // remessa inicial da 1ª fazenda (início pioneiro): cobre muro, castelo 2 e 10 soldados
-    tutorial:{recursos:[1000,1000,250,0],acelerador:5},
     capitulos:[
       {recursos:[500,500,0,0],acelerador:2},
       {recursos:[1500,1500,500,0],acelerador:3},
@@ -90,6 +89,28 @@ const RULES=deepFreeze({
       {recursos:[10000,10000,4000,1000],acelerador:10},
     ],
   },
+  // VIP (ESTIMATIVAS próprias, sem fonte; sem pagamento e sem vantagem militar). Grátis em segundos,
+  // produção em fração; o teto de 20 min e 12% é deliberado: a obra inicial continua custando recursos.
+  vip:{
+    niveis:[
+      {n:1,pontos:0,gratisSeg:300,producao:.02,diario:{speed300:1}},
+      {n:2,pontos:100,gratisSeg:360,producao:.03,diario:{speed300:1,wood100:1}},
+      {n:3,pontos:300,gratisSeg:420,producao:.04,diario:{speed300:1,wood100:1,food100:1}},
+      {n:4,pontos:700,gratisSeg:480,producao:.05,diario:{speed300:2,wood100:2,food100:2}},
+      {n:5,pontos:1500,gratisSeg:600,producao:.06,diario:{speed300:2,wood500:1,food500:1}},
+      {n:6,pontos:3000,gratisSeg:720,producao:.07,diario:{speed300:2,wood500:1,food500:1,stone250:1}},
+      {n:7,pontos:6000,gratisSeg:840,producao:.08,diario:{speed300:3,wood500:2,food500:2,stone250:1}},
+      {n:8,pontos:12000,gratisSeg:960,producao:.09,diario:{speed300:3,wood500:2,food500:2,stone250:1,iron125:1}},
+      {n:9,pontos:24000,gratisSeg:1080,producao:.1,diario:{speed3600:1,wood500:3,food500:3,stone250:2,iron125:1}},
+      {n:10,pontos:48000,gratisSeg:1200,producao:.12,diario:{speed3600:1,speed300:2,wood2500:1,food2500:1,stone250:2,iron125:2}},
+    ],
+    // Fontes de pontos, todas limitadas: missões e metas acabam; atividade renova por dia e semana.
+    pontos:{missao:5,meta:40,capitulo:[100,150,200,300,400],diario:20,atividade:[20,30,50],semana:[50,100,150]},
+    historico:30,
+  },
+  correio:{maximo:60,avisoEscudoMs:7200000},
+  // Pacote de boas-vindas: um por jogador, sempre pelo correio. speed30 são as unidades de 30 s.
+  boasVindas:{wood500:4,food500:4,stone250:2,iron125:2,speed30:5,speed300:4,build900:2,speed3600:1,shield24:1,recruit0:2,xp20:2,supplies:1},
   // Proteções UNIVERSAIS: valem para qualquer atacante e qualquer defensor, humano ou IA.
   protecao:{
     casteloMinimo:8,             // cidade abaixo disto não pode ser saqueada…
@@ -124,3 +145,4 @@ const RULES=deepFreeze({
     visitasPorPonto:8, regeneracaoMs:7200000,
   },
 })
+const VIP=RULES.vip

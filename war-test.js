@@ -6,7 +6,8 @@ simulate(old, 130000)
 ok(old.returned)
 ok.equal(old.levels[1], 1)
 ok.equal(sum(old.army) + sum(old.hurt), 20)
-ok.equal(old.stock[0], 60 * 3600000 + 22000 * 120)
+// Regra mudou na 0.62.0: a partida migrada recebe VIP 1 (produção +2%).
+ok.equal(old.stock[0], 60 * 3600000 + Math.round(22000 * (1 + vipProducao(old))) * 120)
 ok(valid(old))
 function kingdoms() {
   let w = newWorld(0)

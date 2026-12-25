@@ -123,7 +123,19 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 - **Lote de treino:** até 40% da capacidade do exército por ordem (custo e tempo por soldado inalterados).
 
 ## Narrativa, tutorial e capítulos (`story.ts`; números Coroas, estimados)
-"A Coroa Fragmentada": prólogo de 4 cenas, tutorial de 17 passos e 5 capítulos. O avanço vem do estado real; passo cumprido não
+"A Coroa Fragmentada": prólogo de 4 cenas, tutorial de 17 passos (o 13.º é a conclusão grátis) e 5 capítulos. O avanço vem do estado real; passo cumprido não
 se desfaz. Cada prêmio (`RULES.historia`) sai uma única vez, validado no motor pelo comando `story`; pular o tutorial não perde o
 prêmio de quem depois cumprir os passos. Capítulos abrem pelo nível do castelo (1, 2, 4, 5, 6) e após o resgate do anterior.
 No início pioneiro, a primeira fazenda entrega 350 de comida (antes 115). Rivais não participam.
+
+## VIP, correio e boas-vindas (0.62.0, regras 2026-12-25.2)
+- Terminar ou pular o tutorial concede VIP 1 e envia a carta `boasvindas` com o pacote (uma vez; o antigo prêmio do tutorial
+  entrou no pacote). Partida anterior que já passou do tutorial recebe o mesmo ao carregar.
+- O VIP dá só conclusão grátis mais longa, produção maior e presente diário; nada militar e nada pago. Antes dele: grátis de 5 min.
+- Pontos: missões, metas, capítulos, atividade diária e semanal, presente diário VIP. Rivais não têm VIP nem correio.
+- Correio: boas-vindas, capítulo concluído, subida de VIP e aviso a 2 h do fim do escudo. Presente por resgatar não expira,
+  não é apagado nem cortado. Relatórios de batalha continuam em `s.mail` e podem ser apagados um a um.
+- Proteção: escudo, trégua e regra de iniciante valem contra saque e ataque conjunto, no envio e na chegada. Coletar e combater
+  acampamentos não a removem; sacar ou entrar em ataque conjunto remove. Quem está num ataque conjunto não ativa escudo.
+- `BESTIARIO` (`story.ts`): dados de orcs e feras para PvE futuro, ainda sem jogabilidade.
+

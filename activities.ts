@@ -83,5 +83,6 @@ function claimActivity(s,weekly,i){
   for(const [id,n] of Object.entries(prize))check(itemCount(s,id)+n<=itemLimit,'ITEM_LIMIT')
   for(const [id,n] of Object.entries(prize))modifyItem(s,id,n)
   flags[i]=true
+  vipPontos(s,(weekly?VIP.pontos.semana:VIP.pontos.atividade)[i],weekly?'Atividade semanal':'Atividade diária')
   addLordXP(s,(weekly?80:30)*(i+1))
 }

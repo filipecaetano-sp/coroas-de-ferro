@@ -29,3 +29,9 @@
 ## Fixtures (sintéticas, sem dados de jogador)
 `save-046` a `save-060`, `save-mmo0` (0.57.0 após a orientação a MMO), `save-059-cheia` (66 obras) e `motor-0.31.js.gz`
 (motor da 0.31.0, usado por `valley-domain-test.cjs` e `fortress-domain-test.cjs`).
+
+## 0.62.0: VIP e correio
+Campos opcionais, `schema` 3: `s.vip {pontos,diario,hist}`, `s.post[]`, `s.avisoEscudo`, `s.story.pacote`. `migrate` concede VIP 1 e
+o pacote a quem já passou do tutorial; `s.story.pacote` impede o segundo. `repairSave` não reabre presentes nem o diário.
+O diário compara o dia de `s.t`, que não recua; sem servidor, adiantar o relógio do aparelho ainda antecipa. Fixture: `save-061`.
+

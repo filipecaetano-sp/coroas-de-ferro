@@ -1,5 +1,8 @@
 let inventoryCategory='Todos', inventoryOwned=true, inventoryJob=null,inventorySelection=null
-const itemCategories=['Todos','Recursos','Aceleradores','Proteção','Equipamentos','Materiais','Comandantes','Recrutamento','Baús','Bônus','Teletransporte']
+// Categorias da mochila; VIP só aparece quando há item dessa categoria no catálogo.
+const itemGrupos={Recursos:['Recursos'],Aceleradores:['Aceleradores'],'Proteção':['Proteção'],VIP:['VIP'],Militar:['Recrutamento','Comandantes','Equipamentos'],Especiais:['Materiais','Baús','Bônus','Teletransporte']}
+const itemNoGrupo=(d,c)=>c==='Todos'||(itemGrupos[c]||[c]).includes(d.category)
+const itemCategories=['Todos',...Object.keys(itemGrupos).filter(c=>c!=='VIP'||itemCatalog.some(d=>d.category==='VIP'))]
 const itemRarities={common:'Comum',uncommon:'Incomum',rare:'Raro',epic:'Épico',legendary:'Lendário'}
 function inventoryCount(){return itemCatalog.reduce((sum,d)=>sum+itemCount(s,d.id),0)}
 function inventoryIcon(item,cls='itemArt'){return portrait('item_'+(item.art||item.id),cls)}
@@ -11,7 +14,7 @@ function bag(jobId=null) {
 }
 function setInventoryTab(category) {inventoryCategory=category;inventoryJob=null;render();animateCards()}
 function inventoryPanel(){
-  let all=itemCatalog.filter(d=>(inventoryCategory==='Todos'||d.category===inventoryCategory)&&(!inventoryOwned||itemCount(s,d.id)>0)
+  let all=itemCatalog.filter(d=>itemNoGrupo(d,inventoryCategory)&&(!inventoryOwned||itemCount(s,d.id)>0)
     &&(inventoryJob===null||itemJobs(s,d).some(j=>j.id===inventoryJob)&&['speed','march'].includes(d.kind)))
   const tabs=itemCategories.map(c=>btn(c,"setInventoryTab('"+c+"')",c===inventoryCategory?'invTab active':'invTab')).join('')
   const cards=all.map(d=>btn(
@@ -93,7 +96,11 @@ function maxItem(){const i=$('#itemQty');if(i){i.value=i.max;validateItemQty()}}
 async function useSelectedItem(id){
   const d=itemsById[id],i=$('#itemTarget')?Number($('#itemTarget').value):undefined,n=Number($('#itemQty')?.value||0)
   if(!Number.isSafeInteger(n)||n<1||n>itemUseLimit(d,i))return toast('Quantidade ou destino inválido: confira o limite')
-    if(await cmd('useItem',{item:id,i,n})){
+    // Itens raros, proteção e mudança de cidade pedem confirmação.
+  if((['shield','teleport'].includes(d.kind)||['epic','legendary'].includes(d.rarity))&&!confirm('Usar '+n+'× '+d.name+'?'))return
+  const origem=aside.querySelector('.itemDetailArt'),ponto=origem?fxCentro(origem):null
+  if(await cmd('useItem',{item:id,i,n})){
+    if(ponto){fxParticulas(ponto[0],ponto[1],26);if(d.kind==='resource')fxVoar(Array(Math.min(5,n+2)).fill(materials[d.target]),[...document.querySelectorAll('header .resource-hud')][d.target],ponto)}
     toast(d.name+' · '+(d.kind==='chest'?'aberto':'utilizado'))
     // Keep a useful inventory view after consumption.
     if(!itemCount(s,id)&&panel)prev()

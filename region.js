@@ -347,7 +347,7 @@ function dispatchUI(action,p=selected) {
     if (
       raid &&
       s.region.shield > s.t &&
-      !confirm('Desativar o Escudo da Paz agora e invadir ' + lord(p,s) + '?')
+      !confirm('Seu Escudo da Paz está ativo ('+secs(s.region.shield-s.t)+').\n\nInvadir '+lord(p,s)+' ENCERRA a proteção e sua cidade poderá ser atacada.\n\nInvadir mesmo assim?')
     )
       return
     await cmd('march', { a, p, action, officer, confirm: raid,formation,challenge,...(action==='capital'?{post}:{}) })

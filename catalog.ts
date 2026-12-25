@@ -195,9 +195,9 @@ const UNLOCKS=[
 function castleLock(s,i){return !s.levels[i]&&!s.demolitionPeaks?.[i]&&!s.jobs.some(j=>j.kind==='build'&&j.i===i)&&s.levels[0]<UNLOCKS[i].nivel?UNLOCKS[i].nivel:0}
 costs.forEach((c,i)=>{c[5]=UNLOCKS[i].nivel})
 
-// Obras e pesquisas com até 5 minutos restantes podem ser concluídas sem custo.
+// Obras e pesquisas com pouco tempo restante são concluídas sem custo: 5 min, ou mais conforme o VIP.
 const FREE_SECONDS=300
-function freeFinish(s,j){return !!j&&(j.kind==='build'||j.kind==='tech')&&j.start<=s.t&&j.end>s.t&&j.end-s.t<=FREE_SECONDS*1000}
+function freeFinish(s,j){return !!j&&(j.kind==='build'||j.kind==='tech')&&j.start<=s.t&&j.end>s.t&&j.end-s.t<=vipGratis(s)*1000}
 // Metas do reino: objetivos de longo prazo em etapas, medidos pelo estado real da partida.
 const GOALS=[
   {nome:'Castelo',texto:'Nível do castelo',passos:[2,3,5,7,10,13,16,20,25,30,35,40],valor:s=>s.levels[0]},

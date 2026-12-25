@@ -1,5 +1,13 @@
 # Progresso do plano mestre
 
+## VIP, correio, recompensas e refinamento (2026-12-25, 0.62.0, versionCode 65)
+- VIP 1-10 (tabela em `BALANCEAMENTO.md`), correio com anexos, pacote de boas-vindas, botão GRÁTIS sob a obra,
+  celebração do tutorial, prólogo com os orcs e `BESTIARIO` (só dados). Sem missão PvE: faltam assets.
+- Save: campos opcionais, `schema` 3. Jogadores com progresso recebem VIP 1 e o pacote uma vez.
+- Medido em Chromium de mesa (393x873), mediana de 3, 0.61.0 -> 0.62.0: abertura 993 -> 987 ms (CPU 4x 3386 -> 3347);
+  reabertura 775 -> 780 ms (4x 2881 -> 2824); memória JS 69-83 MB nas duas.
+- Testado: motor, navegador, saves, atualização de 0.61.0, servidor local e percurso do tutorial. Não testado: aparelho e áudio.
+
 ## Abertura, prólogo, tutorial e capítulos (2026-12-25, 0.61.0, versionCode 64)
 - Carregamento com andamento real, prólogo de 4 cenas, cinemática da cidade, tutorial guiado por ações reais e 5 capítulos.
   Motor em `story.ts`; telas em `intro.js` e `story-ui.js`; arte em `narrativa-arte.js` (ver `NARRATIVA_ARTE.md`).
