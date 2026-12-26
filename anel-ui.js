@@ -6,7 +6,7 @@ function ringActions(i){
   const t=typeOf(i),l=s.levels[i],j=s.jobs.find(m=>m.kind==='build'&&m.i===i),d=l<MAX_LEVEL?plan(s,i):null,out=[]
   const painel='buildingUI('+i+')',k=[1,5,6,7].indexOf(t),u=schools.indexOf(i)
   if(j){
-    if(freeFinish(s,j))out.push(['Concluir','medal_queue',"cmd('finish',{i:"+j.id+'})','ok','Grátis'])
+    if(freeFinish(s,j))out.push(['Concluir','medal_acelera','obraConcluir('+j.id+')','ok','Grátis'])
     out.push(['Acelerar','item_speed300','job('+j.id+')','',shortTime(j.end-s.t)])
   }
   else if(d)out.push(['Melhorar','medal_build',painel,d.req.length||d.cost.some((v,n)=>v>s.r[n])||!freeBuildQueue(s)?'dim':'ok',d.req.length?names[d.req[0][0]]+' '+d.req[0][1]:d.cost.some((v,n)=>v>s.r[n])?'Sem recursos':!freeBuildQueue(s)?'Fila ocupada':shortTime(d.sec*1000)])

@@ -523,8 +523,8 @@ function capitalUI(initialTab='court') {
         guarda=j?.kind==='hold'&&j.action==='capital'
       let action=c.done?(c.winner===0?'<p>Prêmio entregue ao armazém e ao inventário.</p>':''):
         active?(j?.capital&&j.action==='rally'?'<p>Ataque conjunto em preparo · parte em <b data-clock="'+j.end+'">'+duration(j.end-s.t)+'</b></p>'+(j.rallyHost?btn('Cancelar reunião',"cmd('rallyCancel')",'danger'):btn('Retirar minha tropa',"cmd('rallyLeave')",'danger')):
-          guarda?go('Retirar tropas de defesa',"confirm('Retirar as tropas de defesa da capital? O tempo já conquistado será preservado.')&&cmd('capitalWithdraw')"):
-          j?.kind==='out'?'<p>Expedição a caminho · <b data-clock="'+j.end+'">'+duration(j.end-s.t)+'</b></p>'+btn('Recolher expedição',"confirm('Recolher a expedição? A tentativa será consumida.')&&cmd('recall',{i:"+j.id+"})"):
+          guarda?go('Retirar tropas de defesa',"pedirCmd('Retirar as tropas da capital?','O tempo já conquistado é preservado.','Retirar','capitalWithdraw')"):
+          j?.kind==='out'?'<p>Expedição a caminho · <b data-clock="'+j.end+'">'+duration(j.end-s.t)+'</b></p>'+btn('Recolher expedição',"pedirCmd('Recolher a expedição?','A tentativa será consumida.','Recolher','recall',{i:"+j.id+"})"):
           j?.kind==='back'?'<p>Expedição retornando · <b data-clock="'+j.end+'">'+duration(j.end-s.t)+'</b></p>':
           status==='ready'?go('Disputar capital',"dispatchUI('capital',capital)"):status==='reinforce'?go('Reforçar a capital',"dispatchUI('capital',capital)"):
           status==='cooldown'?'<p>'+cupLabels.cooldown+' <b data-clock="'+(c.lastDispatch[0]+capitalCooldown)+'">'+duration(c.lastDispatch[0]+capitalCooldown-s.t)+'</b></p>':

@@ -14,15 +14,19 @@ VIP.niveis.forEach((l,i)=>{
   for(const [id,n] of Object.entries(l.diario))assert.ok(itemsById[id]&&n>0,id)
   if(i){const a=VIP.niveis[i-1];assert.ok(l.pontos>a.pontos&&l.gratisSeg>=a.gratisSeg&&l.producao>=a.producao)}
 })
-assert.ok(VIP.niveis[0].gratisSeg===300&&VIP.niveis[9].gratisSeg<=1200&&VIP.niveis[9].producao<=.12)
+assert.ok(VIP.niveis[0].gratisSeg===RULES.gratis.segundosBase&&VIP.niveis[9].gratisSeg<=1200&&VIP.niveis[9].producao<=.12)
 for(const id in RULES.boasVindas)assert.ok(itemsById[id],id)
 
-// Nível 0 e desbloqueio
-const w=pioneerWorld(T0)
-assert.deepEqual([vipView(w).nivel,vipView(w).gratisSeg,vipView(w).producao,vipView(w).diarioDisponivel],[0,300,0,false])
-erro(w,'REQUIREMENT','vip',{op:'diario'})
+// Reino novo: VIP 1, nenhum ponto, 30 dias de ativação; rivais sem VIP
+const DIA=86400000,w=pioneerWorld(T0)
+{
+  const v=vipView(w)
+  assert.deepEqual([v.nivel,v.pontos,v.ativo,v.venceEm,v.restante,v.gratisSeg,v.producao,v.diarioDisponivel],[1,0,true,T0+30*DIA,30*DIA,300,.02,true])
+  assert.deepEqual(v.historico,[{t:T0,pontos:0,origem:'Ativação inicial',ms:30*DIA}])
+  assert.deepEqual([vipView(w.bots[0]).nivel,vipView(w.bots[0]).ativo,vipView(w.bots[0]).gratisSeg],[0,false,300])
+}
 ok(w,'story',{op:'pular'})
-assert.equal(vipView(w).nivel,1);assert.equal(vipView(w).proximo,100)
+assert.equal(vipView(w).nivel,1);assert.equal(vipView(w).pontos,0);assert.equal(vipView(w).proximo,500)
 assert.deepEqual(w.post.map(m=>m.id),['boasvindas'])
 ok(w,'story',{op:'retomar'});ok(w,'story',{op:'pular'})
 assert.equal(w.post.length,1,'nunca há segundo pacote')
@@ -68,7 +72,7 @@ ok(w,'post',{op:'apagar',id:'boasvindas'});assert.equal(postView(w).mensagens.le
 
 // Diário: uma vez por dia; relógio atrasado não duplica
 ok(w,'vip',{op:'diario'})
-assert.equal(vipView(w).pontos,RULES.vip.pontos.diario)
+assert.equal(vipView(w).pontos,VIP.fontes.presenca.pontos)
 erro(w,'REQUIREMENT','vip',{op:'diario'})
 {
   const s=structuredClone(w)
@@ -76,33 +80,63 @@ erro(w,'REQUIREMENT','vip',{op:'diario'})
   s.t-=86400000;assert.equal(vipView(s).diarioDisponivel,false)
 }
 
-// Subida de nível, mensagem única e fontes de pontos
+// Fontes: missão comum e meta não dão pontos; capítulo dá pouco e uma vez; subida de nível avisa uma vez
 {
-  const s=structuredClone(w),r0=rate(s,0)
-  s.vip.pontos=95;s.levels[1]=1;const m0=s.post?.length||0
-  ok(s,'reward')
+  const s=structuredClone(w)
+  s.levels[1]=1;const p0=vipView(s).pontos
+  ok(s,'reward');assert.equal(vipView(s).pontos,p0,'missão comum não dá pontos VIP')
+  s.levels[0]=5;ok(s,'goal',{i:0});assert.equal(vipView(s).pontos,p0,'meta não dá pontos VIP')
+  s.levels[1]=1;s.levels[12]=1;s.levels[5]=1;s.levels[0]=2
+  ok(s,'story',{op:'capitulo',id:'cap1'})
+  assert.equal(vipView(s).pontos,p0+VIP.fontes.capitulo.pontos[0]);assert.ok(s.post.some(m=>m.id==='capitulo-cap1'))
+  assert.equal(vipPontos(s,'capitulo','cap1',0),false,'capítulo não paga duas vezes')
+  // Tutorial, todos os capítulos, primeira presença e primeira semana juntos continuam abaixo do VIP 2.
+  assert.ok(sum(VIP.fontes.capitulo.pontos)+VIP.fontes.presenca.pontos*7+VIP.fontes.semana.pontos<VIP.niveis[1].pontos)
+  s.vip.pontos=VIP.niveis[1].pontos-1;const m0=s.post.length
+  assert.ok(vipPontos(s,'semana'));assert.equal(vipPontos(s,'semana'),false)
   assert.equal(vipView(s).nivel,2);assert.equal(s.post.length,m0+1);assert.equal(s.post[0].id,'vip-2')
-  assert.equal(vipView(s).historico[0].origem,'Missão')
+  assert.equal(vipView(s).historico[0].origem,'Semana completa')
   s.levels[1]=5;s.levels[0]=5
   const base=baseRate(s,0)
-  assert.equal(rate(s,0),Math.round(base*10*(1+modifierSum(s,'producao')))/10)
-  assert.equal(vipProducao(s),.03)
-  s.levels[1]=1;s.levels[12]=1;s.levels[5]=1;s.levels[0]=2
-  const p=vipView(s).pontos
-  ok(s,'story',{op:'capitulo',id:'cap1'})
-  assert.equal(vipView(s).pontos,p+100);assert.ok(s.post.some(m=>m.id==='capitulo-cap1'))
+  assert.equal(rate(s,0),Math.round(base*10*(1+modifierSum(s,'producao')))/10);assert.equal(vipProducao(s),.03)
+}
+// Vencimento: nível, pontos e conclusão grátis ficam; produção e itens param; a carta sai uma vez
+{
+  const s=structuredClone(w);s.vip.pontos=1600;s.levels[1]=5;s.levels[0]=5
+  assert.deepEqual([vipView(s).nivel,vipView(s).producao,vipView(s).gratisSeg],[3,.04,420])
+  const fim=s.vip.ativoAte,partes=structuredClone(s)
+  simulate(s,fim+2*DIA);for(let t=partes.t+DIA*.7;t<fim+2*DIA;t+=DIA*.7)simulate(partes,t);simulate(partes,fim+2*DIA)
+  assert.deepEqual(s.held,partes.held,'produção dividida no vencimento não depende do passo')
+  const v=vipView(s)
+  assert.deepEqual([v.nivel,v.pontos,v.ativo,v.restante,v.producao,v.gratisSeg,v.diario],[3,1600,false,0,0,420,{}])
+  assert.equal(s.post.filter(m=>m.id==='vip-fim-'+fim).length,1);assert.ok(valid(s))
+  const antes=JSON.stringify(s.inventory);ok(s,'vip',{op:'diario'})
+  assert.equal(JSON.stringify(s.inventory),antes,'sem itens com o VIP vencido');assert.equal(vipView(s).pontos,1610,'a presença ainda soma pontos')
+  // Reativação futura (recibo do servidor): idempotente, soma ao que resta e devolve os benefícios
+  assert.ok(vipConcessao(s,{chave:'recibo:a1',pontos:50,ms:7*DIA,origem:'Teste'}));assert.equal(vipConcessao(s,{chave:'recibo:a1',pontos:50,ms:7*DIA,origem:'Teste'}),false)
+  assert.deepEqual([vipView(s).pontos,vipView(s).restante,vipView(s).producao],[1660,7*DIA,.04])
+  assert.ok(vipConcessao(s,{chave:'recibo:a2',ms:DIA,origem:'Teste'}));assert.equal(vipView(s).restante,8*DIA);assert.ok(valid(s))
+  assert.throws(()=>vipConcessao(s,{chave:'recibo:a3',pontos:-5,origem:'x'}),/INVALID/)
+}
+// O jogador não tem comando que conceda pontos ou ativação
+for(const p of [{op:'ativar'},{op:'pontos',n:1000},{op:'diario2'},{}])erro(structuredClone(w),'INVALID','vip',p)
+// Itens no limite: nada é entregue nem contado
+{
+  const s=structuredClone(w);simulate(s,s.t+DIA);s.inventory.speed300=itemLimit
+  const p=vipView(s).pontos;erro(s,'ITEM_LIMIT','vip',{op:'diario'});assert.equal(vipView(s).pontos,p);assert.ok(vipView(s).diarioDisponivel)
 }
 
 // Conclusão grátis por nível e fila encerrada
-for(const [pontos,seg] of [[0,300],[100,360],[48000,1200]]){
+for(const [pontos,seg] of [[0,300],[500,360],[65000,1200]]){
   const s=structuredClone(w);s.vip.pontos=pontos
   s.jobs=[{kind:'build',q:'build',i:1,id:++s.id,start:s.t,end:s.t+seg*1000,cost:zero()}]
   const j=s.jobs[0]
-  assert.ok(freeFinish(s,j));j.end+=1000;assert.equal(freeFinish(s,j),false)
+  assert.ok(freeFinish(s,j));j.end+=1000;assert.equal(freeFinish(s,j),false);assert.deepEqual(freeState(s,j),{elegivel:true,limite:seg*1000,faltam:1000})
   erro(s,'REQUIREMENT','finish',{i:j.id})
   j.end-=1000;ok(s,'finish',{i:j.id})
   erro(s,'REQUIREMENT','finish',{i:j.id})
   simulate(s,s.t+1000);erro(s,'REQUIREMENT','finish',{i:j.id})
+  s.jobs=[{kind:'train',q:'train',i:0,n:1,id:++s.id,start:s.t,end:s.t+1000,cost:zero()}];assert.equal(freeState(s,s.jobs[0]).elegivel,false);assert.equal(freeFinish(s,undefined),false)
 }
 
 // Aviso de proteção: um só, sem depender do passo da simulação
@@ -146,7 +180,7 @@ for(const nome of ['save-060','save-061']){
   const bruto=JSON.parse(zlib.gunzipSync(fs.readFileSync('ferramentas/fixtures/'+nome+'.json.gz')).toString())
   const m=migrate(structuredClone(bruto))
   assert.ok(valid(m),nome)
-  if(m.story.tutorial==='ativo'){assert.equal(m.vip,undefined);continue}
+  if(m.story.tutorial==='ativo'){assert.deepEqual([vipView(m).nivel,vipView(m).ativo,m.vip.pacote],[1,true,false]);continue}
   assert.equal(vipView(m).nivel,1)
   assert.equal(m.post.filter(x=>x.id==='boasvindas').length,1)
   assert.deepEqual([m.r,m.boost,m.inventory],[bruto.r,bruto.boost,bruto.inventory||m.inventory])
@@ -157,7 +191,18 @@ for(const nome of ['save-060','save-061']){
   delete de_novo.vip;migrate(de_novo);assert.ok(!de_novo.post.length,'sem segundo pacote mesmo sem o registro VIP')
   assert.ok(m.bots.every(b=>b.vip===undefined&&b.post===undefined))
 }
-assert.equal(migrate(pioneerWorld(T0)).vip,undefined)
+// Registro VIP da 0.62/0.63: pontos legítimos ficam; missões e metas provadas pelo histórico saem; capítulos valem o de hoje
+{
+  const s=structuredClone(w),t=s.t;s.story.capitulos=['cap1']
+  s.vip={pontos:900,diario:periodDay(t),hist:[{t,pontos:20,origem:'Presente diário VIP'},{t,pontos:40,origem:'Meta do reino'},{t,pontos:35,origem:'Missão'},{t,pontos:100,origem:'Capítulo'},{t,pontos:50,origem:'Atividade diária'}]}
+  const n=migrate(structuredClone(s)),v=vipView(n)
+  assert.ok(valid(n));assert.deepEqual([v.pontos,v.nivel,v.ativo,v.restante,v.diarioDisponivel],[900-40-35-80,2,true,30*DIA,false])
+  assert.equal(n.post.filter(m=>m.id==='vip-ajuste').length,1);assert.equal(vipPontos(n,'capitulo','cap1',0),false)
+  assert.deepEqual(migrate(structuredClone(n)),n,'a segunda abertura não muda nada')
+  const limpo=structuredClone(w);limpo.vip={pontos:640,diario:-1,hist:[{t,pontos:20,origem:'Presente diário VIP'}]}
+  assert.equal(vipView(migrate(limpo)).pontos,640,'sem prova no histórico, nada é tirado')
+}
+assert.deepEqual(vipView(migrate(pioneerWorld(T0))),vipView(pioneerWorld(T0)))
 
 // Registro corrompido: não reabre prêmios
 {
@@ -188,6 +233,13 @@ for(const a of BESTIARIO.acampamentos){
   assert.ok(BESTIARIO.faccoes[a.faccao]&&RULES.mapa.regioes[a.regiao])
   for(const t in a.tropas)assert.ok(BESTIARIO.tipos.some(x=>x.id===t),t)
   for(const i in a.recompensas)assert.ok(itemsById[i],i)
+}
+// Progressão gratuita simulada (30, 90, 180 e 365 dias) dentro da faixa planejada
+{
+  globalThis.VIP_SIM_QUIETO=true;(0,eval)(fs.readFileSync('ferramentas/simular-vip.js','utf8'))
+  const a=vipSimular([0,1,2,3,4,5,6],1,[2,10,30,75,150]),c=vipSimular([5,6],0,[7,45,120,300,600])
+  assert.deepEqual([30,90,180,365].map(d=>a[d].nivel),[2,3,3,4]);assert.deepEqual([30,90,180,365].map(d=>c[d].nivel),[1,1,2,2])
+  assert.ok(a[365].pontos<VIP.niveis[4].pontos&&a[365].pontos>VIP.niveis[3].pontos)
 }
 console.log('ok vip')
 }

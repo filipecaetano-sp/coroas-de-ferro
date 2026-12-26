@@ -1,6 +1,6 @@
 // Live operations panel; all commands still pass through the domain/gateway.
 function jobArt(j){
-  return j.kind==='build'?(j.demolition?constructionIllustration(j):site(j.i,s.levels[j.i]||1)):j.kind==='tech'?'academia':j.kind==='train'?soldiers[j.i]:j.kind==='heal'?'item_medkit':j.kind==='trap'?'medal_army':j.kind==='forge'?'ferraria':j.action==='rally'||j.action==='wrally'?'medal_army':j.action==='send'?'march_supply':'item_march25'
+  return j.kind==='build'?(j.demolition?constructionIllustration(j):site(j.i,s.levels[j.i]||1)):j.kind==='tech'?site(8,s.levels[8]||1):j.kind==='train'?soldiers[j.i]:j.kind==='heal'?'item_medkit':j.kind==='trap'?'medal_army':j.kind==='forge'?site(FERRARIA,s.levels[FERRARIA]||1):j.action==='rally'||j.action==='wrally'?'medal_army':j.action==='send'?'march_supply':'item_march25'
 }
 function queueCenter(){
   show(()=>['Central de atividades',

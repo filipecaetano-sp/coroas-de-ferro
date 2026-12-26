@@ -9,7 +9,7 @@ const keys=['castelo','serraria','quartel','hospital','deposito','fazenda','pedr
 const between=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b))
 ;(async()=>{
 const textures=new Map(),hashes=new Set()
-for(const id of Object.keys(source).filter(id=>/^(work_|works_|workfx_|demo_|motion_|citadel_|throne_|gate_|portao_|beacon_|royal_|imperial_|era)/.test(id)||['Vale','realm_ground'].includes(id))){
+for(const id of Object.keys(source).filter(id=>/^(arq_|castelo_|work_|works_|workfx_|demo_|motion_|citadel_|throne_|gate_|portao_|beacon_)/.test(id)||['Vale','realm_ground'].includes(id))){
   const bytes=Buffer.from(source[id].split(',')[1],'base64')
   const img=await loadImage(bytes);textures.set(id,img)
   if(manifest[id]){
@@ -23,12 +23,17 @@ for(const id of Object.keys(source).filter(id=>/^(work_|works_|workfx_|demo_|mot
     assert(solid>100&&clear>25&&solid+clear<=img.width*img.height,id+' invalid alpha')
   }
 }
-assert.equal(hashes.size,Object.keys(manifest).filter(id=>!require('./arte-fora.cjs').test(id)).length);assert.ok(hashes.size>=95)
+assert.equal(hashes.size,Object.keys(manifest).filter(id=>!require('./arte-fora.cjs').test(id)).length);assert.ok(hashes.size>=24)
+// Etapas de obra e de desmontagem: castelo, muralha e farol têm ilustração própria; os demais saem do catálogo.
+const catalogo=JSON.parse(vm.runInNewContext(fs.readFileSync('catalogo-arte.js','utf8')+'\nJSON.stringify(CATALOGO_ARTE)')),obraId=(i,k)=>catalogo[i]?catalogo[i].obra+k:'work_'+keys[i]+'_'+k,demoId=(i,k)=>catalogo[i]?catalogo[i].obra+(k===1?2:1):'demo_'+keys[i]+'_'+k
 const c=vm.createContext({console,structuredClone,textures,createCanvas,assert})
 vm.runInContext(
  fs.readFileSync('core.js','utf8')+'\n'+
- 'let s=pioneerWorld(0),progress=0,time=0,low=false,z=1,dpr=1,world=0,g,renderedArt=new Set(),cityItems=[],hitSprites=[],masks=new Map(),motionStats={workers:0,carts:0};const sat=x=>Math.max(0,Math.min(1,x));const workFraction=()=>progress;const screen=(x,y)=>[x,y];const onCamera=()=>true;const sites=[];'+
- between(sprites,'const eraKeys','// Contextual assets')+
+ 'let s=pioneerWorld(0),progress=0,time=0,low=false,z=1,dpr=1,world=0,g,renderedArt=new Set(),cityItems=[],hitSprites=[],masks=new Map(),motionStats={workers:0,carts:0};const sat=x=>Math.max(0,Math.min(1,x));const workFraction=()=>progress;const screen=(x,y)=>[x,y];const onCamera=()=>true;\n'+
+ fs.readFileSync('arquitetura-geom.js','utf8')+fs.readFileSync('catalogo-arte.js','utf8')+
+ // Lote de 2×2 com o centro em (160,206): mesma conta do jogo (artBox).
+ 'const artBox=(id)=>{const m=ARQ[id];return [160+m[2]+m[0]/2,166+m[3]+m[1],m[0]]};'+
+ between(sprites,'function citadelTier','// Contextual assets')+
  between(sprites,'const constructionKeys','function portrait(')+
  between(sprites,'const worldMipCache','function banner(')+
  between(art,'function poly(','function at(')+
@@ -55,7 +60,7 @@ for(let i=0;i<16;i++){
     for(let k=0;k<4;k++){
       const p=[.12,.4,.73,.95][k],r=run(`drawWork(${i},${l},${p},700,false)`)
       assert.equal(r.phase,k)
-      assert.equal(r.id,l===0&&k!==3?'work_'+keys[i]+'_'+(k+1):run(`site(${i},${Math.min(40,l===0?1:l+(k>=2?1:0))})`))
+      assert.equal(r.id,l===0&&k!==3?obraId(i,k+1):run(`site(${i},${Math.min(40,l===0?1:l+(k>=2?1:0))})`))
       for(const a of r.actors)assert.ok(textures.has(a.id)&&[a.x,a.y,a.width].every(Number.isFinite)&&a.width>0)
       assert.ok(r.actors.some(a=>/^motion_(hammer|pickcarry)$/.test(a.id)))
       const eco=run(`drawWork(${i},${l},${p},700,true)`)
@@ -109,7 +114,7 @@ for(let i=0;i<16;i++){
   const top=110+i*rowH
   for(let k=0;k<4;k++){
     const result=run(`drawWork(${i},1,${[.12,.4,.73,.95][k]},700,false,${i===13?148:220},true)`)
-    assert.equal(result.id,k===0?run(`site(${i},1)`):k===3?'workfx_ground':'demo_'+keys[i]+'_'+k)
+    assert.equal(result.id,k===0?run(`site(${i},1)`):k===3?'workfx_ground':demoId(i,k))
     for(const l of [1,2,20,40])for(const eco of [false,true]){
       const r=run(`drawWork(${i},${l},${[.12,.4,.73,.95][k]},700,${eco},210,true)`)
       assert.ok(r.actors.every(a=>textures.has(a.id)&&[a.x,a.y,a.width].every(Number.isFinite)))

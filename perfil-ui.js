@@ -15,6 +15,9 @@ function perguntar({titulo,texto='',itens=[],ok='Confirmar',cancelar='Voltar',pe
   })
 }
 
+// Botão que só envia o comando depois do sim.
+async function pedirCmd(titulo,texto,ok,tipo,p={},perigo=true){if(await perguntar({titulo,texto,ok,perigo}))return cmd(tipo,p)}
+
 // ---------- cartão de identidade (o mesmo em perfil, registro, cidade alheia e cerimônia) ----------
 function perfilCores(b){return '--c1:'+corHex(b.cor1)+';--c2:'+corHex(b.cor2)}
 function perfilCartao(p,arte,extra=''){

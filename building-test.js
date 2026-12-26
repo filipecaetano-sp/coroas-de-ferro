@@ -21,7 +21,8 @@ for(let castelo=2;castelo<=MAX_LEVEL;castelo++){
   for(let n=0;n<40;n++){ // lotes livres são poucos: sorteia mais vezes
     const i=1+R(names.length-1);if(!s.levels[i]||i===12)continue
     ensureLayout(s)
-    const lot=R(CITY_LOTS.length+3)-1
+    // Metade dos pedidos mira um lote que está livre e aberto agora (há poucos); a outra, qualquer número.
+    const livres=CITY_LOTS.filter(l=>l.uso===lotUse(i)&&l.nivel<=castelo&&lotOwner(s,l.id)<0),lot=n%2&&livres.length?livres[R(livres.length)].id:R(CITY_LOTS.length+3)-1
     if(tentar(s,'relocate',{i,lot})==='ok')mudancas++
     ok(valid(s),'inválido após mover '+names[i]+' no castelo '+castelo)
   }

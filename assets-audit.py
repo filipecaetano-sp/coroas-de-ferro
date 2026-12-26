@@ -10,6 +10,10 @@ with sync_playwright() as pl:
  r=p.evaluate('''()=>{
   const faltam=new Set(),ver=(id,de)=>{if(!textures.has(id))faltam.add(de+':'+id)}
   for(let l=0;l<=MAX_LEVEL;l++)ver(castle(l),'castelo '+l)
+  for(const [,,,a] of dailyTasks)ver(a,'tarefa do dia');for(const e of weeklyEvents)ver(e.art,'evento da semana')
+  for(let i=0;i<names.length;i++)for(const l of [0,1,3,9,15,21,29,40])ver(site(i,l),'construção '+i+' nível '+l)
+  for(const n of [1,2,3])for(let i=0;i<names.length;i++){ver(workArt(i,n),'obra '+i);if(n<3)ver(demoArt(i,n),'desmontagem '+i)}
+  for(const id of Object.values(ARTE_CANTEIRO))ver(id,'canteiro')
   for(const d of itemCatalog)ver('item_'+(d.art||d.id),'item '+d.id)
   for(let n=1;n<=LORD_MAX;n++)for(const id of Object.keys(lordPrize(n)))ver('item_'+id,'prêmio de nível')
   for(const l of [...dailyPrizes,...weeklyPrizes])for(const id of Object.keys(l))ver('item_'+id,'prêmio de atividade')
@@ -17,7 +21,7 @@ with sync_playwright() as pl:
   return {faltam:[...faltam],ids:[...textures.keys()],pequenas:[...textures].filter(([k,v])=>!(v.width>1&&v.height>1)).map(x=>x[0]),mb:Math.round([...textures.values()].reduce((n,i)=>n+i.width*i.height*4,0)/1048576)}
  }''')
  b.close()
-codigo='\n'.join((RAIZ/f).read_text() for f in ['sprites.js','art.js','realm-render.js','ambience.js','placement.js','menu-ui.js','ui.js','operations-ui.js','inventory-ui.js','activities-ui.js','admin-ui.js','region.js','frontier-ui.js','core.js'])
+codigo='\n'.join((RAIZ/f).read_text() for f in ['sprites.js','art.js','realm-render.js','ambience.js','placement.js','menu-ui.js','ui.js','operations-ui.js','inventory-ui.js','activities-ui.js','admin-ui.js','region.js','frontier-ui.js','fx.js','ancoras-ui.js','anel-ui.js','jornada-ui.js','story-ui.js','perfil-ui.js','correio-ui.js','vip-ui.js','cidade.js','vida.js','core.js'])
 # chamadas com id literal completo
 literais={m for m in re.findall(r"(?:stamp|portrait|visual)\(\s*'([A-Za-z0-9_]+)'\s*[,)]",codigo)}
 quebradas=sorted(literais-set(r['ids']))

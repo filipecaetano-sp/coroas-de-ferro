@@ -196,8 +196,13 @@ function castleLock(s,i){return !s.levels[i]&&!s.demolitionPeaks?.[i]&&!s.jobs.s
 costs.forEach((c,i)=>{c[5]=UNLOCKS[i].nivel})
 
 // Obras e pesquisas com pouco tempo restante são concluídas sem custo: 5 min, ou mais conforme o VIP.
-const FREE_SECONDS=300
-function freeFinish(s,j){return !!j&&(j.kind==='build'||j.kind==='tech')&&j.start<=s.t&&j.end>s.t&&j.end-s.t<=vipGratis(s)*1000}
+const FREE_SECONDS=RULES.gratis.segundosBase
+// Situação da aceleração gratuita de uma fila: 'pronta' agora, ou quanto falta para ficar. A tela e o comando usam a mesma resposta.
+function freeState(s,j){
+  const elegivel=!!j&&RULES.gratis.tipos.includes(j.kind)&&j.start<=s.t&&j.end>s.t
+  return {elegivel,limite:vipGratis(s)*1000,faltam:elegivel?Math.max(0,j.end-s.t-vipGratis(s)*1000):null}
+}
+function freeFinish(s,j){return freeState(s,j).faltam===0}
 // Metas do reino: objetivos de longo prazo em etapas, medidos pelo estado real da partida.
 const GOALS=[
   {nome:'Castelo',texto:'Nível do castelo',passos:[2,3,5,7,10,13,16,20,25,30,35,40],valor:s=>s.levels[0]},

@@ -43,11 +43,13 @@ for u,v,pat,niv,b in [(2.5,-16.6,'praca',1,'administrativo'),(-18.7,-2.8,'oeste'
  (-4.9,-16.6,'praca',5,'administrativo'),(-18.7,6.7,'oeste',6,'militar'),(6.6,-10.1,'leste',7,'administrativo'),(10.3,-10.9,'leste',8,'administrativo'),
  (-12.6,12.4,'encosta',8,'militar'),(-16.1,12.4,'encosta',10,'militar')]:lote(u,v,G,pat,niv,'principal',b)
 SUL,BX='sul','baixo'
-for u,v,pat,niv in [(-7.7,10.2,SUL,1),(-4.9,10.2,SUL,1),(-7.7,13.1,SUL,1),(-4.9,13.1,SUL,1),(-2.7,6.65,SUL,2),(.1,6.65,SUL,3),(2.9,6.65,SUL,4),
- (13.6,4.0,BX,6),(13.6,-4.5,BX,6),(17.2,4.0,BX,8),(17.2,-10.3,BX,10),(13.6,6.8,BX,10),(17.2,6.8,BX,12),(13.6,-7.3,BX,12),
- (17.2,-13.1,BX,14),(6.0,10.6,BX,14),(9.3,10.6,BX,16),(13.6,-10.1,BX,16),(17.2,9.6,BX,18),(6.0,13.6,BX,18),
- (9.3,13.6,BX,20),(17.2,12.4,BX,20),(6.0,17.2,BX,20),(9.3,17.2,BX,22),(13.6,-12.9,BX,22),(1.6,17.2,BX,22),
- (13.6,14.9,BX,24),(-1.3,17.2,BX,24),(17.2,15.2,BX,24),(-6.4,17.2,BX,26),(13.6,17.7,BX,26),(-9.3,17.2,BX,28),(-12.2,17.2,BX,28),(-15.1,17.2,BX,30)]:lote(u,v,P,pat,niv,'produtivo','economico')
+# A ordem de abertura forma vizinhanças: cada nível libera lotes ao lado dos que o jogador já usa, para as unidades
+# repetidas crescerem em pares, L e quadras (lotes.ts, clusterScore). A quantidade por nível é a mesma desde a 0.57.
+for u,v,pat,niv in [(-7.7,10.2,SUL,2),(-4.9,10.2,SUL,1),(-7.7,13.1,SUL,1),(-4.9,13.1,SUL,3),(-2.7,6.65,SUL,4),(.1,6.65,SUL,1),(2.9,6.65,SUL,1),
+ (13.6,4.0,BX,10),(13.6,-4.5,BX,10),(17.2,4.0,BX,12),(17.2,-10.3,BX,20),(13.6,6.8,BX,16),(17.2,6.8,BX,18),(13.6,-7.3,BX,14),
+ (17.2,-13.1,BX,26),(6.0,10.6,BX,6),(9.3,10.6,BX,24),(13.6,-10.1,BX,8),(17.2,9.6,BX,22),(6.0,13.6,BX,24),
+ (9.3,13.6,BX,22),(17.2,12.4,BX,20),(6.0,17.2,BX,20),(9.3,17.2,BX,24),(13.6,-12.9,BX,18),(1.6,17.2,BX,12),
+ (13.6,14.9,BX,28),(-1.3,17.2,BX,14),(17.2,15.2,BX,26),(-6.4,17.2,BX,6),(13.6,17.7,BX,28),(-9.3,17.2,BX,16),(-12.2,17.2,BX,22),(-15.1,17.2,BX,30)]:lote(u,v,P,pat,niv,'produtivo','economico')
 assert len(L)==48 and sum(l['uso']=='principal' for l in L)==14,len(L)
 # Espaços decorativos permanentes: (nome, u, v, largura em u, largura em v, patamar). Nunca viram lote, não têm cadeado nem bônus.
 DECOR=[dict(id=k+1,nome=n,u=u,v=v,du=a,dv=b,h=ALT[p]) for k,(n,u,v,a,b,p) in enumerate([
@@ -135,7 +137,7 @@ for i,a in enumerate(L):
    assert not(abs(x-a['u'])<r and abs(y-a['v'])<r and N[p][2]==a['h']),('rua sobre lote',p,q,a)
 plano=dict(alturas=ALT,quadro=QUADRO,patamares=PATAMARES,castelo=CASTELO,fonte=FONTE,muro=MURO,portao=PORTAO,lagos=LAGOS,escadas=ESCADAS,lotes=L,decor=DECOR,nos=[list(N[k]) for k in nomes],ruas=[[idx[a],idx[b]] for a,b in E],portas=PORTAS,trono=idx['trono'],saida=idx['portao'])
 json.dump(plano,open(os.path.join(AQUI,'plano.json'),'w'),indent=0)
-jogo={k:plano[k] for k in ('quadro','castelo','fonte','portao','muro','escadas','nos','ruas','portas','trono','saida')};jogo['lotes']=[[l['u'],l['v'],l['n'],l['h'],l['nivel'],l['uso'],l['bairro']] for l in L];jogo['decor']=[[d['nome'],d['u'],d['v'],d['du'],d['dv'],d['h']] for d in DECOR]
+jogo={k:plano[k] for k in ('quadro','castelo','fonte','portao','muro','lagos','escadas','nos','ruas','portas','trono','saida')};jogo['lotes']=[[l['u'],l['v'],l['n'],l['h'],l['nivel'],l['uso'],l['bairro']] for l in L];jogo['decor']=[[d['nome'],d['u'],d['v'],d['du'],d['dv'],d['h']] for d in DECOR]
 open(os.path.join(AQUI,'..','..','plano.ts'),'w').write('// Gerado por assets/cidade/plano.py; não edite à mão.\nconst CITY_PLAN='+json.dumps(jogo,separators=(',',':'))+'\n')
 if __name__=='__main__':
  from PIL import Image,ImageDraw

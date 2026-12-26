@@ -2,7 +2,7 @@
 // The castle tier is captured at the beginning of each day/week: upgrading
 // a castle never erases progress or makes existing work incomplete.
 const dailyTasks=[
-  ['Recolher produção',250,20,'madeira'],
+  ['Recolher produção',250,20,'hud_wood'],
   ['Concluir uma construção',1,25,'item_build900'],
   ['Treinar ou curar soldados',20,20,'infantaria'],
   ['Concluir uma pesquisa',1,15,'item_research900'],
@@ -13,7 +13,7 @@ const dailyTasks=[
 ] as const
 const dailyMilestones=[20,50,75]
 const weeklyEvents=[
-  {title:'Colheita do vale',detail:'Recolha recursos produzidos na cidade.',task:0,goals:[2000,6000,12000],art:'madeira'},
+  {title:'Colheita do vale',detail:'Recolha recursos produzidos na cidade.',task:0,goals:[2000,6000,12000],art:'hud_wood'},
   {title:'Treinamento de soldados',detail:'Treine ou cure soldados.',task:2,goals:[100,250,500],art:'infantaria'},
   {title:'Rotas do reino',detail:'Conclua expedições e traga suas tropas de volta.',task:4,goals:[4,10,20],art:'item_march25'},
   {title:'Bandeiras do vale',detail:'Vença batalhas e conclua o retorno.',task:5,goals:[2,5,10],art:'item_sword'}
@@ -83,6 +83,6 @@ function claimActivity(s,weekly,i){
   for(const [id,n] of Object.entries(prize))check(itemCount(s,id)+n<=itemLimit,'ITEM_LIMIT')
   for(const [id,n] of Object.entries(prize))modifyItem(s,id,n)
   flags[i]=true
-  vipPontos(s,(weekly?VIP.pontos.semana:VIP.pontos.atividade)[i],weekly?'Atividade semanal':'Atividade diária')
+  if(weekly&&i===2)vipPontos(s,'semana')
   addLordXP(s,(weekly?80:30)*(i+1))
 }

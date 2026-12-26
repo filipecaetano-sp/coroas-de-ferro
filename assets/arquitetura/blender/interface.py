@@ -72,7 +72,7 @@ def placa():
     cob(bm);fim(o,bm,.004);tela('ui_placa',w,h,80)
 def slots():
     for n,(nome,cor,mt) in enumerate((('comum',(.24,.235,.22),.8),('incomum',(.07,.26,.095),.75),('raro',(.055,.15,.42),.75),('epico',(.24,.06,.36),.75),('lendario',(.85,.47,.09),.95))):
-        ini();w=2;o,bm=malha('fu',mat('couro',tuple(.028+c*.09 for c in cor),None,varia=.02,relevo=.9,sujo=.75,rug=.85));caixa(bm,-.86,.86,-.86,.86,-.2,-.06);fim(o,bm,0)
+        ini();w=2;o,bm=malha('fu',mat('couro',tuple(.030+c*.12 for c in cor),None,varia=.02,relevo=.28,sujo=.6,rug=.8));caixa(bm,-.86,.86,-.86,.86,-.2,-.06);fim(o,bm,0)
         o,bm=malha('a',ACOE());quadro_ret(bm,1.98,1.98,.24,-.1,.03,.1);cob(bm);fim(o,bm,.02)
         o,bm=malha('b',mat('fr',cor,None,varia=.03,relevo=.25,sujo=.65,metal=mt,rug=.34));quadro_ret(bm,1.94,1.94,.115,0,.13,.1);cob(bm);fim(o,bm,.035,seg=2)
         o,bm=malha('c',OUROV() if n>1 else mat('fr2',cor,None,varia=.03,relevo=.2,sujo=.6,metal=mt,rug=.34))
@@ -84,14 +84,40 @@ def slots():
         if n==4:
             for x,y in ((0,.9),(0,-.9),(.9,0),(-.9,0)):losango(bm,x,y,.12,.1,.26)
         cob(bm);fim(o,bm,.006);tela('ui_slot_'+nome,w,w,64)
+def almofada(bm,w,h,z0,z1,nx=36,ny=14,p=2.6):
+    """Chapa levemente abaulada: o brilho corre na vertical, sem textura que dispute com o texto."""
+    G=[[bm.verts.new((-w/2+w*i/nx,-h/2+h*j/ny,z0+(z1-z0)*(1-abs(2*i/nx-1)**10)*(1-abs(2*j/ny-1)**p))) for j in range(ny+1)] for i in range(nx+1)]
+    for i in range(nx):
+        for j in range(ny):bm.faces.new((G[i][j],G[i+1][j],G[i+1][j+1],G[i][j+1]))
 def botoes():
-    for nome,cor,met,rg in (('ouro',(.56,.315,.07),.75,.42),('ferro',(.062,.098,.078),.55,.55),('rubro',(.26,.028,.022),.55,.5)):
-        ini();w,h=4,1.2;o,bm=malha('f',mat('mf',cor,None,varia=.0,relevo=.35,sujo=.35,metal=met,rug=rg));quadro_ret(bm,w-.12,h-.12,.17,-.05,.05,.08);caixa(bm,-w/2+.2,w/2-.2,-h/2+.2,h/2-.2,-.1,.05);cob(bm);fim(o,bm,.05,seg=3)
-        o,bm=malha('b',BRONZE() if nome!='ouro' else OUROV());quadro_ret(bm,w-.03,h-.03,.085,-.05,.1,.1);cob(bm);fim(o,bm,.03,seg=2)
+    for nome,cor,met,rg in (('ouro',(.60,.335,.075),.70,.36),('ferro',(.040,.082,.066),.45,.42),('rubro',(.235,.022,.020),.45,.42)):
+        ini();w,h=4,1.2;m=mat('mf',cor,None,varia=.0,relevo=.05,sujo=.18,metal=met,rug=rg);o,bm=malha('f',m);quadro_ret(bm,w-.12,h-.12,.17,-.05,.05,.08);cob(bm);fim(o,bm,.05,seg=3);o,bm=malha('g',m);almofada(bm,w-.34,h-.34,-.02,.13);cob(bm);fim(o,bm,0,True)
+        o,bm=malha('b',BRONZE() if nome!='ouro' else OUROV());quadro_ret(bm,w-.03,h-.03,.085,-.05,.1,.1);quadro_ret(bm,w-.36,h-.36,.030,0,.075,.06);cob(bm);fim(o,bm,.02,seg=2)
         o,bm=malha('r',OUROV())
         for sx in (-1,1):
             for sy in (-1,1):rebite(bm,sx*(w/2-.17),sy*(h/2-.17),.055,.07)
         cob(bm);fim(o,bm,0);tela('ui_botao_'+nome,w,h,56)
+def aceleracao():
+    """Medalhão de aceleração gratuita: anel lavrado, esmalte verde e ampulheta com duas setas. Lê-se a 44 px."""
+    ini();o,bm=malha('es',mat('esm',(.012,.135,.075),None,varia=.02,relevo=.04,sujo=.25,metal=.25,rug=.24));n=40
+    for k in range(5):a0,a1=k/5*1.5708,(k+1)/5*1.5708;cil(bm,0,0,.10*math.sin(a0),.10*math.sin(a1),.84*math.cos(a0)+.0,max(.001,.84*math.cos(a1)),n)
+    cob(bm);fim(o,bm,0,True)
+    o,bm=malha('an',OUROV());anel(bm,0,0,-.05,.17,.80,.99,48,g=0,jit=0);anel(bm,0,0,.17,.215,.855,.925,48,g=0,jit=0);cob(bm);fim(o,bm,.028,seg=3)
+    o,bm=malha('pt',OUROV())
+    for q in range(8):
+        a=q*math.pi/4;losango(bm,.895*math.cos(a),.895*math.sin(a),.115 if q%2==0 else .075,.18,.31 if q%2==0 else .25)
+    cob(bm);fim(o,bm,.006)
+    br=mat('brilho_o',(1,.80,.34),None,varia=.02,relevo=0,sujo=.05,metal=.55,rug=.28,emit=.22);o,bm=malha('am',br);X=-.16
+    for s in (1,-1):
+        caixa(bm,X-.335,X+.335,min(s*.47,s*.585),max(s*.47,s*.585),.16,.30)
+        v=[(X-.265,s*.47),(X+.265,s*.47),(X+.045,0),(X-.045,0)];v=v if s<0 else v[::-1];prisma(bm,v,.14,.21)
+    cob(bm);fim(o,bm,.022,seg=2)
+    o,bm=malha('ar',mat('areia',(1,.96,.80),None,varia=0,relevo=0,sujo=0,emit=1.0))
+    prisma(bm,[(X+.0,-.03),(X-.135,.25),(X+.135,.25)][::-1],.2,.245);prisma(bm,[(X-.20,-.42),(X+.20,-.42),(X,-.17)],.2,.245);cob(bm);fim(o,bm,.008)
+    o,bm=malha('st',br)
+    for d in (.0,.235):
+        x=.20+d;prisma(bm,[(x,.30),(x+.13,.30),(x+.31,0),(x+.13,-.30),(x,-.30),(x+.18,0)][::-1],.13,.27)
+    cob(bm);fim(o,bm,.018,seg=2);tela('medal_acelera',2.2,2.2,130)
 # ---------- Ícones de itens (vista do jogo) ----------
 def icone(nome,x0,y0,x1,y1):quadro('icone_'+nome,x0,y0,x1,y1,240/max(x1-x0,y1-y0),72)
 def disco(cor):
@@ -197,8 +223,11 @@ def materiais():
 if __name__=='__main__':
     q=sys.argv[1:];tem=lambda k:not q or k in q
     if tem('ui'):
-        retrato();placa();slots();botoes()
+        retrato();placa();slots()
+    if tem('ui') or tem('botoes'):botoes()
+    if tem('ui'):
         painel('ui_painel',6,6,.42,64,None,.12,.75)
         painel('ui_barra',8,1.6,.26,64,mat('mm',(.03,.028,.024),None) if False else None,.0,.0)
         painel('ui_cartao',4,4,.2,56,None,.08,.0,duplo=False)
+    if tem('acelera'):aceleracao()
     if tem('icones'):tps();bonus();materiais()

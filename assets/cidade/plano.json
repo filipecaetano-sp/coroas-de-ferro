@@ -439,7 +439,7 @@
 "v": 10.2,
 "n": 2.35,
 "h": 48,
-"nivel": 1,
+"nivel": 2,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -469,7 +469,7 @@
 "v": 13.1,
 "n": 2.35,
 "h": 48,
-"nivel": 1,
+"nivel": 3,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -479,7 +479,7 @@
 "v": 6.65,
 "n": 2.35,
 "h": 48,
-"nivel": 2,
+"nivel": 4,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -489,7 +489,7 @@
 "v": 6.65,
 "n": 2.35,
 "h": 48,
-"nivel": 3,
+"nivel": 1,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -499,7 +499,7 @@
 "v": 6.65,
 "n": 2.35,
 "h": 48,
-"nivel": 4,
+"nivel": 1,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -509,7 +509,7 @@
 "v": 4.0,
 "n": 2.35,
 "h": 0,
-"nivel": 6,
+"nivel": 10,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -519,7 +519,7 @@
 "v": -4.5,
 "n": 2.35,
 "h": 0,
-"nivel": 6,
+"nivel": 10,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -529,7 +529,7 @@
 "v": 4.0,
 "n": 2.35,
 "h": 0,
-"nivel": 8,
+"nivel": 12,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -539,7 +539,7 @@
 "v": -10.3,
 "n": 2.35,
 "h": 0,
-"nivel": 10,
+"nivel": 20,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -549,7 +549,7 @@
 "v": 6.8,
 "n": 2.35,
 "h": 0,
-"nivel": 10,
+"nivel": 16,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -559,7 +559,7 @@
 "v": 6.8,
 "n": 2.35,
 "h": 0,
-"nivel": 12,
+"nivel": 18,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -569,7 +569,7 @@
 "v": -7.3,
 "n": 2.35,
 "h": 0,
-"nivel": 12,
+"nivel": 14,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -579,7 +579,7 @@
 "v": -13.1,
 "n": 2.35,
 "h": 0,
-"nivel": 14,
+"nivel": 26,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -589,7 +589,7 @@
 "v": 10.6,
 "n": 2.35,
 "h": 0,
-"nivel": 14,
+"nivel": 6,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -599,7 +599,7 @@
 "v": 10.6,
 "n": 2.35,
 "h": 0,
-"nivel": 16,
+"nivel": 24,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -609,7 +609,7 @@
 "v": -10.1,
 "n": 2.35,
 "h": 0,
-"nivel": 16,
+"nivel": 8,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -619,7 +619,7 @@
 "v": 9.6,
 "n": 2.35,
 "h": 0,
-"nivel": 18,
+"nivel": 22,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -629,7 +629,7 @@
 "v": 13.6,
 "n": 2.35,
 "h": 0,
-"nivel": 18,
+"nivel": 24,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -639,7 +639,7 @@
 "v": 13.6,
 "n": 2.35,
 "h": 0,
-"nivel": 20,
+"nivel": 22,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -669,7 +669,7 @@
 "v": 17.2,
 "n": 2.35,
 "h": 0,
-"nivel": 22,
+"nivel": 24,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -679,7 +679,7 @@
 "v": -12.9,
 "n": 2.35,
 "h": 0,
-"nivel": 22,
+"nivel": 18,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -689,7 +689,7 @@
 "v": 17.2,
 "n": 2.35,
 "h": 0,
-"nivel": 22,
+"nivel": 12,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -699,7 +699,7 @@
 "v": 14.9,
 "n": 2.35,
 "h": 0,
-"nivel": 24,
+"nivel": 28,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -709,7 +709,7 @@
 "v": 17.2,
 "n": 2.35,
 "h": 0,
-"nivel": 24,
+"nivel": 14,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -719,7 +719,7 @@
 "v": 15.2,
 "n": 2.35,
 "h": 0,
-"nivel": 24,
+"nivel": 26,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -729,7 +729,7 @@
 "v": 17.2,
 "n": 2.35,
 "h": 0,
-"nivel": 26,
+"nivel": 6,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -739,7 +739,7 @@
 "v": 17.7,
 "n": 2.35,
 "h": 0,
-"nivel": 26,
+"nivel": 28,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -749,7 +749,7 @@
 "v": 17.2,
 "n": 2.35,
 "h": 0,
-"nivel": 28,
+"nivel": 16,
 "uso": "produtivo",
 "bairro": "economico"
 },
@@ -759,7 +759,7 @@
 "v": 17.2,
 "n": 2.35,
 "h": 0,
-"nivel": 28,
+"nivel": 22,
 "uso": "produtivo",
 "bairro": "economico"
 },

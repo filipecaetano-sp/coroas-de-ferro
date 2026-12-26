@@ -12,7 +12,7 @@ const features=fs.readFileSync('out/geography.js','utf8')
  const code=core+'\n'+features+'\n'+
   'let W=412,H=915,z=.2,dpr=2,world=1,s=newWorld(100000),cams=[[0,0,1],[...project(capital),.2]],time=12000,low=false,hitSprites=[],hitLabels=[],overlay=[],renderedArt=new Set(),g; const pi=Math.PI; const document={createElement:()=>createCanvas(1,1),querySelectorAll:()=>[]}; const capitalUI=()=>{},target=()=>{};\n'+
   art.slice(art.indexOf('function poly('),art.indexOf('function lane('))+'\n'+
-  sprites.slice(sprites.indexOf('const eraKeys'),sprites.indexOf('function portrait('))+'\n'+
+  require('node:fs').readFileSync('catalogo-arte.js','utf8')+sprites.slice(sprites.indexOf('function citadelTier'),sprites.indexOf('function portrait('))+'\n'+
   sprites.slice(sprites.indexOf('const worldMipCache='),sprites.indexOf('let hitLabels'))+'\n'+
   art.slice(art.indexOf('function screen('),art.indexOf('function convoys('))+'\n'+
   ambience.slice(ambience.indexOf('function kingdomRiverPoint('),ambience.indexOf('function kingdomWaterMotion('))+'\n'+

@@ -4,8 +4,9 @@ const sources=vm.runInNewContext(fs.readFileSync('out/textures.js','utf8')+'\nso
 const c=vm.createContext({console,structuredClone})
 vm.runInContext(fs.readFileSync('core.js','utf8')+`
 let s=pioneerWorld(100000)
+`+fs.readFileSync('catalogo-arte.js','utf8')+`
 let progress=0
-const workFraction=j=>progress,site=(i,l)=>'era01_castelo'
+const workFraction=j=>progress,site=(i,l)=>'pronto'
 `+'const hudIcons='+fs.readFileSync('sprites.js','utf8').split('const hudIcons=')[1].split('function portrait(')[0],c)
 const run=code=>vm.runInContext(code,c)
 let expected=new Set()
@@ -35,11 +36,12 @@ use(run('governorArt(s.base)'))
 for(let i=0;i<12;i++){const id=run('governorArt(seats['+i+'])');if(id==='elmo_1'){assert.equal(run('rivals['+i+']'),'Dinis');assert.ok(sources[id])}else use(id)}
 for(const a of ['gather','scout','raid','assist'])use(run('marchArt({action:'+JSON.stringify(a)+'})'))
 for(let i=0;i<4;i++)use(run('marchArt({a:[0,0,0,0].map((v,k)=>k==='+i+'?10:0)})'))
-assert.equal(run('progress=.1;constructionStage({i:1},0)'),'work_serraria_1')
-assert.equal(run('progress=.5;constructionStage({i:1},0)'),'work_serraria_2')
-assert.equal(run('progress=.5;constructionStage({i:1},2)'),'era01_castelo')
-assert.equal(run('progress=.9;constructionStage({i:1},0)'),'era01_castelo')
+assert.equal(run('progress=.1;constructionStage({i:1},0)'),'arq_serraria_obra_1')
+assert.equal(run('progress=.5;constructionStage({i:1},0)'),'arq_serraria_obra_2')
+assert.equal(run('progress=.5;constructionStage({i:1},2)'),'pronto')
+assert.equal(run('progress=.9;constructionStage({i:1},0)'),'pronto')
+assert.equal(run('progress=.5;constructionStage({i:0},0)'),'work_castelo_2')
 const code=['art.js','ui.js','region.js','ambience.js','menu-ui.js','activities-ui.js','sprites.js'].concat('cidade.js').map(f=>fs.readFileSync(f,'utf8')).join('\n')
 for(const id of expected)if(!used.has(id)&&!['stage_foundation','stage_timber','stage_stone','worker_mason','hud_power','hud_mail','hud_army','hud_city','hud_kingdom','hud_bag','hud_alliance','hud_settings','hud_quest','hud_events','hud_event','hud_build','hud_queue','hud_map'].includes(id))assert.ok(code.includes("'"+id+"'"),'Unwired art: '+id)
-assert.ok(fs.readFileSync('cache.js','utf8').includes("GAME_BUILD='0.63.0'")&&fs.readFileSync('android/AndroidManifest.xml','utf8').includes('versionName="0.63.0"'))
+assert.ok(fs.readFileSync('cache.js','utf8').includes("GAME_BUILD='0.64.0'")&&fs.readFileSync('android/AndroidManifest.xml','utf8').includes('versionName="0.64.0"'))
 console.log('64 legacy assets validated, resource tiers, 16 portraits, 8 march types, construction stages and finite classic castle sizing OK')

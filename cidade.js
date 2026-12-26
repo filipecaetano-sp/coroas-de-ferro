@@ -37,14 +37,33 @@ function cadeado(){
   }
   return cadeado.img?.complete&&cadeado.img.naturalWidth?cadeado.img:null
 }
-// Placa de nível: ferro escuro com filete de bronze, presa ao canto do lote; "+n" conta os anexos do mesmo lote.
-function levelPlate(x,y,nivel,anexos=0){
-  const t=String(nivel),w=t.length>1?14:11
-  g.save();g.translate(x,y);g.scale(.98,.98);g.beginPath();g.moveTo(-w,-9);g.lineTo(w,-9);g.lineTo(w,3);g.lineTo(0,11);g.lineTo(-w,3);g.closePath()
-  g.fillStyle='rgba(0,0,0,.35)';g.translate(1.3,1.8);g.fill();g.translate(-1.3,-1.8);g.fillStyle='#2a221a';g.fill();g.lineWidth=1.6;g.strokeStyle='#a98448';g.stroke()
-  g.fillStyle='#f3e0b2';g.font='bold 13.5px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,0,-1.5)
-  if(anexos){g.beginPath();g.roundRect(w+2,-8,18,12,3);g.fillStyle='rgba(42,34,26,.92)';g.fill();g.lineWidth=1;g.stroke();g.fillStyle='#e2c787';g.font='bold 9.5px Georgia,serif';g.fillText('+'+anexos,w+11,-1.8)}
-  g.restore()
+// Placa de nível: ferro escuro com filete de bronze, presa à quina da frente do lote; "+n" conta os anexos do mesmo lote.
+// Cada texto é pintado uma vez e depois só copiado.
+const placas=new Map()
+function placaArte(nivel,anexos){
+  const id=nivel+'/'+anexos+'/'+dpr;let c=placas.get(id);if(c)return c
+  if(placas.size>90)placas.clear()
+  const t=String(nivel),w=t.length>1?15:12,X=w+2,L=X+w+(anexos?24:3),A=28,k=dpr*1.1,main=g;c=document.createElement('canvas');c.width=Math.ceil(L*k);c.height=Math.ceil(A*k);c.quadro=[X,L,A];g=c.getContext('2d');g.setTransform(k,0,0,k,X*k,12*k)
+  const forma=e=>{g.beginPath();g.moveTo(-w+e,-10+e);g.lineTo(w-e,-10+e);g.lineTo(w-e,3.5);g.lineTo(0,12-e*1.3);g.lineTo(-w+e,3.5);g.closePath()}
+  g.translate(1,1.8);forma(0);g.fillStyle='rgba(0,0,0,.42)';g.fill();g.translate(-1,-1.8)
+  const o=g.createLinearGradient(0,-10,0,12);o.addColorStop(0,'#e7c27a');o.addColorStop(.5,'#a67c3b');o.addColorStop(1,'#6a4818');forma(0);g.fillStyle=o;g.fill()
+  const f=g.createLinearGradient(0,-9,0,11);f.addColorStop(0,'#43352a');f.addColorStop(1,'#1c150f');forma(1.7);g.fillStyle=f;g.fill()
+  g.font='bold 14.5px "Coroas Serifa",Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(0,0,0,.8)';g.fillText(t,0,-.6);g.fillStyle='#ffecbf';g.fillText(t,0,-1.5)
+  if(anexos){g.beginPath();g.roundRect(w+2,-8.5,19,13,4);g.fillStyle='#8d6a35';g.fill();g.beginPath();g.roundRect(w+3,-7.5,17,11,3);g.fillStyle='#261d14';g.fill();g.fillStyle='#ecd39a';g.font='bold 10px "Coroas Serifa",Georgia,serif';g.fillText('+'+anexos,w+11.5,-1.6)}
+  g=main;placas.set(id,c);return c
+}
+// As letras do jogo chegam junto da página, mas só ficam prontas depois do primeiro quadro: o que já foi pintado é refeito.
+if(typeof document!=='undefined'&&document.fonts?.load)Promise.all(['700 14px "Coroas Serifa"','700 14px "Coroas Texto"'].map(f=>document.fonts.load(f))).then(()=>{placas.clear();cityKey=''}).catch(()=>{})
+// Chamada em pixels de tela: de longe a placa não encolhe a ponto de sumir, de perto não cresce sobre o prédio.
+// Placas de nível: pintadas com a cidade, em tamanho constante na tela e por cima dos ladrilhos prontos.
+function cityPlates(c,k,ox,oy){
+  if(z<.30)return
+  const e=Math.max(.72,Math.min(1.12,z))*dpr
+  for(const p of cityItems){
+    if(p.placa===undefined)continue
+    const x=p.x*k+ox,y=p.y*k+oy;if(x<-60||y<-40||x>c.canvas.width+60||y>c.canvas.height+40)continue
+    const im=placaArte(p.nivel,p.anexos),[X,L,A]=im.quadro;c.drawImage(im,Math.round(x-X*e),Math.round(y-12*e),L*e,A*e)
+  }
 }
 // Marca discreta de um lote vazio: o terreno preparado já está na pintura; o toque mostra o que cabe ali.
 function lotSeal(x,y,travado){
@@ -75,8 +94,8 @@ function buildCityItems(){
         if(job)constructionEquipment(job,l,x,y,w)
         else if(!ARQ[art]&&[1,4,5].includes(typeOf(i))&&l>=2)stamp('prop_crates',x+w*.34,y+3,w*.18)
       }})
-    // Placa em item próprio, por cima das construções da frente.
-    if(l&&!job&&!movendo){const [a,b]=i?[px+n*cellX*.44,py+n*cellY*.50]:[x+53,y+1],ax=annexesOf(s,i).length;itens.push({placa:i,x:a,y:b,w:0,h:0,ordem:1e4+b,caixa:[a-22,b-14,a+36,b+18],chave:'n'+l+'/'+ax+Math.round(a),pinta(){levelPlate(a,b,l,ax)}})}
+    // Placa em item próprio, desenhada ao pintar a cidade (cityPlates).
+    if(l&&!job&&!movendo){const [a,b]=i?[px+n*cellX*.44,py+n*cellY*.50]:[x+53,y+1],ax=annexesOf(s,i).length;itens.push({placa:i,nivel:l,anexos:ax,x:a,y:b,w:0,h:0,ordem:1e4+b,caixa:[0,0,0,0],chave:'n'+l+'/'+ax+Math.round(a),pinta(){}})}
   }
   if(dono.has(0))poe(0,0)
   for(const l of CITY_LOTS){
@@ -89,8 +108,8 @@ function buildCityItems(){
   itens.push({i:12,portao:true,x,y,w:0,h:0,ordem:y+200,caixa:[x-150,y-190,x+170,y+120],chave:['p',nivel,job?constructionPhase(job):'',quebra].join(),pinta(){
     if(quebra){stamp('workfx_rubble_stone',x+46,y+64,74);stamp('workfx_rubble_stone',x-74,y+96,52,true)}
     if(job)constructionEquipment(job,Math.max(1,nivel),x-6,y+30,190)
-    levelPlate(x-20,y-70,nivel||'+')
   }})
+  itens.push({placa:12,nivel:nivel||'+',anexos:0,x:x-20,y:y-70,w:0,h:0,ordem:1e4+y,caixa:[0,0,0,0],chave:'n12/'+nivel,pinta(){}})
   itens.sort((a,b)=>a.ordem-b.ordem);return itens
 }
 function syncCity(t){
@@ -98,7 +117,7 @@ function syncCity(t){
   cityState=s;cityAt=t
   const itens=buildCityItems(),key=itens.map(k=>k.chave).join('|')
   if(key===cityKey){cityItems.forEach((k,n)=>{k.abrir=itens[n].abrir});return}
-  cityKey=key;cityItems=itens;rebuildRoutes();depthDue=true
+  cityKey=key;cityItems=itens;cityMoved=true;rebuildRoutes();depthDue=true
   if(!cityTiles.length)for(let r=0;r<TILE_ROWS;r++)for(let c=0;c<TILE_COLS;c++)cityTiles.push({r,c,x:CITY_X+c*TILE_W,y:CITY_Y+r*TILE_H,cv:null,res:0,chave:null,sig:''})
   for(const q of cityTiles){q.itens=itens.filter(k=>k.caixa[0]<q.x+TILE_W&&k.caixa[2]>q.x&&k.caixa[1]<q.y+TILE_H&&k.caixa[3]>q.y||k.acesso&&k.i&&tocaAcesso(k.acesso,q));q.sig=q.itens.map(k=>k.chave).join('|')}
 }
@@ -197,17 +216,38 @@ function bakeCity(t){
     passa(cityTiles.filter(q=>q.chave!==q.sig||q.res>base*1.01&&!tileVisible(q,120)||q.res<base*.99).slice(0,1),base)
   }
 }
+// A tela da cidade é maior que a janela: a sobra (margem) deixa o arraste correr só por transformação, sem repintar nada.
+// Repinta quando a janela sai da área pintada, quando a escala se afasta demais ou quando algum ladrilho mudou.
+let cityPintura=null,cityRumo=[0,0]
+const cityMargem=()=>Math.round(Math.min(90,W*.17)*dpr)
+function cityAjusta(){
+  const m=cityMargem(),w=cv.width+2*m,h=cv.height+2*m;if(cityCanvas.width===w&&cityCanvas.height===h)return
+  cityCanvas.width=w;cityCanvas.height=h;cityCanvas.style.width=w/dpr+'px';cityCanvas.style.height=h/dpr+'px';cityPintura=null;lastCam='';sceneCam=null
+}
+// Posição da pintura para a câmera atual, em pixels da tela: escala e deslocamento.
+function cityLugar(){
+  const p=cityPintura,k=z*dpr,f=k/p.k;return [f,Math.round((W/2-cams[0][0]*z)*dpr)-p.ox*f,Math.round((H/2-cams[0][1]*z)*dpr)-p.oy*f]
+}
+function cityCobre(folga=0){
+  if(!cityPintura)return false
+  const [f,x,y]=cityLugar();return f>.87&&f<1.15&&x<=-folga&&y<=-folga&&x+cityCanvas.width*f>=cv.width+folga&&y+cityCanvas.height*f>=cv.height+folga
+}
+function cityPosa(){const [f,x,y]=cityLugar();cityCanvas.style.transform='translate3d('+(x/dpr).toFixed(3)+'px,'+(y/dpr).toFixed(3)+'px,0) scale('+f.toFixed(5)+')'}
 function paintCity(){
-  const c=cityContext,k=z*dpr,ox=(W/2-cams[0][0]*z)*dpr,oy=(H/2-cams[0][1]*z)*dpr,geral=textures.get('cidade_geral')
+  // A sobra vai quase toda para o lado em que a câmera corre.
+  const m=cityMargem(),n=Math.hypot(...cityRumo),d=v=>n>.4?Math.round(v/n*m*.7):0
+  const c=cityContext,k=z*dpr,ox=Math.round((W/2-cams[0][0]*z)*dpr)+m-d(cityRumo[0]),oy=Math.round((H/2-cams[0][1]*z)*dpr)+m-d(cityRumo[1]),geral=textures.get('cidade_geral'),w=cityCanvas.width,h=cityCanvas.height
   c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low'
   for(const q of cityTiles){
-    if(!tileVisible(q,2))continue
     // Bordas em pixel inteiro: vizinhos compartilham a mesma linha, sem emenda.
     const x0=Math.round(q.x*k+ox),y0=Math.round(q.y*k+oy),x1=Math.round((q.x+TILE_W)*k+ox),y1=Math.round((q.y+TILE_H)*k+oy)
+    if(x0>=w||y0>=h||x1<=0||y1<=0)continue
     if(q.chave!==null)c.drawImage(q.cv,x0,y0,x1-x0,y1-y0)
     else{const a=geral.width/TILE_COLS,b=geral.height/TILE_ROWS;c.drawImage(geral,q.c*a,q.r*b,a,b,x0,y0,x1-x0,y1-y0)}
   }
+  cityPlates(c,k,ox,oy);cityPintura={k,ox,oy};cityPinturas++
 }
+let cityPinturas=0
 // ---------- toque ----------
 function pickCity(sx,sy){
   const [x,y]=worldPoint(sx,sy)
@@ -229,7 +269,7 @@ function drawLotPick(){
   if(!lotPick||placement)return
   const {id,at}=lotPick,l=cityLot(id);if(!l||performance.now()-at>4200&&!panel){lotPick=null;return}
   const livre=lotUnlocked(id,s.levels[0]);traceShape(lotShape(id,1.02));g.fillStyle=livre?'rgba(255,226,150,.13)':'rgba(30,22,14,.22)';g.fill();g.lineWidth=5/Math.max(.6,z);g.strokeStyle='rgba(30,20,8,.4)';g.stroke();g.lineWidth=2.4/Math.max(.6,z);g.strokeStyle=livre?'#ffdf93':'#d3ab66';g.stroke()
-  if(!livre)overlay.push(()=>{const [cx,cy]=screen(...lotCenter(id)),texto=(l.uso==='produtivo'?'Produção e tendas':'Estrutura principal')+' · Castelo nível '+l.nivel;g.save();g.font='bold 14px Georgia,serif';const w=g.measureText(texto).width+46,x=Math.max(8,Math.min(W-w-8,cx-w/2)),y=Math.max(120,cy-58*Math.max(.7,z)-24)
+  if(!livre)overlay.push(()=>{const [cx,cy]=screen(...lotCenter(id)),texto=(l.uso==='produtivo'?'Produção e tendas':'Estrutura principal')+' · Castelo nível '+l.nivel;g.save();g.font='bold 14px "Coroas Serifa",Georgia,serif';const w=g.measureText(texto).width+46,x=Math.max(8,Math.min(W-w-8,cx-w/2)),y=Math.max(120,cy-58*Math.max(.7,z)-24)
     g.fillStyle='#211a10f0';g.beginPath();g.roundRect(x,y,w,32,5);g.fill();g.strokeStyle='#c39a57';g.lineWidth=1.4;g.stroke();const im=cadeado();if(im)g.drawImage(im,x+9,y+4,20,24);g.fillStyle='#fff0c6';g.textBaseline='middle';g.textAlign='left';g.fillText(texto,x+35,y+17);g.restore()})
 }
 // ---------- avisos sobre as construções ----------
@@ -239,11 +279,11 @@ function workBar(cx,cy,job,arte='medal_build'){
   const texto=secs(job.end-s.t),f=Math.round(workFraction(job)*60)/60,key=job.id+'/'+job.kind;let b=barCache.get(key)
   if(!b||b.texto!==texto||b.f!==f||b.dpr!==dpr){
     if(barCache.size>24)barCache.clear()
-    const cv2=b?.cv||document.createElement('canvas'),c=cv2.getContext('2d');c.font='bold 11px Georgia,serif';const w=Math.max(64,Math.ceil(c.measureText(texto).width)+30),lw=w+30,lh=30
+    const cv2=b?.cv||document.createElement('canvas'),c=cv2.getContext('2d');c.font='bold 11px "Coroas Serifa",Georgia,serif';const w=Math.max(64,Math.ceil(c.measureText(texto).width)+30),lw=w+30,lh=30
     cv2.width=Math.ceil(lw*dpr);cv2.height=Math.ceil(lh*dpr);c.setTransform(dpr,0,0,dpr,0,0);const x=24,y=8
     c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x-1,y+1,w+4,18);c.fillStyle='#8a662f';c.fillRect(x-1.5,y-1.5,w+3,17);c.fillStyle='#0f0d09';c.fillRect(x,y,w,14)
     const o=c.createLinearGradient(0,y,0,y+14);o.addColorStop(0,'#d99a3c');o.addColorStop(.5,'#8d5517');o.addColorStop(1,'#5c330b');c.fillStyle=o;c.fillRect(x,y,w*f,14);c.fillStyle='rgba(255,240,190,.16)';c.fillRect(x,y,w,4)
-    c.font='bold 11px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#120c05';c.strokeText(texto,x+w/2+5,y+7.5);c.fillStyle='#fff0c4';c.fillText(texto,x+w/2+5,y+7.5)
+    c.font='bold 11px "Coroas Serifa",Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#120c05';c.strokeText(texto,x+w/2+5,y+7.5);c.fillStyle='#fff0c4';c.fillText(texto,x+w/2+5,y+7.5)
     const m=textures.get(arte);if(m)c.drawImage(m,2,1,28,28*m.height/m.width);b={cv:cv2,texto,f,dpr,w:lw,h:lh};barCache.set(key,b)
   }
   g.drawImage(b.cv,cx-b.w/2,cy-b.h/2,b.w,b.h);return b.w
@@ -264,7 +304,7 @@ function focusLot(){const key=focusId+'/'+s.levels[0]+'/'+cityKey.length+'/'+(s.
 function cityLabels(){
   const nomes=localStorage.iconLabels==='1',visivel=(cx,cy)=>cx>16&&cx<W-16&&cy>70&&cy<H-90
   const barra=(i,j,arte,sobe=0)=>{if(i===undefined||!s.levels[i]&&j.kind!=='build')return;const [x,y]=buildingSpot(s,i),[cx,cy]=screen(x,y+(i===12?-20:14)-sobe);if(visivel(cx,cy))hitLabels.push([cx,cy,workBar(cx,cy,j,arte),()=>j.kind==='build'?(typeof selectBuilding==='function'?selectBuilding(i):buildingUI(i)):job(j.id)])}
-  for(const j of s.jobs){if(j.kind==='build')barra(j.i,j,'medal_build');else{const h=jobHome(j);if(h&&j.start<=s.t)barra(h[0],j,h[1])}}
+  for(const j of s.jobs){if(j.kind==='build'){if(typeof obraBotoes==='undefined'||!obraBotoes.has(j.id)&&!obraFechando.has(j.id))barra(j.i,j,'medal_build')}else{const h=jobHome(j);if(h&&j.start<=s.t)barra(h[0],j,h[1])}}
   if(placement)return
   if(nomes)for(const k of cityItems){if(k.i===undefined||!s.levels[k.i])continue;const [cx,cy]=screen(k.x,k.y+18);if(!visivel(cx,cy)||z<.42)continue;const w=banner(cx,cy,(k.i===15?'Reunião':names[k.i])+' · '+s.levels[k.i],k.i===focusId?'hot':'plain',11);hitLabels.push([cx,cy,w,k.abrir])}
   // Colheita pronta: um selo por recurso, na primeira unidade que produz.
@@ -292,6 +332,7 @@ function flame(x,y,e,k,night,d){
   const w=25*e,h=37.5*e,t=low?4:Math.floor(time/72+k*5.3),luz=.15+night*.34+(low?0:.03*Math.sin(time/210+k*2.1)+.02*Math.sin(time/83+k)),q=fixedHidden('f'+k,x-w*.25,y-h*.55,w*.5,h*.5,d)
   if(q>.5)return
   if(z>.34)glow(x,y-h*.28,34*e,'255,150,56',luz)
+  if(z>.5&&!cenaAgil){const n=vidaNivel().brasas;if(n)brasas(x,y,e,k,n)}
   drawBehind(x-w/2,y-h*.94,w,h,d,()=>fxDraw(k%2?'chama':'chama2',t,x-w/2,y-h*.94,w,h,k%4>1),null,q)
 }
 // Pano ao vento: 12 quadros; ritmo e amplitude aparente variam de um mastro para outro.
@@ -333,6 +374,7 @@ const CITY_PATROLS=[[[20.95,4.6,28],[20.95,9.0,28]],[[20.95,12.4,28],[20.95,19.8
 const PATROL_ROUTES=CITY_PATROLS.map(p=>p.map(pathPoint))
 function activity(){
   const atores=[]
+  vidaStats.fumaca=vidaStats.brasas=vidaStats.oficios=0;vidaPaisagem(vidaNivel())
   CITY_LIVE.fogos.forEach(([u,v,h,e],n)=>{const [x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,n,night(),u+v)})})
   CITY_LIVE.panos.forEach((p,n)=>atores.push({s:p[0]+p[1],pinta:()=>cloth(p,n)}))
   for(const j of s.jobs)if(j.p&&j.start<=s.t){let f=workFraction(j);if(j.kind==='back')f=1-f;const [a,b,d]=marchStreet(f);atores.push({s:d,pinta:()=>spriteActor(marchArt(j),a,b,44,j.kind==='back',j.id,0,d)})}
@@ -355,7 +397,7 @@ let camGlide=null,camInertia=null
 function glideTo(x,y,zoomTo=cams[0][2],ms=380){
   camInertia=null
   if(low||typeof performance==='undefined'){cams[0]=[x,y,zoomTo];clampTownCamera();return}
-  camGlide={from:cams[0].slice(),to:[x,y,zoomTo],at:performance.now(),ms}
+  camGlide={from:cams[0].slice(),to:[x,y,zoomTo],at:performance.now(),ms};acordaQuadro()
 }
 function stopCamera(){camGlide=null;camInertia=null}
 function stepTownCamera(){
@@ -381,35 +423,56 @@ function cityFrameReady(t,fps){
   cityFrameDue+=interval;if(cityFrameDue<=t)cityFrameDue=t+interval
   return true
 }
-let sceneFrames=0,sceneCam=null,sceneSkip=false,scenePaintMs=0,camMovedAt=-1e9,lastCam='',townFrameAt=0,townSlow=0,townAdaptAt=0
+let sceneFrames=0,sceneCam=null,sceneSkip=0,sceneLive=0,scenePaintMs=0,camMovedAt=-1e9,lastCam='',townFrameAt=0,townSlow=0,townAdaptAt=0
 // Mede o intervalo real entre quadros durante o arraste e reduz a resolução interna se o aparelho não acompanha.
 function townAdapt(t,agil){
-  const dt=t-townFrameAt;townFrameAt=t;if(graphicMode!=='auto')return
+  const dt=t-townFrameAt;townFrameAt=t
   if(agil&&dt<150)townSlow=dt>25?Math.min(60,townSlow+1):Math.max(0,townSlow-.5)
+  if(graphicMode!=='auto')return
+  if(!agil&&t-camMovedAt>800)vidaRitmo(t,dt,cityFrameInterval)
   if(!agil&&townSlow>=14&&t-townAdaptAt>2500&&adaptiveDpr>1.25){adaptiveDpr=Math.max(1.25,adaptiveDpr-.25);townAdaptAt=t;townSlow=0;resize()}
 }
-function draw(t){
+// Com a cidade parada só pede ao navegador o quadro que vai desenhar: cada pedido, mesmo descartado, custa uma composição
+// inteira (em tela de 120 Hz seriam 120 por segundo para desenhar 30). Toque ou câmera em movimento acordam o laço na hora.
+let quadroTimer=0
+function proximoQuadro(t){
+  if(!world&&!cenaAgil&&!placement&&cityFrameDue&&Math.abs(t-cityFrameDue)<=250){
+    const espera=(t+.65<cityFrameDue?cityFrameDue:cityFrameDue+cityFrameInterval)-t-9
+    if(espera>8){quadroTimer=setTimeout(()=>{quadroTimer=0;requestAnimationFrame(draw)},espera);return}
+  }
   requestAnimationFrame(draw)
+}
+function acordaQuadro(){if(quadroTimer){clearTimeout(quadroTimer);quadroTimer=0;requestAnimationFrame(draw)}}
+if(typeof addEventListener==='function')addEventListener('pointerdown',acordaQuadro,{capture:true,passive:true})
+function draw(t){
+  proximoQuadro(t)
   if(!s||!artReady||document.hidden)return
-  if(world){sceneCam=null;if(cv.style.transform)cv.style.transform='';if(cityCanvas.style.display!=='none')cityCanvas.style.display='none';drawRealmFrame(t);return}
+  if(world){if(typeof ancorasQuadro==='function')ancorasQuadro(t);sceneCam=null;if(cv.style.transform)cv.style.transform='';if(cityCanvas.style.display!=='none')cityCanvas.style.display='none';drawRealmFrame(t);return}
   if(cityCanvas.style.display==='none'){cityCanvas.style.display='';lastCam=''}
   if(mapStatic.style.display!=='none'){mapStatic.style.display='none';mapLabels.style.display='none'}
-  const agil=points.size>0||!!camGlide||!!camInertia||t-camMovedAt<200;cenaAgil=agil
-  if(!cityFrameReady(t,agil||placement?60:low?12:30))return
+  const agil=points.size>0||!!camGlide||!!camInertia||t-camMovedAt<200;cenaAgil=agil;if(agil||placement)acordaQuadro()
+  // Em movimento acompanha a tela (60, 90 ou 120 Hz): o quadro só transforma camadas prontas. O limite vale para a cena parada.
+  if(agil||placement)cityFrameDue=0;else if(!cityFrameReady(t,low?12:graphicMode==='high'?60:30))return
   const inicio=performance.now();time=t
   // Primeiro quadro com a partida aberta: enquadra pelo castelo que o jogador tem.
   if(camFresh){camFresh=false;cams[0]=townHome()}
   stepTownCamera();clampTownCamera();z=scaleNow()
-  if(cityCanvas.width!==cv.width||cityCanvas.height!==cv.height){cityCanvas.width=cv.width;cityCanvas.height=cv.height;lastCam='';sceneCam=null}
-  const cam=cams[0][0]+','+cams[0][1]+','+z;if(cam!==lastCam){if(lastCam)camMovedAt=t;lastCam=cam;cityMoved=true}
+  cityAjusta()
+  const cam=cams[0][0]+','+cams[0][1]+','+z;let moveu=false
+  if(cam!==lastCam){if(lastCam){camMovedAt=t;const [x,y]=lastCam.split(',').map(Number);cityRumo=[(cams[0][0]-x)*z*dpr,(cams[0][1]-y)*z*dpr]}lastCam=cam;moveu=true}
+  if(typeof ancorasQuadro==='function')ancorasQuadro(t)
   syncCity(t);bakeCity(t);if(depthDue&&sceneFrames>5&&!agil){depthStep();if(depthStage===12&&depthKey&&depthReady())depthDue=false}
-  if(cityMoved){paintCity();cityMoved=false}
-  // Em movimento, a camada viva é redesenhada um quadro sim, outro não; no intervalo ela só acompanha a câmera (transformação).
-  if(agil&&!placement&&sceneCam&&(sceneSkip=!sceneSkip)){
+  // Parado: devolve a nitidez exata depois de um zoom e recentra a sobra para o próximo gesto.
+  if(!agil&&cityPintura&&(cityPintura.k!==z*dpr||t-camMovedAt>420&&!cityCobre(cityMargem()*.45))){cityRumo=[0,0];cityMoved=true}
+  const repinta=cityMoved||!cityCobre();if(repinta){paintCity();cityMoved=false}
+  if(repinta||moveu)cityPosa()
+  // Em movimento, a camada viva é redesenhada um quadro sim, outro não (um em três se o aparelho atrasa) e nunca no mesmo quadro
+  // em que a cidade foi repintada; no intervalo ela só acompanha a câmera (transformação).
+  if(agil&&!placement&&sceneCam&&((sceneSkip=(sceneSkip+1)%(townSlow>8?3:2))||repinta&&performance.now()-sceneLive<60)){
     const f=z/sceneCam[2];cv.style.transformOrigin='0 0';cv.style.transform='translate('+(W/2-cams[0][0]*z-(W/2-sceneCam[0]*sceneCam[2])*f).toFixed(2)+'px,'+(H/2-cams[0][1]*z-(H/2-sceneCam[1]*sceneCam[2])*f).toFixed(2)+'px) scale('+f.toFixed(5)+')'
     sceneFrames++;scenePaintMs+=performance.now()-inicio;townAdapt(t,agil);return
   }
-  if(cv.style.transform)cv.style.transform='';sceneCam=[cams[0][0],cams[0][1],z]
+  if(cv.style.transform)cv.style.transform='';sceneCam=[cams[0][0],cams[0][1],z];sceneLive=performance.now()
   g=sceneContext;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height)
   const k=dpr*z;g.setTransform(k,0,0,k,(W/2-cams[0][0]*z)*dpr,(H/2-cams[0][1]*z)*dpr)
   overlay=[];hitLabels=[]

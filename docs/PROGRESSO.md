@@ -1,5 +1,21 @@
 # Progresso do plano mestre
 
+## Polimento visual, agrupamento e VIP refeito (2026-12-26, 0.64.0, versionCode 67)
+- **Construções:** 19 tipos modelados em Blender com terreno próprio, até seis estágios e três etapas de obra. Tenda militar, serraria,
+  fazenda e hospital foram refeitos do zero; `catalogo-arte.js` passou a ser a única fonte de arte, estágio, âncora e escala.
+- **Cidade viva:** nova luz sobre a pintura (`luz.py`), copas ao vento, folhas, pólen e vaga-lumes, fumaça e fogo nos pontos certos de cada
+  prédio, ofícios à vista (`vida.js`).
+- **Urbanismo:** construção nova entra perto das irmãs (`clusterScore`); o que já existe nunca muda sozinho.
+- **Indicadores:** contador e selo GRÁTIS presos ao prédio; elegibilidade só em `freeFinish`.
+- **VIP:** nível, pontos, ativação, vencimento, benefícios e histórico separados; começa no VIP 1 com 0 ponto e 30 dias. Números em `BALANCEAMENTO.md`.
+- **Interface:** sistema visual único em `menu.css`, três fontes do pacote, pesquisas em cartões, filtros com nome, diálogos do próprio jogo
+  no lugar dos do sistema, anúncios de progresso sem bloquear, resposta tátil.
+- **Desempenho:** cidade em camada com folga movida por transformação; laço que não pede quadro à toa; HTML 4,8 MB menor (artes sem uso saíram do pacote).
+- **Corrigido:** arraste que repintava a cidade a cada quadro (pendência da 0.63.0); tutorial sem
+  destaque com o menu contextual aberto sobre o castelo; "0% de bônus" e "1 marchas" nas pesquisas; missão com pulso perpétuo que mantinha a tela compondo a 60 quadros/s.
+- Regras `2026-12-25.4`. Save: `s.vip` versão 2, `schema` 3, lotes iguais.
+- Testes e medições em `TESTES_0.64.0.md`. Não testado: aparelho real e áudio. APK não gerado.
+
 ## Identidade do governante, narrador único e início refeito (2026-12-25, 0.63.0, versionCode 66)
 - **Registro:** nome do governante, personagem, um de 12 retratos, tratamento, nome do reino, brasão, estilo opcional e data de
   nascimento opcional. A data vira faixa de idade na hora e não é gravada. Partidas existentes não passam pelo registro.

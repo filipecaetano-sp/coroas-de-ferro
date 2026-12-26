@@ -37,7 +37,7 @@ async def main():
         # Etapas de obra e de desmontagem e estrago da muralha: a cena mostra a arte certa e nada fica para trás
         et=await pg.evaluate('''()=>{closeAll();closeRing();const guarda=s,f=[];try{s=structuredClone(s);const k=18,lote=suggestParcel(s,k);s.levels[k]=0;s.layout[k]=lote;const agora=realTime()
           const cena=(p,dem,l)=>{s.levels[k]=l;s.jobs=[{id:9001,kind:'build',i:k,demolition:dem,from:l,start:agora-p*1e6,end:agora+(1-p)*1e6,cost:[0,0,0,0]}];return buildCityItems().find(o=>o.i===k)?.art}
-          for(const [p,d,l,quer] of [[.1,false,0,/^work_fazenda_1$/],[.4,false,0,/^work_fazenda_2$/],[.7,false,0,/^work_fazenda_3$/],[.95,false,0,/^era01_fazenda$/],[.1,true,1,/^era01_fazenda$/],[.4,true,1,/^demo_fazenda_1$/],[.73,true,1,/^demo_fazenda_2$/],[.95,true,1,/^workfx_ground$/]]){const v=cena(p,d,l);if(!quer.test(v))f.push([p,d,v])}
+          for(const [p,d,l,quer] of [[.1,false,0,/^arq_fazenda_obra_1$/],[.4,false,0,/^arq_fazenda_obra_2$/],[.7,false,0,/^arq_fazenda_obra_3$/],[.95,false,0,/^arq_fazenda_1$/],[.1,true,1,/^arq_fazenda_1$/],[.4,true,1,/^arq_fazenda_obra_2$/],[.73,true,1,/^arq_fazenda_obra_1$/],[.95,true,1,/^workfx_ground$/]]){const v=cena(p,d,l);if(!quer.test(v))f.push([p,d,v])}
           s.jobs=[];s.levels[k]=0;s.layout[k]=null;if(!buildCityItems().some(o=>o.vazio===lote))f.push('lote não voltou a ficar livre')
           const antes=buildCityItems().find(o=>o.portao).chave;s.region.breach=250;if(buildCityItems().find(o=>o.portao).chave===antes)f.push('muralha danificada não muda')
         }finally{s=guarda}return f}''')

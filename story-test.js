@@ -222,7 +222,7 @@ assert.deepEqual([migrate(virgem).story,virgem.perfil],[storyNew(),perfilNew()])
   const bruto=ler('save-062'),m=migrate(structuredClone(bruto));assert.ok(valid(m));assert.equal(passoId(m),'muralha');assert.ok(m.story.prologo)
   assert.deepEqual([m.r,m.levels,m.reward],[bruto.r,bruto.levels,bruto.reward]);const c=percorrer(m);assert.ok(!c.ordem.includes('identidade'));assert.equal(m.story.tutorial,'concluido');assert.equal(m.perfil.registrado,false)
   const cheia=ler('save-062-cheia'),n=migrate(structuredClone(cheia));assert.ok(valid(n))
-  assert.deepEqual([n.vip,n.story.capitulos,n.story.tutorial,n.story.premio],[cheia.vip,cheia.story.capitulos,'pulado',true])
+  assert.deepEqual([n.vip.pontos,vipView(n).nivel,vipView(n).ativo,n.vip.pacote,n.story.capitulos,n.story.tutorial,n.story.premio],[cheia.vip.pontos,1,true,true,cheia.story.capitulos,'pulado',true])
   assert.equal(postView(n).pendentes,cheia.post.filter(m=>!m.resgatado&&Object.keys(m.itens).length).length);assert.ok(n.post.every(m=>!/Helena/.test(m.de)))
 }
 // Campanha clássica

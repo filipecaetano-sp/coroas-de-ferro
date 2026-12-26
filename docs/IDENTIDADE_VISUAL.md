@@ -5,6 +5,13 @@
 - **Projeção:** isométrica 2:1, células de 32×20 px. Toda peça nova usa o mesmo ângulo e recebe sombra de contato.
 - **Cidade em patamares** (altura em px): castelo 232, praça e pátio das armas 112, encosta e leste 72, sul 48, bairro baixo 0,
   lagos −44, rio −84. A altura nunca cresce em direção à câmera.
+- **Construções (0.64.0):** seis estágios (até os níveis 3, 8, 14, 20, 28 e 40): colmo, tábua, telha de barro, cantaria, cantaria nobre e real; salão
+  e poço têm quatro (5, 14, 24 e 40). Cada peça traz o próprio terreno gasto e ocupa o lote inteiro, com três etapas de obra. O ofício se
+  reconhece sem ler: toras e serra, silos e plantio, lona e cavaletes de armas, leitos e ervas.
+- **Luz:** sol quente da esquerda, sombra fria, copas de outono pontuais. Verde e azul saturados só em vegetação, água e estandartes.
+- **Tipografia:** Coroas Titulo (títulos em versalete), Coroas Serifa (subtítulos e botões) e Coroas Texto (corpo). Texto de tela com 11 px ou mais; no HUD, 10,5 px ou mais em 360 px de largura.
+- **Selo GRÁTIS:** disco ornamentado de até 54 px sobre o prédio, ícone de aceleração, brilho dourado; área de toque de 48 px ou mais. Só existe quando a conclusão é grátis.
+- **Estados:** disponível com borda dourada ou verde; bloqueado recua e perde cor; em curso acende; insuficiente em rubro. Nunca só pela cor: há sempre texto ou ícone.
 - **Muralha:** única, de pedra, seis torres, portão no eixo da avenida. Não muda com o nível (pendência conhecida).
 - **Castelo** (`sprites.js: CASTLE_SKINS`): 1–3 salão de madeira, 4–7 grande salão, 8–10 pedra, 11–15 nobre, 16–20 palácio fortificado,
   21–25 real, 26–30 cidadela real, 31–35 ducal, 36–40 imperial.

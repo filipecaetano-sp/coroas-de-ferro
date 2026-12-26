@@ -1,6 +1,6 @@
 # Compatibilidade de partidas salvas
 
-| Item | Valor na 0.63.0 | Onde |
+| Item | Valor na 0.64.0 | Onde |
 |---|---|---|
 | Banco | IndexedDB `CoroasVale` v1, coleção `data` (campanha clássica: `Valedouro1`) | `gateway.ts` |
 | Chaves | `world`, `backup`, `quarantine`, `recoveryLog`, `receiptOrder`, `cmd<id>` (até 512 recibos) | `gateway.ts` |
@@ -43,3 +43,10 @@ O diário compara o dia de `s.t`, que não recua; sem servidor, adiantar o reló
 - `story.versao` 2: os 17 passos antigos são convertidos em objetivos cumpridos; tutorial pulado, concluído, prêmios e capítulos ficam como estavam.
 - Cartas antigas de outros remetentes passam a ser assinadas por Sir Aldric; conteúdo e anexos não mudam.
 - `perfilRepair` recupera campo inválido um a um, sem descartar o resto. Fixtures: `save-062` e `save-062-cheia`.
+
+## 0.64.0: VIP com ativação
+- `s.vip` passa a `{versao: 2, pontos, ativoAte, hist, concessoes, pacote}` (`schema` 3). `vipMigrar` roda uma vez por partida: mantém os pontos,
+  retira só os que o próprio histórico prova terem vindo de missões e metas, recalcula capítulos pela tabela nova e concede os 30 dias iniciais.
+  Quem teve ajuste recebe a carta `vip-ajuste`. Repetir a migração não muda nada; o pacote de boas-vindas não é entregue de novo.
+- Lotes não mudaram: `cityLayoutRevision` 12. O agrupamento automático só escolhe lugar para construção nova.
+- `layout`, níveis, recursos, tropas e itens entram iguais. Fixtures: `save-063` e `save-063-cheia`, abertas também no navegador (`polimento-test.py`).

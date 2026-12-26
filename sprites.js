@@ -11,7 +11,7 @@ function decodeTextureBytes(src){
   return bytes
 }
 const ARTE_ESSENCIAL=/^(hud_|ui_|cidade_geral)/
-const SEM_MASCARA=/^(ui_|gear_|arq_(?!salao|poco|tenda)|realm_|terrain_|hud_|item_|hero_|crest_|portrait_|aldric_|simbolo_|escudo_|estandarte_|ornamento_|estilo_|moldura_|bau_|gratis$|seta$|elmo_|motion_|pop_|medal_|plaza_|cidade_|decor_|portao_|ward_nature_)/
+const SEM_MASCARA=/^(ui_|gear_|arq_(?:estandarte|obra_)|realm_|terrain_|hud_|item_|hero_|crest_|portrait_|aldric_|simbolo_|escudo_|estandarte_|ornamento_|estilo_|moldura_|bau_|seta$|elmo_|motion_|pop_|medal_|plaza_|cidade_|decor_|portao_|ward_nature_)/
 // Máscara de toque 64×64, calculada na primeira vez que o desenho é consultado.
 function maskOf(id){
   let m=masks.get(id)
@@ -51,37 +51,7 @@ const artwork = Promise.all(
   .catch(() => { artFailed = true })
 const soldiers = ['infantaria', 'arqueiro', 'cavalaria', 'catapulta']
 const materials = ['hud_wood','hud_food','hud_stone','hud_iron']
-const sites = [
-  'castelo_madeira',
-  'serraria',
-  'quartel',
-  'hospital',
-  'deposito',
-  'fazenda_moinho',
-  'pedreira',
-  'mina_ferro',
-  'academia',
-  'campo_tiro',
-  'estabulo',
-  'oficina_cerco',
-  'portao',
-  'torre_vigia',
-  'embaixada',
-  'praca_reuniao',
-]
-Object.assign(sites,{61:'mercado',62:'arq_salao_1',63:'ferraria',64:'taverna',65:'arq_poco_1'})
-// Every two building levels share an architectural era. A castle upgrade does
-// not silently remodel lower-level structures elsewhere in the settlement.
-const eraKeys = ['castelo','serraria','quartel','hospital','deposito','fazenda','pedreira','mina','academia','campo_tiro','estabulo','oficina','muralha','torre_vigia','embaixada','praca_reuniao','mercado','ferraria','taverna','capela']
-Object.assign(eraKeys,{61:'mercado',62:'salao_guerra',63:'ferraria',64:'taverna',65:'poco_desejos'})   // índices das estruturas do reino (CIVIC_TYPES)
-const eraNames = ['Madeira','Fundações de pedra','Enxaimel','Vila de pedra','Burgo','Burgo fortificado','Condado','Cidade nobre','Cidadela real','Capital imperial']
-function eraIndex(level) {
-  return Math.max(0, Math.min(9, Math.floor((Math.max(1, Number(level) || 1) - 1) / 2)))
-}
-function eraSprite(key, level, fallback) {
-  const id = 'era' + String(eraIndex(level) + 1).padStart(2, '0') + '_' + key
-  return textures.has(id) ? id : fallback
-}
+// Desenho de cada construção: o catálogo (catalogo-arte.js) responde pelos prédios; aqui ficam castelo, muralha e farol.
 function citadelTier(l){return l<=2?1:l<=6?2:l<=12?3:l<=20?4:l<=30?5:6}
 const beaconNames=['Farol de madeira','Farol de vigia de madeira','Farol de enxaimel','Farol de pedra bruta','Farol ameado','Farol de sinalização','Farol fortificado','Farol senhorial','Farol do condado','Farol real','Farol imperial','Farol da coroa']
 const fortEnds=[2,4,6,9,12,16,20,24,28,32,36,40]
@@ -101,9 +71,6 @@ const CASTLE_SKINS=[
 function castleSkinIndex(l){const i=CASTLE_SKINS.findIndex(k=>Math.max(1,l)<=k.ate);return i<0?CASTLE_SKINS.length-1:i}
 function castleSkin(l){return CASTLE_SKINS[castleSkinIndex(l)]}
 function castleSkinRange(l){const i=castleSkinIndex(l);return (i?CASTLE_SKINS[i-1].ate+1:1)+'–'+CASTLE_SKINS[i].ate}
-// Construções modeladas em 3D (assets/arquitetura): quatro estágios.
-function reliefStage(l){return l<6?1:l<15?2:l<25?3:4}
-const RELIEF_ART={16:'arq_tenda_',62:'arq_salao_',65:'arq_poco_'}
 function fortTier(l){return Math.max(1,fortEnds.findIndex(v=>v>=Math.max(1,Math.min(40,l)))+1)}
 function fortRange(l){let t=fortTier(l);return (t===1?1:fortEnds[t-2]+1)+'–'+fortEnds[t-1]}
 // Muralha: sempre de pedra. O estágio muda o nome e a ilustração do portão nos painéis.
@@ -119,17 +86,12 @@ const FORT_STAGES=[
 ]
 function wallStage(l){const i=FORT_STAGES.findIndex(e=>l<=e.ate);return i<0?FORT_STAGES.length:i+1}
 function wallStageRange(l){const t=wallStage(l);return (t===1?1:FORT_STAGES[t-2].ate+1)+'–'+(FORT_STAGES[t-1].faixa?FORT_STAGES[t-1].faixa+'+':FORT_STAGES[t-1].ate)}
-function architectureName(i,l){i=typeOf(i);if(i===12)return FORT_STAGES[wallStage(l)-1].nome;return i===0?castleSkin(l).nome:i===13?beaconNames[fortTier(l)-1]:l>=31?'Arquitetura imperial':l>=21?'Arquitetura real':eraNames[eraIndex(l)]}
-function architectureRange(i,l){i=typeOf(i);if(i===12)return wallStageRange(l);if(i===0)return castleSkinRange(l);return i===12||i===13?fortRange(l):l>=31?'31–40':l>=21?'21–30':(eraIndex(l)*2+1)+'–'+(eraIndex(l)*2+2)}
-function castle(l) {
-  const id='citadel_'+citadelTier(l)
-  if(textures.has(id))return id
-  return eraSprite('castelo', l, ['Pioneiro','Pioneiro','Pioneiro','castelo_madeira','castelo_madeira','castelo_pedra'][Math.min(5,Math.max(0,l))])
-}
-function site(i, l) {
-  i=typeOf(i);if(RELIEF_ART[i])return RELIEF_ART[i]+reliefStage(l)
-  const id=i===0?castleSkin(l).id:i===12?'portao_'+FORT_STAGES[wallStage(l)-1].arte:i===13?'beacon_'+fortTier(l):l>=31?'imperial_'+eraKeys[i]:l>=21?'royal_'+eraKeys[i]:null
-  return id&&textures.has(id)?id:i===0?castle(l):eraSprite(eraKeys[i],Math.min(l,20),sites[i])
+function architectureName(i,l){i=typeOf(i);if(i===12)return FORT_STAGES[wallStage(l)-1].nome;return i===0?castleSkin(l).nome:i===13?beaconNames[fortTier(l)-1]:arteNome(i,l)}
+function architectureRange(i,l){i=typeOf(i);if(i===12)return wallStageRange(l);if(i===0)return castleSkinRange(l);return i===13?fortRange(l):arteFaixa(i,l)}
+// Castelo no mapa do reino (o da cidade usa CASTLE_SKINS).
+const castle=l=>'citadel_'+citadelTier(l)
+function site(i,l){
+  i=typeOf(i);return i===0?castleSkin(l).id:i===12?'portao_'+FORT_STAGES[wallStage(l)-1].arte:i===13?'beacon_'+fortTier(l):arteDoNivel(i,l)
 }
 // Contextual assets. These are presentation-only and never change game rules.
 const hudIcons=['medal_crown','hud_wood','hud_food','hud_stone','hud_iron','medal_mail','medal_army','medal_map','medal_bag','medal_alliance']
@@ -161,7 +123,8 @@ function marchArt(j){
 // Every building has a distinct three-phase construction illustration. Work
 // on an existing building preserves its architectural era until the new one
 // is ready to be revealed. These selectors never affect simulation/economy.
-const constructionKeys=['castelo','serraria','quartel','hospital','deposito','fazenda','pedreira','mina','academia','campo_tiro','estabulo','oficina','muralha','torre_vigia','embaixada','praca_reuniao']
+// Castelo, muralha e farol têm as próprias ilustrações de obra; os demais tipos usam as etapas do catálogo.
+const constructionKeys={0:'castelo',12:'muralha',13:'torre_vigia'}
 const constructionPlans=[
   ['stone','crane','mason',3], ['wood','trestle','carpenter',2],
   ['wood','scaffold','carpenter',2], ['sacks','trestle','carpenter',2],
@@ -174,11 +137,9 @@ const constructionPlans=[
   ['wood','trestle','carpenter',2],
 ]
 Object.assign(constructionPlans,{61:['wood','trestle','carpenter',2],62:['stone','crane','mason',3],63:['stone','scaffold','mason',2],64:['wood','scaffold','carpenter',2],65:['stone','trestle','mason',2]})
-// Obra e demolição por tipo. A tenda militar ainda não tem sequência própria: usa as etapas genéricas.
-// Etapas de obra próprias das estruturas do reino e da tenda (modeladas ou montadas com a arte final de cada uma).
-const OBRA_ART={16:'arq_tenda_obra_',61:'work_mercado_',62:'arq_salao_obra_',63:'work_ferraria_',64:'work_taverna_',65:'arq_poco_obra_'}
-function workArt(i,n){const t=typeOf(i);return OBRA_ART[t]?OBRA_ART[t]+n:constructionKeys[t]?'work_'+constructionKeys[t]+'_'+n:['stage_foundation','stage_timber','stage_stone'][n-1]}
-function demoArt(i,n){const t=typeOf(i);return constructionKeys[t]?'demo_'+constructionKeys[t]+'_'+n:['workfx_rubble_wood','workfx_ground'][n-1]}
+// Obra e demolição por tipo: as etapas saem do próprio modelo (alicerce, estrutura, acabamento); desmontar percorre o caminho inverso.
+function workArt(i,n){const t=typeOf(i);return CATALOGO_ARTE[t]?CATALOGO_ARTE[t].obra+n:'work_'+constructionKeys[t]+'_'+n}
+function demoArt(i,n){const t=typeOf(i);return CATALOGO_ARTE[t]?CATALOGO_ARTE[t].obra+(n===1?2:1):'demo_'+constructionKeys[t]+'_'+n}
 const constructionLabels=['Preparando terreno','Erguendo estrutura','Acabamentos','Finalizando']
 const demolitionLabels=['Preparando desmontagem','Desmontando estrutura','Retirando materiais','Limpando o terreno']
 function workLabel(j){return (j.demolition?demolitionLabels:constructionLabels)[constructionPhase(j)]}
@@ -210,6 +171,7 @@ function constructionStage(j,l){
 function constructionEquipment(j,l,x,y,w){
   const phase=constructionPhase(j)
   const [material,machine]=constructionPlans[typeOf(j.i)]
+  if(CATALOGO_ARTE[typeOf(j.i)]){canteiro(j,l,phase,material);return}
   if(j.demolition){
     if(phase<2)stamp('works_'+(machine==='crane'?'crane_empty':machine),x-w*.32,y-2,w*.30)
     if(phase<3)stamp(material==='stone'?'workfx_rubble_stone':'workfx_rubble_wood',x+w*.31,y+3,w*.24)
@@ -225,6 +187,14 @@ function constructionEquipment(j,l,x,y,w){
   stamp('works_'+material,x+w*.30,y+w*.025,w*(phase===3?.17:.25))
   if(l&&phase===1&&(j.i===0||j.i===12||j.i===13))
     stamp('works_trestle',x+w*.29,y-w*.07,w*.25,true)
+}
+// Prédios modelados: andaime e material no mesmo lote, na mesma projeção e com a mesma sombra do prédio.
+function canteiro(j,l,phase,material){
+  const poe=id=>{const [x,y,w]=artBox(id,j.i);stamp(id,x,y,w)}
+  if(j.demolition){if(phase<2)poe(ARTE_CANTEIRO.andaime);if(phase<3)poe(ARTE_CANTEIRO.entulho);return}
+  if(!l)return
+  if(phase===1||phase===2)poe(ARTE_CANTEIRO.andaime)
+  poe(phase===3?ARTE_CANTEIRO.entulho:material==='stone'?ARTE_CANTEIRO.pedra:ARTE_CANTEIRO.madeira)
 }
 function portrait(id, cls = 'thumb') {
   renderedArt.add(id)
@@ -282,7 +252,7 @@ function place(id, x, y, w, flip = false) {
   return stamp(id, x, y, w, flip)
 }
 function banner(x, y, str, style = 'plain', size = 12) {
-  g.font = 'bold ' + size + 'px system-ui'
+  g.font = 'bold ' + size + 'px "Coroas Texto",system-ui'
   let w = Math.ceil(g.measureText(str).width) + 18,
     h = size + 9
   g.beginPath()

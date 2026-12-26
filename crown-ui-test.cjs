@@ -14,7 +14,7 @@ const go=(t,o)=>btn(t,o,'go'),show=fn=>{panel=fn;html=fn()[1]},render=()=>{html=
 ensureLayout(s)
 const estiloImg=id=>'<img data-art="estilo_'+id+'">'
 const sat=x=>Math.max(0,Math.min(1,x)),TOWN_ZOOM=1
-`+cut(ui,'function shortTime','function jobMeter(')+cut(sprites,'const soldiers','// Every two building levels')+cut(sprites,'const eraKeys','// Contextual assets')+cut(sprites,'function governorArt','function worldArt')+cut(ui,'function compactNumber','function researchBenefit')+cut(ui,'function iconControl','function cost(')+cut(ui,'// Situação dos lotes, em palavras','function recenterTown()')+cut(fs.readFileSync('inventory-ui.js','utf8'),'let inventoryCategory','function itemDetails(')+`
+`+cut(ui,'function shortTime','function jobMeter(')+cut(sprites,'const soldiers','// Desenho de cada construção')+fs.readFileSync('catalogo-arte.js','utf8')+cut(sprites,'function citadelTier','// Contextual assets')+cut(sprites,'function governorArt','function worldArt')+cut(ui,'function compactNumber','function researchBenefit')+cut(ui,'function iconControl','function cost(')+cut(ui,'// Situação dos lotes, em palavras','function recenterTown()')+cut(fs.readFileSync('inventory-ui.js','utf8'),'let inventoryCategory','function itemDetails(')+`
 const navCount=n=>n?'<b>'+n+'</b>':''
 hud();assert.equal(($('header').innerHTML.match(/class="icon-control /g)||[]).length,5);assert.equal(($('header').innerHTML.match(/class="governor-hud"/g)||[]).length,1)
 assert.match($('#settlement').innerHTML,/powerAmount/);assert.match($('#tasks').innerHTML,/Exército/);assert.match($('#tasks').innerHTML,/Construir/)

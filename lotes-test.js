@@ -70,4 +70,32 @@ assert.ok(names.every((_,i)=>annexesOf(cheia,i).length<=1),'anexos repartidos en
 {const w=structuredClone(cheia),dono=-w.layout[anexos[0]],lote=w.layout[dono],irmaos=annexesOf(w,dono);w.levels[dono]=0;releaseLot(w,dono);assert.equal(w.layout[irmaos[0]],lote);assert.equal(w.layout[dono],null);assert.ok(validLayout(w))
  const livre=w.layout.findIndex((p,i)=>p>0&&lotUse(i)==='produtivo'&&!annexesOf(w,i).length),vago=w.layout[livre];w.levels[livre]=0;releaseLot(w,livre);const a=w.layout.findIndex(p=>p<0);act(w,'relocate',{i:a,lot:vago});assert.equal(w.layout[a],vago);assert.ok(valid(w))}
 for(const estraga of [w=>w.layout[anexos[0]]=-13,w=>w.layout[anexos[0]]=-anexos[1],w=>w.layout[anexos[0]]=-anexos[0],w=>w.layout[anexos[0]]=-999]){const w=structuredClone(cheia);estraga(w);assert.equal(valid(w),false)}
+// Agrupamento automático: par lado a lado, L, quadra e blocos compactos; nada do que já está de pé se move.
+{
+ const centro=(w,t)=>slotsOf(t).filter(i=>w.levels[i]).map(i=>cityLot(w.layout[i])),d=(a,b)=>Math.hypot(a.u-b.u,a.v-b.v)
+ const cidade=c=>{const w=pioneerWorld(0);w.levels[0]=c;delete w.layout;delete w.cityLayoutRevision;ensureLayout(w);return w}
+ const ergue=(w,i)=>{const antes=w.layout.slice(),l=suggestParcel(w,i);assert.equal(suggestParcel(structuredClone(w),i),l,'determinística');assert.deepEqual(w.layout,antes,'sugerir não move nada');assert.ok(parcelFit(w,i,l));w.levels[i]=1;w.layout[i]=l;return cityLot(l)}
+ for(const t of [1,3,5,6,7,16]){
+  const w=cidade(40),q=slotsOf(t);q.slice(0,4).forEach((i,k)=>{
+   ergue(w,i);const p=centro(w,t);assert.equal(new Set(p.map(l=>l.h)).size,1,names[t]+': mesmo patamar')
+   if(k)assert.ok(p.every(a=>p.some(b=>a!==b&&d(a,b)<=VIZINHO)),names[t]+': encostadas com '+(k+1))
+   if(k===2)assert.ok(Math.max(...p.flatMap(a=>p.map(b=>d(a,b))))<=VIZINHO*Math.SQRT2+.01,names[t]+': três em L, não em fila')
+   if(k===3){const us=new Set(p.map(l=>l.u)),vs=new Set(p.map(l=>l.v));assert.ok(us.size===2&&vs.size<=3,names[t]+': quadra 2×2 '+JSON.stringify(p.map(l=>[l.u,l.v])))}
+  })
+  for(const i of q.slice(4))ergue(w,i)
+  const p=centro(w,t),raio=Math.max(...p.map(a=>Math.max(...p.map(b=>d(a,b)))));assert.ok(p.filter(a=>p.some(b=>a!==b&&d(a,b)<=VIZINHO+.6)).length>=p.length-1,names[t]+': bloco sem peça solta')
+ }
+ // Do castelo 1 ao 4, com os poucos lotes abertos: serrarias, fazendas e tendas terminam aos pares.
+ {const w=cidade(1);w.levels[0]=1;for(const [c,i] of [[1,1],[1,5],[1,16],[2,3],[3,slotsOf(16)[1]],[4,slotsOf(1)[1]],[4,slotsOf(5)[1]]]){w.levels[0]=c;ergue(w,i)}
+  for(const t of [1,5,16]){const [a,b]=centro(w,t);assert.ok(d(a,b)<=VIZINHO&&a.h===b.h,names[t]+' em par no castelo 4')}}
+ // Mudança manual: fica onde o jogador pôs, a próxima unidade acompanha, e nenhuma outra sai do lugar.
+ {const w=cidade(40);w.r=[1e6,1e6,1e6,1e6];const [a,b,c]=slotsOf(5);ergue(w,a);ergue(w,1);const longe=CITY_LOTS.find(l=>l.uso==='produtivo'&&lotOwner(w,l.id)<0&&l.v<-9).id,antes=w.layout.slice()
+  act(w,'relocate',{i:a,lot:longe});antes[a]=longe;assert.deepEqual(w.layout,antes)
+  const p=ergue(w,b);assert.ok(d(p,cityLot(longe))<=VIZINHO,'segue a posição escolhida pelo jogador')
+  const salvo=migrate(JSON.parse(JSON.stringify(w)));assert.ok(valid(salvo));assert.deepEqual(salvo.layout,w.layout,'a posição sobrevive ao reabrir')
+  act(w,'build',{i:c,lot:suggestParcel(w,c)});assert.equal(w.layout[a],longe);assert.equal(w.layout[b],p.id)}
+ // Vizinhança ocupada ou fechada: devolve o melhor lote possível, nunca um inválido.
+ {const w=cidade(4);ergue(w,1);for(const l of CITY_LOTS)if(l.uso==='produtivo'&&l.nivel<=4&&lotOwner(w,l.id)<0&&lotGeo().viz[w.layout[1]-1].includes(l.id)){const i=[5,16,3,slotsOf(16)[1]].find(k=>!w.levels[k]);if(i){w.levels[i]=1;w.layout[i]=l.id}}
+  const i=slotsOf(1)[1],l=suggestParcel(w,i);assert.ok(l===null||parcelFit(w,i,l))}
+}
 console.log('Lotes, ruas, espaços decorativos, progressão sem impasse, '+n+' conversões, anexos de saves cheios e erros recusados OK')

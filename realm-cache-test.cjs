@@ -10,7 +10,7 @@ const oldArt=baseline?fs.readFileSync('../prior-art-024.js','utf8'):null
 const oldSprites=baseline?sprites:null
 const atob=s=>Buffer.from(s,'base64').toString('latin1')
 const artSegment=(str)=>str.slice(str.indexOf('function poly('),str.indexOf('let overlay'))+'\n'+str.slice(str.indexOf('function screen('),str.indexOf('function convoys('))
-const helpers=(str)=>str.slice(str.indexOf('const eraKeys'),str.indexOf('function portrait('))+'\n'+str.slice(str.includes('const worldMipCache=')?str.indexOf('const worldMipCache='):str.indexOf('function stamp('),str.indexOf('let hitLabels'))
+const helpers=(str)=>fs.readFileSync('catalogo-arte.js','utf8')+str.slice(str.indexOf('function citadelTier'),str.indexOf('function portrait('))+'\n'+str.slice(str.includes('const worldMipCache=')?str.indexOf('const worldMipCache='):str.indexOf('function stamp('),str.indexOf('let hitLabels'))
 ;(async()=>{
  const textures=new Map(),oldTextures=new Map()
  await Promise.all(Object.entries(src).map(async([id,uri])=>textures.set(id,await loadImage(Buffer.from(uri.split(',')[1],'base64')))))

@@ -50,7 +50,7 @@ function graphicRatio(w,h){
 }
 function setGraphicMode(mode){
   if(!['auto','high','medium','eco'].includes(mode))return
-  graphicMode=mode;adaptiveDpr=2;localStorage.graphics=mode;resize();render()
+  graphicMode=mode;adaptiveDpr=2;vidaCorte=vidaAtraso=0;vidaEspera=120000;localStorage.graphics=mode;resize();render()
 }
 function resize() {
   W = innerWidth

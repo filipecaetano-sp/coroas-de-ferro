@@ -64,6 +64,10 @@ Recompensas únicas; períodos diários e semanais contados pelo tempo do mundo 
 - Tipo repetível sem nenhuma unidade tem vaga reservada: a primeira nunca é barrada.
 - Obra excedente de partida antiga vira anexo: divide o lote com outra do mesmo tipo e continua produzindo, melhorando e demolindo.
 - 13 espaços decorativos não são lotes, não têm toque nem bônus.
+- **Agrupamento automático (0.64.0):** a construção nova recebe o lote produtivo de menor nota (`clusterScore`): perto das irmãs, no mesmo
+  patamar, sem rua ou lago no meio e perto do trono; a primeira de um tipo procura um canto onde o grupo possa crescer. Só lê plano e
+  ocupação: mesmo estado, mesma resposta, para jogador, rivais e servidor.
+- Nada já construído muda de lugar sozinho. O jogador escolhe outro lote ao construir ou depois, em Mover, sem custo; castelo e muralha são fixos.
 
 ## Alianças (0.57.0)
 - Fundar: castelo 8, Embaixada, 20.000 de madeira e de comida. Até 30 membros e 4 oficiais.
@@ -142,11 +146,20 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 - "Receber tudo" envia um comando por prêmio: cada um é validado e pago uma vez.
 - Saque e ataque conjunto encerram escudo e trégua e suspendem a proteção de iniciante por 24 h. A regra exige `confirm`; a tela lista o que se perde.
 
-## VIP, correio e boas-vindas (0.62.0, regras 2026-12-25.2)
-- Terminar ou pular o tutorial concede VIP 1 e envia a carta `boasvindas` com o pacote (uma vez; o antigo prêmio do tutorial
-  entrou no pacote). Partida anterior que já passou do tutorial recebe o mesmo ao carregar.
-- O VIP dá só conclusão grátis mais longa, produção maior e presente diário; nada militar e nada pago. Antes dele: grátis de 5 min.
-- Pontos: missões, metas, capítulos, atividade diária e semanal, presente diário VIP. Rivais não têm VIP nem correio.
+## Conclusão grátis (`RULES.gratis`, `freeFinish` em `catalog.ts`)
+- Vale para obra e pesquisa quando o tempo restante cabe na faixa do nível VIP (5 min no VIP 1, até 20 min no VIP 10). Treino, cura e marcha não têm.
+- Regra única: selo GRÁTIS na cidade, botão da tela e comando `finish` consultam a mesma função. O selo só aparece quando o comando seria aceito.
+
+## VIP (0.64.0, regras 2026-12-25.4)
+- **Nível** sai dos pontos e nunca cai. **Ativação** é tempo: todo reino começa no VIP 1, com 0 ponto e 30 dias ativos.
+- Do nível, para sempre: conclusão grátis mais longa. Só com o VIP ativo: produção maior e itens da presença do dia. Nada militar e nada pago.
+- **Pontos**, uma vez por ciclo cada: presença do dia 10, semana completa 40, capítulos 20 a 60. Missões comuns, monstros e metas não dão pontos;
+  o tutorial não alcança o VIP 2 (500 pontos).
+- Vencida a ativação, o nível, os pontos e o histórico ficam. Ainda não há forma de renová-la dentro do jogo; `vipConcessao` já aceita tempo (`ms`).
+- Rivais não têm VIP nem correio.
+
+## Correio e boas-vindas
+- Terminar ou pular o tutorial envia a carta `boasvindas` com o pacote, uma vez. Partida anterior que já passou do tutorial recebe o mesmo ao carregar.
 - Correio: boas-vindas, capítulo concluído, subida de VIP e aviso a 2 h do fim do escudo. Presente por resgatar não expira,
   não é apagado nem cortado. Relatórios de batalha continuam em `s.mail` e podem ser apagados um a um.
 - Proteção: escudo, trégua e regra de iniciante valem contra saque e ataque conjunto, no envio e na chegada. Coletar e combater

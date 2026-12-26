@@ -279,7 +279,7 @@ function repairSave(original,backup:any=null){
     if(w.perfil!==undefined&&!validPerfil(w.perfil)){w.perfil=perfilRepair(w.perfil,spare?.perfil);notes.push('perfil')}
     if(w.cityName!==undefined&&typeof w.cityName!=='string'){delete w.cityName;notes.push('nome do reino')}
     // VIP e correio ilegíveis: nada volta a ficar disponível (presente vindo da cópia anterior já conta como resgatado).
-    if(w.vip!==undefined&&!validVip(w.vip)){w.vip=validVip(spare?.vip)?structuredClone(spare.vip):{pontos:0,diario:-1,hist:[]};w.vip.diario=Math.max(w.vip.diario,periodDay(w.t));notes.push('vip')}
+    if(w.vip!==undefined&&!validVip(w.vip)){const c:any={t:w.t,story:spare?.story,vip:structuredClone(spare?.vip)};vipMigrar(c);w.vip=validVip(c.vip)?c.vip:{versao:VIP_VERSAO,pontos:0,ativoAte:0,hist:[],concessoes:{inicial:1},pacote:true};w.vip.concessoes.presenca=Math.max(w.vip.concessoes.presenca??-1,periodDay(w.t));notes.push('vip')}
     if(w.post!==undefined&&!validPost(w.post)){
       const antiga=Array.isArray(w.post)?null:spare?.post
       w.post=(Array.isArray(w.post)?w.post:Array.isArray(antiga)?antiga.map(m=>({...m,resgatado:true})):[])

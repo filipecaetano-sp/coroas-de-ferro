@@ -1,4 +1,4 @@
-# Problemas conhecidos e pendências (0.63.0)
+# Problemas conhecidos e pendências (0.64.0)
 
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
@@ -18,9 +18,16 @@
 - Denúncia, bloqueio e moderação entre jogadores **não existem**. Há só o que os antecede: ids estáveis, `perfilPublico()` sem dado privado e
   filtro local de nomes. Os outros reinos são do jogo e não há conversa; construir isso depende do servidor online.
 - Não existe moeda premium no jogo; o pacote de boas-vindas não a inclui.
-- Arraste da cidade em densidade 2,75: a 0.63.0 ficou cerca de 6% abaixo da 0.62.0 em Chromium sem placa de vídeo, dentro da oscilação da
-  máquina e sem trabalho a mais identificado (`TESTES_0.63.0.md`). Confirmar no aparelho.
 - `time-test.js` ("salto lento") exige 4 s e falha em máquina lenta, também na 0.62.0.
+
+**Polimento visual e VIP (0.64.0)**
+- 60 quadros/s não foram demonstrados: no Chromium sem placa de vídeo e com freio de 4× o arraste fica perto de 40. Falta medir no aparelho.
+- Cena parada: 25 a 29 quadros/s nessa mesma condição, contra 28 a 30 na 0.63.0, por causa dos efeitos novos. O modo automático recua sozinho.
+- Vibração, sons e áreas seguras (recorte da câmera) só foram exercitados em navegador.
+- A ativação VIP de 30 dias não tem como ser renovada dentro do jogo; faltam as fontes (eventos). Os níveis 5 a 10 dependem delas.
+- Pessoas que passam podem cobrir por instantes a placa de nível, como até a 0.62.0.
+- Arte antiga das construções segue no repositório, fora do pacote (`ARQUIVOS.md`).
+- A tela do desenvolvedor ainda usa o `confirm()` do sistema.
 
 **Multiplayer** (detalhes em `ARQUITETURA_MMO.md`)
 - O servidor copia o mundo inteiro por comando e atende num processo só; satura perto de 350 pedidos/s. Falta processar por entidade.

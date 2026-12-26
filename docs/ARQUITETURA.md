@@ -1,4 +1,4 @@
-# Arquitetura atual (0.63.0)
+# Arquitetura atual (0.64.0)
 
 ```
 index.html + menu.css
@@ -20,7 +20,15 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 
 ## Desenho
 - `art.js`: câmera (`CITY_CAMERA`), laço de quadros, cena guardada com folga. `cidade.js`: ladrilhos, lotes, profundidade, chama,
-  panos, água, guardas e rondas. `ambience.js`: população e carroças. `realm-render.js` e `region.js`: mapa do reino.
+  panos, água, guardas e rondas. `vida.js`: fumaça, brasas, copas, folhas e ofícios. `ambience.js`: população e carroças. `realm-render.js` e
+  `region.js`: mapa do reino.
+- **Duas camadas (0.64.0):** `#city-layer` guarda a cidade pintada com folga em volta da tela e só é deslocada e ampliada por CSS durante arraste e
+  zoom; `paintCity` repinta (com as placas de nível) quando a folga acaba ou o gesto termina. `#scene` traz só o que se mexe, em um a cada dois ou três quadros se o
+  aparelho atrasa, e nunca no mesmo quadro da repintura. Parado, `proximoQuadro` só pede ao navegador o quadro que vai desenhar.
+- **Qualidade gráfica** (`graphicMode`): alta, média, econômica ou automática; muda resolução, efeitos de `VIDA.niveis` e o limite da cena parada (alta 60, demais 30, movimento reduzido 12 quadros/s).
+  Na automática, `townAdapt` baixa a resolução se o arraste atrasa e `vidaRitmo` tira efeitos se a cena parada atrasa.
+- **Catálogo** (`catalogo-arte.js`): toda escolha de desenho de construção passa por ele. Tipo novo = uma linha no catálogo e a peça em `ARQ`.
+- **Indicadores** (`ancoras-ui.js`): um elemento por obra, ancorado no topo do desenho e movido no mesmo quadro da câmera. O selo GRÁTIS só consulta `freeFinish`.
 - Profundidade: `cidade_prof` (exportada do Blender) + silhueta das obras escondem pessoas e efeitos ponto a ponto.
 - `heraldica.js`: tinge símbolo, escudo e estandarte uma vez por combinação e guarda a tela pronta; o quadro só copia a imagem.
   `panosDaCidade()` refaz a folha de panos apenas quando o brasão muda.
@@ -30,6 +38,9 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 - `story-ui.js` lê `storySituacao`, acha o alvo na tela (`alvoNaTela`) e desenha o cartão; não guarda progresso próprio.
 - `irPara(destino)` (`jornada-ui.js`) é a única navegação usada por guia, missões, filas, ajuda e retorno.
 - Toda recompensa é desenhada por `premioGrade` (`fx.js`); toda sobreposição usa a classe `.sobretela`.
+- Anúncios de progresso: `fxMudanca` compara o estado anterior com o novo e `fxAnunciar` mostra um por vez, sem capturar toque; esperam se há painel aberto.
+- Confirmações usam `perguntar` ou `pedirCmd`; o `confirm()` do sistema ficou só na área do desenvolvedor.
+- Sistema visual: variáveis no fim de `menu.css` (cores, raios, tempos, sombras) e três fontes próprias do pacote em `fontes.css` (SIL OFL).
 - `telemetria.js`: contadores em `localStorage.coroasMetricas`, sem envio; consulta em Ajustes.
 
 ## Persistência
@@ -43,4 +54,6 @@ Formato e migrações em `SAVES.md`. `entities.ts` divide a partida em entidades
 `cenario.py prof .75` → `cenario.py decor 2 36` → `cenario.py 1.5 28` (25–30 min) → `panos.py` → `mapas.py` → `acabamento.py` →
 `efeitos.py` → `plano.py`, todos em `assets/cidade/`. Precisa de `requirements-arte.txt` e de um build anterior (`out/textures`).
 Só é necessária para mudar a cidade: o resultado (`frames/`, `plano.ts`, `cidade-fx.js`) está versionado.
+Construções: `assets/arquitetura/blender/{produtivos,principais,canteiro,interface}.py` desenham as peças, `emissores.py` marca chaminés e fogos, e
+`acabamento.py` recorta e gera `arquitetura-geom.js`. Luz e copas: `assets/cidade/luz.py` (depois de `acabamento.py` da cidade).
 Etapas de obra: `assets/arquitetura/blender/obras.py` + `assets/arquitetura/acabamento.py` e `assets/construcao/compor-obras.py`.

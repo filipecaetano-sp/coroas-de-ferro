@@ -5,11 +5,11 @@ Nada foi excluído. "Obsoleto" é indicação para uma limpeza futura, com aprov
 | Grupo | Arquivos |
 |---|---|
 | Motor | os 32 `*.ts` listados em `compile-core.cjs` |
-| Telas e desenho | `index.html`, `menu.css` e os 30 `*.js` escritos à mão listados em `build.sh` |
-| Gerados e versionados | `core.js`, `Coroas-de-Ferro.html`, `plano.ts`, `cidade-fx.js`, `arquitetura-geom.js`: não editar à mão |
+| Telas e desenho | `index.html`, `menu.css`, `fontes.css` e os `*.js` escritos à mão listados em `build.sh` |
+| Gerados e versionados | `core.js`, `Coroas-de-Ferro.html`, `plano.ts`, `cidade-fx.js`, `cidade-copas.js`, `arquitetura-geom.js`, `fontes.css`: não editar à mão |
 | Build | `build.sh`, `build-win.cjs`, `build-win.ps1`, `compile-core.cjs`, `pack.cjs`, `ground-pack.cjs`, `geography-plan.cjs`, `roads-plan.cjs`, `arte-fora.cjs`, `android.sh`, `android/{wrapper.zip,repack.py,AndroidManifest.xml,Main.java,res}` |
 | Assets do pacote | tudo o que `pack.cjs` e `ground-pack.cjs` leem em `assets/`, incluindo `imagens-fixas` e `cidade/frames` |
-| Testes | `*-test.{js,cjs,py}` (exceto os da lista abaixo), `e2e.py`, `inicio-test.py` (início do jogo por toques reais), `ui-audit.py`, `assets-audit.py`, `ferramentas/`, `lab/` |
+| Testes | `*-test.{js,cjs,py}` (exceto os da lista abaixo), `e2e.py`, `inicio-test.py` (início do jogo por toques reais), `polimento-test.py` (agrupamento, indicadores, arraste, saves e interrupção), `ui-audit.py`, `assets-audit.py`, `ferramentas/`, `lab/` |
 
 ## Fontes de arte (não entram no jogo; guardar)
 - `assets/cidade/*.py`, `assets/arquitetura/blender`, `assets/construcao/compor-obras.py` e as pastas `render/`: refazem a cidade.
@@ -18,6 +18,10 @@ Nada foi excluído. "Obsoleto" é indicação para uma limpeza futura, com aprov
 - `assets/muralhas/folhas`: coleção de muralhas; o jogo usa sete portões dela.
 - Fora do Git, por tamanho e por serem regeneráveis: `assets/cidade/render/prof.exr` (61 MB; `cenario.py prof .75`) e `S.npy`
   (12 MB; `mapas.py`).
+
+## Fora do pacote desde a 0.64.0
+As pinturas antigas das construções (`era01_` a `era10_`, `royal_`, `imperial_` exceto a capital, `work_`, `demo_` e as avulsas) foram substituídas pelas
+peças do catálogo. Continuam em `assets/` e listadas em `arte-fora.cjs`; nenhum código as cita (`assets-audit.py`). Remover do repositório é decisão à parte.
 
 ## Obsoletos
 | Arquivos | Motivo |

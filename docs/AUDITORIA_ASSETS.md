@@ -1,3 +1,5 @@
+> 0.64.0: 533 artes no pacote (eram 638 na 0.45.0). Construções vêm de um catálogo único (`catalogo-arte.js`) e de 172 peças modeladas em `assets/arquitetura`; `era01_` a `era10_`, `royal_`, `imperial_` (menos a capital), `work_`, `demo_` e avulsas antigas saíram do pacote e seguem no repositório. `assets-audit.py` confere todo estágio, obra e desmontagem de cada tipo. As tabelas abaixo são históricas.
+
 > 0.60.0: entraram `cidade_prof` (profundidade), `cidade_fx` (efeitos animados), 12 `decor_N`, e etapas de obra próprias do Mercado, Ferraria, Taverna (`work_*`), Salão, Poço e Tenda (`arq_*_obra_*`). Castelo 26–30, 31–35 e 36–40 usam `citadel_4`, `citadel_5` e `citadel_6`. Ainda faltam (opcionais): figura de corpo inteiro de um rei para a praça (hoje há um busto feito do retrato do governador) e guardas parados com mais poses.
 
 > 0.59.0: 586 artes no pacote. Névoa, paliçada, muros, torres, pisos avulsos e outras 80+ artes sem uso saíram (lista em `arte-fora.cjs`).

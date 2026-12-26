@@ -1,7 +1,8 @@
 // PreToolUse: impede editar arquivo gerado, gravar chave e forçar push. Saída 2 bloqueia e explica.
 const path = require('node:path')
 const GERADOS = { 'core.js': 'node compile-core.cjs', 'Coroas-de-Ferro.html': 'node build-win.cjs', 'plano.ts': 'python assets/cidade/plano.py',
-  'cidade-fx.js': 'os scripts de assets/cidade', 'arquitetura-geom.js': 'os scripts de assets/arquitetura' }
+  'cidade-fx.js': 'os scripts de assets/cidade', 'arquitetura-geom.js': 'os scripts de assets/arquitetura',
+  'cidade-copas.js': 'assets/cidade/luz.py', 'fontes.css': 'assets/fontes/preparar.py' }
 
 let entrada = ''
 process.stdin.on('data', d => (entrada += d)).on('end', () => {

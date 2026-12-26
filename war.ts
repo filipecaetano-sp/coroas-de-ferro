@@ -111,8 +111,10 @@ function migrate(w) {
   if(w.perfil===undefined&&w.story)w.perfil=perfilNew()
   // Cartas antigas passam a ter o mesmo remetente: o conselheiro é um só.
   if(Array.isArray(w.post))for(const m of w.post)if(m&&['Lady Helena','Mestre Edmund','Lord Varrick'].includes(m.de))m.de='Sir Aldric'
-  // VIP (0.62.0): quem já passou do tutorial recebe VIP 1 e o pacote uma única vez.
-  if(w.vip===undefined&&w.story&&(w.story.tutorial!=='ativo'||w.story.premio))vipConceder(w)
+  // VIP: registro novo para quem não tem, conversão do antigo (0.64.0) e pacote único de quem já passou do tutorial.
+  vipMigrar(w)
+  if(w.vip===undefined&&w.story)vipIniciar(w)
+  if(w.vip&&!w.vip.pacote&&w.story&&(w.story.tutorial!=='ativo'||w.story.premio))vipConceder(w)
   }
   return w
 }

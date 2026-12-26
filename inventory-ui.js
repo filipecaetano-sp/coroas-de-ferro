@@ -97,7 +97,7 @@ async function useSelectedItem(id){
   const d=itemsById[id],i=$('#itemTarget')?Number($('#itemTarget').value):undefined,n=Number($('#itemQty')?.value||0)
   if(!Number.isSafeInteger(n)||n<1||n>itemUseLimit(d,i))return toast('Quantidade ou destino inválido: confira o limite')
     // Itens raros, proteção e mudança de cidade pedem confirmação.
-  if((['shield','teleport'].includes(d.kind)||['epic','legendary'].includes(d.rarity))&&!confirm('Usar '+n+'× '+d.name+'?'))return
+  if((['shield','teleport'].includes(d.kind)||['epic','legendary'].includes(d.rarity))&&!await perguntar({titulo:'Usar '+d.name+'?',texto:(n>1?n+' unidades serão consumidas. ':'')+d.description,ok:'Usar'}))return
   const origem=aside.querySelector('.itemDetailArt'),ponto=origem?fxCentro(origem):null
   if(await cmd('useItem',{item:id,i,n})){
     if(ponto){fxParticulas(ponto[0],ponto[1],26);if(d.kind==='resource')fxVoar(Array(Math.min(5,n+2)).fill(materials[d.target]),[...document.querySelectorAll('header .resource-hud')][d.target],ponto)}

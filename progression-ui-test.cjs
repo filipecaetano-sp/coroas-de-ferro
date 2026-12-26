@@ -7,7 +7,7 @@ vm.runInContext(fs.readFileSync('core.js','utf8')+`
 let s=pioneerWorld(100000),title='',html=''
 const esc=x=>String(x),btn=(name,op)=>'<button>'+name+'</button>',go=btn
 const menuBanner=(id,title,desc)=>title+' '+desc,statStrip=a=>a.map(x=>x.join(':')).join(' '),secs=x=>x/1000+' s'
-const site=(i,l)=>'site'+i,portrait=(id,cls)=>'<img data-id="'+id+'">',listAction=(id,title,desc)=>title+' '+desc
+const soldiers=['infantaria','arqueiro','cavalaria','catapulta'];const site=(i,l)=>'site'+i,portrait=(id,cls)=>'<img data-id="'+id+'">',listAction=(id,title,desc)=>title+' '+desc
 const governorArt=()=>'hero_governor'
 const show=fn=>{[title,html]=fn()}
 `+pop+panel,c)

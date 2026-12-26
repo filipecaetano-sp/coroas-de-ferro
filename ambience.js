@@ -58,14 +58,6 @@ function radialTexture(rgb) {
   radialSprites.set(rgb, canvas)
   return canvas
 }
-function smokeAt(x, y, n) {
-  if(low||z<.55||!onCamera(x,y,100))return
-  for(let k=0;k<2;k++){
-    const f=mod1(time/4800+k*.5+n*.13)
-    drawDustFrame(12+(n+k)%4,x+f*24,y-f*44,12+f*23,Math.sin(f*Math.PI)*.38,k%2===1)
-    motionStats.smoke++
-  }
-}
 function glow(x, y, r, color, strength) {
   if (strength <= 0) return
   g.save()
@@ -369,16 +361,10 @@ function villageMotion(atores=[]) {
     for(const a of actorList.slice(inicio))a.d=(a.y+h)/cellY+.2
     motionStats.build++
   }
-  if(z>=.55)for (let i of [1, 4, 7, 11, 2, 63])
-    if (s.levels[i]&&!s.jobs.some(j=>j.kind==='build'&&j.i===i)) {
-      const [x, y] = buildingSpot(s, i)
-      const w = parcelWidth(i),
-        id = site(i, s.levels[i]),
-        tex = textures.get(id)
-      smokeAt(x - w * 0.17, y - ((w * tex.height) / tex.width) * 0.57, i)
-    }
+  const vida=vidaNivel();vidaPredios(atores,vida)
   for(const a of actorList){if(a.d===undefined)a.d=null;atores.push({s:a.d??a.y/cellY,pinta:()=>spriteActor(a.id,a.x,a.y,a.width,a.mirror,a.offset,a.frame,a.d)})}
   for(const a of atores.sort((a,b)=>a.s-b.s))a.pinta()
+  motionStats.smoke=vidaStats.fumaca;vidaLuzes(vida)
   if (!low) {
     // Distant birds fly in a loose formation across the valley.
     for (let k = 0; k < 5; k++) {
@@ -410,7 +396,7 @@ function newVisualEvent(old, next) {
   if (completed.length) {
     for (let i of completed) visualBursts.push({ kind: 'complete', i, t: performance.now() })
     // Quem tocou em GRÁTIS já vê o selo sobre a obra; o aviso no alto fica para as que terminam sozinhas.
-    if (!(completed.length === 1 && obraFechando.size)) toast(
+    if (completed[0]&&!(completed.length === 1 && obraFechando.size)) toast(
       completed.length === 1
         ? names[completed[0]] + ' · obra concluída'
         : completed.length + ' obras concluídas',
@@ -433,16 +419,13 @@ function drawBursts() {
     g.save()
     g.globalAlpha = 1 - f
     if (b.kind === 'complete') {
-      const rad = 15 + (1 - Math.pow(1 - f, 3)) * 65
-      g.lineWidth = 2
-      g.strokeStyle = '#ffe4a1'
-      g.beginPath()
-      g.ellipse(x, y - 6, rad, rad * 0.45, 0, 0, 2 * Math.PI)
-      g.stroke()
-      for (let k = 0; k < 14 && !low; k++) {
-        let a = (k * Math.PI * 2) / 14
-        oval('#ffe9a4', x + Math.cos(a) * rad, y - 10 + Math.sin(a) * rad * 0.45 - f * 25, 1.7)
-      }
+      // Clarão baixo, anel que corre pelo chão, poeira assentando e fagulhas que sobem: dois segundos, sem travar nada.
+      const w=parcelWidth(b.i),e=Math.max(.8,w/150),q=1-Math.pow(1-f,3),rad=(18+q*62)*e
+      if(f<.45&&!low){const c=radialTexture('255,214,132'),k=Math.sin(f/.45*Math.PI);g.globalAlpha=k*.55;g.drawImage(c,x-w*.62,y-w*.52,w*1.24,w*.86)}
+      if(!low&&f<.6)for(let k=0;k<3;k++)drawDustFrame(Math.min(15,Math.floor(f/.6*15)),x+(k-1)*w*.32,y+4,w*(.34+f*.4),(1-f/.6)*.55,k%2!==0)
+      g.globalAlpha=(1-f)*.9;g.lineWidth=2.4*(1-f*.6);g.strokeStyle='#ffe4a1';g.beginPath();g.ellipse(x,y-6,rad,rad*.46,0,0,2*Math.PI);g.stroke()
+      if(!low){const c=radialTexture('255,226,150');for(let k=0;k<16;k++){const a=k*2.4,p=Math.min(1,f*1.35+crowdHash(k)*.12),r=(1.6+crowdHash(k+9)*1.9)*e*(1-p*.5);g.globalAlpha=Math.sin(Math.min(1,p)*Math.PI);g.drawImage(c,x+Math.cos(a)*rad*.8-r*2,y-8+Math.sin(a)*rad*.36-p*(46+crowdHash(k+4)*46)*e-r*2,r*4,r*4)}}
+      g.globalAlpha=Math.min(1,(1-f)*2.2)
     } else if(['demolished','cleanup','repair','damage'].includes(b.kind)){
       // Cleared soil fades back to the existing terrain. Do not mask a new
       // structure if the plot was immediately reused.
@@ -457,13 +440,13 @@ function drawBursts() {
         drawDustFrame((k*4+b.i)%16,x+(k-1)*w*.18,y-w*.10-f*w*.30,
           w*(.45+f*.60),Math.sin(f*Math.PI)*.71,k%2!==0)
       }
-    } else stamp(materials[[1, 5, 6, 7].indexOf(b.i)], x - 22, y - 18 - f * 48, 19)
-    g.font = 'bold 17px Georgia'
+    } else {g.globalAlpha=Math.min(1,(1-f)*2);b.art?stamp(b.art,x-26,y-14-f*48,b.kind==='tropa'?26:24):stamp(materials[[1, 5, 6, 7].indexOf(b.i)], x - 22, y - 18 - f * 48, 19)}
+    g.font = 'bold 17px "Coroas Serifa",Georgia,serif'
     g.textAlign = 'center'
     g.lineWidth = 3
     g.strokeStyle = '#203324'
     g.fillStyle = '#ffeab0'
-    const title = b.kind === 'complete' ? '✓ Concluído' : b.kind==='demolished'?'Desmontagem concluída':b.kind==='cleanup'?'Terreno liberado':b.kind==='repair'?'Muralha reparada':b.kind==='damage'?'Muralha danificada':'+' + b.value
+    const title = b.kind === 'complete' ? (s.levels[b.i]>1?'Nível '+s.levels[b.i]:'Construído') : b.kind==='saber'?'Pesquisa concluída': b.kind==='demolished'?'Desmontagem concluída':b.kind==='cleanup'?'Terreno liberado':b.kind==='repair'?'Muralha reparada':b.kind==='damage'?'Muralha danificada':'+' + b.value
     g.strokeText(title, x, y - 26 - f * 48)
     g.fillText(title, x, y - 26 - f * 48)
     g.restore()

@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.63.0**, versionCode **66**.
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.64.0**, versionCode **67**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -47,14 +47,16 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Comandos: `decide()` valida, aplica numa cópia e devolve recibo | `commands.ts` |
 | Gravação no aparelho e recuperação | `gateway.ts`, `recovery.ts` |
 | Cidade: planta, lotes, ruas, desenho | `assets/cidade/plano.py` → `plano.ts`; `lotes.ts`; `ruas.ts`; `cidade.js` |
-| Arte de prédios e castelo | `sprites.js` (`CASTLE_SKINS`, `OBRA_ART`), `arte-fora.cjs` |
+| Arte de prédios | `catalogo-arte.js` (fonte única: estágios, etapas de obra, âncora, escala); castelo, muralha e farol em `sprites.js`; fontes Blender em `assets/arquitetura/blender`; `arte-fora.cjs` |
+| Vida e luz da cidade | `vida.js` (fumaça, brasas, copas, folhas, ofícios; níveis em `VIDA`), `assets/cidade/luz.py` → ladrilhos e `cidade-copas.js` |
+| Onde a construção nova entra | `lotes.ts` (`URBANISMO`, `clusterScore`, `suggestParcel`); nunca move o que já existe |
 | Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js` |
-| Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` |
+| Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` (variáveis do sistema visual no `:root` final), `fontes.css`; confirmação sempre por `perguntar`/`pedirCmd`, nunca `confirm()` |
 | Perfil, heráldica, estilos, privacidade | `perfil.ts` (catálogo e regras), `perfil-ui.js`, `registro-ui.js`, `heraldica.js` (cache de brasões), `ferramentas/arte-identidade.py` → `assets/identidade` |
 | Abertura, tutorial por objetivos, capítulos | `story.ts` (textos e regras; narrador único: Sir Aldric), `intro.js`, `story-ui.js` |
 | Missões, proteção, ajuda, retorno | `jornada.ts` (regras), `jornada-ui.js` (`irPara(destino)` é a navegação única) |
 | Medições locais | `telemetria.js` (nada sai do aparelho; nunca nome ou idade) |
-| VIP, correio, botão GRÁTIS, efeitos | `inventory.ts` (regras), `vip-ui.js`, `correio-ui.js`, `ancoras-ui.js`, `fx.js` (`premioGrade`: grade única de recompensas) |
+| VIP, correio, botão GRÁTIS, efeitos | `inventory.ts` (regras), `vip-ui.js`, `correio-ui.js`, `ancoras-ui.js`, `fx.js` (`premioGrade`: grade única de recompensas; `fxAnunciar`: fila única de anúncios), simulação em `ferramentas/simular-vip.js` |
 
 Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo novo entra em `compile-core.cjs` **e** `build.sh`
 (`build-win.cjs` lê a lista do `build.sh`).
@@ -81,5 +83,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.63.0.md` · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.64.0.md` · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

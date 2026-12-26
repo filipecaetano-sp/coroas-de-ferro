@@ -332,7 +332,7 @@ function storyOrder(s:any,{op,id}:any){
     const dados=STORY.capitulos.find(k=>k.id===c.id)!,n=STORY.capitulos.indexOf(dados)
     storyGrant(s,dados.premio,'Capítulo')
     postAdd(s,{id:'capitulo-'+c.id,cat:'sistema',de:STORY.conselheiro.nome,titulo:'Capítulo concluído · '+dados.titulo,texto:tratar(s,dados.conclusao.texto)})
-    vipPontos(s,VIP.pontos.capitulo[n],'Capítulo')
+    vipPontos(s,'capitulo',c.id,n)
   }
   else check(false,'INVALID')
 }

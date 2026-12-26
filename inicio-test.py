@@ -68,7 +68,7 @@ LAYOUT='''(raiz)=>{
     if(!vis(e)||e.closest('.menu-heading-art')||e.closest('svg'))continue
     const b=e.getBoundingClientRect(),t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join('')
     if(t&&!rola(e)&&!e.closest('.ce-pano')&&(b.left<-1||b.right>innerWidth+1))ruim.push('fora da tela: '+t.slice(0,30))
-    if(t.length>5){const g=document.createRange();g.selectNodeContents(e);const l=new Set([...g.getClientRects()].map(x=>Math.round(x.top))).size;if(l>3&&t.length/l<3.2)ruim.push('texto em coluna: '+t.slice(0,30))}
+    if(t.length>5){const l=new Set([...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).flatMap(n=>{const g=document.createRange();g.selectNode(n);return [...g.getClientRects()].map(x=>Math.round(x.top))})).size;if(l>3&&t.length/l<3.2)ruim.push('texto em coluna: '+t.slice(0,30))}
   }
   const bs=[...r.querySelectorAll('button')].filter(e=>vis(e)&&!e.disabled&&!rola(e))
   for(const e of bs){const b=e.getBoundingClientRect();const d=getComputedStyle(e,'::before'),alt=d.position==='absolute'&&d.content!=='none'?Math.max(b.height,parseFloat(d.height)||0):b.height;if(alt<43||b.width<43){if(!(e.closest('.gd-topo')||e.matches('.gd-pular')))ruim.push('toque pequeno: '+(e.getAttribute('aria-label')||e.textContent).slice(0,24)+' '+Math.round(b.width)+'x'+Math.round(b.height))}}
@@ -125,7 +125,7 @@ def tutorial(pl):
         if e['alvo'].startswith('gratis') and not gratis['n']:
             gratis['n']=1;b=p.locator('.obra-btn.gratis-medalha').first
             if b.count():
-                x=b.bounding_box();ok('botão GRÁTIS circular',abs(x['width']-x['height'])<8 and x['width']>=76,x);ok('texto GRÁTIS em uma linha',p.locator('.obra-btn.gratis-medalha span').first.bounding_box()['height']<26);j.foto('07-aceleracao-gratuita')
+                x=b.bounding_box();v=b.locator('img').bounding_box();ok('selo GRÁTIS circular, discreto e fácil de tocar',abs(x['width']-x['height'])<4 and x['width']>=48 and v['width']<=54 and x['width']>=v['width']*1.2,[x,v]);ok('texto GRÁTIS em uma linha',p.locator('.obra-btn.gratis-medalha span').first.bounding_box()['height']<26);j.foto('07-aceleracao-gratuita')
         if e['painel'] or not e['passo']:
             if e['painel']:maus.extend(f"{e['passo']}: {x}" for x in p.evaluate(LAYOUT,'aside'))
         else:maus.extend(f"{e['passo']}: {x}" for x in p.evaluate(LAYOUT,'#guia'))

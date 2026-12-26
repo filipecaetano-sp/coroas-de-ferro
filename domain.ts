@@ -106,10 +106,12 @@ function balanceHeld(s){
 // Área de trabalho reaproveitada: a produção é o trecho mais repetido da simulação e não deve alocar.
 const RATE_SCRATCH:number[]=[]
 function accrueStock(s,end) {
-  // Bônus de produção que termina no meio do intervalo: acumula em dois trechos, também offline.
-  const fimBonus=s.buffs?.producao||0
-  if(fimBonus>s.t&&fimBonus<end)accrueStock(s,fimBonus)
-  const elapsed=Math.max(0,end-s.t)
+  // Bônus de produção ou VIP que termina no meio do intervalo: acumula em trechos, também offline.
+  const fimBonus=s.buffs?.producao||0,fimVip=s.vip?.ativoAte||0
+  let corte=fimBonus>s.t?fimBonus:Infinity
+  if(fimVip>s.t&&fimVip<corte)corte=fimVip
+  if(corte<end){accrueStock(s,corte);return accrueStock(s,end)}
+  const elapsed=Math.max(0,end-s.t),inicio=s.start||0
   balanceHeld(s)
   // O bônus de produção é o mesmo para todos os lotes: calculado uma vez por passo.
   const bonus=1+modifierSum(s,'producao')
@@ -133,7 +135,8 @@ function accrueStock(s,end) {
       if(!rates[n])continue
       const i=units[n],have=s.held[i],top=Math.floor(HOURU*rates[n]*BALANCE.hoursStored/10)
       if(have>=top)continue
-      const next=Math.min(top,have+Math.floor(elapsed*rates[n]*(net/gross)/10))
+      // Diferença de dois acumulados desde o início do reino: a soma das partes é sempre igual ao todo, com qualquer passo.
+      const ritmo=rates[n]*(net/gross)/10,next=Math.min(top,have+(elapsed?Math.floor(ritmo*(end-inicio))-Math.floor(ritmo*(s.t-inicio)):0))
       s.held[i]=next
       s.stock[k]+=next-have
     }
@@ -658,7 +661,6 @@ function act(s: State, type: string, payload: any, w = s) {
       s.goals=GOALS.map((_,k)=>s.goals?.[k]||0);s.goals[i]++
       s.inventory={...s.inventory,[m.item]:Math.min(itemLimit,(s.inventory?.[m.item]||0)+m.qtd)}
       credit(s,m.recursos,'Meta do reino')
-      vipPontos(s,VIP.pontos.meta,'Meta do reino')
       break
     }
     case 'promote': {
@@ -834,7 +836,6 @@ function act(s: State, type: string, payload: any, w = s) {
         s.boost = Math.min(itemLimit,s.boost+1)
         rewardItem(s)
         credit(s, missionReward(s), 'Missão')
-        vipPontos(s,VIP.pontos.missao,'Missão')
         addLordXP(s,s.reward>19?100:40)
       }
       break
@@ -1155,6 +1156,7 @@ function simulate(s, t, safe=false) {
   }
   presentAt = 0
   postAviso(s)
+  vipAviso(s)
   for(const k of Object.keys(s.used))if(s.used[k]<=s.t)delete s.used[k]
   pruneNodes(s)
 }
@@ -1171,6 +1173,7 @@ function pioneerWorld(t) {
   s.region.shield = t + day * 3
   s.story = storyNew()
   s.perfil = perfilNew()
+  vipIniciar(s)
   return s
 }
 const chapters = [

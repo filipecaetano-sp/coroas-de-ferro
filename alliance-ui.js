@@ -39,7 +39,7 @@ function allianceRoster(){
     const fora=[...s.bots.keys()].map(i=>i+1).filter(k=>memberCity(s,k).region.clan!==a.id&&!a.invites.includes(k))
     if(fora.length)html+='<div class="strategy-panel"><label>Convidar governante<select id="allyGuest">'+fora.map(k=>'<option value="'+k+'">'+esc(allyIndexName(k))+' · '+esc(allianceName(s,memberCity(s,k).region.clan))+'</option>').join('')+'</select></label>'+go('Enviar convite',"cmd('allyInvite',{i:+$('#allyGuest').value})")+'</div>'
   }
-  html+=row(...(role===2?[btn(a.open?'Entrada só por pedido':'Abrir a entrada',"cmd('allyOpen')")]:[]),btn('Sair da aliança',"confirm('Sair da aliança?')&&cmd('allyLeave')"))
+  html+=row(...(role===2?[btn(a.open?'Entrada só por pedido':'Abrir a entrada',"cmd('allyOpen')")]:[]),btn('Sair da aliança',"pedirCmd('Sair da aliança?','Uma nova entrada só é liberada depois de uma hora.','Sair','allyLeave')"))
   if(a.history.length)html+='<b>Histórico</b>'+a.history.slice(0,12).map(h=>'<small>'+clock(h.t)+' · '+esc(h.text)+'</small>').join('<br>')
   return html
 }

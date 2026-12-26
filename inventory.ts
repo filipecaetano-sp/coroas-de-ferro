@@ -231,16 +231,21 @@ function rewardItem(s) {
 const dailyItems=['wood100','food100','stone50','speed30','iron25','supplies','speed300','xp20','medkit','repair','build900','recruit0','train900','wood500','food500','stone250','shield1','iron125','research900','heal900','march25','recruit1','military','recruit2','xp100','recruit3','shield8','sword','bow','armor','speed3600','royal','buffProd8','buffAtk1','buffDef4','tpRandom']
 
 // ---------- VIP e correio. Só a cidade do jogador tem s.vip e s.post; rivais ficam no nível 0. ----------
+// s.vip = {versao, pontos, ativoAte, hist, concessoes, pacote}. O nível sai dos pontos e não cai com o vencimento.
+const VIP_VERSAO=2
 const vipNivel=(s:any)=>{if(!s.vip)return 0;let n=1;for(const l of VIP.niveis)if(s.vip.pontos>=l.pontos)n=l.n;return n}
+const vipAtivo=(s:any,at=s.t)=>!!s.vip&&at<s.vip.ativoAte
 const vipGratis=(s:any)=>{const n=vipNivel(s);return n?VIP.niveis[n-1].gratisSeg:FREE_SECONDS}
-const vipProducao=(s:any)=>{const n=vipNivel(s);return n?VIP.niveis[n-1].producao:0}
+const vipProducao=(s:any)=>vipAtivo(s)?VIP.niveis[vipNivel(s)-1].producao:0
+const vipHoje=(s:any)=>!!s.vip&&periodDay(s.t)>(s.vip.concessoes.presenca??-1)
 function vipView(s:any){
-  const nivel=vipNivel(s),dados=nivel?VIP.niveis[nivel-1]:null
+  const nivel=vipNivel(s),dados=nivel?VIP.niveis[nivel-1]:null,ativo=vipAtivo(s)
   return {
     nivel,pontos:s.vip?.pontos||0,proximo:VIP.niveis[nivel]?.pontos??null,
+    ativo,venceEm:s.vip?.ativoAte||0,restante:ativo?s.vip.ativoAte-s.t:0,
     gratisSeg:vipGratis(s),producao:vipProducao(s),
-    diarioDisponivel:!!s.vip&&periodDay(s.t)>s.vip.diario,
-    diario:{...(dados?.diario||{})} as Record<string,number>,
+    diarioDisponivel:vipHoje(s),presenca:VIP.fontes.presenca.pontos,
+    diario:{...(ativo?dados!.diario:{})} as Record<string,number>,
     historico:(s.vip?.hist||[]).map((h:any)=>({...h})),
   }
 }
@@ -252,33 +257,76 @@ function postAdd(s:any,m:any){
   for(let i=s.post.length-1;i>=0&&s.post.length>RULES.correio.maximo;i--)if(!postPendente(s.post[i]))s.post.splice(i,1)
 }
 const postPendente=(m:any)=>!m.resgatado&&Object.keys(m.itens).length>0
-function vipPontos(s:any,n:number,origem:string){
-  if(!s.vip||!(n>0))return
+// Porta única de concessão (pontos e/ou tempo de ativação). A chave com o período torna a operação idempotente:
+// repetir a mesma chave no mesmo período, ou com o relógio atrasado, não credita nada. Uma futura compra ou recompensa
+// especial entra por aqui com o recibo do servidor como chave; nenhum comando do jogador chama isto direto.
+function vipConcessao(s:any,{chave,periodo=1,pontos=0,ms=0,origem}:any){
+  if(!s.vip||(s.vip.concessoes[chave]??-1)>=periodo)return false
+  check(Number.isSafeInteger(pontos)&&pontos>=0&&Number.isSafeInteger(ms)&&ms>=0&&(pontos>0||ms>0),'INVALID')
   const antes=vipNivel(s)
-  s.vip.pontos+=n
-  s.vip.hist=[{t:s.t,pontos:n,origem},...s.vip.hist].slice(0,VIP.historico)
+  s.vip.concessoes[chave]=periodo
+  s.vip.pontos+=pontos
+  if(ms)s.vip.ativoAte=Math.max(s.t,s.vip.ativoAte)+ms
+  s.vip.hist=[{t:s.t,pontos,origem,...(ms?{ms}:{})},...s.vip.hist].slice(0,VIP.historico)
   for(let l=antes+1;l<=vipNivel(s);l++)postAdd(s,{id:'vip-'+l,cat:'sistema',titulo:'VIP '+l+' alcançado',
-    texto:'Conclusão grátis até '+VIP.niveis[l-1].gratisSeg/60+' minutos e produção '+Math.round(VIP.niveis[l-1].producao*100)+'% maior.'})
+    texto:'Conclusão grátis até '+VIP.niveis[l-1].gratisSeg/60+' minutos, para sempre. Com o VIP ativo, produção '+Math.round(VIP.niveis[l-1].producao*100)+'% maior.'})
+  return true
 }
-// VIP 1 e pacote de boas-vindas, uma única vez por jogador. O registro VIP só nasce aqui: se já existe, o pacote
-// já foi enviado, mesmo que a narrativa tenha voltado de uma cópia anterior. O pacote é o prêmio do tutorial.
+function vipPontos(s:any,fonte:string,id='',indice=0){
+  const f=(VIP.fontes as any)[fonte],pontos=Array.isArray(f.pontos)?f.pontos[indice]:f.pontos
+  return vipConcessao(s,{chave:fonte+(id?':'+id:''),periodo:f.ciclo==='dia'?periodDay(s.t):f.ciclo==='semana'?periodWeek(s.t):1,pontos,origem:f.nome})
+}
+// Registro VIP de um reino: VIP 1, nenhum ponto e a ativação inicial. Nasce com o mundo do jogador.
+function vipIniciar(s:any){
+  s.vip={versao:VIP_VERSAO,pontos:0,ativoAte:0,hist:[],concessoes:{},pacote:false}
+  vipConcessao(s,{chave:'inicial',ms:VIP.ativacaoInicialDias*86400000,origem:'Ativação inicial'})
+}
+// Versão 1 (0.62 e 0.63): os pontos ficam; só o que o histórico prova ter vindo de missões e metas do começo é
+// devolvido, e os capítulos passam a valer o que valem hoje. Todos recebem os 30 dias da ativação inicial.
+function vipMigrar(s:any){
+  const v=s.vip;if(!v||v.versao===VIP_VERSAO||!Number.isSafeInteger(v.pontos)||v.pontos<0||!Array.isArray(v.hist))return
+  const antigos=[100,150,200,300,400],caps=VIP.fontes.capitulo.pontos
+  let excesso=0
+  const hist=v.hist.filter((h:any)=>{
+    if(h?.origem==='Missão'||h?.origem==='Meta do reino'){excesso+=h.pontos;return false}
+    if(h?.origem==='Capítulo'){const k=antigos.indexOf(h.pontos);if(k>=0){excesso+=h.pontos-caps[k];h.pontos=caps[k];h.origem=VIP.fontes.capitulo.nome}}
+    return true
+  })
+  s.vip={versao:VIP_VERSAO,pontos:Math.max(0,v.pontos-excesso),ativoAte:0,hist,concessoes:{presenca:Number.isSafeInteger(v.diario)?v.diario:-1},pacote:true}
+  for(const id of s.story?.capitulos||[])s.vip.concessoes['capitulo:'+id]=1
+  if(excesso){
+    s.vip.hist.unshift({t:s.t,pontos:-excesso,origem:'Ajuste de missões iniciais'})
+    postAdd(s,{id:'vip-ajuste',cat:'sistema',de:'Sir Aldric',titulo:'O VIP mudou',
+      texto:'Missões comuns deixaram de dar pontos VIP: '+excesso+' pontos delas foram devolvidos. Os demais continuam seus, e a ativação de 30 dias começou agora.'})
+  }
+  vipConcessao(s,{chave:'inicial',ms:VIP.ativacaoInicialDias*86400000,origem:'Ativação inicial'})
+}
+// Pacote de boas-vindas, uma única vez por jogador: é o prêmio do tutorial. A marca fica no registro VIP, que
+// sobrevive mesmo quando a narrativa volta de uma cópia anterior.
 function vipConceder(s:any){
-  const novo=!s.vip
-  if(novo)s.vip={pontos:0,diario:-1,hist:[]}
+  if(!s.vip)vipIniciar(s)
   if(!s.story)return
-  const enviado=!novo||s.story.pacote
-  s.story.pacote=s.story.premio=true
+  const enviado=s.vip.pacote||s.story.pacote
+  s.vip.pacote=s.story.pacote=s.story.premio=true
   if(enviado)return
   postAdd(s,{id:'boasvindas',cat:'presentes',de:'Sir Aldric',titulo:'Boas-vindas ao vale',importante:true,
-    texto:tratar(s,'{Meu senhor|Minha senhora}, as casas fiéis enviaram mantimentos. O VIP 1 já vale para o seu reino. Guarde o Escudo da Paz para quando precisar.'),
+    texto:tratar(s,'{Meu senhor|Minha senhora}, as casas fiéis enviaram mantimentos. O VIP 1 do seu reino já está ativo. Guarde o Escudo da Paz para quando precisar.'),
     itens:{...RULES.boasVindas}})
 }
+// Presença do dia: os pontos valem sempre; os itens do nível, só com o VIP ativo.
 function vipOrder(s:any,{op}:any){
   check(op==='diario','INVALID')
-  check(s.vip&&periodDay(s.t)>s.vip.diario,'REQUIREMENT')
-  for(const [id,n] of Object.entries(vipView(s).diario))modifyItem(s,id,n)
-  s.vip.diario=periodDay(s.t)
-  vipPontos(s,VIP.pontos.diario,'Presente diário VIP')
+  check(vipHoje(s),'REQUIREMENT')
+  for(const [id,n] of Object.entries(vipView(s).diario)){check(itemCount(s,id)+n<=itemLimit,'ITEM_LIMIT');modifyItem(s,id,n)}
+  vipPontos(s,'presenca')
+}
+// Uma carta quando a ativação termina, datada do próprio vencimento.
+function vipAviso(s:any){
+  const fim=s.vip?.ativoAte||0
+  if(!fim||fim>s.t||(s.vip.concessoes.aviso??-1)>=fim)return
+  s.vip.concessoes.aviso=fim
+  postAdd(s,{id:'vip-fim-'+fim,cat:'sistema',de:'Sir Aldric',titulo:'A ativação VIP terminou',t:fim,
+    texto:'O nível VIP '+vipNivel(s)+', os pontos e a conclusão grátis continuam seus. A produção extra e os itens do dia voltam quando o VIP for reativado.'})
 }
 // Aviso único por proteção ativada: vale pelo instante em que ela termina, não pelo ritmo da simulação.
 function postAviso(s:any){
@@ -319,8 +367,9 @@ function postOrder(s:any,d:any){
   else if(op==='apagar'){check(!postPendente(m),'REQUIREMENT');s.post=lista.filter(x=>x!==m)}
   else check(false,'INVALID')
 }
-const validVip=(v:any)=>!!v&&Number.isSafeInteger(v.pontos)&&v.pontos>=0&&Number.isSafeInteger(v.diario)&&v.diario>=-1&&
-  Array.isArray(v.hist)&&v.hist.every((h:any)=>h&&Number.isSafeInteger(h.t)&&Number.isSafeInteger(h.pontos)&&typeof h.origem==='string')
+const validVip=(v:any)=>!!v&&v.versao===VIP_VERSAO&&Number.isSafeInteger(v.pontos)&&v.pontos>=0&&Number.isSafeInteger(v.ativoAte)&&v.ativoAte>=0&&typeof v.pacote==='boolean'&&
+  !!v.concessoes&&typeof v.concessoes==='object'&&!Array.isArray(v.concessoes)&&Object.values(v.concessoes).every(n=>Number.isSafeInteger(n))&&
+  Array.isArray(v.hist)&&v.hist.every((h:any)=>h&&Number.isSafeInteger(h.t)&&Number.isSafeInteger(h.pontos)&&typeof h.origem==='string'&&(h.ms===undefined||Number.isSafeInteger(h.ms)))
 const validMensagem=(m:any)=>!!m&&['id','de','titulo','texto'].every(k=>typeof m[k]==='string')&&['sistema','presentes','militar'].includes(m.cat)&&
   Number.isSafeInteger(m.t)&&(m.expira===null||Number.isSafeInteger(m.expira))&&['lido','resgatado','importante'].every(k=>typeof m[k]==='boolean')&&
   !!m.itens&&typeof m.itens==='object'&&!Array.isArray(m.itens)&&Object.entries(m.itens).every(([k,n]:any)=>Object.hasOwn(itemsById,k)&&Number.isSafeInteger(n)&&n>0&&n<=itemLimit)

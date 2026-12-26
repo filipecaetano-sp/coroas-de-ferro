@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-25.3';
+const RULES_VERSION = '2026-12-25.4';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -351,7 +351,15 @@ const RULES = deepFreeze({
             }
         ]
     },
+    gratis: {
+        tipos: [
+            'build',
+            'tech'
+        ],
+        segundosBase: 300
+    },
     vip: {
+        ativacaoInicialDias: 30,
         niveis: [
             {
                 n: 1,
@@ -364,7 +372,7 @@ const RULES = deepFreeze({
             },
             {
                 n: 2,
-                pontos: 100,
+                pontos: 500,
                 gratisSeg: 360,
                 producao: .03,
                 diario: {
@@ -374,7 +382,7 @@ const RULES = deepFreeze({
             },
             {
                 n: 3,
-                pontos: 300,
+                pontos: 1500,
                 gratisSeg: 420,
                 producao: .04,
                 diario: {
@@ -385,7 +393,7 @@ const RULES = deepFreeze({
             },
             {
                 n: 4,
-                pontos: 700,
+                pontos: 3500,
                 gratisSeg: 480,
                 producao: .05,
                 diario: {
@@ -396,7 +404,7 @@ const RULES = deepFreeze({
             },
             {
                 n: 5,
-                pontos: 1500,
+                pontos: 7500,
                 gratisSeg: 600,
                 producao: .06,
                 diario: {
@@ -407,7 +415,7 @@ const RULES = deepFreeze({
             },
             {
                 n: 6,
-                pontos: 3000,
+                pontos: 13000,
                 gratisSeg: 720,
                 producao: .07,
                 diario: {
@@ -419,7 +427,7 @@ const RULES = deepFreeze({
             },
             {
                 n: 7,
-                pontos: 6000,
+                pontos: 21000,
                 gratisSeg: 840,
                 producao: .08,
                 diario: {
@@ -431,7 +439,7 @@ const RULES = deepFreeze({
             },
             {
                 n: 8,
-                pontos: 12000,
+                pontos: 32000,
                 gratisSeg: 960,
                 producao: .09,
                 diario: {
@@ -444,7 +452,7 @@ const RULES = deepFreeze({
             },
             {
                 n: 9,
-                pontos: 24000,
+                pontos: 46000,
                 gratisSeg: 1080,
                 producao: .1,
                 diario: {
@@ -457,7 +465,7 @@ const RULES = deepFreeze({
             },
             {
                 n: 10,
-                pontos: 48000,
+                pontos: 65000,
                 gratisSeg: 1200,
                 producao: .12,
                 diario: {
@@ -470,29 +478,30 @@ const RULES = deepFreeze({
                 }
             }
         ],
-        pontos: {
-            missao: 5,
-            meta: 40,
-            capitulo: [
-                100,
-                150,
-                200,
-                300,
-                400
-            ],
-            diario: 20,
-            atividade: [
-                20,
-                30,
-                50
-            ],
-            semana: [
-                50,
-                100,
-                150
-            ]
+        fontes: {
+            presenca: {
+                pontos: 10,
+                ciclo: 'dia',
+                nome: 'Presença do dia'
+            },
+            semana: {
+                pontos: 40,
+                ciclo: 'semana',
+                nome: 'Semana completa'
+            },
+            capitulo: {
+                pontos: [
+                    20,
+                    30,
+                    40,
+                    50,
+                    60
+                ],
+                ciclo: 'unica',
+                nome: 'Capítulo da jornada'
+            }
         },
-        historico: 30
+        historico: 40
     },
     correio: {
         maximo: 60,
@@ -1129,9 +1138,17 @@ function castleLock(s, i) {
 costs.forEach((c, i)=>{
     c[5] = UNLOCKS[i].nivel;
 });
-const FREE_SECONDS = 300;
+const FREE_SECONDS = RULES.gratis.segundosBase;
+function freeState(s, j) {
+    const elegivel = !!j && RULES.gratis.tipos.includes(j.kind) && j.start <= s.t && j.end > s.t;
+    return {
+        elegivel,
+        limite: vipGratis(s) * 1000,
+        faltam: elegivel ? Math.max(0, j.end - s.t - vipGratis(s) * 1000) : null
+    };
+}
 function freeFinish(s, j) {
-    return !!j && (j.kind === 'build' || j.kind === 'tech') && j.start <= s.t && j.end > s.t && j.end - s.t <= vipGratis(s) * 1000;
+    return freeState(s, j).faltam === 0;
 }
 const GOALS = [
     {
@@ -2764,6 +2781,48 @@ const CITY_PLAN = {
         "esp": 1.25,
         "parapeito": 44
     },
+    "lagos": [
+        [
+            [
+                4.5,
+                -7.6
+            ],
+            [
+                11.6,
+                -7.6
+            ],
+            [
+                11.6,
+                -2.2
+            ],
+            [
+                4.5,
+                -2.2
+            ]
+        ],
+        [
+            [
+                4.5,
+                1.7
+            ],
+            [
+                11.6,
+                1.7
+            ],
+            [
+                11.6,
+                7.2
+            ],
+            [
+                10.6,
+                8.2
+            ],
+            [
+                4.5,
+                8.2
+            ]
+        ]
+    ],
     "escadas": [
         {
             "id": "real",
@@ -3806,7 +3865,7 @@ const CITY_PLAN = {
             10.2,
             2.35,
             48,
-            1,
+            2,
             "produtivo",
             "economico"
         ],
@@ -3833,7 +3892,7 @@ const CITY_PLAN = {
             13.1,
             2.35,
             48,
-            1,
+            3,
             "produtivo",
             "economico"
         ],
@@ -3842,7 +3901,7 @@ const CITY_PLAN = {
             6.65,
             2.35,
             48,
-            2,
+            4,
             "produtivo",
             "economico"
         ],
@@ -3851,7 +3910,7 @@ const CITY_PLAN = {
             6.65,
             2.35,
             48,
-            3,
+            1,
             "produtivo",
             "economico"
         ],
@@ -3860,7 +3919,7 @@ const CITY_PLAN = {
             6.65,
             2.35,
             48,
-            4,
+            1,
             "produtivo",
             "economico"
         ],
@@ -3869,7 +3928,7 @@ const CITY_PLAN = {
             4.0,
             2.35,
             0,
-            6,
+            10,
             "produtivo",
             "economico"
         ],
@@ -3878,7 +3937,7 @@ const CITY_PLAN = {
             -4.5,
             2.35,
             0,
-            6,
+            10,
             "produtivo",
             "economico"
         ],
@@ -3887,7 +3946,7 @@ const CITY_PLAN = {
             4.0,
             2.35,
             0,
-            8,
+            12,
             "produtivo",
             "economico"
         ],
@@ -3896,7 +3955,7 @@ const CITY_PLAN = {
             -10.3,
             2.35,
             0,
-            10,
+            20,
             "produtivo",
             "economico"
         ],
@@ -3905,7 +3964,7 @@ const CITY_PLAN = {
             6.8,
             2.35,
             0,
-            10,
+            16,
             "produtivo",
             "economico"
         ],
@@ -3914,7 +3973,7 @@ const CITY_PLAN = {
             6.8,
             2.35,
             0,
-            12,
+            18,
             "produtivo",
             "economico"
         ],
@@ -3923,7 +3982,7 @@ const CITY_PLAN = {
             -7.3,
             2.35,
             0,
-            12,
+            14,
             "produtivo",
             "economico"
         ],
@@ -3932,7 +3991,7 @@ const CITY_PLAN = {
             -13.1,
             2.35,
             0,
-            14,
+            26,
             "produtivo",
             "economico"
         ],
@@ -3941,7 +4000,7 @@ const CITY_PLAN = {
             10.6,
             2.35,
             0,
-            14,
+            6,
             "produtivo",
             "economico"
         ],
@@ -3950,7 +4009,7 @@ const CITY_PLAN = {
             10.6,
             2.35,
             0,
-            16,
+            24,
             "produtivo",
             "economico"
         ],
@@ -3959,7 +4018,7 @@ const CITY_PLAN = {
             -10.1,
             2.35,
             0,
-            16,
+            8,
             "produtivo",
             "economico"
         ],
@@ -3968,7 +4027,7 @@ const CITY_PLAN = {
             9.6,
             2.35,
             0,
-            18,
+            22,
             "produtivo",
             "economico"
         ],
@@ -3977,7 +4036,7 @@ const CITY_PLAN = {
             13.6,
             2.35,
             0,
-            18,
+            24,
             "produtivo",
             "economico"
         ],
@@ -3986,7 +4045,7 @@ const CITY_PLAN = {
             13.6,
             2.35,
             0,
-            20,
+            22,
             "produtivo",
             "economico"
         ],
@@ -4013,7 +4072,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            22,
+            24,
             "produtivo",
             "economico"
         ],
@@ -4022,7 +4081,7 @@ const CITY_PLAN = {
             -12.9,
             2.35,
             0,
-            22,
+            18,
             "produtivo",
             "economico"
         ],
@@ -4031,7 +4090,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            22,
+            12,
             "produtivo",
             "economico"
         ],
@@ -4040,7 +4099,7 @@ const CITY_PLAN = {
             14.9,
             2.35,
             0,
-            24,
+            28,
             "produtivo",
             "economico"
         ],
@@ -4049,7 +4108,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            24,
+            14,
             "produtivo",
             "economico"
         ],
@@ -4058,7 +4117,7 @@ const CITY_PLAN = {
             15.2,
             2.35,
             0,
-            24,
+            26,
             "produtivo",
             "economico"
         ],
@@ -4067,7 +4126,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            26,
+            6,
             "produtivo",
             "economico"
         ],
@@ -4076,7 +4135,7 @@ const CITY_PLAN = {
             17.7,
             2.35,
             0,
-            26,
+            28,
             "produtivo",
             "economico"
         ],
@@ -4085,7 +4144,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            28,
+            16,
             "produtivo",
             "economico"
         ],
@@ -4094,7 +4153,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            28,
+            22,
             "produtivo",
             "economico"
         ],
@@ -4335,13 +4394,103 @@ const MILITARY_TYPES = [
 function lotTaste(i, l) {
     return l.uso === 'produtivo' || l.bairro === 'militar' === MILITARY_TYPES.includes(typeOf(i)) ? 0 : 8;
 }
+const URBANISMO = {
+    junto: 1,
+    alcance: 9,
+    degrau: .9,
+    barreira: .55,
+    caminho: .035,
+    invade: .8,
+    futuro: .55,
+    fechado: 200
+};
+const VIZINHO = 4.1;
+const lotGeometry = ()=>{
+    const n = CITY_LOTS.length, dist = CITY_LOTS.map(()=>new Float64Array(n)), viz = CITY_LOTS.map(()=>[]);
+    const lagos = CITY_PLAN.lagos, ruas = CITY_PLAN.ruas.map(([a, b])=>[
+            CITY_PLAN.nos[a],
+            CITY_PLAN.nos[b]
+        ]);
+    const lado = (p, q, r)=>(q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const cruza = (p, q, a, b)=>lado(p, q, a) * lado(p, q, b) < 0 && lado(a, b, p) * lado(a, b, q) < 0;
+    const obstaculo = (a, b)=>{
+        const p = [
+            a.u,
+            a.v
+        ], q = [
+            b.u,
+            b.v
+        ];
+        if (ruas.some(([x, y])=>cruza(p, q, x, y))) return true;
+        if (lagos.some((l)=>l.some((x, k)=>cruza(p, q, x, l[(k + 1) % l.length])))) return true;
+        return CITY_DECOR.some((d)=>{
+            const x0 = d.u - d.du / 2, x1 = d.u + d.du / 2, y0 = d.v - d.dv / 2, y1 = d.v + d.dv / 2;
+            return cruza(p, q, [
+                x0,
+                y0
+            ], [
+                x1,
+                y1
+            ]) || cruza(p, q, [
+                x0,
+                y1
+            ], [
+                x1,
+                y0
+            ]);
+        });
+    };
+    for(let a = 0; a < n; a++)for(let b = 0; b < a; b++){
+        const x = CITY_LOTS[a], y = CITY_LOTS[b], reta = Math.hypot(x.u - y.u, x.v - y.v);
+        const d = reta + Math.abs(x.h - y.h) / 48 * URBANISMO.degrau + (reta < 12 && obstaculo(x, y) ? URBANISMO.barreira : 0);
+        dist[a][b] = dist[b][a] = d;
+        if (x.uso === y.uso && x.uso === 'produtivo' && x.h === y.h && reta <= VIZINHO) {
+            viz[a].push(b + 1);
+            viz[b].push(a + 1);
+        }
+    }
+    return {
+        dist,
+        viz,
+        passo: CITY_LOTS.map((l)=>lotPath(l.id).reduce((t, p, k, c)=>k ? t + Math.hypot(p[0] - c[k - 1][0], p[1] - c[k - 1][1]) : 0, 0))
+    };
+};
+let lotGeometryMemo = null;
+const lotGeo = ()=>lotGeometryMemo || (lotGeometryMemo = lotGeometry());
+function clusterScore(s, i, l) {
+    const { dist, viz, passo } = lotGeo(), t = typeOf(i), k = l.id - 1, irmas = [], donos = new Map();
+    s.layout?.forEach((p, j)=>{
+        if (p > 0 && j !== i && j !== 12 && lotUse(j) === 'produtivo' && parcelActive(s, j)) {
+            donos.set(p, typeOf(j));
+            if (typeOf(j) === t) irmas.push(p - 1);
+        }
+    });
+    let nota = passo[k] * URBANISMO.caminho + (s.levels[0] < l.nivel ? URBANISMO.fechado + l.nivel : l.nivel * .02);
+    if (irmas.length) {
+        let q = 0;
+        for (const m of irmas){
+            const d = Math.min(URBANISMO.alcance, dist[k][m]);
+            q += d * d;
+        }
+        nota += q / irmas.length * URBANISMO.junto;
+    } else {
+        let espaco = 0;
+        for (const v of viz[k])if (!donos.has(v)) espaco += 1 / (1 + Math.max(0, cityLot(v).nivel - s.levels[0]) * .12);
+        nota -= espaco * URBANISMO.futuro;
+    }
+    for (const v of viz[k]){
+        const o = donos.get(v);
+        if (o !== undefined && o !== t && unitCount(s, o) < slotsOf(o).length) nota += URBANISMO.invade;
+    }
+    return nota;
+}
 function suggestParcel(s, i, alvo = null, travados = false) {
     if (i === 0 || i === 12) return FIXED_LOT;
     let melhor = null, nota = Infinity;
-    const uso = lotUse(i);
+    const uso = lotUse(i), grupo = uso === 'produtivo' && !alvo;
     for (const l of CITY_LOTS){
         if (l.uso !== uso || !travados && !parcelFit(s, i, l.id) || lotOwner(s, l.id) >= 0 && lotOwner(s, l.id) !== i) continue;
-        const n = lotTaste(i, l) + (alvo ? Math.hypot(l.u - alvo[0], l.v - alvo[1]) : l.id * .01) + (s.levels[0] < l.nivel ? 200 + l.nivel : l.nivel * .001);
+        const n = grupo ? clusterScore(s, i, l) + l.id * 1e-6 : lotTaste(i, l) + (alvo ? Math.hypot(l.u - alvo[0], l.v - alvo[1]) : l.id * .01) + (s.levels[0] < l.nivel ? 200 + l.nivel : l.nivel * .001);
         if (n < nota - 1e-9) {
             nota = n;
             melhor = l.id;
@@ -5183,7 +5332,9 @@ function migrate(w) {
                 'Lord Varrick'
             ].includes(m.de)) m.de = 'Sir Aldric';
         }
-        if (w.vip === undefined && w.story && (w.story.tutorial !== 'ativo' || w.story.premio)) vipConceder(w);
+        vipMigrar(w);
+        if (w.vip === undefined && w.story) vipIniciar(w);
+        if (w.vip && !w.vip.pacote && w.story && (w.story.tutorial !== 'ativo' || w.story.premio)) vipConceder(w);
     }
     return w;
 }
@@ -7684,31 +7835,35 @@ const dailyItems = [
     'buffDef4',
     'tpRandom'
 ];
+const VIP_VERSAO = 2;
 const vipNivel = (s)=>{
     if (!s.vip) return 0;
     let n = 1;
     for (const l of VIP.niveis)if (s.vip.pontos >= l.pontos) n = l.n;
     return n;
 };
+const vipAtivo = (s, at = s.t)=>!!s.vip && at < s.vip.ativoAte;
 const vipGratis = (s)=>{
     const n = vipNivel(s);
     return n ? VIP.niveis[n - 1].gratisSeg : FREE_SECONDS;
 };
-const vipProducao = (s)=>{
-    const n = vipNivel(s);
-    return n ? VIP.niveis[n - 1].producao : 0;
-};
+const vipProducao = (s)=>vipAtivo(s) ? VIP.niveis[vipNivel(s) - 1].producao : 0;
+const vipHoje = (s)=>!!s.vip && periodDay(s.t) > (s.vip.concessoes.presenca ?? -1);
 function vipView(s) {
-    const nivel = vipNivel(s), dados = nivel ? VIP.niveis[nivel - 1] : null;
+    const nivel = vipNivel(s), dados = nivel ? VIP.niveis[nivel - 1] : null, ativo = vipAtivo(s);
     return {
         nivel,
         pontos: s.vip?.pontos || 0,
         proximo: VIP.niveis[nivel]?.pontos ?? null,
+        ativo,
+        venceEm: s.vip?.ativoAte || 0,
+        restante: ativo ? s.vip.ativoAte - s.t : 0,
         gratisSeg: vipGratis(s),
         producao: vipProducao(s),
-        diarioDisponivel: !!s.vip && periodDay(s.t) > s.vip.diario,
+        diarioDisponivel: vipHoje(s),
+        presenca: VIP.fontes.presenca.pontos,
         diario: {
-            ...dados?.diario || {}
+            ...ativo ? dados.diario : {}
         },
         historico: (s.vip?.hist || []).map((h)=>({
                 ...h
@@ -7731,15 +7886,21 @@ function postAdd(s, m) {
     for(let i = s.post.length - 1; i >= 0 && s.post.length > RULES.correio.maximo; i--)if (!postPendente(s.post[i])) s.post.splice(i, 1);
 }
 const postPendente = (m)=>!m.resgatado && Object.keys(m.itens).length > 0;
-function vipPontos(s, n, origem) {
-    if (!s.vip || !(n > 0)) return;
+function vipConcessao(s, { chave, periodo = 1, pontos = 0, ms = 0, origem }) {
+    if (!s.vip || (s.vip.concessoes[chave] ?? -1) >= periodo) return false;
+    check(Number.isSafeInteger(pontos) && pontos >= 0 && Number.isSafeInteger(ms) && ms >= 0 && (pontos > 0 || ms > 0), 'INVALID');
     const antes = vipNivel(s);
-    s.vip.pontos += n;
+    s.vip.concessoes[chave] = periodo;
+    s.vip.pontos += pontos;
+    if (ms) s.vip.ativoAte = Math.max(s.t, s.vip.ativoAte) + ms;
     s.vip.hist = [
         {
             t: s.t,
-            pontos: n,
-            origem
+            pontos,
+            origem,
+            ...ms ? {
+                ms
+            } : {}
         },
         ...s.vip.hist
     ].slice(0, VIP.historico);
@@ -7747,19 +7908,96 @@ function vipPontos(s, n, origem) {
         id: 'vip-' + l,
         cat: 'sistema',
         titulo: 'VIP ' + l + ' alcançado',
-        texto: 'Conclusão grátis até ' + VIP.niveis[l - 1].gratisSeg / 60 + ' minutos e produção ' + Math.round(VIP.niveis[l - 1].producao * 100) + '% maior.'
+        texto: 'Conclusão grátis até ' + VIP.niveis[l - 1].gratisSeg / 60 + ' minutos, para sempre. Com o VIP ativo, produção ' + Math.round(VIP.niveis[l - 1].producao * 100) + '% maior.'
+    });
+    return true;
+}
+function vipPontos(s, fonte, id = '', indice = 0) {
+    const f = VIP.fontes[fonte], pontos = Array.isArray(f.pontos) ? f.pontos[indice] : f.pontos;
+    return vipConcessao(s, {
+        chave: fonte + (id ? ':' + id : ''),
+        periodo: f.ciclo === 'dia' ? periodDay(s.t) : f.ciclo === 'semana' ? periodWeek(s.t) : 1,
+        pontos,
+        origem: f.nome
+    });
+}
+function vipIniciar(s) {
+    s.vip = {
+        versao: VIP_VERSAO,
+        pontos: 0,
+        ativoAte: 0,
+        hist: [],
+        concessoes: {},
+        pacote: false
+    };
+    vipConcessao(s, {
+        chave: 'inicial',
+        ms: VIP.ativacaoInicialDias * 86400000,
+        origem: 'Ativação inicial'
+    });
+}
+function vipMigrar(s) {
+    const v = s.vip;
+    if (!v || v.versao === VIP_VERSAO || !Number.isSafeInteger(v.pontos) || v.pontos < 0 || !Array.isArray(v.hist)) return;
+    const antigos = [
+        100,
+        150,
+        200,
+        300,
+        400
+    ], caps = VIP.fontes.capitulo.pontos;
+    let excesso = 0;
+    const hist = v.hist.filter((h)=>{
+        if (h?.origem === 'Missão' || h?.origem === 'Meta do reino') {
+            excesso += h.pontos;
+            return false;
+        }
+        if (h?.origem === 'Capítulo') {
+            const k = antigos.indexOf(h.pontos);
+            if (k >= 0) {
+                excesso += h.pontos - caps[k];
+                h.pontos = caps[k];
+                h.origem = VIP.fontes.capitulo.nome;
+            }
+        }
+        return true;
+    });
+    s.vip = {
+        versao: VIP_VERSAO,
+        pontos: Math.max(0, v.pontos - excesso),
+        ativoAte: 0,
+        hist,
+        concessoes: {
+            presenca: Number.isSafeInteger(v.diario) ? v.diario : -1
+        },
+        pacote: true
+    };
+    for (const id of s.story?.capitulos || [])s.vip.concessoes['capitulo:' + id] = 1;
+    if (excesso) {
+        s.vip.hist.unshift({
+            t: s.t,
+            pontos: -excesso,
+            origem: 'Ajuste de missões iniciais'
+        });
+        postAdd(s, {
+            id: 'vip-ajuste',
+            cat: 'sistema',
+            de: 'Sir Aldric',
+            titulo: 'O VIP mudou',
+            texto: 'Missões comuns deixaram de dar pontos VIP: ' + excesso + ' pontos delas foram devolvidos. Os demais continuam seus, e a ativação de 30 dias começou agora.'
+        });
+    }
+    vipConcessao(s, {
+        chave: 'inicial',
+        ms: VIP.ativacaoInicialDias * 86400000,
+        origem: 'Ativação inicial'
     });
 }
 function vipConceder(s) {
-    const novo = !s.vip;
-    if (novo) s.vip = {
-        pontos: 0,
-        diario: -1,
-        hist: []
-    };
+    if (!s.vip) vipIniciar(s);
     if (!s.story) return;
-    const enviado = !novo || s.story.pacote;
-    s.story.pacote = s.story.premio = true;
+    const enviado = s.vip.pacote || s.story.pacote;
+    s.vip.pacote = s.story.pacote = s.story.premio = true;
     if (enviado) return;
     postAdd(s, {
         id: 'boasvindas',
@@ -7767,7 +8005,7 @@ function vipConceder(s) {
         de: 'Sir Aldric',
         titulo: 'Boas-vindas ao vale',
         importante: true,
-        texto: tratar(s, '{Meu senhor|Minha senhora}, as casas fiéis enviaram mantimentos. O VIP 1 já vale para o seu reino. Guarde o Escudo da Paz para quando precisar.'),
+        texto: tratar(s, '{Meu senhor|Minha senhora}, as casas fiéis enviaram mantimentos. O VIP 1 do seu reino já está ativo. Guarde o Escudo da Paz para quando precisar.'),
         itens: {
             ...RULES.boasVindas
         }
@@ -7775,10 +8013,25 @@ function vipConceder(s) {
 }
 function vipOrder(s, { op }) {
     check(op === 'diario', 'INVALID');
-    check(s.vip && periodDay(s.t) > s.vip.diario, 'REQUIREMENT');
-    for (const [id, n] of Object.entries(vipView(s).diario))modifyItem(s, id, n);
-    s.vip.diario = periodDay(s.t);
-    vipPontos(s, VIP.pontos.diario, 'Presente diário VIP');
+    check(vipHoje(s), 'REQUIREMENT');
+    for (const [id, n] of Object.entries(vipView(s).diario)){
+        check(itemCount(s, id) + n <= itemLimit, 'ITEM_LIMIT');
+        modifyItem(s, id, n);
+    }
+    vipPontos(s, 'presenca');
+}
+function vipAviso(s) {
+    const fim = s.vip?.ativoAte || 0;
+    if (!fim || fim > s.t || (s.vip.concessoes.aviso ?? -1) >= fim) return;
+    s.vip.concessoes.aviso = fim;
+    postAdd(s, {
+        id: 'vip-fim-' + fim,
+        cat: 'sistema',
+        de: 'Sir Aldric',
+        titulo: 'A ativação VIP terminou',
+        t: fim,
+        texto: 'O nível VIP ' + vipNivel(s) + ', os pontos e a conclusão grátis continuam seus. A produção extra e os itens do dia voltam quando o VIP for reativado.'
+    });
 }
 function postAviso(s) {
     const fim = s.region.shield;
@@ -7851,7 +8104,7 @@ function postOrder(s, d) {
         s.post = lista.filter((x)=>x !== m);
     } else check(false, 'INVALID');
 }
-const validVip = (v)=>!!v && Number.isSafeInteger(v.pontos) && v.pontos >= 0 && Number.isSafeInteger(v.diario) && v.diario >= -1 && Array.isArray(v.hist) && v.hist.every((h)=>h && Number.isSafeInteger(h.t) && Number.isSafeInteger(h.pontos) && typeof h.origem === 'string');
+const validVip = (v)=>!!v && v.versao === VIP_VERSAO && Number.isSafeInteger(v.pontos) && v.pontos >= 0 && Number.isSafeInteger(v.ativoAte) && v.ativoAte >= 0 && typeof v.pacote === 'boolean' && !!v.concessoes && typeof v.concessoes === 'object' && !Array.isArray(v.concessoes) && Object.values(v.concessoes).every((n)=>Number.isSafeInteger(n)) && Array.isArray(v.hist) && v.hist.every((h)=>h && Number.isSafeInteger(h.t) && Number.isSafeInteger(h.pontos) && typeof h.origem === 'string' && (h.ms === undefined || Number.isSafeInteger(h.ms)));
 const validMensagem = (m)=>!!m && [
         'id',
         'de',
@@ -7872,7 +8125,7 @@ const dailyTasks = [
         'Recolher produção',
         250,
         20,
-        'madeira'
+        'hud_wood'
     ],
     [
         'Concluir uma construção',
@@ -7932,7 +8185,7 @@ const weeklyEvents = [
             6000,
             12000
         ],
-        art: 'madeira'
+        art: 'hud_wood'
     },
     {
         title: 'Treinamento de soldados',
@@ -8115,7 +8368,7 @@ function claimActivity(s, weekly, i) {
     for (const [id, n] of Object.entries(prize))check(itemCount(s, id) + n <= itemLimit, 'ITEM_LIMIT');
     for (const [id, n] of Object.entries(prize))modifyItem(s, id, n);
     flags[i] = true;
-    vipPontos(s, (weekly ? VIP.pontos.semana : VIP.pontos.atividade)[i], weekly ? 'Atividade semanal' : 'Atividade diária');
+    if (weekly && i === 2) vipPontos(s, 'semana');
     addLordXP(s, (weekly ? 80 : 30) * (i + 1));
 }
 const formations = [
@@ -10933,9 +11186,14 @@ function balanceHeld(s) {
 }
 const RATE_SCRATCH = [];
 function accrueStock(s, end) {
-    const fimBonus = s.buffs?.producao || 0;
-    if (fimBonus > s.t && fimBonus < end) accrueStock(s, fimBonus);
-    const elapsed = Math.max(0, end - s.t);
+    const fimBonus = s.buffs?.producao || 0, fimVip = s.vip?.ativoAte || 0;
+    let corte = fimBonus > s.t ? fimBonus : Infinity;
+    if (fimVip > s.t && fimVip < corte) corte = fimVip;
+    if (corte < end) {
+        accrueStock(s, corte);
+        return accrueStock(s, end);
+    }
+    const elapsed = Math.max(0, end - s.t), inicio = s.start || 0;
     balanceHeld(s);
     const bonus = 1 + modifierSum(s, 'producao');
     const rates = RATE_SCRATCH;
@@ -10961,7 +11219,7 @@ function accrueStock(s, end) {
             if (!rates[n]) continue;
             const i = units[n], have = s.held[i], top = Math.floor(HOURU * rates[n] * BALANCE.hoursStored / 10);
             if (have >= top) continue;
-            const next = Math.min(top, have + Math.floor(elapsed * rates[n] * (net / gross) / 10));
+            const ritmo = rates[n] * (net / gross) / 10, next = Math.min(top, have + (elapsed ? Math.floor(ritmo * (end - inicio)) - Math.floor(ritmo * (s.t - inicio)) : 0));
             s.held[i] = next;
             s.stock[k] += next - have;
         }
@@ -11992,7 +12250,6 @@ function act(s, type, payload, w = s) {
                     [m.item]: Math.min(itemLimit, (s.inventory?.[m.item] || 0) + m.qtd)
                 };
                 credit(s, m.recursos, 'Meta do reino');
-                vipPontos(s, VIP.pontos.meta, 'Meta do reino');
                 break;
             }
         case 'promote':
@@ -12186,7 +12443,6 @@ function act(s, type, payload, w = s) {
                     s.boost = Math.min(itemLimit, s.boost + 1);
                     rewardItem(s);
                     credit(s, missionReward(s), 'Missão');
-                    vipPontos(s, VIP.pontos.missao, 'Missão');
                     addLordXP(s, s.reward > 19 ? 100 : 40);
                 }
                 break;
@@ -12737,6 +12993,7 @@ function simulate(s, t, safe = false) {
     }
     presentAt = 0;
     postAviso(s);
+    vipAviso(s);
     for (const k of Object.keys(s.used))if (s.used[k] <= s.t) delete s.used[k];
     pruneNodes(s);
 }
@@ -12763,6 +13020,7 @@ function pioneerWorld(t) {
     s.region.shield = t + day * 3;
     s.story = storyNew();
     s.perfil = perfilNew();
+    vipIniciar(s);
     return s;
 }
 const chapters = [
@@ -13529,12 +13787,23 @@ function repairSave(original, backup = null) {
             notes.push('nome do reino');
         }
         if (w.vip !== undefined && !validVip(w.vip)) {
-            w.vip = validVip(spare?.vip) ? structuredClone(spare.vip) : {
-                pontos: 0,
-                diario: -1,
-                hist: []
+            const c = {
+                t: w.t,
+                story: spare?.story,
+                vip: structuredClone(spare?.vip)
             };
-            w.vip.diario = Math.max(w.vip.diario, periodDay(w.t));
+            vipMigrar(c);
+            w.vip = validVip(c.vip) ? c.vip : {
+                versao: VIP_VERSAO,
+                pontos: 0,
+                ativoAte: 0,
+                hist: [],
+                concessoes: {
+                    inicial: 1
+                },
+                pacote: true
+            };
+            w.vip.concessoes.presenca = Math.max(w.vip.concessoes.presenca ?? -1, periodDay(w.t));
             notes.push('vip');
         }
         if (w.post !== undefined && !validPost(w.post)) {
@@ -15693,7 +15962,7 @@ function storyOrder(s, { op, id }) {
             titulo: 'Capítulo concluído · ' + dados.titulo,
             texto: tratar(s, dados.conclusao.texto)
         });
-        vipPontos(s, VIP.pontos.capitulo[n], 'Capítulo');
+        vipPontos(s, 'capitulo', c.id, n);
     } else check(false, 'INVALID');
 }
 function storyRepair(backup) {
@@ -15984,7 +16253,7 @@ function jornadaView(s) {
             pronta: c.completo,
             recursos: d.premio.recursos,
             aceleradores: d.premio.acelerador,
-            vip: VIP.pontos.capitulo[i],
+            vip: VIP.fontes.capitulo.pontos[i],
             receber: {
                 type: 'story',
                 payload: {
@@ -16012,7 +16281,6 @@ function jornadaView(s) {
             }, true)).reduce((a, b)=>a.map((n, i)=>n + b[i])),
         aceleradores: prontas,
         itens: missionItemsAhead(s, prontas),
-        vip: VIP.pontos.missao * prontas,
         receber: {
             type: 'reward',
             payload: {
@@ -16060,7 +16328,6 @@ function jornadaView(s) {
             itens: {
                 [m.item]: m.qtd
             },
-            vip: VIP.pontos.meta,
             receber: {
                 type: 'goal',
                 payload: {
@@ -16626,7 +16893,7 @@ class LocalGateway {
                                 entry
                             ].slice(-20), 'recoveryLog');
                     }
-                    if (recovered || !raw || raw.branch === undefined || raw.traps === undefined || raw.tier === undefined || raw.held === undefined || raw.stockCarry === undefined || t - raw.t >= 60000 || layoutAdded || !!raw.vip !== !!s.vip || !!raw.perfil !== !!s.perfil || raw.story?.versao !== s.story?.versao || raw.cityLayoutRevision !== CITY_LAYOUT_REVISION || raw.economyRevision !== ECONOMY.revision || raw.lordXP === undefined || raw.activity?.dayLevel === undefined || raw.schema !== 3 || raw.mapRevision !== mapRevision || raw.inventory === undefined || raw.audit === undefined || raw.dailyNext === undefined || raw.dailyStep === undefined || raw.activity === undefined || raw.strategy === undefined || raw.court === undefined || raw.royalRole === undefined || raw.imperialHistory === undefined || raw.cup?.lastDispatch === undefined || raw.cup?.events === undefined || v !== s.v || replace || raw.bots.some((b, i)=>b.next !== s.bots[i].next || b.v !== s.bots[i].v)) {
+                    if (recovered || !raw || raw.branch === undefined || raw.traps === undefined || raw.tier === undefined || raw.held === undefined || raw.stockCarry === undefined || t - raw.t >= 60000 || layoutAdded || raw.vip?.versao !== s.vip?.versao || !!raw.perfil !== !!s.perfil || raw.story?.versao !== s.story?.versao || raw.cityLayoutRevision !== CITY_LAYOUT_REVISION || raw.economyRevision !== ECONOMY.revision || raw.lordXP === undefined || raw.activity?.dayLevel === undefined || raw.schema !== 3 || raw.mapRevision !== mapRevision || raw.inventory === undefined || raw.audit === undefined || raw.dailyNext === undefined || raw.dailyStep === undefined || raw.activity === undefined || raw.strategy === undefined || raw.court === undefined || raw.royalRole === undefined || raw.imperialHistory === undefined || raw.cup?.lastDispatch === undefined || raw.cup?.events === undefined || v !== s.v || replace || raw.bots.some((b, i)=>b.next !== s.bots[i].next || b.v !== s.bots[i].v)) {
                         if (raw) {
                             try {
                                 if (valid(migrate(structuredClone(raw)))) o.put(raw, 'backup');

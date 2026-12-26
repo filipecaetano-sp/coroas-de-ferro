@@ -30,17 +30,17 @@ function jornadaView(s:any){
     if(!c.liberado||c.resgatado)return
     const falta=c.objetivos.find(o=>o.atual<o.alvo)
     add('historia',{id:c.id,titulo:d.titulo,detalhe:falta?falta.texto:tratar(s,d.conclusao.texto),atual:c.objetivos.filter(o=>o.atual>=o.alvo).length,alvo:c.objetivos.length,pronta:c.completo,
-      recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.pontos.capitulo[i],receber:{type:'story',payload:{op:'capitulo',id:c.id}},ir:falta?.lote!==undefined?'lote:'+falta.lote:'mapa',acao:falta?.lote===undefined?'Ir':obraRotulo(s,falta.lote)})
+      recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i],receber:{type:'story',payload:{op:'capitulo',id:c.id}},ir:falta?.lote!==undefined?'lote:'+falta.lote:'mapa',acao:falta?.lote===undefined?'Ir':obraRotulo(s,falta.lote)})
   })
   const lista=s.pioneer?chapters:quests,q=quest(s),prontas=storyMissoes(s)
   if(prontas)add('desenvolvimento',{id:'campanha',titulo:prontas>1?prontas+' objetivos cumpridos':lista[s.reward],detalhe:prontas>1?'De "'+lista[s.reward]+'" a "'+lista[s.reward+prontas-1]+'"':'Objetivo cumprido',atual:prontas,alvo:prontas,pronta:true,
-    recursos:Array.from({length:prontas},(_,k)=>missionReward({pioneer:s.pioneer,reward:s.reward+k},true)).reduce((a,b)=>a.map((n,i)=>n+b[i])),aceleradores:prontas,itens:missionItemsAhead(s,prontas),vip:VIP.pontos.missao*prontas,receber:{type:'reward',payload:{todas:true}}})
+    recursos:Array.from({length:prontas},(_,k)=>missionReward({pioneer:s.pioneer,reward:s.reward+k},true)).reduce((a,b)=>a.map((n,i)=>n+b[i])),aceleradores:prontas,itens:missionItemsAhead(s,prontas),receber:{type:'reward',payload:{todas:true}}})
   if(q>=0)add('desenvolvimento',{id:'objetivo',titulo:lista[q],detalhe:'Objetivo '+(q+1)+' de '+lista.length,recursos:missionReward({pioneer:s.pioneer,reward:q},true),aceleradores:1,...(s.pioneer?jornadaDestino(s,q):{ir:'campanha',acao:'Ir'}),
     ...(s.pioneer&&q===7?{atual:Math.min(30,s.trained),alvo:30}:s.pioneer&&q>10?{atual:s.levels[0],alvo:q-8}:{})})
   GOALS.forEach((g,i)=>{
     const m=goalState(s,i)
     if(m.alvo===undefined)return
-    add(['desenvolvimento','desenvolvimento','exercito','economia'][i],{id:'meta'+i,titulo:'Meta · '+g.nome,detalhe:g.texto,atual:Math.min(m.valor,m.alvo),alvo:m.alvo,pronta:m.pronta,recursos:m.recursos,itens:{[m.item]:m.qtd},vip:VIP.pontos.meta,
+    add(['desenvolvimento','desenvolvimento','exercito','economia'][i],{id:'meta'+i,titulo:'Meta · '+g.nome,detalhe:g.texto,atual:Math.min(m.valor,m.alvo),alvo:m.alvo,pronta:m.pronta,recursos:m.recursos,itens:{[m.item]:m.qtd},
       receber:{type:'goal',payload:{i}},ir:['lote:0','construir',s.levels[2]?'treinar':'lote:2',s.levels[8]?'pesquisa':'lote:8'][i],acao:i===2&&s.levels[2]?'Treinar':'Ir'})
   })
   // Tarefas do dia: contam pontos para os baús diários, recebidos em Eventos.

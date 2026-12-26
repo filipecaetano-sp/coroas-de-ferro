@@ -60,6 +60,8 @@ function alvoNaTela(destino,acao){
     const [x,y]=screen(...project(resto.split(',').map(Number)));return {x:x-40,y:y-46,w:80,h:68,forma:'predio'}
   }
   if(world)return botao('#switch','medalha')
+  // Com o menu do prédio aberto o medalhão some: o destaque passa para "Concluir" no próprio menu.
+  if(tipo==='gratis'&&ring&&s.jobs.some(j=>j.id===n&&j.i===ring.i)){const b=botao('.ring-act[aria-label^="Concluir"]','medalha');if(b)return b}
   if(tipo==='gratis')return botao('.obra-btn.pronto[data-obra="'+n+'"]','gratis')||botao('#tasks .timer-medal.ready','medalha')
   if(tipo==='fila'){const j=s.jobs.find(j=>j.id===n);return j&&!j.p?guiaPredio(j.kind==='build'?j.i:jobHome(j)[0]):null}
   if(tipo==='recolher')return botao('#region .collect-medal','medalha')||guiaPredio(guiaProdutor(n))
@@ -234,7 +236,7 @@ function storyConclusion(i){
 function storySettings(){
   if(typeof STORY==='undefined'||!s.story)return ''
   const v=storyView(s),t=v.tutorial
-  return '<div class="settings-group"><h3>Sir Aldric</h3>'+btn('Sugestões opcionais · '+(v.dicas?'Sim':'Não'),"cmd('story',{op:'dicas'})")+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+
+  return '<div class="settings-group"><h3>Sir Aldric</h3>'+chave('Sugestões opcionais','Aldric lembra o que ainda não foi visto',v.dicas,"cmd('story',{op:'dicas'})")+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+
     (t==='pulado'?btn('Retomar tutorial','storyResume()'):t==='ativo'?btn('Pular tutorial','storySkip()'):'')+'</div>'
 }
 
@@ -266,7 +268,7 @@ async function cerimoniaPremio(el,botao){
   for(let k=1;k<=5;k++){await pausa(k===1?320:105);img.src=textures.get('bau_'+k).src}
   bau.classList.add('aberto');fxFanfarra();if(!rapido){const [x,y]=fxCentro(bau);fxParticulas(x,y,34,'brasa')}
   const caixa=el.querySelector('.ce-premios'),n=vipPronto()?vipView(s).nivel:0
-  caixa.innerHTML=premioGrade(premioLista({itens}),'ce-grade')+(n?'<div class="ce-vip">'+vipEmblema(n,'vip-mini')+'<span><b>VIP '+n+' concedido</b><small>Conclusão grátis maior e presente diário</small></span></div>':'')
+  caixa.innerHTML=premioGrade(premioLista({itens}),'ce-grade')+(n?'<div class="ce-vip">'+vipEmblema(n,'vip-mini')+'<span><b>VIP '+n+' ativo</b><small>Vence em '+vipDias(vipView(s).restante)+' · conclusão grátis e presença do dia</small></span></div>':'')
   const cartoes=[...caixa.querySelectorAll('.anexo,.ce-vip')];for(const c of cartoes)c.classList.add('espera')
   for(const c of cartoes){await pausa(150);c.classList.remove('espera');if(!rapido)sound([523])}
   el.removeEventListener('click',acelerar)

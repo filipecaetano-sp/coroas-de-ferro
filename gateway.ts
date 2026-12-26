@@ -120,7 +120,7 @@ class LocalGateway implements GameGateway {
           }
           if (
             recovered || !raw || raw.branch===undefined || raw.traps===undefined || raw.tier===undefined || raw.held===undefined || raw.stockCarry===undefined || t-raw.t>=60000 ||
-            layoutAdded || !!raw.vip!==!!s.vip || !!raw.perfil!==!!s.perfil || raw.story?.versao!==s.story?.versao || raw.cityLayoutRevision!==CITY_LAYOUT_REVISION ||
+            layoutAdded || raw.vip?.versao!==s.vip?.versao || !!raw.perfil!==!!s.perfil || raw.story?.versao!==s.story?.versao || raw.cityLayoutRevision!==CITY_LAYOUT_REVISION ||
             raw.economyRevision!==ECONOMY.revision || raw.lordXP===undefined || raw.activity?.dayLevel===undefined || raw.schema !== 3 || raw.mapRevision!==mapRevision || raw.inventory===undefined || raw.audit===undefined || raw.dailyNext===undefined || raw.dailyStep===undefined || raw.activity===undefined || raw.strategy===undefined || raw.court===undefined || raw.royalRole===undefined || raw.imperialHistory===undefined || raw.cup?.lastDispatch===undefined || raw.cup?.events===undefined ||
             v !== s.v ||
             replace ||

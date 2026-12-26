@@ -66,7 +66,7 @@ function decorateVisualMenus(){
   // Convert browsing-only list entries to a pictorial grid. Do not iconize
   // confirm/cancel, network forms, settings sliders or financial quantities.
   const tabs=[...aside.querySelectorAll('.catalog-filters button,.invTabs .invTab')]
-  const buildTab=['medal_grid','medal_build','medal_city','medal_alliance']
+  const buildTab=['medal_grid','medal_build','medal_city','medal_queue','hud_wood','medal_army','medal_target','medal_crown']
   const bagTab=['medal_grid','medal_collect','medal_queue','medal_alliance','hero_lia','medal_army','medal_bag']
   for(const b of tabs){
     const label=b.textContent.trim(),group=b.parentElement,idx=[...group.children].indexOf(b),id=(b.classList.contains('invTab')?bagTab:buildTab)[idx]

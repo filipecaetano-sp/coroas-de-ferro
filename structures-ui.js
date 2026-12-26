@@ -78,7 +78,7 @@ function gearCard(x){
   const compara=!worn&&atual?'<div class="compare"><span><small>Em uso</small><b>+'+pct(gearValue(atual))+'</b><small>'+esc(GEAR_LINES[atual.line].efeito)+'</small></span><i>→</i><span class="'+(gearValue(x)>gearValue(atual)?'up':'down')+'"><small>Esta peça</small><b>+'+pct(gearValue(x))+'</b><small>'+esc(GEAR_LINES[x.line].efeito)+'</small></span></div>':''
   return '<div class="resource-card gear-card"><div class="gear-head"><span class="gear-slot r'+x.rarity+'">'+portrait(gearArt(x.slot),'')+(x.plus?'<em>+'+x.plus+'</em>':'')+'</span><div><b>'+esc(gearName(x))+'</b><small>+'+pct(gearValue(x))+' de '+GEAR_LINES[x.line].efeito+(worn?' · equipada':'')+'</small><small>Governante nível '+RULES.equipamento.nivelSenhor[x.tier]+'</small></div></div>'+compara+
     (c?'<div class="recipe">'+recipeCost(c)+'</div><small>Aprimoramento +'+(x.plus+1)+' · Ferraria '+c.forja+'</small>'+btn('Aprimorar',"cmd('enhance',{n:"+x.id+'})'):'<small>Aprimoramento máximo.</small>')+
-    (worn?btn('Retirar',"cmd('unequip',{i:"+x.slot+'})'):go('Equipar',"cmd('equip',{n:"+x.id+'})')+btn('Desmanchar (+'+RULES.equipamento.desmanche+' materiais)',"confirm('Desmanchar esta peça?')&&cmd('salvage',{n:"+x.id+'})','danger'))+'</div>'
+    (worn?btn('Retirar',"cmd('unequip',{i:"+x.slot+'})'):go('Equipar',"cmd('equip',{n:"+x.id+'})')+btn('Desmanchar (+'+RULES.equipamento.desmanche+' materiais)',"pedirCmd('Desmanchar esta peça?','Ela vira materiais e não volta.','Desmanchar','salvage',{n:"+x.id+'})','danger'))+'</div>'
 }
 // Ingredientes ilustrados: o que falta aparece em vermelho.
 function recipeCost(c){

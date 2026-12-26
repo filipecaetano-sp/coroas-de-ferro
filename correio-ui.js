@@ -75,15 +75,15 @@ async function correioColetarTudo(){
   if(await correioCmd({op:'coletarTudo'}))fxResumo({itens:soma},'Presentes recebidos')
 }
 async function correioApagar(){
-  if(!confirm('Apagar esta mensagem?'))return
+  if(!await perguntar({titulo:'Apagar esta mensagem?',ok:'Apagar',perigo:true}))return
   const id=correioAberta
   if(await correioCmd({op:'apagar',id}))prev()
 }
 async function correioApagarLidas(){
-  if(confirm('Apagar todas as mensagens lidas? Presentes ainda não coletados são mantidos.'))await correioCmd({op:'apagarLidas'})
+  if(await perguntar({titulo:'Apagar as mensagens lidas?',texto:'Presentes ainda não coletados são mantidos.',ok:'Apagar',perigo:true}))await correioCmd({op:'apagarLidas'})
 }
 async function relatorioApagar(m){
-  if(!postPronto()||!confirm('Apagar este relatório?'))return
+  if(!postPronto()||!await perguntar({titulo:'Apagar este relatório?',ok:'Apagar',perigo:true}))return
   if(await correioCmd({op:'apagarRelatorio',t:m.t,id:m.id,titulo:m.title}))prev()
 }
 function relatoriosLer(){
@@ -95,7 +95,7 @@ async function relatoriosApagarLidos(){
   readReportSet()
   const lidos=s.mail.filter(m=>seenReports.has(reportKey(m)))
   if(!lidos.length)return toast('Nenhum relatório lido')
-  if(!confirm('Apagar '+lidos.length+' relatórios lidos?'))return
+  if(!await perguntar({titulo:'Apagar os relatórios lidos?',texto:lidos.length+(lidos.length>1?' relatórios serão apagados.':' relatório será apagado.'),ok:'Apagar',perigo:true}))return
   for(const m of lidos)if(!await correioCmd({op:'apagarRelatorio',t:m.t,id:m.id,titulo:m.title}))break
   render()
 }

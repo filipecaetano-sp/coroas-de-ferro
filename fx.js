@@ -71,4 +71,68 @@ function fxResumo(premio,titulo,nota='Guardado na sua mochila'){
   el.querySelector('.go').onclick=el.aoVoltar
   document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true});sound([523,659,880])
 }
+// ---------- anúncios de progresso ----------
+// Faixa única no alto, uma de cada vez e sem capturar toque: nada espera por ela. A mesma chave substitui o anúncio que
+// ainda está na fila, e a fila guarda no máximo três.
+const fxFila=[];let fxFaixa=null
+function fxAnunciar(a){
+  const k=fxFila.findIndex(x=>x.chave===a.chave);if(k>=0)fxFila[k]=a;else fxFila.push(a)
+  while(fxFila.length>3)fxFila.shift()
+  fxProximo()
+}
+function fxProximo(){
+  if(fxFaixa||!fxFila.length)return
+  // Painel aberto, diálogo, abertura ou aba oculta: o anúncio espera a vez para não cobrir o que se lê.
+  if(document.hidden||window.introAtiva||panel||document.querySelector('.sobretela,#loading')){clearTimeout(fxProximo.t);fxProximo.t=setTimeout(fxProximo,700);return}
+  const a=fxFila.shift(),el=document.createElement('div');el.className='anuncio'+(a.grande?' grande':'');el.setAttribute('role','status')
+  el.innerHTML='<div class="an-corpo">'+(a.art?'<span class="an-selo"><i></i>'+portrait(a.art,'')+'</span>':'')+'<div><b>'+esc(a.titulo)+'</b>'+(a.nota?'<small>'+esc(a.nota)+'</small>':'')+'</div></div>'+
+    (a.novas?.length?'<div class="an-novas">'+a.novas.slice(0,4).map(([art,nome])=>'<figure>'+portrait(art,'')+padlock()+'<figcaption>'+esc(nome)+'</figcaption></figure>').join('')+'</div>':'')
+  document.body.appendChild(el);fxFaixa=el
+  const dura=a.novas?.length?3000:2100
+  if(!fxReduzido()){
+    el.animate([{opacity:0,transform:'translate(-50%,-14px) scale(.94)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.15)'})
+    const s=el.querySelector('.an-selo');if(s&&a.grande){const [x,y]=fxCentro(s);fxParticulas(x,y,14)}
+  }
+  if(a.som)sound(a.som);if(a.grande)vibrar(30)
+  setTimeout(()=>{
+    const fim=()=>{el.remove();if(fxFaixa===el)fxFaixa=null;fxProximo()}
+    if(fxReduzido())return fim()
+    el.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:240,easing:'ease-in',fill:'forwards'}).onfinish=fim
+  },dura)
+}
+// Compara o estado anterior com o novo e mostra só o que o jogador conquistou. Não altera nada.
+function fxMudanca(antes,depois){
+  if(!antes||!depois||antes.cityName!==depois.cityName||antes.t>depois.t)return
+  const guiado=typeof storyGuiding==='function'&&storyGuiding()
+  if(depois.levels[0]>antes.levels[0]){
+    const n=v=>CITY_LOTS.filter(l=>l.nivel<=v).length,lotes=n(depois.levels[0])-n(antes.levels[0]),tipos=new Set(names.map((_,i)=>i).filter(i=>!castleLock(antes,i)).map(typeOf)),
+      novas=names.map((_,i)=>i).filter(i=>castleLock(antes,i)&&!castleLock(depois,i)&&!tipos.has(typeOf(i))&&tipos.add(typeOf(i)))   // só tipos inéditos: a segunda serraria não é novidade
+    fxAnunciar({chave:'castelo',grande:true,art:site(0,depois.levels[0]),titulo:'Castelo · Nível '+depois.levels[0],som:[330,440,554,659,880],
+      nota:[lotes>0&&lotes+(lotes>1?' lotes liberados':' lote liberado'),novas.length&&novas.length+(novas.length>1?' estruturas novas':' estrutura nova')].filter(Boolean).join(' · ')||'O reino inteiro celebra',novas:novas.map(i=>[site(i,1),names[i]])})
+  }
+  const a=lordLevel(antes),b=lordLevel(depois)
+  if(b>a){
+    const selo=document.querySelector('.governor-hud');if(selo&&!panel&&!fxReduzido()){const [x,y]=fxCentro(selo);fxParticulas(x,y+22,10);selo.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:620})}
+    if(!guiado)fxAnunciar({chave:'governante',art:'medal_crown',titulo:'Governante · Nível '+b,nota:'Seu nome pesa mais no reino',som:[392,523,659]})
+  }
+  // Tropas e pesquisa que terminaram sozinhas.
+  for(const j of antes.jobs){
+    if(j.end>depois.t||depois.jobs.some(n=>n.id===j.id))continue
+    if(j.kind==='train'&&depois.army[j.i]>antes.army[j.i]){const i=schools[j.i];visualBursts.push({kind:'tropa',i,art:soldiers[j.i],value:compactNumber(depois.army[j.i]-antes.army[j.i]),t:performance.now()});toast(units[j.i]+' · '+fmtNumero(depois.army[j.i]-antes.army[j.i])+' em prontidão');sound([196,262,330])}
+    else if(j.kind==='tech'){toast('Pesquisa concluída');sound([523,659,784]);visualBursts.push({kind:'saber',i:jobHome(j)?.[0]??8,art:'medal_book',value:'',t:performance.now()})}
+  }
+}
+const fmtNumero=n=>n.toLocaleString('pt-BR')
+// Ação recusada: tremor curto no botão tocado, sem travar nada.
+let fxTocado=null
+document.addEventListener('pointerdown',e=>{fxTocado=e.target.closest?.('button')||null},{passive:true,capture:true})
+function fxRecusa(){
+  vibrar([12,40,12]);if(fxTocado?.isConnected&&!fxReduzido())fxTocado.animate([0,-4,4,-3,2,0].map(x=>({translate:x+'px 0'})),{duration:260,easing:'ease-out'})
+}
+// O que foi recolhido voa até o contador do recurso.
+function fxRecolher(valores){
+  const alvos=document.querySelectorAll('header .resourceAmount');if(!alvos.length)return
+  const origem=fxTocado?.isConnected&&!fxTocado.closest('header')?fxCentro(fxTocado):[innerWidth/2,innerHeight*.42]
+  valores.forEach((n,k)=>{if(n>0&&alvos[k])fxVoar(Array(valores.filter(v=>v>0).length>2?1:2).fill(materials[k]),alvos[k],origem)})
+}
 syncFx()

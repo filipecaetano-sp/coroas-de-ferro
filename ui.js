@@ -155,7 +155,7 @@ onkeydown = (e) => {
 }
 // Vale VIP e correio: o mesmo código de erro, dito no contexto da tela.
 const errosTela={
-  vip:{REQUIREMENT:'O presente diário ainda não está disponível.',EMPTY:'Este nível não tem presente para receber.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. Use alguns e tente de novo.',INVALID:'Não foi possível receber o presente.'},
+  vip:{REQUIREMENT:'A presença de hoje já foi registrada.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. Use alguns e tente de novo.',INVALID:'Não foi possível registrar a presença.'},
   post:{REQUIREMENT:'Colete o presente antes de apagar esta mensagem.',EMPTY:'Não há nada aqui para esta ação.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. O presente continua guardado no correio.',INVALID:'Esta mensagem não está mais disponível.'}
 }
 const errors = {
@@ -230,6 +230,7 @@ async function cmd(type, payload = {}) {
     medirComando(type,payload,r.error)
     if (r.error) {
       if (panel && !$('#estimate')) render()
+      fxRecusa()
       toast((errosTela[type]||{})[r.error] || errors[r.error] || 'Não foi possível concluir esta ação. Tente novamente.')
       return false
     }
@@ -257,7 +258,7 @@ async function cmd(type, payload = {}) {
     if(type==='claimDaily'||type==='claimWeekly'||type==='claimLord')toast('Recompensas adicionadas ao inventário')
     if (type === 'collect' || type === 'collectUnit') {
       toast('Recolhido · ' + fmt(r.changes[0].d))
-      collectVisual(r.changes[0].d)
+      collectVisual(r.changes[0].d);fxRecolher(r.changes[0].d);vibrar(15)
     }
     return true
   } catch {
@@ -431,12 +432,19 @@ function compactNumber(n){
   if(n<100000)return n.toLocaleString('pt-BR')
   const v=n>=1000000?n/1000000:n/1000;return v.toLocaleString('pt-BR',{maximumFractionDigits:v<100?1:0})+(n>=1000000?' mi':' mil')
 }
+// Medalha de cada pesquisa, na ordem de `research`.
+const RESEARCH_ART=['medal_map','hud_wood','item_sword','medal_build','medal_army','item_medkit','item_research900','item_march25','medal_bag','medal_target',...soldiers,'item_medkit','item_march25']
+function researchCard(k){
+  const nivel=s.tech[k],fim=nivel>=researchLimit(s,k),falta=researchMissing(s,k).length,curso=s.jobs.some(j=>j.kind==='tech'&&j.i===k)
+  const nota=curso?'Em pesquisa':falta?'Exige '+needText(k):nivel?researchBenefit(k,nivel):fim?'Melhore a academia':'Próximo: '+researchBenefit(k,1)
+  return listAction(RESEARCH_ART[k],research[k]+(nivel?' · Nível '+nivel:''),nota,'study('+k+')',curso?'em-curso':falta?'travada':'')
+}
 function researchBenefit(i,n){
   if(i===8)return '+'+n*5+'% de recursos protegidos'
   if(i===9)return '+'+n*5+'% de capacidade de armadilhas'
   if(i>=10){const m=RULES.maestria,pct=v=>Math.round(n*v*100)+'%';return i===14?'+'+pct(m.leitosPorNivel)+' leitos':i===15?'+'+pct(m.marchaPorNivel)+' na marcha':'+'+pct(m.porNivel)+' ataque e vida'}
   if(i>=3){const [,p]=Object.values(STUDY).find(e=>e[0]===i);return '−'+Math.round(n*p*100)+'% no tempo de '+['obras','treinamento','cura','pesquisa','marcha'][i-3]}
-  if(i===0)return n<=2?(1+n)+' marchas simultâneas':'3 marchas · +'+(logisticsExtra(n)*5)+'% carga · +'+(logisticsExtra(n)*3)+'% velocidade'
+  if(i===0)return n<=2?(1+n)+(n?' marchas simultâneas':' marcha por vez'):'3 marchas · +'+(logisticsExtra(n)*5)+'% carga · +'+(logisticsExtra(n)*3)+'% velocidade'
   return i===1?'+'+Math.round(economyBonus(n)*1000)/10+'% produção':'+'+Math.round(doctrineBonus(n)*1000)/10+'% ataque e defesa'
 }
 function progressionUI(){
@@ -463,7 +471,7 @@ function iconControl(label,art,op,extra='',css='',caption=label){
 }
 function hud(){
   const q=quest(s),cur=inverse(cams[1][0],cams[1][1]),ready=activityReady(s),stock=sum(s.stock.map((v,i)=>collectable(s,i)))
-  const key=[s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,world?!!realmMiniImage:false,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
+  const key=[s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).ativo,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,world?!!realmMiniImage:false,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
   if(key===lastHud){if(world)updateRealmCoordinates();updateJobMeters();return}
   lastHud=key
   focusId=s.skip?-1:s.pioneer?guidance[q]:[1,1,0,2,-1,-1,3,3][q]
@@ -480,7 +488,7 @@ function hud(){
   const invasions=invasionList()
   const threat=invasions.length?iconControl('Invasão a caminho','medal_army','defense()',navCount(invasions.length)+'<span class="medal-clock">'+shortTime(Math.max(0,Math.min(...invasions.map(x=>x.j.end))-s.t))+'</span>','danger threat-medal'):''
   // Só o que importa agora: filas ocupadas mostram o tempo ao lado do próprio ícone.
-  const relogio=(j,art,rotulo)=>{const gratis=freeFinish(s,j),nome=rotulo||jobName(j);return '<button class="icon-control timer-medal'+(gratis?' ready':'')+'" aria-label="'+esc(nome)+'" title="'+esc(nome)+'" data-hint="'+esc(nome)+'" onclick="'+(gratis?'obraConcluir('+j.id+')':'job('+j.id+')')+'">'+portrait(gratis?'gratis':art,'medal-art')+'<span class="medal-clock"'+(gratis?'>GRÁTIS':' data-job-time="'+j.id+'">'+secs((j.start>s.t?j.start:j.end)-s.t))+'</span>'+jobMeter(j)+'</button>'}
+  const relogio=(j,art,rotulo)=>{const gratis=freeFinish(s,j),nome=rotulo||jobName(j);return '<button class="icon-control timer-medal'+(gratis?' ready':'')+'" aria-label="'+esc(nome)+'" title="'+esc(nome)+'" data-hint="'+esc(nome)+'" onclick="'+(gratis?'obraConcluir('+j.id+')':'job('+j.id+')')+'">'+portrait(gratis?'medal_acelera':art,'medal-art')+'<span class="medal-clock"'+(gratis?'>GRÁTIS':' data-job-time="'+j.id+'">'+secs((j.start>s.t?j.start:j.end)-s.t))+'</span>'+jobMeter(j)+'</button>'}
   const obras=s.jobs.filter(j=>j.kind==='build'),outras=s.jobs.filter(j=>['tech','train','heal','forge','trap'].includes(j.kind)),marchas=s.jobs.filter(j=>j.p)
   setHud($('#tasks'),threat+
       (!world?(obras.length?obras.slice(0,2).map(j=>relogio(j,'medal_build')).join(''):'')+(freeBuildQueue(s)?iconControl('Construir','medal_build','construction()','<span class="medal-clock idle">Livre</span>','buildMenu'):''):'')+
@@ -514,9 +522,10 @@ function cost(d) {
   const costs=d.cost.map((v,i)=>v?'<div class="cost-item '+(v>s.r[i]?'insufficient':'')+'">'+portrait(materials[i],'')+'<span>'+esc(goods[i])+'<b>'+v.toLocaleString('pt-BR')+'</b><span>Em posse: '+s.r[i].toLocaleString('pt-BR')+'</span></span></div>':'').join('')
   return '<div class="cost-panel"><div class="cost-top"><span>Recursos necessários</span><b>◷ '+secs(d.sec*1000)+'</b></div><div class="cost-list">'+(costs||'<small>Sem custo</small>')+'</div></div>'
 }
-function confirmOrder(type,id){
+async function confirmOrder(type,id){
   const j=s.jobs.find(x=>x.id===id);if(!j)return toast('Atividade concluída.')
-  if(confirm(j.demolition?'Cancelar a desmontagem? O edifício manterá seu nível atual.':type==='recall'?(j.kind==='hold'&&j.action==='gather'?'Retornar agora com a carga já coletada?':'Recolher a expedição antes de chegar ao destino?'):'Cancelar a atividade? Você recuperará 80% dos recursos.'))return cmd(type,{i:id})
+  const [titulo,texto,ok]=j.demolition?['Cancelar a desmontagem?','O edifício mantém o nível atual.','Cancelar desmontagem']:type==='recall'?j.kind==='hold'&&j.action==='gather'?['Voltar agora?','As tropas retornam com a carga já coletada.','Voltar']:['Recolher a expedição?','As tropas dão meia-volta antes de chegar ao destino.','Recolher']:['Cancelar a atividade?','Você recupera 80% dos recursos gastos.','Cancelar atividade']
+  if(await perguntar({titulo,texto,ok,perigo:type!=='recall'}))return cmd(type,{i:id})
 }
 // Painel das metas de longo prazo.
 function goalsUI(){show(()=>['Metas do reino',GOALS.map((g,i)=>{const m=goalState(s,i)
@@ -527,7 +536,7 @@ function job(id) {
   show(() => {
     let j = s.jobs.find((m) => m.id === id)
     if (!j) return ['Concluído', btn('Voltar', 'prev()')]
-    const art=j.kind==='build'?constructionIllustration(j):j.kind==='tech'?'academia':j.kind==='train'?soldiers[j.i]:j.kind==='trap'?'muro_1':j.kind==='heal'?'item_medkit':'item_march25'
+    const art=j.kind==='build'?constructionIllustration(j):j.kind==='tech'?site(8,s.levels[8]||1):j.kind==='train'?soldiers[j.i]:j.kind==='trap'?'medal_army':j.kind==='heal'?'item_medkit':'item_march25'
     return [
       jobName(j),
       '<div class="job-hero">'+(j.kind==='build'?'<img draggable="false" alt="" class="job-art" data-construction-art="'+id+'" data-art-id="'+art+'" src="'+textures.get(art).src+'">':portrait(art,'job-art'))+'<div>'+(j.kind==='build'?'<small data-construction-phase="'+id+'">'+workLabel(j)+'</small>':'')+'<small>' +(j.start>s.t?'Aguardando partida':'Tempo restante')+'</small><b class="job-clock" data-job-time="'+id+'">'+secs(j.end-s.t)+'</b><small>'+new Date(j.end).toLocaleDateString('pt-BR')+' · '+clock(j.end)+'</small></div></div>'+
@@ -567,14 +576,6 @@ function demolishUI(i){
 // Cadeado medieval de ferro e bronze, desenhado em vetor.
 function padlock(){return '<svg class="padlock" viewBox="0 0 48 56" aria-hidden="true"><path class="arco" d="M13 27V17a11 11 0 0 1 22 0v10" fill="none" stroke="#8d918c" stroke-width="6"/><rect x="5" y="24" width="38" height="29" rx="7" fill="#9a7436" stroke="#2c210f" stroke-width="3"/><path d="M5 32h38M5 45h38" stroke="#5d4520" stroke-width="3"/><circle cx="24" cy="36" r="4.5" fill="#1d160b"/><path d="M22 38h4l2 9h-8z" fill="#1d160b"/></svg>'}
 function lockedUI(i){show(()=>[names[i],'<div class="unlock-info">'+portrait(site(i,1),'catalogArt')+padlock()+'<p>'+UNLOCKS[i].funcao+'</p><b>Libera no Castelo nível '+UNLOCKS[i].nivel+'</b><small>Seu castelo está no nível '+s.levels[0]+'.</small></div>'+btn('Evoluir castelo','buildingUI(0)','go')+btn('Construções','construction()')])}
-// Aviso animado das estruturas liberadas pela evolução do castelo.
-function announceUnlocks(antes,depois){
-  const novas=names.map((_,i)=>i).filter(i=>castleLock(antes,i)&&!castleLock(depois,i))
-  if(!novas.length)return
-  const el=document.createElement('div');el.className='unlock-banner'
-  el.innerHTML='<b>Estrutura liberada</b><div>'+novas.map(i=>'<figure>'+portrait(site(i,1),'catalogArt')+padlock()+'<figcaption>'+names[i]+'</figcaption></figure>').join('')+'</div>'
-  document.body.appendChild(el);setTimeout(()=>el.remove(),3200)
-}
 function buildingUI(i) {
   if(castleLock(s,i))return lockedUI(i)
   show(() => {
@@ -637,18 +638,13 @@ function buildingUI(i) {
     if (i === 4) extra = btn('Ver estoque do reino', 'resources()')
     if (CIVIC_TYPES.includes(typeOf(i)) && l) extra = structurePanel(typeOf(i))
     if (i === 8 && l)
-      extra = RESEARCH_BRANCHES.map(([branch, list]) => '<b>' + branch + '</b>' + list.map(k =>
-          btn(
-            research[k] + ' · Nv. ' + s.tech[k] + ' — ' + researchBenefit(k,s.tech[k]) +
-              (researchMissing(s,k).length ? '<small>Exige ' + needText(k) + '</small>' : ''),
-            'study(' + k + ')',
-          )).join('')).join('')
+      extra = RESEARCH_BRANCHES.map(([branch, list]) => '<h3 class="subheading">' + branch + '</h3><div class="pesquisas">' + list.map(researchCard).join('') + '</div>').join('')
     if (s.pioneer && !l && [1, 5].includes(i))
       extra +=
         '<small>Primeira produção disponível ao concluir a obra. A produção continua com o jogo fechado.</small>'
     if(i===12&&l)extra+=trapCard()
     if(i===0){const next=nextCityUnlock(l),pct=Math.round(cityUnlockedLots(l)/cityUnlockedLots(40)*100);extra+='<div class="district-progress"><b>Recinto da fortaleza · '+pct+'%</b><progress max="'+(UNLOCK_LEVELS.length-1)+'" value="'+cityDistrict(l)+'"></progress><small>'+cityUnlockedLots(l).toLocaleString('pt-BR')+' de '+CITY_LOTS.length+' lotes · '+(next?'Próximos no Castelo nível '+next:'Todos os lotes liberados')+'</small>'+btn('Ver todo o recinto','closeAll();focusTownOverview()')+'</div>'}
-    if (i === 0) extra += '<p>Fase: '+castleRank(l)+' · Limite '+MAX_LEVEL+' · '+buildLimit(s)+' filas de obra'+'</p>'+btn('Evolução do governante','progressionUI()')+btn('Ver construções', 'construction()')
+    if (i === 0) extra += '<p>Fase: '+castleRank(l)+' · Limite '+MAX_LEVEL+' · '+buildLimit(s)+(buildLimit(s)>1?' filas':' fila')+' de obra'+'</p>'+btn('Evolução do governante','progressionUI()')+btn('Ver construções', 'construction()')
     if (l && l < MAX_LEVEL && site(i,l+1)!==site(i,l))
       extra += '<div class="next-building">'+portrait(site(i,l+1),'')+'<div><b>Próxima arquitetura</b><small>Nível '+(l+1)+' · '+architectureName(i,l+1)+'</small></div></div>'
     return [
@@ -721,7 +717,7 @@ function study(i) {
   show(() => {
     const rank=s.tech[i],limit=researchLimit(s,i),j=s.jobs.find(j=>j.kind==='tech')
     const benefit=n=>researchBenefit(i,n)
-    return [research[i],menuBanner('item_research900',research[i],'Pesquisa · Nível '+rank)+
+    return [research[i],menuBanner(RESEARCH_ART[i],research[i],'Pesquisa · '+(rank?'Nível '+rank:'Ainda não iniciada'))+
       statStrip([['Bônus atual',benefit(rank)],['Próximo nível',rank<limit?benefit(rank+1):'—']])+
       (rank>=limit?(rank===MAX_LEVEL||i>=3&&rank===10||i===0&&rank===researchLimit({levels:Array(names.length).fill(MAX_LEVEL)},0)?'<p>Nível máximo alcançado.</p>':listAction(site(8,s.levels[8]||1),'Melhore a academia','Desbloqueie mais pesquisas','buildingUI(8)')):cost(techPlan(s,i))+
       (researchMissing(s,i).length?'<p>Exige '+needText(i)+'.</p>'+researchMissing(s,i).map(([k])=>btn('Abrir '+research[k],'study('+k+')')).join(''):j?btn('Pesquisa em andamento · '+jobName(j),'job('+j.id+')'):go('Iniciar pesquisa',"cmd('tech',{i:"+i+'})')))]
@@ -860,7 +856,7 @@ function teleportButtons(p,k,name){
   }).join('')
 }
 async function moveCity(item,p){
-  if(!confirm('Mudar sua cidade para '+p.join(' , ')+'? O item será consumido.'))return
+  if(!await perguntar({titulo:'Mudar a cidade para '+p.join(', ')+'?',texto:'O item será consumido.',ok:'Mudar para cá'}))return
   if(await cmd('useItem',{item,n:1,p})){closeAll();center(s.base);toast('Cidade transferida')}
 }
 function target(p) {
@@ -933,6 +929,12 @@ function swapCampaign() {
   localStorage.removeItem('parcelCamera')
   location.reload()
 }
+// Interruptor dos Ajustes: rótulo, explicação curta e estado; o leitor de tela anuncia ligado ou desligado.
+const chave=(rotulo,nota,ligado,acao)=>'<button type="button" class="chave" role="switch" aria-checked="'+!!ligado+'" onclick="'+esc(acao)+'"><span>'+rotulo+(nota?'<small>'+nota+'</small>':'')+'</span><i></i></button>'
+// Resposta tátil curta; só com a opção ligada e em aparelho que tem motor.
+// Resposta tátil: ligada de início nos aparelhos que a oferecem; desliga em Configurações.
+localStorage.vib??='1'
+const vibrar=p=>{if(+localStorage.vib)navigator.vibrate?.(p)}
 function settings() {
   if (window.testServer)
     return show(() => [
@@ -948,13 +950,13 @@ function settings() {
     (DEV_TOOLS.habilitado?listAction('item_royal','Área do desenvolvedor','Ferramentas de teste · acesso direto offline','ownerAccess()'):'')+
     '<div class="settings-group"><h3>Áudio e experiência</h3>'+
     ['fx','music'].map((k,i)=>row('<label>'+ (i?'Música':'Efeitos')+'</label>','<input aria-label="'+(i?'Música':'Efeitos')+'" type="range" min="0" max="1" step=".05" value="'+audioVolume(k,i?0:.6)+'" oninput="localStorage.'+k+'=this.value">')).join('')+
-    btn('Legendas dos ícones · '+(localStorage.iconLabels==='1'?'Visíveis':'Ocultas'),'toggleIconLabels()')+
-    btn('Movimento reduzido e 30 FPS · '+(low?'Sim':'Não'),'low=!low;localStorage.low=+low;syncMenuMotion();syncFx();render()')+
-    btn('Efeitos visuais reduzidos · '+(localStorage.fxr==='1'?'Sim':'Não'),"localStorage.fxr=+(localStorage.fxr!=='1');syncFx();render()")+
-    '<div class="row"><label>Qualidade gráfica</label><select aria-label="Qualidade gráfica" onchange="setGraphicMode(this.value)">'+[['auto','Automática'],['high','Alta'],['medium','Média'],['eco','Baixa']].map(([k,v])=>'<option value="'+k+'" '+(graphicMode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
-    btn('Ciclo de luz · '+(cinematicLight?'Ativado':'Desativado'),'cinematicLight=!cinematicLight;localStorage.light=+cinematicLight;sceneBirth=performance.now();render()')+
-    btn('Clima animado · '+(weatherEnabled?'Ativado':'Desativado'),'weatherEnabled=!weatherEnabled;localStorage.weather=+weatherEnabled;render()')+
-    btn('Vibração · '+(+localStorage.vib?'Sim':'Não'),'localStorage.vib=+!Number(localStorage.vib);render()')+'</div>'+
+    chave('Legendas dos ícones','Nomes sob as medalhas e as construções',localStorage.iconLabels==='1','toggleIconLabels()')+
+    chave('Movimento reduzido','Limita a cidade a 30 quadros por segundo',low,'low=!low;localStorage.low=+low;syncMenuMotion();syncFx();render()')+
+    chave('Efeitos visuais reduzidos','Sem partículas nem itens voando',localStorage.fxr==='1',"localStorage.fxr=+(localStorage.fxr!=='1');syncFx();render()")+
+    '<div class="row"><label>Qualidade gráfica</label><select aria-label="Qualidade gráfica" onchange="setGraphicMode(this.value)">'+[['auto','Automática'],['high','Alta'],['medium','Média'],['eco','Baixa']].map(([k,v])=>'<option value="'+k+'" '+(graphicMode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><small class="nota-ajuste">Automática mede o aparelho e ajusta sozinha. Alta mostra todos os efeitos a 60 quadros. Média reduz fumaça e partículas. Baixa deixa só o essencial e poupa bateria.</small>'+
+    chave('Ciclo de luz','Manhã, tarde e noite sobre a cidade',cinematicLight,'cinematicLight=!cinematicLight;localStorage.light=+cinematicLight;sceneBirth=performance.now();render()')+
+    chave('Clima animado','Chuva e folhas ao vento',weatherEnabled,'weatherEnabled=!weatherEnabled;localStorage.weather=+weatherEnabled;render()')+
+    chave('Vibração','Resposta ao concluir, receber e confirmar',+localStorage.vib,'localStorage.vib=+!Number(localStorage.vib);vibrar(20);render()')+'</div>'+
     (typeof storySettings==='function'?storySettings():'')+
     '<div class="settings-group"><h3>Partida</h3>'+
     btn(localStorage.classic==='1'?'Voltar ao Vale de Madeira':'Abrir campanha anterior','swapCampaign()')+
@@ -986,14 +988,14 @@ async function restore(data) {
       if(!good){
         const fixed=repairSave(data)
         check(fixed)
-        if(!confirm('A cópia tem dados inválidos. Importar a versão reparada? O restante do progresso é mantido.'))return
+        if(!await perguntar({titulo:'Importar a versão reparada?',texto:'A cópia tem dados inválidos. O restante do progresso é mantido.',ok:'Importar'}))return
         data=fixed.world
       }
     }
     const currentClassic=localStorage.classic==='1'
     const classic=data==='backup'?currentClassic:!data.pioneer
     const campaign=classic?'Clássica':'Vale de Madeira'
-    if(!confirm('Substituir o progresso da campanha '+campaign+'? A outra campanha será preservada.'))return
+    if(!await perguntar({titulo:'Substituir o progresso da campanha '+campaign+'?',texto:'A outra campanha é preservada.',ok:'Substituir',perigo:true}))return
     const target=classic===currentClassic?gateway:new LocalGateway(classic)
     await target.run(null,data)
     localStorage.classic=classic?'1':'0'
@@ -1139,16 +1141,14 @@ gateway.assinarEventos((next) => {
   if (s && !panel && next.mail[0]&&(!s.mail[0]||next.mail[0].id!==s.mail[0].id||next.mail[0].title!==s.mail[0].title||next.mail[0].t!==s.mail[0].t)) {
     toast(next.mail[0].title + ' · Consulte o correio')
     sound(next.mail[0].kind === 'back' ? [330, 440, 660] : [220, 110])
-    if (+localStorage.vib) navigator.vibrate?.(90)
+    vibrar(90)
   }
   const incoming=invasionList(next),previousThreats=s?new Set(invasionList(s).map(x=>x.key)):new Set()
   if(incoming.some(x=>!previousThreats.has(x.key))){
     sound([240,120,240,120]);toast('Farol: marcha hostil detectada · Verifique a vigilância')
-    if(+localStorage.vib)navigator.vibrate?.([120,100,120])
+    vibrar([120,100,120])
   }
   let updated = s && (next.v !== s.v || incoming.map(x=>x.key).join('|')!==invasionList(s).map(x=>x.key).join('|') || (panel&&$('#capitalPanel')&&(next.cup.start!==s.cup.start||next.cup.owner!==s.cup.owner||next.cup.events.length!==s.cup.events.length||next.cup.events.at(-1)?.t!==s.cup.events.at(-1)?.t||next.cup.entries.length!==s.cup.entries.length||next.cup.done!==s.cup.done||next.court.holders.some((v,i)=>v!==s.court.holders[i]))))
-  if(s&&cityDistrict(next.levels[0])>cityDistrict(s.levels[0]))toast('Novos lotes liberados na cidade!')
-  if(s&&next.levels[0]>s.levels[0]&&next.cityName===s.cityName)announceUnlocks(s,next)
   newVisualEvent(s, next)
   confirmedAt = performance.now()
   const previous=s
@@ -1156,6 +1156,7 @@ gateway.assinarEventos((next) => {
   hud()
   if(typeof drawRing==='function')drawRing()
   pulseResourceChanges(previous,next)
+  fxMudanca(previous,next)
   if (placement && updated) refreshPlacement()
   if(typeof storyTick==='function')storyTick()
   updateJobMeters()

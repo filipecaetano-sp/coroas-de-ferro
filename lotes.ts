@@ -52,12 +52,66 @@ function firstClosedLot(s,uso){return CITY_LOTS.filter(l=>l.uso===uso&&lotOwner(
 // Entre os lotes principais, o militar prefere o pátio das armas e o resto, o bairro dos ofícios.
 const MILITARY_TYPES=[2,9,10,11,13,15,SALAO,FERRARIA]
 function lotTaste(i,l:CityLot){return l.uso==='produtivo'||(l.bairro==='militar')===MILITARY_TYPES.includes(typeOf(i))?0:8}
+// ---------- agrupamento ----------
+// Pesos da sugestão automática para unidades repetíveis (células do plano; menor é melhor). São de apresentação:
+// não mudam produção nem combate, e o jogador pode levar a construção para qualquer lote válido.
+const URBANISMO={
+ junto:1,          // quadrado médio da distância às irmãs: gera par lado a lado, L, 2×2 e blocos compactos
+ alcance:9,        // irmãs mais longe que isto contam como se estivessem a esta distância
+ degrau:.9,        // cada patamar de diferença até a irmã mais próxima
+ barreira:.55,     // rua, escadaria, lago ou espaço decorativo entre os dois lotes
+ caminho:.035,     // distância a pé do trono até a porta
+ invade:.8,        // encostar no grupo de outro tipo que ainda pode crescer
+ futuro:.55,       // primeira unidade: cada lote vizinho ainda livre onde o grupo poderá crescer
+ fechado:200,      // lote ainda não liberado: só quando nada mais serve
+}
+const VIZINHO=4.1    // dois lotes produtivos encostados ficam a até 4,1 células entre centros
+// Medidas fixas do plano, calculadas uma vez: distância efetiva entre lotes, vizinhança e caminho até o trono.
+const lotGeometry=(()=>{
+ const n=CITY_LOTS.length,dist=CITY_LOTS.map(()=>new Float64Array(n)),viz=CITY_LOTS.map(()=>[] as number[])
+ const lagos=CITY_PLAN.lagos as number[][][],ruas=(CITY_PLAN.ruas as number[][]).map(([a,b])=>[CITY_PLAN.nos[a],CITY_PLAN.nos[b]])
+ const lado=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
+ const cruza=(p,q,a,b)=>lado(p,q,a)*lado(p,q,b)<0&&lado(a,b,p)*lado(a,b,q)<0
+ const obstaculo=(a:CityLot,b:CityLot)=>{
+  const p=[a.u,a.v],q=[b.u,b.v]
+  if(ruas.some(([x,y])=>cruza(p,q,x,y)))return true
+  if(lagos.some(l=>l.some((x,k)=>cruza(p,q,x,l[(k+1)%l.length]))))return true
+  return CITY_DECOR.some(d=>{const x0=d.u-d.du/2,x1=d.u+d.du/2,y0=d.v-d.dv/2,y1=d.v+d.dv/2;return cruza(p,q,[x0,y0],[x1,y1])||cruza(p,q,[x0,y1],[x1,y0])})
+ }
+ for(let a=0;a<n;a++)for(let b=0;b<a;b++){
+  const x=CITY_LOTS[a],y=CITY_LOTS[b],reta=Math.hypot(x.u-y.u,x.v-y.v)
+  const d=reta+Math.abs(x.h-y.h)/48*URBANISMO.degrau+(reta<12&&obstaculo(x,y)?URBANISMO.barreira:0)
+  dist[a][b]=dist[b][a]=d
+  if(x.uso===y.uso&&x.uso==='produtivo'&&x.h===y.h&&reta<=VIZINHO){viz[a].push(b+1);viz[b].push(a+1)}
+ }
+ return {dist,viz,passo:CITY_LOTS.map(l=>lotPath(l.id).reduce((t,p,k,c)=>k?t+Math.hypot(p[0]-c[k-1][0],p[1]-c[k-1][1]):0,0))}
+})
+let lotGeometryMemo:any=null
+const lotGeo=()=>lotGeometryMemo||(lotGeometryMemo=lotGeometry())
+// Nota de um lote produtivo para mais uma unidade do tipo de i. Só lê o plano e a ocupação: mesmo estado, mesma resposta.
+function clusterScore(s,i,l:CityLot){
+ const {dist,viz,passo}=lotGeo(),t=typeOf(i),k=l.id-1,irmas:number[]=[],donos=new Map<number,number>()
+ s.layout?.forEach((p,j)=>{if(p>0&&j!==i&&j!==12&&lotUse(j)==='produtivo'&&parcelActive(s,j)){donos.set(p,typeOf(j));if(typeOf(j)===t)irmas.push(p-1)}})
+ let nota=passo[k]*URBANISMO.caminho+(s.levels[0]<l.nivel?URBANISMO.fechado+l.nivel:l.nivel*.02)
+ if(irmas.length){
+  // Momento de inércia do grupo com o novo lote: o menor valor é sempre a forma mais compacta que ainda cabe.
+  let q=0;for(const m of irmas){const d=Math.min(URBANISMO.alcance,dist[k][m]);q+=d*d}
+  nota+=q/irmas.length*URBANISMO.junto
+ }else{
+  // Primeira unidade: um canto com espaço para as próximas (os lotes que abrem logo valem mais).
+  let espaco=0;for(const v of viz[k])if(!donos.has(v))espaco+=1/(1+Math.max(0,cityLot(v)!.nivel-s.levels[0])*.12)
+  nota-=espaco*URBANISMO.futuro
+ }
+ for(const v of viz[k]){const o=donos.get(v);if(o!==undefined&&o!==t&&unitCount(s,o)<slotsOf(o).length)nota+=URBANISMO.invade}
+ return nota
+}
+// Lote sugerido: o tutorial, a construção comum e as próximas expansões usam todos esta resposta. Nunca move nada.
 function suggestParcel(s,i,alvo:number[]|null=null,travados=false){
  if(i===0||i===12)return FIXED_LOT
- let melhor:number|null=null,nota=Infinity;const uso=lotUse(i)
+ let melhor:number|null=null,nota=Infinity;const uso=lotUse(i),grupo=uso==='produtivo'&&!alvo
  for(const l of CITY_LOTS){
   if(l.uso!==uso||!travados&&!parcelFit(s,i,l.id)||lotOwner(s,l.id)>=0&&lotOwner(s,l.id)!==i)continue
-  const n=lotTaste(i,l)+(alvo?Math.hypot(l.u-alvo[0],l.v-alvo[1]):l.id*.01)+(s.levels[0]<l.nivel?200+l.nivel:l.nivel*.001)
+  const n=grupo?clusterScore(s,i,l)+l.id*1e-6:lotTaste(i,l)+(alvo?Math.hypot(l.u-alvo[0],l.v-alvo[1]):l.id*.01)+(s.levels[0]<l.nivel?200+l.nivel:l.nivel*.001)
   if(n<nota-1e-9){nota=n;melhor=l.id}
  }
  return melhor
