@@ -9,7 +9,7 @@ const keys=['castelo','serraria','quartel','hospital','deposito','fazenda','pedr
 const between=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b))
 ;(async()=>{
 const textures=new Map(),hashes=new Set()
-for(const id of Object.keys(source).filter(id=>/^(arq_|castelo_|work_|works_|workfx_|demo_|motion_|citadel_|throne_|salao_ruina|gate_|portao_|beacon_)/.test(id)||['Vale','realm_ground'].includes(id))){
+for(const id of Object.keys(source).filter(id=>/^(arq_|cast_|work_|works_|workfx_|demo_|motion_|gate_|portao_|beacon_)/.test(id)||['Vale','realm_ground'].includes(id))){
   const bytes=Buffer.from(source[id].split(',')[1],'base64')
   const img=await loadImage(bytes);textures.set(id,img)
   if(manifest[id]){
@@ -26,14 +26,14 @@ for(const id of Object.keys(source).filter(id=>/^(arq_|castelo_|work_|works_|wor
 assert.equal(hashes.size,Object.keys(manifest).filter(id=>!require('./arte-fora.cjs').test(id)).length);assert.ok(hashes.size>=24)
 // Etapas de obra e de desmontagem: castelo, muralha e farol têm ilustração própria; os demais saem do catálogo.
 const catalogo=JSON.parse(vm.runInNewContext(fs.readFileSync('catalogo-arte.js','utf8')+'\nJSON.stringify(CATALOGO_ARTE)')),obraId=(i,k)=>catalogo[i]?catalogo[i].obra+k:'work_'+keys[i]+'_'+k,demoId=(i,k)=>catalogo[i]?catalogo[i].obra+(k===1?2:1):'demo_'+keys[i]+'_'+k
-const c=vm.createContext({console,structuredClone,textures,createCanvas,assert})
+const c=vm.createContext({console,structuredClone,textures,createCanvas,assert,URL:{revokeObjectURL(){}}})
 vm.runInContext(
  fs.readFileSync('core.js','utf8')+'\n'+
- 'let s=pioneerWorld(0),progress=0,time=0,low=false,z=1,dpr=1,world=0,g,renderedArt=new Set(),cityItems=[],hitSprites=[],masks=new Map(),motionStats={workers:0,carts:0};const sat=x=>Math.max(0,Math.min(1,x));const workFraction=()=>progress;const screen=(x,y)=>[x,y];const onCamera=()=>true;\n'+
+ 'const document={createElement:()=>createCanvas(8,8)};let s=pioneerWorld(0),progress=0,time=0,low=false,z=1,dpr=1,world=0,g,renderedArt=new Set(),cityItems=[],hitSprites=[],masks=new Map(),motionStats={workers:0,carts:0};const sat=x=>Math.max(0,Math.min(1,x));const workFraction=()=>progress;const screen=(x,y)=>[x,y];const onCamera=()=>true;\n'+
  fs.readFileSync('arquitetura-geom.js','utf8')+fs.readFileSync('catalogo-arte.js','utf8')+
  // Lote de 2×2 com o centro em (160,206): mesma conta do jogo (artBox).
  'const artBox=(id)=>{const m=ARQ[id];return [160+m[2]+m[0]/2,166+m[3]+m[1],m[0]]};'+
- between(sprites,'function citadelTier','// Contextual assets')+
+ fs.readFileSync('castelo-arte.js','utf8')+between(sprites,'const beaconNames','// Contextual assets')+
  between(sprites,'const constructionKeys','function portrait(')+
  between(sprites,'const worldMipCache','function banner(')+
  between(art,'function poly(','function at(')+

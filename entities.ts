@@ -11,7 +11,7 @@ const ENTITY_FIELDS:Record<string,string[]>={
   army:['army','hurt','dead','trained','healed','strategy'],
 }
 // Campos que descrevem o reino inteiro e moram na raiz da partida.
-const KINGDOM_FIELDS=['t','start','schema','mapRevision','economyRevision','clockOffset','used','veins','goals','cup','imperialHistory','court','audit','pioneer']
+const KINGDOM_FIELDS=['t','start','schema','mapRevision','economyRevision','clockOffset','used','veins','goals','cup','imperialHistory','court','audit','pioneer','cacadas']
 function toEntities(state):Entity[]{
   const out:Entity[]=[],usados=new Set<string>()
   const add=(id:string,type:string,owner:number,data:any)=>{

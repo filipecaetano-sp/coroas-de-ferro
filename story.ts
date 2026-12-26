@@ -343,27 +343,37 @@ function storyRepair(backup:any){
   return validStory(backup)?structuredClone(backup):{...storyNew(),prologo:true,tutorial:'pulado',premio:true,pacote:true,capitulos:STORY.capitulos.map(c=>c.id)}
 }
 
-// Ameaças PvE futuras: só dados, sem jogabilidade. Atributos = [ataque, defesa, vida, velocidade, carga];
-// recompensas = itens do inventário. Números são estimativas próprias a calibrar quando houver combate PvE.
+// Bestiário: nomes e histórias. Força, vigor, castelo exigido e prêmios ficam em RULES.cacadas.
+// `saber` abre por graus conforme as vitórias (RULES.cacadas.saber); a tela nunca mostra o que ainda não foi aprendido.
 const BESTIARIO={
-  versao:1,
+  versao:2,
   faccoes:{
-    orcs:{nome:'Tribos Orcs',origem:'As montanhas além do vale'},
-    feras:{nome:'Feras dos Ermos',origem:'Florestas sem guarda'},
+    orcs:{nome:'Tribos Orcs',origem:'Quando a Coroa se partiu, as guarnições da serra desceram para lutar entre si e deixaram os fortes vazios. Os clãs só precisaram atravessar a neve e acender o fogo.'},
+    feras:{nome:'Feras dos Ermos',origem:'Doze invernos sem caça nem guarda. Os lobos perderam o medo da estrada antes de nós perdermos o medo deles.'},
+    ancestrais:{nome:'Antigos da serra',origem:'As velhas pedreiras cavaram fundo demais. O que dormia na rocha acordou com o barulho das nossas guerras.'},
   },
   tipos:[
-    {id:'batedor',faccao:'orcs',nome:'Batedor orc',nivel:1,atributos:[9,5,24,1.6,6],comportamento:'ronda'},
-    {id:'guerreiro',faccao:'orcs',nome:'Guerreiro orc',nivel:2,atributos:[15,9,40,1,10],comportamento:'guarda'},
-    {id:'arqueiro',faccao:'orcs',nome:'Atirador orc',nivel:2,atributos:[18,5,30,1,8],comportamento:'guarda'},
-    {id:'ogro',faccao:'orcs',nome:'Ogro de cerco',nivel:4,atributos:[34,12,160,0.6,30],comportamento:'cerco'},
-    {id:'chefe',faccao:'orcs',nome:'Chefe de clã',nivel:5,atributos:[42,20,220,1,40],comportamento:'comando'},
-    {id:'lobo',faccao:'feras',nome:'Lobo cinzento',nivel:1,atributos:[11,4,22,1.8,4],comportamento:'caça'},
+    {id:'lobo',faccao:'feras',nome:'Lobo cinzento',plural:'lobos cinzentos',tropa:'lobos',lema:'Rápido, magro e nunca sozinho.',
+      saber:['Investe em linha reta. Infantaria de escudos fechados o segura.','O bando segue uma loba velha. Quando ela recua, todos recuam.','Caçam de madrugada, junto às plantações. Os fazendeiros aprenderam a dormir de lanterna acesa.']},
+    {id:'batedor',faccao:'orcs',nome:'Batedor orc',plural:'batedores orcs',tropa:'batedores',lema:'Conta as nossas fogueiras e volta para contar aos outros.',
+      saber:['Anda leve e luta mal. O perigo é o que ele viu antes de morrer.','Marca as árvores com três riscos. Um risco a mais significa ouro.','Foram os primeiros a descer a serra. Acharam os fortes abertos e a comida ainda no sal.']},
+    {id:'guerreiro',faccao:'orcs',nome:'Guerreiro orc',plural:'guerreiros orcs',tropa:'guerreiros',lema:'Machado de ferro ruim, braço de ferro bom.',
+      saber:['Linha fechada e lenta. Arqueiros fazem o estrago antes do encontro.','Cada cicatriz no peito é uma lua de serviço ao clã.','Não queima o que pretende morar. Por isso tantos fortes ainda estão de pé.']},
+    {id:'arqueiro',faccao:'orcs',nome:'Atirador orc',plural:'atiradores orcs',tropa:'atiradores',lema:'Flecha preta, pena de corvo.',
+      saber:['Sozinho é frágil. Cavalaria o alcança antes da terceira flecha.','Usa arco de teixo roubado das nossas torres de caça.','Dizem que não atira em sinos. Ninguém descobriu por quê.']},
+    {id:'ogro',faccao:'orcs',nome:'Ogro de cerco',plural:'ogros de cerco',tropa:'ogros',lema:'Não conhece porta. Conhece parede.',
+      saber:['Pesado e devagar. Ataque depressa, antes que ele escolha onde bater.','Os clãs o alimentam com metade de cada saque.','A brecha da nossa muralha norte tem a largura dos ombros de um deles.']},
+    {id:'chefe',faccao:'orcs',nome:'Chefe de clã',plural:'chefes de clã',tropa:'guarda do clã',lema:'Usa coroa de osso e não ri dela.',
+      saber:['Traz de tudo na guarda. Leve um exército equilibrado.','Só manda enquanto vence. Cada chefe caído abre uma briga entre os clãs.','Todos juraram ao mesmo rei, no trono de cinzas. Nenhum o viu sem elmo.']},
+    {id:'gigante',faccao:'ancestrais',nome:'Gigante de granito',plural:'gigantes de granito',tropa:'pedras vivas',lema:'A montanha levantou para ver quem fazia tanto barulho.',
+      saber:['A primeira pele é pedra: máquinas de cerco ferem mais que lâminas.','Dorme quando o cansam. As feridas continuam abertas para o próximo assalto.','Nas pedreiras velhas há o contorno de um corpo deitado, do tamanho de uma aldeia.']},
+    {id:'rei',faccao:'orcs',nome:'Rei das Cinzas',plural:'reis das cinzas',tropa:'guarda das cinzas',lema:'Um fragmento da Coroa de Ferro arde na testa dele.',
+      saber:['Muda de guarda conforme sangra. Mude de tropa também.','Desce com a invasão e senta onde mais se queimou.','Diz-se que um dia guardou um forte do rei antigo, e que esperou um reforço que nunca veio.']},
   ],
-  // regiao: índice de RULES.mapa.regioes; desbloqueio: nível de castelo.
   acampamentos:[
-    {id:'posto',nome:'Posto de batedores',faccao:'orcs',dificuldade:1,tropas:{batedor:20},regiao:0,desbloqueio:4,comportamento:'foge quando cercado',recompensas:{wood100:2,xp20:1}},
-    {id:'toca',nome:'Toca de lobos',faccao:'feras',dificuldade:1,tropas:{lobo:25},regiao:0,desbloqueio:4,comportamento:'ataca quem se aproxima',recompensas:{food100:3}},
-    {id:'acampamento',nome:'Acampamento de guerra',faccao:'orcs',dificuldade:2,tropas:{guerreiro:60,arqueiro:30},regiao:1,desbloqueio:8,comportamento:'saqueia caravanas',recompensas:{wood500:1,stone250:1,speed300:2}},
-    {id:'fortaleza',nome:'Fortaleza ocupada',faccao:'orcs',dificuldade:4,tropas:{guerreiro:200,arqueiro:120,ogro:6,chefe:1},regiao:2,desbloqueio:15,comportamento:'exige ataque conjunto',recompensas:{wood2500:1,iron625:1,speed3600:1,mat3:2}},
+    {id:'posto',nome:'Posto de batedores',plural:'postos de batedores',faccao:'orcs',regiao:0,lema:'Quatro estacas e olhos demais.',tropa:'batedores'},
+    {id:'toca',nome:'Toca de lobos',plural:'tocas de lobos',faccao:'feras',regiao:0,lema:'O bando inteiro, e de barriga vazia.',tropa:'lobos'},
+    {id:'acampamento',nome:'Acampamento de guerra',plural:'acampamentos de guerra',faccao:'orcs',regiao:1,lema:'Saqueia caravanas e divide à noite.',tropa:'guerreiros'},
+    {id:'fortaleza',nome:'Fortaleza ocupada',plural:'fortalezas ocupadas',faccao:'orcs',regiao:2,lema:'Muro nosso, bandeira deles.',tropa:'guarnição orc'},
   ],
 }

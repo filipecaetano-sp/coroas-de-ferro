@@ -1,6 +1,6 @@
 let inventoryCategory='Todos', inventoryOwned=true, inventoryJob=null,inventorySelection=null
 // Categorias da mochila; VIP só aparece quando há item dessa categoria no catálogo.
-const itemGrupos={Recursos:['Recursos'],Aceleradores:['Aceleradores'],'Proteção':['Proteção'],VIP:['VIP'],Militar:['Recrutamento','Comandantes','Equipamentos'],Especiais:['Materiais','Baús','Bônus','Teletransporte']}
+const itemGrupos={Recursos:['Recursos'],Vigor:['Vigor'],Aceleradores:['Aceleradores'],'Proteção':['Proteção'],VIP:['VIP'],Militar:['Recrutamento','Comandantes','Equipamentos'],Especiais:['Materiais','Troféus','Baús','Bônus','Teletransporte']}
 const itemNoGrupo=(d,c)=>c==='Todos'||(itemGrupos[c]||[c]).includes(d.category)
 const itemCategories=['Todos',...Object.keys(itemGrupos).filter(c=>c!=='VIP'||itemCatalog.some(d=>d.category==='VIP'))]
 const itemRarities={common:'Comum',uncommon:'Incomum',rare:'Raro',epic:'Épico',legendary:'Lendário'}

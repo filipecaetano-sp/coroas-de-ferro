@@ -1,4 +1,4 @@
-# Tabelas de progressão (regras 2026-12-26.2)
+# Tabelas de progressão (regras 2026-12-26.3)
 
 Geradas por `ferramentas/tabelas.js` a partir do motor. Custos e tempos vêm de `economy.ts` (dados públicos de referência, estimativas e ajustes próprios separados lá).
 
@@ -856,7 +856,7 @@ Liberada no castelo 7 · até 1 unidade. Concede desejos e oferendas.
 | Cavalaria | 19 | 5 | 44 | 1.6 | 17 | 9 mad, 14 com, 3 fer | 6 s | 2 | 3 mad, 5 com, 1 fer |
 | Cerco | 21 | 4 | 48 | 0.6 | 26 | 14 mad, 10 com, 4 ped, 5 fer | 7 s | 2 | 5 mad, 3 com, 2 ped, 2 fer |
 
-## Itens (51)
+## Itens (59)
 
 | ID | Nome | Categoria | Raridade | Tipo | Quantidade | Empilha | Limite | Validade | Origem | Efeito |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -904,6 +904,14 @@ Liberada no castelo 7 · até 1 unidade. Concede desejos e oferendas.
 | mat3 | Aço de guerra | Materiais | rare | material | — | sim | 100.000 | sem validade | poço dos desejos, contratos da taverna | Material raro de forja. |
 | mat4 | Gema do reino | Materiais | epic | material | — | sim | 100.000 | sem validade | poço dos desejos, contratos da taverna | Material épico de forja. |
 | mat5 | Relíquia antiga | Materiais | legendary | material | — | sim | 100.000 | sem validade | poço dos desejos, contratos da taverna | Material lendário de forja. |
+| presa | Presa de lobo | Troféus | common | trofeu | — | sim | 100.000 | sem validade |  | Arrancada de lobos e tocas. Troque no Pavilhão de caça. |
+| insignia | Insígnia de clã | Troféus | uncommon | trofeu | — | sim | 100.000 | sem validade |  | Osso e ferro com a marca de uma tribo orc. Troque no Pavilhão de caça. |
+| runa | Runa de granito | Troféus | epic | trofeu | — | sim | 100.000 | sem validade |  | Lasca da pele de um gigante, ainda morna. Só sai do Gigante de granito. |
+| cinza | Brasa do Rei | Troféus | legendary | trofeu | — | sim | 100.000 | sem validade |  | Brasa da coroa partida, que não apaga. Só sai do Rei das Cinzas. |
+| vigor10 | Caldo de campanha · 10 | Vigor | uncommon | vigor | 10 | sim | 100.000 | sem validade |  | Repõe 10 pontos de vigor. |
+| vigor25 | Tônico do caçador · 25 | Vigor | rare | vigor | 25 | sim | 100.000 | sem validade |  | Repõe 25 pontos de vigor. |
+| vigor50 | Elixir de vigor · 50 | Vigor | epic | vigor | 50 | sim | 100.000 | sem validade |  | Repõe 50 pontos de vigor. |
+| vigor100 | Fôlego do campeão · 100 | Vigor | legendary | vigor | 100 | sim | 100.000 | sem validade |  | Repõe 100 pontos de vigor. |
 | buffProd8 | Bênção da Colheita · 8 h | Bônus | rare | buff | 28800 | sim | 100.000 | sem validade | presente diário, loja da aliança | Produção 25% maior por 8 horas. Usos repetidos somam duração, até 72 horas. |
 | buffAtk1 | Estandarte de Guerra · 1 h | Bônus | rare | buff | 3600 | sim | 100.000 | sem validade | presente diário, loja da aliança | Ataque 10% maior por 1 hora. Usos repetidos somam duração, até 12 horas. |
 | buffDef4 | Juramento da Guarda · 4 h | Bônus | rare | buff | 14400 | sim | 100.000 | sem validade | presente diário, loja da aliança | Defesa 10% maior por 4 horas. Usos repetidos somam duração, até 24 horas. |
@@ -914,4 +922,11 @@ Liberada no castelo 7 · até 1 unidade. Concede desejos e oferendas.
 
 ## Alertas automáticos de progressão
 
-Nenhum.
+- Item presa: sem origem no jogo
+- Item insignia: sem origem no jogo
+- Item runa: sem origem no jogo
+- Item cinza: sem origem no jogo
+- Item vigor10: sem origem no jogo
+- Item vigor25: sem origem no jogo
+- Item vigor50: sem origem no jogo
+- Item vigor100: sem origem no jogo

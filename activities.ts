@@ -13,10 +13,10 @@ const dailyTasks=[
 ] as const
 const dailyMilestones=[20,50,75]
 const weeklyEvents=[
-  {title:'Colheita do vale',detail:'Recolha recursos produzidos na cidade.',task:0,goals:[2000,6000,12000],art:'hud_wood'},
-  {title:'Treinamento de soldados',detail:'Treine ou cure soldados.',task:2,goals:[100,250,500],art:'infantaria'},
-  {title:'Rotas do reino',detail:'Conclua expedições e traga suas tropas de volta.',task:4,goals:[4,10,20],art:'item_march25'},
-  {title:'Bandeiras do vale',detail:'Vença batalhas e conclua o retorno.',task:5,goals:[2,5,10],art:'item_sword'}
+  {title:'Colheita do vale',detail:'Recolha recursos produzidos na cidade.',task:0,goals:[2000,6000,12000],art:'evento_colheita'},
+  {title:'Treinamento de soldados',detail:'Treine ou cure soldados.',task:2,goals:[100,250,500],art:'evento_treinamento'},
+  {title:'Rotas do reino',detail:'Conclua expedições e traga suas tropas de volta.',task:4,goals:[4,10,20],art:'evento_rotas'},
+  {title:'Bandeiras do vale',detail:'Vença batalhas e conclua o retorno.',task:5,goals:[2,5,10],art:'evento_bandeiras'}
 ]
 const dailyPrizes=[{wood100:1,food100:1},{speed300:1,stone50:1},{supplies:1,xp20:1}]
 const weeklyPrizes=[{wood500:1,food500:1},{build900:1,train900:1},{royal:1,speed3600:1}]

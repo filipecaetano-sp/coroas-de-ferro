@@ -1,5 +1,19 @@
 # Progresso do plano mestre
 
+## Integração artística, vigor e caçadas (2026-12-26, 0.67.0, versionCode 70)
+- **Arte:** as 152 imagens do pacote recebido estão em uso (retratos, conquistas, títulos, formações, medalhões, eventos, capítulos, tropas, patentes, VIP, criaturas, covis, marca e ícone do aplicativo); oito
+  ícones de poções e troféus foram feitos aqui. Quatro troféus novos em Blender.
+- **Castelo:** quarenta aparências na cidade, na prévia e no mapa, montadas por receita (`castelo-arte.js`), com prévia do próximo nível e transformação.
+- **Vigor** (`vigor.ts`): 100 pontos, 1 a cada 5 min, só para caçar; indicador junto do retrato, painel e poções.
+- **Caçadas** (`cacadas.ts`): seis espécies e quatro covis no mapa, dois chefes do reino com vida única, fases, assalto conjunto e partilha por dano; invasão orc, contratos, desafio da semana, bestiário e troca de
+  troféus. Rivais caçam pelas mesmas regras.
+- **Luta à vista** no mapa: posições, golpes, projéteis, feridos, fuga e queda do chefe (`cacada-arte.js`).
+- **Sir Aldric** apresenta caçadas, vigor, invasão e chefes, e conta quatro lendas novas; três tópicos novos na ajuda.
+- **Sons:** 13 novos (43 no total), entre eles chuva, aves e feira.
+- **Corrigido no servidor local:** criaturas feridas e chefes não chegavam à visão de cada conta.
+- Regras `2026-12-26.3`. Save: `schema` 3, lotes iguais, campos novos opcionais (`SAVES.md`).
+- Testes e medições em `TESTES_0.67.0.md`. Não testado: aparelho real, áudio ouvido por alguém, multiplayer online. APK não gerado.
+
 ## Auditoria, correções e progressão de longo prazo (2026-12-26, 0.66.0, versionCode 69)
 - **Economia:** curva própria de custo e tempo, estoque dos pontos por recurso e nível, tudo em tabelas ajustáveis; simulação de jogador casual e ativo em `ferramentas/progressao.js` (`BALANCEAMENTO.md`).
 - **Agenda de obras** (`agenda.ts`): com as filas ocupadas, a próxima melhoria fica paga e começa sozinha, também com o jogo fechado.

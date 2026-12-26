@@ -89,6 +89,54 @@
    "uso": "Ambiente da cidade e do reino, fogueiras e canteiros",
    "verificacao": "Sintetizado por assets/sons/montar.py",
    "atribuicaoObrigatoria": false
+  },
+  {
+   "titulo": "Soft Rain Loop",
+   "autor": "_lynks (Freesound)",
+   "licenca": "CC0 1.0 (declarada)",
+   "link": "https://freesound.org/people/_lynks/sounds/595717/",
+   "arquivos": [
+    "ambiente_chuva.ogg"
+   ],
+   "uso": "Chuva na cidade e no mapa",
+   "verificacao": "Origem e licença como declaradas no LEIA-ME do pacote de arte recebido em 2026-12-26. A página do Freesound não abriu neste ambiente; falta conferir",
+   "atribuicaoObrigatoria": false
+  },
+  {
+   "titulo": "Morning Birdsong and Distant Dog Bark in the Park",
+   "autor": "WhisperingEarth (Freesound)",
+   "licenca": "CC0 1.0 (declarada)",
+   "link": "https://freesound.org/people/WhisperingEarth/sounds/799143/",
+   "arquivos": [
+    "ambiente_aves.ogg"
+   ],
+   "uso": "Aves de dia, perto das árvores",
+   "verificacao": "Origem e licença como declaradas no LEIA-ME do pacote de arte recebido em 2026-12-26. A página do Freesound não abriu neste ambiente; falta conferir",
+   "atribuicaoObrigatoria": false
+  },
+  {
+   "titulo": "Indoor Market crowd",
+   "autor": "mrrap4food (Freesound)",
+   "licenca": "CC0 1.0 (declarada)",
+   "link": "https://freesound.org/people/mrrap4food/sounds/619072/",
+   "arquivos": [
+    "ambiente_feira.ogg"
+   ],
+   "uso": "Movimento da praça da cidade reconstruída",
+   "verificacao": "Origem e licença como declaradas no LEIA-ME do pacote de arte recebido em 2026-12-26. A página do Freesound não abriu neste ambiente; falta conferir",
+   "atribuicaoObrigatoria": false
+  },
+  {
+   "titulo": "Vozes das criaturas, flechas, golpes e poções",
+   "autor": "Coroas de Ferro",
+   "licenca": "Obra própria",
+   "link": "",
+   "arquivos": [
+    "criaturas próprias"
+   ],
+   "uso": "Caçadas, chefes e itens de vigor",
+   "verificacao": "Síntese em montar.py; nenhuma gravação de terceiros",
+   "atribuicaoObrigatoria": false
   }
  ]
 }

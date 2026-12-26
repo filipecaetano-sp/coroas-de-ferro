@@ -35,7 +35,7 @@ for(const d of itemCatalog){
   if(d.mode==='inicial'){w=pioneerWorld(100000);ensureLayout(w);adm(w,{action:'item',item:d.id,n:3})}
   const extra=preparar(w,d),antes=itemCount(w,d.id),foto=sem(w),cid='uso-'+d.id
   const r=run(w,'useItem',{item:d.id,n:1,...extra},false,cid)
-  if(d.kind==='material'){
+  if(['material','trofeu'].includes(d.kind)){
     assert.equal(r.error,'ITEM_TARGET',d.id);assert.equal(itemCount(w,d.id),antes,d.id);recusados.push(d.id);continue
   }
   assert.equal(r.error,undefined,d.id+' '+r.error)

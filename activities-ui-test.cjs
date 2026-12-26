@@ -3,7 +3,7 @@ const c=vm.createContext({structuredClone,console,window:{}})
 vm.runInContext(fs.readFileSync('core.js','utf8')+`
 let s=pioneerWorld(100000), panel, html
 const esc=String, portrait=(id,cls)=>'<img data-sprite="'+id+'" class="'+cls+'">',btn=(title,a,cls='')=>'<button class="'+cls+'" data-command="'+a+'">'+title+'</button>',go=(title,a)=>btn(title,a,'go'),secs=n=>Math.ceil(n/1000)+' s',render=()=>{html=panel()[1]},show=fn=>{panel=fn;render()},animateCards=()=>{}
-`+fs.readFileSync('activities-ui.js','utf8'),c)
+`+fs.readFileSync('cacada-ui.js','utf8').match(/^const cacaLiberada=.*$/m)[0]+'\n'+fs.readFileSync('activities-ui.js','utf8'),c)
 const run=x=>vm.runInContext(x,c)
 run('activityUI()')
 assert.match(run('html'),/Tarefas diárias/)

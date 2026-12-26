@@ -17,7 +17,8 @@ if (HOOK) {
 // Módulo do motor -> testes além de <módulo>-test.js. BASE roda em qualquer mudança de motor.
 const BASE = ['invariants', 'lotes', 'economy', 'war', 'gameplay']
 const EXTRAS = {
-  rules: ['balance', 'progression', 'requisitos', 'coleta'], catalog: ['units', 'unlock'], economy: ['bonus', 'balance', 'requisitos'], lotes: ['unlock'],
+  vigor: ['cacadas'], cacadas: ['conselheiro', 'time', 'inventory'], relevo: ['cacadas'],
+  rules: ['balance', 'progression', 'requisitos', 'coleta', 'cacadas'], catalog: ['units', 'unlock'], economy: ['bonus', 'balance', 'requisitos'], lotes: ['unlock'],
   war: ['military', 'march-stock', 'marchas-concorrencia', 'protection', 'spy'], alliances: ['alliance', 'ally', 'pact'],
   capital: ['capital-dominio', 'imperial'], inventory: ['items', 'item-revision'], strategy: ['study', 'tree'],
   military: ['units'], combat: ['military', 'units'], 'realm-ai': ['ai', 'rivals', 'world-sim'], owner: ['admin'],
@@ -25,7 +26,7 @@ const EXTRAS = {
   mapa: ['map'], relocation: ['teleporte'], domain: ['agenda', 'correcoes66', 'fluxo', 'time', 'fuzz'], recovery: ['recovery-fuzz'],
   commands: ['audit', 'fuzz', 'assist'], perfil: ['story'], jornada: ['story', 'perfil'], story: ['perfil', 'conselheiro'], coleta: ['march-stock', 'marchas-concorrencia', 'spy'], conselheiro: ['story'], gateway: ['recovery', 'recovery-fuzz'], frontier: ['realm'],
 }
-const SALVAMENTO = ['agenda', 'catalog', 'economy', 'lotes', 'domain', 'recovery', 'gateway', 'structures', 'inventory', 'entities', 'story', 'perfil']
+const SALVAMENTO = ['vigor', 'cacadas', 'agenda', 'catalog', 'economy', 'lotes', 'domain', 'recovery', 'gateway', 'structures', 'inventory', 'entities', 'story', 'perfil']
 
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'))
 const alterados = (args.length ? args : execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=all'], { encoding: 'utf8' })

@@ -84,11 +84,13 @@ async def quadro(b):
 
 async def antigos(b):
     p=await pagina(b,360,740)
+    # O desvio de relógio é zerado antes de a página nova correr e com a antiga já fechada: ela ainda corre enquanto grava e o escreveria de volta.
+    await p.add_init_script("if(location.protocol==='file:'){delete localStorage.clockSkew}")
     # Partidas gravadas com data futura: o jogo não volta no tempo, então marcha, treino e obra em curso continuam em curso ao abrir (o desvio do save anterior é zerado).
-    for nome in ('save-063','save-063-cheia','save-064','save-064-cheia','save-065','save-065-cheia','save-062-cheia'):
+    for nome in ('save-063','save-063-cheia','save-064','save-064-cheia','save-065','save-065-cheia','save-066','save-066-cheia','save-062-cheia'):
         dado=base64.b64encode((RAIZ/'ferramentas/fixtures'/(nome+'.json.gz')).read_bytes()).decode()
-        r=await p.evaluate('''async d=>{const t=await new Response(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),w=JSON.parse(t);delete localStorage.clockSkew;w.savedAt=Date.now();const db=await gateway.db;await new Promise(r=>{const x=db.transaction('data','readwrite');x.objectStore('data').put(w,'world');x.objectStore('data').put(w,'backup');x.oncomplete=r});return [w.levels,w.layout,w.army,w.jobs.filter(j=>j.a).reduce((n,j)=>n+j.a.reduce((x,y)=>x+y,0),0)]}''',dado)
-        await recarrega(p);n=await p.evaluate("[s.levels,s.layout,s.army,s.jobs.filter(j=>j.a).reduce((n,j)=>n+sum(j.a),0)]")
+        r=await p.evaluate('''async d=>{const t=await new Response(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),w=JSON.parse(t);w.savedAt=Date.now();const db=await gateway.db;await new Promise(r=>{const x=db.transaction('data','readwrite');x.objectStore('data').put(w,'world');x.objectStore('data').put(w,'backup');x.oncomplete=r});return [w.levels,w.layout,w.army,w.jobs.filter(j=>j.a).reduce((n,j)=>n+j.a.reduce((x,y)=>x+y,0),0)]}''',dado)
+        await p.goto('about:blank');await recarrega(p);n=await p.evaluate("[s.levels,s.layout,s.army,s.jobs.filter(j=>j.a).reduce((n,j)=>n+sum(j.a),0)]")
         k=len(r[0]);ok(nome+' abre com os mesmos níveis, lotes e tropas',n[0][:k]==r[0] and (r[1] is None or n[1][:len(r[1])]==r[1]) and n[2]==r[2] and n[3]==r[3],[n[2:],r[2:]])
         v=await p.evaluate("(()=>{const v=vipView(s);return [v.nivel,v.pontos,v.ativo,v.restante>0]})()");ok(nome+' VIP no formato novo',v[0]>=1 and v[1]>=0 and v[2]==v[3],v)
         await p.evaluate("vipTela()");ok(nome+' tela VIP',await p.locator('.vip-ativacao').count()==1);await p.evaluate("closeAll()")

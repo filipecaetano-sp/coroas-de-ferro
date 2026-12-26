@@ -92,13 +92,20 @@ function copaArte(n){
   const m=a.createRadialGradient(R,R*.96,r*.35,R,R*.96,r*1.07);m.addColorStop(0,'#000');m.addColorStop(.7,'#000c');m.addColorStop(1,'#0000');a.globalCompositeOperation='destination-in';a.fillStyle=m;a.fillRect(0,0,R*2,R*2)
   copas.set(n,c);return c
 }
+// Copa encostada numa construção fica parada: o recorte levaria junto um pedaço da torre ou cobriria o que foi erguido depois.
+let copaChave='',copaSolta=[]
+function copasLivres(){
+  if(copaChave===cityKey)return
+  copaChave=cityKey;copas.clear();const obras=cityItems.filter(k=>k.art&&k.w)
+  copaSolta=CITY_COPAS.map(([x,y,r])=>!obras.some(k=>x+r>k.x-k.w*.46&&x-r<k.x+k.w*.46&&y+r>k.y-k.h*.98&&y-r<k.y))
+}
 function vidaPaisagem(q){
   vidaStats.copas=vidaStats.folhas=vidaStats.luzes=0
   if(!q.copas||cenaAgil||z<.36)return
-  let nova=0,copasNaTela=0,folhas=0;const v=vento()
+  copasLivres();let nova=0,copasNaTela=0,folhas=0;const v=vento()
   for(let n=0;n<CITY_COPAS.length;n++){
     const [x,y,r,outono]=CITY_COPAS[n];if(!onCamera(x,y,r))continue
-    if(copasNaTela<q.copas){
+    if(copasNaTela<q.copas&&copaSolta[n]){
       if(!copas.has(n)&&nova++)continue
       const c=copaArte(n);if(c){copasNaTela++;const R=r*1.08,k=(.030*Math.sin(time/(1150+300*fase(n))+n)+.012*Math.sin(time/470+n*2))*v;g.save();g.transform(1,0,-k,1,k*(y+r),0);g.drawImage(c,x-R,y-R,R*2,R*2);g.restore()}
     }

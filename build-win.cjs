@@ -6,7 +6,8 @@
 const fs = require('node:fs'), path = require('node:path'), { execFileSync } = require('node:child_process')
 process.chdir(__dirname)
 const le = f => fs.readFileSync(f, 'utf8'), roda = f => { console.log('[build] ' + f); execFileSync(process.execPath, [f], { stdio: 'inherit' }) }
-const HTML = 'Coroas-de-Ferro.html', TEX = 'out/textures.js', GEO = 'out/geography.js'
+const HTML = 'Coroas-de-Ferro.html', TEX = 'out/textures.js', GEO = 'out/geography.js', SONS = 'sons-dados.js'
+// Texturas e sons vão no primeiro script, que se retira da página: o texto deles não fica preso no documento.
 const CORTE = '\ndocument.currentScript.remove();\n</script>\n<script>\n"use strict";\n'
 const ordem = JSON.parse(le('build.sh').match(/for f in (\[[^\]]+\])/)[1].replaceAll("'", '"'))
 
@@ -17,12 +18,13 @@ else if (!fs.existsSync(TEX) || !fs.existsSync(GEO)) {
   const fim = h.indexOf('\n' + le(ordem[ordem.indexOf(GEO) + 1]).slice(0, 80), g)
   if (t < 0 || c < 0 || g < 0 || fim < 0) throw Error('Não consegui extrair as texturas do HTML; use --pack.')
   fs.mkdirSync('out', { recursive: true })
-  fs.writeFileSync(TEX, h.slice(t, c)); fs.writeFileSync(GEO, h.slice(g, fim))
+  const som = h.indexOf('\n// Gerado por assets/sons/', t)
+  fs.writeFileSync(TEX, h.slice(t, som > 0 && som < c ? som : c)); fs.writeFileSync(GEO, h.slice(g, fim))
   console.log('[build] texturas e geografia extraídas de ' + HTML + ' (arte alterada em assets/ exige --pack)')
 }
 const html = le('index.html').replace('/*FONTES*/', () => le('fontes.css')).replace('/*MENUSTYLE*/', () => le('menu.css'))
-  .replace('/*SPLASH*/', () => '#loading .ld-arte{background-image:url(data:image/webp;base64,' + fs.readFileSync('assets/narrativa/splash.webp').toString('base64') + ')}')
-  .replace('/*GAME*/', () => le(TEX) + CORTE + ordem.map(le).join('\n'))
+  .replace('/*SPLASH*/', () => '#loading .ld-arte{background-image:url(data:image/webp;base64,' + fs.readFileSync('assets/narrativa/splash.webp').toString('base64') + ')}.ld-marca .brasao{background-image:url(data:image/webp;base64,' + fs.readFileSync('assets/narrativa/logo.webp').toString('base64') + ')}')
+  .replace('/*GAME*/', () => le(TEX) + '\n' + le(SONS) + CORTE + ordem.map(le).join('\n'))
 fs.writeFileSync(HTML, html)
 console.log('[ok] ' + HTML + ' sha256 ' + require('node:crypto').createHash('sha256').update(html).digest('hex'))
 if (!process.argv.includes('--no-tests')) for (const t of ['lotes-test.js', 'economy-test.js', 'pioneer-test.js', 'war-test.js', 'frontier-test.js']) {

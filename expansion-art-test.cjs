@@ -20,8 +20,8 @@ const FORA0=require('./arte-fora.cjs')
 for(const id of Object.keys(sources))assert.ok(!/^(muro_|torre_\d|portao_[123]$)/.test(id)&&!FORA0.test(id),'arte antiga no pacote: '+id)
 assert.equal(Object.keys(sources).filter(id=>/^cidade_\d_\d$/.test(id)).length,30);assert.ok(sources.cidade_geral&&sources.cidade_prof&&sources.cidade_fx);assert.equal(Object.keys(sources).filter(id=>/^decor_\d+$/.test(id)).length,12)
 const FORA=require('./arte-fora.cjs');for(const id of [...expected])if(FORA.test(id)){assert.ok(!sources[id]);expected.delete(id)}
-// O rosto de Dinis é o de Sir Aldric: o reino do jogo usa elmo e o retrato avulso saiu do pacote.
-assert.ok(!sources.portrait_dinis);expected.delete('portrait_dinis')
+// Desde a 0.67.0 Dinis tem rosto próprio (a arte antiga dele era a de Sir Aldric); o retrato do atlas foi trocado.
+assert.ok(sources.portrait_dinis&&sources.portrait_dinis!==sources.aldric_neutro)
 for(const id of expected){
  assert.ok(sources[id],id)
  assert.equal(Buffer.from(sources[id].split(',')[1],'base64').subarray(0,4).toString(),'RIFF')
@@ -33,7 +33,7 @@ assert.equal(run('worldArt(4,1)'),'acampamento');use(run('worldArt(4,5)'))
 for(let i=0;i<3;i++){use(run('officerArt['+i+']'));use(run('crestArt('+i+')'))}
 for(let i=0;i<10;i++){const id=run('hudIcons['+i+']');assert.ok(sources[id],id);if(expected.has(id))use(id)}
 use(run('governorArt(s.base)'))
-for(let i=0;i<12;i++){const id=run('governorArt(seats['+i+'])');if(id==='elmo_1'){assert.equal(run('rivals['+i+']'),'Dinis');assert.ok(sources[id])}else use(id)}
+for(let i=0;i<12;i++){const id=run('governorArt(seats['+i+'])');use(id)}
 for(const a of ['gather','scout','raid','assist'])use(run('marchArt({action:'+JSON.stringify(a)+'})'))
 for(let i=0;i<4;i++)use(run('marchArt({a:[0,0,0,0].map((v,k)=>k==='+i+'?10:0)})'))
 assert.equal(run('progress=.1;constructionStage({i:1},0)'),'arq_serraria_obra_1')
@@ -43,5 +43,5 @@ assert.equal(run('progress=.9;constructionStage({i:1},0)'),'pronto')
 assert.equal(run('progress=.5;constructionStage({i:0},0)'),'work_castelo_2')
 const code=['art.js','ui.js','region.js','ambience.js','menu-ui.js','activities-ui.js','sprites.js'].concat('cidade.js').map(f=>fs.readFileSync(f,'utf8')).join('\n')
 for(const id of expected)if(!used.has(id)&&!['stage_foundation','stage_timber','stage_stone','worker_mason','hud_power','hud_mail','hud_army','hud_city','hud_kingdom','hud_bag','hud_alliance','hud_settings','hud_quest','hud_events','hud_event','hud_build','hud_queue','hud_map'].includes(id))assert.ok(code.includes("'"+id+"'"),'Unwired art: '+id)
-assert.ok(fs.readFileSync('cache.js','utf8').includes("GAME_BUILD='0.66.0'")&&fs.readFileSync('android/AndroidManifest.xml','utf8').includes('versionName="0.66.0"'))
+assert.ok(fs.readFileSync('cache.js','utf8').includes("GAME_BUILD='0.67.0'")&&fs.readFileSync('android/AndroidManifest.xml','utf8').includes('versionName="0.67.0"'))
 console.log('64 legacy assets validated, resource tiers, 16 portraits, 8 march types, construction stages and finite classic castle sizing OK')

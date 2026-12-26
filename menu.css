@@ -687,7 +687,7 @@ button.perigo{color:#fff0e4;border:1px solid #d98a6a;background:linear-gradient(
 .ld-arte.nova{animation:ld-surge .5s ease both}
 @keyframes ld-surge{from{opacity:0}}
 .ld-marca{position:absolute;left:0;right:0;top:max(7%,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;text-align:center}
-.ld-marca .brasao{width:92px;height:98px;margin-bottom:6px}
+.ld-marca .brasao{width:104px;height:126px;margin-bottom:6px;background:center/contain no-repeat;filter:drop-shadow(0 6px 10px #000a)}
 .ld-marca strong{font:700 34px/1.1 "Coroas Serifa",Georgia,"Times New Roman",serif;letter-spacing:1px;background:linear-gradient(180deg,#fff0c4,#e3b766 55%,#a77830);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ld-marca em{font-size:13px;letter-spacing:4px;text-transform:uppercase;font-style:normal;color:#e8d5ac;text-shadow:0 1px 3px #000;margin-top:4px}
 .ld-pe{position:absolute;left:24px;right:24px;bottom:calc(26px + env(safe-area-inset-bottom));max-width:460px;margin:auto}
@@ -699,7 +699,7 @@ button.perigo{color:#fff0e4;border:1px solid #d98a6a;background:linear-gradient(
 .ld-acoes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .ld-acoes button{font-family:var(--texto)}
 .ld-acoes .go{color:#271a0c;border:1px solid #f6d898;background:linear-gradient(165deg,#ffe3a1,#e0af59 52%,#b17d30);box-shadow:inset 0 1px 1px #fff6d1;font-weight:800}
-@media (max-height:700px){.ld-marca .brasao{width:68px;height:72px}.ld-marca strong{font-size:28px}}
+@media (max-height:700px){.ld-marca .brasao{width:78px;height:94px}.ld-marca strong{font-size:28px}}
 .brasao{width:86px;height:94px}
 body.cinema header,body.cinema footer,body.cinema #tasks,body.cinema #region,body.cinema #settlement,body.cinema #map-labels{visibility:hidden}
 
@@ -903,9 +903,9 @@ aside .usa-item{display:flex;align-items:center;justify-content:center;gap:8px;b
 footer .com-presente{position:relative}
 footer .co-marca{left:8px;top:5px;z-index:2;display:block}
 /* O seletor geral de svg tem mais peso que uma classe: por isso o tipo entra aqui. */
-svg.vip-hud:not(.chart){width:32px;height:32px;margin:0}
-svg.vip-grande:not(.chart){width:104px;height:104px;margin:0;flex:none}
-svg.vip-mini:not(.chart){width:40px;height:40px;margin:0;flex:none}
+
+.vip-arte.vip-grande{width:104px;height:104px;margin:0;flex:none}
+.vip-arte.vip-mini{width:40px;height:40px;margin:0;flex:none}
 .vip-topo{display:flex;gap:14px;align-items:center;padding:10px;border:1px solid #a88d5277;border-radius:10px;background:#00000033}
 .vip-topo>div{flex:1;min-width:0;display:grid;gap:4px}
 .vip-topo b{font:700 24px "Coroas Serifa",Georgia,serif;color:var(--gold)}
@@ -1119,7 +1119,7 @@ canvas.redoma-cupula{position:absolute;inset:auto;left:0;top:0;width:380px;heigh
 .vip-grupo .vip-lista{margin:0}.vip-grupo .vip-lista li{padding:7px 0;border-bottom-color:#7c5f3344}.vip-grupo .vip-lista li:last-child{border-bottom:0}
 .vip-grupo.parado{border-style:dashed}.vip-grupo.parado .vip-lista{opacity:.55}
 .vip-lista li b{white-space:nowrap}.vip-lista li.menos b{color:#ffb79c}
-.vip-selo.inativo{border-color:#6d6452;color:#b9ae95;background:linear-gradient(#2a2720,#15130e)}.vip-selo.inativo svg{filter:grayscale(1) brightness(.8)}
+.vip-selo.inativo{border-color:#6d6452;color:#b9ae95;background:linear-gradient(#2a2720,#15130e)}.vip-selo.inativo .vip-arte{filter:grayscale(1) brightness(.8)}
 /* Anúncios de progresso: uma faixa por vez, fora do caminho do dedo */
 .anuncio{position:fixed;left:50%;top:calc(116px + env(safe-area-inset-top,0px));transform:translate(-50%,0);z-index:60;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(344px,calc(100vw - 118px));padding:9px 18px 10px;color:var(--ouro-claro,#ffe9b8);text-align:center;background:linear-gradient(90deg,transparent,#17100ae8 9%,#17100af2 91%,transparent);border-image:linear-gradient(90deg,transparent,#d9b064 22%,#fff0c4 50%,#d9b064 78%,transparent) 1;border-style:solid;border-width:1px 0}
 .an-corpo{display:flex;align-items:center;justify-content:center;gap:11px;text-align:left}
@@ -1190,3 +1190,75 @@ body.reduced-motion .al-balao{animation:none}
 .troca-fila .troca-op.on{border:2px solid #dfbe6a;background:#3a4b2c;color:#fff1cf}
 .troca input[type=range]{width:100%;min-height:36px;margin:4px 0}#trocaResumo{margin:0;text-align:center}
 .campaign-target button{max-width:none!important;padding:8px 5px!important;white-space:nowrap!important}
+/* Caçadas: vigor, alvo, busca e pavilhão. */
+.vigor-hud{position:absolute;left:3px;top:95px;z-index:2;display:flex!important;flex-direction:row!important;align-items:center;gap:0;width:76px;min-height:24px!important;height:24px;padding:0!important;border:0;background:none;box-shadow:none}
+.vigor-hud:before{content:"";position:absolute;inset:-9px -4px -11px 0}
+.vigor-hud img{position:relative;z-index:1;width:26px;height:26px;margin:0 -9px 0 0;flex:none;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+.vg-trilho{position:relative;flex:1;height:14px;overflow:hidden;border:1px solid #a17a3c;border-radius:0 7px 7px 0;background:#0d0b08e6;box-shadow:0 1px 3px #000a}
+.vg-trilho i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#a8d06a,#5f8f33 55%,#3c611f)}
+.vg-trilho b{position:relative;display:block;padding-left:7px;font:700 11px/12px var(--texto);font-variant-numeric:tabular-nums;color:#fff7de;text-shadow:0 1px 1px #000,0 0 2px #000;text-align:center}
+.vigor-hud.cheio .vg-trilho{border-color:#e6c877}.vigor-hud.vazio .vg-trilho i{background:linear-gradient(#d98a4a,#8d3f1d)}
+.vg-topo{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #a1804b;border-radius:10px;background:linear-gradient(120deg,#33401fe6,#17170ee6)}
+.vg-arte{width:74px;height:74px;object-fit:contain;flex:none;margin:0}.vg-topo>div{flex:1;min-width:0}.vg-topo small{display:block;margin:0 0 6px;color:#d5cfae}
+.vg-barra{position:relative;height:24px;overflow:hidden;border:1px solid #c19a52;border-radius:12px;background:#0d0b08}
+.vg-barra i,.vg-barra em{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(#b5dc72,#6d9e3a 55%,#416822)}.vg-barra em{background:repeating-linear-gradient(120deg,#c79a3c 0 6px,#8d6a26 6px 12px);opacity:.75}
+.vg-barra.extra{border-color:#ffe19a;box-shadow:0 0 0 1px #e8b64c88}.vg-barra b{position:relative;display:block;text-align:center;font:700 13px/22px var(--texto);color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.vg-topo .vg-nota{margin:6px 0 0}.vg-item{width:48px;height:48px;object-fit:contain;margin:0;flex:none}.mi-acao small{display:block;margin:4px 0 0;text-align:center;font-size:11px}
+.vg-fontes{margin:6px 0 10px;padding:0 0 0 18px;font-size:13.5px;line-height:1.5;color:#e2d8bb;text-align:left}
+.cc-topo{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid #8d6a3a;border-radius:10px;background:radial-gradient(ellipse at 20% 60%,#6b3a1ecc,transparent 62%),linear-gradient(120deg,#2b1c12f2,#15100bf2);text-align:left}
+.cc-topo.chefe{border-color:#d99a42;background:radial-gradient(ellipse at 20% 60%,#8c2a14cc,transparent 64%),linear-gradient(120deg,#31120df2,#140c09f2)}
+.cc-topo .cc-arte{width:132px;height:132px;object-fit:contain;flex:none;margin:0;filter:drop-shadow(0 6px 5px #000a)}.cc-topo.chefe .cc-arte{width:148px;height:148px}
+.cc-topo>div{flex:1;min-width:0}.cc-topo small{display:block;margin:0;color:#d3bd90}.cc-topo strong{display:block;font:700 21px/1.2 "Coroas Serifa",Georgia,serif;color:#ffe2a4}.cc-topo em{display:block;margin-top:6px;font-size:13px;line-height:1.35;color:#e9dcc0}
+.cc-vida{position:relative;height:18px;margin:6px 0 0;overflow:hidden;border:1px solid #a4583e;border-radius:4px;background:#1b0a07}.cc-vida i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#d4583c,#9c2d1d 55%,#6b1a11)}
+.cc-vida b{position:relative;z-index:1;display:block;text-align:center;font:700 11.5px/16px var(--texto);font-variant-numeric:tabular-nums;color:#fff1dc;text-shadow:0 1px 2px #000}
+.cc-vida.chefe:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.3% - 1px),#f0c878 calc(33.3% - 1px) calc(33.3% + 1px),transparent calc(33.3% + 1px) calc(66.6% - 1px),#f0c878 calc(66.6% - 1px) calc(66.6% + 1px),transparent calc(66.6% + 1px))}
+.cc-fases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0}.cc-fases div{padding:7px 8px;border:1px solid #7c5f3377;border-radius:7px;background:#1a130dcc;opacity:.72}.cc-fases .atual{opacity:1;border-color:#e0a64c;background:#3a2113}.cc-fases .passou b{text-decoration:line-through}
+.cc-fases b{display:block;font:700 13px/1.2 "Coroas Serifa",Georgia,serif;color:#ffdf9e}.cc-fases small{display:block;margin:3px 0 0;font-size:11.5px;line-height:1.3}
+.cc-dif{flex:none;display:inline-block;padding:3px 10px;border:1px solid;border-radius:11px;font:700 12px/16px var(--texto);white-space:nowrap}.cc-dif.facil{color:#cfeea0;border-color:#7ea64a;background:#2a3b18}.cc-dif.media{color:#ffe6a0;border-color:#c49a3f;background:#40310f}.cc-dif.dificil{color:#ffcf9b;border-color:#cf7a34;background:#46240f}.cc-dif.perigo,.cc-dif.fora{color:#ffc0ae;border-color:#c14f3a;background:#431510}
+.cc-previa{display:flex;align-items:center;gap:10px;margin:9px 0;text-align:left}.cc-previa small{margin:0;flex:1;line-height:1.35;font-size:12.5px;color:#ded3b4}
+.cc-guarda{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:6px 0}.cc-guarda span{display:inline-flex;align-items:center;gap:3px;font:700 14px var(--texto);font-variant-numeric:tabular-nums}.cc-guarda img{width:30px;height:30px;object-fit:contain;margin:0}.cc-guarda small{margin:0;flex:1 1 130px}
+.cc-custo{display:inline-flex;align-items:center;gap:1px;margin-left:9px;font:700 14px var(--texto);font-variant-numeric:tabular-nums;color:#eaf6cb}.cc-custo img{width:23px;height:23px;object-fit:contain;margin:0}.cc-custo.falta{color:#ffb39d}
+.cc-acoes{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin:10px 0 4px}.cc-acoes button{margin:0;min-height:54px;display:flex;align-items:center;justify-content:center}aside button.go[data-cacar]{display:flex;align-items:center;justify-content:center;width:100%}
+.cc-primeira{margin:9px 0;padding:7px 10px;border:1px solid #d6b160;border-radius:9px;background:linear-gradient(120deg,#4b3714cc,#20180bcc)}.cc-primeira>b{display:block;font:700 14px "Coroas Serifa",Georgia,serif;color:#ffe2a4}
+.cc-saber{display:block;margin:8px 0!important}.cc-vazio{margin:8px 0;font-size:13.5px;color:#cbbf9f}
+.cc-placar{list-style:none;margin:6px 0;padding:0}.cc-placar li{display:flex;align-items:center;gap:9px;min-height:32px;padding:3px 9px;border-bottom:1px solid #7c5f3355;font-size:13.5px;text-align:left}.cc-placar i{width:22px;font:700 13px "Coroas Serifa",Georgia,serif;color:#d8b46a;text-align:center}.cc-placar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cc-placar b{font-variant-numeric:tabular-nums}.cc-placar .eu{background:#5a43196b;color:#ffe9b8}
+.cc-especies{display:grid;grid-auto-flow:column;grid-auto-columns:84px;gap:6px;overflow-x:auto;margin:0 -2px 8px;padding:2px 2px 6px;scrollbar-width:none}.cc-especies button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:86px;margin:0;padding:4px 3px 6px;border:1px solid #7c5f3377;border-radius:8px;background:linear-gradient(#2c2117,#17110b);box-shadow:none}
+.cc-especies img{width:56px;height:52px;object-fit:contain;margin:0}.cc-especies span{font-size:11.5px;line-height:1.15;color:#dccfae}.cc-especies .active{border-color:#e2bd68;background:linear-gradient(#6b5124,#2f2413)}.cc-especies .active span{color:#ffe9b8}
+.cc-linha{display:flex;align-items:center;gap:9px;width:100%;min-height:66px;margin:6px 0;padding:5px 11px 5px 6px;border:1px solid #7c5f3399;border-radius:9px;background:linear-gradient(150deg,#33251ae0,#1a130de0);text-align:left}.cc-linha>img{width:58px;height:54px;object-fit:contain;margin:0;flex:none}.cc-linha>span:nth-of-type(1){flex:1;min-width:0}.cc-linha b{display:block;font:700 14.5px/1.25 "Coroas Serifa",Georgia,serif;color:#fff0d0}.cc-linha small{display:block;margin:2px 0 0;font-size:12px;color:#cbb98f}.cc-linha.chefe{border-color:#d99a42;background:linear-gradient(150deg,#4a1c12e8,#1c0f0be8)}.cc-linha.trancada{opacity:.62}
+.cc-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}.cc-grade button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:134px;margin:0;padding:6px 4px 9px;border:1px solid #7c5f3399;border-radius:9px;background:radial-gradient(ellipse at 50% 42%,#5d4426aa,transparent 68%),linear-gradient(#2a1f15,#15100b)}
+.cc-grade img{width:84px;height:78px;object-fit:contain;margin:0}.cc-grade b{font:700 13px/1.15 "Coroas Serifa",Georgia,serif;color:#ffe5b0}.cc-grade small{display:block;margin:3px 0 0;font-size:11.5px;color:#cbb98f}.cc-grade .nova img,.cc-grade .trancada img{filter:brightness(.34) saturate(.4)}.cc-grade.tres{grid-template-columns:repeat(4,minmax(0,1fr))}.cc-grade.tres button{min-height:112px}.cc-grade.tres img{width:66px;height:58px;filter:none!important}
+.cc-lore p{margin:7px 0;padding:8px 11px;border-left:3px solid #c39a52;background:#0000002b;font-size:14px;line-height:1.45;text-align:left}.cc-lore .oculto{border-color:#6a5a41;color:#a99c80;font-style:italic}
+.cc-hist{list-style:none;margin:6px 0;padding:0}.cc-hist li{display:flex;align-items:center;gap:9px;padding:4px 6px;border-bottom:1px solid #7c5f3355;text-align:left}.cc-hist img{width:42px;height:38px;object-fit:contain;margin:0}.cc-hist span{flex:1;min-width:0}.cc-hist b{font-size:13.5px}.cc-hist small{display:block;margin:0;font-size:11.5px}.cc-hist em{font:700 13px var(--texto);text-align:right}.cc-hist .ok{color:#cdeba0}.cc-hist .ruim{color:#ffb6a2}
+.cc-trofeus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}.cc-trofeus span{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border:1px solid #7c5f3377;border-radius:8px;background:#0000002e}.cc-trofeus img{width:46px;height:46px;object-fit:contain;margin:0}.cc-trofeus b{font:700 15px var(--texto);font-variant-numeric:tabular-nums}.cc-trofeus small{margin:1px 0 0;font-size:11px;line-height:1.15;text-align:center}.premio-fita .falta b{color:#ff9f86}
+.pv-cena{position:relative;overflow:hidden;border:1px solid #a9803f;border-radius:10px}.pv-cena img{display:block;width:100%;height:118px;object-fit:cover;margin:0}.pv-cena div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 14px;background:linear-gradient(90deg,#120b07e6 10%,#120b0777 55%,transparent);text-align:left}.pv-cena strong{font:700 21px/1.2 "Coroas Serifa",Georgia,serif;color:#ffe2a4;text-shadow:0 1px 3px #000}.pv-cena small{margin:2px 0 0;color:#f0e2c2}
+.pv-chefe{display:flex;align-items:center;gap:11px;margin:8px 0;padding:9px 11px;border:1px solid #7c5f3399;border-radius:10px;background:linear-gradient(140deg,#2b1d14e8,#140e0ae8);text-align:left}.pv-chefe.vivo{border-color:#d99a42;background:linear-gradient(140deg,#4a1c12ea,#1a0e0aea)}.pv-chefe>img{width:106px;height:112px;object-fit:contain;margin:0;flex:none}.pv-chefe:not(.vivo)>img{filter:brightness(.6) saturate(.6)}.pv-chefe>div{flex:1;min-width:0}.pv-chefe b{font:700 16px/1.25 "Coroas Serifa",Georgia,serif;color:#ffe2a4}.pv-chefe small{display:block;margin:4px 0 0}
+.pv-hist summary{display:flex;align-items:center;gap:9px;min-height:52px;cursor:pointer;text-align:left}.pv-hist summary img{width:46px;height:44px;object-fit:contain;margin:0}.pv-hist summary small{display:block;margin:0}
+.cc-resultado{margin:9px 0;padding:8px;border-radius:9px;text-align:center}.cc-resultado b{display:block;font:700 23px "Coroas Serifa",Georgia,serif}.cc-resultado.ok{background:#33451c88}.cc-resultado.ok b{color:#d9f0a4}.cc-resultado.ruim{background:#4d1c1488}.cc-resultado.ruim b{color:#ffb9a5}.co-caca{flex:none;width:44px}.co-caca img{width:44px;height:42px;object-fit:contain;margin:0}
+@media(max-width:360px){.cc-topo .cc-arte,.cc-topo.chefe .cc-arte{width:104px;height:112px}.vigor-hud{width:68px}.cc-grade{gap:6px}}
+.com-vigor #tasks{top:127px}
+@media(max-height:530px){.com-vigor #tasks{top:122px}}
+.cc-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 9px}.cc-filtros label{display:block;font-size:11.5px;color:#cbb98f;text-align:left}.cc-filtros select{width:100%;min-height:44px;margin:3px 0 0;padding:4px 6px;font-size:13.5px}
+.cc-especies button,.cc-grade button{hyphens:none;word-break:normal;overflow-wrap:normal}aside .cc-linha,aside .cc-especies button,aside .cc-grade button{border-image:none;background-color:transparent}
+aside .cc-linha{background:linear-gradient(150deg,#33251ae0,#1a130de0)}aside .cc-linha.chefe{border-color:#d99a42;background:linear-gradient(150deg,#4a1c12e8,#1c0f0be8)}
+aside .cc-especies button{background:radial-gradient(ellipse at 50% 40%,#5d4426aa,transparent 70%),linear-gradient(#2c2117,#17110b)}aside .cc-especies button.active{border-color:#e2bd68;background:linear-gradient(#6b5124,#2f2413)}
+.cc-tropa{display:flex;align-items:center;gap:10px;margin:6px 0;text-align:left}.cc-tropa img{width:46px;height:46px;object-fit:contain;margin:0;flex:none}.cc-tropa label{flex:1;min-width:0;margin:0}.cc-tropa b{display:block;font:700 15px/1.2 "Coroas Serifa",Georgia,serif;color:#ffe5b0}.cc-tropa small{margin:0}.cc-tropa input{width:128px;min-height:46px;margin:0;text-align:right}
+.vg-item+.mi-texto+.mi-acao{display:grid;gap:5px}
+.vip-arte{position:relative;display:inline-grid;place-items:center;flex:none;width:44px;height:56px}.vip-arte img{width:100%;height:100%;object-fit:contain;margin:0}
+.vip-arte b{position:absolute;left:0;right:0;top:44%;text-align:center;font:800 17px/1 "Coroas Serifa",Georgia,serif;color:#ffe9b4;text-shadow:0 1px 2px #1a0506,0 0 4px #1a0506}
+.vip-arte.zero img{filter:grayscale(1) brightness(.8)}.vip-arte.vip-hud{width:26px;height:34px}.vip-arte.vip-hud b{font-size:11px}
+.vip-arte.vip-mini{width:36px;height:46px}.vip-arte.vip-mini b{font-size:14px}.vip-arte.vip-grande{width:100px;height:134px}.vip-arte.vip-grande b{font-size:40px}
+.tp-fardas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:2px 0 8px}.tp-fardas span{display:grid;justify-items:center;gap:2px;padding:5px 2px;border:1px solid #6d533066;border-radius:7px;background:#0000002e}
+.tp-fardas img{width:100%;height:54px;object-fit:contain;margin:0;filter:brightness(.42) saturate(.4)}.tp-fardas .feita img{filter:none;opacity:.72}.tp-fardas .atual{border-color:#e2bd68;background:radial-gradient(ellipse at 50% 40%,#6b522c99,transparent 75%)}.tp-fardas .atual img{filter:none}.tp-fardas small{margin:0;font-size:10.5px;line-height:1.1}
+.tp-ramo{display:flex;align-items:center;gap:10px;margin:7px 0 0;text-align:left}.tp-ramo img{width:62px;height:56px;object-fit:contain;margin:0;flex:none}.tp-ramo small{margin:0}.tp-ramo b{color:#ffe5b0;font-size:14px}
+.forge-peca{display:grid;place-items:center;margin:4px 0 8px;background:radial-gradient(ellipse at 50% 55%,#7a5a2c88,transparent 68%)}.forge-peca img{width:112px;height:112px;object-fit:contain;margin:0}
+.ti-lista .br-op img{width:72px;height:45px;object-fit:contain;margin:0}.ti-lista .br-op i{width:72px}.ti-lista .br-op{grid-template-columns:72px 1fr;grid-auto-columns:auto;justify-content:start;gap:12px}
+.pf-destaques img{width:62px;height:78px}.formation-option .formation-art{width:72px;height:72px;object-fit:contain}
+aside .activity-hero.cena{position:relative;display:block;padding:0;overflow:hidden;min-height:140px;background:#17110b}.activity-hero.cena .activity-hero-art{width:100%;height:158px;object-fit:cover;display:block;margin:0;filter:none}.activity-hero.cena>div{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 11px;text-align:left;background:linear-gradient(transparent,#0d0905d9 58%)}
+.lv-cap summary{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:7px 0}.lv-cap summary span{min-width:0}.lv-cap summary small{display:block;margin:2px 0 0}.lv-cena{width:78px;height:62px;object-fit:contain;margin:0;flex:none}.lv-cap.trancado .lv-cena{filter:grayscale(.8) brightness(.55)}
+.cap-cena{width:min(230px,62vw);height:auto;margin:0 auto 4px;display:block}
+.ti-lista .br-op>span{text-align:left;justify-self:start}
+.ct-previa{margin:10px 0 12px;padding:10px;border:1px solid #a8843f;border-radius:10px;background:radial-gradient(ellipse at 50% 45%,#5a462599,transparent 72%),linear-gradient(165deg,#2e2718e0,#17150fe8);text-align:center}.ct-previa>b{color:#ffe5b0;font:700 15.5px/1.25 "Coroas Serifa",Georgia,serif}.ct-previa p{margin:6px 0 8px;font-size:13.5px}
+.ct-dupla{display:grid;grid-template-columns:1fr 18px 1fr;align-items:center;gap:4px;margin:6px 0 0}.ct-dupla figure{margin:0;min-width:0}.ct-dupla span{display:flex;align-items:flex-end;justify-content:center;height:150px}.ct-dupla img{height:auto;max-height:150px;object-fit:contain;margin:0}.ct-dupla i{font-style:normal;color:#e2bd68;font-size:20px}.ct-dupla figcaption{font-size:12px;color:#d8c79c}.ct-dupla figure:last-child figcaption{color:#ffe08a;font-weight:700}
+.ct-quadro{display:flex;align-items:flex-end;justify-content:center;min-height:300px;padding:10px 6px;border:1px solid #6d5330;border-radius:10px;background:radial-gradient(ellipse at 50% 78%,#55602f99,transparent 62%),linear-gradient(#26333b,#1a2018)}.ct-quadro img{height:auto;margin:0}
+.ct-passo{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;margin:10px 0 6px;text-align:center}.ct-passo .peca{min-height:52px;font-size:26px;color:#ffe5b0}.ct-passo .peca:disabled{opacity:.35}.ct-passo b{display:block;font:700 18px/1.2 "Coroas Serifa",Georgia,serif;color:#ffe5b0}.ct-passo small{margin:0}.ct-folha p{text-align:center}
+aside .invTabs{flex-wrap:nowrap;gap:4px}aside .invTabs .invTab{flex:1 1 0;min-width:0;padding:4px 2px}

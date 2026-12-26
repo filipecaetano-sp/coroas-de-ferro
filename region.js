@@ -387,6 +387,7 @@ function relatorioPartes(m,defendendo){
   return '<div class="rl-partes">'+lado(s,reinoNome(s),defendendo?'Defesa':'Ataque')+'<i>×</i>'+lado(rival,rival?(m.who||lord(m.p,s)):tile(m.p).name,defendendo?'Ataque':'Defesa')+'</div>'
 }
 function combatInfo(m) {
+  if (m.alvo) return cacaRelatorio(m)
   if (m.ponto) return pontoRelatorio(m)
   if (m.sighted) return ['Espião avistado', menuBanner(governorArt(m.p), (m.who||lord(m.p,s)), 'Coordenadas · ' + m.p) + '<small>' + clock(m.t) + '</small><p>Sua Torre de vigia percebeu um batedor deste reino. Um ataque pode vir em seguida.</p>']
   let side = m.defending,
@@ -559,12 +560,13 @@ function capitalUI(initialTab='court') {
   })
 }
 
+const FORMACAO_ARTE=['formacao_equilibrada','formacao_escudos','formacao_investida','formacao_cerco']
 function strategyUI(){
   show(()=>['Formações e campanhas',
     menuBanner('hero_lia','Conselho de guerra','Treine, organize e comande suas tropas')+
     '<div class="strategy-panel"><div class="strategy-stat"><div><small>Vitórias de desafio</small><b>'+s.strategy.victories+'</b></div><div><small>Maior nível vencido</small><b>'+s.strategy.best+'</b></div></div>'+ 
     '<small>Bônus de campanha hoje: '+s.strategy.campaignRewards+' / 8</small><small>'+(s.levels[0]>=5?'Encontre acampamentos de desafio do nível 5 ao '+s.levels[0]+'.':'Desafios militares são liberados no castelo nível 5.')+'</small>'+go('Encontrar acampamentos próximos','campaignFinder()')+'</div>'+
-    '<h3>Formação de defesa da cidade</h3><div class="formation-list">'+formations.map((f,i)=>'<button onclick="cmd(\'formation\',{i:'+i+'})" class="formation-option '+(s.strategy.formation===i?'chosen':'')+'">'+portrait(['infantaria','arqueiro','cavalaria','catapulta'][i],'formation-art')+'<span><b>'+esc(f.name)+'</b><small>'+esc(f.desc)+'</small><small>'+(s.strategy.formation===i?(activeFormation(s.army,i)===i?'Selecionada · ativa':'Selecionada · composição insuficiente'):'Selecionar')+'</small></span></button>').join('')+'</div>'+
+    '<h3>Formação de defesa da cidade</h3><div class="formation-list">'+formations.map((f,i)=>'<button onclick="cmd(\'formation\',{i:'+i+'})" class="formation-option '+(s.strategy.formation===i?'chosen':'')+'">'+portrait(FORMACAO_ARTE[i],'formation-art')+'<span><b>'+esc(f.name)+'</b><small>'+esc(f.desc)+'</small><small>'+(s.strategy.formation===i?(activeFormation(s.army,i)===i?'Selecionada · ativa':'Selecionada · composição insuficiente'):'Selecionar')+'</small></span></button>').join('')+'</div>'+
     '<small>Se a composição exigida não estiver presente no início do combate, a formação equilibrada é aplicada. A formação da marcha é escolhida separadamente.</small>'+
     btn('Treinar tropas','army()')])
 }

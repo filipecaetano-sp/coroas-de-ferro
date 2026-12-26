@@ -118,3 +118,10 @@ nem jogadores simulados.
   `STALE_VERSION`, porque a versão esperada já passou.
 - **O que ainda falta para o online:** contas e autenticação de verdade, TLS, limite de pedidos antes da autenticação, estado por entidade com transação por operação (hoje o mundo inteiro é copiado por
   comando, num processo), recuperação automática de um banco danificado e cópia de segurança, mais de 13 governadores e migração de esquema do banco. Nada disso foi contratado ou publicado.
+
+## Caçadas e chefes no servidor local (0.67.0)
+- **Autoridade:** `march` com `action:'cacar'` leva só ponto, tropa e comandante. Nível, vida, vigor, resultado, baixas, prêmio e respawn são do motor; o cliente que mente sobre o alvo é recusado.
+- **Vida única:** feridas de criaturas e chefes ficam em `w.cacadas`, no mundo, e não na conta. Dois ataques no mesmo instante são resolvidos em ordem; o segundo encontra o que sobrou.
+- **Uma vez só:** vigor, prêmio e partilha são gravados na mesma transação da luta. Repetir o comando ou reiniciar o servidor não cobra nem paga de novo.
+- **O que sai para cada conta:** criaturas feridas e chefes, com dano por governador trocado para a numeração de quem olha. Vigor, registro de caçador e tropa em marcha dos outros não saem.
+- **Falta:** o mesmo das outras seções. Chefe do reino foi exercitado com contas locais e rivais simulados, nunca com jogadores pela internet.

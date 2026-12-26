@@ -409,6 +409,7 @@ function collectVisual(amounts) {
     if (n > 0) visualBursts.push({ kind: 'collect', i: [1, 5, 6, 7][k], value: n, t: performance.now() })
 }
 function drawBursts() {
+  casteloAnima()
   visualBursts = visualBursts.filter((b) => time - b.t < 2100)
   motionStats.bursts = visualBursts.length
   if (world || placement) return

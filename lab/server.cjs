@@ -96,6 +96,9 @@ function snapshot(id) {
     lastDispatch: byView(w.cup.lastDispatch),
     events: w.cup.events.map(e=>({...e,actor:perm(e.actor),other:perm(e.other)})),
   }
+  // Criaturas e chefes são do reino inteiro; na partilha do dano, cada casa é numerada pela ordem de quem está olhando.
+  const casas = (o) => Object.fromEntries(Object.entries(o || {}).map(([i, n]) => [perm(+i), n])), encontro = (c) => ({ ...c, dano: casas(c.dano), golpes: casas(c.golpes) })
+  const cacadas = w.cacadas && { ...w.cacadas, chefes: (w.cacadas.chefes || []).map(encontro), historico: (w.cacadas.historico || []).map(encontro) }
   const alliances = w.alliances && {
     next: w.alliances.next,
     list: Object.fromEntries(Object.entries(w.alliances.list).map(([k, a]) => {
@@ -154,6 +157,7 @@ function snapshot(id) {
       court:{...w.court,holders:w.court.holders.map(perm),influence:byView(w.court.influence)},
       alliances,
       veins: w.veins,
+      ...(cacadas ? { cacadas } : {}),
       cityName: playerName(id),
       region: { ...me.region, points: w.region.points },
       used: w.used,
@@ -167,7 +171,7 @@ const playerName = (id) => (id === 0 ? 'Valedouro' : id === 1 ? 'Altamar' : 'Jog
 function visible(e, id) {
   const me = governors(w)[id]
   if (e.owner === id) return e.data
-  if (e.type === 'kingdom') return { t: e.data.t, cup: e.data.cup, imperialHistory: e.data.imperialHistory, court: e.data.court }
+  if (e.type === 'kingdom') return { t: e.data.t, cup: e.data.cup, imperialHistory: e.data.imperialHistory, court: e.data.court, cacadas: e.data.cacadas }
   if (e.type === 'alliance') {
     const { requests, invites, history, pactOffers, ...publico } = e.data
     return me.region.clan === e.data.id ? e.data : publico
@@ -195,7 +199,7 @@ const allowed = new Set(
   ('build relocate demolish train tech heal trap collect collectUnit cancel boost recall march fav skip reward pending aid finish goal promote specialize ' +
     'signup join support give help tax fortify supply pact offer talent repair useItem dailyItem claimDaily claimWeekly claimLord royalAppoint capitalWithdraw ' +
     'formation allianceBuy send rallyStart rallyJoin rallyCancel rallyLeave contract wish wishPaid equip unequip forge enhance salvage combine ' +
-    'allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy agenda agendaCancelar troca vip post story perfil admin').split(' '),
+    'allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy agenda agendaCancelar troca caca vip post story perfil admin').split(' '),
 )
 // Nestes comandos `i` é a posição de um jogador na visão do cliente.
 const targetsMember = new Set('allyAccept allyReject allyInvite allyKick allyRole allyTransfer'.split(' '))

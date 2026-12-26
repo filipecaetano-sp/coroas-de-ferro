@@ -9,11 +9,11 @@ const PERSONALITIES=[
 const personalityAt=i=>PERSONALITIES[((i%4)+4)%4]
 function personalityOf(w,b){const i=w.bots.indexOf(b);return i<0?null:personalityAt(i)}
 // Estados: reunião → indo → (coletando | em posição | dominando a capital) → voltando.
-const MARCH_STATES={reuniao:'Reunião',indo:'Indo ao destino',coletando:'Coletando recursos',posicao:'Reforço em posição',capital:'Domínio da capital',guerra:'Reunião de guerra',voltando:'Voltando'}
+const MARCH_STATES={reuniao:'Reunião',indo:'Indo ao destino',coletando:'Coletando recursos',posicao:'Reforço em posição',capital:'Domínio da capital',guerra:'Reunião de guerra',voltando:'Voltando',combate:'Em combate'}
 function marchState(s,j){
   if(!['out','hold','back'].includes(j.kind))return null
   if(j.kind==='hold')return j.action==='rally'?'guerra':j.action==='gather'?'coletando':j.action==='assist'?'posicao':'capital'
-  if(j.start>s.t)return 'reuniao'
+  if(j.start>s.t)return j.alvo&&j.kind==='back'?'combate':'reuniao'
   return j.kind==='out'?'indo':'voltando'
 }
 

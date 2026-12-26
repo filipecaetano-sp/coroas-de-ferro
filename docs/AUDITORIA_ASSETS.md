@@ -1,3 +1,8 @@
+> 0.67.0: 749 artes no pacote. O pacote recebido tinha 208 imagens: 152 ilustrações, 16 poses de criaturas e 40 pinturas do castelo. Conferidas uma a uma (transparência, corte, resto de fundo, nitidez no tamanho de
+> uso, escala e perspectiva): nenhuma rejeitada por defeito. As 152 ilustrações e as 16 poses estão em uso, reduzidas ao tamanho de tela. As 40 pinturas do castelo não entram inteiras: eram montagens
+> com emendas, saltos de tamanho e peças repetidas, e foram desfeitas em 18 peças limpas que o jogo remonta por nível. As oito prévias animadas do pacote ficaram de fora por repetirem as mesmas poses. Feitos aqui: oito ícones
+> de poções e troféus e quatro troféus em Blender. Substituídos: ícones de equipamento, itens, pesquisas, formações, medalhões do VIP, marca da abertura e ícone do aplicativo.
+
 > 0.64.0: 533 artes no pacote (eram 638 na 0.45.0). Construções vêm de um catálogo único (`catalogo-arte.js`) e de 172 peças modeladas em `assets/arquitetura`; `era01_` a `era10_`, `royal_`, `imperial_` (menos a capital), `work_`, `demo_` e avulsas antigas saíram do pacote e seguem no repositório. `assets-audit.py` confere todo estágio, obra e desmontagem de cada tipo. As tabelas abaixo são históricas.
 
 > 0.60.0: entraram `cidade_prof` (profundidade), `cidade_fx` (efeitos animados), 12 `decor_N`, e etapas de obra próprias do Mercado, Ferraria, Taverna (`work_*`), Salão, Poço e Tenda (`arq_*_obra_*`). Castelo 26–30, 31–35 e 36–40 usam `citadel_4`, `citadel_5` e `citadel_6`. Ainda faltam (opcionais): figura de corpo inteiro de um rei para a praça (hoje há um busto feito do retrato do governador) e guardas parados com mais poses.

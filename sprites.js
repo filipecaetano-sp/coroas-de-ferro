@@ -11,7 +11,7 @@ function decodeTextureBytes(src){
   return bytes
 }
 const ARTE_ESSENCIAL=/^(hud_|ui_|cidade_geral)/
-const SEM_MASCARA=/^(ui_|gear_|arq_(?:estandarte|obra_)|realm_|terrain_|hud_|item_|hero_|crest_|portrait_|aldric_|simbolo_|escudo_|estandarte_|ornamento_|estilo_|moldura_|bau_|seta$|elmo_|motion_|pop_|medal_|plaza_|cidade_|decor_|portao_|ward_nature_)/
+const SEM_MASCARA=/^(ui_|gear_|arq_(?:estandarte|obra_)|realm_|terrain_|hud_|item_|hero_|crest_|portrait_|aldric_|simbolo_|escudo_|estandarte_|ornamento_|estilo_|moldura_|bau_|seta$|elmo_|motion_|pop_|medal_|plaza_|cidade_|decor_|portao_|ward_nature_|cast_)/
 // Máscara de toque 64×64, calculada na primeira vez que o desenho é consultado.
 function maskOf(id){
   let m=masks.get(id)
@@ -52,27 +52,11 @@ const artwork = Promise.all(
 const soldiers = ['infantaria', 'arqueiro', 'cavalaria', 'catapulta']
 const materials = ['hud_wood','hud_food','hud_stone','hud_iron']
 // Desenho de cada construção: o catálogo (catalogo-arte.js) responde pelos prédios; aqui ficam castelo, muralha e farol.
-// 0 = fortaleza em ruínas; 1 = refeita em madeira; daí em diante, pedra.
-function citadelTier(l){return l<=3?0:l<=6?1:l<=9?2:l<=12?3:l<=20?4:l<=30?5:6}
 const beaconNames=['Farol de madeira','Farol de vigia de madeira','Farol de enxaimel','Farol de pedra bruta','Farol ameado','Farol de sinalização','Farol fortificado','Farol senhorial','Farol do condado','Farol real','Farol imperial','Farol da coroa']
 const fortEnds=[2,4,6,9,12,16,20,24,28,32,36,40]
-// Aparência do trono na cidade: as melhores ilustrações do acervo, em ordem de nobreza e no mesmo ângulo.
-// largura = tamanho no mundo; pe = quanto a base do desenho avança além do ponto de apoio.
-const CASTLE_SKINS=[
-  {ate:2, id:'salao_ruina',nome:'Salão entre ruínas',largura:312,pe:8},
-  {ate:3, id:'throne_1',nome:'Salão de madeira',largura:312,pe:8},
-  {ate:7, id:'throne_2',nome:'Grande salão de madeira',largura:326,pe:10},
-  {ate:10,id:'castelo_pedra',nome:'Castelo de pedra',largura:338,pe:14},
-  {ate:15,id:'castelo_nobre',nome:'Castelo nobre',largura:354,pe:16},
-  {ate:20,id:'throne_10',nome:'Palácio fortificado',largura:380,pe:18},
-  {ate:25,id:'castelo_real',nome:'Castelo real',largura:390,pe:20},
-  {ate:30,id:'citadel_4',nome:'Cidadela real',largura:404,pe:22},
-  {ate:35,id:'citadel_5',nome:'Cidadela ducal',largura:414,pe:22},
-  {ate:40,id:'citadel_6',nome:'Cidadela imperial',largura:424,pe:22},
-]
-function castleSkinIndex(l){const i=CASTLE_SKINS.findIndex(k=>Math.max(1,l)<=k.ate);return i<0?CASTLE_SKINS.length-1:i}
-function castleSkin(l){return CASTLE_SKINS[castleSkinIndex(l)]}
-function castleSkinRange(l){const i=castleSkinIndex(l);return (i?CASTLE_SKINS[i-1].ate+1:1)+'–'+CASTLE_SKINS[i].ate}
+// Aparência do castelo: uma por nível (receita em castelo-arte.js). largura = tamanho no mundo; pe = quanto o desenho avança
+// além do ponto de apoio.
+function castleSkin(l){const n=casteloNivel(l);return {id:'castelo_'+n,nome:casteloNome(n),largura:Math.round(casteloMoldura(n).w*CASTELO_MUNDO),pe:18}}
 function fortTier(l){return Math.max(1,fortEnds.findIndex(v=>v>=Math.max(1,Math.min(40,l)))+1)}
 function fortRange(l){let t=fortTier(l);return (t===1?1:fortEnds[t-2]+1)+'–'+fortEnds[t-1]}
 // Muralha: sempre de pedra. O estágio muda o nome e a ilustração do portão nos painéis.
@@ -89,9 +73,9 @@ const FORT_STAGES=[
 function wallStage(l){const i=FORT_STAGES.findIndex(e=>l<=e.ate);return i<0?FORT_STAGES.length:i+1}
 function wallStageRange(l){const t=wallStage(l);return (t===1?1:FORT_STAGES[t-2].ate+1)+'–'+(FORT_STAGES[t-1].faixa?FORT_STAGES[t-1].faixa+'+':FORT_STAGES[t-1].ate)}
 function architectureName(i,l){i=typeOf(i);if(i===12)return FORT_STAGES[wallStage(l)-1].nome;return i===0?castleSkin(l).nome:i===13?beaconNames[fortTier(l)-1]:arteNome(i,l)}
-function architectureRange(i,l){i=typeOf(i);if(i===12)return wallStageRange(l);if(i===0)return castleSkinRange(l);return i===13?fortRange(l):arteFaixa(i,l)}
-// Castelo no mapa do reino (o da cidade usa CASTLE_SKINS).
-const castle=l=>'citadel_'+citadelTier(l)
+function architectureRange(i,l){i=typeOf(i);if(i===12)return wallStageRange(l);if(i===0)return String(casteloNivel(l));return i===13?fortRange(l):arteFaixa(i,l)}
+// Castelo no mapa do reino: a mesma aparência da cidade, em miniatura.
+const castle=l=>'castelo_m'+casteloNivel(l)
 function site(i,l){
   i=typeOf(i);return i===0?castleSkin(l).id:i===12?'portao_'+FORT_STAGES[wallStage(l)-1].arte:i===13?'beacon_'+fortTier(l):arteDoNivel(i,l)
 }
@@ -101,14 +85,14 @@ const officerArt=['hero_lia','hero_breno','hero_iris']
 function crestArt(c){return c===0?'crest_wolf':c===1?'crest_sun':'crest_neutral'}
 // Retrato do governador (objeto ou coordenada): acompanha a pessoa quando a cidade muda de lugar.
 // O rosto escolhido pelo jogador é só dele: o reino do jogo que o usava passa a aparecer de elmo fechado.
-// Dinis também usa elmo: aquele rosto pertence a Sir Aldric.
+// Dinis tem rosto próprio desde a 0.67.0 (antes o retrato dele era o de Sir Aldric).
 function governorArt(x){
   const b=Array.isArray(x)?town(s,x):x,meu=perfilItem('retratos',s.perfil?.retrato||'governador').arte
   if(b===s)return meu
   const i=b?seatOf(b):seats.findIndex(k=>same(k,x))
   if(i<0||!rivals[i])return meu==='hero_governor'?'elmo_2':'hero_governor'
   const id='portrait_'+rivals[i].toLowerCase()
-  return id==='portrait_dinis'?'elmo_1':id===meu?'elmo_2':id
+  return id===meu?'elmo_2':id
 }
 function worldArt(k,l){
   if(k>=0&&k<4)return 'map_'+['wood','food','stone','iron'][k]+'_'+Math.max(1,Math.min(3,Math.ceil(l/2)))

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 let w=pioneerWorld(100000);ensureLayout(w)
-assert.equal(itemCatalog.length,51);assert.equal(new Set(itemCatalog.map(i=>i.id)).size,51)
+assert.equal(itemCatalog.length,59);assert.equal(new Set(itemCatalog.map(i=>i.id)).size,59)
 let id=0,run=(type,payload,priv=false,cmdId='test-'+(++id))=>decide(w,{worldId:'vale-01',expectedVersion:w.v,commandId:cmdId,type,payload},null,priv)
 let old=structuredClone(w)
 assert.equal(run('admin',{target:0,action:'item',item:'royal',n:9}).error,'FORBIDDEN')

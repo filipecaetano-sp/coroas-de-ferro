@@ -18,6 +18,9 @@ function irPara(destino){
   if(tipo==='acelerar'){const j=storyPrecisaAcelerar(s);return j?job(j.id):queueCenter()}
   if(tipo==='mapa'){closeAll();return world||switchMap(1)}
   if(tipo==='campanha')return mission(true)
+  if(tipo==='pavilhao')return pavilhaoUI(resto||'contratos')
+  if(tipo==='caca')return resto?cacaVer(resto.split(',').map(Number)):cacaBuscaUI()
+  if(tipo==='vigor')return vigorUI()
   const telas={missao:()=>missionList('desenvolvimento'),cronica:()=>missionList('historia'),missoes:()=>missionList(),mochila:bag,socorro:socorroUI,registro:()=>registroPreciso()?registroAbrir():identidadeUI(),cerimonia:cerimoniaAbrir,perfil:()=>s.perfil?.registrado?perfilUI():identidadeUI(),
     correio:mail,vip:vipTela,pesquisa:()=>irLote(slotsOf(8).find(i=>s.levels[i]>0)??8),alianca:alliance,forja:()=>buildingUI(FERRARIA),escudo:protecaoUI,protecao:protecaoUI,recursos:resources,construir:construction,eventos:activityUI,marchas:queueCenter}
   return telas[tipo]?telas[tipo]():toast('Destino indisponível agora.')
@@ -132,7 +135,7 @@ function livroUI(){
       '<h3 class="subheading">Crônicas</h3>'+v.capitulos.map((c,i)=>{
         const d=STORY.capitulos[i],pronto=c.liberado&&c.completo&&!c.resgatado,feitos=c.objetivos.filter(o=>o.atual>=o.alvo).length
         const estado=c.resgatado?'Concluído':pronto?'Recompensa à espera':c.liberado?feitos+' de '+c.objetivos.length+' objetivos':s.levels[0]<d.castelo?'Abre no castelo '+d.castelo:i?'Conclua o capítulo anterior':'Abre depois do Capítulo VI'
-        return '<details class="lv-cap'+(c.resgatado?' feito':pronto?' pronto':c.liberado?' atual':' trancado')+'"'+(c.liberado&&!c.resgatado?' open':'')+'><summary><b>'+esc(d.titulo)+'</b><small>'+estado+'</small></summary>'+
+        return '<details class="lv-cap'+(c.resgatado?' feito':pronto?' pronto':c.liberado?' atual':' trancado')+'"'+(c.liberado&&!c.resgatado?' open':'')+'><summary>'+portrait('capitulo_'+(7+i),'lv-cena')+'<span><b>'+esc(d.titulo)+'</b><small>'+estado+'</small></span></summary>'+
           (c.liberado?'<div class="aj-fala menor">'+aldricImg((c.resgatado?d.conclusao:d.abertura).rosto)+'<div><p>'+esc(tratar(s,(c.resgatado?d.conclusao:d.abertura).texto))+'</p></div></div>'+
             c.objetivos.map(o=>'<div class="lv-obj'+(o.atual>=o.alvo?' feito':'')+'"><span>'+esc(o.texto)+'</span><b>'+Math.floor(o.atual)+' / '+o.alvo+'</b></div>').join('')+premioFita({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i]})+
             (pronto?go('Receber recompensa',"jornadaReceber('"+c.id+"')"):''):'')+'</details>'

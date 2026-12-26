@@ -3,7 +3,7 @@
 'use strict'
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process'),assert=require('node:assert/strict'),crypto=require('node:crypto')
 const root=path.join(__dirname,'..')
-const core=Function(fs.readFileSync(path.join(root,'core.js'),'utf8')+';return{tile,seats,home,capital,nodeCapacity,fromEntities,valid,migrate,sum,same,governors,cycle,registration,MARKET:CIVIC_TYPES[0],HALL:CIVIC_TYPES[1]}')()
+const core=Function(fs.readFileSync(path.join(root,'core.js'),'utf8')+';return{tile,seats,home,capital,nodeCapacity,fromEntities,valid,migrate,sum,same,governors,cycle,registration,monstrosEntre,cacaBloqueio,cacaEspecie,vigorTotal,vigorLivre,distance,RULES,MARKET:CIVIC_TYPES[0],HALL:CIVIC_TYPES[1]}')()
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'coroas-srv-')),port=18300+Math.floor(Math.random()*500),base='http://127.0.0.1:'+port,N=4
 const env={...process.env,PORT:String(port),REALM_DB:path.join(dir,'reino.sqlite'),COROAS_PLAYERS:String(N),COROAS_DEV_ADMIN:'1'}
 let server,tokens,admin=''
@@ -137,6 +137,31 @@ const passo=nome=>{ok.push(nome);console.log('ok ·',nome)}
     const depoisR=await total()
     assert.ok(depoisR<=antesR+2000&&depoisR>antesR-1001,'saldo '+antesR+' → '+depoisR)
     passo('transferência entre aliados não cria recurso')
+
+    // Caçada: alvo, vigor, tropa e prêmio são conta do servidor; dois jogadores chegam à mesma criatura no mesmo avanço
+    {
+      for(const i of [1,2]){await adm(i,'troops',{i:0,n:300});await adm(i,'troops',{i:1,n:150})}
+      const a1=await state(1),a2=await state(2),meio=[0,1].map(k=>Math.round((a1.base[k]+a2.base[k])/2))
+      const m=core.monstrosEntre(a1,meio[0]-90,meio[1]-90,meio[0]+90,meio[1]+90).filter(m=>!core.cacaBloqueio(a1,m)&&!core.cacaBloqueio(a2,m)&&!core.cacaEspecie(m.e).covil&&m.n<=9&&m.fim-a1.t>6*3600000).sort((x,y)=>x.n-y.n||core.distance(x.p,meio)-core.distance(y.p,meio))[0]
+      assert.ok(m,'criatura ao alcance dos dois')
+      const custo=core.cacaEspecie(m.e).vigor,ir={p:m.p,a:[200,80,0,0],action:'cacar',formation:0,alvo:m.id}
+      assert.ok((await cmd(1,'march',{...ir,alvo:'9.9.9:9:9'})).error,'alvo inventado é recusado')
+      assert.ok((await cmd(1,'march',{...ir,a:[1e7,0,0,0]})).error,'tropa inventada é recusada')
+      await must(1,'march',{...ir,vigor:0,premio:{mat5:99},dano:1e9});await must(2,'march',ir)
+      const s1=await state(1),j1=s1.jobs.find(j=>j.alvo);assert.equal(j1.vigor,custo,'o custo é o da regra, não o do cliente');assert.equal(core.vigorLivre(s1),core.vigorTotal(s1)-custo,'reservado na partida')
+      const v0=[await state(1),await state(2)].map(s=>core.vigorTotal(s));assert.deepEqual(v0,[100,100])
+      await avancar(240)
+      const f=[await state(1),await state(2)];assert.ok(f.every(s=>!s.jobs.some(j=>j.alvo&&j.kind==='out')))
+      const venceu=f.filter(s=>Object.values(s.caca?.abates||{}).some(n=>n>0)).length;assert.ok(venceu<=1,'a mesma criatura não rende duas vitórias')
+      const gastos=f.map(s=>s.caca?.dia?.vigor||0).sort((a,b)=>a-b)
+      assert.ok(gastos.every(g=>g===0||g===custo)&&gastos[1]===custo,'cobrado uma vez de quem lutou: '+gastos)
+      assert.ok(!core.monstrosEntre(f[0],m.p[0],m.p[1],m.p[0],m.p[1]).some(x=>x.id===m.id)||venceu===0)
+      // O chefe do reino é um só para todos; a parte de cada um aparece na numeração de quem olha.
+      assert.deepEqual((f[0].cacadas.chefes||[]).map(c=>[c.id,c.vida]),(f[1].cacadas.chefes||[]).map(c=>[c.id,c.vida]))
+      const n1=(await state(1)).v,loja=()=>({worldId:'vale-01',commandId:crypto.randomUUID(),expectedVersion:n1,type:'caca',payload:{op:'contrato',i:0}})
+      const pagos=await Promise.all([post(1,loja()),post(1,loja()),post(1,loja())]);assert.ok(pagos.filter(r=>!r.error).length<=1,'contrato pago uma vez')
+      passo('caçada: alvo, vigor e prêmio decididos pelo servidor; '+venceu+' vitória para dois ataques simultâneos')
+    }
 
     // Dois jogadores tentando ocupar o mesmo terreno no mesmo instante
     await adm(1,'item',{item:'tpTarget',n:2});await adm(2,'item',{item:'tpTarget',n:2})

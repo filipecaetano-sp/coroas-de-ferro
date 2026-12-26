@@ -34,18 +34,26 @@ const itemCatalog:Item[] = [
   {id:'supplies',name:'Baú de recursos',category:'Baús',description:'Contém pacotes de 100 madeira, 100 comida e 50 pedra. Os pacotes ficam no inventário.',kind:'chest',contents:{wood100:1,food100:1,stone50:1}},
   {id:'military',name:'Baú militar',category:'Baús',description:'Contém uma carta de recrutamento de infantaria (10), um kit de cura e uma aceleração de 5 minutos.',kind:'chest',contents:{recruit0:1,medkit:1,speed300:1},rarity:'uncommon'},
   {id:'royal',name:'Baú imperial',category:'Baús',description:'Contém pacotes de 500 madeira e 500 comida, um Escudo da Paz de 8 horas e 100 pontos de experiência de comandante.',kind:'chest',contents:{wood500:1,food500:1,shield8:1,xp100:1},rarity:'rare'},
-  {id:'wood2500',name:'Madeira · 2.500',category:'Recursos',description:'Receba 2.500 unidades de madeira.',kind:'resource',target:0,amount:2500,rarity:'rare',art:'wood500'},
-  {id:'food2500',name:'Comida · 2.500',category:'Recursos',description:'Receba 2.500 unidades de comida.',kind:'resource',target:1,amount:2500,rarity:'rare',art:'food500'},
-  {id:'stone1250',name:'Pedra · 1.250',category:'Recursos',description:'Receba 1.250 unidades de pedra.',kind:'resource',target:2,amount:1250,rarity:'rare',art:'stone250'},
-  {id:'iron625',name:'Ferro · 625',category:'Recursos',description:'Receba 625 unidades de ferro.',kind:'resource',target:3,amount:625,rarity:'rare',art:'iron125'},
-  {id:'speed28800',name:'Aceleração · 8 h',category:'Aceleradores',description:'Reduz em 8 horas o tempo restante de uma fila interna.',kind:'speed',amount:28800,rarity:'rare',art:'speed3600'},
-  {id:'shield24',name:'Escudo da Paz · 24 h',category:'Proteção',description:'Adiciona 24 horas de proteção até o limite de 72 horas.',kind:'shield',amount:86400,rarity:'rare',art:'shield8'},
-  {id:'campaignChest',name:'Baú de campanha',category:'Baús',description:'Pacotes de 2.500 madeira, 2.500 comida, 1.250 pedra, 625 ferro, aceleração de 1 hora e 100 XP.',kind:'chest',contents:{wood2500:1,food2500:1,stone1250:1,iron625:1,speed3600:1,xp100:1},rarity:'rare',art:'royal'}
+  {id:'wood2500',name:'Madeira · 2.500',category:'Recursos',description:'Receba 2.500 unidades de madeira.',kind:'resource',target:0,amount:2500,rarity:'rare'},
+  {id:'food2500',name:'Comida · 2.500',category:'Recursos',description:'Receba 2.500 unidades de comida.',kind:'resource',target:1,amount:2500,rarity:'rare'},
+  {id:'stone1250',name:'Pedra · 1.250',category:'Recursos',description:'Receba 1.250 unidades de pedra.',kind:'resource',target:2,amount:1250,rarity:'rare'},
+  {id:'iron625',name:'Ferro · 625',category:'Recursos',description:'Receba 625 unidades de ferro.',kind:'resource',target:3,amount:625,rarity:'rare'},
+  {id:'speed28800',name:'Aceleração · 8 h',category:'Aceleradores',description:'Reduz em 8 horas o tempo restante de uma fila interna.',kind:'speed',amount:28800,rarity:'rare'},
+  {id:'shield24',name:'Escudo da Paz · 24 h',category:'Proteção',description:'Adiciona 24 horas de proteção até o limite de 72 horas.',kind:'shield',amount:86400,rarity:'rare'},
+  {id:'campaignChest',name:'Baú de campanha',category:'Baús',description:'Pacotes de 2.500 madeira, 2.500 comida, 1.250 pedra, 625 ferro, aceleração de 1 hora e 100 XP.',kind:'chest',contents:{wood2500:1,food2500:1,stone1250:1,iron625:1,speed3600:1,xp100:1},rarity:'rare'}
   ,{id:'mat1',name:'Couro curtido',category:'Materiais',description:'Material comum de forja.',kind:'material'},
   {id:'mat2',name:'Ferro temperado',category:'Materiais',description:'Material incomum de forja.',kind:'material',rarity:'uncommon'},
   {id:'mat3',name:'Aço de guerra',category:'Materiais',description:'Material raro de forja.',kind:'material',rarity:'rare'},
   {id:'mat4',name:'Gema do reino',category:'Materiais',description:'Material épico de forja.',kind:'material',rarity:'epic'},
   {id:'mat5',name:'Relíquia antiga',category:'Materiais',description:'Material lendário de forja.',kind:'material',rarity:'legendary'},
+  {id:'presa',name:'Presa de lobo',category:'Troféus',description:'Arrancada de lobos e tocas. Troque no Pavilhão de caça.',kind:'trofeu'},
+  {id:'insignia',name:'Insígnia de clã',category:'Troféus',description:'Osso e ferro com a marca de uma tribo orc. Troque no Pavilhão de caça.',kind:'trofeu',rarity:'uncommon'},
+  {id:'runa',name:'Runa de granito',category:'Troféus',description:'Lasca da pele de um gigante, ainda morna. Só sai do Gigante de granito.',kind:'trofeu',rarity:'epic'},
+  {id:'cinza',name:'Brasa do Rei',category:'Troféus',description:'Brasa da coroa partida, que não apaga. Só sai do Rei das Cinzas.',kind:'trofeu',rarity:'legendary'},
+  {id:'vigor10',name:'Caldo de campanha · 10',category:'Vigor',description:'Repõe 10 pontos de vigor.',kind:'vigor',amount:10,rarity:'uncommon'},
+  {id:'vigor25',name:'Tônico do caçador · 25',category:'Vigor',description:'Repõe 25 pontos de vigor.',kind:'vigor',amount:25,rarity:'rare'},
+  {id:'vigor50',name:'Elixir de vigor · 50',category:'Vigor',description:'Repõe 50 pontos de vigor.',kind:'vigor',amount:50,rarity:'epic'},
+  {id:'vigor100',name:'Fôlego do campeão · 100',category:'Vigor',description:'Repõe 100 pontos de vigor.',kind:'vigor',amount:100,rarity:'legendary'},
   {id:'buffProd8',name:'Bênção da Colheita · 8 h',category:'Bônus',description:'Produção 25% maior por 8 horas. Usos repetidos somam duração, até 72 horas.',kind:'buff',buff:'producao',amount:28800,rarity:'rare'},
   {id:'buffAtk1',name:'Estandarte de Guerra · 1 h',category:'Bônus',description:'Ataque 10% maior por 1 hora. Usos repetidos somam duração, até 12 horas.',kind:'buff',buff:'ataque',amount:3600,rarity:'rare'},
   {id:'buffDef4',name:'Juramento da Guarda · 4 h',category:'Bônus',description:'Defesa 10% maior por 4 horas. Usos repetidos somam duração, até 24 horas.',kind:'buff',buff:'defesa',amount:14400,rarity:'rare'},
@@ -112,6 +120,11 @@ function itemAvailability(s,d:Item,i?:number){
     max=Math.min(max,d.kind==='march'?1:Math.ceil((j.end-s.t)/(d.amount*1000)))
   }
   if(d.kind==='material')return no('Materiais são usados na Ferraria.')
+  if(d.kind==='trofeu')return no('Troféus são trocados no Pavilhão de caça.')
+  if(d.kind==='vigor'){
+    max=Math.min(max,Math.floor(vigorCabe(s)/d.amount))
+    reason=vigorTotal(s)+d.amount>VIGOR.teto?'O vigor não passa de '+VIGOR.teto+' pontos.':'O limite de poções de hoje, '+VIGOR.pocaoPorDia+' pontos, foi alcançado.'
+  }
   if(d.kind==='shield'){
     if(s.jobs.some(j=>(j.kind==='out'&&hostile(j.action))||j.kind==='hold'&&j.action==='rally'&&(j.rallyHost||!j.capital)))return no('Aguarde o término da invasão para ativar o escudo.')
     max=Math.min(max,Math.floor((s.t+shieldLimitHours*3600000-Math.max(s.t,s.region.shield))/(d.amount*1000)))
@@ -168,6 +181,7 @@ function applyItem(s,id,n=1,i?,w=s,p?) {
   check(n<=available.max,available.code||'ITEM_TARGET')
   // Apply changes to a cloned command candidate; failed validation never consumes items.
   switch(item.kind){
+    case 'vigor':vigorSoma(s,amount*n,true);break
     case 'resource': {
       let d=zero();d[k]=amount*n
       credit(s,d,'Inventário: '+item.name)

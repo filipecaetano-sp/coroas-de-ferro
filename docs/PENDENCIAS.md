@@ -1,4 +1,4 @@
-# Problemas conhecidos e pendências (0.66.0)
+# Problemas conhecidos e pendências (0.67.0)
 
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
@@ -28,7 +28,7 @@
 - Arte antiga das construções segue no repositório, fora do pacote (`ARQUIVOS.md`).
 
 **Reconstrução do reino (0.65.0)**
-- Os sons foram conferidos por medida e por decodificação no navegador; ninguém os ouviu num aparelho. Chuva, animais e multidão ficaram de fora por falta de arquivo com licença conferida.
+- Os sons foram conferidos por medida e por decodificação no navegador; ninguém os ouviu num aparelho. Chuva, aves e feira entraram na 0.67.0.
 - A disputa de pontos é contra os rivais do jogo. No servidor local a chegada, a ocupação e a volta passam pelas mesmas funções, mas não há serviço online nem jogadores reais.
 - As etapas da cidade mudam em quatro aparências, não a cada nível; entre elas mudam as construções, o salão e a decoração. No mapa do reino muda o castelo, não o terreno em volta.
 - O toque longo, a vibração e o áudio só foram exercitados em Chromium.
@@ -40,6 +40,13 @@
 - A agenda aceita só melhorias, porque uma construção nova precisa de um lote na hora.
 - Contas do servidor local têm tutorial, perfil, VIP e correio próprios, mas um jogador ainda não vê o perfil escolhido por outro: aparecem nome da cidade e castelo.
 - Conselhos com identificador desconhecido no save invalidam a narrativa, que então é recuperada da cópia; não acontece com saves feitos pelo jogo.
+
+**Caçadas, vigor e castelos (0.67.0)**
+- **Licença dos sons de chuva, aves e feira:** o pacote de arte os declara CC0 (Freesound), mas as páginas de origem não abriram neste ambiente. Conferir antes de publicar em loja; `CREDITOS.md` traz os endereços.
+- O ícone novo do aplicativo foi conferido só pelas ferramentas do Android; ninguém o viu num aparelho.
+- O HTML cresceu 18% (36,1 para 42,7 MB), quase tudo arte e som novos. A memória medida subiu de 3% a 5%.
+- Criaturas são desenhos parados com movimento por deslocamento e troca de pose: não há animação quadro a quadro de andar. As poses de ação existem para as oito espécies.
+- Assaltos a chefes custam muita tropa a quem repete sempre que tem vigor (`BALANCEAMENTO.md`); vigiar com jogadores reais.
 
 **Multiplayer** (detalhes em `ARQUITETURA_MMO.md`)
 - O servidor copia o mundo inteiro por comando e atende num processo só; satura perto de 350 pedidos/s. Falta processar por entidade.

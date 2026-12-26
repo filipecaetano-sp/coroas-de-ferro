@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const sources=vm.runInNewContext(fs.readFileSync('out/textures.js','utf8')+'\nsources'),ui=fs.readFileSync('ui.js','utf8'),sprites=fs.readFileSync('sprites.js','utf8')
 const cut=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b))
-const context=vm.createContext({console,structuredClone,assert,sources,window:{}})
+const context=vm.createContext({console,structuredClone,assert,sources,window:{},document:{body:{classList:{toggle(){}}}}})
 vm.runInContext(fs.readFileSync('core.js','utf8')+`
 let chosenLot=null,s=pioneerWorld(100000),world=0,fold=false,showGrid=false,lastHud='',focusId=0,realmMiniImage=null,panel,html
 let cams=[[0,0,1],[...project(home),1]]
@@ -14,7 +14,7 @@ const go=(t,o)=>btn(t,o,'go'),show=fn=>{panel=fn;html=fn()[1]},render=()=>{html=
 ensureLayout(s)
 const estiloImg=id=>'<img data-art="estilo_'+id+'">'
 const sat=x=>Math.max(0,Math.min(1,x)),TOWN_ZOOM=1
-`+cut(ui,'function shortTime','function jobMeter(')+cut(sprites,'const soldiers','// Desenho de cada construção')+fs.readFileSync('catalogo-arte.js','utf8')+cut(sprites,'function citadelTier','// Contextual assets')+cut(sprites,'function governorArt','function worldArt')+cut(ui,'function compactNumber','function researchBenefit')+cut(ui,'function iconControl','function cost(')+cut(ui,'// Situação dos lotes, em palavras','function recenterTown()')+cut(fs.readFileSync('inventory-ui.js','utf8'),'let inventoryCategory','function itemDetails(')+`
+`+fs.readFileSync('cacada-ui.js','utf8').match(/^const cacaLiberada=.*$|^function vigorHud[\s\S]*?^}$/gm).join('\n')+'\n'+cut(ui,'function shortTime','function jobMeter(')+cut(sprites,'const soldiers','// Desenho de cada construção')+fs.readFileSync('catalogo-arte.js','utf8')+fs.readFileSync('castelo-arte.js','utf8')+cut(sprites,'const beaconNames','// Contextual assets')+cut(sprites,'function governorArt','function worldArt')+cut(ui,'function compactNumber','function researchBenefit')+cut(ui,'function iconControl','function cost(')+cut(ui,'// Situação dos lotes, em palavras','function recenterTown()')+cut(fs.readFileSync('inventory-ui.js','utf8'),'let inventoryCategory','function itemDetails(')+`
 const navCount=n=>n?'<b>'+n+'</b>':''
 hud();assert.equal(($('header').innerHTML.match(/class="icon-control /g)||[]).length,5);assert.equal(($('header').innerHTML.match(/class="governor-hud"/g)||[]).length,1)
 assert.match($('#settlement').innerHTML,/powerAmount/);assert.match($('#tasks').innerHTML,/Exército/);assert.match($('#tasks').innerHTML,/Construir/)
@@ -26,7 +26,7 @@ assert.match($('header').innerHTML,/portrait_cora/);assert.match($('header').inn
 delete s.perfil;lastHud='';hud()
 assert.match($('header').innerHTML,/hero_governor/);assert.match($('footer').innerHTML,/medal_map/)
 assert.match($('footer').innerHTML,/aria-label="Itens"/)
-construction();assert.equal((html.match(/class="constructionCard /g)||[]).length,22);assert.match(html,/Muro/);assert.match(html,/salao_ruina/)
+construction();assert.equal((html.match(/class="constructionCard /g)||[]).length,22);assert.match(html,/Muro/);assert.match(html,/castelo_1/)
 // Com um lote tocado, só aparece o que cabe nele
 construction(CITY_LOTS.find(l=>l.uso==='produtivo'&&l.nivel===1).id);assert.equal((html.match(/class="constructionCard /g)||[]).length,6);assert.match(html,/Lotes produtivos: /);construction()
 window.setBuildFilter('ready');assert.ok((html.match(/class="constructionCard /g)||[]).length<22)

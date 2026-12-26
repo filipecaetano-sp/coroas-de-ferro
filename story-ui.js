@@ -262,7 +262,7 @@ function aldricTick(v){
   }
   if(ring||agora<dicaAte||sending||points.size||agora-camMovedAt<1500)return
   const f=aldricEscolher(v);if(!f)return
-  aldricFalar(f);if(f.urgente)tocar('nega')
+  aldricFalar(f);if(f.id==='invasao'||f.id==='chefe')tocar('berrante');else if(f.urgente)tocar('nega')
   dicaAte=agora+ALDRIC_BALAO_MS+20000;aldricVisto(f)
 }
 // Conversa completa: o que vale agora, lembranças já ouvidas e os atalhos de ajuda.
@@ -281,7 +281,7 @@ setInterval(()=>{if(s&&!guia&&s.story&&!window.introAtiva&&!semIntro&&!document.
 // Conclusão de capítulo: lembrança e prêmio já entregue pelo comando.
 function storyConclusion(i){
   const d=STORY.capitulos[i],el=document.createElement('div');el.id='conclusao';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label','Capítulo concluído')
-  el.innerHTML='<div class="quadro"><header>'+brasaoImg(s.perfil?.brasao||BRASAO_PADRAO,'cc-brasao',200)+'<small>Capítulo concluído</small><h2>'+esc(d.titulo)+'</h2></header><div class="rolagem"><div class="aj-fala">'+aldricImg(d.conclusao.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,d.conclusao.texto))+'</p></div></div>'+premioGrade(premioLista({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i]}))+'</div><button type="button" class="go">Continuar</button></div>'
+  el.innerHTML='<div class="quadro"><header>'+portrait('capitulo_'+(7+i),'cap-cena')+'<small>Capítulo concluído</small><h2>'+esc(d.titulo)+'</h2></header><div class="rolagem"><div class="aj-fala">'+aldricImg(d.conclusao.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,d.conclusao.texto))+'</p></div></div>'+premioGrade(premioLista({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i]}))+'</div><button type="button" class="go">Continuar</button></div>'
   el.querySelector('.go').onclick=()=>el.remove()
   document.body.appendChild(el);tocar('evolucao')
 }

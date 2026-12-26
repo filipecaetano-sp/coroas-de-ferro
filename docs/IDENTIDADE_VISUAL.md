@@ -15,8 +15,10 @@
 - **Muralha:** de pedra, seis torres, portão no eixo da avenida. Muda com as etapas da cidade: rompida e coberta de mato, remendada com madeira e andaimes, refeita.
 - **Etapas da cidade (0.65.0):** castelo 1–3 fortaleza abandonada (piso quebrado, mato, entulho, tendas e uma fogueira, sem estandartes nem tochas); 4–7 primeiros reparos (andaimes, paliçada,
   parte do piso, fonte de volta); 8–10 pedra refeita (sem o tapete da escadaria); 11 em diante a cidade de sempre. Mesma câmera, luz, caminhos e lotes em todas.
-- **Castelo** (`sprites.js: CASTLE_SKINS`): 1–2 salão entre ruínas, 3 salão de madeira, 4–7 grande salão, 8–10 pedra, 11–15 nobre, 16–20 palácio fortificado,
-  21–25 real, 26–30 cidadela real, 31–35 ducal, 36–40 imperial.
+- **Castelo (0.67.0, `castelo-arte.js`):** quarenta aparências, uma por nível, em nove eras (salão arruinado, salão de madeira, casa-forte, castelo de pedra, castelo nobre, palácio fortificado, cidadela real,
+  castelo ducal, trono imperial). Cada nível acrescenta algo ao anterior (torre, ala, telhado, estandarte, luz) sem trocar o corpo da mesma era. A receita vale igual na cidade, na prévia e no mapa.
+- **Criaturas (0.67.0):** nível e vida em placa discreta sob os pés; cor da borda diz a dificuldade e o texto da ficha confirma. Silhueta muda com a faixa de nível. Covis de facções diferentes não dividem desenho.
+- **Vigor (0.67.0):** barra verde sob o retrato do governante, com número; acima de 100, dourada.
 - **Estátuas:** bronze escuro; tom próximo do piso faz a estátua sumir.
 - **Bairros decorativos (13):** Jardim da Rainha, Jardim do Rei, Fonte Real, Mirante da Cachoeira, Praça do Rei Fundador, Pátio de
   Treino, Grande Carvalho, Memorial dos Guerreiros, Largo do Cavaleiro, Jardim do Espelho, Colunata dos Heróis, Jardim de Pedra, Recanto do Outono.

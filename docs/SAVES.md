@@ -68,3 +68,13 @@ O diário compara o dia de `s.t`, que não recua; sem servidor, adiantar o reló
 - Agenda ilegível: devolve os custos que ainda der para ler e recomeça vazia (nota `agenda` na recuperação).
 - `story`, `perfil`, `vip` e `post` são aceitos também em governadores `human` do servidor; nos rivais continuam inválidos e são retirados.
 - Fixtures: `save-065` (tutorial, marcha na estrada) e `save-065-cheia` (castelo 14, coletas, obra, treino e forja), gravadas pelo motor da 0.65.0.
+
+## 0.67.0: vigor, caçadas e chefes
+- `schema` 3 e `cityLayoutRevision` 12 continuam. Todos os campos novos são opcionais; partida antiga abre com a barra cheia e sem registro de caçadas.
+- `s.vigor = {n,t,dia?}`: pontos no instante `t` e o que já se bebeu no dia. O valor de agora é sempre calculado.
+- `s.caca = {abates,melhor,primeiras,dano,dia,semana,hist}`: registro do caçador, contratos e desafio do período.
+- `w.cacadas = {vagas,chefes,marca,historico}` (do reino): só o que não dá para calcular, ou seja, criaturas feridas ou vencidas neste período e chefes presentes. Criaturas intactas não são gravadas.
+- Marcha de caçada: `action:'cacar'`, `alvo:{id,e,n,p}`, `vigor` (reserva) e, depois da luta, `gasto`, `guard`, `battle`, `dano`.
+- Registro ilegível: a recuperação conserta só o campo atingido, sem encher a barra nem reabrir prêmio (nota `vigor` ou `caçadas`).
+- Retratos novos no catálogo do perfil; quem não os escolheu não muda.
+- Fixtures: `save-066` (tutorial) e `save-066-cheia` (castelo 16, coleta no ponto, duas obras, agenda e aliança), gravadas pelo motor da 0.66.0.

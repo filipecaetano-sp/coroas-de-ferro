@@ -23,11 +23,28 @@ function conselhoPonto(w:any){
   }
   return melhor
 }
+// Caçada ao alcance agora: há comandante, vigor e tropa, e a prévia do motor diz que se vence com folga.
+function conselhoCaca(w:any){
+  if(w.levels[0]<CACA.castelo||sum(w.army)<40||w.jobs.filter((j:any)=>j.p).length>=marchLimit(w)||!cacaComandante(w))return null
+  const l=monstrosPerto(w,w.base,22).filter(m=>!cacaBloqueio(w,m)&&!cacaEspecie(m.e).encontro&&!cacaEspecie(m.e).covil&&cacaEspecie(m.e).vigor<=vigorLivre(w)).sort((a,b)=>distance(a.p,w.base)-distance(b.p,w.base)||a.n-b.n).slice(0,4)
+  for(const m of l){const a=w.army.map((n:number)=>Math.floor(n*Math.min(1,marchSize(w)/sum(w.army))));if(sum(a)&&cacaPrevia(w,w,m,a,activeFormation(a,1)).dificuldade<=1)return m}
+  return null
+}
+const conselhoChefe=(w:any)=>w.levels[0]<CACA.castelo||sum(w.army)<200?null:(w.cacadas?.chefes||[]).find((c:any)=>c.vida>0&&c.vai>w.t&&cacaEspecie(c.e).castelo<=w.levels[0]&&!c.golpes?.[0])
 const CONSELHOS:Conselho[]=[
   {id:'ataque',tema:'Defesa',rosto:'preocupada',urgente:true,repeteMs:1200000,quando:w=>incomingRaids(w)[0],
     texto:()=>'O farol avistou uma coluna inimiga vindo para cá. Reveja a defesa enquanto há tempo.',alvo:()=>'protecao',acao:'Ver defesa'},
   {id:'ponto',tema:'Coleta',rosto:'preocupada',urgente:true,repeteMs:1200000,quando:w=>ataquesAosPontos(w)[0],
     texto:(w,x)=>'Há uma coluna indo para o nosso ponto de '+goods[tile(x.j.p).k].toLowerCase()+'. Chame a tropa de volta ou deixe que ela resista.',alvo:()=>'marchas',acao:'Ver marchas'},
+  // A caçada se apresenta uma vez, quando abre; depois só volta com vigor sobrando.
+  {id:'caca_estreia',tema:'Caçadas',rosto:'solene',repeteMs:864000000,quando:w=>cacaTotal(w)?null:conselhoCaca(w),
+    texto:(w,m)=>'Os batedores acharam rastro de '+cacaNome(m.e).toLowerCase()+' perto dos campos. É um bom começo: quem limpa a estrada volta a mandar nela.',alvo:(w,m)=>'caca:'+m.p,acao:'Ver a criatura'},
+  {id:'invasao',tema:'Caçadas',rosto:'preocupada',repeteMs:259200000,quando:w=>w.levels[0]>=CACA.castelo&&cacaTotal(w)>0&&invasaoInfo(w.t).ativa,
+    texto:()=>'Os clãs desceram a serra outra vez e fincaram covis à volta das cidades. Cada covil derrubado conta para a defesa do vale.',alvo:()=>'pavilhao:invasao',acao:'Ver invasão'},
+  {id:'chefe',tema:'Caçadas',rosto:'preocupada',repeteMs:86400000,quando:conselhoChefe,
+    texto:(w,c)=>cacaNome(c.e)+' foi visto no vale. Ninguém o derruba sozinho; cada golpe nosso conta na partilha.',alvo:()=>'pavilhao:chefes',acao:'Ver chefe'},
+  {id:'vigor',tema:'Caçadas',rosto:'determinada',repeteMs:43200000,quando:w=>cacaTotal(w)&&vigorLivre(w)>=VIGOR.maximo*.9?conselhoCaca(w):null,
+    texto:(w,m)=>'A tropa está descansada e o vigor, quase cheio. Há rastro de '+cacaNome(m.e).toLowerCase()+', nível '+m.n+', a '+Math.ceil(distance(m.p,w.base))+' casas daqui.',alvo:(w,m)=>'caca:'+m.p,acao:'Ver a criatura'},
   {id:'escudo',tema:'Defesa',rosto:'preocupada',repeteMs:36000000,quando:w=>w.levels[0]>=PVP.casteloMinimo&&safeUntil(w)>w.t&&safeUntil(w)-w.t<3600000,
     texto:()=>'A nossa proteção termina em menos de uma hora. Convém recolher a tropa e guardar o que for precioso.',alvo:()=>'protecao',acao:'Ver proteção'},
   {id:'feridos',tema:'Tropas',rosto:'preocupada',quando:w=>sum(w.hurt)>=5&&w.levels[3]>0&&!w.jobs.some((j:any)=>j.kind==='heal'),
@@ -73,6 +90,10 @@ const LENDAS=[
   {id:'l_estandarte',de:5,ate:12,texto:'Guardei o estandarte da casa numa arca por onze invernos. Falta pouco para ele ver o vento outra vez.'},
   {id:'l_torre',de:8,ate:14,texto:'O mestre pedreiro pediu para gravar o nome do pai na torre refeita. Autorizei em seu nome, {meu senhor|minha senhora}.'},
   {id:'l_tapete',de:11,texto:'Estenderam o tapete vermelho no pátio. Pisei nele com a bota suja e ninguém teve coragem de reclamar.'},
+  {id:'l_clas',de:4,ate:12,texto:'Os orcs não tomaram os nossos fortes. Encontraram-nos vazios. Fomos nós que saímos primeiro, atrás de uma coroa.'},
+  {id:'l_lobos',de:4,ate:14,texto:'Antes da guerra havia guardas de caça. Sem eles, os lobos aprenderam o caminho dos currais. Alguém precisa lembrá-los.'},
+  {id:'l_granito',de:16,texto:'Meu avô dizia que a pedreira velha respirava. Achei que era conto, até ver a encosta se levantar e ir embora.'},
+  {id:'l_cinzas',de:20,texto:'O Rei das Cinzas usa um pedaço da nossa Coroa. Servi com um capitão que tinha aquele mesmo andar. Prefiro não ter certeza.'},
   {id:'l_coroa',de:12,texto:'Os velhos contam que a Coroa se partiu num jantar, não numa guerra. Convém lembrar disso quando receber visitas.'},
   {id:'l_vale',de:6,texto:'Do alto da muralha contei fogueiras onde antes só havia mato. O vale está voltando a ser nosso, e de quem mora nele.'},
   {id:'l_capital',de:15,texto:'Já vi a Coroa de Ferro trocar de mãos três vezes. Quem a segurou por mais tempo foi quem menos falou dela.'},

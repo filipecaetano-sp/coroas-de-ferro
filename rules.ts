@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-26.2'
+const RULES_VERSION='2026-12-26.3'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -58,6 +58,78 @@ const RULES=deepFreeze({
   capital:{pontosTorre:.25,bonusTorre:.1,fadigaPorCoroa:.15,fadigaMinima:.55},
   // Reforço enviado por um jogador: cabe 300 × nível da Embaixada do aliado e fica 4 h (ou até ser recolhido).
   alianca:{reforcoPorEmbaixada:300,reforcoMs:14400000,criarCastelo:8,custo:[20000,20000,0,0],maxMembros:30,maxOficiais:4,trocaMs:3600000,historico:60},
+  // Vigor: fôlego das expedições contra criaturas. Nada além de caçada e assalto a chefe o consome.
+  // Referência de gênero: barra de 100 pontos que se recompõe com o tempo e aceita poções acima do cheio.
+  vigor:{
+    maximo:100, regeneraMs:300000,   // 1 ponto a cada 5 min: de vazio a cheio em 8 h 20 min
+    teto:200,                        // poções podem passar do máximo até aqui; o tempo só repõe até o máximo
+    pocaoPorDia:150,                 // pontos que se pode beber por dia, somando todas as poções
+  },
+  // Caçadas: criaturas que nascem no mapa, encontros com chefes e invasões. Valores próprios, ajustados por
+  // simulação (ferramentas/progressao.js).
+  cacadas:{
+    castelo:4,                       // primeira caçada
+    celula:12, vagas:3,              // o reino é dividido em quadros; cada um sustenta até três criaturas
+    cicloMs:43200000,                // de tempos em tempos o quadro inteiro muda de moradores
+    renasceMs:5400000,               // uma criatura vencida deixa a vaga aberta por 1 h 30 min
+    folgaCidade:3,                   // nada nasce a menos disto de uma cidade
+    raioBusca:80, nivelAcima:4,      // até quatro níveis acima do castelo dá para tentar
+    combateMs:7000,                  // a tropa fica em combate no local antes de voltar
+    ferir:.94,                       // parcela das baixas que vira ferido quando há leito
+    // Nível das criaturas por distância da capital (as mesmas três regiões do mapa).
+    regioes:[[4,20],[14,36],[26,40]],
+    tendencia:1.9,                   // acima de 1, os níveis baixos da faixa são mais comuns
+    // Efetivo de referência: base x nível ^ expoente, em soldados de infantaria.
+    forca:[.62,2.6], pesoClasse:[1,1.15,1.6,2],
+    especies:{
+      lobo:{faccao:'feras',castelo:4,vigor:5,niveis:[4,32],peso:3,vulto:.8,tropa:[0,0,1,0],ataque:0,trofeu:'presa',arte:'fera_lobo'},
+      batedor:{faccao:'orcs',castelo:4,vigor:5,niveis:[4,28],peso:3,vulto:.85,tropa:[.55,.15,.3,0],ataque:0,trofeu:'insignia',arte:'orc_batedor'},
+      guerreiro:{faccao:'orcs',castelo:8,vigor:8,niveis:[8,40],peso:3,vulto:1.05,tropa:[.85,.15,0,0],ataque:.04,trofeu:'insignia',arte:'orc_guerreiro'},
+      arqueiro:{faccao:'orcs',castelo:8,vigor:8,niveis:[8,40],peso:3,vulto:1,tropa:[.25,.75,0,0],ataque:.04,trofeu:'insignia',arte:'orc_arqueiro'},
+      ogro:{faccao:'orcs',castelo:15,vigor:12,niveis:[15,40],peso:2,vulto:1.3,tropa:[.45,.1,0,.45],ataque:.06,trofeu:'insignia',arte:'orc_ogro'},
+      chefe:{faccao:'orcs',castelo:15,vigor:14,niveis:[15,40],peso:1,vulto:1.5,tropa:[.4,.25,.25,.1],ataque:.1,trofeu:'insignia',arte:'orc_chefe'},
+      // Covis só aparecem durante a invasão.
+      posto:{faccao:'orcs',covil:true,castelo:4,vigor:7,niveis:[4,16],peso:3,vulto:1.1,tropa:[.6,.2,.2,0],ataque:0,trofeu:'insignia',arte:'covil_posto'},
+      toca:{faccao:'feras',covil:true,castelo:4,vigor:7,niveis:[4,16],peso:2,vulto:1.1,tropa:[0,0,1,0],ataque:0,trofeu:'presa',arte:'covil_toca'},
+      acampamento:{faccao:'orcs',covil:true,castelo:8,vigor:11,niveis:[8,34],peso:3,vulto:1.4,tropa:[.6,.35,.05,0],ataque:.05,trofeu:'insignia',arte:'covil_acampamento'},
+      fortaleza:{faccao:'orcs',covil:true,castelo:15,vigor:16,niveis:[15,40],peso:2,vulto:1.75,tropa:[.5,.25,.1,.15],ataque:.1,trofeu:'insignia',arte:'covil_fortaleza'},
+      // Encontros: vida que não volta entre um assalto e outro, fases e prazo para ir embora.
+      gigante:{faccao:'ancestrais',encontro:true,castelo:18,vigor:20,niveis:[18,40],vulto:1.6,ataque:.05,trofeu:'runa',arte:'gigante',covilArte:'covil_pico',
+        cicloMs:172800000,inicioMs:28800000,permanenciaMs:129600000,assaltos:12,anel:[34,62],
+        fases:[{ate:1,nome:'Pele de granito',texto:'A rocha desvia lâminas e flechas; máquinas de cerco ferem melhor.',tropa:[.7,.1,.05,.15],muro:18,ataque:0},
+          {ate:.66,nome:'Chuva de rochas',texto:'Arremessa penedos sobre quem fica parado.',tropa:[.35,.15,.05,.45],muro:6,ataque:.12},
+          {ate:.33,nome:'Fúria da montanha',texto:'A pele rachou: bate mais forte e se defende menos.',tropa:[.45,.05,.3,.2],muro:0,ataque:.3}]},
+      rei:{faccao:'orcs',encontro:true,castelo:22,vigor:25,niveis:[22,40],vulto:2,ataque:.1,trofeu:'cinza',arte:'rei_orc',covilArte:'covil_trono',
+        cicloMs:604800000,inicioMs:86400000,permanenciaMs:259200000,assaltos:30,anel:[30,54],
+        fases:[{ate:1,nome:'Guarda das Cinzas',texto:'A guarda fecha os escudos em volta do trono.',tropa:[.8,.15,0,.05],muro:10,ataque:0},
+          {ate:.66,nome:'Cavaleiros em brasa',texto:'Lobos de guerra investem contra os arqueiros.',tropa:[.25,.1,.65,0],muro:0,ataque:.15},
+          {ate:.33,nome:'Coroa partida',texto:'O próprio rei desce do trono. Nenhum golpe seu é leve.',tropa:[.4,.2,.25,.15],muro:0,ataque:.35}]},
+    },
+    // O que se ganha. Recursos crescem com o vigor gasto e o nível; materiais e itens têm teto por dia.
+    recursos:[3.6,2], partilha:[.36,.36,.18,.1],
+    trofeuPorVigor:.13, achadoPorVigor:3, achadosPorDia:6,  // achado: 3% por ponto de vigor, no máximo 6 por dia
+    achados:[{ate:9,itens:['speed300','wood500','food500','xp20','mat1']},{ate:19,itens:['speed300','wood500','xp20','mat2','mat1','food500']},
+      {ate:29,itens:['build900','xp20','mat2','mat1','xp100','xp20']},{ate:40,itens:['build900','mat3','xp100','mat2','xp100','mat2']}],
+    xpSenhorPorVigor:1, xpComandantePorVigor:1.2,
+    // Chefes: tudo proporcional ao dano efetivo. Vencer melhora a parte de quem participou; o último golpe não vale mais.
+    chefe:{recursos:1.5,vitoria:1.25,trofeus:14,danoMinimo:.01,rivalAssaltos:2,historico:6,
+      faixas:[{de:.01,itens:{speed300:1}},{de:.05,itens:{speed300:2,mat2:1}},{de:.15,itens:{build900:1,mat3:1}},{de:.35,itens:{mat2:1,xp100:1}}],
+      baixas:.4,                     // o chefe derruba e espalha: de cada cinco que caem, três se levantam e voltam para a fila
+      conjunto:.08},                 // ataque conjunto: +8% de ataque pela coordenação
+    // Primeira vitória contra cada espécie, uma única vez.
+    primeira:{comum:{vigor10:1,xp20:2},covil:{vigor10:1,speed300:2},encontro:{vigor50:1,mat4:1,speed3600:1}},
+    // Saber de caçador: vitórias contra a espécie abrem o bestiário e somam 1% de ataque contra ela por grau.
+    saber:{graus:[1,10,40,120,300],ataque:.01},
+    contratos:{vigor:[25,.8],recompensas:[{speed300:2},{presa:3,xp20:1},{insignia:3,mat1:1}],todos:{vigor10:1,speed300:1}},
+    semana:{vigor:300,vitorias:20,recompensas:[{vigor25:1,mat2:1},{insignia:10,speed3600:1},{mat2:2,presa:10}],todos:{vigor25:1,mat3:1}},
+    // Invasão: três dias por semana (a partir de sexta, em UTC) os covis surgem perto das cidades.
+    invasao:{dia:4,duracaoMs:259200000,cicloMs:21600000,metas:[6,20,45],recompensas:[{vigor10:1,insignia:4},{speed3600:1,insignia:8,mat2:1},{vigor25:1,mat3:1,insignia:15}]},
+    // Troca de troféus: limites por semana, para que troféu não vire moeda infinita.
+    loja:[{id:'mat2',n:1,custo:{presa:10,insignia:5},semana:4},{id:'vigor25',n:1,custo:{presa:20},semana:2},{id:'speed3600',n:1,custo:{insignia:24},semana:1},
+      {id:'mat3',n:1,custo:{insignia:36,presa:12},semana:2},{id:'buffAtk1',n:1,custo:{presa:24},semana:2},{id:'mat4',n:1,custo:{insignia:30,runa:4},semana:1},{id:'mat5',n:1,custo:{runa:8,cinza:6},semana:1},
+      {id:'stone1250',n:1,custo:{insignia:6},semana:8},{id:'iron625',n:1,custo:{insignia:8},semana:8}],
+    historico:24,
+  },
   salao:{preparoMin:[5,10,30], participantes:10, capacidadePorNivel:.1}, // capacidade = marcha do líder × (1 + 0,1 × nível)
   poco:{
     desejosBase:1, niveisPorDesejo:7, desejosMax:5,         // desejos grátis: uma hora de produção
@@ -154,6 +226,8 @@ const RULES=deepFreeze({
       dia:{pontos:10,horas:12,ciclo:'dia',nome:'Dia completo'},
       semana:{pontos:40,horas:48,ciclo:'semana',nome:'Semana completa'},
       capitulo:{pontos:[20,30,40,50,60],ciclo:'unica',nome:'Capítulo da jornada'},
+      cacada:{pontos:10,ciclo:'semana',nome:'Semana de caça completa'},
+      encontro:{pontos:[20,30],ciclo:'unica',nome:'Primeira queda de um chefe'},
     },
     historico:40,
   },

@@ -165,7 +165,7 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
   não é apagado nem cortado. Relatórios de batalha continuam em `s.mail` e podem ser apagados um a um.
 - Proteção: escudo, trégua e regra de iniciante valem contra saque e ataque conjunto, no envio e na chegada. Coletar e combater
   acampamentos não a removem; sacar ou entrar em ataque conjunto remove. Quem está num ataque conjunto não ativa escudo.
-- `BESTIARIO` (`story.ts`): dados de orcs e feras para PvE futuro, ainda sem jogabilidade.
+- `BESTIARIO` (`story.ts`): nomes, histórias e saberes das criaturas; os números ficam em `RULES.cacadas`.
 
 ## Coleta com permanência e disputa de pontos (0.65.0, regras 2026-12-26.1; `RULES.coleta`, `coleta.ts`)
 Do gênero só está confirmado que a marcha tem limite de carga e que quem chega a um ponto ocupado dá meia-volta (`REFERENCIAS.md`). Os números e a regra de disputa são de Coroas.
@@ -223,3 +223,42 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - Estoque por nível do ponto (`RULES.mundo.estoque`): madeira e comida 1.280 a 36.000; pedra 1.280 a 14.000; ferro 1.280 a 7.500. Recuperação completa em 2 h, como antes.
 - Um rival que saqueou com sucesso não volta à mesma cidade por 3 dias (`RULES.ia.saciadoMs`). É decisão da IA, não regra contra pessoas.
 - Conquistar um ponto conta como batalha vencida nas tarefas e nos contratos, mesmo que a tropa fique nele colhendo.
+
+## Vigor (0.67.0; `RULES.vigor`, `vigor.ts`; números Coroas, estimados)
+- Máximo 100; 1 ponto a cada 5 minutos, inclusive com o jogo fechado; de vazio a cheio em 8 h 20 min. O tempo repõe só até o máximo; poções vão até 200.
+- Só caçada e assalto a chefe usam vigor. Coleta, acampamento, ataque e defesa nunca.
+- Enviar a marcha **reserva** o custo; ele é **cobrado uma vez**, na luta. Alvo que sumiu, retirada no caminho e preparo cancelado soltam a reserva.
+- Poções de 10, 25, 50 e 100, com limite de 150 pontos por dia. Origem: contratos, desafio da semana, invasão, primeira vitória e troca de troféus. Nada é vendido.
+
+## Caçadas (0.67.0, regras 2026-12-26.3; `RULES.cacadas`, `cacadas.ts`)
+| Inimigo | Castelo | Vigor | Níveis | Guarda |
+|---|---|---|---|---|
+| Lobo cinzento | 4 | 5 | 4–32 | cavalaria |
+| Batedor orc | 4 | 5 | 4–28 | mista leve |
+| Guerreiro orc | 8 | 8 | 8–40 | infantaria |
+| Atirador orc | 8 | 8 | 8–40 | arqueiros |
+| Ogro de cerco | 15 | 12 | 15–40 | infantaria e cerco |
+| Chefe de clã | 15 | 14 | 15–40 | equilibrada |
+| Gigante de granito (chefe do reino) | 18 | 20 | 18–40 | muda a cada fase |
+| Rei das Cinzas (chefe do reino) | 22 | 25 | 22–40 | muda a cada fase |
+
+- **Lugar:** o reino é dividido em quadros de 12×12 casas com até três criaturas cada. Quem mora em cada vaga é conta pura do quadro e do período (12 h): não há lista gravada, e todo aparelho vê o mesmo.
+  Só casas de `relevo.ts` servem: chão livre, fora de estrada, rio, montanha, bosque e capital, sem recurso, acampamento ou forte colado, e a mais de 3 casas de qualquer cidade.
+- **Nível:** cresce rumo à capital (4–20, 14–36, 26–40 por região). Dá para tentar até quatro níveis acima do castelo.
+- **Luta:** a mesma conta de `combat.ts`, sem sorte; a prévia da tela é o resultado. Criatura que sobrevive continua ferida para o próximo ataque, de quem for. Vencida, a vaga reabre em 1 h 30 min com outra.
+- **Ataques simultâneos:** o segundo a chegar encontra o que sobrou; se já não há nada, volta sem gastar vigor.
+- **Prêmios:** recursos pelo nível e pelo vigor gasto (dentro da carga da tropa), troféu da facção, experiência, e até 6 achados por dia. Primeira vitória contra cada espécie paga uma vez.
+- **Saber de caçador:** 1, 10, 40, 120 e 300 vitórias contra a espécie abrem o bestiário e somam 1% de ataque contra ela por grau.
+
+### Chefes do reino
+- Vida única, que não volta entre assaltos. O gigante aparece a cada 2 dias e fica 36 h; o rei, a cada 7 dias e fica 72 h. O nível acompanha as três cidades mais fortes.
+- Três fases por vida restante, cada uma com guarda, defesa e ataque próprios.
+- Assalto individual ou conjunto (Salão de Guerra, +8% de ataque pela coordenação). Os outros reinos também atacam, até dois assaltos cada por encontro.
+- **Partilha** no fim, por correio, na medida do dano: faixas em 1%, 5%, 15% e 35%, troféus proporcionais, +25% se o chefe caiu. O último golpe não vale mais. Há placar por dano.
+
+### Invasão orc, contratos, desafio e troca
+- Invasão: três dias por semana, a partir de sexta (UTC), covis (posto, toca, acampamento de guerra, fortaleza) surgem no mapa e trocam a cada 6 h; metas de 6, 20 e 45 covis.
+- Três contratos por dia e três desafios por semana, com prêmio extra por completar os três. As metas são do castelo que se tinha no começo do período.
+- Troféus viram materiais, poções e recursos no pavilhão, com limite por semana em cada troca.
+- VIP: o desafio da semana completo e a primeira vitória contra cada chefe dão pontos (`RULES.vip.fontes`). Uma vez cada.
+- Rivais caçam e assaltam chefes com as mesmas funções, custos e prêmios.

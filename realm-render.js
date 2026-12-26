@@ -18,7 +18,7 @@ function realmContentSignature(){
   realmContentKey=[
     devMapEpoch,s.cityName,brasaoChave(brasaoDe(s,s)),s.base,typeof peerName==='undefined'?'':peerName,s.region.clan,capitalWarOpen(s),s.cup.owner,
     ...governors(s).map(b=>[b.base,b.region.clan,b.region.shield>s.t,b.levels[0],b.estates.lands.map(d=>d.p.join('_')).join('-')]),
-    ...Object.keys(s.used).filter(k=>s.used[k]>s.t).sort(),'v',...Object.keys(s.veins||{}).filter(k=>nodeStock(s,k.split(',').map(Number),s.t)<50).sort()
+    ...Object.keys(s.used).filter(k=>s.used[k]>s.t).sort(),'c',typeof cacaAssina==='function'?cacaAssina():'','v',...Object.keys(s.veins||{}).filter(k=>nodeStock(s,k.split(',').map(Number),s.t)<50).sort()
   ].join('|')
   return realmContentKey
 }
@@ -48,7 +48,7 @@ function realmBake(cx,cy,scale,content){
     hitSprites=[];overlay=[];realmBakedMarkers=[];realmBaking=true
     kingdom()
     realmCache={canvas,cx,cy,scale,w,h,rx,ry,content,detail:realmDetail(scale),lod:realmLOD(scale),
-      hits:hitSprites.slice(),markers:realmBakedMarkers.slice(),nature:visibleNature.slice()}
+      criaturas:typeof cacaPintadas==='object'?cacaPintadas:[],hits:hitSprites.slice(),markers:realmBakedMarkers.slice(),nature:visibleNature.slice()}
     realmMetrics.bakes++;realmMetrics.cachePixels=pw*ph
   }finally{
     realmBaking=false;W=oldW;H=oldH;z=oldZ;cams[1]=oldCam;g=oldG
@@ -130,7 +130,7 @@ function drawRealmFrame(t){
   // Marcha em movimento ou acampamento de coleta à vista: os dois são desenhados na camada viva.
   const vivo=j=>j.p&&(j.kind!=='hold'||j.action==='gather'&&coletaNaTela(j.p)),hasConvoys=!!(s.jobs.some(vivo)||s.bots.some(b=>b.jobs.some(vivo)))
   const riverRange=!low&&settled&&z>=.13?visibleRiverRange(40):[1,0]
-  const effects=!low&&settled&&z>=.13&&(riverRange[0]<=riverRange[1]||z>=.18&&visibleNature.length>0)
+  const effects=!low&&settled&&z>=.13&&(riverRange[0]<=riverRange[1]||z>=.18&&visibleNature.length>0||z>=.34&&!!realmCache?.criaturas.length)
   const animated=effects||hasConvoys,interval=33
   // When dragging, reserve the animation budget for navigation. March paths
   // remain visible; decorative water and birds resume when the gesture ends.
@@ -138,7 +138,7 @@ function drawRealmFrame(t){
   if(realmOverlayDirty||(animated&&t-realmDynamicAt>=interval)||realmOverlayVisible&&!animated){
     time=t;g=sceneContext;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height)
     g.setTransform(dpr,0,0,dpr,0,0);g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-cx,-cy)
-    if(effects){kingdomWaterMotion();kingdomNatureMotion()}
+    if(effects){kingdomWaterMotion();kingdomNatureMotion();if(typeof cacaRespira==='function')cacaRespira(t,realmCache?.criaturas)}
     if(hasConvoys)convoys()
     g.restore();realmDynamicAt=t;realmOverlayDirty=false;realmOverlayVisible=animated;realmMetrics.overlayFrames++
   }

@@ -8,9 +8,9 @@ function ringActions(i){
   if(j){
     if(freeFinish(s,j))out.push(['Concluir','medal_acelera','obraConcluir('+j.id+')','ok','Grátis'])
     out.push(['Acelerar','item_speed300','job('+j.id+')','',shortTime(j.end-s.t)])
-    if(ag&&!ag.erro&&!j.demolition)out.push(['Agendar','medal_queue',painel,'','Nível '+ag.alvo])
+    if(ag&&!ag.erro&&!j.demolition)out.push(['Agendar','medal_agenda',painel,'','Nível '+ag.alvo])
   }
-  else if(d&&!freeBuildQueue(s)&&ag&&!ag.erro)out.push(['Agendar','medal_queue',painel,'ok','Nível '+ag.alvo])
+  else if(d&&!freeBuildQueue(s)&&ag&&!ag.erro)out.push(['Agendar','medal_agenda',painel,'ok','Nível '+ag.alvo])
   else if(d)out.push(['Melhorar','medal_build',painel,d.req.length||d.cost.some((v,n)=>v>s.r[n])||!freeBuildQueue(s)?'dim':'ok',d.req.length?names[d.req[0][0]]+' '+d.req[0][1]:d.cost.some((v,n)=>v>s.r[n])?'Sem recursos':!freeBuildQueue(s)?'Fila ocupada':shortTime(d.sec*1000)])
   if(k>=0&&l){const n=collectableUnit(s,i);out.push(['Recolher','medal_collect',n>0?"cmd('collectUnit',{i:"+i+'})':painel,n>0?'ok':'dim',n>0?compactNumber(n):'Vazio'])}
   if(u>=0&&l){const m=s.jobs.find(x=>x.q==='train'+u);out.push(['Treinar',soldiers[u],m?'job('+m.id+')':painel,'',m?shortTime(m.end-s.t):compactNumber(s.army[u])])}
@@ -19,16 +19,16 @@ function ringActions(i){
   if(i===0){out.push(['Governante','medal_crown','progressionUI()','','']);out.push(['Construir','medal_grid','construction()','',''])}
   if(i===14&&l)out.push(['Diplomacia','medal_alliance','diplomacyUI()','',''])
   if(i===15&&l)out.push(['Exército','medal_army','army()','',''])
-  if(i===12&&l)out.push(['Defesa','medal_alliance','defense()','',''])
-  if(i===13&&l)out.push(['Vigiar','medal_target','defense()','',''])
-  if(t===MERCADO&&l)out.push(['Trocar','medal_bag',painel,'',''])
-  if(t===SALAO&&l)out.push(['Reunir','medal_army',painel,'',''])
+  if(i===12&&l)out.push(['Defesa','medal_defesa','defense()','',''])
+  if(i===13&&l)out.push(['Vigiar','medal_vigiar','defense()','',''])
+  if(t===MERCADO&&l)out.push(['Trocar','medal_troca',painel,'',''])
+  if(t===SALAO&&l)out.push(['Reunir','medal_reunir',painel,'',''])
   if(t===FERRARIA&&l)out.push(['Forjar','item_build900',painel,'',''])
-  if(t===TAVERNA&&l)out.push(['Contratos','medal_book',painel,'',''])
-  if(t===POCO&&l)out.push(['Desejar','medal_collect',painel,'',''])
-  if(annexesOf(s,i).length)out.push(['Anexos','medal_build','annexesUI('+i+')','',''])
+  if(t===TAVERNA&&l)out.push(['Contratos','medal_contratos',painel,'',''])
+  if(t===POCO&&l)out.push(['Desejar','medal_desejo',painel,'',''])
+  if(annexesOf(s,i).length)out.push(['Anexos','medal_anexos','annexesUI('+i+')','',''])
   out.push(['Detalhes','medal_search',painel,'',''])
-  if(s.layout&&i!==0&&i!==12&&l&&!j)out.push(['Mover','medal_grid','startPlacement('+i+',true)','',''])
+  if(s.layout&&i!==0&&i!==12&&l&&!j)out.push(['Mover','medal_mover','startPlacement('+i+',true)','',''])
   return out.slice(0,5)
 }
 // Construções que dividem o mesmo lote (saves com mais obras do que lotes): todas continuam ativas.

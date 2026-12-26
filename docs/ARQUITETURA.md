@@ -1,4 +1,4 @@
-# Arquitetura atual (0.66.0)
+# Arquitetura atual (0.67.0)
 
 ```
 index.html + menu.css
@@ -8,7 +8,7 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 ```
 
 ## Motor (`*.ts` → `core.js`)
-- `compile-core.cjs` concatena 34 arquivos e remove os tipos (Node 22.13+). Escopo único, sem módulos; a ordem importa.
+- `compile-core.cjs` concatena 38 arquivos e remove os tipos (Node 22.13+). Escopo único, sem módulos; a ordem importa.
 - Estado: um objeto por partida (jogador na raiz, 12 rivais em `bots`), com `t` como tempo do mundo.
 - `simulate(mundo, t)` processa eventos em ordem; ausência longa usa passos maiores (`RULES.mundo.recuperacao`).
 - Toda ação passa por `decide(estado, comando, respostaAnterior, privilegiado)`: idempotente por `commandId`, versão esperada e
@@ -21,6 +21,9 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 - **Coleta e disputa** (`coleta.ts`): `coletaPrevia` (antes de enviar), `coletaEstado` (em curso), `disputaPonto` (chegada de ataque ou batedor) e `botPonto` (rivais).
   Tudo é função do estado e do tempo do mundo, resolvido uma vez em `simulate`; as telas (`coleta-ui.js`) só leem.
 - **Conselheiro** (`conselheiro.ts`): `conselhosAgora(s)` devolve o que vale dizer agora, com tema, alvo e descanso. `story-ui.js` mostra o ícone e o balão.
+- **Vigor** (`vigor.ts`): `vigorAgora`, `vigorGasta`, `vigorBebe`; o valor nasce de um ponto e um horário, sem relógio correndo.
+- **Caçadas** (`cacadas.ts`): `monstroEm`/`monstrosEntre` calculam as criaturas de cada quadro a partir do período; `cacadaPrevia` é a mesma conta usada na chegada; `chefesAtualiza` abre, muda de fase e
+  encerra encontros; `invasaoInfo` diz quando há invasão. `relevo.ts` é gerado por `ferramentas/relevo.cjs` e diz onde uma criatura cabe.
 - **Requisitos do castelo:** tabela em `RULES.castelo.requisitos`, lida só por `castleNeeds` (`economy.ts`); tela em `requisitos-ui.js`.
 - **Conclusão grátis:** `freeState` e `freeMotivo` (`catalog.ts`) decidem por fila a partir de `RULES.gratis.filas`.
 
@@ -39,14 +42,18 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
   Na automática, `townAdapt` baixa a resolução se o arraste atrasa e `vidaRitmo` tira efeitos se a cena parada atrasa.
 - **Catálogo** (`catalogo-arte.js`): toda escolha de desenho de construção passa por ele. Tipo novo = uma linha no catálogo e a peça em `ARQ`.
 - **Indicadores** (`ancoras-ui.js`): um elemento por obra, ancorado no topo do desenho e movido no mesmo quadro da câmera. O selo GRÁTIS só consulta `freeFinish`.
+- **Castelo** (`castelo-arte.js`): cada nível é uma receita de peças (`cast_*`) montada na hora e guardada em memória, no máximo cinco versões grandes e vinte e quatro pequenas. Os 40 desenhos não existem no
+  pacote nem são carregados juntos.
+- **Criaturas e luta** (`cacada-arte.js`): criaturas paradas entram na pintura do mapa; só as que lutam são desenhadas por quadro. A cena dura 7 s e é função do relatório da luta: não decide nada.
+- **Telas de caçada** (`cacada-ui.js`): indicador e painel do vigor, ficha da criatura, lista com filtros, chefes, invasão, bestiário, contratos e troca de troféus.
 - Profundidade: `cidade_prof` (exportada do Blender) + silhueta das obras escondem pessoas e efeitos ponto a ponto.
 - `heraldica.js`: tinge símbolo, escudo e estandarte uma vez por combinação e guarda a tela pronta; o quadro só copia a imagem.
   `panosDaCidade()` refaz a folha de panos apenas quando o brasão muda.
 - Arte é decodificada sob demanda; na economia de energia as animações param.
 
 ## Áudio
-- `assets/sons/montar.py` mistura as fontes e grava `sons-dados.js` (30 sons em Opus, cerca de 450 KB) e `CREDITOS.md`. `sons.js` toca: `tocar(id)`, `somOrdem` (som de cada comando aceito),
-  ambiente em laço (vento, água e fogo conforme a câmera) e volumes (`fx`, `amb`, `music`, `mudo` em `localStorage`). Nada soa antes do primeiro toque.
+- `assets/sons/montar.py` mistura as fontes e grava `sons-dados.js` (43 sons em Opus, cerca de 760 KB) e `CREDITOS.md`. `sons.js` toca: `tocar(id)`, `somOrdem` (som de cada comando aceito),
+  ambiente em laço (vento, água, fogo, chuva, aves e feira conforme a câmera, a hora e o tempo) e volumes (`fx`, `amb`, `music`, `mudo` em `localStorage`). Nada soa antes do primeiro toque.
 
 ## Telas do início
 - `story-ui.js` lê `storySituacao`, acha o alvo na tela (`alvoNaTela`) e desenha o cartão; não guarda progresso próprio.

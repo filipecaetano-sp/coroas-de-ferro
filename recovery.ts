@@ -20,6 +20,7 @@ function validRecord(j){
   if([j.colhido,j.saque].some(n=>n!==undefined&&!nat(n)))return false
   if (j.battle && (!Array.isArray(j.battle.left) || !Array.isArray(j.battle.enemy))) return false
   if (j.allyLoot && (!Array.isArray(j.allyLoot) || !nats(j.allyLoot))) return false
+  if (!validCacaJob(j)) return false
   if (!nat(j.id) || !nat(j.start) || !nat(j.end) || typeof j.q !== 'string' ||
       !['Lia','Breno','Íris','build','build2','build3','tech','heal','trap','forge','train0','train1','train2','train3'].includes(j.q))return false
   if (['out', 'back', 'hold'].includes(j.kind) &&
@@ -180,6 +181,7 @@ function repairGovernor(w,b,notes,bk:any=null){
     b.id=Math.max(b.id,j.id);jobs.push(j)
   }
   b.jobs=jobs
+  cacaRepara(b,bk,note)
   if(repairAgenda(b))note('agenda')
   if(repairLayout(b))note('layout')
   const e=b.estates&&typeof b.estates==='object'?b.estates:structuredClone(bk?.estates||estates())
@@ -268,6 +270,8 @@ function repairSave(original,backup:any=null){
       if(!w.veins||typeof w.veins!=='object'){delete w.veins;notes.push('jazidas')}
       else for(const [k,n] of Object.entries(w.veins) as any)if(!(count(n?.left)&&count(n.t))){delete w.veins[k];notes.push('jazida')}
     }
+    // Criaturas renascem sozinhas; chefes ilegíveis saem do mapa sem pagar nada.
+    if(!validCacadas(w)){delete w.cacadas;notes.push('caçadas do reino')}
     if(w.goals!==undefined&&!(Array.isArray(w.goals)&&w.goals.length===GOALS.length&&w.goals.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=GOALS[i].passos.length))){delete w.goals;notes.push('metas')}
     const guarda=(i,post)=>governors(w)[i]?.jobs.some(j=>j.action==='capital'&&j.kind==='hold'&&(j.post||0)===post)
     if(w.cup?.owner>=0&&!guarda(w.cup.owner,0)){w.cup.owner=-1;notes.push('torneio')}

@@ -97,7 +97,7 @@ function escudoAncorar(visivel){
     redoma.innerHTML='<button type="button" class="redoma-selo" aria-label="Escudo da Paz"><i></i><span></span></button>';redoma.prepend(redomaArte())
     redoma.querySelector('button').onclick=protecaoUI;ancoras.appendChild(redoma);redoma.dataset.pos=''
   }
-  const [wx,wy]=buildingPosition(s,0),[sx,sy]=screen(wx,wy),k=z,fim=resta<600000,obra=s.jobs.some(j=>obraBotoes.has(j.id)&&!j.i)
+  const [wx,wy]=buildingPosition(s,0),[sx,sy]=screen(wx,wy),m=castleSkin(s.levels[0]),k=z*Math.max(1,m.largura*1.12/344,artHeight(m.id,m.largura)*1.06/220),fim=resta<600000,obra=s.jobs.some(j=>obraBotoes.has(j.id)&&!j.i)
   const pos=sx.toFixed(1)+','+sy.toFixed(1)+','+k.toFixed(3)+','+obra
   if(redoma.dataset.pos!==pos){
     redoma.dataset.pos=pos

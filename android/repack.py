@@ -21,7 +21,7 @@ LABEL='Coroas de Ferro (novo)'
 MAGIC=b'APK Sig Block 42'
 V2=0x7109871a
 ALG=0x0103
-FILES=('AndroidManifest.xml','resources.arsc','res/drawable/crown.xml','classes.dex')
+FILES=('AndroidManifest.xml','resources.arsc','classes.dex')
 def u32(n):return struct.pack('<I',n)
 def u64(n):return struct.pack('<Q',n)
 def n32(data,pos=0):return struct.unpack_from('<I',data,pos)[0]
@@ -213,7 +213,8 @@ def build(template,html,keyfile,passfile,out,code,version):
     with zipfile.ZipFile(template) as src,zipfile.ZipFile(buf,'w') as z:
         add_aligned(z,'AndroidManifest.xml',patch_manifest(src.read('AndroidManifest.xml'),code,version),True)
         add_aligned(z,'resources.arsc',patch_resources(src.read('resources.arsc')),True)
-        add_aligned(z,'res/drawable/crown.xml',src.read('res/drawable/crown.xml'))
+        # Ícone adaptativo: imagens já comprimidas vão sem compressão; os XML, comprimidos.
+        for nome in sorted(n for n in src.namelist() if n.startswith('res/')):add_aligned(z,nome,src.read(nome),nome.endswith('.webp'))
         add_aligned(z,'classes.dex',src.read('classes.dex'),True)
         add_aligned(z,'assets/index.html',html.read_bytes())
     signed=sign(buf.getvalue(),key,cert);verify(signed)

@@ -103,11 +103,12 @@ Object.assign(errors,{ARMORY_FULL:'Arsenal cheio. Desmanche uma peça.',GEAR_LOC
 let forgeChoice={i:0,line:0,rarity:0,tier:0}
 function setForge(k,v){forgeChoice={...forgeChoice,[k]:+v};render()}
 const pct=v=>(Math.round(v*1000)/10).toLocaleString('pt-BR')+'%'
-function gearArt(slot){return textures.has('gear_'+slot)?'gear_'+slot:'item_armor'}
+// A peça mostra a especialização: militar, defensiva, economia ou coleta. Espaço vazio usa a linha escolhida na forja.
+function gearArt(slot,line=forgeChoice.line){return 'gear_'+(GEAR_LINES[line]||GEAR_LINES[0]).id+'_'+slot}
 function gearCard(x){
   const worn=s.gear.worn[x.slot]===x.id,max=x.plus>=RULES.equipamento.aprimoramentoMax,c=max?null:enhanceCost(s,x),atual=gearItem(s,s.gear.worn[x.slot]||-1)
   const compara=!worn&&atual?'<div class="compare"><span><small>Em uso</small><b>+'+pct(gearValue(atual))+'</b><small>'+esc(GEAR_LINES[atual.line].efeito)+'</small></span><i>→</i><span class="'+(gearValue(x)>gearValue(atual)?'up':'down')+'"><small>Esta peça</small><b>+'+pct(gearValue(x))+'</b><small>'+esc(GEAR_LINES[x.line].efeito)+'</small></span></div>':''
-  return '<div class="resource-card gear-card"><div class="gear-head"><span class="gear-slot r'+x.rarity+'">'+portrait(gearArt(x.slot),'')+(x.plus?'<em>+'+x.plus+'</em>':'')+'</span><div><b>'+esc(gearName(x))+'</b><small>+'+pct(gearValue(x))+' de '+GEAR_LINES[x.line].efeito+(worn?' · equipada':'')+'</small><small>Governante nível '+RULES.equipamento.nivelSenhor[x.tier]+'</small></div></div>'+compara+
+  return '<div class="resource-card gear-card"><div class="gear-head"><span class="gear-slot r'+x.rarity+'">'+portrait(gearArt(x.slot,x.line),'')+(x.plus?'<em>+'+x.plus+'</em>':'')+'</span><div><b>'+esc(gearName(x))+'</b><small>+'+pct(gearValue(x))+' de '+GEAR_LINES[x.line].efeito+(worn?' · equipada':'')+'</small><small>Governante nível '+RULES.equipamento.nivelSenhor[x.tier]+'</small></div></div>'+compara+
     (c?'<div class="recipe">'+recipeCost(c)+'</div><small>Aprimoramento +'+(x.plus+1)+' · Ferraria '+c.forja+'</small>'+btn('Aprimorar',"cmd('enhance',{n:"+x.id+'})'):'<small>Aprimoramento máximo.</small>')+
     (worn?btn('Retirar',"cmd('unequip',{i:"+x.slot+'})'):go('Equipar',"cmd('equip',{n:"+x.id+'})')+btn('Desmanchar (+'+RULES.equipamento.desmanche+' materiais)',"pedirCmd('Desmanchar esta peça?','Ela vira materiais e não volta.','Desmanchar','salvage',{n:"+x.id+'})','danger'))+'</div>'
 }
@@ -122,12 +123,12 @@ function forgePanel(){
   const c=forgeCost(s,f.rarity,f.tier),need=Math.max(e.forjaPorRaridade[f.rarity],e.forjaPorTier[f.tier]),lord=e.nivelSenhor[f.tier]
   const block=level<need?'Exige Ferraria nível '+need+'.':lordLevel(s)<lord?'Exige governante nível '+lord+'.':itemCount(s,c.mats.id)<c.mats.n?'Faltam materiais.':c.cost.some((v,k)=>v>s.r[k])?'Recursos insuficientes.':''
   const usada=n=>gearItem(s,s.gear?.worn[n]||-1)
-  const slot=n=>{const x=usada(n);return '<button class="gear-slot '+(x?'r'+x.rarity:'empty')+(f.i===n?' sel':'')+'" aria-label="'+esc(GEAR_SLOTS[n]+(x?' · '+gearName(x):' · vazio'))+'" onclick="setForge(\'i\','+n+')">'+portrait(gearArt(n),'')+(x?.plus?'<em>+'+x.plus+'</em>':'')+'</button>'}
+  const slot=n=>{const x=usada(n);return '<button class="gear-slot '+(x?'r'+x.rarity:'empty')+(f.i===n?' sel':'')+'" aria-label="'+esc(GEAR_SLOTS[n]+(x?' · '+gearName(x):' · vazio'))+'" onclick="setForge(\'i\','+n+')">'+portrait(gearArt(n,x?.line),'')+(x?.plus?'<em>+'+x.plus+'</em>':'')+'</button>'}
   const nova={slot:f.i,line:f.line,rarity:f.rarity,tier:f.tier,plus:0},atual=usada(f.i),bonus=GEAR_LINES.map((l,n)=>[l.nome,l.efeito,gearBonus(s,n)])
   const guardadas=(s.gear?.items||[]).filter(x=>x.slot===f.i).sort((a,b)=>(s.gear.worn.includes(b.id)-s.gear.worn.includes(a.id))||b.rarity-a.rarity||b.plus-a.plus)
   return '<div class="forge-stage"><div class="forge-col">'+[0,1,2].map(slot).join('')+'</div><div class="forge-hero">'+portrait(governorArt(s),'')+'<span class="forge-fire"></span>'+[0,1,2,3,4].map(k=>'<i class="forge-spark" style="left:'+(38+k*6)+'%;--dx:'+(-26+k*13)+'px;animation-delay:'+(-k*.43)+'s"></i>').join('')+'</div><div class="forge-col">'+[3,4,5].map(slot).join('')+'</div></div>'+
     '<div class="stat-strip forge-stats">'+bonus.map(([n,ef,v])=>'<div><small>'+esc(n)+' · '+esc(ef)+'</small><b>+'+pct(v)+'</b></div>').join('')+'</div><small>3 ou 6 peças da mesma especialização somam um bônus de conjunto.</small>'+
-    '<div class="strategy-panel"><b>Forjar · '+esc(GEAR_SLOTS[f.i])+'</b>'+(job?'<div class="recipe"><span>'+portrait(gearArt(job.i??f.i),'')+'Peça na forja · <span data-job-time="'+job.id+'">'+secs(job.end-s.t)+'</span></span></div>'+jobMeter(job)+btn('Ver fila','job('+job.id+')'):
+    '<div class="strategy-panel"><b>Forjar · '+esc(GEAR_SLOTS[f.i])+'</b>'+(job?'':'<div class="forge-peca">'+portrait(gearArt(f.i,f.line),'')+'</div>')+(job?'<div class="recipe"><span>'+portrait(gearArt(job.i??f.i,job.line),'')+'Peça na forja · <span data-job-time="'+job.id+'">'+secs(job.end-s.t)+'</span></span></div>'+jobMeter(job)+btn('Ver fila','job('+job.id+')'):
       '<div class="rar-row" role="group" aria-label="Raridade">'+GEAR_RARITY.map((n,k)=>'<button class="rar-chip r'+k+(f.rarity===k?' active':'')+'" aria-pressed="'+(f.rarity===k)+'" aria-label="'+esc(n)+'" onclick="setForge(\'rarity\','+k+')">'+portrait('item_mat'+(k+1),'')+'</button>').join('')+'</div>'+
       '<div class="row">'+pick('line','Especialização',GEAR_LINES.map(l=>l.nome))+pick('tier','Patente',e.nivelSenhor.map(n=>'Governante '+n))+'</div>'+
       '<div class="compare"><span><small>Em uso</small><b>'+(atual?'+'+pct(gearValue(atual)):'—')+'</b><small>'+(atual?esc(GEAR_LINES[atual.line].efeito):'Espaço vazio')+'</small></span><i>→</i><span class="'+(!atual||gearValue(nova)>gearValue(atual)?'up':'down')+'"><small>'+esc(GEAR_RARITY[f.rarity])+'</small><b>+'+pct(gearValue(nova))+'</b><small>'+esc(GEAR_LINES[f.line].efeito)+'</small></span></div>'+

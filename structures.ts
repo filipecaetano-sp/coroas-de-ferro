@@ -118,6 +118,9 @@ function startRally(w,s,p,a,minutes,formation=0,post=0,confirmado=false){
   check(s.levels[SALAO]>0&&s.region.clan>=0,'REQUIREMENT')
   check(RULES.salao.preparoMin.includes(minutes),'INVALID')
   check(!rallyOf(s),'QUEUE_BUSY')
+  // Chefe do mapa: reunião de caça, sem declarar guerra nem abrir mão da proteção.
+  const chefe=chefeEm(w,p,s.t)
+  if(chefe){chefeConvoca(w,s,chefe,a,minutes,formation);return}
   // A capital também aceita ataque conjunto: ocupantes e reforços defendem juntos, então atacantes também se somam.
   const trono=same(p,capital),dest=trono?null:town(w,p)
   if(trono){
@@ -155,8 +158,10 @@ function joinRally(w,s,hostBase,a){
   check(total+sum(a)<=rallyCapacity(host)&&rallyMembers(w,host,r.id).length<RULES.salao.participantes-1,'RALLY_FULL')
   const ida=1000*marchSeconds(w,s,host.base,a)
   check(s.t+ida<=r.end,'TOO_FAR')
-  rallyJob(s,a,{p:host.base.slice(),host:host.base.slice(),rally:r.id,end:r.end+60000,duration:Math.max(1000,ida),route:route(host.base,s.base),...(r.capital?{capital:true}:{})})
-  if(!r.capital)declareWar(s)
+  // Cada participante da caçada conjunta empenha o próprio vigor.
+  if(r.alvo){check(s.levels[0]>=cacaEspecie(r.alvo.e).castelo,'REQUIREMENT');check(vigorLivre(s)>=r.vigor,'VIGOR');vigorAcerta(s)}
+  rallyJob(s,a,{p:host.base.slice(),host:host.base.slice(),rally:r.id,end:r.end+60000,duration:Math.max(1000,ida),route:route(host.base,s.base),...(r.capital?{capital:true}:{}),...(r.alvo?{alvo:{...r.alvo},vigor:r.vigor}:{})})
+  if(!r.capital&&!r.alvo)declareWar(s)
 }
 function releaseRally(w,host,id){for(const x of rallyMembers(w,host,id))x.j.end=Math.max(x.b.t,host.t)}
 function cancelRally(w,s){

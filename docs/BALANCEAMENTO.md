@@ -1,4 +1,4 @@
-# Balanceamento e escala (regras 2026-12-26.2)
+# Balanceamento e escala (regras 2026-12-26.3)
 As seções estão em ordem cronológica; quando divergirem, vale a mais recente e, acima dela, `rules.ts`.
 
 **0.60.0:** sem mudança de números. Com 48 lotes (eram 66), a partida simulada de fila única chega ao castelo 25 em 413 dias
@@ -158,6 +158,9 @@ Simulação de presença (`cat core.js ferramentas/simular-vip.js | node`; ponto
 | Regular (4 dias por semana, metade completos) | 380 · VIP 1 | 1.110 · VIP 2 | 2.160 · VIP 3 | 4.370 · VIP 4 | 43% |
 | Casual (fim de semana, metade completos) | 140 · VIP 1 | 420 · VIP 1 | 840 · VIP 2 | 1.700 · VIP 3 | 22% |
 
+A tabela não inclui caçadas. Desde a 0.67.0 o desafio da semana completo soma 10 pontos e a primeira queda de cada chefe 20 e 30, uma vez: no máximo 570 no primeiro ano, sem mudar a faixa de nível de nenhum
+perfil acima (assíduo com tudo: 9.780, ainda VIP 5).
+
 Na 0.62.0 o mesmo sistema levava um jogador ao VIP 5 em 7 dias, porque missões e metas pagavam pontos. Os níveis 6 a 10 ficam fora do
 alcance do primeiro ano só com as fontes de hoje: são espaço para fontes futuras (eventos), não uma promessa. Referência do gênero (guias públicos de Rise of
 Kingdoms, Evony e March of Empires): nível permanente separado do tempo de ativação e pontos diários pequenos. Valores de Clash of Kings e
@@ -232,3 +235,25 @@ entre os dois perfis caiu de 52% para 28%.
 uma fotografia: variam bastante entre sementes conforme a última compra. Falta medir com jogadores reais.
 
 Uso: `node compile-core.cjs && cat core.js ferramentas/progressao.js | PERFIL=casual SEMENTE=1 DIAS=60 node` (cerca de 20 s).
+
+## Caçadas e vigor (0.67.0, regras 2026-12-26.3; estimativas próprias)
+Meta: dar o que fazer com a tropa todos os dias sem virar o caminho mais rápido de crescer. Custos e castelos de entrada são os do pedido; o resto foi escolhido por simulação.
+
+Mesmo roteiro da 0.66.0 com e sem caçadas (`ferramentas/progressao.js`, semente 1). Castelo · soma de níveis · poder:
+
+| Dia | Casual 0.66 | Casual 0.67 | Ativo 0.66 | Ativo 0.67 | Intensivo 0.66 | Intensivo 0.67 |
+|---|---|---|---|---|---|---|
+| 1 | 8 · 95 · 16.700 | 8 · 95 · 16.730 | 10 · 145 · 34.600 | 10 · 145 · 34.580 | 10 · 149 · 34.000 | 10 · 149 · 33.950 |
+| 7 | 13 · 220 · 43.200 | 13 · 220 · 43.190 | 15 · 397 · 83.600 | 15 · 400 · 81.580 | 15 · 417 · 93.900 | 15 · 423 · 94.530 |
+| 30 | 19 · 477 · 85.200 | 19 · 480 · 85.550 | 21 · 705 · 141.900 | 21 · 711 · 143.680 | 22 · 734 · 162.800 | 22 · 803 · 167.370 |
+| 60 | 23 · 787 · 140.000 | 22 · 782 · 136.370 | 25 · 1.005 · 199.700 | 25 · 1.013 · 200.510 | 26 · 1.063 · 225.000 | 26 · 1.085 · 226.980 |
+| 90 | 25 · 985 · 171.800 | 24 · 981 · 167.220 | 28 · 1.230 · 240.600 | 28 · 1.217 · 214.870 | 29 · 1.250 · 266.000 | 29 · 1.245 · 264.940 |
+
+- **Sem inflação de progresso:** castelo e soma de níveis ficam na faixa da 0.66.0 nos três perfis. O que as caçadas dão (recursos, aceleradores, materiais) volta em tropa perdida, cura e treino.
+- Em 90 dias: casual 128 caçadas e 79 assaltos a chefes; ativo 971 e 450; intensivo 1.671 e 436. Materiais I a V do ativo: 722, 268, 83, 13 e 7.
+- Aceleradores usados em 90 dias: +17% (casual), +34% (ativo) e +30% (intensivo). Pontos VIP: +4%, +12% e +6%.
+- Mortos em 90 dias sobem bastante no ativo e no intensivo (76 mil e 97 mil soldados, contra 48 mil e 44 mil): são quase todos de assaltos a chefes, que o roteiro repete sempre que há vigor.
+- Intensivo: 12 visitas por dia de 25 min, sem faltar, primeira visita de 150 min.
+- O poder do ativo no dia 90 fica 11% abaixo da 0.66.0: é a tropa morta em assaltos a chefes naquele momento; construções e pesquisas estão iguais.
+- `SEMCACA=1` desliga as caçadas no roteiro, para comparar na mesma versão.
+- O roteiro escolhe sempre o alvo vencível e a tropa automática. Gente erra mais e caça menos: tratar como teto.

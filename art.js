@@ -642,13 +642,14 @@ function kingdom() {
   if(z<.13||(x1-x0+1)*(y1-y0+1)>(realmBaking?22000:12500))return kingdomOverview()
   grass()
   drawKingdomRiver()
-  const items=[],markers=[]
+  const items=[],markers=[],criaturas=typeof cacaParaPintar==='function'?cacaParaPintar(x0,y0,x1,y1):[],covas=new Set(criaturas.map(m=>String(m.p)))
+  for(const m of criaturas){const [x,y]=cacaPe(m);if(Math.abs(x-cx)<=r+120&&Math.abs(y-cy)<=b+160)items.push({x,y,m})}
   // Strict realm bounds, no out-of-range chunks, no scenery in the protected district.
   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
     const p=[x,y],[u,v]=project(p)
     if(Math.abs(u-cx)>r||Math.abs(v-cy)>b||capitalDistrict(p))continue
     const {k,l,name}=realmTile(p),h=terrainHash(x,y),empty=k<4?k>=0&&nodeStock(s,p,s.t)<50&&!pontoOcupado(s,p):k!==5&&s.used[p]>s.t
-    if(k===6||k===9)continue
+    if(k===6||k===9||k===7&&covas.has(x+','+y))continue
     items.push({x:u,y:v,p,k,l,name,h,empty})
   }
   drawRoadNetwork(cx,cy,r,b)
@@ -657,7 +658,8 @@ function kingdom() {
   drawRoadProps(cx,cy,r,b)
   items
     .sort((a, b) => a.y - b.y)
-    .forEach(({ x, y, p, k, l, name, h, empty }) => {
+    .forEach(({ x, y, p, k, l, name, h, empty, m }) => {
+      if(m){cacaPinta(m,x,y);return}
       if(k>=0&&k<=4){x+=(h%19)-9;y+=((h>>>13)%11)-5}
       if((k>=0&&k<=5)||k===-1||k===8){
         const footprint=k===-1?140:k===8?98:[78,72,73,75,92,96][k]
@@ -693,7 +695,7 @@ function kingdom() {
         let t = owner(s, p)
         name = t === s ? '⚑ Meu forte' : 'Forte'
         style = t === s ? 'mine' : t && allied(s, t) ? 'ally' : 'enemy'
-        if (t === s) id = 'castelo_pedra'
+        if (t === s) id = 'castelo_m9'
       }
       if (k === 4) style = 'enemy'
       if (k === 6) style = 'mine'
@@ -816,6 +818,7 @@ function kingdomOverview(){
     if(z>=.045)poly(ink,x-40,y,x,y-24,x+40,y,x,y+24)
     else if(gov===s)oval(ink,x,y,2/z,1.5/z)
   }
+  chefesNoPanorama(markers,cx,cy,r,b)
   drawNewCastles(markers,cx,cy,r,b,true)
   drawImperialCapital(markers,cx,cy,r,b)
   paintKingdomLabels(markers)
@@ -870,7 +873,7 @@ function convoys() {
         if(j.action==='gather')coletaNoMapa(b,j)
         continue
       }
-      if(s.t < j.start)continue
+      if(s.t < j.start&&!(j.alvo&&j.kind==='back'))continue
       let r = j.route || { stops: [b.base, j.p], weight: [1] },
         pts = r.stops.map((p) => project(p))
       const [cx,cy]=cams[1],rx=W/2/z+100,ry=H/2/z+100
@@ -885,6 +888,13 @@ function convoys() {
         [x2, y2] = pts[idx + 1]
       x += (x2 - x) * u
       y += (y2 - y) * u
+      // Caçada: a tropa para à distância de combate e a luta tem cena própria.
+      if(j.alvo){
+        if(cacaLutando(j)){if(z>=.13&&cacaNaTela(j))cenaCombate(b,j,cacaAgora());continue}
+        if(cacaLutando(j,s.t)&&cacaNaTela(j))cacaEspera(j)
+        const [ax,ay]=pts.at(-1),longe=Math.hypot(x-ax,y-ay),folga=INIMIGO_LARGURA[j.alvo.e]*.5+58,[bx,by]=pts.at(-2)||pts[0]
+        if(longe<folga){const q=Math.hypot(bx-ax,by-ay)||1;x=ax+(bx-ax)/q*Math.min(q,folga);y=ay+(by-ay)/q*Math.min(q,folga)+17}
+      }
       let ink = hostile(j.action) ? '#ff7356' : j.action === 'assist' ? '#64fff4' : '#fff4b5'
       if(z<.13){path(ink,Math.max(4,1/z),...pts.flat());oval(ink,x,y,3/z,2/z);continue}
       path('#34273266', 7, ...pts.flat())

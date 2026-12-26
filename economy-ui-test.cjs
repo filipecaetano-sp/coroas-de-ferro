@@ -10,7 +10,7 @@ const secs=ms=>duration(ms),fmt=(a,labels=goods)=>a.map((v,i)=>v+' '+labels[i]).
 const menuBanner=(id,t,d)=>portrait(id)+t+d,statStrip=a=>a.map(x=>x.join(':')).join(' '),listAction=(id,t,d,a)=>btn(portrait(id)+t+' '+d,a)
 const architectureRange=()=>'',architectureName=(i,l)=>names[i],demoArt=(i)=>'site'+i,site=(i,l)=>'site'+i,visual=(id,t,d)=>portrait(id)+t+d,shieldText=()=>'Protegido',eraNames=Array(20).fill('Era'),eraIndex=l=>Math.floor(l/2),jobName=j=>j.kind,animateCards=()=>{}
 const show=fn=>{panel=fn;render()},render=()=>{[title,html]=panel()},$=()=>null,toast=String
-`+helper+'\n'+panels+'\n'+fs.readFileSync('operations-ui.js','utf8')+'\n'+fs.readFileSync('requisitos-ui.js','utf8')+'\n'+fs.readFileSync('inventory-ui.js','utf8')+'\n'+fs.readFileSync('activities-ui.js','utf8'),context)
+`+fs.readFileSync('cacada-ui.js','utf8').match(/^const cacaLiberada=.*$/m)[0]+'\n'+helper+'\n'+panels+'\n'+fs.readFileSync('operations-ui.js','utf8')+'\n'+fs.readFileSync('requisitos-ui.js','utf8')+'\n'+fs.readFileSync('inventory-ui.js','utf8')+'\n'+fs.readFileSync('activities-ui.js','utf8'),context)
 const run=x=>vm.runInContext(x,context)
 run('resources()')
 assert.match(run('html'),/Planejamento econômico/)

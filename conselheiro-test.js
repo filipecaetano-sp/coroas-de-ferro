@@ -24,7 +24,14 @@ const ids=w=>conselhosAgora(w).map(c=>c.id)
   const w=reino(6);w.hurt=[10,0,0,0];A.ok(ids(w).includes('feridos'));w.hurt=zero();A.ok(!ids(w).includes('feridos'))
   w.r=w.r.map(()=>cap(w));A.ok(ids(w).includes('armazem'));w.r=[0,0,0,0];A.ok(!ids(w).includes('armazem')&&!ids(w).includes('obra'))
   for(let c=1;c<=MAX_LEVEL;c++){const x=reino(c);x.r=x.r.map(()=>cap(x));x.army=[200,0,0,0];x.hurt=[9,0,0,0]
-    for(const k of conselhosAgora(x)){A.ok(k.texto.length<=150,k.texto.length+': '+k.texto);A.ok(!/[{}]|undefined|NaN/.test(k.texto),k.texto);A.match(k.alvo,/^(protecao|marchas|pesquisa|mapa|treinar|lote:\d+|recolher:\d|marcha:\d+,\d+)$/);if(k.alvo.startsWith('lote:')){const i=+k.alvo.slice(5);A.ok(names[i]&&(x.levels[i]>0||UNLOCKS[i].nivel<=c),'conselho sobre algo bloqueado: '+names[i])}}}
+    for(const k of conselhosAgora(x)){A.ok(k.texto.length<=150,k.texto.length+': '+k.texto);A.ok(!/[{}]|undefined|NaN/.test(k.texto),k.texto);A.match(k.alvo,/^(protecao|marchas|pesquisa|mapa|treinar|lote:\d+|recolher:\d|marcha:\d+,\d+|caca:\d+,\d+|vigor|pavilhao:(invasao|chefes))$/);if(k.alvo.startsWith('lote:')){const i=+k.alvo.slice(5);A.ok(names[i]&&(x.levels[i]>0||UNLOCKS[i].nivel<=c),'conselho sobre algo bloqueado: '+names[i])}}}
+}
+{ // caçadas: só depois que abrem, com criatura vencível de verdade; a apresentação some na primeira vitória
+  const w=reino(3);w.army=[400,100,60,0];A.ok(!ids(w).some(i=>['caca_estreia','vigor','chefe','invasao'].includes(i)),'caçada antes da hora')
+  let achou=0;for(let c=4;c<=12;c++){const x=reino(c);x.army=[900,300,200,0];const k=conselhosAgora(x).find(k=>k.id==='caca_estreia');if(!k)continue
+    achou++;const p=k.alvo.slice(5).split(',').map(Number),m=monstroEm(x,p);A.ok(m&&!cacaBloqueio(x,m),'aponta para criatura que existe e pode ser atacada')
+    x.caca={...cacaVazio(x),abates:{lobo:1}};A.ok(!ids(x).includes('caca_estreia'));A.ok(ids(x).includes('vigor'),'vigor cheio');x.vigor={n:10,t:x.t};A.ok(!ids(x).includes('vigor'))}
+  A.ok(achou>=5,'criatura fácil por perto na maioria dos castelos: '+achou)
 }
 { // lembranças seguem a reconstrução e o tratamento
   A.ok(LENDAS.every(l=>l.texto.length<=150),'lembrança longa');const a=lendasAbertas(reino(1)).map(l=>l.id),z=lendasAbertas(reino(20)).map(l=>l.id)

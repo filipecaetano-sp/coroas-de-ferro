@@ -98,12 +98,12 @@ function buildCityItems(){
   const itens=DECOR_ITEMS.filter(d=>etapaTem('decor',d.decor)),obra=new Map(s.jobs.filter(j=>j.kind==='build').map(j=>[j.i,j])),dono=new Map()
   for(let i=0;i<names.length;i++)if(i!==12&&parcelActive(s,i)&&s.layout[i]!==null&&s.layout[i]>=0)dono.set(i?s.layout[i]:0,i)
   const poe=(i,lote)=>{
-    const l=s.levels[i],job=obra.get(i),art=job?constructionStage(job,l):cityBuildingArt(i,l||1),[x,y,w]=artBox(art,i),h=artHeight(art,w),movendo=placement?.move&&placement.i===i
+    const l=s.levels[i],job=obra.get(i),muda=!i&&!!casteloObra,art=job?constructionStage(job,l):cityBuildingArt(i,l||1),[x,y,w]=artBox(art,i),h=artHeight(art,w),movendo=placement?.move&&placement.i===i
     const [px,py]=lote?lotCenter(lote):[x,y],n=lote?cityLot(lote).n:5
-    const lt=cityLot(lote);itens.push({i,art,x,y,w,h,prof:lt?lt.u+lt.v+lt.n*.42:CITY_PLAN.castelo.u+CITY_PLAN.castelo.v+3.4,ordem:lote?py:y,caixa:[x-w*.72,y-h-w*.3,x+w*.78,y+46],chave:[art,Math.round(x),Math.round(y),Math.round(w),l,job?constructionPhase(job)+(job.demolition?'d':'o'):'',movendo].join(),
+    const lt=cityLot(lote);itens.push({i,art,x,y,w,h,prof:lt?lt.u+lt.v+lt.n*.42:CITY_PLAN.castelo.u+CITY_PLAN.castelo.v+3.4,ordem:lote?py:y,caixa:[x-w*.72,y-h-w*.3,x+w*.78,y+46],chave:[art,Math.round(x),Math.round(y),Math.round(w),l,job?constructionPhase(job)+(job.demolition?'d':'o'):'',movendo,muda].join(),
       abrir:()=>typeof selectBuilding==='function'?selectBuilding(i):buildingUI(i),
       acesso:lote,pinta(){
-        if(movendo)return
+        if(movendo||muda)return
         if(typeof ARQ!=='undefined'&&ARQ[art])stamp(art,x,y,w);else place(art,x,y,w)
         if(job)constructionEquipment(job,l,x,y,w)
         else if(!ARQ[art]&&[1,4,5].includes(typeOf(i))&&l>=2)stamp('prop_crates',x+w*.34,y+3,w*.18)

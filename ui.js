@@ -142,6 +142,7 @@ onkeydown = (e) => {
 // Vale VIP e correio: o mesmo código de erro, dito no contexto da tela.
 const errosTela={
   vip:{REQUIREMENT:'A presença de hoje já foi registrada.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. Use alguns e tente de novo.',INVALID:'Não foi possível registrar a presença.'},
+  caca:{REQUIREMENT:'Esta recompensa ainda não está pronta.',LIMIT:'Limite desta troca atingido nesta semana.',ITEM_EMPTY:'Faltam troféus para esta troca.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. Use alguns e tente de novo.',EMPTY:'Nenhuma recompensa pronta.'},
   post:{REQUIREMENT:'Colete o presente antes de apagar esta mensagem.',EMPTY:'Não há nada aqui para esta ação.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. O presente continua guardado no correio.',INVALID:'Esta mensagem não está mais disponível.'}
 }
 const errors = {
@@ -169,6 +170,10 @@ const errors = {
   DEMOLITION_CONFIRM:'Confirme a demolição.',
   DEMOLITION_BLOCKED:'A demolição não é permitida agora. Confira os requisitos.',
   INVALID: 'Ação indisponível.',
+  SEM_ALVO:'A criatura já não está aqui. O vigor não foi gasto.',
+  NIVEL_ALTO:'Nível alto demais para o seu castelo.',
+  VIGOR:'Vigor insuficiente. Espere ou beba uma poção.',
+  VIGOR_LIMIT:'A barra de vigor não comporta esta poção agora.',
   FORBIDDEN:'Acesso administrativo bloqueado.',
   ROYAL:'Nomeação indisponível: confirme o cargo, a elegibilidade e a fase do torneio.',
   ARMY_CAPACITY:'Limite total de tropas atingido. Melhore o castelo, edifícios militares ou a Praça de Reunião.',
@@ -208,7 +213,7 @@ async function sendCommand(type, payload) {
 async function cmd(type, payload = {}) {
   if (sending || (window.testServer && !gateway.ready)) return
   // Ataque conjunto também encerra a proteção: a regra exige a confirmação e a pergunta diz o que se perde.
-  if ((type==='rallyStart'&&!same(payload.p,capital)||type==='rallyJoin'&&!rallyOf(town(s,payload.p)||{jobs:[]})?.capital) && !payload.confirm && protecaoPerdas(s).length) {
+  if ((type==='rallyStart'&&!same(payload.p,capital)&&!chefeEm(s,payload.p)||type==='rallyJoin'&&!(r=>r?.capital||r?.alvo)(rallyOf(town(s,payload.p)||{jobs:[]}))) && !payload.confirm && protecaoPerdas(s).length) {
     if(!await protecaoConfirmar('Participar de um ataque conjunto'))return false
     payload={...payload,confirm:true}
   }
@@ -422,7 +427,7 @@ function compactNumber(n){
   const v=n>=1000000?n/1000000:n/1000;return v.toLocaleString('pt-BR',{maximumFractionDigits:v<100?1:0})+(n>=1000000?' mi':' mil')
 }
 // Medalha de cada pesquisa, na ordem de `research`.
-const RESEARCH_ART=['medal_map','hud_wood','item_sword','medal_build','medal_army','item_medkit','item_research900','item_march25','medal_bag','medal_target',...soldiers,'item_medkit','item_march25']
+const RESEARCH_ART=research.map((_,k)=>'pesquisa_'+k)
 function researchCard(k){
   const nivel=s.tech[k],fim=nivel>=researchLimit(s,k),falta=researchMissing(s,k).length,curso=s.jobs.some(j=>j.kind==='tech'&&j.i===k)
   const nota=curso?'Em pesquisa':falta?'Exige '+needText(k):nivel?researchBenefit(k,nivel):fim?'Melhore a academia':'Próximo: '+researchBenefit(k,1)
@@ -460,7 +465,7 @@ function iconControl(label,art,op,extra='',css='',caption=label){
 }
 function hud(){
   const q=quest(s),cur=inverse(cams[1][0],cams[1][1]),ready=activityReady(s),stock=sum(s.stock.map((v,i)=>collectable(s,i)))
-  const key=[s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).ativo,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,world?!!realmMiniImage:false,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
+  const key=[cacaLiberada()?vigorLivre(s)+'.'+cacaProntas(s):'',s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).ativo,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,world?!!realmMiniImage:false,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
   if(key===lastHud){if(world)updateRealmCoordinates();updateJobMeters();return}
   lastHud=key
   focusId=s.skip?-1:s.pioneer?guidance[q]:[1,1,0,2,-1,-1,3,3][q]
@@ -470,8 +475,9 @@ function hud(){
     (s.perfil?.estilo?'<button class="estilo-selo" aria-label="Estilo de governo: '+esc(perfilItem('estilos',s.perfil.estilo).nome)+'" data-hint="Estilo de governo: '+esc(perfilItem('estilos',s.perfil.estilo).nome)+'" onclick="perfilUI()">'+estiloImg(s.perfil.estilo)+'<b>'+s.levels[0]+'</b></button>':'')+
     (escudo?'<button class="shield-chip" aria-label="Escudo da Paz · '+secs(escudo)+'" data-hint="Escudo da Paz · '+secs(escudo)+'" onclick="protecaoUI()">'+portrait('item_shield8','settlement-medal')+'<span>'+shortTime(escudo)+'</span></button>':newcomer(s,s.t)?'<button class="shield-chip" aria-label="Proteção de iniciante, até o castelo '+PVP.casteloMinimo+'" data-hint="Proteção de iniciante, até o castelo '+PVP.casteloMinimo+'" onclick="protecaoUI()">'+portrait('item_shield8','settlement-medal')+'</button>':''))
   const lv=lordLevel(s),piso=lordXPFor(lv),teto=lordXPFor(Math.min(LORD_MAX,lv+1)),xp=lv>=LORD_MAX?1:sat((s.lordXP-piso)/Math.max(1,teto-piso))
+  document.body.classList.toggle('com-vigor',cacaLiberada())
   setHud($('header'),
-    '<button class="governor-hud" aria-label="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" title="Perfil do governante" data-hint="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" onclick="perfilUI()">'+portrait(governorArt(s),'governor-face')+'<span class="governor-frame moldura-'+(s.perfil?.moldura||'ferro')+'"></span><span class="profile-level">'+lv+'</span><span class="xp-bar"><i style="width:'+Math.round(xp*100)+'%"></i></span></button>'+
+    '<button class="governor-hud" aria-label="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" title="Perfil do governante" data-hint="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" onclick="perfilUI()">'+portrait(governorArt(s),'governor-face')+'<span class="governor-frame moldura-'+(s.perfil?.moldura||'ferro')+'"></span><span class="profile-level">'+lv+'</span><span class="xp-bar"><i style="width:'+Math.round(xp*100)+'%"></i></span></button>'+vigorHud()+
     s.r.map((v,i)=>iconControl(goods[i]+' '+v.toLocaleString('pt-BR'),materials[i],'resources()','<span class="resourceAmount">'+compactNumber(v)+'</span>','resource-hud',goods[i])).join('')+
     iconControl('Ajustes','medal_settings','settings()','','hud-settings'))
   const invasions=invasionList()
@@ -486,7 +492,7 @@ function hud(){
       iconControl('Exército','medal_army','army()',navCount(marchas.length),'army-medal'))
   let right=world?
       '<button id="mini" onclick="searchMap()" aria-label="Buscar coordenadas" title="Buscar coordenadas" data-hint="Buscar coordenadas"><i class="mini-capital" style="left:'+(capital[0]/(size-1)*100)+'%;top:'+(capital[1]/(size-1)*75)+'%"></i><i class="mini-home" style="left:'+(home[0]/(size-1)*100)+'%;top:'+(home[1]/(size-1)*75)+'%"></i><i id="mini-current" style="left:'+cur[0]/(size-1)*100+'%;top:'+cur[1]/(size-1)*75+'%"></i><b>'+cur.join(' · ')+'</b></button>'+
-      iconControl('Centralizar na minha cidade','medal_city','center(home)')+iconControl('Fortes e territórios','medal_target','landUI()')+iconControl('Capital Imperial','medal_crown','focusCapital()')+
+      iconControl('Centralizar na minha cidade','medal_city','center(home)')+(cacaLiberada()?iconControl('Pavilhão de caça','medal_caca','pavilhaoUI()',navCount(cacaProntas(s),true),'caca-medal')+iconControl('Procurar criaturas','medal_vigiar','cacaBuscaUI()'):'')+iconControl('Fortes e territórios','medal_target','landUI()')+iconControl('Capital Imperial','medal_crown','focusCapital()')+
       '<div class="maptools realm-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>'+
       iconControl('Reino inteiro','medal_map','focusRealm()','','realm-overview')
     :iconControl('Eventos','medal_event','activityUI()',navCount(ready,true),'eventsMenu')+
@@ -529,7 +535,7 @@ function job(id) {
     return [
       jobName(j),
       '<div class="job-hero">'+(j.kind==='build'?'<img draggable="false" alt="" class="job-art" data-construction-art="'+id+'" data-art-id="'+art+'" src="'+textures.get(art).src+'">':portrait(art,'job-art'))+'<div>'+(j.kind==='build'?'<small data-construction-phase="'+id+'">'+workLabel(j)+'</small>':'')+'<small>' +(j.start>s.t?'Aguardando partida':'Tempo restante')+'</small><b class="job-clock" data-job-time="'+id+'">'+secs(j.end-s.t)+'</b><small>'+new Date(j.end).toLocaleDateString('pt-BR')+' · '+clock(j.end)+'</small></div></div>'+
-      (j.start>s.t?'<p>Partida às '+clock(j.start)+' · '+lord(j.partner,s)+'</p>':'')+
+      (j.start>s.t&&!j.alvo?'<p>Partida às '+clock(j.start)+' · '+lord(j.partner,s)+'</p>':'')+
         jobMeter(j) +
         (RULES.gratis.filas[j.kind]?gratisPainel(j):'') +
         (j.p
@@ -634,14 +640,15 @@ function buildingUI(i) {
     if(i===12&&l)extra+=trapCard()
     if(i===0){const next=nextCityUnlock(l),pct=Math.round(cityUnlockedLots(l)/cityUnlockedLots(40)*100);extra+='<div class="district-progress"><b>Recinto da fortaleza · '+pct+'%</b><progress max="'+(UNLOCK_LEVELS.length-1)+'" value="'+cityDistrict(l)+'"></progress><small>'+cityUnlockedLots(l).toLocaleString('pt-BR')+' de '+CITY_LOTS.length+' lotes · '+(next?'Próximos no Castelo nível '+next:'Todos os lotes liberados')+'</small>'+btn('Ver todo o recinto','closeAll();focusTownOverview()')+'</div>'}
     if (i === 0) extra += '<p>Fase: '+castleRank(l)+' · Limite '+MAX_LEVEL+' · '+buildLimit(s)+(buildLimit(s)>1?' filas':' fila')+' de obra'+'</p>'+btn('Evolução do governante','progressionUI()')+btn('Ver construções', 'construction()')
-    if (l && l < MAX_LEVEL && site(i,l+1)!==site(i,l))
+    if (!i&&l && l < MAX_LEVEL) extra += casteloPrevia(l)
+    else if (l && l < MAX_LEVEL && site(i,l+1)!==site(i,l))
       extra += '<div class="next-building">'+portrait(site(i,l+1),'')+'<div><b>Próxima arquitetura</b><small>Nível '+(l+1)+' · '+architectureName(i,l+1)+'</small></div></div>'
     return [
       (i===0?'Salão do trono':names[i]) + (l ? ' · Nível ' + l : ''),
       visual(
         site(i, l || 1),
         l ? 'Nível ' + l : 'Lote disponível',
-        architectureName(i,l) + (l === MAX_LEVEL ? ' · Nível máximo' : l ? ' · Níveis ' + architectureRange(i,l) : ' · Construção de nível 1'),
+        architectureName(i,l) + (l === MAX_LEVEL ? ' · Nível máximo' : l ? (r=>(/\D/.test(r)?' · Níveis ':' · Nível ')+r)(architectureRange(i,l)) : ' · Construção de nível 1'),
       ) +
         (i===0 ? '' : extra) +
         buildingStats(i) +
@@ -738,17 +745,23 @@ function trapCard(){
   return '<div class="troop-info"><b>Armadilhas · '+s.traps+' / '+cap+'</b><small>Cada uma remove '+TRAP_DAMAGE+' de vida dos invasores antes do combate e é consumida.</small>'+
     (job?btn('Armadilhas em preparo · '+job.n,'job('+job.id+')'):room>0?'<small>Custo de '+n+': '+fmt(d.cost)+'</small><button class="go" data-trap="'+n+'" onclick="cmd(\'trap\',{n:'+n+'})" '+(afford?'':'disabled')+'>Preparar '+n+' armadilhas</button>':'<small>Capacidade cheia. Melhore o muro para ampliar.</small>')+'</div>'
 }
+// Retrato da tropa: a especialização escolhida manda; sem ela, o uniforme melhora nos degraus 4, 7 e 10.
+const TROPA_RAMOS=[['','tropa_guardas','tropa_espadachins'],['','tropa_arqueiros_longos','tropa_besteiros'],['','tropa_choque','tropa_arqueiros_cavalo']]
+const TROPA_DEGRAUS=[1,4,7,10]
+const tropaFarda=(k,tier)=>{const n=TROPA_DEGRAUS.filter(d=>tier>=d).length;return soldiers[k]+(n>1?'_'+n:'')}
+const tropaArte=k=>TROPA_RAMOS[k]?.[branchOf(s,k)]||tropaFarda(k,s.tier?.[k]||1)
+const tropaFardas=k=>'<div class="tp-fardas">'+TROPA_DEGRAUS.map((d,i)=>{const t=s.tier[k],atual=t>=d&&t<(TROPA_DEGRAUS[i+1]||99);return '<span class="'+(atual?'atual':t>=d?'feita':'')+'">'+portrait(tropaFarda(k,d),'')+'<small>'+(atual?'Hoje':'Degrau '+d)+'</small></span>'}).join('')+'</div>'
 function branchCard(k){
   if(!BRANCHES[k])return ''
   if((s.levels[schools[k]]||0)<BRANCH_LEVEL)return '<small>Especializações: requer '+names[schools[k]]+' '+BRANCH_LEVEL+'</small>'
   const pct=(v)=>(v>1?'+':'')+Math.round((v-1)*100)+'%'
   return [1,2].filter(b=>b!==branchOf(s,k)).map(b=>{const d=branchPlan(s,k,b),x=BRANCHES[k][b],afford=d.cost.every((v,i)=>s.r[i]>=v)
-    return '<small><b>'+x.nome+'</b> · Ataque '+pct(x.m[0])+' · Defesa '+pct(x.m[1])+' · Vida '+pct(x.m[2])+' · '+(d.block?esc(d.block):'Custo '+fmt(d.cost))+'</small>'+(d.block?'':'<button class="go" data-branch="'+k+'-'+b+'" onclick="cmd(\'specialize\',{i:'+k+',n:'+b+'})" '+(afford?'':'disabled')+'>Adotar '+x.nome+'</button>')}).join('')
+    return '<div class="tp-ramo">'+portrait(TROPA_RAMOS[k][b],'')+'<small><b>'+x.nome+'</b><br>Ataque '+pct(x.m[0])+' · Defesa '+pct(x.m[1])+' · Vida '+pct(x.m[2])+' · '+(d.block?esc(d.block):'Custo '+fmt(d.cost))+'</small></div>'+(d.block?'':'<button class="go" data-branch="'+k+'-'+b+'" onclick="cmd(\'specialize\',{i:'+k+',n:'+b+'})" '+(afford?'':'disabled')+'>Adotar '+x.nome+'</button>')}).join('')
 }
 function troopCard(m){
   const k=m.u,d=promotionPlan(s,k),[atk,def,hp]=unitStats(s,k),afford=d.cost.every((v,i)=>s.r[i]>=v)
-  return listAction(soldiers[k],units[k]+' · degrau '+m.tier+(branchOf(s,k)?' · '+BRANCHES[k][branchOf(s,k)].nome:''),m.home+' disponíveis · '+(s.levels[schools[k]]?'Treinamento':'Construção necessária'),'buildingUI('+schools[k]+')')+
-    '<div class="troop-info"><small>Ataque '+atk+' · Defesa '+def+' · Vida '+hp+'</small><small>Na cidade '+m.home+' · Em marcha '+m.away+' · Feridos '+m.hurt+' · Em treino '+m.queued+' · Mortos '+m.dead+'</small>'+
+  return listAction(tropaArte(k),units[k]+' · degrau '+m.tier+(branchOf(s,k)?' · '+BRANCHES[k][branchOf(s,k)].nome:''),m.home+' disponíveis · '+(s.levels[schools[k]]?'Treinamento':'Construção necessária'),'buildingUI('+schools[k]+')')+
+    '<div class="troop-info">'+tropaFardas(k)+'<small>Ataque '+atk+' · Defesa '+def+' · Vida '+hp+'</small><small>Na cidade '+m.home+' · Em marcha '+m.away+' · Feridos '+m.hurt+' · Em treino '+m.queued+' · Mortos '+m.dead+'</small>'+
     (d.block?'<small>Degrau '+d.next+': '+esc(d.block)+'</small>':'<small>Custo da promoção: '+fmt(d.cost)+'</small><button class="go" data-promote="'+k+'" onclick="cmd(\'promote\',{i:'+k+',n:'+d.tier+'})" '+(afford?'':'disabled')+'>Promover para o degrau '+d.next+'</button>')+branchCard(k)+'</div>'
 }
 function army() {
@@ -820,7 +833,7 @@ function searchMap() {
         '<input type=number id=y min=0 max='+ (size-1)+' value='+home[1]+'>',
         go('Ir', 'locate()'),
       ) +
-      btn('Procurar alvos','findUI()')+btn('Ver reino inteiro','focusRealm()')+btn('Localizar Capital Imperial','focusCapital()')+btn('Classificação do reino', 'ranks()') +
+      btn('Procurar alvos','findUI()')+(cacaLiberada()?btn('Procurar criaturas','cacaBuscaUI()'):'')+btn('Ver reino inteiro','focusRealm()')+btn('Localizar Capital Imperial','focusCapital()')+btn('Classificação do reino', 'ranks()') +
       btn(s.cityName || 'Valedouro', 'center(home)') +
       btn('Disputa da capital', 'capitalUI()') +
       btn('Primeiro acampamento', 'center(first)') +
@@ -849,6 +862,7 @@ async function moveCity(item,p){
 function target(p) {
   if (same(p, s.base)) return switchMap(0)
   if (town(s,p)) return cityTarget(p)
+  if (monstroEm(s,p)) return cacaAlvoUI(p)
   let { k, name, l } = ([-1,8].includes(tile(p).k)?realmTile(p):tile(p)),
     mode = k < 4 ? 'gather' : k < 6 ? 'attack' : 'scout'
   if (k === 5) return fortInfo(p)
@@ -1132,7 +1146,10 @@ cv.onclick = (e) => {
 }
 gateway.assinarEventos((next) => {
   if (s && !panel && next.mail[0]&&(!s.mail[0]||next.mail[0].id!==s.mail[0].id||next.mail[0].title!==s.mail[0].title||next.mail[0].t!==s.mail[0].t)) {
-    toast(next.mail[0].title + ' · Consulte o correio')
+    const m=next.mail[0],avisa=()=>toast(m.title + ' · Consulte o correio')
+    // Quem está olhando a luta vê o desfecho nela; o aviso espera o último golpe.
+    if(m.alvo&&m.battle&&cacaVista(m))setTimeout(avisa,CACA.combateMs-1200)
+    else avisa()
     somCarta(next.mail[0])
     vibrar(90)
   }

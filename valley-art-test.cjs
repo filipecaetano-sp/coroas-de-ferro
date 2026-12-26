@@ -15,7 +15,7 @@ const {loadImage,createCanvas}=require('@napi-rs/canvas')
  }
  assert.equal(hashes.size,24)
  const read=fs.readFileSync('sprites.js','utf8'),context=vm.createContext({typeOf:i=>i,assert,textures:new Map(Object.keys(sources).map(k=>[k,1])),sites:[]})
- vm.runInContext(fs.readFileSync('catalogo-arte.js','utf8')+read.slice(read.indexOf('function citadelTier'),read.indexOf('// Contextual assets'))+`
+ vm.runInContext(fs.readFileSync('catalogo-arte.js','utf8')+fs.readFileSync('castelo-arte.js','utf8')+read.slice(read.indexOf('const beaconNames'),read.indexOf('// Contextual assets'))+`
  for(let l=1;l<=40;l++){assert.equal(site(13,l),'beacon_'+fortTier(l));assert.ok(architectureName(13,l).startsWith('Farol'))}
  `,context)
  console.log('24 original alpha sprites, clean edges, all 40 Farol selectors PASS')

@@ -3,6 +3,7 @@
 // Premissas dos perfis (declaradas, não medidas em pessoas reais):
 //   casual: 2 visitas por dia, 7 min cada, falta 1 dia em cada 7; primeira visita de 25 min.
 //   ativo:  7 visitas por dia, 12 min cada, falta 1 dia em cada 30; primeira visita de 75 min.
+//   intensivo: 12 visitas por dia, 25 min cada, não falta; primeira visita de 150 min.
 // Os dois recolhem, constroem, pesquisam, treinam, coletam no mapa, vencem acampamentos, usam itens e recebem prêmios.
 // Limites: decide por roteiro (joga melhor que um distraído e pior que um especialista), não ataca cidades nem disputa a
 // capital, e cada passada por todas as telas custa 20 s de relógio. Rivais, saques e disputa de pontos são os do jogo.
@@ -10,9 +11,10 @@
 const PERFIS={
   casual:{horas:[12.5,21],minutos:7,primeira:25,falta:1/7,treina:.55,acampa:1},
   ativo:{horas:[7.2,9.8,12.4,15.2,18.1,20.4,22.6],minutos:12,primeira:75,falta:1/30,treina:.75,acampa:3},
+  intensivo:{horas:[6.8,8.2,9.8,11.4,12.9,14.6,16.2,17.8,19.2,20.6,21.9,23.2],minutos:25,primeira:150,falta:0,treina:.85,acampa:6},
 }
 const id=process.env.PERFIL||'casual',P=PERFIS[id],DIAS=+process.env.DIAS||60,SEMENTE=+process.env.SEMENTE||1,MARCOS=[1,7,14,30,60,90,120,180].filter(d=>d<=DIAS)
-let g=SEMENTE*7919+(id==='ativo'?77:13);const rnd=()=>(g=(g*48271)%2147483647)/2147483647
+let g=SEMENTE*7919+({ativo:77,intensivo:131}[id]||13);const rnd=()=>(g=(g*48271)%2147483647)/2147483647
 const D=86400000,H=3600000,T0=Date.UTC(2027,0,3+SEMENTE)+11*H
 const w=pioneerWorld(T0);ensureLayout(w)
 // ---------- fluxo de recursos da pessoa, por origem ----------
@@ -40,6 +42,7 @@ function recebe(){
   while((w.lordClaimed+1)*5<=lordLevel(w)&&faz('claimLord'));
   if(w.levels[TAVERNA])for(const c of contracts(w))if(!c.claimed&&c.progress>=c.goal)faz('contract',{i:c.i})
   if(w.pending.some(v=>v>0))tenta('pending')
+  if(typeof cacaProntas==='function'&&cacaProntas(w))faz('caca',{op:'tudo'})
 }
 function usaItens(){
   for(const id of ['supplies','military','royal','campaignChest'])while(itemCount(w,id)&&faz('useItem',{item:id,n:1}));
@@ -130,7 +133,24 @@ function mercado(){
   if(n>0&&trocaPlano(w,de,falta,n).recebe>0&&faz('troca',{i:de,para:falta,n}))conta.trocas++
 }
 let acampou={dia:-1,n:0}
+// Caçada: gasta o vigor enquanto houver alvo com vitória folgada, sempre deixando uma marcha para a coleta quando der.
+// SEMCACA=1 joga como na 0.66.0, para comparar as duas economias com o mesmo roteiro.
+const CACADOR=typeof cacaEscala==='function'&&!process.env.SEMCACA
+function cacada(){
+  const livres=marchLimit(w)-w.jobs.filter(j=>j.p).length
+  if(!CACADOR||w.levels[0]<CACA.castelo||!w.levels[3]||sum(w.army)<30||livres<1||livres<2&&marchLimit(w)>1&&w.jobs.some(j=>j.action==='cacar'))return false
+  // Troca de troféus: o que o reino usa de fato.
+  for(const x of cacaLoja(w))if(['mat2','mat3','speed3600','mat4','mat5'].includes(x.id)&&x.restam&&!x.falta.length)faz('caca',{op:'troca',id:x.id})
+  if(vigorLivre(w)<20)for(const v of ['vigor50','vigor25','vigor10'])if(itemCount(w,v)&&faz('useItem',{item:v,n:1})){conta.pocoes=(conta.pocoes||0)+itemsById[v].amount;break}
+  const officer=officers.find(o=>!w.jobs.some(j=>j.q===o)),chefe=(w.cacadas?.chefes||[]).find(c=>!cacaBloqueio(w,chefeAlvo(c))&&vigorLivre(w)>=cacaEspecie(c.e).vigor)
+  if(chefe){const e=cacaEscala(w,w,chefeAlvo(chefe));if(e&&e.parte>=.5&&e.perdas<=.45&&faz('march',{p:chefe.p,a:e.a,action:'cacar',formation:e.formation,officer})){conta.assaltos=(conta.assaltos||0)+1;return true}}
+  const l=monstrosPerto(w,w.base,id==='casual'?30:45).filter(m=>!cacaEspecie(m.e).encontro&&!cacaBloqueio(w,m)&&cacaEspecie(m.e).vigor<=vigorLivre(w)&&m.n>=w.levels[0]-8)
+    .sort((x,y)=>y.n*cacaEspecie(y.e).vigor/(20+distance(y.p,w.base))-x.n*cacaEspecie(x.e).vigor/(20+distance(x.p,w.base))).slice(0,6)
+  for(const m of l){const e=cacaEscala(w,w,m);if(e?.r.win&&e.perdas<=.15&&faz('march',{p:m.p,a:e.a,action:'cacar',formation:e.formation,officer})){conta.cacadas=(conta.cacadas||0)+1;return true}}
+  return false
+}
 function marchas(){
+  while(cacada());
   const livres=()=>marchLimit(w)-w.jobs.filter(j=>j.p).length
   if(!sum(w.army)||livres()<1)return
   const hoje=periodDay(w.t);if(acampou.dia!==hoje)acampou={dia:hoje,n:0}
@@ -154,7 +174,7 @@ function marchas(){
 }
 function alianca(){
   if(w.region.clan<0&&w.levels[0]>=2)for(const a of Object.values(ensureAlliances(w).alliances.list))if(faz('join',{i:a.id}))break
-  if(w.region.clan>=0&&w.t>=w.region.gift&&w.strategy.donations<(id==='ativo'?6:2)&&donationCost(w).every((v,k)=>v*5<=w.r[k]))faz('give',{i:0})
+  if(w.region.clan>=0&&w.t>=w.region.gift&&w.strategy.donations<(id==='casual'?2:6)&&donationCost(w).every((v,k)=>v*5<=w.r[k]))faz('give',{i:0})
 }
 function passada(){
   if(w.stock.some(v=>v>=3600000))faz('collect');recebe();usaItens();conclui();mercado();constroi();conclui();if(typeof agendaPlano==='function')agenda();pesquisa();alianca();marchas();treina()
@@ -194,10 +214,11 @@ let paradasAntes={}
 // O que mais segurou o castelo entre um marco e o seguinte, em visitas.
 const gargalo=()=>{const d=Object.entries(conta.paradas).map(([k,n])=>[k,n-(paradasAntes[k]||0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);paradasAntes={...conta.paradas};return d.slice(0,2).map(([k,n])=>k+' '+n+'x').join(', ')}
 const pontos=[],ficha=d=>{
+  const cc=typeof cacaDe==='function'?w.caca:null
   const prod=[0,1,2,3].map(k=>Math.round(rate(w,k))),cp=w.bots.map(b=>b.levels[0]).sort((a,b)=>a-b)
   return {dia:d,gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
     vip:vipNivel(w)+(vipAtivo(w)?'':' (parado)'),mochilaRecursos:itemCatalog.filter(i=>i.kind==='resource').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0),aceleradorHoras:+(itemCatalog.filter(i=>i.kind==='speed').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0)/3600).toFixed(1),
-    ...structuredClone(conta),mortos:sum(w.dead),acelerado:+(conta.acelerado/H).toFixed(1),ocioso:Math.round(100-conta.obrando/Math.max(1,conta.filas)*100),rivais:cp[0]+'/'+cp[6]+'/'+cp[11],fluxo:structuredClone(fluxo)}
+    caca:cc?{vitorias:cacaTotal(w),abates:cc.abates,vigor:conta.pocoes||0,troféus:Object.fromEntries(CACA_TROFEUS.map(k=>[k,itemCount(w,k)])),mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos}:{mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos},...structuredClone(conta),mortos:sum(w.dead),acelerado:+(conta.acelerado/H).toFixed(1),ocioso:Math.round(100-conta.obrando/Math.max(1,conta.filas)*100),rivais:cp[0]+'/'+cp[6]+'/'+cp[11],fluxo:structuredClone(fluxo)}
 }
 // Marca exata: o reino é medido 24 h x dia depois do início, sem esperar a visita seguinte.
 let m=0

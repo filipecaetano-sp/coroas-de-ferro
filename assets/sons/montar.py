@@ -85,6 +85,24 @@ def terra(seg=.42,semente=41):
     q=np.random.default_rng(semente);p=[]
     for _ in range(110):t=seg*q.random()**1.8;n=round(q.uniform(.002,.009)*SR);p.append((t,filtro(q.standard_normal(n+40).astype(np.float32)*np.exp(-np.arange(n+40)/n*4),'bandpass',[500,float(q.uniform(1800,5200))])*q.uniform(.1,1)*(1-t/seg*.7)))
     USADAS.add('pedrisco próprio');a=mix(*p);return a/np.abs(a).max()
+# ---------- criaturas: síntese própria ----------
+def garganta(dur,tom,bocas,aspero=.35,ar=.25,semente=51,forca=None):
+    """Voz de bicho: pulso da garganta com altura e força irregulares, passado por ressonâncias da boca. `tom` e `forca`: pontos (instante 0 a 1, valor)."""
+    n=round(dur*SR);q=np.random.default_rng(semente);u=np.linspace(0,1,n);linha=lambda p:np.interp(u,[a for a,_ in p],[b for _,b in p])
+    lento=lambda hz:np.interp(np.arange(n)/SR,np.arange(0,dur+1/hz,1/hz),q.standard_normal(len(np.arange(0,dur+1/hz,1/hz))))
+    hz=linha(tom)*(1+aspero*.10*lento(38)+.02*lento(7));fase=np.cumsum(hz)/SR;pulso=(1-2*(fase%1))+.55*(1-2*((fase*.5)%1))*aspero*2
+    pulso*=1+aspero*.8*lento(55);sopro=q.standard_normal(n)*(.35+.65*np.abs(np.sin(np.pi*fase)));x=(pulso*(1-ar)+sopro*ar*1.6).astype(np.float32);o=np.zeros(n,np.float32)
+    for f0,larg,g in bocas:o+=filtro(x,'bandpass',[f0-larg/2,f0+larg/2])*g
+    env=linha(forca or [(0,0),(.08,1),(.7,.8),(1,0)]);o*=env.astype(np.float32);USADAS.add('criaturas próprias');return o/max(1e-6,np.abs(o).max())
+def lufada(dur,lo,hi,semente=61,pico=.4):
+    """Ar cortado: ruído numa faixa que sobe e desce (flecha, arma pesada)."""
+    n=round(dur*SR);u=np.linspace(0,1,n);a=np.random.default_rng(semente).standard_normal(n).astype(np.float32);b=filtro(a,'bandpass',[lo,hi]);e=np.where(u<pico,u/pico,(1-u)/(1-pico))**2;b*=e.astype(np.float32);USADAS.add('criaturas próprias');return b/np.abs(b).max()
+def baque(hz=62,dur=.5,semente=71):
+    n=round(dur*SR);x=np.arange(n)/SR;USADAS.add('criaturas próprias');a=np.sin(2*np.pi*(hz*x+hz*.6*(1-np.exp(-x*18))/18))*np.exp(-x*9)+filtro(np.random.default_rng(semente).standard_normal(n).astype(np.float32),'lowpass',420)*np.exp(-x*22)*.8;return (a/np.abs(a).max()).astype(np.float32)
+def bolhas(dur=.7,semente=81):
+    q=np.random.default_rng(semente);p=[]
+    for k in range(9):hz=float(q.uniform(260,620)*(1+k*.07));m=round(.07*SR);x=np.arange(m)/SR;p.append((.06+k*.065+q.uniform(0,.02),(np.sin(2*np.pi*(hz*x+hz*3*x*x))*np.exp(-x*46)).astype(np.float32)*q.uniform(.5,1)))
+    USADAS.add('criaturas próprias');return mix(*p,dur=dur)
 C='kenney_';SONS={
  # interface: madeira, couro e papel, sempre baixos
  'toque':(lambda:mix((0,filtro(f(C+'impactWood_light_000',1,1.25),'lowpass',5200)),(0,f(C+'handleSmallLeather',.10,1.3)),dur=.16),.10),
@@ -117,7 +135,21 @@ C='kenney_';SONS={
  'premio':(lambda:mix((0,toque([(HARPA,0,i*.07,.8,n,84+i*4) for i,n in enumerate((62,69,74,78,81))]+[(SINO,1,.35,1.0,86,48)],1.6)),(.05,f(C+'handleCoins',.10))),.12),
  'nivel':(lambda:toque([(HARPA,0,i*.06,.9,n,84+i*3) for i,n in enumerate((50,57,62,66,69,74,78,81,86))]+[(CORDAS,1,.30,1.2,62,58),(CORDAS,1,.30,1.2,69,58),(SINO,2,.54,1.2,81,56)],2.2),.13),
  'pagina':(lambda:f(C+'bookOpen'),.08),
+ # caçadas: vozes e golpes
+ 'uivo':(lambda:sala(mix((0,garganta(1.9,[(0,300),(.16,430),(.42,520),(.78,500),(1,330)],[(520,260,1),(1050,420,.55),(2300,900,.12)],.05,.10,52,[(0,0),(.14,.8),(.5,1),(.85,.7),(1,0)])),(.55,garganta(1.3,[(0,360),(.3,560),(1,400)],[(620,280,1),(1250,420,.5)],.05,.10,53,[(0,0),(.2,.5),(.6,.45),(1,0)])*.35)),.45,1.0),.10),
+ 'rosnado':(lambda:mix((0,garganta(.62,[(0,120),(.25,175),(1,95)],[(420,300,1),(1150,600,.8),(2500,1200,.4)],1.0,.38,54,[(0,0),(.10,1),(.55,.7),(1,0)])),(.44,f(C+'impactSoft_medium_000',.45,1.2))),.14),
+ 'rugido':(lambda:sala(mix((0,garganta(1.15,[(0,88),(.2,142),(.6,118),(1,70)],[(360,240,1),(820,420,.8),(1900,1100,.3)],.9,.30,55,[(0,0),(.12,1),(.6,.85),(1,0)])),(.02,garganta(1.1,[(0,60),(.25,92),(1,48)],[(240,180,1),(640,360,.5)],.8,.2,56)*.5)),.22,.7),.15),
+ 'pedra':(lambda:sala(mix((0,garganta(1.5,[(0,40),(.3,58),(1,34)],[(130,110,1),(310,220,.7),(760,420,.25)],1.0,.34,57,[(0,0),(.22,1),(.7,.8),(1,0)])),(.10,terra(.9,42)*.40),(.70,f(C+'impactMining_001',.30,.62)),(1.05,terra(.5,43)*.25)),.28,.9),.16),
+ 'flechas':(lambda:mix(*[(i*.055+((i*37)%11)*.004,lufada(.24,1500+i*170,5200,62+i,.25)*(.6+.05*i)) for i in range(5)],*[(.30+i*.07,f(C+'impactWood_light_000',.35,1.1+i*.07)) for i in range(3)]),.11),
+ 'golpe':(lambda:sala(mix((0,lufada(.16,500,2600,66,.7)*.4),(.11,f(C+'impactPlate_heavy_000',.6)),(.12,f(C+'impactMetal_light_002',.45)),(.13,baque(74,.35)*.6)),.14),.15),
+ 'pancada':(lambda:sala(mix((0,lufada(.26,160,1100,67,.75)*.5),(.19,baque(52,.6)),(.20,f(C+'impactWood_heavy_001',.45,.75)),(.24,terra(.4,44)*.35)),.18),.18),
+ 'tombo':(lambda:sala(mix((0,baque(46,.7)),(.03,f(C+'impactSoft_medium_000',.7,.6)),(.10,terra(.8,45)*.5),(.42,f(C+'impactPlank_medium_000',.25,.7))),.2),.17),
+ 'berrante':(lambda:sala(mix((0,toque([(METAIS,0,0,1.0,38,104),(METAIS,0,1.05,1.5,41,112),(TROMPA,1,0,1.0,38,96),(TROMPA,1,1.05,1.5,41,104),(TIMPANO,2,0,.3,33,104),(TIMPANO,2,.5,.3,33,92),(TIMPANO,2,1.05,.4,33,112)],3.0)*1.4)),.24,.8),.15),
+ 'pocao':(lambda:mix((0,f(C+'impactWood_light_000',.45,1.7)),(.10,bolhas()*.8),(.62,toque([(HARPA,0,i*.06,.7,n,80+i*4) for i,n in enumerate((69,74,78,81))],1.2)*1.1)),.12),
  # ambiente: laços longos e baixos
+ 'chuva':(lambda:laco(f('ambiente_chuva'),12,1.5),.060),
+ 'aves':(lambda:laco(f('ambiente_aves'),16,1.5),.045),
+ 'feira':(lambda:laco(filtro(f('ambiente_feira'),'lowpass',3400),13,1.5),.045),
  'vento':(lambda:laco(np.tile(vento(16,11,520,820),2),16,.02),.060),
  'agua':(agua_laco,.055),
  'fogo':(lambda:fogo_laco(),.070),
@@ -146,14 +178,14 @@ def creditos():
         '## Sons no jogo',f'{len(SONS)} sons: '+', '.join('`'+n+'`' for n in SONS)+'.','',
         'Volumes separados de Efeitos, Ambiente e Música, mais Silenciar tudo, gravados no aparelho. Nenhum áudio começa antes do primeiro toque. No máximo seis vozes ao',
         'mesmo tempo; uma fanfarra só entra sobre outra se for mais importante, e cada som tem intervalo mínimo (`SOM_REGRAS`, em `sons.js`).','',
-        '## Pendências','- Chuva, trovão, animais e multidão: não foram incluídos, por falta de arquivo com licença conferida.',
+        '## Pendências','- Chuva, aves e feira vieram do pacote de arte da 0.67.0, que declara CC0 1.0. As páginas do Freesound não abriram neste ambiente: conferir a licença nelas antes de publicar o jogo em loja.',
         '- Os níveis foram equilibrados por medida (RMS e pico). Ninguém ouviu o resultado em aparelho.','']
     open(os.path.join(RAIZ,'docs','CREDITOS.md'),'w').write('\n'.join(L))
 if __name__=='__main__':
     saida={};total=0
     with tempfile.TemporaryDirectory() as d:
         for id,(cria,rms) in SONS.items():
-            a=cria();laco_=id in('vento','agua','fogo')
+            a=cria();laco_=id in('vento','agua','fogo','chuva','aves','feira')
             if laco_:a=a*(rms/np.sqrt((a**2).mean()))
             else:a=desce(a,.05);a[:64]*=np.linspace(0,1,64);a=nivel(a,rms)
             w=os.path.join(d,'a.f32');a.astype(np.float32).tofile(w);o=os.path.join(d,id+'.ogg');subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i',w,'-c:a','libopus','-b:a','40k' if laco_ else '48k','-vbr','on','-map_metadata','-1',o],check=True)

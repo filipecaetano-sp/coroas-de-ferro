@@ -6,6 +6,9 @@ from playwright.sync_api import sync_playwright
 URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()+'?sem-intro'
 TELAS=['construction','army','resources','goalsUI','economyUI','mail','settings','progressionUI','queueCenter','diplomacyUI','newsUI','landUI','bag','activityUI','nearby',
  'missionList','livroUI','protecaoUI','ajudaUI','socorroUI','vipTela','perfilUI','brasaoUI','identidadeUI','estiloUI','planoCasteloUI','aldricUI','alliance','allianceStoreUI','strategyUI','officersUI','campaignFinder','capitalUI','defense','findUI','searchMap','ranks']
+# Caçadas: busca, vigor, cada aba do pavilhão, ficha de criatura, criatura comum e escolha de tropa.
+CACADAS=['vigorUI()','cacaBuscaUI()']+[f'pavilhaoUI("{a}")' for a in ('contratos','bestiario','invasao','chefes','troca')]+['pavilhaoUI("bestiario","ogro")','pavilhaoUI("bestiario","lobo")',
+ 'cacaAlvoUI(monstrosPerto(s,s.base,60).filter(m=>!cacaBloqueio(s,m))[0].p)','cacaTropasUI(void cacaAlvoUI(monstrosPerto(s,s.base,60).filter(m=>!cacaBloqueio(s,m))[0].p))','casteloEvolucoes(14)']
 CHECK='''()=>{const out=[],aside=document.querySelector("aside"),a=aside.getBoundingClientRect(),W=innerWidth,H=innerHeight
  if(a.left<-1||a.right>W+1||a.top<-1||a.bottom>H+1)out.push("painel fora da tela "+[a.left,a.top,a.right,a.bottom].map(Math.round))
  if(aside.scrollWidth>aside.clientWidth+2)out.push("rolagem horizontal "+(aside.scrollWidth-aside.clientWidth))
@@ -31,7 +34,7 @@ with sync_playwright() as pl:
   # HUD: botões visíveis e não cobertos
   hud=p.evaluate('''()=>{closeAll();const out=[];for(const b of document.querySelectorAll("button")){if(!b.offsetParent||b.closest("aside"))continue;const r=b.getBoundingClientRect();if(!r.width)continue;const nome=(b.getAttribute("aria-label")||b.textContent||b.id).trim().slice(0,30);if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)out.push("HUD fora da tela "+nome);else{const h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(h&&h!==b&&!b.contains(h))out.push("HUD coberto "+nome+" por "+(h.id||h.className))}}return out}''')
   for x in hud:problemas[x].append(f'{w}x{h}')
-  telas=[f'{f}()' for f in TELAS]+[f'buildingUI({i})' for i in range(p.evaluate('()=>names.length'))]
+  telas=[f'{f}()' for f in TELAS]+CACADAS+[f'buildingUI({i})' for i in range(p.evaluate('()=>names.length'))]
   for tela in telas:
    r=p.evaluate(f'()=>{{closeAll();if(typeof {tela.split("(")[0]}!=="function")return "ausente";try{{{tela}}}catch(e){{return "erro "+e.message}};return panel?"ok":"sem painel"}}')
    if r=='ausente' or r=='sem painel':continue

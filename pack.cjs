@@ -263,7 +263,12 @@ for(const f of fs.readdirSync('assets/identidade/frames').sort()){
  const id=f.slice(0,-5);fs.copyFileSync('assets/identidade/frames/'+f,'out/textures/'+f)
  frames[id]='data:image/webp;base64,'+fs.readFileSync('assets/identidade/frames/'+f).toString('base64')
 }
-delete frames.portrait_dinis
+// Castelo por peças (castelo-arte.js monta os 40 níveis) e ilustrações das caçadas, itens, equipamentos, pesquisas e tropas
+// (ferramentas/arte-cacadas.py). Já vêm prontas; as de mesmo nome substituem as antigas.
+for(const pasta of ['assets/castelo/frames/','assets/cacadas/frames/'])for(const f of fs.readdirSync(pasta).sort()){
+ const id=f.slice(0,-5);fs.copyFileSync(pasta+f,'out/textures/'+f)
+ frames[id]='data:image/webp;base64,'+fs.readFileSync(pasta+f).toString('base64')
+}
 const valleyManifest=JSON.parse(fs.readFileSync('assets/vale-interno/manifest.json'))
 if(Object.keys(valleyManifest).length!==24)throw Error('Atlas Vale interno incompleto')
 for(const [id,{file}] of Object.entries(valleyManifest)){

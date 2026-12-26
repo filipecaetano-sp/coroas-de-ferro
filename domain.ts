@@ -122,7 +122,7 @@ function accrueStock(s,end) {
   for(let k=0;k<4;k++){
     const units=PRODUCER_SLOTS[k]
     let gross=0
-    for(let n=0;n<units.length;n++){const i=units[n],l=s.levels[i];rates[n]=l>0?SLOT_RATES[i]![l]*bonus:0;gross+=rates[n]}
+    for(let n=0;n<units.length;n++){const i=units[n],l=s.levels[i],v=l>0?SLOT_RATES[i]![l]*bonus:0;rates[n]=v;gross+=v}
     const net=gross-(k===1?10*upkeepPerHour(s):0)
     s.stockCarry[k]=0
     if(net<0){
@@ -199,6 +199,9 @@ function healCost(s,n){
 }
 function healMax(s){
   let lo=0,hi=sum(s.hurt)
+  // O caso comum é poder pagar por todos: evita a busca.
+  if(!hi||healCost(s,hi).every((v,k)=>v<=s.r[k]))return hi
+  hi--
   while(lo<hi){const m=Math.ceil((lo+hi)/2);if(healCost(s,m).every((v,k)=>v<=s.r[k]))lo=m;else hi=m-1}
   return lo
 }
@@ -418,7 +421,8 @@ function concluir(s, j, w) {
   }
   if (kind === 'out') {
     if (j.action === 'send') { deliverTrade(w, s, j); return }
-    if (j.action === 'wrally') { resolveRally(w, s, j); return }
+    if (j.action === 'wrally') { if (j.alvo) chefeResolveConjunto(w, s, j); else resolveRally(w, s, j); return }
+    if (j.action === 'cacar') { cacadaChega(w, s, j); return }
     if (j.action === 'capital') {
       contest(w, s, j, j.rally ? rallyMembers(w, s, j.rally) : [])
       return
@@ -495,13 +499,15 @@ function concluir(s, j, w) {
     if (j.partner) restorePartner(w, j)
     if (j.load) credit(s, j.load, 'Mercado · devolução')
     if (j.action === 'gather') bump(s, 'coleta', sum(j.loot || zero()))
-    if (j.battle || sum(j.loot || zero())) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER,s.region.xp[officers.indexOf(j.q)]+(j.battle?.win ? 10 : 5))
+    // Caçada: experiência na medida do vigor gasto; o relatório saiu na batalha e não se repete na volta.
+    if (j.alvo && j.gasto) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER,s.region.xp[officers.indexOf(j.q)]+Math.round(j.gasto*CACA.xpComandantePorVigor*(j.battle?.win?1:.5)))
+    else if (j.battle || sum(j.loot || zero())) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER,s.region.xp[officers.indexOf(j.q)]+(j.battle?.win ? 10 : 5))
     if (j.loot) credit(s, j.loot, 'Retorno')
     if(j.frac===undefined && (j.guard||j.battle||sum(j.loot||zero())) && j.action!=='assist'){recordActivity(s,4,1);if(j.battle?.win||j.venceu)recordActivity(s,5,1);if(j.action==='gather'&&sum(j.loot||zero()))recordActivity(s,7,sum(j.loot))}
-    if (j.battle?.win && itemCount(s,'xp20')<itemLimit) modifyItem(s,'xp20',1)
+    if (j.battle?.win && !j.alvo && itemCount(s,'xp20')<itemLimit) modifyItem(s,'xp20',1)
     challengeReward(s,j)
     if (same(p, first) && j.battle?.win) s.returned = true
-    report(s, j, 'Retorno à cidade')
+    if (!j.alvo) report(s, j, 'Retorno à cidade')
   }
 }
 function advance(s, t, w = s) {
@@ -755,6 +761,12 @@ function act(s: State, type: string, payload: any, w = s) {
         else s.fav.splice(idx, 1)
         break
       }
+      if (action === 'cacar') {
+        check(validFormation(formation),'INVALID')
+        cacadaParte(w, s, payload, add, busy)
+        if (s.returned) s.second = true
+        break
+      }
       let k = tile(p).k
       check(validFormation(formation)&&challengeValid(s,p,challenge)&&(!challenge||action==='attack'),'INVALID')
       check(action!=='scout'||sum(a)===1,'REQUIREMENT')
@@ -871,6 +883,9 @@ function act(s: State, type: string, payload: any, w = s) {
       if(troops)s.army[0]+=troops
       break
     }
+    case 'caca':
+      cacaOrder(s,payload)
+      break
     case 'vip':
       check(s===w||s.human,'FORBIDDEN')
       vipOrder(s,payload)
@@ -1013,7 +1028,7 @@ function turnBot(s, b, i, ativo=true) {
     if(b.levels[0]>=5)b.strategy.formation=activeFormation(b.army,1)
   }
   if(!sum(b.army)&&!b.jobs.some(j=>j.p))send('aid')
-  if (b.jobs.some((j) => j.p) || botCup(s, b, i) || botWar(s, b, i) || botPonto(s, b, i)) return
+  if (b.jobs.some((j) => j.p) || botCup(s, b, i) || botWar(s, b, i) || botPonto(s, b, i) || botChefe(s, b, i) || botCaca(s, b, i)) return
   let [x, y] = b.base,
     opts = []
   for (let dx = -7; dx <= 7; dx++)
@@ -1114,13 +1129,16 @@ function simulate(s, t, safe=false) {
   presentAt = s.t
   // Prioritize completed upgrades, training and returns across the entire kingdom.
   const priority = ['build', 'tech', 'train', 'heal', 'trap', 'back', 'hold', 'out']
+  // Só se procura o próximo sino quando a lista de chefes mudou.
+  let sino = -1, chefes: any
   while (true) {
     let bell = wakeCup(s, Math.min(t, presentAt + RULES.mundo.capitalRecuperacaoMs))
-    let at = Math.min(
-      bell,
-      ...all.flatMap((b) => b.jobs.map((j) => j.end)),
-      ...bots.map((b) => (b.human ? Infinity : b.next)),
-    )
+    // Chegada e partida dos chefes do mapa: o relógio do mundo para nelas, como nos sinos da capital.
+    if (sino < 0 || s.cacadas?.chefes !== chefes) { sino = chefeSino(s, t); chefes = s.cacadas?.chefes }
+    // Laço simples de propósito: este trecho roda dezenas de milhares de vezes numa ausência longa.
+    let at = Math.min(bell, sino)
+    for (const b of all) for (const j of b.jobs) if (j.end < at) at = j.end
+    for (const b of bots) if (!b.human && b.next < at) at = b.next
     if (at > t) break
     for (let b of all) {
       accrueStock(b,at)
@@ -1133,8 +1151,10 @@ function simulate(s, t, safe=false) {
         s.v++
       }
     }
-    let due = all.flatMap((b, i) => b.jobs.filter((j) => j.end === at).map((j) => ({ b, j, i })))
-    due.sort(
+    if (at === sino) { chefesAtualiza(s, at); sino = -1 }
+    const due = []
+    all.forEach((b, i) => { for (const j of b.jobs) if (j.end === at) due.push({ b, j, i }) })
+    if (due.length > 1) due.sort(
       (a, b) => priority.indexOf(a.j.kind) - priority.indexOf(b.j.kind) || a.i - b.i || a.j.id - b.j.id,
     )
     for (let { b, j } of due) {
@@ -1156,7 +1176,10 @@ function simulate(s, t, safe=false) {
         let ativo=false
         for(let k=0;k<passo&&!ativo;k+=RULES.mundo.turnoMs)ativo=botAwake(s,i,at-k)
         turnSpan=passo/RULES.mundo.turnoMs
-        if(!safe||survives(s,b,(c,x)=>turnBot(c,x,i,ativo)))turnBot(s, b, i, ativo)
+        // Rivais tentam ordens que podem ser recusadas; montar a pilha de cada recusa custava mais que a própria ordem.
+        const pilha=Error.stackTraceLimit
+        Error.stackTraceLimit=0
+        try{if(!safe||survives(s,b,(c,x)=>turnBot(c,x,i,ativo)))turnBot(s, b, i, ativo)}finally{Error.stackTraceLimit=pilha}
         turnSpan=1
         b.next += passo
       }
@@ -1178,6 +1201,7 @@ function simulate(s, t, safe=false) {
   for(const b of all)if(b===s||b.human){postAviso(b);vipAviso(b)}
   for(const k of Object.keys(s.used))if(s.used[k]<=s.t)delete s.used[k]
   pruneNodes(s)
+  cacaLimpa(s)
 }
 
 function pioneerWorld(t) {

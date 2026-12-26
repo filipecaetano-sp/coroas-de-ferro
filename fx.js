@@ -105,6 +105,7 @@ function fxMudanca(antes,depois){
   if(!antes||!depois||antes.cityName!==depois.cityName||antes.t>depois.t)return
   const guiado=typeof storyGuiding==='function'&&storyGuiding()
   if(depois.levels[0]>antes.levels[0]){
+    casteloMudar(Math.max(1,antes.levels[0]),depois.levels[0])
     const n=v=>CITY_LOTS.filter(l=>l.nivel<=v).length,lotes=n(depois.levels[0])-n(antes.levels[0]),tipos=new Set(names.map((_,i)=>i).filter(i=>!castleLock(antes,i)).map(typeOf)),
       novas=names.map((_,i)=>i).filter(i=>castleLock(antes,i)&&!castleLock(depois,i)&&!tipos.has(typeOf(i))&&tipos.add(typeOf(i)))   // só tipos inéditos: a segunda serraria não é novidade
     fxAnunciar({chave:'castelo',grande:true,art:site(0,depois.levels[0]),titulo:'Castelo · Nível '+depois.levels[0],som:'evolucao',

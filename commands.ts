@@ -48,6 +48,7 @@ function valid(s, bot = false) {
   if(s.vip!==undefined&&(rival||!validVip(s.vip)))return false
   if(s.post!==undefined&&(rival||!validPost(s.post)))return false
   if(s.avisoEscudo!==undefined&&!Number.isSafeInteger(s.avisoEscudo))return false
+  if(!Array.isArray(s.jobs)||!validVigor(s)||!validCaca(s)||!bot&&!validCacadas(s))return false
   try {
     const nat = (n) => Number.isSafeInteger(n) && n >= 0
     if (

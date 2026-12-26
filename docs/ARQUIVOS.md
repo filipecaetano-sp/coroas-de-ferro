@@ -4,14 +4,16 @@ Nada foi excluído. "Obsoleto" é indicação para uma limpeza futura, com aprov
 ## Essenciais
 | Grupo | Arquivos |
 |---|---|
-| Motor | os 35 `*.ts` listados em `compile-core.cjs` |
+| Motor | os 38 `*.ts` listados em `compile-core.cjs` |
 | Telas e desenho | `index.html`, `menu.css`, `fontes.css` e os `*.js` escritos à mão listados em `build.sh` |
 | Gerados e versionados | `core.js`, `Coroas-de-Ferro.html`, `plano.ts`, `cidade-fx.js`, `cidade-copas.js`, `arquitetura-geom.js`, `fontes.css`, `sons-dados.js`, `docs/CREDITOS.md`: não editar à mão |
 | Build | `build.sh`, `build-win.cjs`, `build-win.ps1`, `compile-core.cjs`, `pack.cjs`, `ground-pack.cjs`, `geography-plan.cjs`, `roads-plan.cjs`, `arte-fora.cjs`, `android.sh`, `android/{wrapper.zip,repack.py,AndroidManifest.xml,Main.java,res}` |
 | Assets do pacote | tudo o que `pack.cjs` e `ground-pack.cjs` leem em `assets/`, incluindo `imagens-fixas` e `cidade/frames` |
-| Testes | `*-test.{js,cjs,py}` (exceto os da lista abaixo), `e2e.py`, `inicio-test.py` (início do jogo por toques reais), `polimento-test.py` (agrupamento, indicadores, arraste, saves e interrupção), `reino-test.py` (mover, coleta e disputa, requisitos, sons, etapas, treino grátis, agenda e troca), `referencias-test.cjs` (nenhuma tela lê número de regra que não existe), `ui-audit.py`, `assets-audit.py`, `ferramentas/`, `lab/` |
+| Testes | `*-test.{js,cjs,py}` (exceto os da lista abaixo), `e2e.py`, `inicio-test.py` (início do jogo por toques reais), `polimento-test.py` (agrupamento, indicadores, arraste, saves e interrupção), `cacadas-ui-test.py` (vigor, caçada, chefe e os 40 castelos), `reino-test.py` (mover, coleta e disputa, requisitos, sons, etapas, treino grátis, agenda e troca), `referencias-test.cjs` (nenhuma tela lê número de regra que não existe), `ui-audit.py`, `assets-audit.py`, `ferramentas/`, `lab/` |
 
 ## Fontes de arte e som (não entram no jogo; guardar)
+- `assets/cacadas/frames` e `assets/castelo/frames` entram no pacote. `ferramentas/arte-cacadas.py` e `ferramentas/icones-cacadas.py` refazem os primeiros a partir do pacote de arte recebido na 0.67.0 (fora do
+  repositório); as peças do castelo foram separadas à mão a partir das 40 pinturas e não têm roteiro de refação versionado.
 - `assets/sons/{montar.py,catalogo.json,fontes}`: originais com licença conferida e a mistura. `assets/cidade/etapas*.py` e `assets/fortaleza/ruina.py`: etapas da reconstrução.
 - `assets/cidade/*.py`, `assets/arquitetura/blender`, `assets/construcao/compor-obras.py` e as pastas `render/`: refazem a cidade.
 - `compile-{construcao,coroa,demolicao,evolucao,expansao,fortaleza,inventory,movimento,populacao,valley}.py`, `curate-evolucao.py`,

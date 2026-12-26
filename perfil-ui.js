@@ -158,7 +158,7 @@ function aparenciaUI(){
   show(()=>{
     const p=s.perfil,arte=governorArt(s)
     return ['Aparência do perfil','<h3 class="subheading">Moldura</h3><div class="br-grade">'+perfilCatalogo(s,'molduras').map(x=>aparenciaOpcao(p.moldura===x.id,x,retratoMoldura(arte,x.id),"perfilSalvar({moldura:'"+x.id+"'},'Moldura trocada')")).join('')+'</div>'+
-      '<h3 class="subheading">Título honorífico</h3><div class="ti-lista">'+perfilCatalogo(s,'titulos').map(x=>aparenciaOpcao(p.titulo===x.id,x,'',"perfilSalvar({titulo:'"+x.id+"'},'Título trocado')",tratar(s,x.nome))).join('')+'</div>'+
+      '<h3 class="subheading">Título honorífico</h3><div class="ti-lista">'+perfilCatalogo(s,'titulos').map(x=>aparenciaOpcao(p.titulo===x.id,x,x.arte?portrait(x.arte,''):'<i></i>',"perfilSalvar({titulo:'"+x.id+"'},'Título trocado')",tratar(s,x.nome))).join('')+'</div>'+
       '<h3 class="subheading">Conquistas em destaque <small>'+p.destaques.length+' de '+PERFIL_LIMITES.destaques+'</small></h3><div class="br-grade">'+perfilCatalogo(s,'conquistas').map(x=>aparenciaOpcao(p.destaques.includes(x.id),x,portrait(x.arte,''),"destaqueAlternar('"+x.id+"')")).join('')+'</div>'+
       btn('Restaurar aparência inicial',"perfilPadrao('aparencia')")]
   })

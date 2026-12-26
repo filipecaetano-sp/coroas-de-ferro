@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto')
 const sources=vm.runInNewContext(fs.readFileSync('out/textures.js','utf8')+'\nsources')
 const ctx=vm.createContext({console,textures:new Map(Object.entries(sources))}),sprites=fs.readFileSync('sprites.js','utf8')
-vm.runInContext(fs.readFileSync('core.js','utf8')+fs.readFileSync('arquitetura-geom.js','utf8')+fs.readFileSync('catalogo-arte.js','utf8')+sprites.slice(sprites.indexOf('function citadelTier'),sprites.indexOf('// Contextual assets.'))+
+vm.runInContext(fs.readFileSync('core.js','utf8')+fs.readFileSync('arquitetura-geom.js','utf8')+fs.readFileSync('catalogo-arte.js','utf8')+fs.readFileSync('castelo-arte.js','utf8')+sprites.slice(sprites.indexOf('const beaconNames'),sprites.indexOf('// Contextual assets.'))+
  'let s=pioneerWorld(0);const workFraction=()=>0;'+sprites.slice(sprites.indexOf('const constructionKeys'),sprites.indexOf('const constructionLabels')),ctx)
 const run=s=>vm.runInContext(s,ctx),json=s=>JSON.parse(run('JSON.stringify('+s+')'))
 const catalogo=json('CATALOGO_ARTE'),nomes=json('names'),tipos=[...new Set(json('names.map((_,i)=>typeOf(i))'))],vistos=new Map()
@@ -27,7 +27,7 @@ for(const [t,c] of Object.entries(catalogo)){
 for(const id of Object.values(json('ARTE_CANTEIRO')))assert.ok(sources[id]&&json('arteMedidas("'+id+'")'),id)
 // Emissores de fumaça e fogo ficam dentro da própria peça.
 for(const [id,pontos] of Object.entries(json('ARQ_VIDA'))){const m=json('arteMedidas("'+id+'")');assert.ok(m,id);for(const [tipo,x,y,e] of pontos)assert.ok('fcb'.includes(tipo)&&e>0&&x>m.x&&x<m.x+m.largura&&y>m.y-6&&y<m.y+m.altura,id+' '+tipo)}
-for(let i=0;i<nomes.length;i++)for(const l of [1,8,20,40])assert.ok(sources[run('site('+i+','+l+')')],nomes[i]+' '+l)
+for(let i=0;i<nomes.length;i++)for(const l of [1,8,20,40])if(tipos.includes(i)&&i===0)assert.ok(json('casteloCamadas('+l+').map(c=>c[0])').every(id=>sources[id]),'castelo '+l);else assert.ok(sources[run('site('+i+','+l+')')],nomes[i]+' '+l)
 // As famílias antigas ficam no repositório, nunca no pacote.
 assert.equal(Object.keys(sources).filter(id=>/^(era\d\d_|royal_|stage_)/.test(id)||/^imperial_(?!capital$)/.test(id)||/^(work|demo)_(?!castelo|muralha|torre_vigia)/.test(id)).length,0)
 console.log(vistos.size+' artes do catálogo, '+Object.keys(catalogo).length+' tipos, faixas contínuas de 1 a 40, medidas e emissores conferidos.')

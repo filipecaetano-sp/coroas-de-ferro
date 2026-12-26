@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-26.2';
+const RULES_VERSION = '2026-12-26.3';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -200,6 +200,657 @@ const RULES = deepFreeze({
         maxOficiais: 4,
         trocaMs: 3600000,
         historico: 60
+    },
+    vigor: {
+        maximo: 100,
+        regeneraMs: 300000,
+        teto: 200,
+        pocaoPorDia: 150
+    },
+    cacadas: {
+        castelo: 4,
+        celula: 12,
+        vagas: 3,
+        cicloMs: 43200000,
+        renasceMs: 5400000,
+        folgaCidade: 3,
+        raioBusca: 80,
+        nivelAcima: 4,
+        combateMs: 7000,
+        ferir: .94,
+        regioes: [
+            [
+                4,
+                20
+            ],
+            [
+                14,
+                36
+            ],
+            [
+                26,
+                40
+            ]
+        ],
+        tendencia: 1.9,
+        forca: [
+            .62,
+            2.6
+        ],
+        pesoClasse: [
+            1,
+            1.15,
+            1.6,
+            2
+        ],
+        especies: {
+            lobo: {
+                faccao: 'feras',
+                castelo: 4,
+                vigor: 5,
+                niveis: [
+                    4,
+                    32
+                ],
+                peso: 3,
+                vulto: .8,
+                tropa: [
+                    0,
+                    0,
+                    1,
+                    0
+                ],
+                ataque: 0,
+                trofeu: 'presa',
+                arte: 'fera_lobo'
+            },
+            batedor: {
+                faccao: 'orcs',
+                castelo: 4,
+                vigor: 5,
+                niveis: [
+                    4,
+                    28
+                ],
+                peso: 3,
+                vulto: .85,
+                tropa: [
+                    .55,
+                    .15,
+                    .3,
+                    0
+                ],
+                ataque: 0,
+                trofeu: 'insignia',
+                arte: 'orc_batedor'
+            },
+            guerreiro: {
+                faccao: 'orcs',
+                castelo: 8,
+                vigor: 8,
+                niveis: [
+                    8,
+                    40
+                ],
+                peso: 3,
+                vulto: 1.05,
+                tropa: [
+                    .85,
+                    .15,
+                    0,
+                    0
+                ],
+                ataque: .04,
+                trofeu: 'insignia',
+                arte: 'orc_guerreiro'
+            },
+            arqueiro: {
+                faccao: 'orcs',
+                castelo: 8,
+                vigor: 8,
+                niveis: [
+                    8,
+                    40
+                ],
+                peso: 3,
+                vulto: 1,
+                tropa: [
+                    .25,
+                    .75,
+                    0,
+                    0
+                ],
+                ataque: .04,
+                trofeu: 'insignia',
+                arte: 'orc_arqueiro'
+            },
+            ogro: {
+                faccao: 'orcs',
+                castelo: 15,
+                vigor: 12,
+                niveis: [
+                    15,
+                    40
+                ],
+                peso: 2,
+                vulto: 1.3,
+                tropa: [
+                    .45,
+                    .1,
+                    0,
+                    .45
+                ],
+                ataque: .06,
+                trofeu: 'insignia',
+                arte: 'orc_ogro'
+            },
+            chefe: {
+                faccao: 'orcs',
+                castelo: 15,
+                vigor: 14,
+                niveis: [
+                    15,
+                    40
+                ],
+                peso: 1,
+                vulto: 1.5,
+                tropa: [
+                    .4,
+                    .25,
+                    .25,
+                    .1
+                ],
+                ataque: .1,
+                trofeu: 'insignia',
+                arte: 'orc_chefe'
+            },
+            posto: {
+                faccao: 'orcs',
+                covil: true,
+                castelo: 4,
+                vigor: 7,
+                niveis: [
+                    4,
+                    16
+                ],
+                peso: 3,
+                vulto: 1.1,
+                tropa: [
+                    .6,
+                    .2,
+                    .2,
+                    0
+                ],
+                ataque: 0,
+                trofeu: 'insignia',
+                arte: 'covil_posto'
+            },
+            toca: {
+                faccao: 'feras',
+                covil: true,
+                castelo: 4,
+                vigor: 7,
+                niveis: [
+                    4,
+                    16
+                ],
+                peso: 2,
+                vulto: 1.1,
+                tropa: [
+                    0,
+                    0,
+                    1,
+                    0
+                ],
+                ataque: 0,
+                trofeu: 'presa',
+                arte: 'covil_toca'
+            },
+            acampamento: {
+                faccao: 'orcs',
+                covil: true,
+                castelo: 8,
+                vigor: 11,
+                niveis: [
+                    8,
+                    34
+                ],
+                peso: 3,
+                vulto: 1.4,
+                tropa: [
+                    .6,
+                    .35,
+                    .05,
+                    0
+                ],
+                ataque: .05,
+                trofeu: 'insignia',
+                arte: 'covil_acampamento'
+            },
+            fortaleza: {
+                faccao: 'orcs',
+                covil: true,
+                castelo: 15,
+                vigor: 16,
+                niveis: [
+                    15,
+                    40
+                ],
+                peso: 2,
+                vulto: 1.75,
+                tropa: [
+                    .5,
+                    .25,
+                    .1,
+                    .15
+                ],
+                ataque: .1,
+                trofeu: 'insignia',
+                arte: 'covil_fortaleza'
+            },
+            gigante: {
+                faccao: 'ancestrais',
+                encontro: true,
+                castelo: 18,
+                vigor: 20,
+                niveis: [
+                    18,
+                    40
+                ],
+                vulto: 1.6,
+                ataque: .05,
+                trofeu: 'runa',
+                arte: 'gigante',
+                covilArte: 'covil_pico',
+                cicloMs: 172800000,
+                inicioMs: 28800000,
+                permanenciaMs: 129600000,
+                assaltos: 12,
+                anel: [
+                    34,
+                    62
+                ],
+                fases: [
+                    {
+                        ate: 1,
+                        nome: 'Pele de granito',
+                        texto: 'A rocha desvia lâminas e flechas; máquinas de cerco ferem melhor.',
+                        tropa: [
+                            .7,
+                            .1,
+                            .05,
+                            .15
+                        ],
+                        muro: 18,
+                        ataque: 0
+                    },
+                    {
+                        ate: .66,
+                        nome: 'Chuva de rochas',
+                        texto: 'Arremessa penedos sobre quem fica parado.',
+                        tropa: [
+                            .35,
+                            .15,
+                            .05,
+                            .45
+                        ],
+                        muro: 6,
+                        ataque: .12
+                    },
+                    {
+                        ate: .33,
+                        nome: 'Fúria da montanha',
+                        texto: 'A pele rachou: bate mais forte e se defende menos.',
+                        tropa: [
+                            .45,
+                            .05,
+                            .3,
+                            .2
+                        ],
+                        muro: 0,
+                        ataque: .3
+                    }
+                ]
+            },
+            rei: {
+                faccao: 'orcs',
+                encontro: true,
+                castelo: 22,
+                vigor: 25,
+                niveis: [
+                    22,
+                    40
+                ],
+                vulto: 2,
+                ataque: .1,
+                trofeu: 'cinza',
+                arte: 'rei_orc',
+                covilArte: 'covil_trono',
+                cicloMs: 604800000,
+                inicioMs: 86400000,
+                permanenciaMs: 259200000,
+                assaltos: 30,
+                anel: [
+                    30,
+                    54
+                ],
+                fases: [
+                    {
+                        ate: 1,
+                        nome: 'Guarda das Cinzas',
+                        texto: 'A guarda fecha os escudos em volta do trono.',
+                        tropa: [
+                            .8,
+                            .15,
+                            0,
+                            .05
+                        ],
+                        muro: 10,
+                        ataque: 0
+                    },
+                    {
+                        ate: .66,
+                        nome: 'Cavaleiros em brasa',
+                        texto: 'Lobos de guerra investem contra os arqueiros.',
+                        tropa: [
+                            .25,
+                            .1,
+                            .65,
+                            0
+                        ],
+                        muro: 0,
+                        ataque: .15
+                    },
+                    {
+                        ate: .33,
+                        nome: 'Coroa partida',
+                        texto: 'O próprio rei desce do trono. Nenhum golpe seu é leve.',
+                        tropa: [
+                            .4,
+                            .2,
+                            .25,
+                            .15
+                        ],
+                        muro: 0,
+                        ataque: .35
+                    }
+                ]
+            }
+        },
+        recursos: [
+            3.6,
+            2
+        ],
+        partilha: [
+            .36,
+            .36,
+            .18,
+            .1
+        ],
+        trofeuPorVigor: .13,
+        achadoPorVigor: 3,
+        achadosPorDia: 6,
+        achados: [
+            {
+                ate: 9,
+                itens: [
+                    'speed300',
+                    'wood500',
+                    'food500',
+                    'xp20',
+                    'mat1'
+                ]
+            },
+            {
+                ate: 19,
+                itens: [
+                    'speed300',
+                    'wood500',
+                    'xp20',
+                    'mat2',
+                    'mat1',
+                    'food500'
+                ]
+            },
+            {
+                ate: 29,
+                itens: [
+                    'build900',
+                    'xp20',
+                    'mat2',
+                    'mat1',
+                    'xp100',
+                    'xp20'
+                ]
+            },
+            {
+                ate: 40,
+                itens: [
+                    'build900',
+                    'mat3',
+                    'xp100',
+                    'mat2',
+                    'xp100',
+                    'mat2'
+                ]
+            }
+        ],
+        xpSenhorPorVigor: 1,
+        xpComandantePorVigor: 1.2,
+        chefe: {
+            recursos: 1.5,
+            vitoria: 1.25,
+            trofeus: 14,
+            danoMinimo: .01,
+            rivalAssaltos: 2,
+            historico: 6,
+            faixas: [
+                {
+                    de: .01,
+                    itens: {
+                        speed300: 1
+                    }
+                },
+                {
+                    de: .05,
+                    itens: {
+                        speed300: 2,
+                        mat2: 1
+                    }
+                },
+                {
+                    de: .15,
+                    itens: {
+                        build900: 1,
+                        mat3: 1
+                    }
+                },
+                {
+                    de: .35,
+                    itens: {
+                        mat2: 1,
+                        xp100: 1
+                    }
+                }
+            ],
+            baixas: .4,
+            conjunto: .08
+        },
+        primeira: {
+            comum: {
+                vigor10: 1,
+                xp20: 2
+            },
+            covil: {
+                vigor10: 1,
+                speed300: 2
+            },
+            encontro: {
+                vigor50: 1,
+                mat4: 1,
+                speed3600: 1
+            }
+        },
+        saber: {
+            graus: [
+                1,
+                10,
+                40,
+                120,
+                300
+            ],
+            ataque: .01
+        },
+        contratos: {
+            vigor: [
+                25,
+                .8
+            ],
+            recompensas: [
+                {
+                    speed300: 2
+                },
+                {
+                    presa: 3,
+                    xp20: 1
+                },
+                {
+                    insignia: 3,
+                    mat1: 1
+                }
+            ],
+            todos: {
+                vigor10: 1,
+                speed300: 1
+            }
+        },
+        semana: {
+            vigor: 300,
+            vitorias: 20,
+            recompensas: [
+                {
+                    vigor25: 1,
+                    mat2: 1
+                },
+                {
+                    insignia: 10,
+                    speed3600: 1
+                },
+                {
+                    mat2: 2,
+                    presa: 10
+                }
+            ],
+            todos: {
+                vigor25: 1,
+                mat3: 1
+            }
+        },
+        invasao: {
+            dia: 4,
+            duracaoMs: 259200000,
+            cicloMs: 21600000,
+            metas: [
+                6,
+                20,
+                45
+            ],
+            recompensas: [
+                {
+                    vigor10: 1,
+                    insignia: 4
+                },
+                {
+                    speed3600: 1,
+                    insignia: 8,
+                    mat2: 1
+                },
+                {
+                    vigor25: 1,
+                    mat3: 1,
+                    insignia: 15
+                }
+            ]
+        },
+        loja: [
+            {
+                id: 'mat2',
+                n: 1,
+                custo: {
+                    presa: 10,
+                    insignia: 5
+                },
+                semana: 4
+            },
+            {
+                id: 'vigor25',
+                n: 1,
+                custo: {
+                    presa: 20
+                },
+                semana: 2
+            },
+            {
+                id: 'speed3600',
+                n: 1,
+                custo: {
+                    insignia: 24
+                },
+                semana: 1
+            },
+            {
+                id: 'mat3',
+                n: 1,
+                custo: {
+                    insignia: 36,
+                    presa: 12
+                },
+                semana: 2
+            },
+            {
+                id: 'buffAtk1',
+                n: 1,
+                custo: {
+                    presa: 24
+                },
+                semana: 2
+            },
+            {
+                id: 'mat4',
+                n: 1,
+                custo: {
+                    insignia: 30,
+                    runa: 4
+                },
+                semana: 1
+            },
+            {
+                id: 'mat5',
+                n: 1,
+                custo: {
+                    runa: 8,
+                    cinza: 6
+                },
+                semana: 1
+            },
+            {
+                id: 'stone1250',
+                n: 1,
+                custo: {
+                    insignia: 6
+                },
+                semana: 8
+            },
+            {
+                id: 'iron625',
+                n: 1,
+                custo: {
+                    insignia: 8
+                },
+                semana: 8
+            }
+        ],
+        historico: 24
     },
     salao: {
         preparoMin: [
@@ -725,6 +1376,19 @@ const RULES = deepFreeze({
                 ],
                 ciclo: 'unica',
                 nome: 'Capítulo da jornada'
+            },
+            cacada: {
+                pontos: 10,
+                ciclo: 'semana',
+                nome: 'Semana de caça completa'
+            },
+            encontro: {
+                pontos: [
+                    20,
+                    30
+                ],
+                ciclo: 'unica',
+                nome: 'Primeira queda de um chefe'
             }
         },
         historico: 40
@@ -7620,8 +8284,7 @@ const itemCatalog = [
         kind: 'resource',
         target: 0,
         amount: 2500,
-        rarity: 'rare',
-        art: 'wood500'
+        rarity: 'rare'
     },
     {
         id: 'food2500',
@@ -7631,8 +8294,7 @@ const itemCatalog = [
         kind: 'resource',
         target: 1,
         amount: 2500,
-        rarity: 'rare',
-        art: 'food500'
+        rarity: 'rare'
     },
     {
         id: 'stone1250',
@@ -7642,8 +8304,7 @@ const itemCatalog = [
         kind: 'resource',
         target: 2,
         amount: 1250,
-        rarity: 'rare',
-        art: 'stone250'
+        rarity: 'rare'
     },
     {
         id: 'iron625',
@@ -7653,8 +8314,7 @@ const itemCatalog = [
         kind: 'resource',
         target: 3,
         amount: 625,
-        rarity: 'rare',
-        art: 'iron125'
+        rarity: 'rare'
     },
     {
         id: 'speed28800',
@@ -7663,8 +8323,7 @@ const itemCatalog = [
         description: 'Reduz em 8 horas o tempo restante de uma fila interna.',
         kind: 'speed',
         amount: 28800,
-        rarity: 'rare',
-        art: 'speed3600'
+        rarity: 'rare'
     },
     {
         id: 'shield24',
@@ -7673,8 +8332,7 @@ const itemCatalog = [
         description: 'Adiciona 24 horas de proteção até o limite de 72 horas.',
         kind: 'shield',
         amount: 86400,
-        rarity: 'rare',
-        art: 'shield8'
+        rarity: 'rare'
     },
     {
         id: 'campaignChest',
@@ -7690,8 +8348,7 @@ const itemCatalog = [
             speed3600: 1,
             xp100: 1
         },
-        rarity: 'rare',
-        art: 'royal'
+        rarity: 'rare'
     },
     {
         id: 'mat1',
@@ -7730,6 +8387,73 @@ const itemCatalog = [
         category: 'Materiais',
         description: 'Material lendário de forja.',
         kind: 'material',
+        rarity: 'legendary'
+    },
+    {
+        id: 'presa',
+        name: 'Presa de lobo',
+        category: 'Troféus',
+        description: 'Arrancada de lobos e tocas. Troque no Pavilhão de caça.',
+        kind: 'trofeu'
+    },
+    {
+        id: 'insignia',
+        name: 'Insígnia de clã',
+        category: 'Troféus',
+        description: 'Osso e ferro com a marca de uma tribo orc. Troque no Pavilhão de caça.',
+        kind: 'trofeu',
+        rarity: 'uncommon'
+    },
+    {
+        id: 'runa',
+        name: 'Runa de granito',
+        category: 'Troféus',
+        description: 'Lasca da pele de um gigante, ainda morna. Só sai do Gigante de granito.',
+        kind: 'trofeu',
+        rarity: 'epic'
+    },
+    {
+        id: 'cinza',
+        name: 'Brasa do Rei',
+        category: 'Troféus',
+        description: 'Brasa da coroa partida, que não apaga. Só sai do Rei das Cinzas.',
+        kind: 'trofeu',
+        rarity: 'legendary'
+    },
+    {
+        id: 'vigor10',
+        name: 'Caldo de campanha · 10',
+        category: 'Vigor',
+        description: 'Repõe 10 pontos de vigor.',
+        kind: 'vigor',
+        amount: 10,
+        rarity: 'uncommon'
+    },
+    {
+        id: 'vigor25',
+        name: 'Tônico do caçador · 25',
+        category: 'Vigor',
+        description: 'Repõe 25 pontos de vigor.',
+        kind: 'vigor',
+        amount: 25,
+        rarity: 'rare'
+    },
+    {
+        id: 'vigor50',
+        name: 'Elixir de vigor · 50',
+        category: 'Vigor',
+        description: 'Repõe 50 pontos de vigor.',
+        kind: 'vigor',
+        amount: 50,
+        rarity: 'epic'
+    },
+    {
+        id: 'vigor100',
+        name: 'Fôlego do campeão · 100',
+        category: 'Vigor',
+        description: 'Repõe 100 pontos de vigor.',
+        kind: 'vigor',
+        amount: 100,
         rarity: 'legendary'
     },
     {
@@ -7884,6 +8608,11 @@ function itemAvailability(s, d, i) {
         max = Math.min(max, d.kind === 'march' ? 1 : Math.ceil((j.end - s.t) / (d.amount * 1000)));
     }
     if (d.kind === 'material') return no('Materiais são usados na Ferraria.');
+    if (d.kind === 'trofeu') return no('Troféus são trocados no Pavilhão de caça.');
+    if (d.kind === 'vigor') {
+        max = Math.min(max, Math.floor(vigorCabe(s) / d.amount));
+        reason = vigorTotal(s) + d.amount > VIGOR.teto ? 'O vigor não passa de ' + VIGOR.teto + ' pontos.' : 'O limite de poções de hoje, ' + VIGOR.pocaoPorDia + ' pontos, foi alcançado.';
+    }
     if (d.kind === 'shield') {
         if (s.jobs.some((j)=>j.kind === 'out' && hostile(j.action) || j.kind === 'hold' && j.action === 'rally' && (j.rallyHost || !j.capital))) return no('Aguarde o término da invasão para ativar o escudo.');
         max = Math.min(max, Math.floor((s.t + shieldLimitHours * 3600000 - Math.max(s.t, s.region.shield)) / (d.amount * 1000)));
@@ -7952,6 +8681,9 @@ function applyItem(s, id, n = 1, i, w = s, p) {
     const available = itemAvailability(s, item, i);
     check(n <= available.max, available.code || 'ITEM_TARGET');
     switch(item.kind){
+        case 'vigor':
+            vigorSoma(s, amount * n, true);
+            break;
         case 'resource':
             {
                 let d = zero();
@@ -8447,7 +9179,7 @@ const weeklyEvents = [
             6000,
             12000
         ],
-        art: 'hud_wood'
+        art: 'evento_colheita'
     },
     {
         title: 'Treinamento de soldados',
@@ -8458,7 +9190,7 @@ const weeklyEvents = [
             250,
             500
         ],
-        art: 'infantaria'
+        art: 'evento_treinamento'
     },
     {
         title: 'Rotas do reino',
@@ -8469,7 +9201,7 @@ const weeklyEvents = [
             10,
             20
         ],
-        art: 'item_march25'
+        art: 'evento_rotas'
     },
     {
         title: 'Bandeiras do vale',
@@ -8480,7 +9212,7 @@ const weeklyEvents = [
             5,
             10
         ],
-        art: 'item_sword'
+        art: 'evento_bandeiras'
     }
 ];
 const dailyPrizes = [
@@ -9458,7 +10190,8 @@ const MARCH_STATES = {
     posicao: 'Reforço em posição',
     capital: 'Domínio da capital',
     guerra: 'Reunião de guerra',
-    voltando: 'Voltando'
+    voltando: 'Voltando',
+    combate: 'Em combate'
 };
 function marchState(s, j) {
     if (![
@@ -9467,7 +10200,7 @@ function marchState(s, j) {
         'back'
     ].includes(j.kind)) return null;
     if (j.kind === 'hold') return j.action === 'rally' ? 'guerra' : j.action === 'gather' ? 'coletando' : j.action === 'assist' ? 'posicao' : 'capital';
-    if (j.start > s.t) return 'reuniao';
+    if (j.start > s.t) return j.alvo && j.kind === 'back' ? 'combate' : 'reuniao';
     return j.kind === 'out' ? 'indo' : 'voltando';
 }
 function pactTerms(w, b, d) {
@@ -10193,6 +10926,11 @@ function startRally(w, s, p, a, minutes, formation = 0, post = 0, confirmado = f
     check(s.levels[SALAO] > 0 && s.region.clan >= 0, 'REQUIREMENT');
     check(RULES.salao.preparoMin.includes(minutes), 'INVALID');
     check(!rallyOf(s), 'QUEUE_BUSY');
+    const chefe = chefeEm(w, p, s.t);
+    if (chefe) {
+        chefeConvoca(w, s, chefe, a, minutes, formation);
+        return;
+    }
     const trono = same(p, capital), dest = trono ? null : town(w, p);
     if (trono) {
         check([
@@ -10255,6 +10993,11 @@ function joinRally(w, s, hostBase, a) {
     check(total + sum(a) <= rallyCapacity(host) && rallyMembers(w, host, r.id).length < RULES.salao.participantes - 1, 'RALLY_FULL');
     const ida = 1000 * marchSeconds(w, s, host.base, a);
     check(s.t + ida <= r.end, 'TOO_FAR');
+    if (r.alvo) {
+        check(s.levels[0] >= cacaEspecie(r.alvo.e).castelo, 'REQUIREMENT');
+        check(vigorLivre(s) >= r.vigor, 'VIGOR');
+        vigorAcerta(s);
+    }
     rallyJob(s, a, {
         p: host.base.slice(),
         host: host.base.slice(),
@@ -10264,9 +11007,15 @@ function joinRally(w, s, hostBase, a) {
         route: route(host.base, s.base),
         ...r.capital ? {
             capital: true
+        } : {},
+        ...r.alvo ? {
+            alvo: {
+                ...r.alvo
+            },
+            vigor: r.vigor
         } : {}
     });
-    if (!r.capital) declareWar(s);
+    if (!r.capital && !r.alvo) declareWar(s);
 }
 function releaseRally(w, host, id) {
     for (const x of rallyMembers(w, host, id))x.j.end = Math.max(x.b.t, host.t);
@@ -11379,6 +12128,1147 @@ function botPonto(w, b, i) {
     }
     return false;
 }
+const VIGOR = RULES.vigor;
+const vigorRegistro = (s)=>s.vigor || {
+        n: VIGOR.maximo,
+        t: s.t
+    };
+const vigorReserva = (s)=>s.jobs.reduce((n, j)=>n + (j.kind !== 'back' && j.vigor || 0), 0);
+function vigorTotal(s, t = s.t) {
+    const v = vigorRegistro(s);
+    return v.n >= VIGOR.maximo ? v.n : Math.min(VIGOR.maximo, v.n + Math.floor(Math.max(0, t - v.t) / VIGOR.regeneraMs));
+}
+const vigorLivre = (s)=>Math.max(0, vigorTotal(s) - vigorReserva(s));
+function vigorAcerta(s) {
+    const v = vigorRegistro(s), n = vigorTotal(s);
+    s.vigor = {
+        ...v,
+        n,
+        t: n >= VIGOR.maximo ? s.t : v.t + (n - v.n) * VIGOR.regeneraMs
+    };
+    return s.vigor;
+}
+const vigorDia = (s)=>s.vigor?.dia?.d === periodDay(s.t) ? s.vigor.dia.n : 0;
+const vigorCabe = (s)=>Math.max(0, Math.min(VIGOR.teto - vigorTotal(s), VIGOR.pocaoPorDia - vigorDia(s)));
+function vigorSoma(s, pontos, pocao = false) {
+    check(Number.isSafeInteger(pontos) && pontos > 0, 'INVALID');
+    if (pocao) check(pontos <= vigorCabe(s), 'VIGOR_LIMIT');
+    const v = vigorAcerta(s);
+    v.n = Math.min(VIGOR.teto, v.n + pontos);
+    if (pocao) v.dia = {
+        d: periodDay(s.t),
+        n: vigorDia(s) + pontos
+    };
+}
+function vigorCobra(s, j) {
+    const custo = j.vigor || 0;
+    if (!custo) return 0;
+    const v = vigorAcerta(s);
+    v.n = Math.max(0, v.n - custo);
+    delete j.vigor;
+    j.gasto = custo;
+    return custo;
+}
+function vigorInfo(s) {
+    const total = vigorTotal(s), v = vigorRegistro(s), cheio = total >= VIGOR.maximo, reserva = vigorReserva(s);
+    const proximo = cheio ? 0 : v.t + (total - v.n + 1) * VIGOR.regeneraMs - s.t;
+    return {
+        total,
+        livre: Math.max(0, total - reserva),
+        reserva,
+        maximo: VIGOR.maximo,
+        teto: VIGOR.teto,
+        cheio,
+        proximoMs: proximo,
+        cheioMs: cheio ? 0 : proximo + (VIGOR.maximo - total - 1) * VIGOR.regeneraMs,
+        cabe: vigorCabe(s),
+        bebido: vigorDia(s),
+        porDia: VIGOR.pocaoPorDia
+    };
+}
+function validVigor(s) {
+    const v = s.vigor, nat = (n)=>Number.isSafeInteger(n) && n >= 0;
+    if (v === undefined) return s.jobs.every((j)=>!j.vigor) || vigorReserva(s) <= VIGOR.maximo;
+    return !!v && typeof v === 'object' && nat(v.n) && v.n <= VIGOR.teto && nat(v.t) && v.t <= s.t && (v.dia === undefined || nat(v.dia.d) && nat(v.dia.n) && v.dia.n <= VIGOR.pocaoPorDia) && vigorReserva(s) <= vigorTotal(s);
+}
+const RELEVO = "08NmgHPPe8000P84>0@882NeR20@0>0@Rs22204@20HTs00<Lm00eTBL0@P0R6422R>8e0o0006>e2m262P0600m0;00002000020PP000H00H200000010H0@008A001001P0030030g30028P0088:000m100@00:038@0000003800Q080P10060P00PP000102000000P11000?10<000000<80>006P96P0008PX000000800PV8<00708020@0@@8P000P20L00260<00600<0P0e00066002q2PeR0P002mR080@00s@000000000002600062@L0040P0200001103P0020@09:H000Pe80210SP120080000302I20:80PH0000200203P080010028@P00080@PP822080800041004000210=0000440080004680100400000010P1000300P00000400P10408P0030820P002T080X00000H0000H60>80q00e0@000V0P0e00000P0000000420sP20P002200200000L4VPV02RH0RL0868H0600B2102m1200:2K0PQ10000;0@00Rf08020022H0e@H0RA0P8R9KP0810H008822020Pm0021H000m90@P03P30P1400PW0P3P74200>000141020>42000080<8004200600000d320?01700080b80P7020001000010PQ040020000020040@0@00sR0B82H080@@0P00000P400P800H08@000q0Hm06e0e000002<40H00T0000040000@04<02032000000B090I0280901P98030R80000R100013P001100e8m1Q300881P000P0H032P3e0m0P00P0001P18PT00P0<220300000040800a000000Q00020300003200808PQ8>03P00Q3P3080002P00000000020100400000L00RH0P0H000000@0eP0@0P0H0B<40V20q00P00B000>0P00B0<000020800004000H000@08@H0020000q00030H0300292H2800f1300080Q1@RP0@800002@00000P@02080m00000200000m0030300P3001080@H00030288P0P0PX04P<X14<d<028000800420R1000P0000<20TQ98T80V341080002P100004R0<>8040890660TQ@00PL00400T000gHP0mmB0e0@006008PPH86086062PHaB<m0P00e<0<>8R0080L0k2@082@0R0B00mmm@eg00200P2e0P1P3200000022012220P000n102A20f88808fmP0@00m100P0000009020B03090000800PQK20028000020<0200<10P0000000PXX00T04<0P0800<2QPP00104000010P0400000<20800000000000203S1000P40ge20P>000e002H00000P0PV00000P000P00R8<6@604000020404806F0000000000P0H0000080806080@200R02902P0000e3o0@000P0018000080008P@RP@ep0PP0@0e0e8@20@0A02800800000h100e020P30He1080000006>002020>P10P000200P300R000<1282040T71060047020100=900P0080080086010688010020<P0002000e@08080@2400PR0@000H0004@0@L@080PP2800B0000P804@0P002P40H000P0PH0000@P200000PBe00008P901P00000@080K01:281e000012Q308002H000921000P10P0020002023Ph0R0QS00000P080800:17000PS418040010QS10T18PP0?0d<0P?<>PP0000020008P0R304X000P0080PQ0P30242<00<000004aQ186H@8g0V00P2P064H4<0024P00040P200T0<0040202@000P00@02P000004P0@P>82N082<e00P0002PPP60P@00002H0R0mAP1801g0080000000002800P00P0@00030gQ1001@0J000010802P18J0@0P1300000H002H0000000080a3Y?3<0028100<020R002204106020007080081020<0Q330204P38P00PP0000400100Q02080080000000088028e2@00000@P60L20>00:00@00<FHq0e0000082e08680Tme4H002002000ee00q<08000000@00000018H01H00;038P0000:00@0P10m8P000Pe0@2:0H00800010A00@02J0039083202@3000H00100P01002001P0<000P1PP0800R108a08090<0P78Q8000Ra100822Q9000P004000Q00?01018282<6<001043000010P084sVP008260<0000@<0P8000000@8@P0P@040P>00P80400000P00@00000s04P408PmP@T0040@0P00>0000e3P3280@88000X000Q10R0100P00110002e@e0PA03o0000e0P010020000A0802@00R3;@0P1Pm10020:@003;0P1001PQ0002P0004V8P040P32400008000P0428870P00R0P40P908200000800008803010090080P10088006PP20<0P4@@40008P0>0@0@0@080800000>@@PHm002000080060e0<402P26000000qP4P8000mP8<8000K0@P020P00m32@0:@00200002:11e01Q00008e9ReQ188e80000PQ0P10QP00Hm00R000RCP00100R3@20S00818:28P0V00X8P1<020<002S18>000000040P8W904100PT0PP000T12082000S3010400<22P000XX01040140488@02i00Pg80P0P2000>000J0800P000002H<0040P@P202600g06m6622<<2480H0008<0P00P00<0@0020P0010H@2000S1H0H820@8000XQ11003000000P00P0000H2@0000200K00H@P8@P00000P81228P3022P008082400P1800004X1SQ10200104P60000804P0P06P161000020000000P10019001P01080T0>80004800300RmH00006P0000@0<06<0@000<80240P002@404TN0eH<0@00002R00000>000000@024mR206ePP00HP00s0sP0210H0@008010P03m0003P2@0e0e008800@0008300000;200m@80001X0P0H@002000A00@0003P0022m383000000000P00003P0?00400000>0000000P1<2P00000P4Pa04323004P000P000000002000008800040?P0@02000B00020PH020T0TH000P2H00200P200880400806>4R0H<00L0@0000P200000P000L002P00000P8000200000@2@800230000P310230P1080008:030P3000088eK00o900f00:@P8H800800000038H@@e080@P00S008008020P00P<P00P8>00082030P8300P0<P020080800a14Va00000001P1Q000900080XP1<74408034P0000R000002208P0008mP202R00800408<00e04800P0Pe0P4@0P00000000V002e0m800@0420P0@080><000P11H08P000H@010P2000H81H0@08@00eQ11P00010008P10R800200Q0000H22H02PS3000@8000e10003P00264Q3P0220071000<0000?0P16108000?8400800400P160<c00<080>010S1X710028<000Q10248?040020800H4000@0084000R0000P008N080000R02m0P00P4P8eL080200@02000280P>00000R8J0480800PPe00<PP28P100801PP0000@80P00012H080P00000e300000022R1g08H00000808e10H00P098890P0101000P10000800200<60P412P00090700>Q41P000P100000RX0000084820R1008028S0>001070>QP800000<R3P04020P00e0e02008P0L0600<2g0Pm0L00600@@@0006PV400020Be0402PNP2@0VNe004040000040600e@86420>6060P0P000m0C0P38P0Pm0H281P10e0@P30B0080HR1H080@130003:0083000:0m0@00002P0@0PP32P1J00000X820304P4P180P020T9P<P408Q8800Q0YQ00P010P?0000<020R160P040P0X36224Q187000P008000100000200B000200P0068404020T844T0e040P4000200eg2T06mP0088e@04L02246eq0PP8T@000022qV0080000e08n0200000000HH0800@01Pf0e301000P03P308e0088nQ3R0PP022fARHHe00R3020Q;0@08emfn20P3318e;P=302200QX1001108001004>26000000440>00041P0332>20P7P00>1001200P000<V00000P303000>04922T88P8@00P20208e0006000P000PP00P@0ee00P0q068N<@e00H00808B08De04000PHP800006P8V00e0P400@Pn10100022H0200H02P0008008300022030P00R1000e002P01009P312@00P00080C03002@00e3P820000P300300P080P00000388000010X0P708X000000P41X0020802<<0408PQ1000201<0<R<02002P1P8T800P0BL00<0e620280>040m0088qPe0@60N0080000020g000008006000e0000000P<040e<0e0000H0<0<RP004BH000e10@00H2031H00200eP38200Je1800@81e80080000P00@000320000310R1@00S801200P3S;e0000mXP103064P20c000800P0288482800X3<0000R73P0609<0P06<0210082008<00807207V00004002>T3029PT7<0<P8802000800P000mH0P0@e00ePP00P0@@L02PPs0602@m0m0@0e0000P8000qPm0P4000mP000000q4000e1e020080008e08200221080:22020800122@280820m0002;eS00P002800P0@800300mPe0;380020eK000X74090040P1P0d48<P000PQ809808004140000000>4P0100a8038020PP97090P000008<30X8810>02S104P0PP0XRP00<40VR@e02000020mR<0F000m0200000e0P0804PT0800@004P08V000@20<00000VP40Pe42<eP02002001000P018:0:H2H00@0PKm000@0P0;030P0P30@00H0PH00001@0020e10028PeS0000@0K00030P33204300P8000804P1S8P901P060c3300020P0080920>0040000P1081>00<000400<P1:>200Q800380<000>400<0802000P2e04@000g0000006000000000m2802Pe0P0000060T00002000P04P0600>044800@00e00080P0P0P180@0R10800200P100180H000800000P100R1023:800300C02000PA022@02I00m0eQ0000000000m000020W093014403P10R00006P00Q12P1037090000<P1<>Q84<0<02PY000<PP?02083<230628281340R0PP10080<68m000e880L0@40T000000400>0gH040000R@>PP022P0000060P2e0<e000P0e0820@0008<e4L0e060P0100PP308e8P1PA00PPm800S10002P803@00H2:Pf300000P0000e002e3002@0P3000H00B80PQ1SH0P300020<0<4>0P1208<81906P7104<00080W00P0000R09Q02<004Q02001a1a34<0010000P100P000982411><0c02P0@0<0000T0B0806e044e@P00060008000e0<0228eP00044L00004P20000000200>0000@40000046B@D2120000012880H0000020@010001@000200002eP80303020P@@201e00802@010000P0Q3800P0000P0H0010600000080018Q1800002006000800011T020P82RX0Pa08P<>000741P00081<0440038a0120484000000000008068002HP02200P0L00s020400640H0@B2006T0mP64RqmX00qL00Le2080BeH00>0e>0<2@mH000P0HP420801mo01H0000@0e00PpH2Jg0P00n@8P329@02H00P1:K023001PX0H@00001P:B0JPQ0R0e9PQ300008e3P8RP08P026101P003080<P100108000318084020210028X30XP0<0004Q100400P81<240048090>00P0RP<00084P020m608e6m>0000200080R00P0>P0e000040Te000@4060000008<0@0T00R840@00@P0q0mH0H08RP2B80000000m0033e80300H00000:20P1@20830@00002800000@0000H0P1802P2000301200108202300082@01100010P0c88<0204<04>8000P1T17000P>610001Q10040P1Y00400040283000P<0>0:<020000a4000P4>8000000R4PP68P@4000P8eP600L0T4084@004000s08e00000TeP84002400@002042P20g400@00@00820L@P0@P900;0003P08e0002e00200A:@0PA@02800@R02011P8000130P000@800P000A00H8m3801080300000:P000d00c020<020900002204004Q030001100000000060W908<2042200QQ<00000220PP<8PQ0040PY04008S@0<20e0qPe0B0H22@0H00@0RP>4ea>86600e000020H0m60eP00P0q00>>N2000P0@000R00646004g<B@>06RAP8003P301:0P0800e001e800C0R[P3@000801@e10102H0P38300180@8A200008@003000P@0008R90028X30P0002<20X101P0P01040T080080400220PP0T1:0430010>0d300000Q83Q0000020<008<2R62090880P0<000H0He0040@400@06@0000P0000@00He0@00@8022>00<L860m02000660H20@e0@00000088Ne0800P000P0000101R0000P00P0HP30202:0003220000000208H0002m3H00P9000HJ002B20:03000@80n@120002000800<0060000001<8020042>21P370000010P06000X10PP?P701Q0T=P00a301P808002P000QP100040a0P00P2P000000000Hgs0000B<8080>84000080<0@P06P200RV0B08<00T0V0PL8<06600080T00420P000006X<P0PH00P90001:P;h0230;g10P0mPm000PS1e1008H0:0:H00800A00@2830RQh3HP1000@@020@20P000He0S082<320a1P18XPQ8R?0040R0P107RS004T113000Q100XQ30P8<X100008000PSQ1<0>0132P<02T00P3a108Pa0e@@P00020g06P@>06@08>000P0B40P04400P0L0000B@00PPP4P820P2002>6PPPg2<P@Pm20@400<000P0200021@008800@03PPPP00P000008P0@228003@e3028020@0080008@08020PeP3R1e00000820010PI08@020P0040P00Q00008000P380T0080010<3>P0020078102010300320P103040002400060086PP10020c2P4180P40m00<0800H00000@>02R00P0040P080P2000N0>00080H000<002000000PH@@000PP000048P00q2@P402000e31Q10000100P88gA88022:0H000000200030H200120e00P1000000080m302200Bn02PCe128P;00B000408800000020P000P90>aQ0P82700P8P0010P30X10200003P0c1061P00000>0QQ1P120008198P0a10000040000800e080P480@800e06020@020k02000@600>0H0<00602@2@e<0Pq0P000<04080@800000020644000B0100P0009P103e0P2m302m0H002e080@eP00Jm3@1P1P3m30H2003o@0R30208P1e00313S8008H008PQ30380802007001008000003000002084?P0003PPQ1V3004080<0Q1018P1P004820060V3<>042000P10P04P0<PP0PH20N00<0<060P0000040000m0e0000H0L22@00PPH0000840<P020>200@m0P@@8ms0@00P0e2000000m4000300I0000e0H0H00300000:3n0200B200010010100000mP0Pe0280@0H00230810Pp;P30HR0802000003030400010000aQ30008P80P0X0T1>0<000000100028020<0038>302Q01030084P000PX0<XP<800060280<4P0H0e4<002P0640000@000400@0P0H>00H0P@0008e@>00g08Pm60@84<eL000@06e20P0eP6R0200H000HP000f00Pe1;00000P000000000002002100e008@00310n0082P0SC8921e1300800H0H000m088080P01@0P10P04P300<860220X7P0808T02100000800T0P007P0<040049Q34>809828<04010403dP0P3000000<0820<0P6@0>0000P2e0@mg62e00e2H<020@0000P2mN0@P8eH04<0P8N2eeP8Vm0P2g00200<e000@00000020qPPP042080@0@0080K03:J3081P1220820002H02Pe18021;1@P000eH0100mS10B0R10800002000001008PP3822B000Y0300400<0XP0800000000010000T10408R120X80840P001610Q?43<08000000P<08020006P006P000b0000480HP400V<00060@R0000H@00<@0000P8e600200e602048e088P0P0m00@0800N0P0@000X000@02080@000@P@P1S0P13000802QY0000009m12000mp0200@H03@00m000J030000R000000P1P@00P0010000018P300<40107<00314008PP0<aU0000048108018a300P0008002000403000QP9P028000:0320060<008800106P0@0002H@0006600002000420000P000428HP88202000000006H2e804m>00000@e080<H0em0PP0000P40e02810P@0P10808PQ0A000002088802P00000101K081H2020P0m000o110H00001033P8@P80320003P18gP30000084S0<0Q10PWS430P13804P11000000V03XP7X92P0a00dWQ10P[000P1<1<0?X0611P8<0000<62P14>040040284@22V00LH>0000<Pm00PH0400PVo4N40qP4000224P>060080000qP0e000e04>04m00000m20>0ee@@00002e9@020002f08@0@0P0030000002:P110e10000:HP0P080:00@00P12830000e80000;001P30m80230P1P14P?030100042044010206P0>0010<0600044008cQ7>00SP02000024808P0000d0P000000060470800R4P4@0>2m2a200P8000P>0@0000P2040P00000P@00P06N>0200000X000PP@T0@80086020:R00e@0@aPP20020P00mP3I02800P1000g102@000m3P0Pp0000200800eef0000031R30010310010000000X9210030P028028004202a0300006a00T9400000006020V3P00800P1037>R6001<0R708XP<>000X000880PP13608P0204X0aPm0H0ePT80000mP20P@00m00H00@@H00<P20P06080LN@0H0LeT006Pe080P6000280PP0006<00000@0ee22P21011B03P32303002002020e00012:1@02002mP100S3103P10P3H08o030000H00Q@2000eQ180:A03P;H20;4080P300498P008000aQP30S0a4919P1009<V30008<0P<0000003P1Y<00P0P7P8R96801?260c0120P070020000200046060R008P>0q084PP404024P0me0000PP00m026g008060q0eP0P@02068400e2P0mP40H02H8082080002000008@00009PP00@0000H00g80P;0000@0213;:ee000emPP880000000PQ000000201R8Q300P1a800000XP100000608060000010000008SQ041P0000a40a10900Q02>62800R00600<000000<008P0420000T0002@P0<000000040e0000080B0V00004<00000080R4N8e2000@00R0000m00mP0200R04000P06008PP000808P9J0P3080880H0020010P9@0@8200@0:008PPe38m01P80020000000808023PH0130002008800002PP021010QQ020000S0P01Q30402c?000;8X33P03PP14000200000X00000R7P1P384031>000PP00280P0080>>J00000600m400@0020064000qg2000P80>00H<00@0@0@0@@0000@0e0@>066NP00@<80P20<V080000040:e1023@00@0Q000300@0PHe0000;0Hm0080P10P00000030I0220Q003020100eA22P00P00000:3e00@@0S000<08002100<00080T000604020P1082P080080000<0880018803<P82P000006182000200P0P8PS10P08<10R00000200m0P000q2086e20s0406P082000P0000a0068080e280020024440e0P0000P0002022es0020P820@000@800P308000B00H03000e0P800010802000e82001030H010001Hm0Pe0200@000200000@0P32000P0000P00P004100080060P0<000060T10063P482080P;000080020200<X390000000000a0000<0308<<030:0>060P040e4P00000P00R0P2PHHmB6e00@2qP@>g0002000000@P0200P>0@20800000004@@@q2H00HP08@0Re8H00S00mpm3810002PP38303Hg;1PS800e30fS300P10B0@H0300030P00:8P0080032e00Q@HP1P018Pe18a903V4P00>46X3900804<060<0Q?808000<2P<94800<8>W3038000c90048P060208X;P308SP>10040X30X0600L00Ree0@0>600P0B000080<s006000@0006BP600PHeL080220@0P0P0e6H8P0P0<0N0PN0e40@L0P600:e00030001300e18H02HR00000Pn;000002010m8280@001R000H029000080Kee00e310Q30e1030P@00H00X0<40P000000R060P982020PP406S908200002Pa00802P08200P00480PPS1X03100P800<0024004210012P2R2H060H00H<00@02080L2P0m0R84060R02400P2800P0400H0P20eP000m8P2N40P0600P020000P0>0008008@200PPS8P300m10001P;P0020Pf8008002000:0H00X000009J00:0P00113PeP12:8200088@e92P10000000>03P00V9000808PP008028P00>a00P1<800781Q300<0010VSS0X00200000P308PXP11002SQ100<>000800m08020@T200000e2P400044P@@P0@08P200Hm00<00000604<>0m02@00000280m8P6200H0L460020600i000301008BH00080090o108mQ020A02300m0;0S30e0:0P1H0B0f101p000PC0000eS00000008Se00m80:0PP0004808081008403010860U1000<080P0P3<P<8000P028P3PQ0X10<6102a080T44000P000100<40P0018Ro<0eP200e<00eP0@000PH0040@000e0000>m0400e000802V860000e000m00000H00000m00400P0004008J0S1019R00Q030:0000P0210e00200000080010eP0302e8HH0o000003000000000000020QP00P0200ef0P0Q<>00090472<0Q000010008P<0P0V00200000000<<0006003PY4>R0<01100P40100>8Y040200<000<>200<L0000q0@000H0208<0000e00084<>000200HP00em@40H0000460@0P084P8P200408P0TH0860e8080e@00PR100HP3eA80P0H0J030018R00008P000H00HK0001KR0210:0@@000200I029J0000@000P1f800f300020200<0R90000000300P08204P82060P040042P092P30<10>06a1232000040800Q028000000400006S90010020e0m4008000P200@000e044@0@002P8800000mP<0T82<0qe8>mJ600000000<2HR000000PP00Rs08V08H08081m30H000002@0020@02@00301080:002@0200200Ph1PI:3m1H800000H0@RK012P10:@@800@g10@0021R1;00300S00P90P0088020P3<<008840000P?0<0000P880600PX0098P060<9<c18000481QS040008030041080080<00P0@0e000@8H404P0000PH00000P0e00>00R00P00002000B0mPP<PP>0004@400R20P0:0600020000P01m008800010001m3000m02000R0P10000:PP0PP0890001120082133P02m302@0h00:H20:00@000H00000000600100000600<2P0P0740901P0400P001200000Y004>00200Q0<<040388<01Q989QPQ01400P20T30R2202@N0q0H600@40000Rm2e@0q0820e@e0200@000@0P00PP4000806@0H008000004006006248002@0e0@820000@0R3P30080C001H00080000100323@H202820201020000Pf0@21eA2000000H00m0000e002@02000130020000><30060P1078000PP1000P98P00VT08TY00040P04P008400>24:P000108100WQ90820P00X0104020e2000Vm0000e040H000P@000P0Pq0000000<206008000002P0R00m00020@0200000m>022H0020e<0@e0008e0e00@20P00H000S0f03320000S@001800e002@PQ010800P10:0S91000H000@P00PK0000R0H00e1003PPT120X00000400200P1<S<0<8000801<8030009<03064XP30P0048c1XP7P810000S10S1000080P00>P30282400P2P000P02@00260HB2PP006P0>e00HT20m00L0mm0q800060@e606>0>000P00200608080<0>0e6>0<0m00@P;H:08@g02120I003e0009e00P120PfS1090PQe;3008008H01n0080000e18000018P080P0e082@P10P0002c1R001120401XS4800004?00000P8>9<340042SX00P00<02>07<00020T8P10003P00000022P0008PH06084N00040H0204PNR08000@02400002e00RPP@e@0PB0@2@e000Rq@20880P0068P0000@2P60@H00B00020P0PIe100H001@008020022002H@81Pe00300800Q30082032g300Hmp180e8200@mP30P0PC2HP8;312308;0048a06VP;200<00P30000P0000336320140000002P001>80XdQ000R001T1X1P020>010086P04TX<8X10800e022@e0<800e800s200802600<H0L000@020040<@0P80000s2>0002P0@44000e00B00P0HH00@0P0PN0g@0;e1@003QP10320e8010e0@o820100;H001080Q0000@00000@8028000PPe000@000H20030000P3@P022Z11a3>0P080220P124V0P1003XP80P018P0040P00000220002P0110P300P7340400040000>8P000<P1000P08e0m204T080006<0000200<P26P0084@00800000H0080H>P066P00m08gH<PH@P00H0000m026002000000600202ee@23110He0202900P0000010Q000P8008@P12000K00PK00800P;0h0P1020Q3001P80H008000001190P008321P<08a36800P188200P000<2008R7P802880480100<00V000R1a33408082000PS9P0P0008P044PH@2>g0:<0L2mo>H0P004PP8400RV@eB0600V0q0@0e8m00000R0H@680468><00P8480e000V800200Rg>004P3JPP0880g10Ig10020e00P10P98e190@0000022203310000:2010300H0m1800PK00@801H0080H0@8g10e0aX98000008P41<0044>8006000104112P000000<P840P0<PP0200800PS080200W00R000P1000000000P1<es0P8P0000@q8P2000e020H00000000H0400060m04000ge0<08PHV2e0B>P0@00L00@2PP48000P08000PPRem00:830000C2000000280P10100H00@1P10880S1P020003e1213K@028PH0022P303A08J0108P800000280212PP82088P100012480Q80R<40Y1000842000P20200000R0000<0P0P9900942>>08020103Q12008P0c87@00020H0P00<8@00@eP04400604m200002@<00020H400000VH60ee000V600<00mB0P00000e0L0P0P02ePm0300@000m30g1P300380@P08@0PP0H0B080S980010P00000e8QP1:380Hm@0e00P30P300000003H29880810V1044001b8><0<40PP0PS50920>0X?8201<cS108P0006P40R<00P<P1X3431c3018040102<3PX0c0P3814W@4000000T00P20P0042402e0m0e0mc0e08emB4000N2008N00P020P00HeP08H80008082PH080T00>0HP80H2P0Q800002@082000@080:02030;000010RP82008032000Q000m0000e18:00012000g003300R30@00030@0208T00P0>80Q102003R0X08P<28610P00P308P8X48T1000600R30080008000408006W4P500880<1P0020Y02000B04e000>0N00246PP08e00@008Pe000P06020B420P<@0<>02@000P002H80008qe0P@00000086000028P0032000@080@00800001002003@000m1000e18@0P80He80em10P08H@00H0P0PH0m30:22000800P001P8Q0<18840100002Q90040P1008P0<0000P3080190000T002P10S7000TQQ11021403303PP<800<P804<048R06020@0000ee0N4g0PP00000e0<P0040@>06000040006P@000NN000@400>0@>e80<0<00e008e060@P800@2pe02002P02020R08008030002eCH2P02Q0m000008e9@08100P810:0Q00m82p133HPm1000H018H81@0A20:P170001028004000002840200X?00001400T0108X0>0P010P0004028200S0<1P0P026000P00P1P0018R0X04@000>0@000000@0P@P008080Le0004@0T0P00P02e00240080P080P000H0P00<00200000206<:002202P2000083P80Xm1P10020380e0000030000080@0002082080m0010;09020023000P02808eP1e1QP1AP0H812;08104<0600S=3>0030<006700008PT000000106>4000X183080008780XY0P08600P<a13300007P008068X:0H2@PgPPP008e0800060gm@22<4>@>0280e0P8@P08008000402P@@P0P2>0RP000P28>88H0000000P0@00:1P30R018P20083e000H08R8;8P1P0128380203000eP00200e0800000m1m1800002CPmQ01Q002000221R00<P3024<10>08068P00P110RPQ000P70X800888P10000008006R1P001Q00921200P<03>6X82018008>0800e08000@40P0P2@@0H060g0B40B@6@e08200m6R022000006P0e8m0P0082000qseP0g00e@0P0@84P00e0P@0032f00PCH08100000C@02880000S02H0eQ0PS800810R10JP30S19001000R@8K00180000C03PS00200200284>420<XQ3P<040086208000000P080107100P00042840<0802Q01000090300120Q00000>80P1P00<0020PBmq020000P02024R0P0P0T00<200PH<NV0@00H00m00000000000<00H2s0H04000020P00m6800000V0@00000Q3808000:008H800000e3P09001PQ38P89001003000001020011Q08m322B0000H00200IPP0000@P0010004080010XP00PP100P0100098000060P000004010080100908000?008<<P10104000>008102010016040400400240q20002<0020200800000X@0N@0P00000000@020e80000L20PP02<0N0@00BP000008@006400RP@P0H0e000QH0000200H0H@@0P8000P30mQ130080000001080000@P01B2208P1m1m3820:0e000fP@@00@80326P311008038P0X0PQ002010401<X<XP4>a010024280<80X10003489680P8>046WP10c0V7P0XQ?300RP0a080@s420c0<00660082P00>0P06B020N0Pm2T40@@0e02P@T>0ePmPPPH00040>000L<2020602P2PH04@0PP0R000m00080e1@0P3000002m002m1@0e10282m000000301m30102800001@000@002P300H0P00002e181020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000@0m0e0<0R080H080P0004000k0T0<000>020800060e0e000P000P000L0P0>0e0R060@0@0B000V02040P028A008HP0Hm000P382P000m;@B0B00100X002080H8P02280@0P000030;00:@002008001030m10020000000P0000016P010000PP34000081P120008P00X000000Q900P8800a0283X00X301000PP020000000000P00020600P048P64024000ge0000P0P000P0002000044P00800V6000P0000R02080004004T0000000008084020PQe0@0e301@e000@28o100P000220P30080Q00HH0:1030KX0eA000000S300303P30@@820808000gIPS00282060200066000000PQ04040P0>148a3040820X000R08081<06P00X080>00<080V000RP00002P4a11600<P80P0H8208@4PP0@8P6240g00Pg8@00NmL0P00020000086000@00<080080RP008@4000000@0@0RP24q0002o020ef;018H00P0001@0000m081g3PP1SQ020810P0000@P0013P0002P000000H0S12;0009203H88080308P00008P080R30060000200P03000006888T98P80X300<00100?2=0000408P00P1?41<0<04902R001PP880820P0002000H40g0@008e022H60004a0P22qg000R440m08600q8002<000P000H0e00P0e0P00800@00P00@000030P18001e083031PP30HPA0@80h88000100810@0P30P0000@0@00080812P1000080m100310210000e10228200P0P?042<0R400>000420R78260<Q004182000000<040060200PP00P860000P007P082488020000PH86800@20m0P80R0R@0o040Re0@LPP00R84004PHe022e0B4P000082202660q8P040H40<000000P000064408m008f@P010:IH:1:201P0@00010300H010@002300e03300mQ3P0@80JB0@0o0101010e8000000:00000HP0030P03604000QQ<P1081800P000X00138P0200<0002P000P91P0000a?000000048008V00QP00000PPPP1288086<80H00T40R0004>0000s200PP08P@40020meP00400042800000R00000000080Pm262L000000g666H012@g0e0P18e30@:0m@eQ000m;0000R00010@@000230@0m008@0g0120PR30200200000;28P3800m08oAI000000R028>004P0X00d1Q1202700006?400003c00082P10?0P008088006:P002000000X000<2X3P1P14030000802H0P0P006060m66680m@0000@qe0PP84P600e8e>Pe0R00P0P200@>0044000000020000P002040PT0PP;210mh020:2n0P90Bm@00P310000HP;PI20@P800Rmm3:g80H0000P02@:0e1080298PH030000000@003062<0<10a780XX0<0a=0P30<0360>0300a32900340000S888R00100000a3Q14>0100810<0>04P000000P<0m<P08>0Pk00P00P00V0880028@0e0220P4H<00qe0002@0000004@0000g80@ee08000@000s@@00000P02e20J00S010H20310000HR83H800001308000@1@80000000300001000080800008208A00000009S183@02e0K2P12P30008P044008P<Q0PS30008808040800P00000004008140800P0P040000006004;2XY9000800080TS2c<0008H02000@0@000>0LT00VPT0T0R0200<2<000000000404T0200020T0002008<002PTP400000P800<R1RP000f1801001001P000000@2R1Q8H:000S123000020B0P00e0e0PP80P000200e00P0003o000100300R8a34P0080W800P8000040002080>4003<0PP<0080000a08240P021002480<2W0008201000XP10P<010008P0>@468P0a20PePe0000000qHP0@000<P006PP0000000@00P0P004000eR0PH400408000@R22402<0800P02280PPP3:P02001300808002;132PHP802eh0020000002000P000@000I:0@030003019000e0R@H00P800:P;000208066<806<00P1P000808P94320a56208210000084006302000aS9P180<0800X1X0060<30P800010P6020200@@0P0H0P020P<00000<mP<6086080P@40000002008L0N008g0P060PP00000B000H00P02N00040020@28P002002P18281P1P0R0P000000000P@08@000000AP3@@0P3@2831100001R0P300002P1002;1P000@800?R82300188<P9a0Pd0280040020000P74001000000<09<0Q080W008010000<00<0000X01000a0000P10P@sLP0sP02@eP@XsV0048e0020HP0P000Le008060000P02008P20<0002<00004:0PB0400>0800P200@06002eP1:@0P10000PR930000R0@002000H8e1000000000000000110P0000@PS30H0Q10200He0m080H0003n00<004P800<PP13P;a00000P340000P1PP161000P40000P00000001608PPP?803P0608000160640P<00P016e80q060PP000>0004@<4040<00200Pe260H00@0B000002000000LH0g080>08P020000620e0@@00R0P000@021S1P820:00m000Q0g0030e8H000003e001P0002000000000000P10200P0P30e0020eP3000202A00P2P00009<04S083TQ481<0X328007P0000080?000240000000021PP000490000440000000008009Q080R00S0000P600R8008P600800R<800H@060H0eckP20P@80000000440024e00002H>Rm0@H00H02000240000@<006000P3008000008@H000HR9P003P000o0:P0@80e1P1P0000000000028P0@0Q@R98P000I00000000200eP0m0000404PP1004PQ70dPT?>060802001?P000P9P408800000600000XP01<000aV01001X100010P98P0020020Q000s0e20080L80e02480e00000@<m8006000P60000000@0000<P0000000P8080@@04000080P00PBH00@0<200@0e;00P0e000002P0:R0P@82RS332H8003HRPQ10000@103P032P@00P02908001P00P0002013m32P03p11P00TY00PW030000<00P8<P11100R00P1?00P8P7c000000700000828P00<0P000702T1008<00?86PY38X?0800e44006H<80000020P4P044008>006P4202000000000>@20006800000P0600R0802000000L0000FP4m0P0P0008@H0P10P3@0f0000002001Q00e00e10e0@000R00m8100020000000IP200021000230000000HR001040<20R1000>00800<700200800080P100068090100XQT800080<0<01008000420040008X08P0P14803000ePP0P848@8T000000>2e>40P@000@40000@e000400002000000>00P0002002P@20@000ea6T0406Ts08400083203PP1f@000P1Ae00H0080000Xm3808@08P0C0000@P0H000o000202000H223000800hB02@200e1Q00Z028<0<040073P0040320000P002P0P0<0P820P3<P0080600000000004000<>0804R1000cP3PP47022422P080P20<B@0qN>800PL00000000e8>@0e000800NP00000@0000Xe08680800R0000PH000@m0>042P0>8eL000010:@P100ffm1000X;0P0000P10Q010S0001003212@00@:0220030P001102P000P180:h0P80008e103000002YP?20S4024P100a1800P00>200<83P042P0X<0P000XY08R10X40000000100201000024P18PS070000P00eg0T00060800@02g0e0@060P802e080:0000TV00<00P6020004PP00V600800@@00000:H@400200400g0JP0:2000:8@0020RK@0P3800P001m0001000g3H0@00000R0800810m008A00080800PAP00e0200010e@0h1014PX<00?PP00P08<<0P300880P8X70?44408>P00200P10<P0804P00008P0300RP8884P5P180044P009<780040200T0R20@00e02>8P00P0P6040H08m000020e00020004P<@4g0@0000000@040000604e0eJ20N000s08m00000H08@200@000e108R00C80@00@P0P8000281028@000038A80P11000H002B0000002000Pf0@020P3PS0004883660004>00060P?008280200300P006<0300P9016200800084008P170T31009040060<700Q814P0200ePR8me0000e0N@e00H2<ReP8e00N60000@e0<00@q0sPH00P8000@020@4T0@<<00020PF<0em008e0@02000e10219H00801A02303Ae001003PKR0000302B0003083P003J2000R1PP3000@H8008000e02R02022m080820000<404T001<00RXP<120010P3>1>P4><098000<0000080000028<04>0000008808080300204PPS0000H0002e00P0P00P0000>q>880<028m0m0qmP08P0@0e200@0P00006e00e0T000P08P00q040H00@80<0N020m020080180082002020mPmPA000000823P0200028@0902e00000:00200JB00000PH00HP080100R0@0P@8QQ400P014P<00<00PT0PP70140800P000X0200048X06000000P00P808P3P=00012002<0120c44P12R14P0802000>8<0e6000P0000ss@0@0e0022>0P2L000H0e6@PH00000>0020J0B0R0>P200@0P400Rm00e>@002@000J0e0mQhP0R0R0000B0PIo1010R0C0J0000000Q30B03093100e13A00e820:8P90@220S80H:00g8220@R308<1010;>V?0002PP04P040800000>21P3080408<002a049<041>04<0XTY00T0R<0a0P>29P01081P9P1<<Pd00060000s000804000420000P24e0<2N0e2mP0@B8@2eP00004m0@0002P>0P40e0R40NPm000>P00s02000s200P01000000090000Ph800000e00P10009002P0R100000000P180008BP002880@R300PC0080S0031000:[100030P00040P000P3<610120P3006:804908P300400200<<008300VT300R1800>0R800P100Y0408X40X82>00400200B0000@0B2@L08H02646L<020H@PB>00H00@0Pe280P000H<@00400000064000<2PV2R0Pe2<@P0e000008@0828000000@P3PP9mnPf@R81201200888300310nP102020f0800080800@@820P;80H8210:0000<RQ00000Q882200008010R70XW<2X1204008000QQ81P1<000<080T006QQ80X00800S0P01T000004000PQ0e@60<H0e8VPN@0000@08206004000>H0@00R000826000P200000e00P0@4V6260P08m008400P000000008T8;m00S38SA82:0e00010Q0@0e000P@21220000108e0020200100232000Re3H@B030P300@002H880002P001<3?0X0238Q9P1060042<400>>2030Q0080800000800<0000000=0000000>P100Y80<X00P1013P10100V00PH02068000<2N0H00PH0000gPm080>600@000200P28P000802HT0400000H00004g0ee6@088080804<2P2P02200800000eH2010121P0P88P1Q@mK08m1P0@H00H010090000300@00PSp3020g0P328@e0P00800@00:82100000P00<40X300R40004R3S02010020P90?0004P0<40P00000P8010<<2<P8090000P00100Y000000T0P420P86802RH6P0P0@2000PP4@200080@0060m080@00PR026000006P>0Lg802004020084020@s2000000P0000200P10H0A0208000@020002000P18000003P10000B2003000020080e30@0He08P0e00800fC0000P100000<0PP70P381000600040002900104R01006<200080800P<01002000007P<QQ07:1a102P148<24001000R0B0e06H00<P0060e0PPP0mL8g0860@T6000eP6R000800P00080H000000L0@8>0H88@N0826e0Pe0HH<00002e08@200@0030@m0S800003R820A@0@00000228200000080@P00110200002PQ00QPP130@00200301C00C000200>00<P0P18Q0X10200<0P100000000080888P000P?380100<0000800<0440400>8P13008100081000000>000000004P820R0000020B002e<20220<P00000042002P0@e0200T02T@ge0mPPeP0>6P000040P<020060P1100A@0030QHP08080008100IeR80f800;200PH0m908H03P1210003@0022008822P0@00m00e00I0800:12<?00<RQ8>20R3<<0P0<20010<?;P86S800702611P?10020088800080000000P160X00P00?0<<001PX3084@m0PP820e<0e00e042P2P040<m40008P00H00440g8m0P@0a>0P200P000800000e<8P2060q0mP00002>00@e1300P800S102002h00:A:00P0pm00P0201e8H00m303P10eP0030@0208e00@00Pn30H0@20K000P80Hm0R00?<0204108600040000c?X<20>863006808P7P30P8000600P09400>00V06300204?0418020S20040P0?806q@000@000@00020800@@0PH46P08020P000H0>00004em0002g@02P088Pe80040P<00000048080@P02PP0m00100Q1000200@0P80000003HP;P000080020e@0020HRQ01g0028000P00P00000g020P008e112PQ302P30V4018070a0P01<00300004P800c34000P12000210<0P380<1008P01004P02000006<0Q10P0780062080>000000000P6000@228P800@022080020024H00088@P00@00@4P0P00800@02<e04P@804H0eR4R000q<0P2e00@00R0002o0@008200000000J00000008PPA0981PA280000@@0088PP1P18ZHP200:00000:08002Pf9100R100046000822280014<00P12T30000P100660808000000008134P01280>0003>00804P00P0000P00Q=1082@000m0000040000000000g@0HH20PeN00@e0P0PV20800080>86000400N>80000m0080<0220020N04q4Pe803002:30J0H800010082012000p3@0e00009020Jm1@001m1e31P00080oQ3J0P0P1008P0000080e;Pe10820P084PX103R0P00000X14012008>P00200P08P102<1001Q702804P1P3<7P0000010901R0000210V004P01006mN04H0H80P228T000000N0@600000P002P0400028R44@08PP@P@R8@m06000000m0P0004P6@0B40P08m0:PS30e0@P00e32RmQ100088000800J00200H000110112000P12000@210RH000020P12800Q930P1e8@:00:;34>P140000<?80R1>0P70P00200PP004088040401>0P0X800000P83000R0030c30700000<?P3032PQ00080@q@400000@PP002H08P00000P00600L0P@0P00400000eP000200R<00002082mq0N0B000e8BN0B@0>000P083000000J000010010000000800@00Q00B03200000e102R1008@0P0@000S0m013P3B00200mp3;01m020:2PP000908X70310000<1PP08000P3008000104060Q00>2P<<044400R1PP10<0a40<<80P<8P029X00P0P3X9046mP4000g4B80T0PH8P0600a@0L00P200<004e0PN0HH00P2H00006<0002P8Pm0@B000@P060000P0224Ps2eP0380000:00Pfn10131000H00@0P@H01P80R00100eP0302P10002P1010082030@0@0000081000H8:008;1300000X0P01002<1<0460<0002106000040401800010X00020408041480P008P00<100080Y0200PX000X8N020P00>04000He0e8@00800080000082e0@@2P000020@820020PB08P08040P000q0R00P0XRL080000eT21283000e000P0@130J0000002000002020RP0:031008H00H000@0P0@0P00eK800eQ1Ho0e2P0e3Q300g8g:00080P000002001>0800P0008000P1<000000P1aX02<X000000P0000P3<00c30PP74PS0P8P38>6<08PR00000P20@P0BP000020P008200800440800000B@8B280e020P040022000N0000g0e6s00600200eP0P@000000000900@0o0300H00000e1e0100m30001000:031@01028102f00@0000H00@@00RQm308@8800200000022HR30000R00PS<06800423008>800040806806P0P007P00>0408><2>090P10Q12190PS008S0108010P01<0XQL2400@600@smH200@04P00000000002L00N82040i8H80080088N80LV0280400L00022a8406P<00200R00828P000H00000S108000020000AP808m120e0020@000000200P0000@@082PP800000H0PQP100200820H0@01P1003010000804010008P00180T0Q08P0020000>P000010R0>00000RP1072000SP8028682080408P1000000@268P000000@0H0e2e04004024040@00H0000e008004004020000804P0@0P0202000e080060<P0q0e000000:P30P0@P0030Q1@03P80h80@8P1P3000210020e10@P8008P3P3gA0P1000310003800000H2e10Q80001P00<P3000010101<50R40008R10000PP010002280X1002;320000>>?006020>4Q008008800084>0020002060P040402>0400P20@B0000@<0P0600P<0@48@e@P6T0@80e0000emmP0eP00TR<00P260R200e@m00008@8P8P0000P0p;KB200008;0:e00g30000201g:Qe0220K@00018H01003R;20021CH01000H0H20003C2800m30098V00R00<2X90P100091016>P7010X1040P740080<000046Q10P061000000<P10000Q0P<000>P1P30<80040V00HNP00000020P00088eq08420P60000HPP8e0PP04@PP040<0m00P2000e0000P6400P008808R0P@20020H08oe0A0000f100000e00P000;0@00@0P0A0R10202P0000@00003@@8000012:P8@000080R180;0009P08PP000200206040P0000220000PP8300003V420?00032?00011000a4230TP00TP001000000<?TQX000414P>k000@0P00q080P000000000002H80200V0H0080404<<000X000q0L8808006080008000800HP0V00060202H2000S000e000@21PP0000000901eH00H00002000P8Qm8000@2Q30g1QP00000C0P032PQ10010H01P10@00P10V0870X000004>P0SP00P<0890PT3P030P70080440P?0808P72008<02000P00078884X1000018040067000@40H@@20B200e06P0N202RP0002T80m08400P2q@00m00600N022080N0022000<00PP0>e08L008e00H>0H00@0P31@0e10020H00nA0000P0280000902000He02003P800o1m1000m108000PP000H2X00h900PhI0000P?00P024800?0000P008020800680020P00001003200800V74Q1080410<00000004010?P00Xd001861000@L800P>ee00m4480P0PP08Pe20000460000240@000006JPe80<4000g800PP0P000@e60<2040m0020P0B0082P0012132103e01000220A:830P0P080003@0020082002238IP800o01100R02@000A0mP0B00322200X30P90444000P0P<008000X0P800X30840P140c00080P0006X1>0S0T14P0000000020006003000c00<02246P1TPPPP00080PP00P600P20>800800e0@0008208q0800P00000400<H020008>080000P80<@00400s0m0e@0>203020P0e000008R18820PP920P102o3@0PA00Q0210010300@0He01H0e000103102001e030000H2P3081122<2a4080200P009TPQ?01><800800P9<7060080TP<24008082X3S40030>008860a008P7X0000PQ000P080PP8eP80<00@02eq0<60R080eP000004PH0ePPR@0<e8e02PB08P600<000s00RPs0e00026060<P@600402P000213000800300p00H0@0010020:00C000002XP3P12@000000PK00H000S3@HP9382@@0@0P0e331@0002P0P0P08000660400a3001020<2P30<2<PS0P400PR30<8T1800800aP1P0800<00240P18d102000<<0020T2<22H080<008@0000@800000020000P@P0@0@0000e0000P00P0Pe8e0H02000e000@40>0m60@0@0Pg2480H0e800000010010028810P30P10@00000H200P0000800@8000008R3800Q00000100220f00H00101080HP8000280P0P8P01400X037P10088000008RP10080008008800000000<P1>0<08P770>X008000004080P1P140P0P03H082260e000P<0P002e08000PTP2NP00B00m0P0PH02H06040e>q0e200>q0e000000000P000es00000604L03P@0H003000e0000001018P1@00000102H0102021@P3e0PSm302m900PH00H0800:080@00PP920:00@00810P33V10c0000T000800<800400000300P0200a0>0006020<0?00P10000000P0Q08800410004008000P00000@TP0e@60PP0020000P02@0P0P00e08020000H8400L000000HP@6080P0@@04L400P0e<002@0Pe0V08L0000222H80@00000m000P80H00@000002@000P020S008S0S1000P32e0P1f1S1:00300000e00H010m32SP020008800000480S400<6000P10P1000PP3P002200000490>4PP30:88600010<000880000028000<PX<8020P0PPP0R00P0T08g00eNP64020<0@00P2q00008@2000P0080<0N0<RB@800:0e000P0200P0HH000P02P000000280310082@0P830000mH28@P30e0PK00081e93200@0010R00AP020000000Q0P030A000f00H000H00002200P088<31=P30080P000700130PY90X360R<0>6XQ00000P<000200804<0004204000200434P10003R062808820PHH0m0s00T0640PP000q20<4000q00P0m00264080062<mHP0002L20<R@<g002000H4B00@HPH<m000PP000021002:00PKPA002001830C0000eJ00203000@0P000@P020000@Rf3QI0f910B00000830R330P010000200084000P0<80040000P8080X00P00R1P40T00000200100VP72P030<>4220400000100080840000020000800L00<004P000080802V208V2008000@D000000@@02400H2@q6<@0@eB00P04000@082PP0@@80000@04@0000eA@g3@000000220P00821e00P0H02:320@@0e21P00000@0@g0020000808e0002003023e1180J020802040P931>0RP04<P1P000028000000030X8X12P309000004303018P0100000P1200000<00080000P1P1000Y0<2PB400@0>PB00240200000008008002P600P00000P0e<0P04002082P@0H6@P@B00m000P20000440P00020P1;@88:2H0:100P0m1J23HH0000P800080000020020ep02H0P080P08000p;0001@m32P@2P00Pfe0020PX00<801QQ0006860006V0c80Q101P01008S888P1P04<01<40P300P0000000P<0P3000>18W?0000<801P00de0@R06020g0<PP000@04ePe0T44e200PPT6m48400@8P42P80m00020@00040000H000e@@84P060P00<020P21RA2B0H000@03P0002P12800H001000020PYPQ000P00@00000008P@00e103000;080200@000e020R082086>??000S30P0P024080<000<030000000086T32100R00R00a040P10140Z180200800800P100T3<00R0094e@80000HN08V0qHT00PP0e0P20P00202000604800@020H00P0000>040000P0000em006040P0H<P00000808800P810:0h93eP1000;00108800080000e00@m100000m@000@e080022H0800100S01eI0000P100000000P0900P349P8>8004008>00000Q80801080<108R9P0010411100200P188P710P?0181202204P02PP0P01<02600068P002e000e000@00P@@002P20000m40m06>4<02400>02800040P8V000s00P080802<@>0002020@08o00200f08@8P0020f0000RS00002:P00@0S0@0@02m0@@00Pe8000920m0K0P0P300S@m18@e0A081H0@00P31300<PP601RP44006<800082092<XQ3P0P0<00000P19R3P9PS00<X10P182028040T908P1P74108P180P1<0H00P00B0002P00g@040000808>2P260P020@0a00<400H000608gP2000@@P8R2@m@48020PgH<000400000000030000P00B8@80000e0P0HP00028003H00300P000@000020e8m;200P1930K000g00H0000h380000202100080020110P00X3P000380P02108P0P00P0880000023000<P0P10028>00d0X300820XQ000P;4080000X>P800e080044020P80<2P84082PmP00602e060P00004080000060400mTe00e2P400082420@22<@000@800s001000P03e00800P0P120f800002000380P@010B080000H010@He001P02e82:0001PIP80PHJeP31P8Q000000280020Q00000000000X000P00008PPQ36R<007P0000P1400R1480080060810a006041P0Pd78>828000080>0000000P<0000000gP20N008P@00L0>e00m8>20R8802PH6H40020000e0Pm0g0<@0eq820q60eg@008B00R1920PP100S3@000P0008PH222e030e0002@0m00000P1008B0g0eH0@8000003m3@82mA2H0P@00g02000@0P18<002604<>0P008SX421RQ0003<2PS90P0Q0000800410100000P020100800P0018P400>00280080840006RP000s4@0000L0R020<0><200808P0N0206@00P088@200000000000000P000088P0P80e00H400o4000P0802@00Q@00000P28280e10e0000108200:0H03e1B0009808@0f00@08080008@0PPP0020033mP00Pf00P02P8020000200040PP80P040P3030<8P5000001T0<0200aX0P07P0000010021002411P0000342300<<>0320<22e0060@000P08040P604P20<0eP0600804400P0e20PH0:PH0200PP00P04e0@m0606800<@8H0000P<<00P@00200e11120002P0PAHe120m1002I0028P0:200;H8000@000@009320@8P011f3mP0P30e0@PC0e00m10028200000608<00000204P1<80P<P00R80<P00TaP0P100402000070<8P103006>?U00<X900000dV0P000P0<P00@@0Pm0020PH0000e0600H2P06a20Pe02020240000@0H4P0PH@@08<0H00@0m000e0600208e2<0@00064020Pe0002@00@8030PP1000P10038:109288H08000H0020e120P0210PC00P000328Pe@00@0@22P9020082@8R0028000188P8>200400043006X02008P003VXX0P00000700429000a003P=<8VP001P002P110>00001020000@P6@0000000020e0000<00H00000000P@0PV4e000@0000P@4020PP0H08@PN4>44000PP602g04000060000010013000000880H030e0P0h0;0P0000120HPP0@000P0200h08002202:8003eHPe3P00:P08230800001900000011P18?00Q9P10X?1008PS0027P<8000160030P040200<PP00V0PdT3388V1a306600>P100W980P860H000008024V6@06>600<20400<6g8N0m0000sP00X000e0062e0V48LP0qN<00PH406@HP0P@062P2qe82Ve80f3010000B0P1180e@mP80@000@0P9S0300982000PC0P;@010283mS10Pn0000o30He13@030Hm08P3Pe03R000T80<000304<R80aY0P90000P384040810P0240R060402000P0P<4004300483000000083PP4000064P80>08V6H60Be0P00T00400e00400200P@0P000200000P8008000024PPP0e804ee0P<02020PH000000Pq0001382PA2P082@00002@0P80R1X023J10;002e000000030P02000P8P0000000@000020A0H88P00008002300<<c=00804108T1028060T0840T4>P1P4P0P10000QP3<00W000?0004020000P10008083RXP1300aP00000PP8H00000240P02<028e62<HP0P2m0PP0000400P0>00002q400000000@2PP804602000ee04>8PP0200000P2R000@808H0000e18P1B0e0000He0012200g0800800000K2820000008200P0Q@080020220m0000@00000:8<400010P01100P?000900400P0704000P08140P440X80P1P0001300Q90P00003PP008880030020308P04P0P2@0<00880000g@00e00P06ePe0eT0000P0000@T04062<2400<<000s282P02<86800RP00@0P00>P0g0@000HP320010S0030PP000008100220301:00S000120g00801000gP000H80Q000P08000020208280ee;011P0P11220080<40201PS008XQ700P00328P<04201080020P10800a40040000P000RP000000XP110002d304<08<0000eP<0@0000@>20e0L<P46408e00P@000m0P<8800>020600000P8060:e@0020220000@80P000>P0P02PP00100P10@0020:A0800100;3000m00:300012P0PP0n0800000000P30000P1P80@0;0000002201003088000P42Q0>0000<2P80004000P80P00<0P8310410P=0P8100004P000000804000008>800a0000<P0008408mJ40200<40000R80P8000002000460P000m00P00060008P00000T00000P0@000004eP000PP00P06000P00@0A0:00@@0200H000o00He00P103J20000000002Pm0@0P1:00300000080000PQP001308000020HHP0R0000000P8P1130:<01008>60010040P080R0T00800004X880>0?4<0>209PX00000<600070P0RP0000704<V3T10000R000H00e200e0PHP0600000400<0@2208022@0m02000P00P@0V@P620000e@00H0@00V60004P0P@<P880008R00P000000028P1300010e1:0P0P00PPPS10B00m000000000801HH0P08821003o30PI003H0200g10Q100204P0P0000000X168280<6060002000034<400<22100020800P00002020S0801aYc004102P10030>08@000000P0P004000e0@0HP0PP084P0680R0B0P00<0480P00000020600e0@02800P<eTgN0@00200002000001R000e00000P08P1000P30100eH080P1H000H00H0001P9@00@0@0e000230P100P;138;3m00000R180900060000220V08000P<000040800011010400001184100P000403000010P0<004008P08070P10080<20P<084000000H0P>@00P0R8000040000400H400040>00q426000P008P00040P2m04P6kP0R02H006080000e@m0ee202HP0081m00@02000288B000P2P30@00820H00P;e1000P200128Je@8080X0H@R10J0P02m0mK0H00:30R39080<0017060020000900Q1P0620<P014P300000X070PaaP01<a2P3000P0P4010708?000210X0020P<000020000@800e0mH4004@400V>0P06P020P00<e000P6<P062200000@00P00602e000@X0>@004200008HP0m0000000PS300202[0@e0000eP200A0000020@2;2019P800@80A28003008000002P00P0H0P0He0020Q120P:080P100?00P00P<<03Q10802P0003P000X30Q8906604080Y14PY00012000000804P00002SP800080400Pc30P0200<00@00040HH4060mH0202H0000000<4H0em000e00H@0660088200000e@g020000>2020000@080P0800008P0P02000001S00@02000@P308000000P1800000900QA8H000Q0002080SAH00002fH000S000Qe00200000X16028T0022a880000000R3?00>86P008800008803880RP1P0000084008>Q10<21<3000>008<02PT9880>m402HmNP0eHqR0BP00200R>m20e2@2600RP080PR04V00000260020P@40Pm0>g0J80m00Pm002R080H42Pee@20002K0:02f00000080m00010;000002m00P@0B00@010028m10:0230@H228e10Q0P300P90002000S@0<3600000a1P1000108000;080P0PP0000Pa04404002201<300004010<80PQ1P000640000000000800088000@02<00eg000P0<8R00@moT0P200>000Ps0020RP0m8e0m00808004Pm0044>0202q@0P02000080V04B0008800@@0002H000H00p000P3R0J803eP000R308P02:mPP1R0100H8000R00P0m800@P302308000200mP;C0@0000000PQ80020P30X0020900a10T10>800<0P008P52640PYT00000PT3004001P01P89<8P00P900P908PP8@0000006HP0B006000R<0080@0020080P60402@P00PP80060<80000V<P@040426<0>0g000004000620P82P1000020010300H01PHP1PP380000e100J0@000B00200P8e00P0P0P@g101@0e1100e0830080308000182HP11802R7000600800000020PY00800a00<1P108P12a30P4120060403>20843>4800024884018P880000>416>R00:q040800@020000000620022002R80<4002PP6e00H060e0e00e00000X00000He0R0P0@P60@004Pe0000010e000000801000000Rm@00H200:00eQP00000@P0@00m138e30030000080800P120000PQ800B0e000000066XS000R00040030400P448P90<P000416P<0000PT00R8903V01a4<800P0a0860000000020<020220P0@0H0P8PP200P000eTX@0002P0022P2R4m06P0m00@X0>00004080480200088280e@00e0PP0000P0040L0P2X00020020308000n0P108f@B2008000JP3@801100R08020PP0P000080000e00010200RQ300000R3080180020P100<0P0008a020601P3V3808X00P0P0206080020X<P044000000104002800000P8>000P00PW0X10000@2N4Pg0000200PV@08<<0088P0026P800<00@4P00800P0ePP00R040<@g00H4P40000m>0080000@0P2000003HR0020Z182008;3Sef;0P013R800P02P109e00200200AJJ20H2P0P0e300B8003m00p0001PQP0R@8J2080>P12280P<PX000PX<72200PX<<0400000000047<0P<0000PQ0P10<021>0001008008a70384608001Q?080@8<0LPT000208H06PP08000PsP004060P00000qe00m048000<0<0eR888040800PPP0PR00PP200026060008PQ1P13300802@:Q000m0000HJ00@00020000002300300000P@P11I0000P10010R130200028@20@00H00PX00>0428R0R7RPQ0000X30040Q300P008P000300200080000<614400101<08040022>000000000020P304@220804PP8Ls2080000e000088H0@040404008000B2000L000000040408000P00000s00000e00000060000182X0PP801@8000000030@000001208J00@001018200P0000000000@00000080021m0B881P300@0e130P00PPPP32RS00P000>0<0<P0200P08c0P02100X88aP90<0000P010X00834P1P3P009>03PQ0a97>0>0128100>40i02V@600046qV0P0@H2Hg2064m206@8g@PPRm040@0P2024H0R208804>08L000004<66P8Hi0T0@80000gQ0028H800000e8H000303f9@Be00K8@0RP9P300300010201PP3800P00@m90A@m00080@@000C0@80BQ0@084P0P0PS100<0210000<088a0Q720c000P00120800824P808008P6<Va10RT040Q10P1001000000R7001Q00P0L000q2P6PP@4<0P0m000RP8e0eq00e000000e8e0HF820P000P0e@00PH040000R0>0060P00e08>0P4<0R02P100e9000P3RQK003200H20008H28X3@@008P30200000020803P3200e0e80P0:0@2@P00000218803P108P0021P7800P8008100088080001P1P0003200108X0000X0803180800002070P9P00022<8210X<00Q704002L000XLP0002@000H00220000280<600BmH00<0eR>@P0P2208H000>0P0H0m4N604P2800P00@P4004NPB00@2100202;800028103e0003032P1eK00R3R1P00@0800mCH@001300e120020Sm000882000:020002H0000038080X00S1000900?00300c?>0080<20<<0203Pd1P0Q08291080268800002000800XT002X08000<010001000e002084002@00400000eqP0e02008ee0>000N80002PNP>4P0Hee00P00s0400800000m06P240R000206000P1eHP0000@000@00P000A2002@001180m1200000P0@J0000081;2000000P0000000101X0QP00:0@P8P08906083>000<000P1P0V001020003P86402220100P0>0X08000P0a802040004P0008P800840061XQ90400P60e00@@000V006000<e2260@000200H8000000008>m802002RP606080q@0e@00P40P00P@200e4@8VPe000gH22302A01003800@P808000100000P300001@0100030@P0880P8e0P0000:000@000200S1000g00@000000P9084X?30809P06W30300006PP00Y0>08860PS<000800016X0000P02200Y080<2008P0040000>00000P040@P4q0eH20P286e080020080840@42m0H>>006200606080@e2H@P0<8e0060000860P6000P00@8>00000200108P0021P80eQ03000H00130020A0m02fHe1000X000P0000;fA200P02J@02P3P000003H03S0PH0221808P?804R0P0X70090<0000164<0000<001a0V09000000001000X16000P00P3108>04000P<0P<P1060P900004q>0e@000PH08400200040@020e0m024e6H2PP0P40000800004H000000086020PB00V0080a000H006020eP0p003230000e100000BP0030m03P312030000000@00C000P3QQ300P0P00n0B00B0012@02@000P10R000R32P4080c8000P300000P40088P200048080000000000a000P808R00126200080000080P300208P0080P084W0P0P2028000200<0002@00R002P20000000P00T0000002>P008008L@020000800PP0022@m2000He2@RP0LP300820P8000P3P10mH001@00@0@0e000PP1m8eP330000X02P0000P10800P0200020080008002e1PA820e0>002000000000800P100X02100080R4002?0XQ38X00<0P290S13000PQ01dY1480P08818QP100080610P0Rq06P00800e002@6<00044HH80R002He0>eP00@H002082800P0>H00J2q04T00P0000TP80602<0P00HP0028g;00012@803280PP018f00300820P0300020200P0A0@0S31000210P1P30@000P00008P3H000m1030A2000X4000<0000X40800000?20a00P8200<0>08008002<<0180X10004>4608002P067P10P1?P300P408041000P200000P002B<mP@@00m00@80PRH00@0e000000000P@002622e0N@2800080@P000<004m0s4<0PP00280000B030200128800;0220020000012100P1H200000010200H8108SS10@000010B0000020PSpCP0303m028020020000400010PP008010000802040003PX110?00087000100X38<000028000002<01008>c1200<<2XP00200000e@T8808024HP0N000@42800T00>02404e0000m0280PPP6000m080080204H008@00me>204eR@P>28H00P9H0Q0PP10010R1300P812800000008I00e10088Q3P1003::080P1@0000H00P100300m8S8Pf8K21HJ00;80aP100P328080068000V0Y0P00240803700400P88>00PPaXd0a30600810028000<a10QS?P8>a??41P4PQQ002s0046800280H00000PP0P26@00000820002200e@02200PPP00@00e80004200P@>06N602e2Rm840R4062@803C@H000000020e0000001B00000@001000201830m00000:0081002020P00100AJJP1P8008P3PH800m81P?80022081010003S00P300<30020a300210348081148P1P008002000T00004608061<069040>08102a1m8@000000P0000008H0002@T0002000m00<00800806000000200040P20@400e00000H82Pe08P0H0080HB603001000000208m0P023880220P00@@03P010eS000m0@20000208e0@H000080S8800008000002H01080;18<00440200010>1012P<PQ108P37002W<04880?010P7P?080802004030400P184Q424010004T80Q31P1P8TP20PP>8@0084P800<0q0BL4sP>4000ms@g006s0<00s0T@0600mP@00ge00HP6PPDP@e084m60PVV8<N0L>0B2om08o19p00f0P1P0HPS0gCm3mn0P1Pp3e;0Hm3P3Jm;003Hm8238K08230P3p00m3:p3mpfp@2opSfn1gf180";
+const cacaCabe = (p)=>{
+    const i = p[0] * 512 + p[1], c = RELEVO.charCodeAt(Math.floor(i / 6));
+    return ((c > 96 ? c - 53 : c - 48) >> i % 6 & 1) === 1;
+};
+const CACA = RULES.cacadas;
+const cacaEspecie = (e)=>Object.hasOwn(CACA.especies, e) ? CACA.especies[e] : null;
+const CACA_IDS = Object.keys(CACA.especies);
+const CACA_COMUNS = CACA_IDS.filter((e)=>!cacaEspecie(e).covil && !cacaEspecie(e).encontro);
+const CACA_COVIS = CACA_IDS.filter((e)=>cacaEspecie(e).covil);
+const CACA_CHEFES = CACA_IDS.filter((e)=>cacaEspecie(e).encontro);
+const CACA_TROFEUS = [
+    'presa',
+    'insignia',
+    'runa',
+    'cinza'
+];
+const cacaHp = (a)=>a.reduce((n, v, i)=>n + v * stats[i][2], 0);
+function cacaTerreno(p) {
+    return inRealm(p) && cacaCabe(p);
+}
+function cacaAperto(p, raio, limite = 0) {
+    let n = 0;
+    for(let x = -raio; x <= raio; x++)for(let y = -raio; y <= raio; y++)if ((x || y) && inRealm([
+        p[0] + x,
+        p[1] + y
+    ])) {
+        const k = tile([
+            p[0] + x,
+            p[1] + y
+        ]).k;
+        if (k !== 7 && ++n > limite) return true;
+    }
+    return false;
+}
+const cacaPertoDeCidade = (w, p, folga = CACA.folgaCidade)=>governors(w).some((b)=>Math.abs(b.base[0] - p[0]) <= folga && Math.abs(b.base[1] - p[1]) <= folga);
+const cacaDesloc = (cx, cy)=>mix(cx, cy, 9) % CACA.cicloMs;
+function cacaNivelLocal(p, h) {
+    const d = mapDistance(p), r = RULES.mapa.regioes, i = Math.max(0, r.findIndex((x)=>d <= x.raio)), [lo, hi] = CACA.regioes[i];
+    const ini = i ? r[i - 1].raio : 0, fim = Math.min(r[i].raio, ini + 140), dentro = Math.min(1, (d - ini) / Math.max(1, fim - ini));
+    return lo + Math.min(hi - lo, Math.floor((hi - lo + 1) * (.3 * dentro + .7 * (h % 1000 / 1000) ** CACA.tendencia)));
+}
+function cacaSorte(ids, n, h) {
+    const l = ids.filter((e)=>{
+        const f = cacaEspecie(e);
+        return n >= f.niveis[0] && n <= f.niveis[1];
+    });
+    if (!l.length) return null;
+    let x = h % l.reduce((t, e)=>t + cacaEspecie(e).peso, 0);
+    for (const e of l){
+        x -= cacaEspecie(e).peso;
+        if (x < 0) return e;
+    }
+    return l[0];
+}
+const cacaMemo = new Map();
+function cacaNasce(cx, cy, vaga, epoca, g) {
+    const k = cx + '.' + cy + '.' + vaga + '.' + epoca + '.' + g;
+    let r = cacaMemo.get(k);
+    if (r !== undefined) return r;
+    r = null;
+    const faixa = (vaga + mix(cx, cy)) % 4, lado = CACA.celula;
+    for(let t = 0; t < 36 && !r; t++){
+        const h = mix(cx, cy, vaga, epoca, g, t), p = [
+            cx * lado + faixa * (lado / 4) + h % (lado / 4),
+            cy * lado + (h >>> 7) % lado
+        ];
+        if (!cacaTerreno(p)) continue;
+        const invasao = vaga === CACA.vagas, x = mix(h, p[0], p[1]), n = invasao ? 4 + x % Math.max(1, mapDistance(p) > RULES.mapa.regioes[0].raio ? 37 : 29) : cacaNivelLocal(p, x), e = cacaSorte(invasao ? CACA_COVIS : CACA_COMUNS, n, x >>> 11);
+        if (e) r = {
+            e,
+            n,
+            p
+        };
+    }
+    if (cacaMemo.size > 24000) cacaMemo.clear();
+    cacaMemo.set(k, r);
+    return r;
+}
+function invasaoInfo(t) {
+    const v = CACA.invasao, semana = periodWeek(t), ini = (semana * 7 - 3 + v.dia) * day, fim = ini + v.duracaoMs;
+    return {
+        semana,
+        inicio: ini,
+        fim,
+        ativa: t >= ini && t < fim,
+        proxima: t < ini ? ini : ini + 7 * day
+    };
+}
+function cacaVaga(w, cx, cy, vaga, t) {
+    let epoca, fim;
+    if (vaga === CACA.vagas) {
+        const v = invasaoInfo(t);
+        if (!v.ativa) return null;
+        const c = Math.floor((t - v.inicio) / CACA.invasao.cicloMs);
+        epoca = v.semana * 100 + c;
+        fim = Math.min(v.fim, v.inicio + (c + 1) * CACA.invasao.cicloMs);
+    } else {
+        const d = cacaDesloc(cx, cy);
+        epoca = Math.floor((t + d) / CACA.cicloMs);
+        fim = (epoca + 1) * CACA.cicloMs - d;
+    }
+    const chave = cx + '.' + cy + '.' + vaga, rec = w.cacadas?.vagas?.[chave], vale = rec && rec.e === epoca;
+    if (vale && rec.ate > t) return null;
+    const g = vale ? rec.g : 0, b = cacaNasce(cx, cy, vaga, epoca, g);
+    if (!b || cacaPertoDeCidade(w, b.p) || (w.cacadas?.chefes || []).some((c)=>Math.abs(c.p[0] - b.p[0]) <= 2 && Math.abs(c.p[1] - b.p[1]) <= 2)) return null;
+    return {
+        id: chave + ':' + epoca + ':' + g,
+        e: b.e,
+        n: b.n,
+        p: b.p,
+        chave,
+        epoca,
+        g,
+        fim,
+        ...vale && rec.v ? {
+            v: rec.v
+        } : {}
+    };
+}
+function monstroEm(w, p, t = w.t) {
+    const c = chefeEm(w, p, t);
+    if (c) return c;
+    if (!inRealm(p)) return null;
+    const cx = Math.floor(p[0] / CACA.celula), cy = Math.floor(p[1] / CACA.celula);
+    for(let v = 0; v <= CACA.vagas; v++){
+        const m = cacaVaga(w, cx, cy, v, t);
+        if (m && same(m.p, p)) return m;
+    }
+    return null;
+}
+function monstrosEntre(w, x0, y0, x1, y1, t = w.t) {
+    const out = [], l = CACA.celula, lim = Math.ceil(size / l) - 1, dentro = (p)=>p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1;
+    for(let cx = Math.max(0, Math.floor(x0 / l)); cx <= Math.min(lim, Math.floor(x1 / l)); cx++)for(let cy = Math.max(0, Math.floor(y0 / l)); cy <= Math.min(lim, Math.floor(y1 / l)); cy++)for(let v = 0; v <= CACA.vagas; v++){
+        const m = cacaVaga(w, cx, cy, v, t);
+        if (m && dentro(m.p)) out.push(m);
+    }
+    for (const c of w.cacadas?.chefes || [])if (dentro(c.p)) out.push(chefeAlvo(c));
+    return out;
+}
+const monstrosPerto = (w, p, raio, t = w.t)=>monstrosEntre(w, p[0] - raio, p[1] - raio, p[0] + raio, p[1] + raio, t).filter((m)=>distance(m.p, p) <= raio);
+function cacaBusca(w, s, { especie = '', de = 1, ate = MAX_LEVEL, dificuldade = -1, ordem = 'distancia', limite = 12 } = {}) {
+    let l = monstrosPerto(w, s.base, CACA.raioBusca, s.t).filter((m)=>(!especie || m.e === especie) && m.n >= de && m.n <= ate).map((m)=>({
+            ...m,
+            d: distance(m.p, s.base)
+        }));
+    l.sort((a, b)=>ordem === 'nivel' ? b.n - a.n || a.d - b.d : a.d - b.d || a.n - b.n);
+    if (dificuldade >= 0 || ordem === 'dificuldade') {
+        let x = l.slice(0, 60).map((m)=>{
+            const e = cacaEscala(w, s, m);
+            return {
+                ...m,
+                dificuldade: cacaBloqueio(s, m) ? 4 : e ? e.dificuldade : 4
+            };
+        });
+        if (dificuldade >= 0) x = x.filter((m)=>m.dificuldade === dificuldade);
+        if (ordem === 'dificuldade') x.sort((a, b)=>a.dificuldade - b.dificuldade || a.d - b.d);
+        l = x;
+    }
+    return l.slice(0, limite);
+}
+const cacaForca = (n)=>CACA.forca[0] * n ** CACA.forca[1];
+const cacaMonta = (tropa, total)=>tropa.map((f, i)=>f ? Math.max(1, Math.round(total * f / CACA.pesoClasse[i])) : 0);
+const cacaTropa = (e, n)=>{
+    const f = cacaEspecie(e);
+    return cacaMonta(f.fases ? f.fases[0].tropa : f.tropa, cacaForca(n) * f.vulto);
+};
+const cacaPostura = (g)=>activeFormation(g, 2) || activeFormation(g, 1);
+function chefeFase(c) {
+    const f = cacaEspecie(c.e).fases, x = c.vida / Math.max(1, c.total);
+    let k = 0;
+    for(let i = 1; i < f.length; i++)if (x <= f[i].ate) k = i;
+    return k;
+}
+function cacaFrente(w, m, grupos = 1) {
+    const f = cacaEspecie(m.e);
+    if (!f.encontro) {
+        const cheia = cacaTropa(m.e, m.n);
+        return {
+            guarda: m.v ? m.v.slice() : cheia,
+            cheia,
+            muro: 0,
+            ataque: f.ataque,
+            fase: -1
+        };
+    }
+    const c = (w.cacadas?.chefes || []).find((c)=>c.id === m.id), fase = c ? chefeFase(c) : 0, x = f.fases[fase];
+    let guarda = cacaMonta(x.tropa, cacaForca(m.n) * f.vulto * grupos);
+    const cheia = guarda.slice(), hp = cacaHp(guarda), resta = c ? c.vida : hp;
+    if (resta < hp) guarda = guarda.map((v)=>v ? Math.ceil(v * resta / hp) : 0);
+    return {
+        guarda,
+        cheia,
+        muro: x.muro,
+        ataque: f.ataque + x.ataque,
+        fase
+    };
+}
+const cacaVida = (w, m)=>{
+    const c = cacaEspecie(m.e).encontro && (w.cacadas?.chefes || []).find((c)=>c.id === m.id);
+    if (c) return {
+        vida: c.vida,
+        total: c.total
+    };
+    const total = cacaHp(cacaTropa(m.e, m.n));
+    return {
+        vida: m.v ? cacaHp(m.v) : total,
+        total
+    };
+};
+const cacaGrau = (s, e)=>CACA.saber.graus.filter((n)=>(s.caca?.abates?.[e] || 0) >= n).length;
+function cacaLuta(w, s, m, a, formation = 0, j, extra = {}) {
+    const x = cacaFrente(w, m, extra.grupos || 1), bonus = attackSkill(s, j) + cacaGrau(s, m.e) * CACA.saber.ataque + (extra.bonus || 0);
+    const r = fight(a, x.guarda, bonus, x.muro, x.ataque, formation, cacaPostura(x.guarda), extra.kit || combatKit(s));
+    if (cacaEspecie(m.e).encontro) r.left = r.left.map((v, i)=>a[i] - Math.ceil((a[i] - v) * CACA.chefe.baixas));
+    return {
+        ...x,
+        bonus,
+        r
+    };
+}
+const CACA_DIFICULDADE = [
+    'Fácil',
+    'Equilibrada',
+    'Difícil',
+    'Perigosa',
+    'Fora de alcance'
+];
+const cacaComandante = (s)=>officers.find((x)=>!s.jobs.some((j)=>j.q === x));
+function cacaPrevia(w, s, m, a, formation = 0, q = cacaComandante(s)) {
+    const l = cacaLuta(w, s, m, a, formation, q ? {
+        q
+    } : undefined), tropa = sum(a), perdas = tropa ? 1 - sum(l.r.left) / tropa : 1, dano = Math.min(cacaHp(l.guarda), cacaHp(l.guarda) - cacaHp(l.r.enemy)), parte = dano / Math.max(1, cacaHp(l.guarda));
+    const chefe = !!cacaEspecie(m.e).encontro, dificuldade = !l.r.win ? chefe && parte >= .6 ? 2 : 3 : perdas <= .08 ? 0 : perdas <= (chefe ? .35 : .2) ? 1 : 2;
+    return {
+        ...l,
+        perdas,
+        dano,
+        parte,
+        dificuldade,
+        mortos: Math.floor((tropa - sum(l.r.left)) * (1 - CACA.ferir))
+    };
+}
+function cacaEscala(w, s, m, q = cacaComandante(s)) {
+    const casa = s.army, teto = Math.min(sum(casa), marchSize(s));
+    if (teto < 1) return null;
+    const chefe = !!cacaEspecie(m.e).encontro, g = cacaFrente(w, m).guarda, alvo = [
+        0,
+        1,
+        2,
+        3
+    ].reduce((k, i)=>g[i] * CACA.pesoClasse[i] > g[k] * CACA.pesoClasse[k] ? i : k, 0);
+    const contra = COMBATE.contra.indexOf(alvo);
+    const enche = (n, ordem)=>{
+        if (ordem) {
+            const a = zero();
+            let r = n;
+            for (const i of ordem){
+                a[i] = Math.min(casa[i], r);
+                r -= a[i];
+            }
+            return a;
+        }
+        const t = sum(casa), a = casa.map((v)=>Math.min(v, Math.floor(n * v / t)));
+        let r = n - sum(a);
+        for(let i = 0; i < 4 && r > 0; i++){
+            const x = Math.min(r, casa[i] - a[i]);
+            a[i] += x;
+            r -= x;
+        }
+        return a;
+    };
+    const ordem = contra < 0 ? null : [
+        contra,
+        ...[
+            0,
+            2,
+            1,
+            3
+        ].filter((i)=>i !== contra)
+    ];
+    let melhor = null;
+    for (const f of chefe ? [
+        1
+    ] : [
+        .15,
+        .25,
+        .4,
+        .55,
+        .7,
+        .85,
+        1
+    ]){
+        const n = Math.max(1, Math.ceil(teto * f));
+        for (const a of [
+            enche(n, null),
+            ...ordem ? [
+                enche(n, ordem)
+            ] : []
+        ])for(let k = 0; k < 4; k++){
+            if (k && activeFormation(a, k) !== k) continue;
+            const x = cacaPrevia(w, s, m, a, k, q), nota = x.r.win ? 1000 - x.perdas * 400 : x.parte * 500 - x.perdas * 20;
+            if (!melhor || nota > melhor.nota + 1e-9) melhor = {
+                a,
+                formation: k,
+                nota,
+                ...x
+            };
+        }
+        if (melhor?.r.win && melhor.perdas <= .06) break;
+    }
+    return melhor;
+}
+function cacaBloqueio(s, m) {
+    const f = cacaEspecie(m.e);
+    return s.levels[0] < f.castelo ? 'CASTELO' : !f.encontro && m.n > s.levels[0] + CACA.nivelAcima ? 'NIVEL' : '';
+}
+const cacaVazio = (s)=>({
+        abates: {},
+        melhor: {},
+        primeiras: {},
+        dano: {},
+        dia: null,
+        semana: null,
+        hist: []
+    });
+const cacaDiaNovo = (s)=>({
+        d: periodDay(s.t),
+        c: s.levels[0],
+        vigor: 0,
+        vitorias: 0,
+        especies: {},
+        nivel: 0,
+        achados: 0,
+        pagos: []
+    });
+const cacaSemanaNova = (s)=>({
+        w: periodWeek(s.t),
+        c: s.levels[0],
+        vigor: 0,
+        vitorias: 0,
+        dano: 0,
+        especies: {},
+        pagos: [],
+        loja: {},
+        covis: 0,
+        invasao: []
+    });
+function cacaDe(s) {
+    const c = s.caca || cacaVazio(s);
+    return {
+        ...c,
+        dia: c.dia?.d === periodDay(s.t) ? c.dia : cacaDiaNovo(s),
+        semana: c.semana?.w === periodWeek(s.t) ? c.semana : cacaSemanaNova(s)
+    };
+}
+function cacaAbre(s) {
+    return s.caca = cacaDe(s);
+}
+const cacaTotal = (s)=>Object.values(s.caca?.abates || {}).reduce((n, v)=>n + v, 0);
+function cacaItens(s, itens, conta) {
+    for (const [id, n] of Object.entries(itens)){
+        const v = Math.min(n, itemLimit - itemCount(s, id));
+        if (v <= 0) continue;
+        modifyItem(s, id, v);
+        if (conta) conta[id] = (conta[id] || 0) + v;
+    }
+}
+const cacaRecursos = (n, vigor, fator = 1)=>{
+    const v = CACA.recursos[0] * n ** CACA.recursos[1] * vigor * fator;
+    return CACA.partilha.map((x)=>Math.round(x * v));
+};
+const cacaTrofeus = (m)=>{
+    const f = cacaEspecie(m.e);
+    return Math.max(1, Math.round(f.vigor * CACA.trofeuPorVigor * (1 + m.n / 40)));
+};
+function cacaAchado(m) {
+    const h = mix(...m.id.split(/[.:]/).map(Number), m.n), f = cacaEspecie(m.e);
+    if (h % 100 >= f.vigor * CACA.achadoPorVigor) return '';
+    const l = CACA.achados.find((x)=>m.n <= x.ate).itens;
+    return l[(h >>> 9) % l.length];
+}
+function cacaPremio(s, m) {
+    const f = cacaEspecie(m.e), c = cacaDe(s), itens = {
+        [f.trofeu]: cacaTrofeus(m)
+    }, achado = f.encontro ? '' : cacaAchado(m);
+    if (achado && c.dia.achados < CACA.achadosPorDia) itens[achado] = (itens[achado] || 0) + 1;
+    const primeira = c.primeiras[m.e] === undefined ? CACA.primeira[f.encontro ? 'encontro' : f.covil ? 'covil' : 'comum'] : null;
+    return {
+        recursos: cacaRecursos(m.n, f.vigor, f.encontro ? CACA.chefe.recursos : 1),
+        itens,
+        achado,
+        primeira
+    };
+}
+function cacadaParte(w, s, { p, a, formation = 0, officer, alvo }, add, busy) {
+    const m = monstroEm(w, p, s.t);
+    check(m && (alvo === undefined || alvo === m.id), 'SEM_ALVO');
+    check(Array.isArray(a) && a.length === 4 && a.every((v, k)=>Number.isSafeInteger(v) && v >= 0 && v <= s.army[k]) && sum(a) > 0 && sum(a) <= marchSize(s), 'INVALID');
+    const b = cacaBloqueio(s, m);
+    check(!b, b === 'NIVEL' ? 'NIVEL_ALTO' : 'REQUIREMENT');
+    const f = cacaEspecie(m.e);
+    check(vigorLivre(s) >= f.vigor, 'VIGOR');
+    const q = officer ?? officers.find((x)=>!busy(x));
+    check(officers.includes(q) && !busy(q) && s.jobs.filter((j)=>j.p).length < marchLimit(s), 'QUEUE_BUSY');
+    vigorAcerta(s);
+    add('out', q, {
+        cost: zero(),
+        sec: marchSeconds(w, s, p, a)
+    }, {
+        a: a.slice(),
+        p: p.slice(),
+        action: 'cacar',
+        formation,
+        challenge: 0,
+        route: route(p, s.base),
+        vigor: f.vigor,
+        alvo: {
+            id: m.id,
+            e: m.e,
+            n: m.n
+        }
+    });
+    a.forEach((v, k)=>s.army[k] -= v);
+    s.region.dispatches++;
+}
+function cacaVolta(s, j, ms, lutou = true) {
+    back(s, j, ms);
+    if (lutou) {
+        j.start += CACA.combateMs;
+        j.end += CACA.combateMs;
+    }
+}
+function cacaBaixas(s, j, left) {
+    let livre = freeBeds(s);
+    const w = zero(), loss = zero();
+    for(let i = 0; i < 4; i++){
+        const n = j.a[i] - left[i];
+        w[i] = Math.min(livre, Math.ceil(CACA.ferir * n));
+        livre -= w[i];
+        loss[i] = n - w[i];
+        s.dead[i] += loss[i];
+    }
+    j.wounds = w;
+    j.loss = loss;
+    j.a = left.slice();
+}
+function cacaConta(s, j, win, dano = 0) {
+    const c = cacaAbre(s), { e, n } = j.alvo, f = cacaEspecie(e);
+    c.dia.vigor += j.gasto || 0;
+    c.semana.vigor += j.gasto || 0;
+    if (f.encontro) {
+        c.semana.dano += dano;
+        c.dano[e] = (c.dano[e] || 0) + dano;
+    }
+    if (win && !f.encontro) {
+        c.dia.vitorias++;
+        c.semana.vitorias++;
+        c.dia.nivel = Math.max(c.dia.nivel, n);
+        c.dia.especies[e] = (c.dia.especies[e] || 0) + 1;
+        c.semana.especies[e] = (c.semana.especies[e] || 0) + 1;
+        c.abates[e] = (c.abates[e] || 0) + 1;
+        c.melhor[e] = Math.max(c.melhor[e] || 0, n);
+        if (f.covil) c.semana.covis += e === 'fortaleza' ? 3 : e === 'acampamento' ? 2 : 1;
+    }
+    if (s.story || s.human) {
+        c.hist.unshift({
+            t: s.t,
+            e,
+            n,
+            v: win ? 1 : 0,
+            b: sum(j.original) - sum(j.a),
+            d: dano
+        });
+        c.hist.length = Math.min(c.hist.length, CACA.historico);
+    }
+    return c;
+}
+function cacadaChega(w, s, j) {
+    const ms = travelDuration(j), f = cacaEspecie(j.alvo.e);
+    j.original = j.a.slice();
+    j.loot = zero();
+    j.wounds = zero();
+    j.loss = zero();
+    if (f.encontro) {
+        chefeAssalto(w, s, j, ms, [
+            {
+                b: s,
+                j
+            }
+        ]);
+        return;
+    }
+    const m = monstroEm(w, j.p, s.t);
+    if (!m || m.id !== j.alvo.id) {
+        cacaVolta(s, j, ms, false);
+        report(s, j, 'Rastro perdido · vigor devolvido');
+        return;
+    }
+    vigorCobra(s, j);
+    const l = cacaLuta(w, s, m, j.a, j.formation || 0, j), premio = cacaPremio(s, m);
+    j.guard = l.guarda.slice();
+    j.battle = {
+        ...l.r,
+        bonus: l.bonus,
+        wall: l.muro,
+        rules: 3,
+        versao: RULES_VERSION
+    };
+    cacaBaixas(s, j, l.r.left);
+    const wc = w.cacadas ??= {}, vagas = wc.vagas ??= {};
+    if (l.r.win) {
+        vagas[m.chave] = {
+            e: m.epoca,
+            g: m.g + 1,
+            ate: s.t + CACA.renasceMs
+        };
+        let vaga = cargo(s, j);
+        j.loot = premio.recursos.map((v)=>{
+            const n = Math.min(v, vaga);
+            vaga -= n;
+            return n;
+        });
+        const c = cacaConta(s, j, true);
+        j.premio = {};
+        cacaItens(s, premio.itens, j.premio);
+        if (premio.achado && premio.itens[premio.achado]) c.dia.achados++;
+        if (premio.primeira) {
+            c.primeiras[m.e] = s.t;
+            j.primeira = true;
+            cacaItens(s, premio.primeira, j.premio);
+        }
+        addLordXP(s, Math.round(j.gasto * CACA.xpSenhorPorVigor));
+        bump(s, 'cacadas', 1);
+    } else {
+        if (sum(l.r.enemy) < sum(l.guarda)) vagas[m.chave] = {
+            e: m.epoca,
+            g: m.g,
+            ate: 0,
+            v: l.r.enemy.slice()
+        };
+        cacaConta(s, j, false);
+    }
+    cacaVolta(s, j, ms);
+    report(s, j, l.r.win ? f.covil ? 'Covil destruído' : 'Caçada vitoriosa' : 'Caçada malsucedida');
+}
+function cacaLimpa(w) {
+    const v = w.cacadas?.vagas;
+    if (!v) return;
+    const semana = periodWeek(w.t);
+    for(const k in v){
+        const [cx, cy, n] = k.split('.').map(Number);
+        if (n === CACA.vagas ? Math.floor(v[k].e / 100) < semana || !invasaoInfo(w.t).ativa : v[k].e < Math.floor((w.t + cacaDesloc(cx, cy)) / CACA.cicloMs)) delete v[k];
+    }
+}
+const chefeAlvo = (c)=>({
+        id: c.id,
+        e: c.e,
+        n: c.n,
+        p: c.p,
+        fim: c.vai
+    });
+const chefeEm = (w, p, t = w.t)=>{
+    const c = (w.cacadas?.chefes || []).find((c)=>same(c.p, p) && c.vida > 0 && t < c.vai);
+    return c ? chefeAlvo(c) : null;
+};
+const chefeDe = (w, id)=>(w.cacadas?.chefes || []).find((c)=>c.id === id);
+const chefeCiclo = (e, t)=>{
+    const f = cacaEspecie(e);
+    return Math.floor((t - f.inicioMs) / f.cicloMs);
+};
+const chefeInicio = (e, c)=>{
+    const f = cacaEspecie(e);
+    return c * f.cicloMs + f.inicioMs;
+};
+function chefeSino(w, limite) {
+    let n = Infinity;
+    for (const c of w.cacadas?.chefes || [])n = Math.min(n, c.vai);
+    for (const e of CACA_CHEFES){
+        const agora = chefeCiclo(e, w.t), marca = w.cacadas?.marca?.[e];
+        n = Math.min(n, marca === undefined || marca < agora ? w.t : chefeInicio(e, agora + 1));
+    }
+    return n <= limite ? Math.max(n, w.t) : Infinity;
+}
+function chefesAtualiza(w, t) {
+    const c = w.cacadas ??= {};
+    c.chefes ??= [];
+    c.marca ??= {};
+    c.historico ??= [];
+    for (const x of c.chefes.filter((x)=>x.vai <= t))chefeEncerra(w, x, false, t);
+    for (const e of CACA_CHEFES){
+        const ciclo = chefeCiclo(e, t);
+        if (c.marca[e] !== undefined && c.marca[e] >= ciclo) continue;
+        c.marca[e] = ciclo;
+        const f = cacaEspecie(e), vai = chefeInicio(e, ciclo) + f.permanenciaMs;
+        if (t >= vai) continue;
+        const fortes = governors(w).map((b)=>b.levels[0]).sort((a, b)=>b - a).slice(0, 3), n = Math.min(f.niveis[1], Math.round(sum(fortes) / fortes.length));
+        if (fortes[0] < f.castelo) continue;
+        const nivel = Math.max(f.niveis[0], n), p = chefeLugar(w, e, ciclo);
+        if (!p) continue;
+        const total = Math.round(cacaHp(cacaTropa(e, nivel)) * f.assaltos);
+        c.chefes.push({
+            id: e + ':' + ciclo,
+            e,
+            n: nivel,
+            p,
+            nasce: t,
+            vai,
+            total,
+            vida: total,
+            dano: {},
+            golpes: {}
+        });
+        w.v++;
+    }
+}
+function chefeLugar(w, e, ciclo) {
+    const [lo, hi] = cacaEspecie(e).anel, k = CACA_CHEFES.indexOf(e);
+    for(let t = 0; t < 200; t++){
+        const h = mix(ciclo, k, t), r = lo + (h >>> 9) % (hi - lo + 1), ang = h % 360 * Math.PI / 180, p = [
+            Math.round(capital[0] + Math.cos(ang) * r),
+            Math.round(capital[1] + Math.sin(ang) * r)
+        ];
+        if (cacaTerreno(p) && !cacaPertoDeCidade(w, p, 4) && !cacaAperto(p, 2, t < 20 ? 1 : t < 60 ? 3 : 24) && !(w.cacadas.chefes || []).some((c)=>distance(c.p, p) < 8)) return p;
+    }
+    return null;
+}
+function chefeAssalto(w, s, j, ms, todos) {
+    const c = chefeDe(w, j.alvo.id), solta = ()=>{
+        for (const x of todos)if (x.j !== j) x.j.end = Math.max(x.b.t, s.t);
+    };
+    if (!c || c.vida <= 0 || c.vai <= s.t) {
+        solta();
+        cacaVolta(s, j, ms, false);
+        report(s, j, 'Rastro perdido · vigor devolvido');
+        return;
+    }
+    const m = chefeAlvo(c), f = cacaEspecie(c.e), total = [
+        0,
+        1,
+        2,
+        3
+    ].map((u)=>todos.reduce((n, x)=>n + x.j.a[u], 0)), junto = todos.length > 1;
+    const l = cacaLuta(w, s, m, total, j.formation || 0, j, junto ? {
+        grupos: todos.length,
+        bonus: CACA.chefe.conjunto,
+        kit: rallyKit(todos)
+    } : {});
+    const dano = Math.max(0, Math.min(c.vida, cacaHp(l.guarda) - cacaHp(l.r.enemy))), frente = Math.max(1, cacaHp(l.cheia)), sobra = junto ? shareLosses(todos.map((x)=>x.j.a), l.r.left) : [
+        l.r.left
+    ];
+    const enviados = sum(total);
+    let dado = 0;
+    c.vida -= dano;
+    todos.forEach((x, i)=>{
+        const quem = governors(w).indexOf(x.b), parte = i === todos.length - 1 ? dano - dado : Math.floor(dano * sum(x.j.a) / Math.max(1, enviados));
+        dado += parte;
+        x.j.original = x.j.a.slice();
+        x.j.loot = zero();
+        x.j.alvo = {
+            ...j.alvo
+        };
+        vigorCobra(x.b, x.j);
+        cacaBaixas(x.b, x.j, sobra[i]);
+        x.j.guard = l.guarda.slice();
+        x.j.battle = {
+            ...l.r,
+            bonus: l.bonus,
+            wall: l.muro,
+            rules: 3,
+            versao: RULES_VERSION
+        };
+        x.j.dano = parte;
+        x.j.fase = l.fase;
+        c.dano[quem] = (c.dano[quem] || 0) + parte;
+        c.golpes[quem] = (c.golpes[quem] || 0) + 1;
+        let vaga = cargo(x.b, x.j);
+        x.j.loot = cacaRecursos(c.n, f.vigor, CACA.chefe.recursos * parte * todos.length / frente).map((v)=>{
+            const n = Math.min(v, vaga);
+            vaga -= n;
+            return n;
+        });
+        cacaConta(x.b, x.j, l.r.win, parte);
+        addLordXP(x.b, Math.round((x.j.gasto || 0) * CACA.xpSenhorPorVigor));
+        if (x.j === j) cacaVolta(x.b, x.j, ms);
+        else x.j.end = Math.max(x.b.t, s.t) + CACA.combateMs;
+        report(x.b, x.j, junto ? 'Assalto conjunto ao chefe' : 'Assalto ao chefe');
+    });
+    if (c.vida <= 0) chefeEncerra(w, c, true, s.t);
+}
+function chefeEncerra(w, c, venceu, t) {
+    const lista = w.cacadas, f = cacaEspecie(c.e);
+    lista.chefes = lista.chefes.filter((x)=>x !== c);
+    const rank = chefeRank(c);
+    rank.forEach(([i, dano], pos)=>{
+        const b = governors(w)[i], frac = dano / c.total;
+        if (!b || frac < CACA.chefe.danoMinimo) return;
+        const itens = chefePremio(c, frac, venceu), reg = cacaAbre(b);
+        if (venceu) {
+            reg.abates[c.e] = (reg.abates[c.e] || 0) + 1;
+            reg.melhor[c.e] = Math.max(reg.melhor[c.e] || 0, c.n);
+            bump(b, 'cacadas', 1);
+            if (reg.primeiras[c.e] === undefined) {
+                reg.primeiras[c.e] = t;
+                for (const [k, n] of Object.entries(CACA.primeira.encontro))itens[k] = (itens[k] || 0) + n;
+                if (b.vip) vipPontos(b, 'encontro', c.e, CACA_CHEFES.indexOf(c.e));
+            }
+        }
+        if (b === w || b.human) postAdd(b, {
+            id: 'chefe-' + c.id,
+            cat: 'militar',
+            de: 'Sir Aldric',
+            t: Math.max(b.t, t),
+            importante: true,
+            titulo: venceu ? cacaNome(c.e) + ' caiu' : cacaNome(c.e) + ' foi embora',
+            texto: tratar(b, 'Nossa parte foi ' + (frac * 100).toFixed(1).replace('.', ',') + '% do dano, ' + (pos + 1) + 'º lugar entre ' + rank.length + (rank.length > 1 ? ' casas' : ' casa') + '. ' + (venceu ? 'O vale dorme melhor hoje, {meu senhor|minha senhora}.' : 'Ele voltou ferido para a montanha. O que arrancamos dele é nosso.')),
+            itens
+        });
+        else cacaItens(b, itens);
+    });
+    lista.historico.unshift({
+        id: c.id,
+        e: c.e,
+        n: c.n,
+        p: c.p,
+        t,
+        venceu,
+        total: c.total,
+        dano: c.dano,
+        golpes: c.golpes
+    });
+    lista.historico.length = Math.min(lista.historico.length, CACA.chefe.historico);
+    w.v++;
+}
+const chefeRank = (c)=>Object.entries(c.dano).filter(([, n])=>n > 0).map(([i, n])=>[
+            +i,
+            n
+        ]).sort((a, b)=>b[1] - a[1] || a[0] - b[0]);
+function chefePremio(c, frac, venceu) {
+    const r = {}, f = cacaEspecie(c.e);
+    for (const x of CACA.chefe.faixas)if (frac >= x.de) for (const [k, n] of Object.entries(x.itens))r[k] = (r[k] || 0) + n;
+    r[f.trofeu] = Math.max(1, Math.round(CACA.chefe.trofeus * f.assaltos / 12 * frac * (venceu ? CACA.chefe.vitoria : 1)));
+    return r;
+}
+function chefeConvoca(w, s, m, a, minutes, formation) {
+    const f = cacaEspecie(m.e), sec = marchSeconds(w, s, m.p, a), c = chefeDe(w, m.id);
+    check(!cacaBloqueio(s, m), 'REQUIREMENT');
+    check(vigorLivre(s) >= f.vigor, 'VIGOR');
+    check(c && s.t + minutes * 60000 + sec * 1000 < c.vai, 'SEM_ALVO');
+    vigorAcerta(s);
+    const j = rallyJob(s, a, {
+        p: m.p.slice(),
+        end: s.t + minutes * 60000,
+        duration: 1000 * sec,
+        rallyHost: true,
+        formation,
+        route: route(m.p, s.base),
+        vigor: f.vigor,
+        alvo: {
+            id: m.id,
+            e: m.e,
+            n: m.n
+        }
+    });
+    j.rally = j.id;
+    chamarAliados(w, s, null);
+}
+function chefeResolveConjunto(w, s, j) {
+    const ms = travelDuration(j);
+    j.original = j.a.slice();
+    j.loot = zero();
+    j.wounds = zero();
+    j.loss = zero();
+    chefeAssalto(w, s, j, ms, [
+        {
+            b: s,
+            j
+        },
+        ...rallyMembers(w, s, j.rally)
+    ]);
+}
+function cacaContratos(s) {
+    if (s.levels[0] < CACA.castelo) return [];
+    const d = cacaDe(s).dia, v = CACA.contratos, h = mix(d.d, Math.floor(s.start / 1000), governorSeed(s)), l = CACA_COMUNS.filter((e)=>cacaEspecie(e).castelo <= d.c && cacaEspecie(e).niveis[1] >= d.c - 6), e = l[h % l.length], q = Math.max(2, Math.round(24 / cacaEspecie(e).vigor)), nivel = Math.max(4, d.c - 2);
+    const r = [
+        {
+            texto: 'Gastar vigor em caçadas',
+            meta: Math.round(v.vigor[0] + v.vigor[1] * d.c),
+            atual: d.vigor
+        },
+        {
+            texto: 'Vencer: ' + cacaNome(e),
+            meta: q,
+            atual: d.especies[e] || 0,
+            especie: e
+        },
+        {
+            texto: 'Vencer uma criatura de nível ' + nivel + ' ou mais',
+            meta: 1,
+            atual: +(d.nivel >= nivel),
+            nivel
+        }
+    ];
+    return r.map((x, i)=>({
+            ...x,
+            i,
+            atual: Math.min(x.meta, x.atual),
+            premio: v.recompensas[i],
+            pago: d.pagos.includes(i),
+            pronto: x.atual >= x.meta && !d.pagos.includes(i)
+        }));
+}
+const governorSeed = (s)=>s.seat === undefined ? -1 >>> 0 : s.seat >>> 0;
+const cacaTodos = (pagos, premio)=>({
+        i: 3,
+        premio,
+        pago: pagos.includes(3),
+        pronto: [
+            0,
+            1,
+            2
+        ].every((i)=>pagos.includes(i)) && !pagos.includes(3)
+    });
+function cacaSemana(s) {
+    if (s.levels[0] < CACA.castelo) return [];
+    const w = cacaDe(s).semana, v = CACA.semana, especies = Math.min(4, CACA_COMUNS.filter((e)=>cacaEspecie(e).castelo <= w.c).length), chefe = w.c >= cacaEspecie('gigante').castelo;
+    const r = [
+        {
+            texto: 'Gastar vigor em caçadas',
+            meta: v.vigor,
+            atual: w.vigor
+        },
+        {
+            texto: 'Vencer criaturas ou covis',
+            meta: v.vitorias,
+            atual: w.vitorias
+        },
+        chefe ? {
+            texto: 'Ferir um chefe do reino',
+            meta: 1,
+            atual: +(w.dano > 0)
+        } : {
+            texto: 'Vencer espécies diferentes',
+            meta: especies,
+            atual: Object.keys(w.especies).length
+        }
+    ];
+    return r.map((x, i)=>({
+            ...x,
+            i,
+            atual: Math.min(x.meta, x.atual),
+            premio: v.recompensas[i],
+            pago: w.pagos.includes(i),
+            pronto: x.atual >= x.meta && !w.pagos.includes(i)
+        }));
+}
+function cacaInvasao(s) {
+    const w = cacaDe(s).semana;
+    return CACA.invasao.metas.map((meta, i)=>({
+            i,
+            meta,
+            atual: Math.min(meta, w.covis),
+            premio: CACA.invasao.recompensas[i],
+            pago: w.invasao.includes(i),
+            pronto: w.covis >= meta && !w.invasao.includes(i)
+        }));
+}
+const cacaLoja = (s)=>{
+    const w = cacaDe(s).semana;
+    return CACA.loja.map((x)=>({
+            ...x,
+            feitas: w.loja[x.id] || 0,
+            restam: Math.max(0, x.semana - (w.loja[x.id] || 0)),
+            falta: Object.entries(x.custo).filter(([k, n])=>itemCount(s, k) < n).map(([k])=>k)
+        }));
+};
+function cacaFechos(s) {
+    const c = cacaDe(s);
+    return {
+        dia: cacaTodos(c.dia.pagos, CACA.contratos.todos),
+        semana: cacaTodos(c.semana.pagos, CACA.semana.todos)
+    };
+}
+const cacaProntas = (s)=>s.levels[0] < CACA.castelo ? 0 : [
+        ...cacaContratos(s),
+        ...cacaSemana(s),
+        ...cacaInvasao(s)
+    ].filter((x)=>x.pronto).length + [
+        cacaFechos(s).dia,
+        cacaFechos(s).semana
+    ].filter((x)=>x.pronto).length;
+function cacaPaga(s, itens, marca) {
+    for (const [id, n] of Object.entries(itens))check(itemCount(s, id) + n <= itemLimit, 'ITEM_LIMIT');
+    marca();
+    for (const [id, n] of Object.entries(itens))modifyItem(s, id, n);
+}
+function cacaOrder(s, { op, i, id }) {
+    check(s.levels[0] >= CACA.castelo, 'REQUIREMENT');
+    const c = cacaAbre(s);
+    const um = (lista, i)=>{
+        const l = lista === 'contrato' ? cacaContratos(s) : lista === 'semana' ? cacaSemana(s) : cacaInvasao(s), x = i === 3 && lista !== 'invasao' ? cacaFechos(s)[lista === 'contrato' ? 'dia' : 'semana'] : l[i];
+        check(x && x.pronto, 'REQUIREMENT');
+        cacaPaga(s, x.premio, ()=>(lista === 'contrato' ? c.dia.pagos : lista === 'semana' ? c.semana.pagos : c.semana.invasao).push(i));
+        if (lista === 'semana' && i === 3 && s.vip) vipPontos(s, 'cacada');
+    };
+    if (op === 'contrato' || op === 'semana' || op === 'invasao') {
+        check(Number.isInteger(i) && i >= 0 && i <= 3, 'INVALID');
+        um(op, i);
+    } else if (op === 'tudo') {
+        let n = 0;
+        for (const l of [
+            'contrato',
+            'semana',
+            'invasao'
+        ])for(let i = 0; i < 4; i++){
+            const x = i === 3 ? l === 'invasao' ? null : cacaFechos(s)[l === 'contrato' ? 'dia' : 'semana'] : (l === 'contrato' ? cacaContratos(s) : l === 'semana' ? cacaSemana(s) : cacaInvasao(s))[i];
+            if (x?.pronto) {
+                um(l, i);
+                n++;
+            }
+        }
+        check(n > 0, 'EMPTY');
+    } else if (op === 'troca') {
+        const x = cacaLoja(s).find((x)=>x.id === id);
+        check(x, 'INVALID');
+        check(x.restam > 0, 'LIMIT');
+        check(!x.falta.length, 'ITEM_EMPTY');
+        check(itemCount(s, x.id) + x.n <= itemLimit, 'ITEM_LIMIT');
+        for (const [k, n] of Object.entries(x.custo))modifyItem(s, k, -n);
+        modifyItem(s, x.id, x.n);
+        c.semana.loja[x.id] = (c.semana.loja[x.id] || 0) + 1;
+    } else check(false, 'INVALID');
+}
+function botChefe(w, b, i) {
+    const c = (w.cacadas?.chefes || []).find((c)=>b.levels[0] >= cacaEspecie(c.e).castelo && (c.golpes[i + 1] || 0) < CACA.chefe.rivalAssaltos && vigorLivre(b) >= cacaEspecie(c.e).vigor && b.t > c.nasce + 3600000 * (2 + i));
+    if (!c || !b.levels[3] || recovering(b)) return false;
+    const a = botMarchArmy(b, .8), formation = activeFormation(a, 1);
+    if (!sum(a)) return false;
+    const e = cacaPrevia(w, b, chefeAlvo(c), a, formation);
+    if (e.parte < .35 || e.perdas > .6) return false;
+    act(b, 'march', {
+        p: c.p.slice(),
+        a,
+        action: 'cacar',
+        formation,
+        alvo: c.id
+    }, w);
+    return true;
+}
+function botCaca(w, b, i) {
+    if (!b.levels[3] || b.levels[0] < CACA.castelo || vigorLivre(b) < 40 || mix(Math.floor(b.t / RULES.mundo.turnoMs), i) % 4 || recovering(b)) return false;
+    const a = botMarchArmy(b, .6), postura = activeFormation(a, 1);
+    if (!sum(a)) return false;
+    const l = monstrosPerto(w, b.base, 12, b.t).filter((m)=>!cacaEspecie(m.e).encontro && !cacaBloqueio(b, m) && m.n <= b.levels[0]).sort((x, y)=>y.n - x.n || distance(x.p, b.base) - distance(y.p, b.base)).slice(0, 2);
+    for (const m of l){
+        const e = cacaPrevia(w, b, m, a, postura);
+        if (!e.r.win || e.perdas > .2) continue;
+        act(b, 'march', {
+            p: m.p.slice(),
+            a,
+            action: 'cacar',
+            formation: postura,
+            alvo: m.id
+        }, w);
+        return true;
+    }
+    return false;
+}
+const cacaFicha = (e)=>BESTIARIO.tipos.find((x)=>x.id === e) || BESTIARIO.acampamentos.find((x)=>x.id === e);
+const cacaNome = (e)=>cacaFicha(e)?.nome || e;
+function validCacaJob(j) {
+    const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
+    if (j.vigor !== undefined && !(nat(j.vigor) && j.vigor <= VIGOR.maximo && j.alvo)) return false;
+    if (j.alvo !== undefined && !(j.alvo && typeof j.alvo.id === 'string' && cacaEspecie(j.alvo.e) && nat(j.alvo.n) && j.alvo.n >= 1 && j.alvo.n <= MAX_LEVEL)) return false;
+    if (j.action === 'cacar' && !j.alvo) return false;
+    if ([
+        j.gasto,
+        j.dano
+    ].some((n)=>n !== undefined && !nat(n))) return false;
+    return j.premio === undefined || !!j.premio && typeof j.premio === 'object' && Object.entries(j.premio).every(([k, n])=>Object.hasOwn(itemsById, k) && nat(n));
+}
+function validCaca(s) {
+    const c = s.caca, nat = (n)=>Number.isSafeInteger(n) && n >= 0, rec = (o, f = nat)=>!!o && typeof o === 'object' && !Array.isArray(o) && Object.entries(o).every(([k, n])=>cacaEspecie(k) && f(n)), marcas = (l, n)=>Array.isArray(l) && l.length <= n && new Set(l).size === l.length && l.every((i)=>nat(i) && i < n);
+    if (c === undefined) return true;
+    if (!c || typeof c !== 'object' || ![
+        c.abates,
+        c.melhor,
+        c.primeiras,
+        c.dano
+    ].every((o)=>rec(o)) || !Array.isArray(c.hist) || c.hist.length > CACA.historico || !c.hist.every((h)=>h && nat(h.t) && cacaEspecie(h.e) && nat(h.n) && nat(h.b))) return false;
+    const d = c.dia, w = c.semana;
+    return !!d && nat(d.d) && d.d <= periodDay(s.t) && [
+        d.c,
+        d.vigor,
+        d.vitorias,
+        d.nivel,
+        d.achados
+    ].every(nat) && rec(d.especies) && marcas(d.pagos, 4) && !!w && nat(w.w) && w.w <= periodWeek(s.t) && [
+        w.c,
+        w.vigor,
+        w.vitorias,
+        w.dano,
+        w.covis
+    ].every(nat) && rec(w.especies) && marcas(w.pagos, 4) && marcas(w.invasao, 3) && !!w.loja && Object.entries(w.loja).every(([k, n])=>CACA.loja.some((x)=>x.id === k && nat(n) && n <= x.semana));
+}
+function validCacadas(w) {
+    const c = w.cacadas, nat = (n)=>Number.isSafeInteger(n) && n >= 0, mapa = (o)=>!!o && typeof o === 'object' && Object.entries(o).every(([k, n])=>+k >= 0 && +k < 13 && nat(n));
+    if (c === undefined) return true;
+    if (!c || typeof c !== 'object') return false;
+    if (c.vagas !== undefined && !(c.vagas && Object.entries(c.vagas).every(([k, r])=>/^\d+\.\d+\.[0-3]$/.test(k) && r && nat(r.e) && nat(r.g) && nat(r.ate) && (r.v === undefined || isWholeList(r.v, 4))))) return false;
+    if (c.marca !== undefined && !(c.marca && Object.entries(c.marca).every(([k, n])=>CACA_CHEFES.includes(k) && Number.isSafeInteger(n) && n >= -1))) return false;
+    return (c.chefes === undefined || Array.isArray(c.chefes) && new Set(c.chefes.map((x)=>x?.id)).size === c.chefes.length && c.chefes.every((x)=>x && CACA_CHEFES.includes(x.e) && nat(x.n) && x.n >= 1 && x.n <= MAX_LEVEL && point(x.p) && nat(x.nasce) && nat(x.vai) && nat(x.total) && nat(x.vida) && x.vida <= x.total && mapa(x.dano) && mapa(x.golpes) && sum(Object.values(x.dano)) === x.total - x.vida)) && (c.historico === undefined || Array.isArray(c.historico) && c.historico.length <= CACA.chefe.historico && c.historico.every((x)=>x && cacaEspecie(x.e) && nat(x.t) && nat(x.total) && mapa(x.dano)));
+}
+function cacaRepara(s, bk, note) {
+    let ok = false;
+    try {
+        ok = validVigor(s);
+    } catch  {}
+    if (!ok) {
+        s.vigor = {
+            n: Math.max(0, Math.min(VIGOR.teto, whole(s.vigor?.n))),
+            t: s.t
+        };
+        if (vigorReserva(s) > s.vigor.n) for (const j of s.jobs)delete j.vigor;
+        note('vigor');
+    }
+    ok = false;
+    try {
+        ok = validCaca(s);
+    } catch  {}
+    if (!ok) {
+        const velho = {
+            t: s.t,
+            levels: s.levels,
+            caca: bk?.caca
+        };
+        let bom = false;
+        try {
+            bom = !!bk?.caca && validCaca(velho);
+        } catch  {}
+        s.caca = bom ? structuredClone(bk.caca) : {
+            ...cacaVazio(s),
+            primeiras: Object.fromEntries(CACA_IDS.map((e)=>[
+                    e,
+                    0
+                ]))
+        };
+        s.caca.dia = {
+            ...cacaDiaNovo(s),
+            pagos: [
+                0,
+                1,
+                2,
+                3
+            ],
+            achados: CACA.achadosPorDia
+        };
+        s.caca.semana = {
+            ...cacaSemanaNova(s),
+            pagos: [
+                0,
+                1,
+                2,
+                3
+            ],
+            invasao: [
+                0,
+                1,
+                2
+            ],
+            loja: Object.fromEntries(CACA.loja.map((x)=>[
+                    x.id,
+                    x.semana
+                ]))
+        };
+        note('caçadas');
+    }
+}
 const cityGap = (a, b)=>Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
 const seatOf = (b)=>Number.isInteger(b.seat) ? b.seat : seats.findIndex((x)=>same(x, b.base));
 function lordOf(b) {
@@ -11567,7 +13457,8 @@ const KINGDOM_FIELDS = [
     'imperialHistory',
     'court',
     'audit',
-    'pioneer'
+    'pioneer',
+    'cacadas'
 ];
 function toEntities(state) {
     const out = [], usados = new Set();
@@ -11870,9 +13761,9 @@ function accrueStock(s, end) {
         const units = PRODUCER_SLOTS[k];
         let gross = 0;
         for(let n = 0; n < units.length; n++){
-            const i = units[n], l = s.levels[i];
-            rates[n] = l > 0 ? SLOT_RATES[i][l] * bonus : 0;
-            gross += rates[n];
+            const i = units[n], l = s.levels[i], v = l > 0 ? SLOT_RATES[i][l] * bonus : 0;
+            rates[n] = v;
+            gross += v;
         }
         const net = gross - (k === 1 ? 10 * upkeepPerHour(s) : 0);
         s.stockCarry[k] = 0;
@@ -11981,6 +13872,8 @@ function healCost(s, n) {
 }
 function healMax(s) {
     let lo = 0, hi = sum(s.hurt);
+    if (!hi || healCost(s, hi).every((v, k)=>v <= s.r[k])) return hi;
+    hi--;
     while(lo < hi){
         const m = Math.ceil((lo + hi) / 2);
         if (healCost(s, m).every((v, k)=>v <= s.r[k])) lo = m;
@@ -12566,7 +14459,12 @@ function concluir(s, j, w) {
             return;
         }
         if (j.action === 'wrally') {
-            resolveRally(w, s, j);
+            if (j.alvo) chefeResolveConjunto(w, s, j);
+            else resolveRally(w, s, j);
+            return;
+        }
+        if (j.action === 'cacar') {
+            cacadaChega(w, s, j);
             return;
         }
         if (j.action === 'capital') {
@@ -12658,17 +14556,18 @@ function concluir(s, j, w) {
         if (j.partner) restorePartner(w, j);
         if (j.load) credit(s, j.load, 'Mercado · devolução');
         if (j.action === 'gather') bump(s, 'coleta', sum(j.loot || zero()));
-        if (j.battle || sum(j.loot || zero())) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER, s.region.xp[officers.indexOf(j.q)] + (j.battle?.win ? 10 : 5));
+        if (j.alvo && j.gasto) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER, s.region.xp[officers.indexOf(j.q)] + Math.round(j.gasto * CACA.xpComandantePorVigor * (j.battle?.win ? 1 : .5)));
+        else if (j.battle || sum(j.loot || zero())) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER, s.region.xp[officers.indexOf(j.q)] + (j.battle?.win ? 10 : 5));
         if (j.loot) credit(s, j.loot, 'Retorno');
         if (j.frac === undefined && (j.guard || j.battle || sum(j.loot || zero())) && j.action !== 'assist') {
             recordActivity(s, 4, 1);
             if (j.battle?.win || j.venceu) recordActivity(s, 5, 1);
             if (j.action === 'gather' && sum(j.loot || zero())) recordActivity(s, 7, sum(j.loot));
         }
-        if (j.battle?.win && itemCount(s, 'xp20') < itemLimit) modifyItem(s, 'xp20', 1);
+        if (j.battle?.win && !j.alvo && itemCount(s, 'xp20') < itemLimit) modifyItem(s, 'xp20', 1);
         challengeReward(s, j);
         if (same(p, first) && j.battle?.win) s.returned = true;
-        report(s, j, 'Retorno à cidade');
+        if (!j.alvo) report(s, j, 'Retorno à cidade');
     }
 }
 function advance(s, t, w = s) {
@@ -13021,6 +14920,12 @@ function act(s, type, payload, w = s) {
                     else s.fav.splice(idx, 1);
                     break;
                 }
+                if (action === 'cacar') {
+                    check(validFormation(formation), 'INVALID');
+                    cacadaParte(w, s, payload, add, busy);
+                    if (s.returned) s.second = true;
+                    break;
+                }
                 let k = tile(p).k;
                 check(validFormation(formation) && challengeValid(s, p, challenge) && (!challenge || action === 'attack'), 'INVALID');
                 check(action !== 'scout' || sum(a) === 1, 'REQUIREMENT');
@@ -13144,6 +15049,9 @@ function act(s, type, payload, w = s) {
                 if (troops) s.army[0] += troops;
                 break;
             }
+        case 'caca':
+            cacaOrder(s, payload);
+            break;
         case 'vip':
             check(s === w || s.human, 'FORBIDDEN');
             vipOrder(s, payload);
@@ -13432,7 +15340,7 @@ function turnBot(s, b, i, ativo = true) {
         if (b.levels[0] >= 5) b.strategy.formation = activeFormation(b.army, 1);
     }
     if (!sum(b.army) && !b.jobs.some((j)=>j.p)) send('aid');
-    if (b.jobs.some((j)=>j.p) || botCup(s, b, i) || botWar(s, b, i) || botPonto(s, b, i)) return;
+    if (b.jobs.some((j)=>j.p) || botCup(s, b, i) || botWar(s, b, i) || botPonto(s, b, i) || botChefe(s, b, i) || botCaca(s, b, i)) return;
     let [x, y] = b.base, opts = [];
     for(let dx = -7; dx <= 7; dx++)for(let dy = -7; dy <= 7; dy++){
         let p = [
@@ -13626,9 +15534,16 @@ function simulate(s, t, safe = false) {
         'hold',
         'out'
     ];
+    let sino = -1, chefes;
     while(true){
         let bell = wakeCup(s, Math.min(t, presentAt + RULES.mundo.capitalRecuperacaoMs));
-        let at = Math.min(bell, ...all.flatMap((b)=>b.jobs.map((j)=>j.end)), ...bots.map((b)=>b.human ? Infinity : b.next));
+        if (sino < 0 || s.cacadas?.chefes !== chefes) {
+            sino = chefeSino(s, t);
+            chefes = s.cacadas?.chefes;
+        }
+        let at = Math.min(bell, sino);
+        for (const b of all)for (const j of b.jobs)if (j.end < at) at = j.end;
+        for (const b of bots)if (!b.human && b.next < at) at = b.next;
         if (at > t) break;
         for (let b of all){
             accrueStock(b, at);
@@ -13641,12 +15556,19 @@ function simulate(s, t, safe = false) {
                 s.v++;
             }
         }
-        let due = all.flatMap((b, i)=>b.jobs.filter((j)=>j.end === at).map((j)=>({
-                    b,
-                    j,
-                    i
-                })));
-        due.sort((a, b)=>priority.indexOf(a.j.kind) - priority.indexOf(b.j.kind) || a.i - b.i || a.j.id - b.j.id);
+        if (at === sino) {
+            chefesAtualiza(s, at);
+            sino = -1;
+        }
+        const due = [];
+        all.forEach((b, i)=>{
+            for (const j of b.jobs)if (j.end === at) due.push({
+                b,
+                j,
+                i
+            });
+        });
+        if (due.length > 1) due.sort((a, b)=>priority.indexOf(a.j.kind) - priority.indexOf(b.j.kind) || a.i - b.i || a.j.id - b.j.id);
         for (let { b, j } of due){
             const n = b.jobs.indexOf(j);
             if (safe && !survives(s, b, (c, x)=>finish(x, x.jobs.splice(n, 1)[0], c))) {
@@ -13670,7 +15592,13 @@ function simulate(s, t, safe = false) {
                 let ativo = false;
                 for(let k = 0; k < passo && !ativo; k += RULES.mundo.turnoMs)ativo = botAwake(s, i, at - k);
                 turnSpan = passo / RULES.mundo.turnoMs;
-                if (!safe || survives(s, b, (c, x)=>turnBot(c, x, i, ativo))) turnBot(s, b, i, ativo);
+                const pilha = Error.stackTraceLimit;
+                Error.stackTraceLimit = 0;
+                try {
+                    if (!safe || survives(s, b, (c, x)=>turnBot(c, x, i, ativo))) turnBot(s, b, i, ativo);
+                } finally{
+                    Error.stackTraceLimit = pilha;
+                }
                 turnSpan = 1;
                 b.next += passo;
             }
@@ -13698,6 +15626,7 @@ function simulate(s, t, safe = false) {
     }
     for (const k of Object.keys(s.used))if (s.used[k] <= s.t) delete s.used[k];
     pruneNodes(s);
+    cacaLimpa(s);
 }
 function pioneerWorld(t) {
     const s = newWorld(t);
@@ -13905,6 +15834,7 @@ function validRecord(j) {
     ].some((n)=>n !== undefined && !nat(n))) return false;
     if (j.battle && (!Array.isArray(j.battle.left) || !Array.isArray(j.battle.enemy))) return false;
     if (j.allyLoot && (!Array.isArray(j.allyLoot) || !nats(j.allyLoot))) return false;
+    if (!validCacaJob(j)) return false;
     if (!nat(j.id) || !nat(j.start) || !nat(j.end) || typeof j.q !== 'string' || ![
         'Lia',
         'Breno',
@@ -14314,6 +16244,7 @@ function repairGovernor(w, b, notes, bk = null) {
         jobs.push(j);
     }
     b.jobs = jobs;
+    cacaRepara(b, bk, note);
     if (repairAgenda(b)) note('agenda');
     if (repairLayout(b)) note('layout');
     const e = b.estates && typeof b.estates === 'object' ? b.estates : structuredClone(bk?.estates || estates());
@@ -14519,6 +16450,10 @@ function repairSave(original, backup = null) {
                 notes.push('jazida');
             }
         }
+        if (!validCacadas(w)) {
+            delete w.cacadas;
+            notes.push('caçadas do reino');
+        }
         if (w.goals !== undefined && !(Array.isArray(w.goals) && w.goals.length === GOALS.length && w.goals.every((n, i)=>Number.isInteger(n) && n >= 0 && n <= GOALS[i].passos.length))) {
             delete w.goals;
             notes.push('metas');
@@ -14689,6 +16624,22 @@ const PERFIL_REQ = {
         valor: (s)=>(s.imperialHistory || []).filter((h)=>h.winner === 0).length,
         texto: ()=>'Vencer a disputa da capital'
     },
+    cacadas: {
+        valor: (s)=>cacaTotal(s),
+        texto: (n)=>n > 1 ? 'Vencer ' + n + ' caçadas' : 'Vencer a primeira caçada'
+    },
+    bestiario: {
+        valor: (s)=>Object.keys(s.caca?.abates || {}).length,
+        texto: (n)=>'Vencer ' + n + ' espécies do bestiário'
+    },
+    gigante: {
+        valor: (s)=>s.caca?.abates?.gigante || 0,
+        texto: ()=>'Ajudar a derrubar o Gigante de granito'
+    },
+    reicinzas: {
+        valor: (s)=>s.caca?.abates?.rei || 0,
+        texto: ()=>'Ajudar a derrubar o Rei das Cinzas'
+    },
     evento: {
         valor: ()=>0,
         texto: ()=>'Recompensa de evento'
@@ -14753,6 +16704,54 @@ const PERFIL = {
         PERFIL_ITEM('bento', 'Barão do manto rubro', {
             personagem: 'm',
             arte: 'portrait_bento'
+        }),
+        PERFIL_ITEM('rainha', 'Rainha das estrelas', {
+            personagem: 'f',
+            arte: 'governante_f1'
+        }),
+        PERFIL_ITEM('matriarca', 'Matriarca do Norte', {
+            personagem: 'f',
+            arte: 'governante_f2'
+        }),
+        PERFIL_ITEM('maritima', 'Senhora das marés', {
+            personagem: 'f',
+            arte: 'governante_f3'
+        }),
+        PERFIL_ITEM('princesa', 'Princesa do véu dourado', {
+            personagem: 'f',
+            arte: 'governante_f4'
+        }),
+        PERFIL_ITEM('loba', 'Loba da serra', {
+            personagem: 'f',
+            arte: 'governante_f5'
+        }),
+        PERFIL_ITEM('capita', 'Capitã de aço', {
+            personagem: 'f',
+            arte: 'governante_f6'
+        }),
+        PERFIL_ITEM('guardiao', 'Guardião do manto ocre', {
+            personagem: 'm',
+            arte: 'governante_m1'
+        }),
+        PERFIL_ITEM('velhorei', 'Velho rei coroado', {
+            personagem: 'm',
+            arte: 'governante_m2'
+        }),
+        PERFIL_ITEM('mestre', 'Mestre das lâminas', {
+            personagem: 'm',
+            arte: 'governante_m3'
+        }),
+        PERFIL_ITEM('emir', 'Emir do turbante rubro', {
+            personagem: 'm',
+            arte: 'governante_m4'
+        }),
+        PERFIL_ITEM('jarl', 'Jarl das neves', {
+            personagem: 'm',
+            arte: 'governante_m5'
+        }),
+        PERFIL_ITEM('campeao', 'Campeão do torneio', {
+            personagem: 'm',
+            arte: 'governante_m6'
         })
     ],
     formas: [
@@ -14876,96 +16875,154 @@ const PERFIL = {
     ],
     titulos: [
         PERFIL_ITEM('nenhum', 'Sem título'),
-        PERFIL_ITEM('restaurador', '{Restaurador|Restauradora} do vale', {}, {
+        PERFIL_ITEM('restaurador', '{Restaurador|Restauradora} do vale', {
+            arte: 'titulo_restaurador'
+        }, {
             tipo: 'castelo',
             n: 3
         }),
-        PERFIL_ITEM('castelao', '{Castelão|Castelã}', {}, {
+        PERFIL_ITEM('castelao', '{Castelão|Castelã}', {
+            arte: 'titulo_castelao'
+        }, {
             tipo: 'castelo',
             n: 5
         }),
-        PERFIL_ITEM('desbravador', '{Desbravador|Desbravadora} das estradas', {}, {
+        PERFIL_ITEM('desbravador', '{Desbravador|Desbravadora} das estradas', {
+            arte: 'titulo_desbravador'
+        }, {
             tipo: 'marchas',
             n: 25
         }),
-        PERFIL_ITEM('patrono', '{Patrono|Patrona} dos sábios', {}, {
+        PERFIL_ITEM('patrono', '{Patrono|Patrona} dos sábios', {
+            arte: 'titulo_patrono'
+        }, {
             tipo: 'estudos',
             n: 10
         }),
-        PERFIL_ITEM('marechal', '{Marechal|Marechala} de campo', {}, {
+        PERFIL_ITEM('marechal', '{Marechal|Marechala} de campo', {
+            arte: 'titulo_marechal'
+        }, {
             tipo: 'soldados',
             n: 1000
         }),
-        PERFIL_ITEM('conde', '{Conde|Condessa} do vale', {}, {
+        PERFIL_ITEM('conde', '{Conde|Condessa} do vale', {
+            arte: 'titulo_conde'
+        }, {
             tipo: 'castelo',
             n: 10
         }),
-        PERFIL_ITEM('duque', '{Duque|Duquesa} da fronteira', {}, {
+        PERFIL_ITEM('duque', '{Duque|Duquesa} da fronteira', {
+            arte: 'titulo_duque'
+        }, {
             tipo: 'castelo',
             n: 20
         }),
-        PERFIL_ITEM('coroado', '{Portador|Portadora} da Coroa de Ferro', {}, {
+        PERFIL_ITEM('cacador', '{Caçador|Caçadora} dos ermos', {
+            arte: 'medal_caca'
+        }, {
+            tipo: 'cacadas',
+            n: 100
+        }),
+        PERFIL_ITEM('quebramontanhas', '{Quebrador|Quebradora} de montanhas', {
+            arte: 'gigante'
+        }, {
+            tipo: 'gigante',
+            n: 1
+        }),
+        PERFIL_ITEM('coroado', '{Portador|Portadora} da Coroa de Ferro', {
+            arte: 'titulo_coroado'
+        }, {
             tipo: 'capital',
             n: 1
         })
     ],
     conquistas: [
         PERFIL_ITEM('fundacao', 'Primeira pedra', {
-            arte: 'medal_build'
+            arte: 'conquista_fundacao'
         }, {
             tipo: 'castelo',
             n: 2
         }),
         PERFIL_ITEM('estrada', 'Primeira marcha', {
-            arte: 'medal_map'
+            arte: 'conquista_estrada'
         }, {
             tipo: 'marchas',
             n: 1
         }),
         PERFIL_ITEM('vitoria', 'Primeira vitória', {
-            arte: 'medal_target'
+            arte: 'conquista_vitoria'
         }, {
             tipo: 'vitoria',
             n: 1
         }),
         PERFIL_ITEM('juramento', 'Juramento de aliança', {
-            arte: 'medal_alliance'
+            arte: 'conquista_juramento'
         }, {
             tipo: 'alianca',
             n: 1
         }),
         PERFIL_ITEM('hoste', 'Cem espadas', {
-            arte: 'medal_army'
+            arte: 'conquista_hoste'
         }, {
             tipo: 'soldados',
             n: 100
         }),
         PERFIL_ITEM('misericordia', 'Cuidar dos feridos', {
-            arte: 'item_medkit'
+            arte: 'conquista_misericordia'
         }, {
             tipo: 'curados',
             n: 25
         }),
         PERFIL_ITEM('saber', 'Portas da Academia', {
-            arte: 'medal_book'
+            arte: 'conquista_saber'
         }, {
             tipo: 'estudos',
             n: 5
         }),
         PERFIL_ITEM('baluarte', 'Muralha firme', {
-            arte: 'item_shield8'
+            arte: 'conquista_baluarte'
         }, {
             tipo: 'muralha',
             n: 8
         }),
         PERFIL_ITEM('burgo', 'Era do burgo', {
-            arte: 'medal_city'
+            arte: 'conquista_burgo'
         }, {
             tipo: 'castelo',
             n: 10
         }),
+        PERFIL_ITEM('rastro', 'Primeiro rastro', {
+            arte: 'medal_caca'
+        }, {
+            tipo: 'cacadas',
+            n: 1
+        }),
+        PERFIL_ITEM('batida', 'Cinquenta rastros', {
+            arte: 'medal_ataque'
+        }, {
+            tipo: 'cacadas',
+            n: 50
+        }),
+        PERFIL_ITEM('naturalista', 'Livro das criaturas', {
+            arte: 'fera_lobo'
+        }, {
+            tipo: 'bestiario',
+            n: 6
+        }),
+        PERFIL_ITEM('granito', 'Pele de granito', {
+            arte: 'gigante'
+        }, {
+            tipo: 'gigante',
+            n: 1
+        }),
+        PERFIL_ITEM('cinzas', 'Queda do Rei das Cinzas', {
+            arte: 'rei_orc'
+        }, {
+            tipo: 'reicinzas',
+            n: 1
+        }),
         PERFIL_ITEM('capital', 'A Coroa de Ferro', {
-            arte: 'medal_crown'
+            arte: 'conquista_capital'
         }, {
             tipo: 'capital',
             n: 1
@@ -16774,173 +18831,163 @@ function storyRepair(backup) {
     };
 }
 const BESTIARIO = {
-    versao: 1,
+    versao: 2,
     faccoes: {
         orcs: {
             nome: 'Tribos Orcs',
-            origem: 'As montanhas além do vale'
+            origem: 'Quando a Coroa se partiu, as guarnições da serra desceram para lutar entre si e deixaram os fortes vazios. Os clãs só precisaram atravessar a neve e acender o fogo.'
         },
         feras: {
             nome: 'Feras dos Ermos',
-            origem: 'Florestas sem guarda'
+            origem: 'Doze invernos sem caça nem guarda. Os lobos perderam o medo da estrada antes de nós perdermos o medo deles.'
+        },
+        ancestrais: {
+            nome: 'Antigos da serra',
+            origem: 'As velhas pedreiras cavaram fundo demais. O que dormia na rocha acordou com o barulho das nossas guerras.'
         }
     },
     tipos: [
         {
+            id: 'lobo',
+            faccao: 'feras',
+            nome: 'Lobo cinzento',
+            plural: 'lobos cinzentos',
+            tropa: 'lobos',
+            lema: 'Rápido, magro e nunca sozinho.',
+            saber: [
+                'Investe em linha reta. Infantaria de escudos fechados o segura.',
+                'O bando segue uma loba velha. Quando ela recua, todos recuam.',
+                'Caçam de madrugada, junto às plantações. Os fazendeiros aprenderam a dormir de lanterna acesa.'
+            ]
+        },
+        {
             id: 'batedor',
             faccao: 'orcs',
             nome: 'Batedor orc',
-            nivel: 1,
-            atributos: [
-                9,
-                5,
-                24,
-                1.6,
-                6
-            ],
-            comportamento: 'ronda'
+            plural: 'batedores orcs',
+            tropa: 'batedores',
+            lema: 'Conta as nossas fogueiras e volta para contar aos outros.',
+            saber: [
+                'Anda leve e luta mal. O perigo é o que ele viu antes de morrer.',
+                'Marca as árvores com três riscos. Um risco a mais significa ouro.',
+                'Foram os primeiros a descer a serra. Acharam os fortes abertos e a comida ainda no sal.'
+            ]
         },
         {
             id: 'guerreiro',
             faccao: 'orcs',
             nome: 'Guerreiro orc',
-            nivel: 2,
-            atributos: [
-                15,
-                9,
-                40,
-                1,
-                10
-            ],
-            comportamento: 'guarda'
+            plural: 'guerreiros orcs',
+            tropa: 'guerreiros',
+            lema: 'Machado de ferro ruim, braço de ferro bom.',
+            saber: [
+                'Linha fechada e lenta. Arqueiros fazem o estrago antes do encontro.',
+                'Cada cicatriz no peito é uma lua de serviço ao clã.',
+                'Não queima o que pretende morar. Por isso tantos fortes ainda estão de pé.'
+            ]
         },
         {
             id: 'arqueiro',
             faccao: 'orcs',
             nome: 'Atirador orc',
-            nivel: 2,
-            atributos: [
-                18,
-                5,
-                30,
-                1,
-                8
-            ],
-            comportamento: 'guarda'
+            plural: 'atiradores orcs',
+            tropa: 'atiradores',
+            lema: 'Flecha preta, pena de corvo.',
+            saber: [
+                'Sozinho é frágil. Cavalaria o alcança antes da terceira flecha.',
+                'Usa arco de teixo roubado das nossas torres de caça.',
+                'Dizem que não atira em sinos. Ninguém descobriu por quê.'
+            ]
         },
         {
             id: 'ogro',
             faccao: 'orcs',
             nome: 'Ogro de cerco',
-            nivel: 4,
-            atributos: [
-                34,
-                12,
-                160,
-                0.6,
-                30
-            ],
-            comportamento: 'cerco'
+            plural: 'ogros de cerco',
+            tropa: 'ogros',
+            lema: 'Não conhece porta. Conhece parede.',
+            saber: [
+                'Pesado e devagar. Ataque depressa, antes que ele escolha onde bater.',
+                'Os clãs o alimentam com metade de cada saque.',
+                'A brecha da nossa muralha norte tem a largura dos ombros de um deles.'
+            ]
         },
         {
             id: 'chefe',
             faccao: 'orcs',
             nome: 'Chefe de clã',
-            nivel: 5,
-            atributos: [
-                42,
-                20,
-                220,
-                1,
-                40
-            ],
-            comportamento: 'comando'
+            plural: 'chefes de clã',
+            tropa: 'guarda do clã',
+            lema: 'Usa coroa de osso e não ri dela.',
+            saber: [
+                'Traz de tudo na guarda. Leve um exército equilibrado.',
+                'Só manda enquanto vence. Cada chefe caído abre uma briga entre os clãs.',
+                'Todos juraram ao mesmo rei, no trono de cinzas. Nenhum o viu sem elmo.'
+            ]
         },
         {
-            id: 'lobo',
-            faccao: 'feras',
-            nome: 'Lobo cinzento',
-            nivel: 1,
-            atributos: [
-                11,
-                4,
-                22,
-                1.8,
-                4
-            ],
-            comportamento: 'caça'
+            id: 'gigante',
+            faccao: 'ancestrais',
+            nome: 'Gigante de granito',
+            plural: 'gigantes de granito',
+            tropa: 'pedras vivas',
+            lema: 'A montanha levantou para ver quem fazia tanto barulho.',
+            saber: [
+                'A primeira pele é pedra: máquinas de cerco ferem mais que lâminas.',
+                'Dorme quando o cansam. As feridas continuam abertas para o próximo assalto.',
+                'Nas pedreiras velhas há o contorno de um corpo deitado, do tamanho de uma aldeia.'
+            ]
+        },
+        {
+            id: 'rei',
+            faccao: 'orcs',
+            nome: 'Rei das Cinzas',
+            plural: 'reis das cinzas',
+            tropa: 'guarda das cinzas',
+            lema: 'Um fragmento da Coroa de Ferro arde na testa dele.',
+            saber: [
+                'Muda de guarda conforme sangra. Mude de tropa também.',
+                'Desce com a invasão e senta onde mais se queimou.',
+                'Diz-se que um dia guardou um forte do rei antigo, e que esperou um reforço que nunca veio.'
+            ]
         }
     ],
     acampamentos: [
         {
             id: 'posto',
             nome: 'Posto de batedores',
+            plural: 'postos de batedores',
             faccao: 'orcs',
-            dificuldade: 1,
-            tropas: {
-                batedor: 20
-            },
             regiao: 0,
-            desbloqueio: 4,
-            comportamento: 'foge quando cercado',
-            recompensas: {
-                wood100: 2,
-                xp20: 1
-            }
+            lema: 'Quatro estacas e olhos demais.',
+            tropa: 'batedores'
         },
         {
             id: 'toca',
             nome: 'Toca de lobos',
+            plural: 'tocas de lobos',
             faccao: 'feras',
-            dificuldade: 1,
-            tropas: {
-                lobo: 25
-            },
             regiao: 0,
-            desbloqueio: 4,
-            comportamento: 'ataca quem se aproxima',
-            recompensas: {
-                food100: 3
-            }
+            lema: 'O bando inteiro, e de barriga vazia.',
+            tropa: 'lobos'
         },
         {
             id: 'acampamento',
             nome: 'Acampamento de guerra',
+            plural: 'acampamentos de guerra',
             faccao: 'orcs',
-            dificuldade: 2,
-            tropas: {
-                guerreiro: 60,
-                arqueiro: 30
-            },
             regiao: 1,
-            desbloqueio: 8,
-            comportamento: 'saqueia caravanas',
-            recompensas: {
-                wood500: 1,
-                stone250: 1,
-                speed300: 2
-            }
+            lema: 'Saqueia caravanas e divide à noite.',
+            tropa: 'guerreiros'
         },
         {
             id: 'fortaleza',
             nome: 'Fortaleza ocupada',
+            plural: 'fortalezas ocupadas',
             faccao: 'orcs',
-            dificuldade: 4,
-            tropas: {
-                guerreiro: 200,
-                arqueiro: 120,
-                ogro: 6,
-                chefe: 1
-            },
             regiao: 2,
-            desbloqueio: 15,
-            comportamento: 'exige ataque conjunto',
-            recompensas: {
-                wood2500: 1,
-                iron625: 1,
-                speed3600: 1,
-                mat3: 2
-            }
+            lema: 'Muro nosso, bandeira deles.',
+            tropa: 'guarnição orc'
         }
     ]
 };
@@ -16980,6 +19027,16 @@ function conselhoPonto(w) {
     }
     return melhor;
 }
+function conselhoCaca(w) {
+    if (w.levels[0] < CACA.castelo || sum(w.army) < 40 || w.jobs.filter((j)=>j.p).length >= marchLimit(w) || !cacaComandante(w)) return null;
+    const l = monstrosPerto(w, w.base, 22).filter((m)=>!cacaBloqueio(w, m) && !cacaEspecie(m.e).encontro && !cacaEspecie(m.e).covil && cacaEspecie(m.e).vigor <= vigorLivre(w)).sort((a, b)=>distance(a.p, w.base) - distance(b.p, w.base) || a.n - b.n).slice(0, 4);
+    for (const m of l){
+        const a = w.army.map((n)=>Math.floor(n * Math.min(1, marchSize(w) / sum(w.army))));
+        if (sum(a) && cacaPrevia(w, w, m, a, activeFormation(a, 1)).dificuldade <= 1) return m;
+    }
+    return null;
+}
+const conselhoChefe = (w)=>w.levels[0] < CACA.castelo || sum(w.army) < 200 ? null : (w.cacadas?.chefes || []).find((c)=>c.vida > 0 && c.vai > w.t && cacaEspecie(c.e).castelo <= w.levels[0] && !c.golpes?.[0]);
 const CONSELHOS = [
     {
         id: 'ataque',
@@ -17002,6 +19059,46 @@ const CONSELHOS = [
         texto: (w, x)=>'Há uma coluna indo para o nosso ponto de ' + goods[tile(x.j.p).k].toLowerCase() + '. Chame a tropa de volta ou deixe que ela resista.',
         alvo: ()=>'marchas',
         acao: 'Ver marchas'
+    },
+    {
+        id: 'caca_estreia',
+        tema: 'Caçadas',
+        rosto: 'solene',
+        repeteMs: 864000000,
+        quando: (w)=>cacaTotal(w) ? null : conselhoCaca(w),
+        texto: (w, m)=>'Os batedores acharam rastro de ' + cacaNome(m.e).toLowerCase() + ' perto dos campos. É um bom começo: quem limpa a estrada volta a mandar nela.',
+        alvo: (w, m)=>'caca:' + m.p,
+        acao: 'Ver a criatura'
+    },
+    {
+        id: 'invasao',
+        tema: 'Caçadas',
+        rosto: 'preocupada',
+        repeteMs: 259200000,
+        quando: (w)=>w.levels[0] >= CACA.castelo && cacaTotal(w) > 0 && invasaoInfo(w.t).ativa,
+        texto: ()=>'Os clãs desceram a serra outra vez e fincaram covis à volta das cidades. Cada covil derrubado conta para a defesa do vale.',
+        alvo: ()=>'pavilhao:invasao',
+        acao: 'Ver invasão'
+    },
+    {
+        id: 'chefe',
+        tema: 'Caçadas',
+        rosto: 'preocupada',
+        repeteMs: 86400000,
+        quando: conselhoChefe,
+        texto: (w, c)=>cacaNome(c.e) + ' foi visto no vale. Ninguém o derruba sozinho; cada golpe nosso conta na partilha.',
+        alvo: ()=>'pavilhao:chefes',
+        acao: 'Ver chefe'
+    },
+    {
+        id: 'vigor',
+        tema: 'Caçadas',
+        rosto: 'determinada',
+        repeteMs: 43200000,
+        quando: (w)=>cacaTotal(w) && vigorLivre(w) >= VIGOR.maximo * .9 ? conselhoCaca(w) : null,
+        texto: (w, m)=>'A tropa está descansada e o vigor, quase cheio. Há rastro de ' + cacaNome(m.e).toLowerCase() + ', nível ' + m.n + ', a ' + Math.ceil(distance(m.p, w.base)) + ' casas daqui.',
+        alvo: (w, m)=>'caca:' + m.p,
+        acao: 'Ver a criatura'
     },
     {
         id: 'escudo',
@@ -17219,6 +19316,28 @@ const LENDAS = [
         id: 'l_tapete',
         de: 11,
         texto: 'Estenderam o tapete vermelho no pátio. Pisei nele com a bota suja e ninguém teve coragem de reclamar.'
+    },
+    {
+        id: 'l_clas',
+        de: 4,
+        ate: 12,
+        texto: 'Os orcs não tomaram os nossos fortes. Encontraram-nos vazios. Fomos nós que saímos primeiro, atrás de uma coroa.'
+    },
+    {
+        id: 'l_lobos',
+        de: 4,
+        ate: 14,
+        texto: 'Antes da guerra havia guardas de caça. Sem eles, os lobos aprenderam o caminho dos currais. Alguém precisa lembrá-los.'
+    },
+    {
+        id: 'l_granito',
+        de: 16,
+        texto: 'Meu avô dizia que a pedreira velha respirava. Achei que era conto, até ver a encosta se levantar e ir embora.'
+    },
+    {
+        id: 'l_cinzas',
+        de: 20,
+        texto: 'O Rei das Cinzas usa um pedaço da nossa Coroa. Servi com um capitão que tinha aquele mesmo andar. Prefiro não ter certeza.'
     },
     {
         id: 'l_coroa',
@@ -17703,6 +19822,42 @@ const AJUDA = [
             ]
     },
     {
+        id: 'cacadas',
+        titulo: 'Caçadas',
+        arte: 'medal_caca',
+        ir: 'pavilhao',
+        acao: 'Abrir pavilhão',
+        texto: ()=>[
+                'A partir do castelo ' + CACA.castelo + ', criaturas e bandos aparecem no mapa. Toque em uma delas: a tela mostra a guarda, a dificuldade, o vigor pedido e o que a vitória rende.',
+                'Combate não tem sorte: a prévia é a conta que vale. A criatura ferida continua ferida, e outra investida logo em seguida encontra menos gente.',
+                'Níveis mais altos ficam mais perto da serra e da capital. Os troféus viram materiais e itens no pavilhão.'
+            ]
+    },
+    {
+        id: 'vigor',
+        titulo: 'Vigor',
+        arte: 'medal_stamina',
+        ir: 'vigor',
+        acao: 'Ver vigor',
+        texto: ()=>[
+                'Só as caçadas gastam vigor. Ele volta sozinho, 1 ponto a cada ' + VIGOR.regeneraMs / 60000 + ' minutos, até ' + VIGOR.maximo + ', mesmo com o jogo fechado.',
+                'O vigor fica reservado durante a marcha e só é gasto quando a luta acontece. Se o alvo sumir ou você voltar antes, ele não é cobrado.',
+                'Poções passam do limite, até ' + VIGOR.teto + ', com ' + VIGOR.pocaoPorDia + ' pontos por dia.'
+            ]
+    },
+    {
+        id: 'chefes',
+        titulo: 'Chefes do reino',
+        arte: 'medal_trombeta',
+        ir: 'pavilhao:chefes',
+        acao: 'Ver chefes',
+        texto: ()=>[
+                'Gigantes e reis têm vida própria: o dano de cada assalto fica, e outros reinos também atacam.',
+                'O prêmio segue a parte do dano que cada um causou, com faixas iguais para todos. Quem dá o último golpe não ganha mais por isso.',
+                'Você pode reunir aliados para um assalto conjunto. O resultado e a partilha chegam pelo correio quando o encontro termina.'
+            ]
+    },
+    {
         id: 'pesquisa',
         titulo: 'Pesquisa',
         arte: 'medal_book',
@@ -17821,6 +19976,7 @@ function valid(s, bot = false) {
     if (s.vip !== undefined && (rival || !validVip(s.vip))) return false;
     if (s.post !== undefined && (rival || !validPost(s.post))) return false;
     if (s.avisoEscudo !== undefined && !Number.isSafeInteger(s.avisoEscudo)) return false;
+    if (!Array.isArray(s.jobs) || !validVigor(s) || !validCaca(s) || !bot && !validCacadas(s)) return false;
     try {
         const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
         if (!s || !Array.isArray(s.bots) || s.bots.length !== (bot ? 0 : 12) || !s.bots.every((b)=>valid(b, true) && b.next > s.t)) return false;

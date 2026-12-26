@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.66.0**, versionCode **69**.
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.67.0**, versionCode **70**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -47,16 +47,19 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Comandos: `decide()` valida, aplica numa cópia e devolve recibo | `commands.ts` |
 | Gravação no aparelho e recuperação | `gateway.ts`, `recovery.ts` |
 | Cidade: planta, lotes, ruas, desenho | `assets/cidade/plano.py` → `plano.ts`; `lotes.ts`; `ruas.ts`; `cidade.js` |
-| Arte de prédios | `catalogo-arte.js` (fonte única: estágios, etapas de obra, âncora, escala); castelo, muralha e farol em `sprites.js`; fontes Blender em `assets/arquitetura/blender`; `arte-fora.cjs` |
+| Arte de prédios | `catalogo-arte.js` (fonte única: estágios, etapas de obra, âncora, escala); muralha e farol em `sprites.js`; fontes Blender em `assets/arquitetura/blender`; `arte-fora.cjs` |
+| Castelo 1–40 (cidade, prévia e mapa) | `castelo-arte.js`: receita de peças `cast_*` por nível, montada na hora; peças em `assets/castelo/frames` |
 | Vida e luz da cidade | `vida.js` (fumaça, brasas, copas, folhas, ofícios; níveis em `VIDA`), `assets/cidade/luz.py` → ladrilhos e `cidade-copas.js` |
 | Onde a construção nova entra | `lotes.ts` (`URBANISMO`, `clusterScore`, `suggestParcel`); nunca move o que já existe |
 | Etapas da cidade (ruína → restaurada) | `ETAPAS_CIDADE`/`cityStage` em `cidade.js`; ladrilhos `cidade_e{0,1,2}_*` de `assets/cidade/etapas.py` + `etapas-ladrilhos.py`; salão em ruínas `assets/fortaleza/ruina.py` |
 | Mover construção (toque longo) | `placement.js` (grade e gesto), comando `relocate` |
 | Coleta com permanência e disputa de pontos | `coleta.ts` (regras em `RULES.coleta`), `coleta-ui.js` |
+| Vigor (stamina) | `vigor.ts` (regras em `RULES.vigor`), indicador e painel em `cacada-ui.js` |
+| Caçadas, chefes, invasão, contratos | `cacadas.ts` (regras em `RULES.cacadas`), luta em `cacada-arte.js`, telas em `cacada-ui.js`, `relevo.ts` gerado por `ferramentas/relevo.cjs` (onde criatura cabe) |
 | Requisitos do castelo | `RULES.castelo.requisitos` → `castleNeeds` (`economy.ts`), `requisitos-ui.js` |
 | Agenda de obras (melhorias pagas que começam sozinhas) | `agenda.ts` (regras em `RULES.obras`), cartão e lista em `operations-ui.js` |
 | Troca e caravana do Mercado | `structures.ts` (`trocaPlano`, regras em `RULES.mercado`), `structures-ui.js` |
-| Simulador de jogador casual e ativo (1 a 180 dias) | `ferramentas/progressao.js` |
+| Simulador de jogador casual, ativo e intensivo (1 a 180 dias) | `ferramentas/progressao.js` |
 | Conselhos de Sir Aldric | `conselheiro.ts` (o que dizer e quando), balão em `story-ui.js` |
 | Sons | `sons.js` (toca), `sons-dados.js` (gerado), `assets/sons/montar.py` + `catalogo.json` (licença de cada arquivo) |
 | Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js` |
@@ -92,5 +95,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.66.0.md` · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.67.0.md` · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

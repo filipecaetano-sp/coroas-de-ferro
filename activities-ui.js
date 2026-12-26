@@ -7,9 +7,11 @@ function activityUI(){
       end=weekly?((a.week+1)*7-3)*day:(a.day+1)*day
     const bar=(current,target)=>'<progress value="'+Math.min(current,target)+'" max="'+target+'"></progress>'
     const number=n=>n.toLocaleString('pt-BR')
+    const caca=cacaLiberada()?(v=>listAction('medal_trombeta',v.ativa?'Invasão orc em curso':'Pavilhão de caça',v.ativa?'Termina em '+secs(v.fim-s.t):cacaProntas(s)?cacaProntas(s)+' recompensas prontas':'Contratos, chefes e bestiário',"pavilhaoUI('"+(v.ativa?'invasao':'contratos')+"')"))(invasaoInfo(s.t)):''
     return ['Eventos',
+      caca+
       '<div class="catalog-filters activity-tabs">'+btn('Tarefas diárias',"eventTab('daily')",weekly?'':'active')+btn('Evento semanal',"eventTab('weekly')",weekly?'active':'')+'</div>'+
-      '<div class="activity-hero">'+portrait(weekly?event.art:'hud_event','activity-hero-art')+'<div><small>'+(weekly?'Evento da semana':'Atividades do dia')+'</small><strong>'+esc(weekly?event.title:'Jornada diária')+'</strong><small>Renova em <b data-clock="'+end+'">'+secs(end-s.t)+'</b></small></div></div>'+
+      '<div class="activity-hero'+(weekly?' cena':'')+'">'+portrait(weekly?event.art:'hud_event','activity-hero-art')+'<div><small>'+(weekly?'Evento da semana':'Atividades do dia')+'</small><strong>'+esc(weekly?event.title:'Jornada diária')+'</strong><small>Renova em <b data-clock="'+end+'">'+secs(end-s.t)+'</b></small></div></div>'+
       '<div class="activity-progress"><b>'+number(score)+' / '+number(steps[2])+(weekly?'':' pontos')+'</b>'+bar(score,steps[2])+'<small>'+esc(weekly?event.detail:'Objetivos ajustados ao castelo no início do período. Conclua atividades e resgate as recompensas.')+'</small></div>'+
       '<h3 class="subheading">Recompensas</h3>'+
       '<div class="activity-prizes">'+steps.map((goal,i)=>{
