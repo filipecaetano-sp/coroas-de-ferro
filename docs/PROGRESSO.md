@@ -1,5 +1,20 @@
 # Progresso do plano mestre
 
+## Auditoria, correções e progressão de longo prazo (2026-12-26, 0.66.0, versionCode 69)
+- **Economia:** curva própria de custo e tempo, estoque dos pontos por recurso e nível, tudo em tabelas ajustáveis; simulação de jogador casual e ativo em `ferramentas/progressao.js` (`BALANCEAMENTO.md`).
+- **Agenda de obras** (`agenda.ts`): com as filas ocupadas, a próxima melhoria fica paga e começa sozinha, também com o jogo fechado.
+- **Troca no Mercado:** madeira e comida paradas viram pedra e ferro, com taxa e limite por dia; vale igual para os rivais.
+- **VIP sem pagar:** o terceiro baú do dia e da semana renova a ativação, que antes vencia no dia 30 sem volta.
+- **Coleta:** o relatório oferece mandar de novo ao mesmo ponto. **Saque:** o mesmo rival espera 3 dias depois de vencer.
+- **Corrigido no motor:** forja que terminava com o arsenal cheio parava o tempo do reino; fila de forja ilegível era aceita; recuperação perdia os materiais da forja; conquista de ponto não contava como
+  batalha; os dois lados recebiam cartas contraditórias quando todos morriam; sobrevivente voltava com mais carga do que aguenta; campo apagado por um comando continuava até reabrir; relógio parava quando
+  o aparelho recusava guardar preferências.
+- **Corrigido nas telas:** Livro do reinado e cartão de capítulo concluído não abriam desde a 0.64.0; ajuda sobre o Armazém; botão quebrado em duas linhas; diálogo do sistema na tela do desenvolvedor.
+- **Corrigido no servidor local:** comandos de narrativa, perfil, VIP e correio recusados; contas além da primeira sem ficha própria; ponto ocupado e ataque a caminho invisíveis; recibos sem limite.
+- **Desempenho do motor:** retorno depois de 30 dias cerca de 25% mais rápido, com o mesmo resultado.
+- Regras `2026-12-26.2`. Save: `schema` 3, lotes iguais, campos novos opcionais (`SAVES.md`).
+- Testes e medições em `TESTES_0.66.0.md`. Não testado: aparelho real, áudio ouvido por alguém, multiplayer online. APK não gerado.
+
 ## Reconstrução do reino, coleta com permanência e disputa de pontos (2026-12-26, 0.65.0, versionCode 68)
 - **Cadastro:** Governador à esquerda (inicial) e Governadora à direita; tratamento automático, sem botão; prévia do brasão e do estandarte no espaço liberado.
 - **GRÁTIS:** selo de 32 px preso ao prédio com toque de 48 px; vale também para treinamento, só com VIP ativo. Regra por fila em `RULES.gratis.filas`; a tela diz por que não vale.

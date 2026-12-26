@@ -76,12 +76,39 @@ const passo=nome=>{ok.push(nome);console.log('ok ·',nome)}
     assert.ok((await cmd(1,'useItem',{item:'royal',n:1})).error)
     passo('uso duplicado de item consome uma vez')
 
+    // Toda conta tem tutorial, identidade, VIP e correio próprios
+    for(const c of [1,2,3]){
+      const s=await state(c);assert.ok(s.story&&s.perfil&&s.vip,'ficha pessoal da conta '+c)
+      assert.ok(!s.bots.some(b=>b.story||b.vip||b.post||b.perfil?.faixa),'nada pessoal de outra conta')
+    }
+    for(let k=0;k<4;k++)await adm(1,'resource',{i:k,n:100000})
+    const vAg=await state(1),predios=vAg.levels.map((l,i)=>l>0&&i>0&&l<14?i:-1).filter(i=>i>=0)
+    for(const i of predios)if(!(await cmd(1,'build',{i})).error&&(await state(1)).jobs.filter(j=>j.kind==='build').length>=2)break
+    let marcou=false;for(const i of predios)if(!(await cmd(1,'agenda',{i})).error){marcou=true;break}
+    assert.ok(marcou,'agenda aceita pelo servidor');const comAgenda=await state(1);assert.equal(comAgenda.agenda.length,1)
+    const [canA,canB]=await Promise.all([0,1].map(()=>order(1,'agendaCancelar',{i:comAgenda.agenda[0].id}))).then(cs=>Promise.all(cs.map(c=>post(1,c))))
+    assert.equal([canA,canB].filter(r=>!r.error).length,1,'cancelar duas vezes devolve uma só')
+    assert.equal((await state(1)).agenda,undefined)
+    const tr=(await state(1)).r.slice();await must(1,'troca',{i:0,para:1,n:1000});const td=(await state(1)).r
+    assert.ok(tr[0]-td[0]>900&&td[1]-tr[1]>500&&td[1]-tr[1]<1000,'troca com taxa '+tr+' → '+td)
+    assert.equal((await cmd(1,'troca',{i:0,para:0,n:10})).error,'INVALID');assert.ok((await cmd(1,'troca',{i:0,para:1,n:1e15})).error)
+    passo('contas com ficha própria, agenda de obras e troca no Mercado validadas pelo servidor')
+
     // Vários jogadores coletando o mesmo ponto
     let ponto
     for(let d=2;d<40&&!ponto;d++)for(let x=core.home[0]-d;x<=core.home[0]+d;x++){const p=[x,core.home[1]+d];if(core.tile(p).k===0){ponto=p;break}}
     const antes=[];for(let i=0;i<N;i++)antes.push((await state(i)).r[0])
     const coletas=await Promise.all([0,1,2,3].map(a=>cmd(a,'march',{p:ponto,a:[300,0,0,0],action:'gather'})))
     assert.ok(coletas.every(r=>!r.error),JSON.stringify(coletas.map(r=>r.error)))
+    // Enquanto as tropas trabalham, os outros veem quem ocupa o ponto, sem tropas nem carga.
+    let ocupantes=0
+    for(let m=0;m<12&&!ocupantes;m++){
+      await avancar(1)
+      for(let i=0;i<N;i++){const s=await state(i);if(s.jobs.some(j=>j.kind==='hold'&&j.action==='gather'))continue
+        for(const b of s.bots)for(const j of b.jobs)if(j.kind==='hold'&&j.action==='gather'&&String(j.p)===String(ponto)){ocupantes++;assert.equal(core.sum(j.a)+core.sum(j.loot),0,'tropa e carga alheias ficam ocultas');assert.equal(j.workers,undefined)}}
+    }
+    assert.ok(ocupantes>0,'o ponto ocupado aparece para os outros jogadores')
+    passo('ponto de coleta ocupado é visível aos outros, sem revelar tropas nem carga')
     await avancar(60)
     let trazido=0
     for(let i=0;i<N;i++){const s=await state(i);assert.equal(s.jobs.filter(j=>j.p).length,0);trazido+=s.mail.filter(m=>m.action==='gather'&&m.title==='Retorno à cidade').reduce((n,m)=>n+(m.loot?.[0]||0),0)}
@@ -291,6 +318,16 @@ const passo=nome=>{ok.push(nome);console.log('ok ·',nome)}
     assert.deepEqual(await post(1,recibo),resposta,'recibo sobrevive à queda')
     await avancar(90);for(let i=0;i<N;i++)assert.ok(await state(i))
     passo('queda forçada: entidades, marchas e recibos recuperados')
+
+    // Recibos: tamanho fixo por conta, só o resumo do pedido, e o mais recente continua valendo
+    {
+      for(let n=0;n<700;n+=20)await Promise.all(Array.from({length:20},()=>post(3,{worldId:'vale-01',commandId:crypto.randomUUID(),expectedVersion:-1,type:'fav',payload:{p:[1,1]}})))
+      const ultimo=await order(3,'fav',{p:[17,17]}),rr=await post(3,ultimo);assert.deepEqual(await post(3,ultimo),rr)
+      const {DatabaseSync}=require('node:sqlite'),base=new DatabaseSync(env.REALM_DB,{readOnly:true})
+      const n=base.prepare('SELECT COUNT(*) n FROM receipts WHERE actor=3').get().n,maior=base.prepare('SELECT MAX(LENGTH(body)) n FROM receipts').get().n;base.close()
+      assert.ok(n<=512+64,'recibos guardados: '+n);assert.ok(maior<=60,'resumo do pedido: '+maior)
+      passo('recibos limitados ('+n+' guardados após mais de 700 comandos)')
+    }
 
     // Telemetria: lida do banco, sem interface e sem nomes de jogadores
     const met=JSON.parse(require('node:child_process').execFileSync('node',[path.join(root,'lab/metricas.cjs'),env.REALM_DB],{encoding:'utf8'}))

@@ -1,5 +1,5 @@
 """Reconstrução do reino no navegador: mover construções segurando o dedo, coleta com permanência e disputa de ponto, requisitos do
-castelo, sons e etapas visuais da cidade. Uso: python3 reino-test.py [mover|coleta|requisitos|sons|etapas|gratis|todos]
+castelo, sons e etapas visuais da cidade. Uso: python3 reino-test.py [mover|coleta|requisitos|sons|etapas|gratis|agenda|todos]
 'todos' roda três partes por vez. CAPTURAS=pasta guarda as telas."""
 import json,os,pathlib,subprocess,sys
 from playwright.sync_api import sync_playwright
@@ -143,7 +143,35 @@ def gratis(pl):
     else:ok('estado de VIP inativo montado',False,j.ev('JSON.stringify(s.vip)'))
     j.fim()
 
-PARTES={f.__name__:f for f in [mover,coleta,requisitos,sons,etapas,gratis]};alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
+# Agenda de obras, troca no Mercado, relatório que manda a coluna de volta e Livro do reinado com capítulo aberto.
+def agenda(pl):
+    j=Jogo(pl);j.estado(BASE.replace('w.levels[0]=9;','w.levels[0]=12;w.levels[MERCADO]=8;').replace('w.r=[90000,90000,30000,9000]','w.r=[900000,1900000,60000,9000]'))
+    toca=lambda sel:(j.p.locator(sel).first.scroll_into_view_if_needed(),j.dorme(120),j.p.locator(sel).first.tap())
+    for i in (1,5):
+        if j.ev('!!freeBuildQueue(s)'):j.ev(f"cmd('build',{{i:{i}}})");j.ate(f"s.jobs.some(x=>x.kind==='build'&&x.i==={i})")
+    ok('filas ocupadas',j.ev('!freeBuildQueue(s)'));j.ev('closeAll();void buildingUI(4)');r=j.ev('s.r.slice()');toca('.agenda-cartao .go')
+    ok('obra agendada e paga uma vez',j.ate('agendaDe(s).length===1') and j.ev('s.r[0]')<r[0],j.ev('JSON.stringify([s.agenda,s.r])'));j.foto('agenda-1')
+    ok('painel mostra o próximo nível',j.ate("/Na agenda: nível 9/.test(document.querySelector('.agenda-cartao')?.innerText)"),j.ev("document.querySelector('.agenda-cartao')?.innerText"))
+    # Fechar e reabrir com a fila já terminada: a obra agendada começou sozinha.
+    j.estado("w=>{for(const x of w.jobs)if(x.kind==='build')x.end=w.t+1}");ok('começa sozinha com o jogo fechado',j.ate("!s.agenda&&s.jobs.some(x=>x.kind==='build'&&x.i===4&&x.agendada)"),j.ev('JSON.stringify([s.agenda,s.jobs])'))
+    for i in (2,3):
+        if j.ev('!!freeBuildQueue(s)'):j.ev(f"cmd('build',{{i:{i}}})");j.dorme(400)
+    j.ev("cmd('agenda',{i:8})");ok('segundo pedido',j.ate('agendaDe(s).length===1'),j.ev('JSON.stringify([s.jobs.map(x=>x.i),agendaPlano(s,8).erro])'));r=j.ev('s.r.slice()');c=j.ev('s.agenda[0].cost.slice()')
+    j.ev('closeAll();void queueCenter()');toca('.agenda-item button');j.p.wait_for_selector('.pergunta');j.foto('agenda-2');toca('.pergunta [data-sim]')
+    ok('retirar devolve 80%',j.ate('!s.agenda') and all(abs(x-y-int(k*.8))<=y*.02+2 for x,y,k in zip(j.ev('s.r.slice()'),r,c)),[r,c,j.ev('s.r.slice()')])
+    # Troca: toca no recurso, arrasta a quantia, confirma; o limite do dia cai e a escolha volta a zero.
+    j.ev('closeAll();void buildingUI(MERCADO)');j.dorme(300);r=j.ev('s.r.slice()');j.p.locator('.troca-fila').nth(1).locator('button').nth(2).tap();j.dorme(150)
+    j.ev("()=>{const x=document.querySelector('#trocaN');x.value=x.max/2;x.dispatchEvent(new Event('input'))}");esperado=j.ev('trocaPlano(s,trocaEscolha.de,2,trocaEscolha.n).recebe');lim=j.ev('trocaInfo(s).restante');toca('#trocaEnviar')
+    ok('troca entrega o que a tela prometeu',j.ate(f'trocaInfo(s).restante<{lim}') and 0<=j.ev('s.r[2]')-r[2]-esperado<=60,[r,j.ev('s.r.slice()'),esperado]);j.dorme(400);ok('botão volta a pedir quantia',j.ev("document.querySelector('#trocaEnviar').disabled"));j.foto('troca')
+    # Relatório de coleta: mandar de novo ao mesmo ponto.
+    j.estado('w=>{w.jobs=[];'+PONTOS+";w.used={};act(w,'march',{p:pt[0],a:[60,0,0,0],action:'gather'},w);simulate(w,w.t+3*3600000);w.savedAt=w.t}");j.ev("()=>{closeAll();detail(s.mail.findIndex(m=>m.action==='gather'))}")
+    ok('relatório oferece coletar de novo',j.ate("[...document.querySelectorAll('aside .go')].some(b=>/Coletar aqui de novo/.test(b.textContent))"),j.ev("document.querySelector('aside').innerText.slice(0,200)"));j.p.locator('aside .go',has_text='Coletar aqui de novo').tap();ok('abre a escolha de tropa no mesmo ponto',j.ate("!!document.querySelector('#estimate')"))
+    # Livro do reinado e cartão do capítulo: quebravam desde a 0.64 ao ler o prêmio VIP.
+    j.ev('()=>{closeAll();livroUI()}');ok('Livro do reinado abre com capítulo liberado',j.ate("document.querySelectorAll('.lv-cap.atual,.lv-cap.pronto').length>0"));j.foto('livro')
+    j.ev('()=>{closeAll();storyConclusion(0)}');ok('cartão de capítulo concluído aparece com o prêmio VIP',j.ate("/VIP/.test(document.querySelector('#conclusao')?.innerText||'')"),j.ev("document.querySelector('#conclusao')?.innerText"));j.foto('capitulo')
+    j.fim()
+
+PARTES={f.__name__:f for f in [mover,coleta,requisitos,sons,etapas,gratis,agenda]};alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
 if alvo=='todos':
     fila=list(PARTES);vivos=[];erro=0
     while fila or vivos:

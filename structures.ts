@@ -34,6 +34,27 @@ function marketInfo(s){
   const enviado=r&&r.sentDay===d?r.sent:0
   return {nivel:l,capacidade,taxa:Math.max(m.taxaMinima,m.taxaInicial-m.taxaPorNivel*l),limiteDia:limite,enviadoHoje:enviado,restante:Math.max(0,limite-enviado)}
 }
+// Troca de recursos: quanto rende, com que taxa e quanto ainda cabe hoje. A tela e o comando usam a mesma conta.
+function trocaInfo(s){
+  const m=RULES.mercado.troca,l=s.levels[MERCADO]||0,d=gameDay(s.t),r=s.region.market,limite=m.limitePorNivel*l*l
+  return {nivel:l,taxa:Math.max(m.taxaMinima,m.taxaInicial-m.taxaPorNivel*l),limite,restante:Math.max(0,limite-(r&&r.swapDay===d?r.swap:0))}
+}
+function trocaPlano(s,de,para,n){
+  const m=RULES.mercado.troca,i=trocaInfo(s),valor=n*m.valor[de]
+  return {...i,valor,recebe:Math.floor(valor*(1-i.taxa)/m.valor[para]),maximo:Math.min(s.r[de],Math.floor(i.restante/m.valor[de]))}
+}
+function trocar(s,de,para,n){
+  check(Number.isInteger(de)&&Number.isInteger(para)&&de>=0&&de<4&&para>=0&&para<4&&de!==para&&Number.isSafeInteger(n)&&n>0,'INVALID')
+  check(s.levels[MERCADO]>0,'REQUIREMENT')
+  check(n<=s.r[de],'INSUFFICIENT_RESOURCES')
+  const p=trocaPlano(s,de,para,n)
+  check(p.valor<=p.restante,'MARKET_LIMIT')
+  check(p.recebe>0,'INVALID')
+  const paga=zero(),ganha=zero();paga[de]=-n;ganha[para]=p.recebe
+  book(s,paga,'Mercado · troca')
+  s.region.market={...(s.region.market||{}),swapDay:gameDay(s.t),swap:p.limite-p.restante+p.valor}
+  credit(s,ganha,'Mercado · troca')
+}
 function receiveLimit(s){
   const d=gameDay(s.t),r=s.region.market,limite=RULES.mercado.recebimentoPorCastelo*s.levels[0]**2
   return Math.max(0,limite-(r&&r.recvDay===d?r.recv:0))
@@ -303,8 +324,9 @@ function wishPaid(s){
   s.well={...info.uso,paid:info.uso.paid+1,total:n+1}
   modifyItem(s,id,1);if(extra)modifyItem(s,extra,1)
 }
-function structureOrder(w,s,type,{i,n,a,p,formation=0,post=0,confirm=false}){
+function structureOrder(w,s,type,{i,n,a,p,para,formation=0,post=0,confirm=false}:any){
   if(type==='send')sendResources(w,s,p,a)
+  else if(type==='troca')trocar(s,i,para,n)
   else if(type==='rallyStart')startRally(w,s,p,a,n,formation,post,confirm===true)
   else if(type==='rallyJoin')joinRally(w,s,p,a)
   else if(type==='rallyCancel')cancelRally(w,s)

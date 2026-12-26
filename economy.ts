@@ -27,7 +27,7 @@ for(const t of [5,1,6,7,3,16])for(let u=2;u<=UNIT_UNLOCKS[t].length;u++)addSlot(
 UNLOCKS[6].nivel=10;UNLOCKS[7].nivel=15;UNLOCKS[3].nivel=2
 // Estruturas do reino: cada uma é um tipo próprio (o id do tipo é o próprio lote).
 function addType(nome,nivel,funcao){const i=names.length;slotType.push(i);slotUnit.push(1);names.push(nome);costs.push([0,0,0,0,30,nivel]);UNLOCKS.push({nivel,funcao});return i}
-const MERCADO=addType('Mercado',5,'Envia recursos a aliados.')
+const MERCADO=addType('Mercado',5,'Troca recursos e os envia a aliados.')
 const SALAO=addType('Salão de Guerra',8,'Organiza ataques conjuntos da aliança.')
 const FERRARIA=addType('Ferraria',4,'Forja e aprimora equipamentos.')
 const TAVERNA=addType('Taverna',3,'Oferece contratos diários.')
@@ -130,8 +130,9 @@ const TABLES=Object.fromEntries(Object.entries(COK).map(([k,d]:any)=>[k,Object.f
 
 // ---------- BALANCE (decisões de Coroas, não são dados do CoK) ----------
 const BALANCE=Object.freeze({
-  // início acessível até o castelo 8, subindo até o valor cheio
-  time:{8:.08,12:.35,16:.6,30:.6,40:.45}, cost:{8:.12,12:.15,16:.16,20:.13,25:.09,30:.065,40:.04},
+  // Tempo: cresce aos poucos desde o castelo 5. Custo: medido com ferramentas/progressao.js para que a obra, e não a
+  // espera por recurso, seja o ritmo normal do meio do jogo.
+  time:{4:.08,6:.14,8:.24,10:.36,12:.48,16:.6,30:.6,40:.45}, cost:{8:.12,12:.115,16:.105,20:.1,25:.085,30:.065,40:.04},
   upkeep:[1,1,2,2],          // comida por soldado/hora (sem fonte: estimado)
   hoursStored:10,            // produção acumulada: 10 horas (fonte)
 })
@@ -141,12 +142,14 @@ function ramp(o,l){
   for(let i=1;i<k.length;i++)if(l<=k[i])return o[k[i-1]]+(o[k[i]]-o[k[i-1]])*(l-k[i-1])/(k[i]-k[i-1])
   return o[k[k.length-1]]
 }
+// Fatores por nível, calculados uma vez: o custo de cada obra é consultado milhares de vezes por dia simulado.
+const FATOR_CUSTO=Array.from({length:MAX_LEVEL+1},(_,l)=>ramp(BALANCE.cost,l)),FATOR_TEMPO=Array.from({length:MAX_LEVEL+1},(_,l)=>ramp(BALANCE.time,l))
 // Custo e tempo para chegar ao nível "l" de um tipo.
 function levelCost(t,l){
-  const d=TABLES[TABLE_OF[t]],f=ramp(BALANCE.cost,l),n=c=>Math.round(d[c].v[l]*f)
+  const d=TABLES[TABLE_OF[t]],f=FATOR_CUSTO[l]??ramp(BALANCE.cost,l),n=c=>Math.round(d[c].v[l]*f)
   // Primeiro nível de fazenda e serraria é gratuito: nunca existe beco sem produção.
   const livre=l===1&&(t===1||t===5)
-  return {cost:livre?[0,0,0,0]:[n('w'),n('f'),n('p'),n('m')],sec:Math.max(2,Math.round(d.t.v[l]*ramp(BALANCE.time,l))),
+  return {cost:livre?[0,0,0,0]:[n('w'),n('f'),n('p'),n('m')],sec:Math.max(2,Math.round(d.t.v[l]*(FATOR_TEMPO[l]??ramp(BALANCE.time,l)))),
     confirmed:!(t>=9&&t<=11)&&['w','f','p','m'].every(c=>!d[c].v[l]||d[c].ok[l]),timeConfirmed:!(t>=9&&t<=11)&&!!d.t.ok[l]}
 }
 // Requisitos do castelo: tabela própria em RULES.castelo.requisitos (o servidor pode trocá-la sem mexer no motor).

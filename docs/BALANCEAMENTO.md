@@ -1,4 +1,4 @@
-# Balanceamento e escala (regras 2026-12-26.1)
+# Balanceamento e escala (regras 2026-12-26.2)
 As seções estão em ordem cronológica; quando divergirem, vale a mais recente e, acima dela, `rules.ts`.
 
 **0.60.0:** sem mudança de números. Com 48 lotes (eram 66), a partida simulada de fila única chega ao castelo 25 em 413 dias
@@ -148,18 +148,18 @@ capacidade de servidor.
 | 9 | 46.000 | 18 | 10% |
 | 10 | 65.000 | 20 | 12% |
 
-Pontos: presença 10 por dia, semana completa 40, capítulos 20/30/40/50/60 (200 no total). Teto gratuito perto de 5.900 por ano.
+Pontos: presença 10 por dia, dia completo 10 (+12 h de ativação, 0.66.0), semana completa 40 (+48 h), capítulos 20/30/40/50/60 (200 no total). Teto gratuito perto de 9.600 por ano.
 
 Simulação de presença (`cat core.js ferramentas/simular-vip.js | node`; pontos e nível):
 
-| Perfil | 30 dias | 90 dias | 180 dias | 365 dias |
-|---|---|---|---|---|
-| Assíduo | 550 · VIP 2 | 1.520 · VIP 3 | 3.000 · VIP 3 | 5.930 · VIP 4 |
-| Regular | 300 · VIP 1 | 850 · VIP 2 | 1.650 · VIP 3 | 3.330 · VIP 3 |
-| Casual | 100 · VIP 1 | 300 · VIP 1 | 590 · VIP 2 | 1.180 · VIP 2 |
+| Perfil | 30 dias | 90 dias | 180 dias | 365 dias | Dias com VIP ativo em 1 ano |
+|---|---|---|---|---|---|
+| Assíduo (todo dia, 90% dos dias completos) | 820 · VIP 2 | 2.330 · VIP 3 | 4.620 · VIP 4 | 9.210 · VIP 5 | 96% |
+| Regular (4 dias por semana, metade completos) | 380 · VIP 1 | 1.110 · VIP 2 | 2.160 · VIP 3 | 4.370 · VIP 4 | 43% |
+| Casual (fim de semana, metade completos) | 140 · VIP 1 | 420 · VIP 1 | 840 · VIP 2 | 1.700 · VIP 3 | 22% |
 
-Na 0.62.0 o mesmo sistema levava um jogador ao VIP 5 em 7 dias, porque missões e metas pagavam pontos. Os níveis 5 a 10 ficam fora do
-alcance só com as fontes de hoje: são espaço para fontes futuras (eventos), não uma promessa. Referência do gênero (guias públicos de Rise of
+Na 0.62.0 o mesmo sistema levava um jogador ao VIP 5 em 7 dias, porque missões e metas pagavam pontos. Os níveis 6 a 10 ficam fora do
+alcance do primeiro ano só com as fontes de hoje: são espaço para fontes futuras (eventos), não uma promessa. Referência do gênero (guias públicos de Rise of
 Kingdoms, Evony e March of Empires): nível permanente separado do tempo de ativação e pontos diários pequenos. Valores de Clash of Kings e
 Lords Mobile não foram confirmados.
 
@@ -180,3 +180,55 @@ fila única chega ao 40 em 4.898 dias (limite do teste: 5.475).
 
 **Treino grátis:** mesmo tempo do nível VIP (5 a 20 min), só com a ativação em vigor. Lotes pequenos terminam na hora; o limite do lote (40% da capacidade) e o custo não mudaram,
 então o ganho é de tempo, nunca de tropa ou recurso.
+
+## Progressão de longo prazo (0.66.0, regras 2026-12-26.2; estimativas próprias)
+Todos os números abaixo são **nossos**, escolhidos por simulação. Nenhum foi copiado de outro jogo.
+
+**O que a auditoria mostrou na 0.65.0** (`ferramentas/progressao.js`, mesmo roteiro): a cidade parava por falta de pedra (36 das visitas do casual em 60 dias) enquanto mais de 13 milhões
+de comida ficavam sem uso; o VIP vencia no dia 30 e não voltava; as filas ficavam vazias entre uma visita e outra.
+
+| O que mudou | Onde ajustar | Valor |
+|---|---|---|
+| Custo por nível de construção | `economy.ts`, tabela `cost` | 0,12 no 8 · 0,115 no 12 · 0,105 no 16 · 0,10 no 20 · 0,085 no 25 · 0,065 no 30 · 0,04 no 40 |
+| Tempo por nível | `economy.ts`, tabela `time` | 0,08 no 4 · 0,14 no 6 · 0,24 no 8 · 0,36 no 10 · 0,48 no 12 · 0,6 do 16 ao 30 · 0,45 no 40 |
+| Estoque dos pontos do mapa | `RULES.mundo.estoque` | por recurso e nível; pedra e ferro crescem menos que madeira e comida |
+| Troca no Mercado | `RULES.mercado.troca` | valor 1/1/6/12, taxa de 35% a 10%, limite diário 1.200 × nível² |
+| Agenda de obras | `RULES.obras` | castelo 4, 2 pedidos (3 com VIP ativo) |
+| Renovação do VIP | `RULES.vip.fontes` | dia completo 12 h, semana completa 48 h |
+| Saque repetido pelo mesmo rival | `RULES.ia.saciadoMs` | 3 dias depois de um saque vencido |
+
+Custo e tempo crescem a cada nível em todas as construções (conferido do 1 ao 40). Obras já em andamento guardam o prazo antigo.
+
+**Premissas dos dois perfis.** Casual: 2 visitas por dia de 7 min, falta 1 dia em cada 7, primeira visita de 25 min. Ativo: 7 visitas de 12 min, falta 1 dia em cada 30, primeira visita de 75 min.
+Sem compras e sem recurso de graça. Os dois recolhem, constroem, pesquisam, treinam, coletam no mapa, vencem acampamentos, trocam no Mercado e recebem prêmios. São os mesmos comandos da tela.
+
+Semente 1 (as sementes 2 e 3 dão os mesmos castelos, com um nível a mais no primeiro dia do casual, soma de níveis até 6% e poder até 16% diferentes):
+
+| Dia | Casual: castelo · soma de níveis · poder | Ativo: castelo · soma de níveis · poder | Rivais: menor, mediano, maior |
+|---|---|---|---|
+| 1 | 8 · 95 · 16.730 | 10 · 145 · 34.580 | 2, 3, 6 |
+| 7 | 13 · 220 · 43.190 | 15 · 397 · 83.560 | 6, 8, 12 |
+| 14 | 15 · 288 · 49.900 | 18 · 504 · 103.390 | 8, 11, 15 |
+| 30 | 19 · 477 · 85.170 | 21 · 705 · 141.920 | 11, 14, 19 |
+| 60 | 23 · 787 · 139.960 | 25 · 1.005 · 199.710 | 15, 18, 22 |
+| 90 | 25 · 985 · 171.750 | 28 · 1.230 · 240.570 | 17, 21, 24 |
+| 120 | 27 · 1.105 · 194.320 | 30 · 1.321 · 264.580 | 20, 23, 26 |
+| 180 | 30 · 1.310 · 207.710 | 33 · 1.438 · 298.260 | 23, 27, 28 |
+
+Recursos guardados e o que segurou a cidade em cada período:
+
+| Dia | Casual: madeira / comida / pedra / ferro (mil) | Gargalo do casual | Ativo: madeira / comida / pedra / ferro (mil) | Gargalo do ativo |
+|---|---|---|---|---|
+| 1 | 40 / 30 / 23 / 11 | filas ocupadas | 75 / 64 / 40 / 19 | filas ocupadas; madeira e comida |
+| 7 | 147 / 97 / 60 / 30 | obra em curso | 38 / 64 / 11 / 38 | obra em curso; madeira e comida |
+| 14 | 296 / 528 / 56 / 57 | obra em curso | 869 / 1.044 / 90 / 64 | obra em curso; pedra começa a pesar |
+| 30 | 734 / 1.249 / 105 / 168 | obra em curso; madeira e pedra | 793 / 732 / 65 / 85 | obra em curso; madeira, comida e pedra |
+| 60 | 1.011 / 3.372 / 62 / 207 | obra em curso; madeira e pedra | 664 / 1.543 / 70 / 4 | obra em curso; madeira, comida e pedra |
+
+Na 0.65.0, com o mesmo roteiro: casual castelo 19 e soma 561 no dia 60 (poder 92.570); ativo 22 e 854 (168.800). O ganho maior é de quem entra pouco (+40% de soma de níveis, contra +18%), e a distância
+entre os dois perfis caiu de 52% para 28%.
+
+**Limites.** O roteiro não erra, não se cansa e não desiste; não ataca cidades nem disputa a capital. Serve para comparar versões e achar travas, não para prever o ritmo de uma pessoa. Recursos no dia são
+uma fotografia: variam bastante entre sementes conforme a última compra. Falta medir com jogadores reais.
+
+Uso: `node compile-core.cjs && cat core.js ferramentas/progressao.js | PERFIL=casual SEMENTE=1 DIAS=60 node` (cerca de 20 s).

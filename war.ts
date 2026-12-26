@@ -105,18 +105,22 @@ function migrate(w) {
   }
   if(missing&&w.cup.done&&w.cup.winner>=0)crownCourt(w,w.cup.winner)
   // Narrativa (0.61.0): só a cidade do jogador; determinístico a partir do próprio save.
-  if(w.story===undefined&&Array.isArray(w.levels)&&Array.isArray(w.jobs)&&Array.isArray(w.ledger))w.story=storyFrom(w)
-  // Identidade e roteiro novo (0.63.0): só acrescenta campos; nenhum progresso, nome ou prêmio é refeito.
-  storyMigrate(w)
-  if(w.perfil===undefined&&w.story)w.perfil=perfilNew()
+  fichaPessoal(w)
   // Cartas antigas passam a ter o mesmo remetente: o conselheiro é um só.
   if(Array.isArray(w.post))for(const m of w.post)if(m&&['Lady Helena','Mestre Edmund','Lord Varrick'].includes(m.de))m.de='Sir Aldric'
-  // VIP: registro novo para quem não tem, conversão do antigo (0.64.0) e pacote único de quem já passou do tutorial.
-  vipMigrar(w)
-  if(w.vip===undefined&&w.story)vipIniciar(w)
-  if(w.vip&&!w.vip.pacote&&w.story&&(w.story.tutorial!=='ativo'||w.story.premio))vipConceder(w)
   }
   return w
+}
+// Registros de uma pessoa: tutorial, identidade e VIP. Vale para o reino da partida local e para cada conta do servidor.
+function fichaPessoal(s){
+  if(s.story===undefined&&Array.isArray(s.levels)&&Array.isArray(s.jobs)&&Array.isArray(s.ledger))s.story=storyFrom(s)
+  // Identidade e roteiro novo (0.63.0): só acrescenta campos; nenhum progresso, nome ou prêmio é refeito.
+  storyMigrate(s)
+  if(s.perfil===undefined&&s.story)s.perfil=perfilNew()
+  // VIP: registro novo para quem não tem, conversão do antigo (0.64.0) e pacote único de quem já passou do tutorial.
+  vipMigrar(s)
+  if(s.vip===undefined&&s.story)vipIniciar(s)
+  if(s.vip&&!s.vip.pacote&&s.story&&(s.story.tutorial!=='ativo'||s.story.premio))vipConceder(s)
 }
 function segmentImperial(a,b){
   if(capitalDistrict(a)||capitalDistrict(b))return true
@@ -491,8 +495,8 @@ function cityArrival(w, s, j) {
     })
     spend(b, j.loot, 'Saque por ' + lordOf(s))
     fracaoSaque = estoque ? sum(j.loot) / estoque : 0
-    // Depois de vencer, o rival procura outro alvo por um dia em vez de voltar ao mesmo.
-    if (!s.human && s !== w) spurn(s, b.base, s.t)
+    // Depois de vencer, o rival procura outros alvos por alguns dias em vez de voltar ao mesmo.
+    if (!s.human && s !== w) spurn(s, b.base, s.t, PVP.saciadoMs)
   } else b.region.wins++
   if (!b.jobs.some((k) => k.q === officers[2])) b.region.xp[2] += 10
   const antesDaLuta = sum(defender)

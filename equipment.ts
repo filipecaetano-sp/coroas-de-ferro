@@ -87,7 +87,13 @@ function equipmentOrder(s,type,d,w){
     modifyItem(s,d.item,-e.fundir);modifyItem(s,'mat'+(+n+1),1)
   }
 }
-function finishForge(s,j){addGear(s,j.i,j.line,j.rarity,j.tier)}
+const validForge=(j:any)=>[[j.i,6],[j.line,4],[j.rarity,5],[j.tier,5]].every(([v,n])=>Number.isInteger(v)&&v>=0&&v<n)&&/^mat[1-5]$/.test(j.mats?.id)&&Number.isInteger(j.mats.n)&&j.mats.n>0
+function finishForge(s,j){
+  if(gearState(s).items.length<RULES.equipamento.maximo){addGear(s,j.i,j.line,j.rarity,j.tier);return}
+  // Arsenal cheio (save antigo): a forja nunca falha ao terminar; recursos e materiais voltam.
+  credit(s,j.cost,'Forja · arsenal cheio')
+  const livre=itemLimit-itemCount(s,j.mats.id);if(livre>0)modifyItem(s,j.mats.id,Math.min(livre,j.mats.n))
+}
 function validGear(s){
   if(s.gear===undefined)return true
   const g=s.gear,n=v=>Number.isSafeInteger(v)&&v>=0,e=RULES.equipamento

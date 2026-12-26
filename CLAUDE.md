@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.65.0**, versionCode **68**.
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.66.0**, versionCode **69**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -54,6 +54,9 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Mover construção (toque longo) | `placement.js` (grade e gesto), comando `relocate` |
 | Coleta com permanência e disputa de pontos | `coleta.ts` (regras em `RULES.coleta`), `coleta-ui.js` |
 | Requisitos do castelo | `RULES.castelo.requisitos` → `castleNeeds` (`economy.ts`), `requisitos-ui.js` |
+| Agenda de obras (melhorias pagas que começam sozinhas) | `agenda.ts` (regras em `RULES.obras`), cartão e lista em `operations-ui.js` |
+| Troca e caravana do Mercado | `structures.ts` (`trocaPlano`, regras em `RULES.mercado`), `structures-ui.js` |
+| Simulador de jogador casual e ativo (1 a 180 dias) | `ferramentas/progressao.js` |
 | Conselhos de Sir Aldric | `conselheiro.ts` (o que dizer e quando), balão em `story-ui.js` |
 | Sons | `sons.js` (toca), `sons-dados.js` (gerado), `assets/sons/montar.py` + `catalogo.json` (licença de cada arquivo) |
 | Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js` |
@@ -89,5 +92,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.65.0.md` · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.66.0.md` · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

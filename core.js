@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-26.1';
+const RULES_VERSION = '2026-12-26.2';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -115,7 +115,19 @@ const RULES = deepFreeze({
         taxaPorNivel: .007,
         taxaMinima: .05,
         enviosPorDia: 4,
-        recebimentoPorCastelo: 20000
+        recebimentoPorCastelo: 20000,
+        troca: {
+            valor: [
+                1,
+                1,
+                6,
+                12
+            ],
+            taxaInicial: .35,
+            taxaPorNivel: .01,
+            taxaMinima: .10,
+            limitePorNivel: 1200
+        }
     },
     teleporte: {
         esperaMs: 1800000,
@@ -350,6 +362,11 @@ const RULES = deepFreeze({
                 acelerador: 10
             }
         ]
+    },
+    obras: {
+        agendaCastelo: 4,
+        agenda: 2,
+        agendaVip: 1
     },
     gratis: {
         segundosBase: 300,
@@ -686,8 +703,15 @@ const RULES = deepFreeze({
                 ciclo: 'dia',
                 nome: 'Presença do dia'
             },
+            dia: {
+                pontos: 10,
+                horas: 12,
+                ciclo: 'dia',
+                nome: 'Dia completo'
+            },
             semana: {
                 pontos: 40,
+                horas: 48,
                 ciclo: 'semana',
                 nome: 'Semana completa'
             },
@@ -755,6 +779,7 @@ const RULES = deepFreeze({
         espiaoValidoMs: 7200000,
         desprezoMs: 86400000,
         rancorMs: 86400000,
+        saciadoMs: 259200000,
         ausenteMs: 86400000
     },
     marcha: {
@@ -792,7 +817,36 @@ const RULES = deepFreeze({
         ],
         capitalRecuperacaoMs: 604800000,
         avancoMaximoMs: 31536000000,
-        visitasPorPonto: 8,
+        estoque: [
+            [
+                1280,
+                3200,
+                8000,
+                18000,
+                36000
+            ],
+            [
+                1280,
+                3200,
+                8000,
+                18000,
+                36000
+            ],
+            [
+                1280,
+                2560,
+                4800,
+                8400,
+                14000
+            ],
+            [
+                1280,
+                2560,
+                3840,
+                5120,
+                7500
+            ]
+        ],
         regeneracaoMs: 7200000
     }
 });
@@ -1717,7 +1771,7 @@ function addType(nome, nivel, funcao) {
     });
     return i;
 }
-const MERCADO = addType('Mercado', 5, 'Envia recursos a aliados.');
+const MERCADO = addType('Mercado', 5, 'Troca recursos e os envia a aliados.');
 const SALAO = addType('Salão de Guerra', 8, 'Organiza ataques conjuntos da aliança.');
 const FERRARIA = addType('Ferraria', 4, 'Forja e aprimora equipamentos.');
 const TAVERNA = addType('Taverna', 3, 'Oferece contratos diários.');
@@ -2688,18 +2742,21 @@ const TABLES = Object.fromEntries(Object.entries(COK).map(([k, d])=>[
     ]));
 const BALANCE = Object.freeze({
     time: {
-        8: .08,
-        12: .35,
+        4: .08,
+        6: .14,
+        8: .24,
+        10: .36,
+        12: .48,
         16: .6,
         30: .6,
         40: .45
     },
     cost: {
         8: .12,
-        12: .15,
-        16: .16,
-        20: .13,
-        25: .09,
+        12: .115,
+        16: .105,
+        20: .1,
+        25: .085,
         30: .065,
         40: .04
     },
@@ -2717,8 +2774,13 @@ function ramp(o, l) {
     for(let i = 1; i < k.length; i++)if (l <= k[i]) return o[k[i - 1]] + (o[k[i]] - o[k[i - 1]]) * (l - k[i - 1]) / (k[i] - k[i - 1]);
     return o[k[k.length - 1]];
 }
+const FATOR_CUSTO = Array.from({
+    length: MAX_LEVEL + 1
+}, (_, l)=>ramp(BALANCE.cost, l)), FATOR_TEMPO = Array.from({
+    length: MAX_LEVEL + 1
+}, (_, l)=>ramp(BALANCE.time, l));
 function levelCost(t, l) {
-    const d = TABLES[TABLE_OF[t]], f = ramp(BALANCE.cost, l), n = (c)=>Math.round(d[c].v[l] * f);
+    const d = TABLES[TABLE_OF[t]], f = FATOR_CUSTO[l] ?? ramp(BALANCE.cost, l), n = (c)=>Math.round(d[c].v[l] * f);
     const livre = l === 1 && (t === 1 || t === 5);
     return {
         cost: livre ? [
@@ -2732,7 +2794,7 @@ function levelCost(t, l) {
             n('p'),
             n('m')
         ],
-        sec: Math.max(2, Math.round(d.t.v[l] * ramp(BALANCE.time, l))),
+        sec: Math.max(2, Math.round(d.t.v[l] * (FATOR_TEMPO[l] ?? ramp(BALANCE.time, l)))),
         confirmed: !(t >= 9 && t <= 11) && [
             'w',
             'f',
@@ -5518,9 +5580,7 @@ function migrate(w) {
             if (w.pioneer && b !== w && !b.human) b.pioneer = true;
         }
         if (missing && w.cup.done && w.cup.winner >= 0) crownCourt(w, w.cup.winner);
-        if (w.story === undefined && Array.isArray(w.levels) && Array.isArray(w.jobs) && Array.isArray(w.ledger)) w.story = storyFrom(w);
-        storyMigrate(w);
-        if (w.perfil === undefined && w.story) w.perfil = perfilNew();
+        fichaPessoal(w);
         if (Array.isArray(w.post)) {
             for (const m of w.post)if (m && [
                 'Lady Helena',
@@ -5528,11 +5588,16 @@ function migrate(w) {
                 'Lord Varrick'
             ].includes(m.de)) m.de = 'Sir Aldric';
         }
-        vipMigrar(w);
-        if (w.vip === undefined && w.story) vipIniciar(w);
-        if (w.vip && !w.vip.pacote && w.story && (w.story.tutorial !== 'ativo' || w.story.premio)) vipConceder(w);
     }
     return w;
+}
+function fichaPessoal(s) {
+    if (s.story === undefined && Array.isArray(s.levels) && Array.isArray(s.jobs) && Array.isArray(s.ledger)) s.story = storyFrom(s);
+    storyMigrate(s);
+    if (s.perfil === undefined && s.story) s.perfil = perfilNew();
+    vipMigrar(s);
+    if (s.vip === undefined && s.story) vipIniciar(s);
+    if (s.vip && !s.vip.pacote && s.story && (s.story.tutorial !== 'ativo' || s.story.premio)) vipConceder(s);
 }
 function segmentImperial(a, b) {
     if (capitalDistrict(a) || capitalDistrict(b)) return true;
@@ -6095,7 +6160,7 @@ function cityArrival(w, s, j) {
         });
         spend(b, j.loot, 'Saque por ' + lordOf(s));
         fracaoSaque = estoque ? sum(j.loot) / estoque : 0;
-        if (!s.human && s !== w) spurn(s, b.base, s.t);
+        if (!s.human && s !== w) spurn(s, b.base, s.t, PVP.saciadoMs);
     } else b.region.wins++;
     if (!b.jobs.some((k)=>k.q === officers[2])) b.region.xp[2] += 10;
     const antesDaLuta = sum(defender);
@@ -6447,7 +6512,7 @@ function chronicle(w, a, text) {
     });
     a.history.length = Math.min(a.history.length, RULES.alianca.historico);
 }
-const rulerName = (w, k)=>k === 0 ? w.perfil?.nome || w.cityName || 'Seu governante' : lordOf(w.bots[k - 1]).split(' ·')[0];
+const rulerName = (w, k)=>k === 0 ? w.perfil?.nome || w.cityName || 'Seu governante' : w.bots[k - 1].perfil?.nome || lordOf(w.bots[k - 1]).split(' ·')[0];
 function moveBlock(w, s) {
     if (s.jobs.some((j)=>j.p)) return 'Recolha as marchas antes.';
     if (stationed(w, s).length) return 'Há reforços aliados na cidade.';
@@ -7835,7 +7900,7 @@ function itemAvailability(s, d, i) {
     }
     if (d.kind === 'gear') {
         max = Math.min(max, 1);
-        if ((s.gear?.items.length || 0) >= RULES.equipamento.maximo) return no('O arsenal está cheio. Desmanche uma peça na Ferraria.');
+        if ((s.gear?.items.length || 0) + s.jobs.filter((j)=>j.kind === 'forge').length >= RULES.equipamento.maximo) return no('O arsenal está cheio. Desmanche uma peça na Ferraria.');
     }
     if (d.kind === 'xp') {
         if (!Number.isSafeInteger(i) || i < 0 || i >= 3) return no('Selecione um comandante.');
@@ -8114,6 +8179,7 @@ function vipPontos(s, fonte, id = '', indice = 0) {
         chave: fonte + (id ? ':' + id : ''),
         periodo: f.ciclo === 'dia' ? periodDay(s.t) : f.ciclo === 'semana' ? periodWeek(s.t) : 1,
         pontos,
+        ms: (f.horas || 0) * 3600000,
         origem: f.nome
     });
 }
@@ -8564,7 +8630,7 @@ function claimActivity(s, weekly, i) {
     for (const [id, n] of Object.entries(prize))check(itemCount(s, id) + n <= itemLimit, 'ITEM_LIMIT');
     for (const [id, n] of Object.entries(prize))modifyItem(s, id, n);
     flags[i] = true;
-    if (weekly && i === 2) vipPontos(s, 'semana');
+    if (i === 2) vipPontos(s, weekly ? 'semana' : 'dia');
     addLordXP(s, (weekly ? 80 : 30) * (i + 1));
 }
 const formations = [
@@ -8817,10 +8883,12 @@ function botMarchArmy(b, fraction) {
     return a;
 }
 const WORLD = {
-    nodeVisits: RULES.mundo.visitasPorPonto,
     regenMs: RULES.mundo.regeneracaoMs
 };
-const nodeCapacity = (p)=>tile(p).l * 160 * WORLD.nodeVisits;
+const nodeCapacity = (p)=>{
+    const t = tile(p);
+    return RULES.mundo.estoque[t.k]?.[t.l - 1] || 0;
+};
 function nodeStock(w, p, t) {
     const cap = nodeCapacity(p), n = w.veins?.[String(p)];
     return n ? Math.min(cap, n.left + Math.floor(cap * Math.max(0, t - n.t) / WORLD.regenMs)) : cap;
@@ -9449,11 +9517,11 @@ const GRUDGE_MS = PVP.rancorMs;
 const holdsGrudge = (bot, d, t)=>!!bot.grudge && bot.grudge.until > t && same(bot.grudge.p, d.base);
 const SPURN_MS = PVP.desprezoMs;
 const spurned = (b, d, t)=>!!b.spurned?.some((x)=>x.until > t && same(x.p, d.base));
-function spurn(b, p, t) {
+function spurn(b, p, t, ms = SPURN_MS) {
     b.spurned = [
         {
             p: p.slice(),
-            until: t + SPURN_MS
+            until: t + ms
         },
         ...(b.spurned || []).filter((x)=>x.until > t && !same(x.p, p))
     ].slice(0, 8);
@@ -9963,6 +10031,42 @@ function marketInfo(s) {
         enviadoHoje: enviado,
         restante: Math.max(0, limite - enviado)
     };
+}
+function trocaInfo(s) {
+    const m = RULES.mercado.troca, l = s.levels[MERCADO] || 0, d = gameDay(s.t), r = s.region.market, limite = m.limitePorNivel * l * l;
+    return {
+        nivel: l,
+        taxa: Math.max(m.taxaMinima, m.taxaInicial - m.taxaPorNivel * l),
+        limite,
+        restante: Math.max(0, limite - (r && r.swapDay === d ? r.swap : 0))
+    };
+}
+function trocaPlano(s, de, para, n) {
+    const m = RULES.mercado.troca, i = trocaInfo(s), valor = n * m.valor[de];
+    return {
+        ...i,
+        valor,
+        recebe: Math.floor(valor * (1 - i.taxa) / m.valor[para]),
+        maximo: Math.min(s.r[de], Math.floor(i.restante / m.valor[de]))
+    };
+}
+function trocar(s, de, para, n) {
+    check(Number.isInteger(de) && Number.isInteger(para) && de >= 0 && de < 4 && para >= 0 && para < 4 && de !== para && Number.isSafeInteger(n) && n > 0, 'INVALID');
+    check(s.levels[MERCADO] > 0, 'REQUIREMENT');
+    check(n <= s.r[de], 'INSUFFICIENT_RESOURCES');
+    const p = trocaPlano(s, de, para, n);
+    check(p.valor <= p.restante, 'MARKET_LIMIT');
+    check(p.recebe > 0, 'INVALID');
+    const paga = zero(), ganha = zero();
+    paga[de] = -n;
+    ganha[para] = p.recebe;
+    book(s, paga, 'Mercado · troca');
+    s.region.market = {
+        ...s.region.market || {},
+        swapDay: gameDay(s.t),
+        swap: p.limite - p.restante + p.valor
+    };
+    credit(s, ganha, 'Mercado · troca');
 }
 function receiveLimit(s) {
     const d = gameDay(s.t), r = s.region.market, limite = RULES.mercado.recebimentoPorCastelo * s.levels[0] ** 2;
@@ -10535,8 +10639,9 @@ function wishPaid(s) {
     modifyItem(s, id, 1);
     if (extra) modifyItem(s, extra, 1);
 }
-function structureOrder(w, s, type, { i, n, a, p, formation = 0, post = 0, confirm = false }) {
+function structureOrder(w, s, type, { i, n, a, p, para, formation = 0, post = 0, confirm = false }) {
     if (type === 'send') sendResources(w, s, p, a);
+    else if (type === 'troca') trocar(s, i, para, n);
     else if (type === 'rallyStart') startRally(w, s, p, a, n, formation, post, confirm === true);
     else if (type === 'rallyJoin') joinRally(w, s, p, a);
     else if (type === 'rallyCancel') cancelRally(w, s);
@@ -10728,8 +10833,32 @@ function equipmentOrder(s, type, d, w) {
         modifyItem(s, 'mat' + (+n + 1), 1);
     }
 }
+const validForge = (j)=>[
+        [
+            j.i,
+            6
+        ],
+        [
+            j.line,
+            4
+        ],
+        [
+            j.rarity,
+            5
+        ],
+        [
+            j.tier,
+            5
+        ]
+    ].every(([v, n])=>Number.isInteger(v) && v >= 0 && v < n) && /^mat[1-5]$/.test(j.mats?.id) && Number.isInteger(j.mats.n) && j.mats.n > 0;
 function finishForge(s, j) {
-    addGear(s, j.i, j.line, j.rarity, j.tier);
+    if (gearState(s).items.length < RULES.equipamento.maximo) {
+        addGear(s, j.i, j.line, j.rarity, j.tier);
+        return;
+    }
+    credit(s, j.cost, 'Forja · arsenal cheio');
+    const livre = itemLimit - itemCount(s, j.mats.id);
+    if (livre > 0) modifyItem(s, j.mats.id, Math.min(livre, j.mats.n));
 }
 function validGear(s) {
     if (s.gear === undefined) return true;
@@ -11126,6 +11255,11 @@ function disputaPonto(w, s, j) {
     };
     if (!s.human && s !== w) spurn(s, b.base, s.t);
     if (!r.win && sum(h.a)) {
+        const cabe = Math.min(h.saque || 0, cargo(b, h));
+        if ((h.saque || 0) > cabe) {
+            drawNode(w, h.p, cabe - h.saque, s.t);
+            h.saque = cabe;
+        }
         const antes = h.loot[k], leva = Math.min(colhido, Math.max(0, cargo(b, h) - (h.saque || 0))), alvo = Math.max(leva, Math.min(antes, Math.max(0, cargo(b, h) - (h.saque || 0))));
         if (antes > alvo) drawNode(w, h.p, alvo - antes, s.t);
         if (alvo < antes) h.limite = 'carga';
@@ -11158,7 +11292,7 @@ function disputaPonto(w, s, j) {
         delete h.colhido;
         delete w.used[String(h.p)];
         back(b, h, h.duration);
-        relato('Ponto perdido', {
+        relato(r.win ? 'Ponto perdido' : 'Ponto sem sobreviventes', {
             loot: h.loot.slice(),
             carga: {
                 colhido,
@@ -11188,6 +11322,7 @@ function disputaPonto(w, s, j) {
                 ocupou: fica
             }, 'Ponto conquistado');
             if (fica) {
+                j.venceu = true;
                 delete j.battle;
                 delete j.guard;
                 j.original = j.a.slice();
@@ -11196,9 +11331,8 @@ function disputaPonto(w, s, j) {
                 if (itemCount(s, 'xp20') < itemLimit) modifyItem(s, 'xp20', 1);
             }
         } else {
-            b.region.wins++;
             back(s, j, ms);
-            report(s, j, 'Ataque ao ponto repelido');
+            report(s, j, 'Ponto sem sobreviventes');
         }
     }
     b.v++;
@@ -11385,6 +11519,7 @@ const ENTITY_FIELDS = {
         'base',
         'cityName',
         'levels',
+        'agenda',
         'layout',
         'cityLayoutRevision',
         'demolitionPeaks',
@@ -11662,13 +11797,16 @@ const PRODUCER_SLOTS = [
     2,
     3
 ].map((k)=>names.map((_, i)=>i).filter((i)=>PRODUCES[typeOf(i)] === k));
+const SLOT_RATES = names.map((_, i)=>PRODUCES[typeOf(i)] === undefined ? null : Array.from({
+        length: MAX_LEVEL + 1
+    }, (_, l)=>unitRate(typeOf(i), l) * 10));
 function producers(s, k) {
     const a = [];
     for (const i of PRODUCER_SLOTS[k])if (s.levels[i] > 0) a.push(i);
     return a;
 }
-function balanceHeld(s) {
-    for(let k = 0; k < 4; k++){
+function balanceHeld(s, de = 0, ate = 4) {
+    for(let k = de; k < ate; k++){
         let sum = 0, built = 0;
         for (const i of PRODUCER_SLOTS[k]){
             if (s.levels[i] > 0) {
@@ -11727,12 +11865,13 @@ function accrueStock(s, end) {
     balanceHeld(s);
     const bonus = 1 + modifierSum(s, 'producao');
     const rates = RATE_SCRATCH;
+    let consumiu = false;
     for(let k = 0; k < 4; k++){
         const units = PRODUCER_SLOTS[k];
         let gross = 0;
         for(let n = 0; n < units.length; n++){
             const i = units[n], l = s.levels[i];
-            rates[n] = l > 0 ? unitRate(typeOf(i), l) * 10 * bonus : 0;
+            rates[n] = l > 0 ? SLOT_RATES[i][l] * bonus : 0;
             gross += rates[n];
         }
         const net = gross - (k === 1 ? 10 * upkeepPerHour(s) : 0);
@@ -11742,6 +11881,7 @@ function accrueStock(s, end) {
             s.foodCarry = rest % HOURU;
             s.r[1] = Math.max(0, s.r[1] - Math.floor(rest / HOURU));
             s.stock[k] -= taken;
+            consumiu = true;
             continue;
         }
         if (!(net > 0)) continue;
@@ -11754,7 +11894,7 @@ function accrueStock(s, end) {
             s.stock[k] += next - have;
         }
     }
-    balanceHeld(s);
+    if (consumiu) balanceHeld(s, 1, 2);
     s.t = end;
     syncActivity(s);
     syncStrategy(s);
@@ -12357,6 +12497,11 @@ function back(s, j, ms) {
     s.jobs.push(j);
 }
 function finish(s, j, w = s) {
+    const obra = j.kind === 'build';
+    concluir(s, j, w);
+    if (obra) agendaAvanca(s);
+}
+function concluir(s, j, w) {
     let { i, kind, a, p } = j;
     if (kind === 'build' && j.demolition) {
         if (s.levels[i] !== j.from || demolitionBlock(s, i, true)) {
@@ -12517,7 +12662,7 @@ function finish(s, j, w = s) {
         if (j.loot) credit(s, j.loot, 'Retorno');
         if (j.frac === undefined && (j.guard || j.battle || sum(j.loot || zero())) && j.action !== 'assist') {
             recordActivity(s, 4, 1);
-            if (j.battle?.win) recordActivity(s, 5, 1);
+            if (j.battle?.win || j.venceu) recordActivity(s, 5, 1);
             if (j.action === 'gather' && sum(j.loot || zero())) recordActivity(s, 7, sum(j.loot));
         }
         if (j.battle?.win && itemCount(s, 'xp20') < itemLimit) modifyItem(s, 'xp20', 1);
@@ -12595,6 +12740,7 @@ function act(s, type, payload, w = s) {
             s.strategy.formation = i;
             break;
         case 'send':
+        case 'troca':
         case 'rallyStart':
         case 'rallyJoin':
         case 'rallyCancel':
@@ -12674,6 +12820,10 @@ function act(s, type, payload, w = s) {
                 'help',
                 'support'
             ].includes(type)) recordActivity(s, 6, 1);
+            break;
+        case 'agenda':
+        case 'agendaCancelar':
+            agendaOrder(s, type, payload);
             break;
         case 'demolish':
             {
@@ -12858,6 +13008,7 @@ function act(s, type, payload, w = s) {
                     if (j.kind === 'forge') modifyItem(s, j.mats.id, j.mats.n);
                 }
                 if (j.kind === 'build' && j.i === 13 && !s.levels[13]) ensureBeacon(s);
+                if (j.kind === 'build') agendaAvanca(s);
                 break;
             }
         case 'march':
@@ -12994,19 +13145,19 @@ function act(s, type, payload, w = s) {
                 break;
             }
         case 'vip':
-            check(s === w, 'FORBIDDEN');
+            check(s === w || s.human, 'FORBIDDEN');
             vipOrder(s, payload);
             break;
         case 'post':
-            check(s === w, 'FORBIDDEN');
+            check(s === w || s.human, 'FORBIDDEN');
             postOrder(s, payload);
             break;
         case 'story':
-            check(s === w, 'FORBIDDEN');
+            check(s === w || s.human, 'FORBIDDEN');
             storyOrder(s, payload);
             break;
         case 'perfil':
-            check(s === w, 'FORBIDDEN');
+            check(s === w || s.human, 'FORBIDDEN');
             perfilOrder(s, payload);
             break;
         default:
@@ -13347,6 +13498,27 @@ function botCivic(b, send, i, faminto, reserva) {
         });
         if (quer && w.restamPagos && w.uso.paid < 8 && sobra(wellInfo(b).custo, 20)) send('wishPaid');
     }
+    if (b.levels[MERCADO]) {
+        const falta = [
+            0,
+            1,
+            2,
+            3
+        ].filter((k)=>reserva[k] > b.r[k]).sort((x, y)=>reserva[y] / (1 + b.r[y]) - reserva[x] / (1 + b.r[x]))[0], sobra = [
+            0,
+            1,
+            2,
+            3
+        ].filter((k)=>k !== falta).sort((x, y)=>b.r[y] - reserva[y] * 4 - (b.r[x] - reserva[x] * 4))[0];
+        if (falta !== undefined) {
+            const p = trocaPlano(b, sobra, falta, 1), n = Math.min(p.maximo, Math.floor((b.r[sobra] - reserva[sobra] * 4) / 4));
+            if (n > 0 && trocaPlano(b, sobra, falta, n).recebe >= 100) send('troca', {
+                i: sobra,
+                para: falta,
+                n
+            });
+        }
+    }
     if (b.levels[TAVERNA]) {
         for (const c of contracts(b))if (!c.claimed && c.progress >= c.goal) send('contract', {
             i: c.i
@@ -13485,7 +13657,7 @@ function simulate(s, t, safe = false) {
                 b.jobs.splice(n, 1);
                 finish(b, j, s);
             }
-            if (b === s) storySync(s);
+            if (b === s || b.human) storySync(b);
             b.v++;
         }
         for (let [i, b] of bots.entries()){
@@ -13520,8 +13692,10 @@ function simulate(s, t, safe = false) {
         }
     }
     presentAt = 0;
-    postAviso(s);
-    vipAviso(s);
+    for (const b of all)if (b === s || b.human) {
+        postAviso(b);
+        vipAviso(b);
+    }
     for (const k of Object.keys(s.used))if (s.used[k] <= s.t) delete s.used[k];
     pruneNodes(s);
 }
@@ -13618,6 +13792,96 @@ function chapter(s) {
             length: 35
         }, (_, i)=>l[0] >= i + 6)
     ].findIndex((v)=>!v);
+}
+const agendaDe = (s)=>s.agenda || [];
+const agendaLimite = (s)=>s.levels[0] < RULES.obras.agendaCastelo ? 0 : RULES.obras.agenda + (vipAtivo(s) ? RULES.obras.agendaVip : 0);
+function niveisPrevistos(s) {
+    const l = s.levels.slice();
+    for (const j of s.jobs)if (j.kind === 'build') l[j.i] += j.demolition ? -1 : 1;
+    for (const a of agendaDe(s))l[a.i]++;
+    return l;
+}
+function agendaPlano(s, i) {
+    const niveis = niveisPrevistos(s), d = plan({
+        ...s,
+        levels: niveis
+    }, i), alvo = niveis[i] + 1;
+    const erro = !agendaLimite(s) ? 'REQUIREMENT' : agendaDe(s).length >= agendaLimite(s) ? 'AGENDA_CHEIA' : !niveis[i] || alvo > MAX_LEVEL || d.req.length ? 'REQUIREMENT' : d.cost.some((v, k)=>v > s.r[k]) ? 'INSUFFICIENT_RESOURCES' : '';
+    return {
+        ...d,
+        alvo,
+        erro
+    };
+}
+const agendaDevolve = (s, a, parte, motivo)=>credit(s, a.cost.map((v)=>Math.floor(v * parte)), motivo);
+function agendaRevisa(s) {
+    const pedidos = agendaDe(s);
+    if (!pedidos.length) return;
+    s.agenda = [];
+    for (const a of pedidos){
+        const niveis = niveisPrevistos(s);
+        if (niveis[a.i] === a.alvo - 1 && !plan({
+            ...s,
+            levels: niveis
+        }, a.i).req.length) s.agenda.push(a);
+        else agendaDevolve(s, a, 1, 'Agenda · obra devolvida');
+    }
+    if (!s.agenda.length) delete s.agenda;
+}
+function agendaAvanca(s) {
+    if (!s.agenda) return;
+    agendaRevisa(s);
+    for(let q = freeBuildQueue(s); q; q = freeBuildQueue(s)){
+        const a = agendaDe(s).find((a)=>s.levels[a.i] === a.alvo - 1 && !s.jobs.some((j)=>j.kind === 'build' && j.i === a.i) && !plan(s, a.i).req.length);
+        if (!a) break;
+        s.agenda.splice(s.agenda.indexOf(a), 1);
+        s.jobs.push({
+            kind: 'build',
+            q,
+            i: a.i,
+            cost: a.cost,
+            id: ++s.id,
+            start: s.t,
+            end: s.t + 1000 * plan(s, a.i).sec,
+            agendada: true
+        });
+    }
+    if (!agendaDe(s).length) delete s.agenda;
+}
+function agendaOrder(s, type, { i }) {
+    if (type === 'agenda') {
+        check(Number.isInteger(i) && i >= 0 && i < names.length, 'INVALID');
+        const p = agendaPlano(s, i);
+        check(!p.erro, p.erro);
+        book(s, p.cost.map((v)=>-v), 'Obra agendada');
+        s.agenda = [
+            ...agendaDe(s),
+            {
+                id: ++s.id,
+                i,
+                alvo: p.alvo,
+                cost: p.cost
+            }
+        ];
+    } else {
+        const a = agendaDe(s).find((a)=>a.id === i);
+        check(a, 'INVALID');
+        s.agenda.splice(s.agenda.indexOf(a), 1);
+        agendaDevolve(s, a, ECONOMY.refundRate, 'Cancelamento');
+    }
+    agendaAvanca(s);
+}
+function validAgenda(s) {
+    const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
+    return s.agenda === undefined || Array.isArray(s.agenda) && s.agenda.length > 0 && s.agenda.length <= RULES.obras.agenda + RULES.obras.agendaVip && new Set(s.agenda.map((a)=>a?.id)).size === s.agenda.length && Array.from(s.agenda).every((a)=>a && nat(a.id) && a.id <= s.id && Number.isInteger(a.i) && a.i >= 0 && a.i < names.length && Number.isInteger(a.alvo) && a.alvo > 1 && a.alvo <= MAX_LEVEL && Array.isArray(a.cost) && a.cost.length === 4 && Array.from(a.cost).every(nat));
+}
+function repairAgenda(s) {
+    if (validAgenda(s)) return false;
+    if (Array.isArray(s.agenda)) {
+        for (const a of s.agenda)if (isWholeList(a?.cost, 4) && a.cost.every((v)=>v <= cap(s))) s.r = s.r.map((v, k)=>Math.min(cap(s), v + a.cost[k]));
+    }
+    delete s.agenda;
+    return true;
 }
 function validRecord(j) {
     const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
@@ -13718,7 +13982,8 @@ const jobKinds = [
     'tech',
     'build',
     'train',
-    'trap'
+    'trap',
+    'forge'
 ];
 const jobContent = (j)=>JSON.stringify([
         j.kind,
@@ -13738,6 +14003,10 @@ function discardJob(w, b, j) {
     const troops = 2 * armyCapacity(b);
     if (isWholeList(j.cost, 4) && j.cost.every((v)=>v <= cap(b))) b.r = b.r.map((x, i)=>Math.min(cap(b), whole(x) + j.cost[i]));
     if (j.kind === 'heal') add('hurt', j.a, beds(b) + troops);
+    if (j.kind === 'forge' && /^mat[1-5]$/.test(j.mats?.id) && count(j.mats.n) && j.mats.n <= RULES.equipamento.materiais) b.inventory = {
+        ...b.inventory,
+        [j.mats.id]: Math.min(itemLimit, whole(b.inventory?.[j.mats.id]) + j.mats.n)
+    };
     if ([
         'out',
         'back',
@@ -14031,7 +14300,7 @@ function repairGovernor(w, b, notes, bk = null) {
             'build',
             'build2',
             'build3'
-        ].slice(0, buildLimit(b)).includes(j.q) && !building.has(j.i) : j.kind === 'tech' || j.kind === 'heal' ? j.q === j.kind : j.kind === 'trap' ? j.q === 'trap' && Number.isSafeInteger(j.n) && j.n > 0 : officers.includes(j.q));
+        ].slice(0, buildLimit(b)).includes(j.q) && !building.has(j.i) : j.kind === 'tech' || j.kind === 'heal' ? j.q === j.kind : j.kind === 'forge' ? j.q === 'forge' && validForge(j) : j.kind === 'trap' ? j.q === 'trap' && Number.isSafeInteger(j.n) && j.n > 0 : officers.includes(j.q));
         if (ok && j.kind === 'build') ok = j.demolition ? b.levels[j.i] === j.from && j.from > 0 : b.levels[j.i] < MAX_LEVEL && (!j.i || b.levels[j.i] < b.levels[0]);
         if (!ok) {
             discardJob(w, b, j);
@@ -14045,6 +14314,7 @@ function repairGovernor(w, b, notes, bk = null) {
         jobs.push(j);
     }
     b.jobs = jobs;
+    if (repairAgenda(b)) note('agenda');
     if (repairLayout(b)) note('layout');
     const e = b.estates && typeof b.estates === 'object' ? b.estates : structuredClone(bk?.estates || estates());
     const keep = (k, f)=>{
@@ -14347,7 +14617,7 @@ function repairSave(original, backup = null) {
             notes.push('correio');
         }
         if (w.avisoEscudo !== undefined && !Number.isSafeInteger(w.avisoEscudo)) delete w.avisoEscudo;
-        for (const b of w.bots){
+        for (const b of w.bots)if (!b.human) {
             delete b.story;
             delete b.perfil;
             delete b.vip;
@@ -16763,6 +17033,54 @@ const CONSELHOS = [
         acao: 'Ver obra'
     },
     {
+        id: 'agenda',
+        tema: 'Construções',
+        rosto: 'determinada',
+        repeteMs: 43200000,
+        quando: (w)=>{
+            if (conselhoLivre(w) || !agendaLimite(w) || agendaDe(w).length) return null;
+            const c = (niveisPrevistos(w)[0] < MAX_LEVEL ? [
+                0,
+                ...castleNeeds(niveisPrevistos(w)[0] + 1).map((n)=>n[0])
+            ] : []).find((i)=>!agendaPlano(w, i).erro);
+            return c === undefined ? null : {
+                i: c
+            };
+        },
+        texto: (w, x)=>'Os pedreiros estão ocupados, mas já podemos deixar paga a próxima obra: ' + (x.i ? names[x.i] : 'o castelo') + '. Ela começa sozinha quando houver mão livre.',
+        alvo: (w, x)=>'construcao:' + x.i,
+        acao: 'Agendar'
+    },
+    {
+        id: 'troca',
+        tema: 'Recursos',
+        rosto: 'neutra',
+        repeteMs: 86400000,
+        quando: (w)=>{
+            if (!w.levels[MERCADO] || trocaInfo(w).restante < trocaInfo(w).limite) return null;
+            const x = nextInvestment(w, 0);
+            if (!x || x.inProgress || x.d.req.length) return null;
+            const falta = [
+                0,
+                1,
+                2,
+                3
+            ].find((k)=>x.d.cost[k] > w.r[k]), sobra = [
+                0,
+                1,
+                2,
+                3
+            ].find((k)=>w.r[k] > x.d.cost[k] * 3 && w.r[k] > cap(w) * .3);
+            return falta === undefined || sobra === undefined ? null : {
+                falta,
+                sobra
+            };
+        },
+        texto: (w, x)=>'Temos ' + goods[x.sobra].toLowerCase() + ' de sobra e falta ' + goods[x.falta].toLowerCase() + ' para a próxima obra. Os mercadores aceitam a troca, com a taxa deles.',
+        alvo: ()=>'construcao:' + MERCADO,
+        acao: 'Ver Mercado'
+    },
+    {
         id: 'armazem',
         tema: 'Recursos',
         rosto: 'neutra',
@@ -17288,9 +17606,14 @@ function resumoAusencia(antes, depois) {
     const ficou = new Set(depois.jobs.map((j)=>j.id)), fim = antes.jobs.filter((j)=>!ficou.has(j.id)), de = (k)=>fim.filter((j)=>j.kind === k);
     const r = {
         ausencia,
-        obras: de('build').filter((j)=>!j.demolition && depois.levels[j.i] > antes.levels[j.i]).map((j)=>({
-                i: j.i,
-                nivel: depois.levels[j.i]
+        obras: [
+            ...new Set([
+                ...de('build').filter((j)=>!j.demolition),
+                ...agendaDe(antes)
+            ].map((j)=>j.i))
+        ].filter((i)=>depois.levels[i] > antes.levels[i]).map((i)=>({
+                i,
+                nivel: depois.levels[i]
             })),
         pesquisas: de('tech').map((j)=>({
                 i: j.i,
@@ -17324,7 +17647,8 @@ const AJUDA = [
         texto: ()=>[
                 'Madeira e comida sustentam obras e tropa; pedra e ferro entram nas construções maiores.',
                 'A produção se acumula nas próprias construções. Toque no balão sobre elas, ou recolha tudo de uma vez.',
-                'O Depósito protege uma parte do estoque contra saques.'
+                'O Mercado troca o recurso que sobra pelo que falta, com uma taxa que diminui a cada nível e um limite por dia.',
+                'O Armazém protege uma parte do estoque contra saques.'
             ]
     },
     {
@@ -17337,6 +17661,7 @@ const AJUDA = [
                 'O castelo limita o nível de tudo: nenhuma construção passa dele.',
                 'Obra com até ' + Math.round(FREE_SECONDS / 60) + ' minutos restantes pode ser concluída sem custo pelo medalhão GRÁTIS. O nível VIP amplia esse limite, mesmo com o VIP parado.',
                 'Com o VIP ativo, o mesmo medalhão conclui treinamentos: cada fila separada, dentro do tempo do seu nível.',
+                'A partir do castelo ' + RULES.obras.agendaCastelo + ', com os pedreiros ocupados, dá para agendar a próxima melhoria: ela é paga na hora e começa sozinha, mesmo com o jogo fechado. Cabem ' + RULES.obras.agenda + ' na agenda, ou ' + (RULES.obras.agenda + RULES.obras.agendaVip) + ' com o VIP ativo.',
                 'Cancelar uma obra devolve ' + Math.round(ECONOMY.refundRate * 100) + '% dos recursos.'
             ]
     },
@@ -17473,6 +17798,7 @@ function decide(s, c, old, privileged = false) {
         r.events = next.mail.slice(0, Math.max(0, next.mail.length - s.mail.length));
         r.changes = next.ledger.slice(s.ledger.length);
         compactHistory(next);
+        for (const k of Object.keys(s))if (!Object.hasOwn(next, k)) delete s[k];
         Object.assign(s, next);
     } catch (e) {
         r = {
@@ -17488,11 +17814,12 @@ function valid(s, bot = false) {
     if (s.clockOffset !== undefined && !(Number.isSafeInteger(s.clockOffset) && s.clockOffset >= 0)) return false;
     if (s.veins !== undefined && !(s.veins && Object.values(s.veins).every((n)=>Number.isSafeInteger(n?.left) && n.left >= 0 && Number.isSafeInteger(n.t) && n.t >= 0))) return false;
     if (s.goals !== undefined && !(Array.isArray(s.goals) && s.goals.length === GOALS.length && s.goals.every((n, i)=>Number.isInteger(n) && n >= 0 && n <= GOALS[i].passos.length))) return false;
-    if (s.story !== undefined && (bot || !validStory(s.story))) return false;
-    if (s.perfil !== undefined && (bot || !validPerfil(s.perfil))) return false;
+    const rival = bot && !s.human;
+    if (s.story !== undefined && (rival || !validStory(s.story))) return false;
+    if (s.perfil !== undefined && (rival || !validPerfil(s.perfil))) return false;
     if (s.cityName !== undefined && typeof s.cityName !== 'string') return false;
-    if (s.vip !== undefined && (bot || !validVip(s.vip))) return false;
-    if (s.post !== undefined && (bot || !validPost(s.post))) return false;
+    if (s.vip !== undefined && (rival || !validVip(s.vip))) return false;
+    if (s.post !== undefined && (rival || !validPost(s.post))) return false;
     if (s.avisoEscudo !== undefined && !Number.isSafeInteger(s.avisoEscudo)) return false;
     try {
         const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
@@ -17535,7 +17862,7 @@ function valid(s, bot = false) {
             ...s.mail
         ].every(validRecord)) return false;
         const arr = (a, n)=>Array.isArray(a) && a.length === n && Array.from(a).every((v)=>Number.isSafeInteger(v) && v >= 0);
-        return s && s.schema === 3 && s.mapRevision === mapRevision && s.economyRevision === ECONOMY.revision && nat(s.lordXP) && s.lordXP <= lordXPFor(LORD_MAX) && nat(s.lordClaimed) && s.lordClaimed <= Math.floor(lordLevel(s) / 5) && validInventory(s) && validAudit(s) && nat(s.dailyNext) && nat(s.dailyStep) && s.dailyStep < dailyItems.length && validCourt(s, bot) && validLayout(s) && validStructures(s) && validBuffs(s) && (bot || validAlliances(s)) && validGear(s) && validEstate(s) && validStrategy(s) && Object.keys(initial(0)).every((k)=>Object.hasOwn(s, k)) && Number.isSafeInteger(s.t) && nat(s.v) && s.start <= s.t && arr(s.stockCarry, 4) && arr(s.held, names.length) && Number.isSafeInteger(s.traps) && s.traps >= 0 && arr(s.tier, 4) && arr(s.branch, 3) && s.branch.every((b)=>b <= 2) && s.tier.every((t)=>t >= 1 && t <= MAX_TIER) && s.stockCarry.every((n)=>n < 10) && s.jobs.filter((j)=>j.kind === 'build').every((j)=>[
+        return s && s.schema === 3 && s.mapRevision === mapRevision && s.economyRevision === ECONOMY.revision && nat(s.lordXP) && s.lordXP <= lordXPFor(LORD_MAX) && nat(s.lordClaimed) && s.lordClaimed <= Math.floor(lordLevel(s) / 5) && validInventory(s) && validAudit(s) && nat(s.dailyNext) && nat(s.dailyStep) && s.dailyStep < dailyItems.length && validCourt(s, bot) && validLayout(s) && validStructures(s) && validBuffs(s) && (bot || validAlliances(s)) && validGear(s) && validEstate(s) && validStrategy(s) && validAgenda(s) && Object.keys(initial(0)).every((k)=>Object.hasOwn(s, k)) && Number.isSafeInteger(s.t) && nat(s.v) && s.start <= s.t && arr(s.stockCarry, 4) && arr(s.held, names.length) && Number.isSafeInteger(s.traps) && s.traps >= 0 && arr(s.tier, 4) && arr(s.branch, 3) && s.branch.every((b)=>b <= 2) && s.tier.every((t)=>t >= 1 && t <= MAX_TIER) && s.stockCarry.every((n)=>n < 10) && s.jobs.filter((j)=>j.kind === 'build').every((j)=>[
                 'build',
                 'build2',
                 'build3'
@@ -17543,7 +17870,7 @@ function valid(s, bot = false) {
                 'build',
                 'build2',
                 'build3'
-            ].includes(j.q) : j.kind === 'train' ? j.q === 'train' + j.i : j.kind === 'tech' || j.kind === 'heal' || j.kind === 'trap' || j.kind === 'forge' ? j.q === j.kind && (j.kind !== 'trap' || Number.isSafeInteger(j.n) && j.n > 0) : officers.includes(j.q))) && (s.demolitionPeaks === undefined || arr(s.demolitionPeaks, names.length) && s.demolitionPeaks.every((n)=>n <= MAX_LEVEL)) && arr(s.levels, names.length) && s.levels[0] >= 1 && s.levels.every((v)=>v <= s.levels[0] && v <= MAX_LEVEL) && [
+            ].includes(j.q) : j.kind === 'train' ? j.q === 'train' + j.i : j.kind === 'tech' || j.kind === 'heal' || j.kind === 'trap' || j.kind === 'forge' ? j.q === j.kind && (j.kind !== 'trap' || Number.isSafeInteger(j.n) && j.n > 0) && (j.kind !== 'forge' || validForge(j)) : officers.includes(j.q))) && (s.demolitionPeaks === undefined || arr(s.demolitionPeaks, names.length) && s.demolitionPeaks.every((n)=>n <= MAX_LEVEL)) && arr(s.levels, names.length) && s.levels[0] >= 1 && s.levels.every((v)=>v <= s.levels[0] && v <= MAX_LEVEL) && [
             s.army,
             s.r,
             s.stock,
@@ -17581,14 +17908,16 @@ function migrateSafe(raw) {
         return raw;
     }
 }
+let clockSkewMemoria = 0;
 function gameNow(savedT, offset = 0, clock = Date.now) {
     const real = clock() + offset;
-    let skew = 0;
+    let skew = clockSkewMemoria;
     try {
-        skew = Number(localStorage.clockSkew) || 0;
+        if (localStorage.clockSkew !== undefined) skew = Number(localStorage.clockSkew) || 0;
     } catch  {}
     if (real >= savedT) skew = 0;
     else if (real + skew < savedT) skew = savedT - real;
+    clockSkewMemoria = skew;
     try {
         localStorage.clockSkew = String(skew);
     } catch  {}

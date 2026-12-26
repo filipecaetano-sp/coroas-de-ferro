@@ -5,12 +5,15 @@ function migrateSafe(raw){try{return migrate(structuredClone(raw))}catch{return 
 // Relógio do aparelho atrasado não pode congelar filas: o tempo do jogo continua a partir do
 // último instante salvo, e o desvio some quando o relógio real alcança o jogo outra vez.
 // `offset` é o avanço pedido pela ferramenta administrativa, gravado na própria partida.
+// O desvio fica também em memória: sem armazenamento disponível o relógio não pode parar.
+let clockSkewMemoria=0
 function gameNow(savedT,offset=0,clock=Date.now){
   const real=clock()+offset
-  let skew=0
-  try{skew=Number(localStorage.clockSkew)||0}catch{}
+  let skew=clockSkewMemoria
+  try{if(localStorage.clockSkew!==undefined)skew=Number(localStorage.clockSkew)||0}catch{}
   if(real>=savedT)skew=0
   else if(real+skew<savedT)skew=savedT-real
+  clockSkewMemoria=skew
   try{localStorage.clockSkew=String(skew)}catch{}
   return real+skew
 }

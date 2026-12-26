@@ -58,3 +58,13 @@ O diário compara o dia de `s.t`, que não recua; sem servidor, adiantar o reló
 - `perfil.tratamento` guardado é respeitado. A partir desta versão ele acompanha o personagem quando a identidade é salva de novo.
 - `s.story.conselhos` (opcional) guarda quando cada conselho apareceu; a etapa da cidade não é gravada, sai do nível do castelo.
 - Fixtures: `save-064` (tutorial com a marcha na estrada) e `save-064-cheia` (castelo 14, coleta no ponto e na estrada, obra, treino e feridos), abertas também no navegador.
+
+## 0.66.0: agenda de obras, troca e conferência da forja
+- `schema` 3 e `cityLayoutRevision` 12 continuam. Campo opcional novo: `s.agenda = [{id,i,alvo,cost}]`, apagado quando fica vazio. Sem ele, nada muda.
+- `s.region.market` ganha `swapDay` e `swap` (valor trocado no dia). Ausentes valem zero.
+- Obras, pesquisas e marchas em andamento terminam no prazo que tinham; custos e tempos novos valem para o que começar depois.
+- `decide` passa a remover do estado o campo que o comando apagou. Antes o campo antigo ficava até reabrir.
+- Fila de forja é conferida por inteiro (`validForge`). Uma fila ilegível, que antes travaria o tempo ao terminar, agora é retirada na recuperação e devolve os materiais.
+- Agenda ilegível: devolve os custos que ainda der para ler e recomeça vazia (nota `agenda` na recuperação).
+- `story`, `perfil`, `vip` e `post` são aceitos também em governadores `human` do servidor; nos rivais continuam inválidos e são retirados.
+- Fixtures: `save-065` (tutorial, marcha na estrada) e `save-065-cheia` (castelo 14, coletas, obra, treino e forja), gravadas pelo motor da 0.65.0.

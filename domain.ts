@@ -74,9 +74,11 @@ function unitRate10(s,i){return unitRate(typeOf(i),s.levels[i]||0)*10*(1+modifie
 function unitCap(s,i){return Math.floor(HOURU*unitRate10(s,i)*BALANCE.hoursStored/10)}
 // Os lotes produtores nunca mudam: calculados uma vez (a simulação chama isto milhares de vezes).
 const PRODUCER_SLOTS=[0,1,2,3].map(k=>names.map((_,i)=>i).filter(i=>PRODUCES[typeOf(i)]===k))
+// Produção por hora de cada lote produtor em cada nível (tabela de leitura do trecho mais repetido).
+const SLOT_RATES=names.map((_,i)=>PRODUCES[typeOf(i)]===undefined?null:Array.from({length:MAX_LEVEL+1},(_,l)=>unitRate(typeOf(i),l)*10))
 function producers(s,k){const a:number[]=[];for(const i of PRODUCER_SLOTS[k])if(s.levels[i]>0)a.push(i);return a}
-function balanceHeld(s){
-  for(let k=0;k<4;k++){
+function balanceHeld(s,de=0,ate=4){
+  for(let k=de;k<ate;k++){
     let sum=0,built=0
     for(const i of PRODUCER_SLOTS[k]){
       if(s.levels[i]>0){sum+=s.held[i];built++}else s.held[i]=0
@@ -116,10 +118,11 @@ function accrueStock(s,end) {
   // O bônus de produção é o mesmo para todos os lotes: calculado uma vez por passo.
   const bonus=1+modifierSum(s,'producao')
   const rates=RATE_SCRATCH
+  let consumiu=false
   for(let k=0;k<4;k++){
     const units=PRODUCER_SLOTS[k]
     let gross=0
-    for(let n=0;n<units.length;n++){const i=units[n],l=s.levels[i];rates[n]=l>0?unitRate(typeOf(i),l)*10*bonus:0;gross+=rates[n]}
+    for(let n=0;n<units.length;n++){const i=units[n],l=s.levels[i];rates[n]=l>0?SLOT_RATES[i]![l]*bonus:0;gross+=rates[n]}
     const net=gross-(k===1?10*upkeepPerHour(s):0)
     s.stockCarry[k]=0
     if(net<0){
@@ -127,7 +130,7 @@ function accrueStock(s,end) {
       const need=Math.floor(elapsed*-net/10),taken=Math.min(s.stock[k],need),rest=need-taken+(s.foodCarry||0)
       s.foodCarry=rest%HOURU
       s.r[1]=Math.max(0,s.r[1]-Math.floor(rest/HOURU))
-      s.stock[k]-=taken
+      s.stock[k]-=taken;consumiu=true
       continue
     }
     if(!(net>0))continue
@@ -141,7 +144,8 @@ function accrueStock(s,end) {
       s.stock[k]+=next-have
     }
   }
-  balanceHeld(s)
+  // Só o consumo mexe no total sem mexer nas partes; a produção já soma igual nos dois lados.
+  if(consumiu)balanceHeld(s,1,2)
   s.t=end
   syncActivity(s)
   syncStrategy(s)
@@ -372,7 +376,13 @@ function back(s, j, ms) {
   j.end = s.t + ms
   s.jobs.push(j)
 }
+// Toda obra que termina passa a vez à agenda.
 function finish(s, j, w = s) {
+  const obra = j.kind === 'build'
+  concluir(s, j, w)
+  if (obra) agendaAvanca(s)
+}
+function concluir(s, j, w) {
   let { i, kind, a, p } = j
   if(kind==='build'&&j.demolition){
     if(s.levels[i]!==j.from||demolitionBlock(s,i,true)){book(s,zero(),'Demolição interrompida · '+names[i]);return}
@@ -487,7 +497,7 @@ function finish(s, j, w = s) {
     if (j.action === 'gather') bump(s, 'coleta', sum(j.loot || zero()))
     if (j.battle || sum(j.loot || zero())) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER,s.region.xp[officers.indexOf(j.q)]+(j.battle?.win ? 10 : 5))
     if (j.loot) credit(s, j.loot, 'Retorno')
-    if(j.frac===undefined && (j.guard||j.battle||sum(j.loot||zero())) && j.action!=='assist'){recordActivity(s,4,1);if(j.battle?.win)recordActivity(s,5,1);if(j.action==='gather'&&sum(j.loot||zero()))recordActivity(s,7,sum(j.loot))}
+    if(j.frac===undefined && (j.guard||j.battle||sum(j.loot||zero())) && j.action!=='assist'){recordActivity(s,4,1);if(j.battle?.win||j.venceu)recordActivity(s,5,1);if(j.action==='gather'&&sum(j.loot||zero()))recordActivity(s,7,sum(j.loot))}
     if (j.battle?.win && itemCount(s,'xp20')<itemLimit) modifyItem(s,'xp20',1)
     challengeReward(s,j)
     if (same(p, first) && j.battle?.win) s.returned = true
@@ -537,7 +547,7 @@ function act(s: State, type: string, payload: any, w = s) {
   }
   switch (type) {
     case 'formation': check(validFormation(i),'INVALID');s.strategy.formation=i;break
-    case 'send': case 'rallyStart': case 'rallyJoin': case 'rallyCancel': case 'rallyLeave': case 'contract': case 'wish': case 'wishPaid':
+    case 'send': case 'troca': case 'rallyStart': case 'rallyJoin': case 'rallyCancel': case 'rallyLeave': case 'contract': case 'wish': case 'wishPaid':
       structureOrder(w,s,type,payload);break
     case 'equip': case 'unequip': case 'forge': case 'enhance': case 'salvage': case 'combine':
       equipmentOrder(s,type,payload,w);break
@@ -581,6 +591,8 @@ function act(s: State, type: string, payload: any, w = s) {
       regionOrder(s, type, i, w)
       if(['give','help','support'].includes(type))recordActivity(s,6,1)
       break
+    case 'agenda': case 'agendaCancelar':
+      agendaOrder(s,type,payload);break
     case 'demolish': {
       check(confirm===true&&n===s.levels[i],'DEMOLITION_CONFIRM')
       check(!demolitionBlock(s,i),'DEMOLITION_BLOCKED')
@@ -731,6 +743,7 @@ function act(s: State, type: string, payload: any, w = s) {
         if (j.kind === 'forge') modifyItem(s, j.mats.id, j.mats.n)
       }
       if(j.kind==='build'&&j.i===13&&!s.levels[13])ensureBeacon(s)
+      if(j.kind==='build')agendaAvanca(s)
       break
     }
     case 'march':
@@ -859,19 +872,19 @@ function act(s: State, type: string, payload: any, w = s) {
       break
     }
     case 'vip':
-      check(s===w,'FORBIDDEN')
+      check(s===w||s.human,'FORBIDDEN')
       vipOrder(s,payload)
       break
     case 'post':
-      check(s===w,'FORBIDDEN')
+      check(s===w||s.human,'FORBIDDEN')
       postOrder(s,payload)
       break
     case 'story':
-      check(s===w,'FORBIDDEN')
+      check(s===w||s.human,'FORBIDDEN')
       storyOrder(s,payload)
       break
     case 'perfil':
-      check(s===w,'FORBIDDEN')
+      check(s===w||s.human,'FORBIDDEN')
       perfilOrder(s,payload)
       break
     default:
@@ -1051,6 +1064,11 @@ function botCivic(b,send,i,faminto,reserva){
     const quer=forja>0&&[0,1,2,3,4,5].some(s=>{const x=gearItem(b,g.worn[s]);return !x||x.rarity<teto})
     if(quer&&w.restamPagos&&w.uso.paid<8&&sobra(wellInfo(b).custo,20))send('wishPaid')
   }
+  // Troca o que sobra pelo que falta para a próxima obra.
+  if(b.levels[MERCADO]){
+    const falta=[0,1,2,3].filter(k=>reserva[k]>b.r[k]).sort((x,y)=>reserva[y]/(1+b.r[y])-reserva[x]/(1+b.r[x]))[0],sobra=[0,1,2,3].filter(k=>k!==falta).sort((x,y)=>(b.r[y]-reserva[y]*4)-(b.r[x]-reserva[x]*4))[0]
+    if(falta!==undefined){const p=trocaPlano(b,sobra,falta,1),n=Math.min(p.maximo,Math.floor((b.r[sobra]-reserva[sobra]*4)/4));if(n>0&&trocaPlano(b,sobra,falta,n).recebe>=100)send('troca',{i:sobra,para:falta,n})}
+  }
   if(b.levels[TAVERNA])for(const c of contracts(b))if(!c.claimed&&c.progress>=c.goal)send('contract',{i:c.i})
   if(b.levels[FERRARIA])botForge(b,send,i,reserva)
 }
@@ -1124,7 +1142,7 @@ function simulate(s, t, safe=false) {
       if(safe&&!survives(s,b,(c,x)=>finish(x,x.jobs.splice(n,1)[0],c))){b.jobs.splice(n,1);discardJob(s,b,j);simFaults.push('fila '+j.kind)}
       else{b.jobs.splice(n,1);finish(b, j, s)}
       // Obra, treino ou marcha: o objetivo cumprido fica gravado na hora, sem esperar o próximo comando.
-      if(b===s)storySync(s)
+      if(b===s||b.human)storySync(b)
       b.v++
     }
     for (let [i, b] of bots.entries()) {
@@ -1157,8 +1175,7 @@ function simulate(s, t, safe=false) {
     else {accrueStock(b,t);if(b.next<=t)b.next=t+RULES.mundo.turnoMs}
   }
   presentAt = 0
-  postAviso(s)
-  vipAviso(s)
+  for(const b of all)if(b===s||b.human){postAviso(b);vipAviso(b)}
   for(const k of Object.keys(s.used))if(s.used[k]<=s.t)delete s.used[k]
   pruneNodes(s)
 }

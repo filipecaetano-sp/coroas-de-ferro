@@ -56,7 +56,7 @@ Nada disso foi contratado ou publicado.
 - `node lab/server.cjs`: só `127.0.0.1`, mesmo motor do jogo, SQLite com tabelas de entidades, registro de operações, recibos (idempotência) e sessões. Relógio do servidor. Grava só o que mudou, em transação.
 - `COROAS_PLAYERS=2..13`: quantos jogadores humanos de teste. `COROAS_DEV_ADMIN=1`: habilita a administração sem senha (só o jogador 0). Sem a variável, todo comando administrativo é recusado.
 - `GET /sync?since=N`: entidades alteradas desde a versão N, sem dados privados de outros jogadores.
-- Testes: `node lab/teste-servidor.cjs` (18 cenários, entre eles: ataques simultâneos, coleta no mesmo ponto, ataque conjunto, reforços, envios, comandos repetidos e fora de ordem, reconexão, queda por SIGKILL, item usado duas vezes).
+- Testes: `node lab/teste-servidor.cjs` (21 cenários, entre eles: ataques simultâneos, coleta no mesmo ponto, ataque conjunto, reforços, envios, comandos repetidos e fora de ordem, reconexão, queda por SIGKILL, item usado duas vezes).
 
 **Não é produção:** um processo, sem autenticação real, sem TLS, sem teste de capacidade. A concorrência testada são requisições HTTP simultâneas atendidas em fila por um processo.
 
@@ -108,5 +108,13 @@ nem jogadores simulados.
   momento da chegada, com o estado das duas partes. O cliente não informa resultado, quantidade nem horário.
 - **Ordem:** chegadas são eventos de `simulate`, em ordem de tempo; quem chega primeiro ocupa. O segundo coletor volta sem carga (`lab/multiplayer.py`, duas contas no mesmo bosque).
 - **Uma vez só:** o ataque vira `back` ou `hold` ao ser resolvido, então reabrir, reenviar o comando (mesmo `commandId`) ou reiniciar o servidor não repete combate nem entrega.
-- **Informação:** a tropa no ponto alheio só aparece por batedor ou combate, nas faixas de `pontoIntel`. O relatório de cada lado é montado no servidor com o que aquele lado pode saber.
+- **Informação:** quem ocupa um ponto é visível a todos desde a 0.66.0 (posição e horário, com tropa e carga zeradas); quantas tropas há só aparece por batedor ou combate, nas faixas de `pontoIntel`. Quem tem tropa no ponto recebe o aviso do ataque a caminho, com o detalhe que a própria Torre de vigia alcança. O relatório de cada lado é montado no servidor com o que aquele lado pode saber.
 - **Falta:** contas, transporte seguro, processamento por ponto (hoje o mundo inteiro é copiado por comando) e teste com muitas chegadas simultâneas ao mesmo ponto.
+
+## Contas e registros do servidor local (0.66.0)
+- **Ficha por conta:** cada jogador humano tem tutorial, perfil, VIP e correio próprios (`fichaPessoal`), criados na primeira execução e gravados na entidade `player:N`. Outras contas recebem só o que `visible()` libera.
+- **Comandos aceitos** agora incluem `agenda`, `agendaCancelar`, `troca`, `vip`, `post`, `story` e `perfil`, com a mesma validação do aparelho.
+- **Recibos:** 512 por conta, com o resumo SHA-256 do pedido no lugar do texto; registro de operações com as últimas 20 mil linhas. Um comando mais velho que isso não tem recibo, mas é recusado por
+  `STALE_VERSION`, porque a versão esperada já passou.
+- **O que ainda falta para o online:** contas e autenticação de verdade, TLS, limite de pedidos antes da autenticação, estado por entidade com transação por operação (hoje o mundo inteiro é copiado por
+  comando, num processo), recuperação automática de um banco danificado e cópia de segurança, mais de 13 governadores e migração de esquema do banco. Nada disso foi contratado ou publicado.

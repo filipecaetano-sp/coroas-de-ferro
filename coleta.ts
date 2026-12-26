@@ -99,6 +99,8 @@ function disputaPonto(w,s,j){
   if(!s.human&&s!==w)spurn(s,b.base,s.t)
   if(!r.win&&sum(h.a)){
     // Defesa vitoriosa: quem sobrou continua, com a carga e o ritmo de quem sobrou.
+    // O que já não cabe do saque anterior volta ao ponto: ninguém carrega mais do que os sobreviventes aguentam.
+    const cabe=Math.min(h.saque||0,cargo(b,h));if((h.saque||0)>cabe){drawNode(w,h.p,cabe-h.saque,s.t);h.saque=cabe}
     const antes=h.loot[k],leva=Math.min(colhido,Math.max(0,cargo(b,h)-(h.saque||0))),alvo=Math.max(leva,Math.min(antes,Math.max(0,cargo(b,h)-(h.saque||0))))
     if(antes>alvo)drawNode(w,h.p,alvo-antes,s.t)
     if(alvo<antes)h.limite='carga'
@@ -115,7 +117,7 @@ function disputaPonto(w,s,j){
     const guardado=salvo+Math.min(h.saque||0,cargo(b,h))
     h.loot=zero();h.loot[k]=guardado;delete h.saque;delete h.colhido;delete w.used[String(h.p)]
     back(b,h,h.duration)
-    relato('Ponto perdido',{loot:h.loot.slice(),carga:{colhido,preservado:guardado,tomado,continua:false}})
+    relato(r.win?'Ponto perdido':'Ponto sem sobreviventes',{loot:h.loot.slice(),carga:{colhido,preservado:guardado,tomado,continua:false}})
     if(r.win){
       s.region.wins++
       const fica=COLETA.disputa.vencedorColhe&&sum(j.a)>0&&iniciarColeta(w,s,Object.assign(j,{action:'gather'}),ms,tomado)
@@ -123,8 +125,8 @@ function disputaPonto(w,s,j){
       const l=zero();l[k]=tomado
       report(s,{...j,action:'attack',loot:l,saque:undefined,ocupou:fica},'Ponto conquistado')
       // Quem fica colhendo já recebe agora a experiência da vitória; o relatório da coleta não repete a batalha.
-      if(fica){delete j.battle;delete j.guard;j.original=j.a.slice();j.loss=zero();s.region.xp[officers.indexOf(j.q)]=Math.min(Number.MAX_SAFE_INTEGER,s.region.xp[officers.indexOf(j.q)]+5);if(itemCount(s,'xp20')<itemLimit)modifyItem(s,'xp20',1)}
-    }else{b.region.wins++;back(s,j,ms);report(s,j,'Ataque ao ponto repelido')}
+      if(fica){j.venceu=true;delete j.battle;delete j.guard;j.original=j.a.slice();j.loss=zero();s.region.xp[officers.indexOf(j.q)]=Math.min(Number.MAX_SAFE_INTEGER,s.region.xp[officers.indexOf(j.q)]+5);if(itemCount(s,'xp20')<itemLimit)modifyItem(s,'xp20',1)}
+    }else{back(s,j,ms);report(s,j,'Ponto sem sobreviventes')}
   }
   b.v++
 }

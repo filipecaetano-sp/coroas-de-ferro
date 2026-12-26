@@ -587,7 +587,7 @@ aside h2 .menu-title{font:700 21px/1.12 "Coroas Serifa",Georgia,"Liberation Seri
 aside h2:after{bottom:-6px;height:11px;left:50%;width:120px;transform:translateX(-50%);background:var(--ui-placa,none) center/100% 100% no-repeat;opacity:.95}
 aside h2 button{border-radius:3px;border:1px solid #a37a3c;background:radial-gradient(circle at 50% 30%,#5a2a1c,#26100a);color:#ffdca4}
 aside h2 .back-control{background:radial-gradient(circle at 50% 30%,#4a3d24,#1d160b)}
-aside button:not(.go):not(.constructionCard):not(.itemCard):not(.menu-list):not(.pictorial-tab):not(.icon-control):not(.gear-slot):not(.rar-chip):not(.peca):not(.co-linha):not(.chave):not([role=tab]):not(.aba){border:9px solid transparent;border-image:var(--ui-botao-ferro,none) 18 fill / 9px / 0 stretch;background:none;border-radius:0;padding:3px 8px;box-shadow:none;color:#f0e3c2;font-family:"Coroas Serifa",Georgia,"Liberation Serif",serif;text-shadow:0 1px 2px #000}
+aside button:not(.go):not(.constructionCard):not(.itemCard):not(.menu-list):not(.pictorial-tab):not(.icon-control):not(.gear-slot):not(.rar-chip):not(.peca):not(.co-linha):not(.chave):not([role=tab]):not(.aba):not(.troca-op){border:9px solid transparent;border-image:var(--ui-botao-ferro,none) 18 fill / 9px / 0 stretch;background:none;border-radius:0;padding:3px 8px;box-shadow:none;color:#f0e3c2;font-family:"Coroas Serifa",Georgia,"Liberation Serif",serif;text-shadow:0 1px 2px #000}
 aside h2 button:not(.go):not(.x){border:1px solid #a37a3c;border-image:none;padding:0;background:radial-gradient(circle at 50% 30%,#5a2a1c,#26100a)}
 aside h2 .back-control:not(.go):not(.x){background:radial-gradient(circle at 50% 30%,#4a3d24,#1d160b)}
 aside .go,#confirmPlace{border:9px solid transparent;border-image:var(--ui-botao-ouro,none) 18 fill / 9px / 0 stretch;background:none;border-radius:0;box-shadow:none;padding:4px 10px;color:#2a1804;font:700 15px/1.2 "Coroas Serifa",Georgia,"Liberation Serif",serif;text-shadow:0 1px 0 #ffe9ad88}
@@ -1187,6 +1187,17 @@ body.reduced-motion .al-balao{animation:none}
 .rq-linha.ok{border-color:#4f6b3c}.rq-linha.ok em,.rq-linha.ok small{color:#a9d48b}.rq-linha.pronto{border-color:#b08a48}.rq-linha.pronto small{color:#f2cf86}
 .rq-nivel{padding:10px 12px;margin:0 0 8px;border:1px solid #5b4a2c;border-radius:7px;background:#150f08cc}.rq-topo{display:flex;justify-content:space-between;align-items:baseline}.rq-topo b{font:700 16px "Coroas Serifa",Georgia,serif;color:#f3dca4}.rq-topo small{color:#c3ad83}
 .rq-chips{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.rq-chips span{padding:4px 9px;border:1px solid #8d6d3b;border-radius:12px;font-size:13px;color:#f0d9a6;background:#2b1f10}.rq-chips .ok{border-color:#557a3f;color:#b4dc97;background:#18240f}.rq-custo,.rq-ganho{display:block;font-size:12.5px;color:#bda983;line-height:1.45}.rq-ganho{color:#e2c27f}
+/* Agenda de obras e troca no Mercado (0.66.0) */
+.agenda-cartao{display:grid;gap:7px;margin:10px 0;padding:11px;border:1px solid #b89a6170;border-radius:12px;background:#1c2a24}
+.agenda-cartao>b{color:#f2d4a0}.agenda-cartao small{color:#bac5be;line-height:1.45}
+.agenda-item{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #b89a6155;border-radius:12px;background:#1c2a24;text-align:left}
+.agenda-item span b,.agenda-item span small{display:block}.agenda-item span small{color:#bac5be}.agenda-item button{width:auto;min-width:84px;margin:0}
+.troca-fila{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.troca-fila .troca-op{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:80px;margin:0;padding:6px 2px;border:1px solid #b89a6155;border-image:none;border-radius:11px;background:#17231e;box-shadow:none;color:#e9dcc0;font-size:13px;line-height:1.2;overflow-wrap:normal}
+.troca-fila button img{width:32px;height:32px;object-fit:contain}.troca-fila button small{display:block;color:#bac5be;font-weight:400}
+.troca-fila .troca-op.on{border:2px solid #dfbe6a;background:#3a4b2c;color:#fff1cf}
+.troca input[type=range]{width:100%;min-height:36px;margin:4px 0}#trocaResumo{margin:0;text-align:center}
+.campaign-target button{max-width:none!important;padding:8px 5px!important;white-space:nowrap!important}
 
 #loading .ld-arte{background-image:url(data:image/webp;base64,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)}
 </style>
@@ -1198,7 +1209,7 @@ document.currentScript.remove();
 </script>
 <script>
 "use strict";
-const RULES_VERSION = '2026-12-26.1';
+const RULES_VERSION = '2026-12-26.2';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -1315,7 +1326,19 @@ const RULES = deepFreeze({
         taxaPorNivel: .007,
         taxaMinima: .05,
         enviosPorDia: 4,
-        recebimentoPorCastelo: 20000
+        recebimentoPorCastelo: 20000,
+        troca: {
+            valor: [
+                1,
+                1,
+                6,
+                12
+            ],
+            taxaInicial: .35,
+            taxaPorNivel: .01,
+            taxaMinima: .10,
+            limitePorNivel: 1200
+        }
     },
     teleporte: {
         esperaMs: 1800000,
@@ -1550,6 +1573,11 @@ const RULES = deepFreeze({
                 acelerador: 10
             }
         ]
+    },
+    obras: {
+        agendaCastelo: 4,
+        agenda: 2,
+        agendaVip: 1
     },
     gratis: {
         segundosBase: 300,
@@ -1886,8 +1914,15 @@ const RULES = deepFreeze({
                 ciclo: 'dia',
                 nome: 'Presença do dia'
             },
+            dia: {
+                pontos: 10,
+                horas: 12,
+                ciclo: 'dia',
+                nome: 'Dia completo'
+            },
             semana: {
                 pontos: 40,
+                horas: 48,
                 ciclo: 'semana',
                 nome: 'Semana completa'
             },
@@ -1955,6 +1990,7 @@ const RULES = deepFreeze({
         espiaoValidoMs: 7200000,
         desprezoMs: 86400000,
         rancorMs: 86400000,
+        saciadoMs: 259200000,
         ausenteMs: 86400000
     },
     marcha: {
@@ -1992,7 +2028,36 @@ const RULES = deepFreeze({
         ],
         capitalRecuperacaoMs: 604800000,
         avancoMaximoMs: 31536000000,
-        visitasPorPonto: 8,
+        estoque: [
+            [
+                1280,
+                3200,
+                8000,
+                18000,
+                36000
+            ],
+            [
+                1280,
+                3200,
+                8000,
+                18000,
+                36000
+            ],
+            [
+                1280,
+                2560,
+                4800,
+                8400,
+                14000
+            ],
+            [
+                1280,
+                2560,
+                3840,
+                5120,
+                7500
+            ]
+        ],
         regeneracaoMs: 7200000
     }
 });
@@ -2917,7 +2982,7 @@ function addType(nome, nivel, funcao) {
     });
     return i;
 }
-const MERCADO = addType('Mercado', 5, 'Envia recursos a aliados.');
+const MERCADO = addType('Mercado', 5, 'Troca recursos e os envia a aliados.');
 const SALAO = addType('Salão de Guerra', 8, 'Organiza ataques conjuntos da aliança.');
 const FERRARIA = addType('Ferraria', 4, 'Forja e aprimora equipamentos.');
 const TAVERNA = addType('Taverna', 3, 'Oferece contratos diários.');
@@ -3888,18 +3953,21 @@ const TABLES = Object.fromEntries(Object.entries(COK).map(([k, d])=>[
     ]));
 const BALANCE = Object.freeze({
     time: {
-        8: .08,
-        12: .35,
+        4: .08,
+        6: .14,
+        8: .24,
+        10: .36,
+        12: .48,
         16: .6,
         30: .6,
         40: .45
     },
     cost: {
         8: .12,
-        12: .15,
-        16: .16,
-        20: .13,
-        25: .09,
+        12: .115,
+        16: .105,
+        20: .1,
+        25: .085,
         30: .065,
         40: .04
     },
@@ -3917,8 +3985,13 @@ function ramp(o, l) {
     for(let i = 1; i < k.length; i++)if (l <= k[i]) return o[k[i - 1]] + (o[k[i]] - o[k[i - 1]]) * (l - k[i - 1]) / (k[i] - k[i - 1]);
     return o[k[k.length - 1]];
 }
+const FATOR_CUSTO = Array.from({
+    length: MAX_LEVEL + 1
+}, (_, l)=>ramp(BALANCE.cost, l)), FATOR_TEMPO = Array.from({
+    length: MAX_LEVEL + 1
+}, (_, l)=>ramp(BALANCE.time, l));
 function levelCost(t, l) {
-    const d = TABLES[TABLE_OF[t]], f = ramp(BALANCE.cost, l), n = (c)=>Math.round(d[c].v[l] * f);
+    const d = TABLES[TABLE_OF[t]], f = FATOR_CUSTO[l] ?? ramp(BALANCE.cost, l), n = (c)=>Math.round(d[c].v[l] * f);
     const livre = l === 1 && (t === 1 || t === 5);
     return {
         cost: livre ? [
@@ -3932,7 +4005,7 @@ function levelCost(t, l) {
             n('p'),
             n('m')
         ],
-        sec: Math.max(2, Math.round(d.t.v[l] * ramp(BALANCE.time, l))),
+        sec: Math.max(2, Math.round(d.t.v[l] * (FATOR_TEMPO[l] ?? ramp(BALANCE.time, l)))),
         confirmed: !(t >= 9 && t <= 11) && [
             'w',
             'f',
@@ -6718,9 +6791,7 @@ function migrate(w) {
             if (w.pioneer && b !== w && !b.human) b.pioneer = true;
         }
         if (missing && w.cup.done && w.cup.winner >= 0) crownCourt(w, w.cup.winner);
-        if (w.story === undefined && Array.isArray(w.levels) && Array.isArray(w.jobs) && Array.isArray(w.ledger)) w.story = storyFrom(w);
-        storyMigrate(w);
-        if (w.perfil === undefined && w.story) w.perfil = perfilNew();
+        fichaPessoal(w);
         if (Array.isArray(w.post)) {
             for (const m of w.post)if (m && [
                 'Lady Helena',
@@ -6728,11 +6799,16 @@ function migrate(w) {
                 'Lord Varrick'
             ].includes(m.de)) m.de = 'Sir Aldric';
         }
-        vipMigrar(w);
-        if (w.vip === undefined && w.story) vipIniciar(w);
-        if (w.vip && !w.vip.pacote && w.story && (w.story.tutorial !== 'ativo' || w.story.premio)) vipConceder(w);
     }
     return w;
+}
+function fichaPessoal(s) {
+    if (s.story === undefined && Array.isArray(s.levels) && Array.isArray(s.jobs) && Array.isArray(s.ledger)) s.story = storyFrom(s);
+    storyMigrate(s);
+    if (s.perfil === undefined && s.story) s.perfil = perfilNew();
+    vipMigrar(s);
+    if (s.vip === undefined && s.story) vipIniciar(s);
+    if (s.vip && !s.vip.pacote && s.story && (s.story.tutorial !== 'ativo' || s.story.premio)) vipConceder(s);
 }
 function segmentImperial(a, b) {
     if (capitalDistrict(a) || capitalDistrict(b)) return true;
@@ -7295,7 +7371,7 @@ function cityArrival(w, s, j) {
         });
         spend(b, j.loot, 'Saque por ' + lordOf(s));
         fracaoSaque = estoque ? sum(j.loot) / estoque : 0;
-        if (!s.human && s !== w) spurn(s, b.base, s.t);
+        if (!s.human && s !== w) spurn(s, b.base, s.t, PVP.saciadoMs);
     } else b.region.wins++;
     if (!b.jobs.some((k)=>k.q === officers[2])) b.region.xp[2] += 10;
     const antesDaLuta = sum(defender);
@@ -7647,7 +7723,7 @@ function chronicle(w, a, text) {
     });
     a.history.length = Math.min(a.history.length, RULES.alianca.historico);
 }
-const rulerName = (w, k)=>k === 0 ? w.perfil?.nome || w.cityName || 'Seu governante' : lordOf(w.bots[k - 1]).split(' ·')[0];
+const rulerName = (w, k)=>k === 0 ? w.perfil?.nome || w.cityName || 'Seu governante' : w.bots[k - 1].perfil?.nome || lordOf(w.bots[k - 1]).split(' ·')[0];
 function moveBlock(w, s) {
     if (s.jobs.some((j)=>j.p)) return 'Recolha as marchas antes.';
     if (stationed(w, s).length) return 'Há reforços aliados na cidade.';
@@ -9035,7 +9111,7 @@ function itemAvailability(s, d, i) {
     }
     if (d.kind === 'gear') {
         max = Math.min(max, 1);
-        if ((s.gear?.items.length || 0) >= RULES.equipamento.maximo) return no('O arsenal está cheio. Desmanche uma peça na Ferraria.');
+        if ((s.gear?.items.length || 0) + s.jobs.filter((j)=>j.kind === 'forge').length >= RULES.equipamento.maximo) return no('O arsenal está cheio. Desmanche uma peça na Ferraria.');
     }
     if (d.kind === 'xp') {
         if (!Number.isSafeInteger(i) || i < 0 || i >= 3) return no('Selecione um comandante.');
@@ -9314,6 +9390,7 @@ function vipPontos(s, fonte, id = '', indice = 0) {
         chave: fonte + (id ? ':' + id : ''),
         periodo: f.ciclo === 'dia' ? periodDay(s.t) : f.ciclo === 'semana' ? periodWeek(s.t) : 1,
         pontos,
+        ms: (f.horas || 0) * 3600000,
         origem: f.nome
     });
 }
@@ -9764,7 +9841,7 @@ function claimActivity(s, weekly, i) {
     for (const [id, n] of Object.entries(prize))check(itemCount(s, id) + n <= itemLimit, 'ITEM_LIMIT');
     for (const [id, n] of Object.entries(prize))modifyItem(s, id, n);
     flags[i] = true;
-    if (weekly && i === 2) vipPontos(s, 'semana');
+    if (i === 2) vipPontos(s, weekly ? 'semana' : 'dia');
     addLordXP(s, (weekly ? 80 : 30) * (i + 1));
 }
 const formations = [
@@ -10017,10 +10094,12 @@ function botMarchArmy(b, fraction) {
     return a;
 }
 const WORLD = {
-    nodeVisits: RULES.mundo.visitasPorPonto,
     regenMs: RULES.mundo.regeneracaoMs
 };
-const nodeCapacity = (p)=>tile(p).l * 160 * WORLD.nodeVisits;
+const nodeCapacity = (p)=>{
+    const t = tile(p);
+    return RULES.mundo.estoque[t.k]?.[t.l - 1] || 0;
+};
 function nodeStock(w, p, t) {
     const cap = nodeCapacity(p), n = w.veins?.[String(p)];
     return n ? Math.min(cap, n.left + Math.floor(cap * Math.max(0, t - n.t) / WORLD.regenMs)) : cap;
@@ -10649,11 +10728,11 @@ const GRUDGE_MS = PVP.rancorMs;
 const holdsGrudge = (bot, d, t)=>!!bot.grudge && bot.grudge.until > t && same(bot.grudge.p, d.base);
 const SPURN_MS = PVP.desprezoMs;
 const spurned = (b, d, t)=>!!b.spurned?.some((x)=>x.until > t && same(x.p, d.base));
-function spurn(b, p, t) {
+function spurn(b, p, t, ms = SPURN_MS) {
     b.spurned = [
         {
             p: p.slice(),
-            until: t + SPURN_MS
+            until: t + ms
         },
         ...(b.spurned || []).filter((x)=>x.until > t && !same(x.p, p))
     ].slice(0, 8);
@@ -11163,6 +11242,42 @@ function marketInfo(s) {
         enviadoHoje: enviado,
         restante: Math.max(0, limite - enviado)
     };
+}
+function trocaInfo(s) {
+    const m = RULES.mercado.troca, l = s.levels[MERCADO] || 0, d = gameDay(s.t), r = s.region.market, limite = m.limitePorNivel * l * l;
+    return {
+        nivel: l,
+        taxa: Math.max(m.taxaMinima, m.taxaInicial - m.taxaPorNivel * l),
+        limite,
+        restante: Math.max(0, limite - (r && r.swapDay === d ? r.swap : 0))
+    };
+}
+function trocaPlano(s, de, para, n) {
+    const m = RULES.mercado.troca, i = trocaInfo(s), valor = n * m.valor[de];
+    return {
+        ...i,
+        valor,
+        recebe: Math.floor(valor * (1 - i.taxa) / m.valor[para]),
+        maximo: Math.min(s.r[de], Math.floor(i.restante / m.valor[de]))
+    };
+}
+function trocar(s, de, para, n) {
+    check(Number.isInteger(de) && Number.isInteger(para) && de >= 0 && de < 4 && para >= 0 && para < 4 && de !== para && Number.isSafeInteger(n) && n > 0, 'INVALID');
+    check(s.levels[MERCADO] > 0, 'REQUIREMENT');
+    check(n <= s.r[de], 'INSUFFICIENT_RESOURCES');
+    const p = trocaPlano(s, de, para, n);
+    check(p.valor <= p.restante, 'MARKET_LIMIT');
+    check(p.recebe > 0, 'INVALID');
+    const paga = zero(), ganha = zero();
+    paga[de] = -n;
+    ganha[para] = p.recebe;
+    book(s, paga, 'Mercado · troca');
+    s.region.market = {
+        ...s.region.market || {},
+        swapDay: gameDay(s.t),
+        swap: p.limite - p.restante + p.valor
+    };
+    credit(s, ganha, 'Mercado · troca');
 }
 function receiveLimit(s) {
     const d = gameDay(s.t), r = s.region.market, limite = RULES.mercado.recebimentoPorCastelo * s.levels[0] ** 2;
@@ -11735,8 +11850,9 @@ function wishPaid(s) {
     modifyItem(s, id, 1);
     if (extra) modifyItem(s, extra, 1);
 }
-function structureOrder(w, s, type, { i, n, a, p, formation = 0, post = 0, confirm = false }) {
+function structureOrder(w, s, type, { i, n, a, p, para, formation = 0, post = 0, confirm = false }) {
     if (type === 'send') sendResources(w, s, p, a);
+    else if (type === 'troca') trocar(s, i, para, n);
     else if (type === 'rallyStart') startRally(w, s, p, a, n, formation, post, confirm === true);
     else if (type === 'rallyJoin') joinRally(w, s, p, a);
     else if (type === 'rallyCancel') cancelRally(w, s);
@@ -11928,8 +12044,32 @@ function equipmentOrder(s, type, d, w) {
         modifyItem(s, 'mat' + (+n + 1), 1);
     }
 }
+const validForge = (j)=>[
+        [
+            j.i,
+            6
+        ],
+        [
+            j.line,
+            4
+        ],
+        [
+            j.rarity,
+            5
+        ],
+        [
+            j.tier,
+            5
+        ]
+    ].every(([v, n])=>Number.isInteger(v) && v >= 0 && v < n) && /^mat[1-5]$/.test(j.mats?.id) && Number.isInteger(j.mats.n) && j.mats.n > 0;
 function finishForge(s, j) {
-    addGear(s, j.i, j.line, j.rarity, j.tier);
+    if (gearState(s).items.length < RULES.equipamento.maximo) {
+        addGear(s, j.i, j.line, j.rarity, j.tier);
+        return;
+    }
+    credit(s, j.cost, 'Forja · arsenal cheio');
+    const livre = itemLimit - itemCount(s, j.mats.id);
+    if (livre > 0) modifyItem(s, j.mats.id, Math.min(livre, j.mats.n));
 }
 function validGear(s) {
     if (s.gear === undefined) return true;
@@ -12326,6 +12466,11 @@ function disputaPonto(w, s, j) {
     };
     if (!s.human && s !== w) spurn(s, b.base, s.t);
     if (!r.win && sum(h.a)) {
+        const cabe = Math.min(h.saque || 0, cargo(b, h));
+        if ((h.saque || 0) > cabe) {
+            drawNode(w, h.p, cabe - h.saque, s.t);
+            h.saque = cabe;
+        }
         const antes = h.loot[k], leva = Math.min(colhido, Math.max(0, cargo(b, h) - (h.saque || 0))), alvo = Math.max(leva, Math.min(antes, Math.max(0, cargo(b, h) - (h.saque || 0))));
         if (antes > alvo) drawNode(w, h.p, alvo - antes, s.t);
         if (alvo < antes) h.limite = 'carga';
@@ -12358,7 +12503,7 @@ function disputaPonto(w, s, j) {
         delete h.colhido;
         delete w.used[String(h.p)];
         back(b, h, h.duration);
-        relato('Ponto perdido', {
+        relato(r.win ? 'Ponto perdido' : 'Ponto sem sobreviventes', {
             loot: h.loot.slice(),
             carga: {
                 colhido,
@@ -12388,6 +12533,7 @@ function disputaPonto(w, s, j) {
                 ocupou: fica
             }, 'Ponto conquistado');
             if (fica) {
+                j.venceu = true;
                 delete j.battle;
                 delete j.guard;
                 j.original = j.a.slice();
@@ -12396,9 +12542,8 @@ function disputaPonto(w, s, j) {
                 if (itemCount(s, 'xp20') < itemLimit) modifyItem(s, 'xp20', 1);
             }
         } else {
-            b.region.wins++;
             back(s, j, ms);
-            report(s, j, 'Ataque ao ponto repelido');
+            report(s, j, 'Ponto sem sobreviventes');
         }
     }
     b.v++;
@@ -12585,6 +12730,7 @@ const ENTITY_FIELDS = {
         'base',
         'cityName',
         'levels',
+        'agenda',
         'layout',
         'cityLayoutRevision',
         'demolitionPeaks',
@@ -12862,13 +13008,16 @@ const PRODUCER_SLOTS = [
     2,
     3
 ].map((k)=>names.map((_, i)=>i).filter((i)=>PRODUCES[typeOf(i)] === k));
+const SLOT_RATES = names.map((_, i)=>PRODUCES[typeOf(i)] === undefined ? null : Array.from({
+        length: MAX_LEVEL + 1
+    }, (_, l)=>unitRate(typeOf(i), l) * 10));
 function producers(s, k) {
     const a = [];
     for (const i of PRODUCER_SLOTS[k])if (s.levels[i] > 0) a.push(i);
     return a;
 }
-function balanceHeld(s) {
-    for(let k = 0; k < 4; k++){
+function balanceHeld(s, de = 0, ate = 4) {
+    for(let k = de; k < ate; k++){
         let sum = 0, built = 0;
         for (const i of PRODUCER_SLOTS[k]){
             if (s.levels[i] > 0) {
@@ -12927,12 +13076,13 @@ function accrueStock(s, end) {
     balanceHeld(s);
     const bonus = 1 + modifierSum(s, 'producao');
     const rates = RATE_SCRATCH;
+    let consumiu = false;
     for(let k = 0; k < 4; k++){
         const units = PRODUCER_SLOTS[k];
         let gross = 0;
         for(let n = 0; n < units.length; n++){
             const i = units[n], l = s.levels[i];
-            rates[n] = l > 0 ? unitRate(typeOf(i), l) * 10 * bonus : 0;
+            rates[n] = l > 0 ? SLOT_RATES[i][l] * bonus : 0;
             gross += rates[n];
         }
         const net = gross - (k === 1 ? 10 * upkeepPerHour(s) : 0);
@@ -12942,6 +13092,7 @@ function accrueStock(s, end) {
             s.foodCarry = rest % HOURU;
             s.r[1] = Math.max(0, s.r[1] - Math.floor(rest / HOURU));
             s.stock[k] -= taken;
+            consumiu = true;
             continue;
         }
         if (!(net > 0)) continue;
@@ -12954,7 +13105,7 @@ function accrueStock(s, end) {
             s.stock[k] += next - have;
         }
     }
-    balanceHeld(s);
+    if (consumiu) balanceHeld(s, 1, 2);
     s.t = end;
     syncActivity(s);
     syncStrategy(s);
@@ -13557,6 +13708,11 @@ function back(s, j, ms) {
     s.jobs.push(j);
 }
 function finish(s, j, w = s) {
+    const obra = j.kind === 'build';
+    concluir(s, j, w);
+    if (obra) agendaAvanca(s);
+}
+function concluir(s, j, w) {
     let { i, kind, a, p } = j;
     if (kind === 'build' && j.demolition) {
         if (s.levels[i] !== j.from || demolitionBlock(s, i, true)) {
@@ -13717,7 +13873,7 @@ function finish(s, j, w = s) {
         if (j.loot) credit(s, j.loot, 'Retorno');
         if (j.frac === undefined && (j.guard || j.battle || sum(j.loot || zero())) && j.action !== 'assist') {
             recordActivity(s, 4, 1);
-            if (j.battle?.win) recordActivity(s, 5, 1);
+            if (j.battle?.win || j.venceu) recordActivity(s, 5, 1);
             if (j.action === 'gather' && sum(j.loot || zero())) recordActivity(s, 7, sum(j.loot));
         }
         if (j.battle?.win && itemCount(s, 'xp20') < itemLimit) modifyItem(s, 'xp20', 1);
@@ -13795,6 +13951,7 @@ function act(s, type, payload, w = s) {
             s.strategy.formation = i;
             break;
         case 'send':
+        case 'troca':
         case 'rallyStart':
         case 'rallyJoin':
         case 'rallyCancel':
@@ -13874,6 +14031,10 @@ function act(s, type, payload, w = s) {
                 'help',
                 'support'
             ].includes(type)) recordActivity(s, 6, 1);
+            break;
+        case 'agenda':
+        case 'agendaCancelar':
+            agendaOrder(s, type, payload);
             break;
         case 'demolish':
             {
@@ -14058,6 +14219,7 @@ function act(s, type, payload, w = s) {
                     if (j.kind === 'forge') modifyItem(s, j.mats.id, j.mats.n);
                 }
                 if (j.kind === 'build' && j.i === 13 && !s.levels[13]) ensureBeacon(s);
+                if (j.kind === 'build') agendaAvanca(s);
                 break;
             }
         case 'march':
@@ -14194,19 +14356,19 @@ function act(s, type, payload, w = s) {
                 break;
             }
         case 'vip':
-            check(s === w, 'FORBIDDEN');
+            check(s === w || s.human, 'FORBIDDEN');
             vipOrder(s, payload);
             break;
         case 'post':
-            check(s === w, 'FORBIDDEN');
+            check(s === w || s.human, 'FORBIDDEN');
             postOrder(s, payload);
             break;
         case 'story':
-            check(s === w, 'FORBIDDEN');
+            check(s === w || s.human, 'FORBIDDEN');
             storyOrder(s, payload);
             break;
         case 'perfil':
-            check(s === w, 'FORBIDDEN');
+            check(s === w || s.human, 'FORBIDDEN');
             perfilOrder(s, payload);
             break;
         default:
@@ -14547,6 +14709,27 @@ function botCivic(b, send, i, faminto, reserva) {
         });
         if (quer && w.restamPagos && w.uso.paid < 8 && sobra(wellInfo(b).custo, 20)) send('wishPaid');
     }
+    if (b.levels[MERCADO]) {
+        const falta = [
+            0,
+            1,
+            2,
+            3
+        ].filter((k)=>reserva[k] > b.r[k]).sort((x, y)=>reserva[y] / (1 + b.r[y]) - reserva[x] / (1 + b.r[x]))[0], sobra = [
+            0,
+            1,
+            2,
+            3
+        ].filter((k)=>k !== falta).sort((x, y)=>b.r[y] - reserva[y] * 4 - (b.r[x] - reserva[x] * 4))[0];
+        if (falta !== undefined) {
+            const p = trocaPlano(b, sobra, falta, 1), n = Math.min(p.maximo, Math.floor((b.r[sobra] - reserva[sobra] * 4) / 4));
+            if (n > 0 && trocaPlano(b, sobra, falta, n).recebe >= 100) send('troca', {
+                i: sobra,
+                para: falta,
+                n
+            });
+        }
+    }
     if (b.levels[TAVERNA]) {
         for (const c of contracts(b))if (!c.claimed && c.progress >= c.goal) send('contract', {
             i: c.i
@@ -14685,7 +14868,7 @@ function simulate(s, t, safe = false) {
                 b.jobs.splice(n, 1);
                 finish(b, j, s);
             }
-            if (b === s) storySync(s);
+            if (b === s || b.human) storySync(b);
             b.v++;
         }
         for (let [i, b] of bots.entries()){
@@ -14720,8 +14903,10 @@ function simulate(s, t, safe = false) {
         }
     }
     presentAt = 0;
-    postAviso(s);
-    vipAviso(s);
+    for (const b of all)if (b === s || b.human) {
+        postAviso(b);
+        vipAviso(b);
+    }
     for (const k of Object.keys(s.used))if (s.used[k] <= s.t) delete s.used[k];
     pruneNodes(s);
 }
@@ -14818,6 +15003,96 @@ function chapter(s) {
             length: 35
         }, (_, i)=>l[0] >= i + 6)
     ].findIndex((v)=>!v);
+}
+const agendaDe = (s)=>s.agenda || [];
+const agendaLimite = (s)=>s.levels[0] < RULES.obras.agendaCastelo ? 0 : RULES.obras.agenda + (vipAtivo(s) ? RULES.obras.agendaVip : 0);
+function niveisPrevistos(s) {
+    const l = s.levels.slice();
+    for (const j of s.jobs)if (j.kind === 'build') l[j.i] += j.demolition ? -1 : 1;
+    for (const a of agendaDe(s))l[a.i]++;
+    return l;
+}
+function agendaPlano(s, i) {
+    const niveis = niveisPrevistos(s), d = plan({
+        ...s,
+        levels: niveis
+    }, i), alvo = niveis[i] + 1;
+    const erro = !agendaLimite(s) ? 'REQUIREMENT' : agendaDe(s).length >= agendaLimite(s) ? 'AGENDA_CHEIA' : !niveis[i] || alvo > MAX_LEVEL || d.req.length ? 'REQUIREMENT' : d.cost.some((v, k)=>v > s.r[k]) ? 'INSUFFICIENT_RESOURCES' : '';
+    return {
+        ...d,
+        alvo,
+        erro
+    };
+}
+const agendaDevolve = (s, a, parte, motivo)=>credit(s, a.cost.map((v)=>Math.floor(v * parte)), motivo);
+function agendaRevisa(s) {
+    const pedidos = agendaDe(s);
+    if (!pedidos.length) return;
+    s.agenda = [];
+    for (const a of pedidos){
+        const niveis = niveisPrevistos(s);
+        if (niveis[a.i] === a.alvo - 1 && !plan({
+            ...s,
+            levels: niveis
+        }, a.i).req.length) s.agenda.push(a);
+        else agendaDevolve(s, a, 1, 'Agenda · obra devolvida');
+    }
+    if (!s.agenda.length) delete s.agenda;
+}
+function agendaAvanca(s) {
+    if (!s.agenda) return;
+    agendaRevisa(s);
+    for(let q = freeBuildQueue(s); q; q = freeBuildQueue(s)){
+        const a = agendaDe(s).find((a)=>s.levels[a.i] === a.alvo - 1 && !s.jobs.some((j)=>j.kind === 'build' && j.i === a.i) && !plan(s, a.i).req.length);
+        if (!a) break;
+        s.agenda.splice(s.agenda.indexOf(a), 1);
+        s.jobs.push({
+            kind: 'build',
+            q,
+            i: a.i,
+            cost: a.cost,
+            id: ++s.id,
+            start: s.t,
+            end: s.t + 1000 * plan(s, a.i).sec,
+            agendada: true
+        });
+    }
+    if (!agendaDe(s).length) delete s.agenda;
+}
+function agendaOrder(s, type, { i }) {
+    if (type === 'agenda') {
+        check(Number.isInteger(i) && i >= 0 && i < names.length, 'INVALID');
+        const p = agendaPlano(s, i);
+        check(!p.erro, p.erro);
+        book(s, p.cost.map((v)=>-v), 'Obra agendada');
+        s.agenda = [
+            ...agendaDe(s),
+            {
+                id: ++s.id,
+                i,
+                alvo: p.alvo,
+                cost: p.cost
+            }
+        ];
+    } else {
+        const a = agendaDe(s).find((a)=>a.id === i);
+        check(a, 'INVALID');
+        s.agenda.splice(s.agenda.indexOf(a), 1);
+        agendaDevolve(s, a, ECONOMY.refundRate, 'Cancelamento');
+    }
+    agendaAvanca(s);
+}
+function validAgenda(s) {
+    const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
+    return s.agenda === undefined || Array.isArray(s.agenda) && s.agenda.length > 0 && s.agenda.length <= RULES.obras.agenda + RULES.obras.agendaVip && new Set(s.agenda.map((a)=>a?.id)).size === s.agenda.length && Array.from(s.agenda).every((a)=>a && nat(a.id) && a.id <= s.id && Number.isInteger(a.i) && a.i >= 0 && a.i < names.length && Number.isInteger(a.alvo) && a.alvo > 1 && a.alvo <= MAX_LEVEL && Array.isArray(a.cost) && a.cost.length === 4 && Array.from(a.cost).every(nat));
+}
+function repairAgenda(s) {
+    if (validAgenda(s)) return false;
+    if (Array.isArray(s.agenda)) {
+        for (const a of s.agenda)if (isWholeList(a?.cost, 4) && a.cost.every((v)=>v <= cap(s))) s.r = s.r.map((v, k)=>Math.min(cap(s), v + a.cost[k]));
+    }
+    delete s.agenda;
+    return true;
 }
 function validRecord(j) {
     const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
@@ -14918,7 +15193,8 @@ const jobKinds = [
     'tech',
     'build',
     'train',
-    'trap'
+    'trap',
+    'forge'
 ];
 const jobContent = (j)=>JSON.stringify([
         j.kind,
@@ -14938,6 +15214,10 @@ function discardJob(w, b, j) {
     const troops = 2 * armyCapacity(b);
     if (isWholeList(j.cost, 4) && j.cost.every((v)=>v <= cap(b))) b.r = b.r.map((x, i)=>Math.min(cap(b), whole(x) + j.cost[i]));
     if (j.kind === 'heal') add('hurt', j.a, beds(b) + troops);
+    if (j.kind === 'forge' && /^mat[1-5]$/.test(j.mats?.id) && count(j.mats.n) && j.mats.n <= RULES.equipamento.materiais) b.inventory = {
+        ...b.inventory,
+        [j.mats.id]: Math.min(itemLimit, whole(b.inventory?.[j.mats.id]) + j.mats.n)
+    };
     if ([
         'out',
         'back',
@@ -15231,7 +15511,7 @@ function repairGovernor(w, b, notes, bk = null) {
             'build',
             'build2',
             'build3'
-        ].slice(0, buildLimit(b)).includes(j.q) && !building.has(j.i) : j.kind === 'tech' || j.kind === 'heal' ? j.q === j.kind : j.kind === 'trap' ? j.q === 'trap' && Number.isSafeInteger(j.n) && j.n > 0 : officers.includes(j.q));
+        ].slice(0, buildLimit(b)).includes(j.q) && !building.has(j.i) : j.kind === 'tech' || j.kind === 'heal' ? j.q === j.kind : j.kind === 'forge' ? j.q === 'forge' && validForge(j) : j.kind === 'trap' ? j.q === 'trap' && Number.isSafeInteger(j.n) && j.n > 0 : officers.includes(j.q));
         if (ok && j.kind === 'build') ok = j.demolition ? b.levels[j.i] === j.from && j.from > 0 : b.levels[j.i] < MAX_LEVEL && (!j.i || b.levels[j.i] < b.levels[0]);
         if (!ok) {
             discardJob(w, b, j);
@@ -15245,6 +15525,7 @@ function repairGovernor(w, b, notes, bk = null) {
         jobs.push(j);
     }
     b.jobs = jobs;
+    if (repairAgenda(b)) note('agenda');
     if (repairLayout(b)) note('layout');
     const e = b.estates && typeof b.estates === 'object' ? b.estates : structuredClone(bk?.estates || estates());
     const keep = (k, f)=>{
@@ -15547,7 +15828,7 @@ function repairSave(original, backup = null) {
             notes.push('correio');
         }
         if (w.avisoEscudo !== undefined && !Number.isSafeInteger(w.avisoEscudo)) delete w.avisoEscudo;
-        for (const b of w.bots){
+        for (const b of w.bots)if (!b.human) {
             delete b.story;
             delete b.perfil;
             delete b.vip;
@@ -17963,6 +18244,54 @@ const CONSELHOS = [
         acao: 'Ver obra'
     },
     {
+        id: 'agenda',
+        tema: 'Construções',
+        rosto: 'determinada',
+        repeteMs: 43200000,
+        quando: (w)=>{
+            if (conselhoLivre(w) || !agendaLimite(w) || agendaDe(w).length) return null;
+            const c = (niveisPrevistos(w)[0] < MAX_LEVEL ? [
+                0,
+                ...castleNeeds(niveisPrevistos(w)[0] + 1).map((n)=>n[0])
+            ] : []).find((i)=>!agendaPlano(w, i).erro);
+            return c === undefined ? null : {
+                i: c
+            };
+        },
+        texto: (w, x)=>'Os pedreiros estão ocupados, mas já podemos deixar paga a próxima obra: ' + (x.i ? names[x.i] : 'o castelo') + '. Ela começa sozinha quando houver mão livre.',
+        alvo: (w, x)=>'construcao:' + x.i,
+        acao: 'Agendar'
+    },
+    {
+        id: 'troca',
+        tema: 'Recursos',
+        rosto: 'neutra',
+        repeteMs: 86400000,
+        quando: (w)=>{
+            if (!w.levels[MERCADO] || trocaInfo(w).restante < trocaInfo(w).limite) return null;
+            const x = nextInvestment(w, 0);
+            if (!x || x.inProgress || x.d.req.length) return null;
+            const falta = [
+                0,
+                1,
+                2,
+                3
+            ].find((k)=>x.d.cost[k] > w.r[k]), sobra = [
+                0,
+                1,
+                2,
+                3
+            ].find((k)=>w.r[k] > x.d.cost[k] * 3 && w.r[k] > cap(w) * .3);
+            return falta === undefined || sobra === undefined ? null : {
+                falta,
+                sobra
+            };
+        },
+        texto: (w, x)=>'Temos ' + goods[x.sobra].toLowerCase() + ' de sobra e falta ' + goods[x.falta].toLowerCase() + ' para a próxima obra. Os mercadores aceitam a troca, com a taxa deles.',
+        alvo: ()=>'construcao:' + MERCADO,
+        acao: 'Ver Mercado'
+    },
+    {
         id: 'armazem',
         tema: 'Recursos',
         rosto: 'neutra',
@@ -18488,9 +18817,14 @@ function resumoAusencia(antes, depois) {
     const ficou = new Set(depois.jobs.map((j)=>j.id)), fim = antes.jobs.filter((j)=>!ficou.has(j.id)), de = (k)=>fim.filter((j)=>j.kind === k);
     const r = {
         ausencia,
-        obras: de('build').filter((j)=>!j.demolition && depois.levels[j.i] > antes.levels[j.i]).map((j)=>({
-                i: j.i,
-                nivel: depois.levels[j.i]
+        obras: [
+            ...new Set([
+                ...de('build').filter((j)=>!j.demolition),
+                ...agendaDe(antes)
+            ].map((j)=>j.i))
+        ].filter((i)=>depois.levels[i] > antes.levels[i]).map((i)=>({
+                i,
+                nivel: depois.levels[i]
             })),
         pesquisas: de('tech').map((j)=>({
                 i: j.i,
@@ -18524,7 +18858,8 @@ const AJUDA = [
         texto: ()=>[
                 'Madeira e comida sustentam obras e tropa; pedra e ferro entram nas construções maiores.',
                 'A produção se acumula nas próprias construções. Toque no balão sobre elas, ou recolha tudo de uma vez.',
-                'O Depósito protege uma parte do estoque contra saques.'
+                'O Mercado troca o recurso que sobra pelo que falta, com uma taxa que diminui a cada nível e um limite por dia.',
+                'O Armazém protege uma parte do estoque contra saques.'
             ]
     },
     {
@@ -18537,6 +18872,7 @@ const AJUDA = [
                 'O castelo limita o nível de tudo: nenhuma construção passa dele.',
                 'Obra com até ' + Math.round(FREE_SECONDS / 60) + ' minutos restantes pode ser concluída sem custo pelo medalhão GRÁTIS. O nível VIP amplia esse limite, mesmo com o VIP parado.',
                 'Com o VIP ativo, o mesmo medalhão conclui treinamentos: cada fila separada, dentro do tempo do seu nível.',
+                'A partir do castelo ' + RULES.obras.agendaCastelo + ', com os pedreiros ocupados, dá para agendar a próxima melhoria: ela é paga na hora e começa sozinha, mesmo com o jogo fechado. Cabem ' + RULES.obras.agenda + ' na agenda, ou ' + (RULES.obras.agenda + RULES.obras.agendaVip) + ' com o VIP ativo.',
                 'Cancelar uma obra devolve ' + Math.round(ECONOMY.refundRate * 100) + '% dos recursos.'
             ]
     },
@@ -18673,6 +19009,7 @@ function decide(s, c, old, privileged = false) {
         r.events = next.mail.slice(0, Math.max(0, next.mail.length - s.mail.length));
         r.changes = next.ledger.slice(s.ledger.length);
         compactHistory(next);
+        for (const k of Object.keys(s))if (!Object.hasOwn(next, k)) delete s[k];
         Object.assign(s, next);
     } catch (e) {
         r = {
@@ -18688,11 +19025,12 @@ function valid(s, bot = false) {
     if (s.clockOffset !== undefined && !(Number.isSafeInteger(s.clockOffset) && s.clockOffset >= 0)) return false;
     if (s.veins !== undefined && !(s.veins && Object.values(s.veins).every((n)=>Number.isSafeInteger(n?.left) && n.left >= 0 && Number.isSafeInteger(n.t) && n.t >= 0))) return false;
     if (s.goals !== undefined && !(Array.isArray(s.goals) && s.goals.length === GOALS.length && s.goals.every((n, i)=>Number.isInteger(n) && n >= 0 && n <= GOALS[i].passos.length))) return false;
-    if (s.story !== undefined && (bot || !validStory(s.story))) return false;
-    if (s.perfil !== undefined && (bot || !validPerfil(s.perfil))) return false;
+    const rival = bot && !s.human;
+    if (s.story !== undefined && (rival || !validStory(s.story))) return false;
+    if (s.perfil !== undefined && (rival || !validPerfil(s.perfil))) return false;
     if (s.cityName !== undefined && typeof s.cityName !== 'string') return false;
-    if (s.vip !== undefined && (bot || !validVip(s.vip))) return false;
-    if (s.post !== undefined && (bot || !validPost(s.post))) return false;
+    if (s.vip !== undefined && (rival || !validVip(s.vip))) return false;
+    if (s.post !== undefined && (rival || !validPost(s.post))) return false;
     if (s.avisoEscudo !== undefined && !Number.isSafeInteger(s.avisoEscudo)) return false;
     try {
         const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
@@ -18735,7 +19073,7 @@ function valid(s, bot = false) {
             ...s.mail
         ].every(validRecord)) return false;
         const arr = (a, n)=>Array.isArray(a) && a.length === n && Array.from(a).every((v)=>Number.isSafeInteger(v) && v >= 0);
-        return s && s.schema === 3 && s.mapRevision === mapRevision && s.economyRevision === ECONOMY.revision && nat(s.lordXP) && s.lordXP <= lordXPFor(LORD_MAX) && nat(s.lordClaimed) && s.lordClaimed <= Math.floor(lordLevel(s) / 5) && validInventory(s) && validAudit(s) && nat(s.dailyNext) && nat(s.dailyStep) && s.dailyStep < dailyItems.length && validCourt(s, bot) && validLayout(s) && validStructures(s) && validBuffs(s) && (bot || validAlliances(s)) && validGear(s) && validEstate(s) && validStrategy(s) && Object.keys(initial(0)).every((k)=>Object.hasOwn(s, k)) && Number.isSafeInteger(s.t) && nat(s.v) && s.start <= s.t && arr(s.stockCarry, 4) && arr(s.held, names.length) && Number.isSafeInteger(s.traps) && s.traps >= 0 && arr(s.tier, 4) && arr(s.branch, 3) && s.branch.every((b)=>b <= 2) && s.tier.every((t)=>t >= 1 && t <= MAX_TIER) && s.stockCarry.every((n)=>n < 10) && s.jobs.filter((j)=>j.kind === 'build').every((j)=>[
+        return s && s.schema === 3 && s.mapRevision === mapRevision && s.economyRevision === ECONOMY.revision && nat(s.lordXP) && s.lordXP <= lordXPFor(LORD_MAX) && nat(s.lordClaimed) && s.lordClaimed <= Math.floor(lordLevel(s) / 5) && validInventory(s) && validAudit(s) && nat(s.dailyNext) && nat(s.dailyStep) && s.dailyStep < dailyItems.length && validCourt(s, bot) && validLayout(s) && validStructures(s) && validBuffs(s) && (bot || validAlliances(s)) && validGear(s) && validEstate(s) && validStrategy(s) && validAgenda(s) && Object.keys(initial(0)).every((k)=>Object.hasOwn(s, k)) && Number.isSafeInteger(s.t) && nat(s.v) && s.start <= s.t && arr(s.stockCarry, 4) && arr(s.held, names.length) && Number.isSafeInteger(s.traps) && s.traps >= 0 && arr(s.tier, 4) && arr(s.branch, 3) && s.branch.every((b)=>b <= 2) && s.tier.every((t)=>t >= 1 && t <= MAX_TIER) && s.stockCarry.every((n)=>n < 10) && s.jobs.filter((j)=>j.kind === 'build').every((j)=>[
                 'build',
                 'build2',
                 'build3'
@@ -18743,7 +19081,7 @@ function valid(s, bot = false) {
                 'build',
                 'build2',
                 'build3'
-            ].includes(j.q) : j.kind === 'train' ? j.q === 'train' + j.i : j.kind === 'tech' || j.kind === 'heal' || j.kind === 'trap' || j.kind === 'forge' ? j.q === j.kind && (j.kind !== 'trap' || Number.isSafeInteger(j.n) && j.n > 0) : officers.includes(j.q))) && (s.demolitionPeaks === undefined || arr(s.demolitionPeaks, names.length) && s.demolitionPeaks.every((n)=>n <= MAX_LEVEL)) && arr(s.levels, names.length) && s.levels[0] >= 1 && s.levels.every((v)=>v <= s.levels[0] && v <= MAX_LEVEL) && [
+            ].includes(j.q) : j.kind === 'train' ? j.q === 'train' + j.i : j.kind === 'tech' || j.kind === 'heal' || j.kind === 'trap' || j.kind === 'forge' ? j.q === j.kind && (j.kind !== 'trap' || Number.isSafeInteger(j.n) && j.n > 0) && (j.kind !== 'forge' || validForge(j)) : officers.includes(j.q))) && (s.demolitionPeaks === undefined || arr(s.demolitionPeaks, names.length) && s.demolitionPeaks.every((n)=>n <= MAX_LEVEL)) && arr(s.levels, names.length) && s.levels[0] >= 1 && s.levels.every((v)=>v <= s.levels[0] && v <= MAX_LEVEL) && [
             s.army,
             s.r,
             s.stock,
@@ -18781,14 +19119,16 @@ function migrateSafe(raw) {
         return raw;
     }
 }
+let clockSkewMemoria = 0;
 function gameNow(savedT, offset = 0, clock = Date.now) {
     const real = clock() + offset;
-    let skew = 0;
+    let skew = clockSkewMemoria;
     try {
-        skew = Number(localStorage.clockSkew) || 0;
+        if (localStorage.clockSkew !== undefined) skew = Number(localStorage.clockSkew) || 0;
     } catch  {}
     if (real >= savedT) skew = 0;
     else if (real + skew < savedT) skew = savedT - real;
+    clockSkewMemoria = skew;
     try {
         localStorage.clockSkew = String(skew);
     } catch  {}
@@ -18956,7 +19296,7 @@ class LocalGateway {
 
 // Troca de versão: descarta só o que é cópia ou enquadramento da versão anterior.
 // A partida (banco CoroasVale, no IndexedDB), as preferências e a conta nunca são tocadas aqui.
-const GAME_BUILD='0.65.0'
+const GAME_BUILD='0.66.0'
 ;(()=>{
   try{
     if(localStorage.gameBuild===GAME_BUILD)return
@@ -21922,7 +22262,7 @@ const SOM_VOLUMES={fx:.6,amb:.45,music:0},SOM_VOZES=6
 const SOM_REGRAS={toque:{min:45,quieto:true},fechar:{min:200,quieto:true},abrir:{min:200},combate:{min:1500},alerta:{min:6000,toque:4},evolucao:{min:1500,toque:3},vitoria:{min:1500,toque:3},derrota:{min:1500,toque:3},
   pronta:{min:900,toque:2},nivel:{min:1200,toque:2},tropa:{min:900,toque:2},premio:{min:400,toque:1},marcha:{min:900,toque:1}}
 // Som de cada ordem aceita. Ordem sem linha aqui usa 'confirma'; null é silêncio (registros internos e o que já tem som próprio).
-const SOM_ORDEM={collect:'receber',collectUnit:'receber',build:'obra',relocate:'soltar',demolish:'obra',train:'treino',march:'marcha',recall:'marcha',rallyStart:'marcha',rallyJoin:'marcha',research:'pagina',tech:'pagina',
+const SOM_ORDEM={agenda:'obra',agendaCancelar:'pagina',troca:'receber',collect:'receber',collectUnit:'receber',build:'obra',relocate:'soltar',demolish:'obra',train:'treino',march:'marcha',recall:'marcha',rallyStart:'marcha',rallyJoin:'marcha',research:'pagina',tech:'pagina',
   claimDaily:'premio',claimWeekly:'premio',claimLord:'premio',dailyItem:'premio',reward:'premio',goal:'premio',story:null,perfil:null,post:null,fav:null,finish:null,vip:null}
 const volumeSalvo=k=>{const n=Number(localStorage[k]??SOM_VOLUMES[k]);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):SOM_VOLUMES[k]}
 function audioVolume(key){return localStorage.mudo==='1'?0:volumeSalvo(key)}
@@ -22368,6 +22708,7 @@ const errors = {
   SHIELD: 'Confirme a perda da proteção da cidade.',
   STALE_VERSION: 'A cidade mudou. Confira e tente novamente.',
   QUEUE_BUSY: 'Fila ocupada. Aguarde ou use um acelerador.',
+  AGENDA_CHEIA: 'A agenda de obras está cheia.',
   ASSIST_FULL: 'A Embaixada do aliado não comporta mais reforços.',
   INSUFFICIENT_RESOURCES: 'Recursos insuficientes. Use a reserva do inventário.',
   EMPTY: 'Nada para recolher ou armazém cheio.',
@@ -22398,7 +22739,7 @@ const errors = {
 let confirmedAt = 0
 let sending = false
 // O que o jogador estava vendo ao decidir. Se só a versão mudou (evento alheio), o toque continua válido.
-const decisionKey = () => JSON.stringify([s.levels, s.tech, s.tier, s.branch, s.jobs.map(j => j.id), s.region.clan, s.army, s.hurt, s.traps, s.inventory, s.estates.treaty, s.strategy.donations, s.reward, s.dailyStep, s.base])
+const decisionKey = () => JSON.stringify([s.levels, s.tech, s.tier, s.branch, s.jobs.map(j => j.id), s.region.clan, s.army, s.hurt, s.traps, s.inventory, s.agenda, s.estates.treaty, s.strategy.donations, s.reward, s.dailyStep, s.base])
 const newCommandId = () => typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), v => v.toString(16).padStart(2, '0')).join('')
 async function sendCommand(type, payload) {
   // Um único identificador por toque; o reenvio usa o mesmo com sufixo, então nunca há um terceiro efeito.
@@ -22430,7 +22771,7 @@ async function cmd(type, payload = {}) {
       return false
     }
     somOrdem(type,payload)
-    if ((['fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
+    if ((['agenda','agendaCancelar','troca','fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
     else if(panel||!['finish','vip','post','story','perfil'].includes(type)) closeAll()
     if (type === 'tax' || type === 'pact' || type === 'supply' || type === 'fortify')
       toast(
@@ -22443,6 +22784,9 @@ async function cmd(type, payload = {}) {
       )
     if(type==='dailyItem')toast('Presente diário recebido')
     if(type==='promote')toast('Tropas promovidas')
+    if(type==='agenda')toast(agendaDe(s).length?'Obra agendada':'Obra iniciada')
+    if(type==='agendaCancelar')toast('Pedido retirado da agenda')
+    if(type==='troca')toast('Troca concluída · '+fmt(r.changes.at(-1).d))
     if(type==='specialize')toast('Especialização adotada')
     if(type==='allianceBuy')toast('Item adicionado ao inventário')
     if(type==='give')toast('Contribuição registrada · créditos recebidos')
@@ -22530,12 +22874,13 @@ function construction(lote=null) {
           job = s.jobs.find((j) => j.kind === 'build' && j.i === i),
           locked = d.req.length && !l,
           trava = castleLock(s,i),
+          agendada = agendaDe(s).find((a) => a.i === i),
           cheio = !l && !job && !d.req.length && i && i!==12 && !lotRoom(s,i).cabe
         const sizeText = s.layout && s.layout[i] ? lotName(s.layout[i]) : ''
         const label = job
           ? (job.demolition?'Em demolição':'Em construção')
           : l
-            ? 'Nível ' + l+(l===MAX_LEVEL?' · Máximo':'')
+            ? 'Nível ' + l+(l===MAX_LEVEL?' · Máximo':agendada?' · nível '+agendada.alvo+' na agenda':'')
             : locked
               ? 'Requer ' + names[d.req[0][0]] + ' ' + d.req[0][1]
               : cheio ? 'Sem lote livre' : secs(d.sec * 1000)
@@ -22864,7 +23209,7 @@ function buildingUI(i) {
             (!l && i && i!==12 && !d.req.length && lotMessage(i)
               ? '<p class="parcel-details">' + lotMessage(i) + '</p>' + btn('Ver construções','construction()')
               : j
-              ? btn('Obra em curso · ' + jobName(j), 'job(' + j.id + ')')
+              ? btn('Obra em curso · ' + jobName(j), 'job(' + j.id + ')') + agendaCartao(i)
               : d.req.length
                 ? ''
                 : go(
@@ -23111,7 +23456,7 @@ function detail(i) {
   if(!m)return toast('Relatório indisponível')
   markReport(m)
   relatorioAberto=m
-  show(() => {const [titulo,html]=combatInfo(m);return [titulo,html+(postPronto()?btn('Apagar relatório','relatorioApagar(relatorioAberto)','destructive'):'')]})
+  show(() => {const [titulo,html]=combatInfo(m);return [titulo,html+coletaDeNovo(m)+(postPronto()?btn('Apagar relatório','relatorioApagar(relatorioAberto)','destructive'):'')]})
 }
 function swapCampaign() {
   localStorage.classic = localStorage.classic === '1' ? '0' : '1'
@@ -23380,11 +23725,13 @@ const ringEl=document.createElement('div');ringEl.id='ring';ringEl.hidden=true;d
 function closeRing(){if(!ring)return;ring=null;ringEl.hidden=true;ringEl.innerHTML=''}
 function ringActions(i){
   const t=typeOf(i),l=s.levels[i],j=s.jobs.find(m=>m.kind==='build'&&m.i===i),d=l<MAX_LEVEL?plan(s,i):null,out=[]
-  const painel='buildingUI('+i+')',k=[1,5,6,7].indexOf(t),u=schools.indexOf(i)
+  const ag=agendaLimite(s)&&l?agendaPlano(s,i):null,painel='buildingUI('+i+')',k=[1,5,6,7].indexOf(t),u=schools.indexOf(i)
   if(j){
     if(freeFinish(s,j))out.push(['Concluir','medal_acelera','obraConcluir('+j.id+')','ok','Grátis'])
     out.push(['Acelerar','item_speed300','job('+j.id+')','',shortTime(j.end-s.t)])
+    if(ag&&!ag.erro&&!j.demolition)out.push(['Agendar','medal_queue',painel,'','Nível '+ag.alvo])
   }
+  else if(d&&!freeBuildQueue(s)&&ag&&!ag.erro)out.push(['Agendar','medal_queue',painel,'ok','Nível '+ag.alvo])
   else if(d)out.push(['Melhorar','medal_build',painel,d.req.length||d.cost.some((v,n)=>v>s.r[n])||!freeBuildQueue(s)?'dim':'ok',d.req.length?names[d.req[0][0]]+' '+d.req[0][1]:d.cost.some((v,n)=>v>s.r[n])?'Sem recursos':!freeBuildQueue(s)?'Fila ocupada':shortTime(d.sec*1000)])
   if(k>=0&&l){const n=collectableUnit(s,i);out.push(['Recolher','medal_collect',n>0?"cmd('collectUnit',{i:"+i+'})':painel,n>0?'ok':'dim',n>0?compactNumber(n):'Vazio'])}
   if(u>=0&&l){const m=s.jobs.find(x=>x.q==='train'+u);out.push(['Treinar',soldiers[u],m?'job('+m.id+')':painel,'',m?shortTime(m.end-s.t):compactNumber(s.army[u])])}
@@ -23395,7 +23742,7 @@ function ringActions(i){
   if(i===15&&l)out.push(['Exército','medal_army','army()','',''])
   if(i===12&&l)out.push(['Defesa','medal_alliance','defense()','',''])
   if(i===13&&l)out.push(['Vigiar','medal_target','defense()','',''])
-  if(t===MERCADO&&l)out.push(['Caravana','medal_bag',painel,'',''])
+  if(t===MERCADO&&l)out.push(['Trocar','medal_bag',painel,'',''])
   if(t===SALAO&&l)out.push(['Reunir','medal_army',painel,'',''])
   if(t===FERRARIA&&l)out.push(['Forjar','item_build900',painel,'',''])
   if(t===TAVERNA&&l)out.push(['Contratos','medal_book',painel,'',''])
@@ -23449,8 +23796,30 @@ function queueCenter(){
     (s.jobs.length?s.jobs.slice().sort((a,b)=>a.end-b.end).map(j=>btn(
       portrait(jobArt(j),'queue-art')+'<span class="queue-info"><b>'+esc(jobName(j))+'</b><small data-job-time="'+j.id+'">'+secs(j.end-s.t)+'</small>'+jobMeter(j)+'</span><span class="list-chevron">›</span>',
       'job('+j.id+')','queue-entry')).join(''):'<div class="invEmpty"><b>Nenhuma atividade em andamento</b><p>Construa, pesquise ou envie uma expedição para começar.</p></div>')+
+    agendaLista()+
     go('Construções','construction()')+btn('Exército','army()')
   ])
+}
+// ---------- agenda de obras: melhorias pagas que começam sozinhas quando uma fila termina ----------
+function agendaLista(){
+  const lim=agendaLimite(s),ag=agendaDe(s);if(!lim&&!ag.length)return ''
+  return '<h3 class="subheading">Agenda de obras · '+ag.length+' de '+lim+'</h3>'+
+    (ag.length?ag.map(a=>'<div class="agenda-item">'+portrait(site(a.i,a.alvo),'queue-art')+'<span><b>'+esc(names[a.i])+' · nível '+a.alvo+'</b><small>Já pago · começa quando um pedreiro ficar livre</small></span>'+btn('Retirar','agendaRetirar('+a.id+')')+'</div>').join(''):
+      '<p class="nota">Com as filas ocupadas, abra uma construção e agende a próxima melhoria. Ela começa sozinha, mesmo com o jogo fechado.</p>')
+}
+// No painel da construção, quando não dá para começar agora: o que agendar, quanto custa e por que não, se for o caso.
+function agendaCartao(i){
+  if(!agendaLimite(s))return ''
+  const lim=agendaLimite(s),ag=agendaDe(s),p=agendaPlano(s,i),marcada=ag.filter(a=>a.i===i).map(a=>a.alvo)
+  const motivo={AGENDA_CHEIA:'Agenda cheia: '+ag.length+' de '+lim+'. Espere uma obra terminar ou retire um pedido.',INSUFFICIENT_RESOURCES:'Faltam recursos para pagar esta obra agora.',
+    REQUIREMENT:p.alvo>MAX_LEVEL?'Nível máximo já previsto.':p.req.length?'Antes: '+names[p.req[0][0]]+' '+p.req[0][1]+'.':'Conclua a construção antes de agendar melhorias.'}[p.erro]
+  return '<div class="agenda-cartao"><b>Agendar a próxima obra</b>'+(marcada.length?'<small>Na agenda: nível '+marcada.join(' e ')+'.</small>':'')+
+    (motivo?'<small>'+esc(motivo)+'</small>'+(p.erro==='AGENDA_CHEIA'?btn('Ver agenda','queueCenter()'):''):
+      '<small>Nível '+p.alvo+' · '+secs(p.sec*1000)+' de obra. Pago agora, começa sozinho quando um pedreiro ficar livre, mesmo com o jogo fechado.</small>'+(p.alvo>s.levels[i]+1?cost(p):'')+go('Agendar nível '+p.alvo,"cmd('agenda',{i:"+i+'})'))+'</div>'
+}
+function agendaRetirar(id){
+  const a=agendaDe(s).find(x=>x.id===id);if(!a)return
+  return pedirCmd('Retirar da agenda?',names[a.i]+', nível '+a.alvo+'. Voltam '+Math.round(ECONOMY.refundRate*100)+'% dos recursos: '+fmt(a.cost.map(v=>Math.floor(v*ECONOMY.refundRate)))+'.','Retirar','agendaCancelar',{i:id})
 }
 function trainMax(u){
   const one=train(s,u,1).cost
@@ -23636,9 +24005,40 @@ function structurePanel(t){
   if(t===POCO)return wellPanel()
   return forgePanel()
 }
+// Troca com os mercadores: a escolha fica guardada enquanto a tela se atualiza.
+let trocaEscolha=null
+function trocaEscolher(muda){
+  trocaEscolha={...trocaEscolha,...muda}
+  if(trocaEscolha.de===trocaEscolha.para)trocaEscolha.para=[0,1,2,3].filter(k=>k!==trocaEscolha.de).sort((a,b)=>s.r[a]-s.r[b])[0]
+  render()
+}
+function trocaTexto(){
+  const {de,para,n}=trocaEscolha,p=trocaPlano(s,de,para,n)
+  return 'Entrega <b>'+numero(n)+'</b> '+goods[de].toLowerCase()+' · recebe <b>'+numero(p.recebe)+'</b> '+goods[para].toLowerCase()
+}
+function trocaQuantia(v){
+  const max=trocaPlano(s,trocaEscolha.de,trocaEscolha.para,1).maximo
+  trocaEscolha.n=Math.max(0,Math.min(max,Math.floor(Number(v)||0)))
+  $('#trocaResumo').innerHTML=trocaTexto();$('#trocaEnviar').disabled=trocaPlano(s,trocaEscolha.de,trocaEscolha.para,trocaEscolha.n).recebe<1
+}
+function trocaPainel(){
+  const ordem=[0,1,2,3].sort((a,b)=>s.r[b]*RULES.mercado.troca.valor[b]-s.r[a]*RULES.mercado.troca.valor[a])
+  if(!trocaEscolha)trocaEscolha={de:ordem[0],para:ordem[3],n:0}
+  const {de,para}=trocaEscolha,i=trocaPlano(s,de,para,1),passo=Math.max(1,Math.floor(i.maximo/100))
+  trocaEscolha.n=Math.min(trocaEscolha.n,i.maximo)
+  const fila=(rotulo,atual,campo)=>'<b>'+rotulo+'</b><div class="troca-fila">'+goods.map((g,k)=>'<button type="button" class="troca-op'+(k===atual?' on':'')+'" aria-pressed="'+(k===atual)+'" onclick="trocaEscolher({'+campo+':'+k+(campo==='de'?',n:0':'')+'})">'+portrait(materials[k],'')+'<span>'+g+'<small>'+compactNumber(s.r[k])+'</small></span></button>').join('')+'</div>'
+  return '<div class="strategy-panel troca"><b>Trocar com os mercadores</b><small>Taxa de '+Math.round(i.taxa*100)+'%, menor a cada nível do Mercado. Hoje ainda cabem '+numero(i.restante)+' de '+numero(i.limite)+' em valor. Uma pedra vale '+RULES.mercado.troca.valor[2]+' de madeira ou comida; um ferro, '+RULES.mercado.troca.valor[3]+'.</small>'+
+    fila('Entregar',de,'de')+fila('Receber',para,'para')+
+    (i.maximo<1?'<small>'+(i.restante<1?'O limite de hoje acabou. Volta em '+secs((gameDay(s.t)+1)*day-s.t)+'.':'Não há '+goods[de].toLowerCase()+' para trocar.')+'</small>':
+      '<input id="trocaN" type="range" aria-label="Quantidade a entregar" min="0" max="'+i.maximo+'" step="'+passo+'" value="'+trocaEscolha.n+'" oninput="trocaQuantia(this.value)"><p id="trocaResumo">'+trocaTexto()+'</p><button type="button" class="go" id="trocaEnviar" '+(trocaPlano(s,de,para,trocaEscolha.n).recebe<1?'disabled':'')+' onclick="trocaEnviar()">Trocar</button>')+'</div>'
+}
+async function trocaEnviar(){
+  const {de,para,n}=trocaEscolha
+  if(await cmd('troca',{i:de,para,n})){trocaEscolha.n=0;if(panel)render()}
+}
 function marketPanel(){
   const i=marketInfo(s),allies=s.bots.filter(b=>allied(s,b))
-  let body='<div class="strategy-panel"><small>Caravana de até <b>'+i.capacidade.toLocaleString('pt-BR')+'</b> recursos · taxa '+Math.round(i.taxa*100)+'% · restam hoje '+i.restante.toLocaleString('pt-BR')+'</small>'
+  let body=trocaPainel()+'<div class="strategy-panel"><b>Caravana para aliados</b><small>Até <b>'+i.capacidade.toLocaleString('pt-BR')+'</b> recursos · taxa '+Math.round(i.taxa*100)+'% · restam hoje '+i.restante.toLocaleString('pt-BR')+'</small>'
   if(s.levels[0]<RULES.mercado.casteloRemetente)body+='<small>Envios a partir do castelo '+RULES.mercado.casteloRemetente+'.</small>'
   else if(!allies.length)body+='<small>Entre em uma aliança para enviar recursos.</small>'
   else body+='<label>Destino<select id="tradeTo">'+allies.map(b=>'<option value="'+b.base.join(',')+'">'+esc(cityName(b))+' · castelo '+b.levels[0]+'</option>').join('')+'</select></label>'+
@@ -23801,7 +24201,7 @@ function activityUI(){
       '<div class="activity-prizes">'+steps.map((goal,i)=>{
         const ready=score>=goal&&!flags[i],claimed=flags[i]
         return '<div class="activity-prize '+(ready?'ready':claimed?'claimed':'')+'"><b>'+number(goal)+(weekly?'':' pontos')+'</b>'+
-          '<div class="activity-items">'+Object.entries(prizes[i]).map(([id,n])=>'<span>'+portrait('item_'+id,'activity-icon')+'<small>'+esc(itemsById[id].name)+' ×'+n+'</small></span>').join('')+'</div>'+
+          '<div class="activity-items">'+Object.entries(prizes[i]).map(([id,n])=>'<span>'+portrait('item_'+id,'activity-icon')+'<small>'+esc(itemsById[id].name)+' ×'+n+'</small></span>').join('')+(i===2&&s.vip?'<span>'+portrait('medal_crown','activity-icon')+'<small>+'+VIP.fontes[weekly?'semana':'dia'].pontos+' pontos VIP · VIP ativo por +'+VIP.fontes[weekly?'semana':'dia'].horas+' h</small></span>':'')+'</div>'+
           (claimed?'<span class="activity-status">✓ Recebido</span>':ready?go('Receber',"cmd('"+(weekly?'claimWeekly':'claimDaily')+"',{i:"+i+'})'):'<span class="activity-status">Bloqueado</span>')+'</div>'
       }).join('')+'</div>'+
       (weekly?'': '<h3 class="subheading">Objetivos</h3>'+dailyTasks.map(([title,_,points,art],i)=>{
@@ -23916,7 +24316,7 @@ async function adminSubmit(){
   const p={target:adminTarget,action:adminOperation}
   if(raw!==undefined){if(adminOperation==='item')p.item=raw;else p.i=Number(raw)}
   if(nr){p.n=Number(nr.value);if(!Number.isSafeInteger(p.n)||p.n<Number(nr.min)||p.n>Number(nr.max))return toast('Valor inválido')}
-  if(!confirm('Aplicar esta alteração em '+adminView.players.find(v=>v.id===adminTarget).name+'?'))return
+  if(!await perguntar({titulo:'Aplicar alteração?',texto:'Em '+adminView.players.find(v=>v.id===adminTarget).name+'.',ok:'Aplicar'}))return
   if(await cmd('admin',p)){
     await refreshAdmin();toast('Alteração registrada')
   }
@@ -23925,13 +24325,13 @@ async function adminSubmit(){
 async function adminQuick(action,n){
   if(!gateway.adminAllowed())return ownerAccess()
   const p=adminView.players.find(v=>v.id===adminTarget)
-  if(!p||!confirm('Aplicar esta ação de teste em '+p.name+'?'))return
+  if(!p||!await perguntar({titulo:'Aplicar ação de teste?',texto:'Em '+p.name+'.',ok:'Aplicar'}))return
   if(await cmd('admin',{target:adminTarget,action,n})){await refreshAdmin();toast('Alteração registrada')}
 }
 async function adminAdvance(minutes){
   if(!gateway.adminAllowed())return ownerAccess()
   if(!Number.isSafeInteger(minutes)||minutes<1||minutes>RULES.mundo.avancoMaximoMs/60000)return toast('Valor inválido')
-  if(!confirm('Avançar o mundo em '+intervalText(minutes*60000)+'?'))return
+  if(!await perguntar({titulo:'Avançar o tempo?',texto:'O mundo inteiro avança '+intervalText(minutes*60000)+'.',ok:'Avançar'}))return
   if(await cmd('admin',{target:0,action:'advanceTime',n:minutes})){await refreshAdmin();toast('Tempo avançado')}
 }
 const adminAdvanceCustom=()=>adminAdvance(Number($('#advanceValue')?.value)*Number($('#advanceUnit')?.value))
@@ -24613,6 +25013,11 @@ function coletaPrevisao(p,a,q){
     '<small>'+(v.limite==='ponto'?'O ponto tem menos do que a carga: volta quando esgotar.':v.lotado?'O ponto já está com todas as frentes de trabalho: mais gente só aumenta a carga.':'Mais soldados aumentam o ritmo e a carga.')+(territoryBonus(s,s,p)>1?' Território aliado: +'+Math.round(RULES.mapa.bonusColeta*100)+'%.':'')+'</small>'+
     '<details class="cl-tropas"><summary>Quem colhe melhor</summary>'+units.map((n,i)=>'<small>'+n+': trabalho '+numero(RULES.coleta.porTropa[i]*3600)+'/h · carga '+stats[i][4]+' por soldado</small>').join('')+'</details>'
 }
+// No relatório da coleta: mandar outra coluna ao mesmo ponto sem procurar no mapa de novo.
+function coletaDeNovo(m){
+  if(m.action!=='gather'||m.defending||tile(m.p).k>3||s.jobs.some(j=>j.p&&same(j.p,m.p))||pontoOcupado(s,m.p)||nodeStock(s,m.p,s.t)<nodeCapacity(m.p)*.25)return ''
+  return go('Coletar aqui de novo',"dispatchUI('gather',["+m.p+"])")
+}
 // ---------- relatórios de ponto ----------
 function pontoRelatorio(m){
   const local=tile(m.p).name+' · '+m.p.join(', '),rival=governors(s).find(b=>b!==s&&lordOf(b)===m.who),lado=m.defending
@@ -24625,9 +25030,9 @@ function pontoRelatorio(m){
       (i.nivel>1?'<p>'+fmt(m.guard,units)+'</p>':'')+(i.nivel>2&&i.tiers?'<p class="nota">Níveis e bônus das tropas incluídos na previsão de combate.</p>':'<p class="nota">'+spyText(i)+'</p>')+ver]
   }
   if(!m.battle)return [m.title,data+'<p>'+(m.title.startsWith('Ponto protegido')?'O reino que estava no ponto passou a ter proteção antes da chegada. A coluna voltou sem combate.':'Não havia mais ninguém no ponto. A coluna voltou sem combate.')+'</p>'+ver]
-  const b=m.battle,ganhei=lado?!b.win:b.win,c=m.carga,t=m.intelTorre,k=tile(m.p).k,q=n=>numero(n)+' '+goods[k].toLowerCase()
+  const b=m.battle,vazio=m.title==='Ponto sem sobreviventes',ganhei=!vazio&&(lado?!b.win:b.win),c=m.carga,t=m.intelTorre,k=tile(m.p).k,q=n=>numero(n)+' '+goods[k].toLowerCase()
   const vista=t?[t.origin&&'Origem: '+t.origin.join(', '),t.castle!==undefined&&'Castelo do atacante: '+t.castle,t.formation&&'Formação: '+t.formation,t.commander&&'Comandante: '+t.commander,t.bonus!==undefined&&'Bônus de ataque: +'+t.bonus+'%'].filter(Boolean):[]
-  return [m.title,'<div class="rl-partes">'+selo(s,reinoNome(s),lado?'Defesa':'Ataque')+'<i>×</i>'+selo(rival,m.who||'Desconhecido',lado?'Ataque':'Defesa')+'</div><div class="cl-resultado '+(ganhei?'vitoria':'derrota')+'">'+(ganhei?'Vitória':'Derrota')+'</div>'+data+
+  return [m.title,'<div class="rl-partes">'+selo(s,reinoNome(s),lado?'Defesa':'Ataque')+'<i>×</i>'+selo(rival,m.who||'Desconhecido',lado?'Ataque':'Defesa')+'</div><div class="cl-resultado '+(ganhei?'vitoria':'derrota')+'">'+(vazio?'Ninguém restou':ganhei?'Vitória':'Derrota')+'</div>'+data+
     '<div class="cl-dados">'+coletaCartao('Sobreviventes',numero(sum(m.a)))+coletaCartao('Feridos',numero(sum(m.wounds)))+coletaCartao('Mortos',numero(sum(m.loss)))+coletaCartao('Tropa inimiga',numero(sum(m.guard)))+'</div>'+
     '<p>Sua tropa · '+fmt(m.original||m.a,units)+'<br>Inimigo · '+fmt(m.guard,units)+'</p>'+
     (lado?'<div class="cl-carga">'+(c.continua?'<b>A tropa continua no ponto.</b><small>Colhido até o ataque: '+q(c.colhido)+'. Preservado: '+q(c.preservado)+'.'+(c.preservado<c.colhido?' O que não coube em quem sobrou voltou ao ponto.':'')+'</small>':'<b>'+(sum(m.a)?'Os sobreviventes voltam com '+q(c.preservado)+'.':'Ninguém voltou de pé do ponto.')+'</b><small>Colhido até o ataque: '+q(c.colhido)+'. Levado pelo inimigo: '+q(c.tomado||0)+'.'+(c.preservado+(c.tomado||0)<c.colhido?' O resto ficou no ponto.':'')+'</small>')+'</div>':
@@ -25340,6 +25745,7 @@ function irLote(i){
 function irPara(destino){
   const [tipo,resto='']=String(destino||'').split(':'),n=Number(resto)
   if(tipo==='lote')return irLote(n)
+  if(tipo==='construcao'){if(world)switchMap(0);return buildingUI(n)}
   if(tipo==='gratis')return obraConcluir(n)
   if(tipo==='fila')return s.jobs.some(j=>j.id===n)?job(n):queueCenter()
   if(tipo==='recolher'){closeAll();if(world)switchMap(0);return cmd('collect')}
@@ -25464,7 +25870,7 @@ function livroUI(){
         const estado=c.resgatado?'Concluído':pronto?'Recompensa à espera':c.liberado?feitos+' de '+c.objetivos.length+' objetivos':s.levels[0]<d.castelo?'Abre no castelo '+d.castelo:i?'Conclua o capítulo anterior':'Abre depois do Capítulo VI'
         return '<details class="lv-cap'+(c.resgatado?' feito':pronto?' pronto':c.liberado?' atual':' trancado')+'"'+(c.liberado&&!c.resgatado?' open':'')+'><summary><b>'+esc(d.titulo)+'</b><small>'+estado+'</small></summary>'+
           (c.liberado?'<div class="aj-fala menor">'+aldricImg((c.resgatado?d.conclusao:d.abertura).rosto)+'<div><p>'+esc(tratar(s,(c.resgatado?d.conclusao:d.abertura).texto))+'</p></div></div>'+
-            c.objetivos.map(o=>'<div class="lv-obj'+(o.atual>=o.alvo?' feito':'')+'"><span>'+esc(o.texto)+'</span><b>'+Math.floor(o.atual)+' / '+o.alvo+'</b></div>').join('')+premioFita({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.pontos.capitulo[i]})+
+            c.objetivos.map(o=>'<div class="lv-obj'+(o.atual>=o.alvo?' feito':'')+'"><span>'+esc(o.texto)+'</span><b>'+Math.floor(o.atual)+' / '+o.alvo+'</b></div>').join('')+premioFita({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i]})+
             (pronto?go('Receber recompensa',"jornadaReceber('"+c.id+"')"):''):'')+'</details>'
       }).join('')+
       '<h3 class="subheading">Memórias</h3>'+btn('Rever a entrada no reino','introCinema()')+btn('História da Coroa','introAbrir()')]
@@ -25779,7 +26185,7 @@ setInterval(()=>{if(s&&!guia&&s.story&&!window.introAtiva&&!semIntro&&!document.
 // Conclusão de capítulo: lembrança e prêmio já entregue pelo comando.
 function storyConclusion(i){
   const d=STORY.capitulos[i],el=document.createElement('div');el.id='conclusao';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label','Capítulo concluído')
-  el.innerHTML='<div class="quadro"><header>'+brasaoImg(s.perfil?.brasao||BRASAO_PADRAO,'cc-brasao',200)+'<small>Capítulo concluído</small><h2>'+esc(d.titulo)+'</h2></header><div class="rolagem"><div class="aj-fala">'+aldricImg(d.conclusao.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,d.conclusao.texto))+'</p></div></div>'+premioGrade(premioLista({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.pontos.capitulo[i]}))+'</div><button type="button" class="go">Continuar</button></div>'
+  el.innerHTML='<div class="quadro"><header>'+brasaoImg(s.perfil?.brasao||BRASAO_PADRAO,'cc-brasao',200)+'<small>Capítulo concluído</small><h2>'+esc(d.titulo)+'</h2></header><div class="rolagem"><div class="aj-fala">'+aldricImg(d.conclusao.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,d.conclusao.texto))+'</p></div></div>'+premioGrade(premioLista({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i]}))+'</div><button type="button" class="go">Continuar</button></div>'
   el.querySelector('.go').onclick=()=>el.remove()
   document.body.appendChild(el);tocar('evolucao')
 }
@@ -25862,12 +26268,12 @@ function vipTela(){
     const prox=max?null:n+1,alvo=max?1:v.proximo-base,atual=max?1:Math.max(0,v.pontos-base)
     return ['Privilégio VIP',
       '<div class="vip-topo">'+vipEmblema(n,'vip-grande')+'<div><b>VIP '+n+'</b><small>'+v.pontos.toLocaleString('pt-BR')+' pontos acumulados</small><progress max="'+Math.max(1,alvo)+'" value="'+atual+'"></progress><small>'+(max?'Nível máximo alcançado':'Faltam '+Math.max(0,v.proximo-v.pontos).toLocaleString('pt-BR')+' para o VIP '+prox)+'</small></div></div>'+
-      '<div class="vip-ativacao '+(v.ativo?'on':'off')+'"><i></i><span><b>'+(v.ativo?'VIP ativo':'VIP inativo')+'</b><small>'+(v.ativo?'Vence em '+vipDias(v.restante)+' · '+dataHora(v.venceEm):(v.venceEm?'Venceu em '+dataHora(v.venceEm)+'. ':'')+'Nível, pontos e conclusão grátis continuam seus.')+'</small></span></div>'+
+      '<div class="vip-ativacao '+(v.ativo?'on':'off')+'"><i></i><span><b>'+(v.ativo?'VIP ativo':'VIP inativo')+'</b><small>'+(v.ativo?'Vence em '+vipDias(v.restante)+' · '+dataHora(v.venceEm):(v.venceEm?'Venceu em '+dataHora(v.venceEm)+'. ':'')+(v.ativo?'':'Complete as tarefas do dia para reativar. ')+'Nível, pontos e conclusão grátis continuam seus.')+'</small></span></div>'+
       '<div class="vip-presenca"><b>Presença do dia</b><small>+'+v.presenca+' pontos VIP'+(v.ativo?' e os itens do VIP '+n:'. Os itens voltam com o VIP ativo')+'.</small>'+(v.ativo?itensGrade(v.diario):'')+
       (v.diarioDisponivel?go('Registrar presença','vipDiario()'):'<button type="button" class="go" disabled>Registrada hoje</button>')+'</div>'+
       '<h3 class="subheading">Benefícios do VIP '+n+'</h3>'+vipBeneficios(n,undefined,v.ativo)+
       (max?'':'<h3 class="subheading">No VIP '+prox+'</h3>'+vipBeneficios(prox,n))+
-      '<h3 class="subheading">Como ganhar pontos</h3><ul class="vip-lista"><li><span>Presença<small>uma vez por dia</small></span><b>+'+F.presenca.pontos+'</b></li><li><span>Semana completa<small>terceiro baú semanal</small></span><b>+'+F.semana.pontos+'</b></li><li><span>Capítulos da jornada<small>uma vez cada</small></span><b>+'+F.capitulo.pontos[0]+' a +'+F.capitulo.pontos[F.capitulo.pontos.length-1]+'</b></li></ul>'+
+      '<h3 class="subheading">Como ganhar pontos e tempo</h3><ul class="vip-lista"><li><span>Presença<small>uma vez por dia</small></span><b>+'+F.presenca.pontos+'</b></li><li><span>Dia completo<small>terceiro baú das tarefas do dia · +'+F.dia.horas+' h de VIP ativo</small></span><b>+'+F.dia.pontos+'</b></li><li><span>Semana completa<small>terceiro baú semanal · +'+F.semana.horas+' h de VIP ativo</small></span><b>+'+F.semana.pontos+'</b></li><li><span>Capítulos da jornada<small>uma vez cada</small></span><b>+'+F.capitulo.pontos[0]+' a +'+F.capitulo.pontos[F.capitulo.pontos.length-1]+'</b></li></ul>'+
       '<h3 class="subheading">Níveis</h3>'+VIP.niveis.map(x=>'<details class="vip-nivel'+(x.n===n?' atual':x.n<n?' feito':'')+'"><summary>'+vipEmblema(x.n,'vip-mini')+'<span><b>VIP '+x.n+'</b><small>'+(x.pontos?x.pontos.toLocaleString('pt-BR')+' pontos':'Todo reino começa aqui')+'</small></span></summary>'+vipBeneficios(x.n,x.n>1?x.n-1:undefined)+itensGrade(x.diario)+'</details>').join('')+
       '<h3 class="subheading">Histórico</h3>'+(v.historico.length?'<ul class="vip-lista">'+v.historico.sort((a,b)=>b.t-a.t).slice(0,20).map(vipHistorico).join('')+'</ul>':'<p>Nenhum registro ainda.</p>')
     ]

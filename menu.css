@@ -579,7 +579,7 @@ aside h2 .menu-title{font:700 21px/1.12 "Coroas Serifa",Georgia,"Liberation Seri
 aside h2:after{bottom:-6px;height:11px;left:50%;width:120px;transform:translateX(-50%);background:var(--ui-placa,none) center/100% 100% no-repeat;opacity:.95}
 aside h2 button{border-radius:3px;border:1px solid #a37a3c;background:radial-gradient(circle at 50% 30%,#5a2a1c,#26100a);color:#ffdca4}
 aside h2 .back-control{background:radial-gradient(circle at 50% 30%,#4a3d24,#1d160b)}
-aside button:not(.go):not(.constructionCard):not(.itemCard):not(.menu-list):not(.pictorial-tab):not(.icon-control):not(.gear-slot):not(.rar-chip):not(.peca):not(.co-linha):not(.chave):not([role=tab]):not(.aba){border:9px solid transparent;border-image:var(--ui-botao-ferro,none) 18 fill / 9px / 0 stretch;background:none;border-radius:0;padding:3px 8px;box-shadow:none;color:#f0e3c2;font-family:"Coroas Serifa",Georgia,"Liberation Serif",serif;text-shadow:0 1px 2px #000}
+aside button:not(.go):not(.constructionCard):not(.itemCard):not(.menu-list):not(.pictorial-tab):not(.icon-control):not(.gear-slot):not(.rar-chip):not(.peca):not(.co-linha):not(.chave):not([role=tab]):not(.aba):not(.troca-op){border:9px solid transparent;border-image:var(--ui-botao-ferro,none) 18 fill / 9px / 0 stretch;background:none;border-radius:0;padding:3px 8px;box-shadow:none;color:#f0e3c2;font-family:"Coroas Serifa",Georgia,"Liberation Serif",serif;text-shadow:0 1px 2px #000}
 aside h2 button:not(.go):not(.x){border:1px solid #a37a3c;border-image:none;padding:0;background:radial-gradient(circle at 50% 30%,#5a2a1c,#26100a)}
 aside h2 .back-control:not(.go):not(.x){background:radial-gradient(circle at 50% 30%,#4a3d24,#1d160b)}
 aside .go,#confirmPlace{border:9px solid transparent;border-image:var(--ui-botao-ouro,none) 18 fill / 9px / 0 stretch;background:none;border-radius:0;box-shadow:none;padding:4px 10px;color:#2a1804;font:700 15px/1.2 "Coroas Serifa",Georgia,"Liberation Serif",serif;text-shadow:0 1px 0 #ffe9ad88}
@@ -1179,3 +1179,14 @@ body.reduced-motion .al-balao{animation:none}
 .rq-linha.ok{border-color:#4f6b3c}.rq-linha.ok em,.rq-linha.ok small{color:#a9d48b}.rq-linha.pronto{border-color:#b08a48}.rq-linha.pronto small{color:#f2cf86}
 .rq-nivel{padding:10px 12px;margin:0 0 8px;border:1px solid #5b4a2c;border-radius:7px;background:#150f08cc}.rq-topo{display:flex;justify-content:space-between;align-items:baseline}.rq-topo b{font:700 16px "Coroas Serifa",Georgia,serif;color:#f3dca4}.rq-topo small{color:#c3ad83}
 .rq-chips{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.rq-chips span{padding:4px 9px;border:1px solid #8d6d3b;border-radius:12px;font-size:13px;color:#f0d9a6;background:#2b1f10}.rq-chips .ok{border-color:#557a3f;color:#b4dc97;background:#18240f}.rq-custo,.rq-ganho{display:block;font-size:12.5px;color:#bda983;line-height:1.45}.rq-ganho{color:#e2c27f}
+/* Agenda de obras e troca no Mercado (0.66.0) */
+.agenda-cartao{display:grid;gap:7px;margin:10px 0;padding:11px;border:1px solid #b89a6170;border-radius:12px;background:#1c2a24}
+.agenda-cartao>b{color:#f2d4a0}.agenda-cartao small{color:#bac5be;line-height:1.45}
+.agenda-item{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #b89a6155;border-radius:12px;background:#1c2a24;text-align:left}
+.agenda-item span b,.agenda-item span small{display:block}.agenda-item span small{color:#bac5be}.agenda-item button{width:auto;min-width:84px;margin:0}
+.troca-fila{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.troca-fila .troca-op{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:80px;margin:0;padding:6px 2px;border:1px solid #b89a6155;border-image:none;border-radius:11px;background:#17231e;box-shadow:none;color:#e9dcc0;font-size:13px;line-height:1.2;overflow-wrap:normal}
+.troca-fila button img{width:32px;height:32px;object-fit:contain}.troca-fila button small{display:block;color:#bac5be;font-weight:400}
+.troca-fila .troca-op.on{border:2px solid #dfbe6a;background:#3a4b2c;color:#fff1cf}
+.troca input[type=range]{width:100%;min-height:36px;margin:4px 0}#trocaResumo{margin:0;text-align:center}
+.campaign-target button{max-width:none!important;padding:8px 5px!important;white-space:nowrap!important}

@@ -1,0 +1,217 @@
+// Simula uma pessoa jogando do zero, com o MESMO motor e os mesmos comandos da tela, sem compras e sem recurso de graça.
+// Uso: node compile-core.cjs && cat core.js ferramentas/progressao.js | PERFIL=casual SEMENTE=1 DIAS=60 node
+// Premissas dos perfis (declaradas, não medidas em pessoas reais):
+//   casual: 2 visitas por dia, 7 min cada, falta 1 dia em cada 7; primeira visita de 25 min.
+//   ativo:  7 visitas por dia, 12 min cada, falta 1 dia em cada 30; primeira visita de 75 min.
+// Os dois recolhem, constroem, pesquisam, treinam, coletam no mapa, vencem acampamentos, usam itens e recebem prêmios.
+// Limites: decide por roteiro (joga melhor que um distraído e pior que um especialista), não ataca cidades nem disputa a
+// capital, e cada passada por todas as telas custa 20 s de relógio. Rivais, saques e disputa de pontos são os do jogo.
+{
+const PERFIS={
+  casual:{horas:[12.5,21],minutos:7,primeira:25,falta:1/7,treina:.55,acampa:1},
+  ativo:{horas:[7.2,9.8,12.4,15.2,18.1,20.4,22.6],minutos:12,primeira:75,falta:1/30,treina:.75,acampa:3},
+}
+const id=process.env.PERFIL||'casual',P=PERFIS[id],DIAS=+process.env.DIAS||60,SEMENTE=+process.env.SEMENTE||1,MARCOS=[1,7,14,30,60,90,120,180].filter(d=>d<=DIAS)
+let g=SEMENTE*7919+(id==='ativo'?77:13);const rnd=()=>(g=(g*48271)%2147483647)/2147483647
+const D=86400000,H=3600000,T0=Date.UTC(2027,0,3+SEMENTE)+11*H
+const w=pioneerWorld(T0);ensureLayout(w)
+// ---------- fluxo de recursos da pessoa, por origem ----------
+const fluxo={},_book=book;let agora=0
+book=function(s,d,c){if(s===w){const f=fluxo[c]??=[0,0];for(const v of d)f[v>0?0:1]+=v}return _book(s,d,c)}
+// Tempo de obra de fato, para medir quanto as filas ficam vazias.
+const _finish=finish;finish=function(s,j,m){if(s===w&&j.kind==='build')conta.obrando+=j.end-j.start;return _finish(s,j,m)}
+let recusa='';const tenta=(tipo,dados={})=>{try{act(w,tipo,dados,w);return true}catch(e){recusa=e.message;return false}}
+const conta={agendadas:0,trocas:0,diasCompletos:0,semanasCompletas:0,sessoes:0,comandos:0,obras:0,estudos:0,treinados:0,acelerado:0,gratis:0,filas:0,obrando:0,relogio:0,saques:0,defesas:0,pontosPerdidos:0,coletas:0,ataques:0,paradas:{},recusas:{}}
+const faz=(tipo,dados)=>{const r=tenta(tipo,dados);if(r)conta.comandos++;return r}
+// ---------- prêmios e itens ----------
+function recebe(){
+  if(w.story){
+    for(const p of STORY.passos)if(p.tipo==='ver'&&!w.story.vistos?.includes?.(p.id))tenta('story',{op:'visto',id:p.id})
+    if(!w.story.prologo)tenta('story',{op:'prologo'})
+    const v=storyView(w);if(v.premioDisponivel)faz('story',{op:'premio'})
+    for(const c of v.capitulos)if(c.liberado&&c.completo&&!c.resgatado)faz('story',{op:'capitulo',id:c.id})
+  }
+  if(storyMissoes(w))faz('reward',{todas:true})
+  for(let i=0;i<4;i++)if(goalState(w,i).pronta)faz('goal',{i})
+  if(vipHoje(w))faz('vip',{op:'diario'})
+  if(w.post?.some(postPendente))faz('post',{op:'coletarTudo'})
+  if(w.t>=w.dailyNext)faz('dailyItem')
+  if(activityReady(w))for(let i=0;i<3;i++){if(tenta('claimDaily',{i})&&i===2)conta.diasCompletos++;if(tenta('claimWeekly',{i})&&i===2)conta.semanasCompletas++}
+  while((w.lordClaimed+1)*5<=lordLevel(w)&&faz('claimLord'));
+  if(w.levels[TAVERNA])for(const c of contracts(w))if(!c.claimed&&c.progress>=c.goal)faz('contract',{i:c.i})
+  if(w.pending.some(v=>v>0))tenta('pending')
+}
+function usaItens(){
+  for(const id of ['supplies','military','royal','campaignChest'])while(itemCount(w,id)&&faz('useItem',{item:id,n:1}));
+  for(let u=0;u<4;u++)while(itemCount(w,'recruit'+u)&&faz('useItem',{item:'recruit'+u,n:1}));
+  if(sum(w.hurt)&&itemCount(w,'medkit'))faz('useItem',{item:'medkit',n:1})
+  for(const id of ['xp20','xp100'])if(itemCount(w,id))faz('useItem',{item:id,n:itemCount(w,id),i:1})
+  for(let i=0;i<3;i++)while(tenta('talent',{i}));
+}
+// Pacotes de recurso só saem da mochila quando falta algo para a próxima obra.
+function abrePacotes(custo){
+  for(const [k,ids] of [[0,['wood2500','wood500','wood100']],[1,['food2500','food500','food100']],[2,['stone1250','stone250','stone50']],[3,['iron625','iron125','iron25']]])
+    for(const id of ids){const falta=custo[k]-w.r[k],v=itemsById[id].amount,n=Math.min(1000,itemCount(w,id),Math.ceil(falta/v));if(falta>0&&n>0)faz('useItem',{item:id,n})}
+}
+const acelera=(j,tipos)=>{for(const id of tipos){
+  const v=itemsById[id].amount*1000
+  while(j.end-w.t>freeState(w,j).limite&&itemCount(w,id)&&(j.end-w.t)>=v*.8){const antes=j.end;if(!faz(id==='speed30'?'boost':'useItem',id==='speed30'?{i:j.id}:{item:id,n:1,i:j.id}))break;conta.acelerado+=antes-Math.max(w.t,j.end);if(!w.jobs.includes(j))return}
+}}
+const conclui=()=>{for(const j of w.jobs.slice())if(freeFinish(w,j)&&faz('finish',{i:j.id}))conta.gratis++}
+// ---------- decisões ----------
+const rota=()=>nextInvestment(w,0)
+const cabe=(c,reserva=zero())=>c.every((v,k)=>!v||v<=w.r[k]-reserva[k])
+// Barato: não atrasa a reserva em nenhum recurso de forma sensível.
+const barato=(c,reserva)=>c.every((v,k)=>!v||v<=w.r[k]-reserva[k]||v<=w.r[k]*.04)
+function ergue(i){
+  const dados={i};if(!w.levels[i]){const lot=suggestParcel(w,i);if(lot===null){conta.recusas[names[i]+' sem lote']=(conta.recusas[names[i]+' sem lote']||0)+1;return false}dados.lot=lot}
+  if(!faz('build',dados)){conta.recusas[names[i]+' '+recusa]=(conta.recusas[names[i]+' '+recusa]||0)+1;return false}
+  conta.obras++;const j=w.jobs.at(-1);if(w.region.clan>=0)tenta('help',{i:j.id});return true
+}
+function constroi(){
+  const horas=x=>x.ganho?x.c/x.ganho:Infinity,nao=new Set()
+  for(let n=0;n<12&&freeBuildQueue(w);n++){
+    const alvo=rota(),lista=listedSlots(w).filter(i=>w.levels[i]<w.levels[0]&&!castleLock(w,i)&&!w.jobs.some(j=>j.kind==='build'&&j.i===i)).map(i=>{
+      const d=plan(w,i),t=typeOf(i),c=sum(d.cost),ganho=PRODUCES[t]===undefined?0:unitRate(t,w.levels[i]+1)-unitRate(t,w.levels[i])
+      return {i,d,ganho,c}
+    }).filter(x=>!x.d.req.length&&!nao.has(x.i))
+    // Produtor que se paga em até um dia e meio vem antes de tudo.
+    const rapido=lista.filter(x=>horas(x)<36&&cabe(x.d.cost)).sort((x,y)=>horas(x)-horas(y))[0]
+    if(rapido){if(!ergue(rapido.i))nao.add(rapido.i);continue}
+    // Praça de reunião: marcha maior quando o exército já não cabe nas marchas.
+    const praca=lista.find(x=>x.i===15);if(praca&&marchSize(w)*marchLimit(w)<armyCommitted(w)*1.1&&praca.c<sum(w.r)*.3&&cabe(praca.d.cost)&&ergue(15))continue
+    let reserva=zero()
+    if(alvo&&!alvo.inProgress&&!alvo.d.req.length){abrePacotes(alvo.d.cost);if(cabe(alvo.d.cost)){if(ergue(alvo.i))continue}else reserva=alvo.d.cost}
+    // Enquanto junta para a obra principal: o que cabe sem mexer na reserva, ou é barato perto do estoque.
+    const outro=lista.filter(x=>cabe(x.d.cost)&&barato(x.d.cost,reserva)).sort((x,y)=>Math.min(horas(x),400+w.levels[x.i]*8)-Math.min(horas(y),400+w.levels[y.i]*8))[0]
+    if(!outro)break
+    if(!ergue(outro.i))nao.add(outro.i)
+  }
+}
+// Antes de sair: enche a agenda com o caminho do castelo e, na falta, com produtores ou apoio barato.
+function agenda(){
+  while(!freeBuildQueue(w)&&agendaDe(w).length<agendaLimite(w)){
+    const niveis=niveisPrevistos(w),v={...w,levels:niveis,jobs:w.jobs.filter(j=>j.kind!=='build')},alvo=nextInvestment(v,0)
+    if(alvo&&niveis[alvo.i]&&!agendaPlano(w,alvo.i).erro){if(faz('agenda',{i:alvo.i})){conta.agendadas++;continue}}
+    const reserva=alvo&&niveis[alvo.i]?alvo.d.cost:zero()
+    const outro=listedSlots(w).filter(i=>niveis[i]&&!agendaPlano(w,i).erro).map(i=>{const d=agendaPlano(w,i),t=typeOf(i),c=sum(d.cost),g=PRODUCES[t]===undefined?0:unitRate(t,d.alvo)-unitRate(t,d.alvo-1);return {i,d,c,h:g?c/g:400+d.alvo*8}})
+      .filter(x=>x.h<36||barato(x.d.cost,reserva)).sort((x,y)=>x.h-y.h)[0]
+    if(!outro||!faz('agenda',{i:outro.i}))break
+    conta.agendadas++
+  }
+}
+const ESTUDOS=[1,3,0,1,8,6,4,2,7,5,9,14,15,10,11,12,13]
+function pesquisa(){
+  if(!w.levels[8]||w.jobs.some(j=>j.q==='tech'))return
+  for(let k of ESTUDOS){
+    for(let n=0;n<4;n++){const m=researchMissing(w,k)[0];if(!m)break;k=m[0]}
+    if(w.tech[k]>=researchLimit(w,k)||researchMissing(w,k).length)continue
+    const d=techPlan(w,k);if(d.cost.every((v,n)=>v<=Math.min(w.r[n],rate(w,n)*30))&&faz('tech',{i:k})){conta.estudos++;return}
+  }
+}
+function treina(){
+  const alvo=Math.min(armyCapacity(w)*P.treina,rate(w,1)*.55/BALANCE.upkeep[0]),r=rota(),reserva=r&&!r.inProgress&&!r.d.req.length?r.d.cost.map(v=>v*.5):zero()
+  for(const u of [0,1,2,3]){
+    if(!w.levels[schools[u]]||w.jobs.some(j=>j.q==='train'+u)||armyCommitted(w)>=alvo)continue
+    let n=Math.min(trainingLimit(w,u),armySpace(w),Math.ceil(alvo-armyCommitted(w)))
+    while(n>0&&!cabe(train(w,u,n).cost,reserva))n=Math.floor(n/2)
+    if(n>0&&faz('train',{i:u,n}))conta.treinados+=n
+  }
+  for(let u=0;u<4;u++){const d=promotionPlan(w,u);if(!d.block&&w.army[u]>=20&&d.cost.every((v,k)=>v*4<=w.r[k]))faz('promote',{i:u,n:d.tier})}
+  if(sum(w.hurt)&&healMax(w)&&!w.jobs.some(j=>j.q==='heal'))faz('heal')
+}
+// Mercado: troca o que sobra pelo que falta à próxima obra do castelo.
+function mercado(){
+  if(typeof trocaPlano!=='function'||!w.levels[MERCADO])return
+  const r=rota();if(!r||r.inProgress)return
+  const c=r.d.cost,falta=[0,1,2,3].filter(k=>c[k]>w.r[k]).sort((x,y)=>c[y]/(1+w.r[y])-c[x]/(1+w.r[x]))[0];if(falta===undefined)return
+  const de=[0,1,2,3].filter(k=>k!==falta).sort((x,y)=>(w.r[y]-c[y])*RULES.mercado.troca.valor[y]-(w.r[x]-c[x])*RULES.mercado.troca.valor[x])[0]
+  const v=RULES.mercado.troca.valor,p=trocaPlano(w,de,falta,1),n=Math.min(p.maximo,Math.floor((w.r[de]-c[de])*.6),Math.ceil((c[falta]-w.r[falta])*v[falta]/v[de]/(1-p.taxa)))
+  if(n>0&&trocaPlano(w,de,falta,n).recebe>0&&faz('troca',{i:de,para:falta,n}))conta.trocas++
+}
+let acampou={dia:-1,n:0}
+function marchas(){
+  const livres=()=>marchLimit(w)-w.jobs.filter(j=>j.p).length
+  if(!sum(w.army)||livres()<1)return
+  const hoje=periodDay(w.t);if(acampou.dia!==hoje)acampou={dia:hoje,n:0}
+  // Acampamento: só com vitória prevista e poucas baixas, como a prévia da tela mostra.
+  if(w.levels[3]&&acampou.n<P.acampa&&livres()>0){
+    const a=botMarchArmy(w,.8),alvos=w.won?findTargets(w,4,0,4):[{p:first}]
+    for(const x of alvos){const r=fight(a,x.p===first?guard(x.p):challengeGuard(x.p,0),attackSkill(w),0,0,0,0,combatKit(w))
+      if(r.win&&sum(r.left)>=sum(a)*.75&&faz('march',{p:x.p,a,action:'attack',officer:officers.find(o=>!w.jobs.some(j=>j.q===o))})){acampou.n++;conta.ataques++;break}}
+  }
+  while(livres()>0&&sum(w.army)>=5){
+    // Coleta o que mais falta para a próxima obra; sem falta, o recurso com menos horas de estoque.
+    const r=rota(),c=r?r.d.cost:zero(),ordem=[0,1,2,3].filter(k=>k<2||bestLevel(w,k===2?6:7)||w.levels[0]>=9).sort((x,y)=>(w.r[x]-c[x])/(1+c[x])-(w.r[y]-c[y])/(1+c[y]))
+    const n=livres(),a=w.army.map(v=>Math.floor(v/n));let tam=marchSize(w)/Math.max(1,sum(a));if(tam<1)for(let k=0;k<4;k++)a[k]=Math.floor(a[k]*tam)
+    if(!sum(a))break
+    let foi=false
+    for(const k of ordem){for(const x of findTargets(w,k,0,12).sort((p,q)=>q.stock/(4+q.d)-p.stock/(4+p.d)))
+      if(!pontoOcupado(w,x.p)&&faz('march',{p:x.p,a,action:'gather',officer:['Breno','Lia','Íris'].find(o=>!w.jobs.some(j=>j.q===o))})){foi=true;conta.coletas++;break}
+      if(foi)break}
+    if(!foi)break
+  }
+}
+function alianca(){
+  if(w.region.clan<0&&w.levels[0]>=2)for(const a of Object.values(ensureAlliances(w).alliances.list))if(faz('join',{i:a.id}))break
+  if(w.region.clan>=0&&w.t>=w.region.gift&&w.strategy.donations<(id==='ativo'?6:2)&&donationCost(w).every((v,k)=>v*5<=w.r[k]))faz('give',{i:0})
+}
+function passada(){
+  if(w.stock.some(v=>v>=3600000))faz('collect');recebe();usaItens();conclui();mercado();constroi();conclui();if(typeof agendaPlano==='function')agenda();pesquisa();alianca();marchas();treina()
+  if(w.levels[POCO]){const i=wellInfo(w),r=rota();for(let n=0;n<i.restamGratis;n++)faz('wish',{i:r?[0,1,2,3].sort((x,y)=>(w.r[x]-r.d.cost[x])/(1+r.d.cost[x])-(w.r[y]-r.d.cost[y])/(1+r.d.cost[y]))[0]:0})}
+  const r=rota(),j=r?.inProgress&&w.jobs.find(j=>j.kind==='build'&&j.i===r.i)
+  if(j)acelera(j,w.levels[0]<5?['speed30','speed300']:['speed28800','speed3600','build900','speed300','speed30'])
+  const e=w.jobs.find(j=>j.kind==='tech');if(e)acelera(e,['research900']);const t=w.jobs.find(j=>j.kind==='train');if(t)acelera(t,['train900'])
+  conclui()
+}
+function anda(t){
+  t=Math.round(t)
+  const lim=buildLimit(w),antes=w.t
+  conta.filas+=(t-antes)*lim
+  conta.relogio+=t-antes
+  const m=w.mail.length?w.mail[0].t:0,ids=new Set(w.mail.map(x=>x.id+x.title))
+  simulate(w,t)
+  for(const x of w.mail)if(!ids.has(x.id+x.title)){if(x.title==='Cidade saqueada')conta.saques++;else if(x.title==='Defesa vitoriosa')conta.defesas++;else if(x.title==='Ponto perdido')conta.pontosPerdidos++}
+}
+function sessao(ini,min){
+  anda(Math.max(w.t,ini));conta.sessoes++
+  const fim=w.t+min*60000
+  while(w.t<fim){
+    passada()
+    const prox=Math.min(...w.jobs.filter(j=>!j.p||j.kind!=='hold').map(j=>{const s=freeState(w,j);return s.elegivel?j.end-s.limite:j.end}),Infinity)
+    const passo=Math.max(20000,Math.min(prox-w.t+500,120000));if(w.t+passo>fim){anda(fim);break}
+    anda(w.t+passo)
+  }
+  passada()
+  const r=rota();let motivo='obra em curso'
+  if(!r)motivo='castelo máximo';else if(!r.inProgress){if(r.d.req.length)motivo='requisito';else{const f=r.d.cost.map((v,k)=>v>w.r[k]?goods[k]:'').filter(Boolean);motivo=f.length?'falta '+f.join(' e '):'fila ocupada'}}
+  conta.paradas[motivo]=(conta.paradas[motivo]||0)+1
+  // Ao sair por muitas horas: escudo, se houver na mochila e a cidade já puder ser saqueada.
+  if(w.levels[0]>=PVP.casteloMinimo&&safeUntil(w)<w.t+6*H)for(const s of ['shield8','shield24'])if(itemCount(w,s)&&faz('useItem',{item:s,n:1}))break
+}
+// Resumo de uma linha por marco, para comparar curvas.
+let paradasAntes={}
+// O que mais segurou o castelo entre um marco e o seguinte, em visitas.
+const gargalo=()=>{const d=Object.entries(conta.paradas).map(([k,n])=>[k,n-(paradasAntes[k]||0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);paradasAntes={...conta.paradas};return d.slice(0,2).map(([k,n])=>k+' '+n+'x').join(', ')}
+const pontos=[],ficha=d=>{
+  const prod=[0,1,2,3].map(k=>Math.round(rate(w,k))),cp=w.bots.map(b=>b.levels[0]).sort((a,b)=>a-b)
+  return {dia:d,gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
+    vip:vipNivel(w)+(vipAtivo(w)?'':' (parado)'),mochilaRecursos:itemCatalog.filter(i=>i.kind==='resource').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0),aceleradorHoras:+(itemCatalog.filter(i=>i.kind==='speed').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0)/3600).toFixed(1),
+    ...structuredClone(conta),mortos:sum(w.dead),acelerado:+(conta.acelerado/H).toFixed(1),ocioso:Math.round(100-conta.obrando/Math.max(1,conta.filas)*100),rivais:cp[0]+'/'+cp[6]+'/'+cp[11],fluxo:structuredClone(fluxo)}
+}
+// Marca exata: o reino é medido 24 h x dia depois do início, sem esperar a visita seguinte.
+let m=0
+const visita=(t,min)=>{while(m<MARCOS.length&&T0+MARCOS[m]*D<=t){anda(T0+MARCOS[m]*D);pontos.push(ficha(MARCOS[m]));m++}if(m<MARCOS.length)sessao(t,min)}
+visita(T0,P.primeira)
+for(let dia=0;m<MARCOS.length;dia++){
+  const base=Math.floor(T0/D)*D+dia*D
+  if(!(dia>0&&rnd()<P.falta))for(const h of P.horas){const t=base+h*H+rnd()*20*60000;if(t>w.t)visita(t,P.minutos*(.7+rnd()*.6))}
+}
+if(!valid(w))throw Error('estado inválido no fim da simulação')
+if(process.env.JSON)console.log(JSON.stringify({id,semente:SEMENTE,pontos}))
+else if(process.env.CURTO)for(const p of pontos)console.log([id,'d'+p.dia,'castelo '+p.castelo,'soma '+p.somaNiveis,'poder '+p.poder,'senhor '+p.senhor,'pesq '+p.pesquisa,'exer '+p.exercito+'/'+p.capacidade,'rec '+p.recursos.map(v=>Math.round(v/1000)+'k').join(' '),'prod '+p.producaoHora.map(v=>(v/1000).toFixed(1)).join(' '),'mapa '+Math.round((p.fluxo.Retorno?.[0]||0)/Math.max(1,(p.fluxo.Coleta?.[0]||0)+(p.fluxo.Retorno?.[0]||0))*100)+'%','ocioso '+p.ocioso+'%','saques '+p.saques+' defesas '+p.defesas+' pontos '+p.pontosPerdidos,'dias '+p.diasCompletos+' sem '+p.semanasCompletas,'vip '+p.vip,'mortos '+p.mortos+' curados '+p.curados,'saque -'+Math.round(-Object.entries(p.fluxo).filter(([k])=>k.startsWith('Saque')).reduce((n,x)=>n+x[1][1],0)/1000)+'k','agendadas '+p.agendadas+' trocas '+p.trocas,'rivais '+p.rivais,p.gargalo].join(' | '))
+else for(const p of pontos){
+  const {fluxo:f,paradas,recusas,...x}=p;console.log(JSON.stringify(x))
+  if(p===pontos.at(-1)||process.env.FLUXO){console.log('paradas',JSON.stringify(paradas));console.log('recusas',JSON.stringify(recusas));console.log(Object.entries(f).sort((a,b)=>Math.abs(b[1][0]-b[1][1])-Math.abs(a[1][0]-a[1][1])).map(([k,v])=>k+' '+v.map(n=>Math.round(n/1000)+'k').join('/')).join(' · '))}
+}
+}

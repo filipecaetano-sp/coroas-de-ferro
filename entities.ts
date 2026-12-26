@@ -4,7 +4,7 @@
 const ENTITY_SCHEMA=1
 type Entity={id:string,type:string,owner:number,data:any,rev?:number,schema?:number}
 const ENTITY_FIELDS:Record<string,string[]>={
-  city:['base','cityName','levels','layout','cityLayoutRevision','demolitionPeaks','stock','held','stockCarry','traps','foodCarry'],
+  city:['base','cityName','levels','agenda','layout','cityLayoutRevision','demolitionPeaks','stock','held','stockCarry','traps','foodCarry'],
   research:['tech','tier','spec','mast'],
   inventory:['inventory','pending','boost','reward'],
   equipment:['gear'],

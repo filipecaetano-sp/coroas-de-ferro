@@ -6,8 +6,8 @@ const { DatabaseSync } = require('node:sqlite'),
   path = require('node:path')
 const { WebSocketServer } = require('./ws')
 const asset = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8')
-const { simulate, newWorld, act, governors, power, frontierOrder, migrate, adminOrder, adminOverview, watchFlows, ownerSessionMs, valid, compactHistory, beaconIntel, sum, exitAlliance, ensureLayout, suggestParcel, toEntities, fromEntities, diffEntities, ensureAlliances, syncAlliance, allied } = Function(
-  asset('../core.js') + ';return {simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,watchFlows,ownerSessionMs,valid,compactHistory,beaconIntel,sum,exitAlliance,ensureLayout,suggestParcel,toEntities,fromEntities,diffEntities,ensureAlliances,syncAlliance,allied}',
+const { simulate, newWorld, act, governors, power, frontierOrder, migrate, adminOrder, adminOverview, watchFlows, ownerSessionMs, valid, compactHistory, beaconIntel, sum, exitAlliance, ensureLayout, suggestParcel, fichaPessoal, same, newcomer, toEntities, fromEntities, diffEntities, ensureAlliances, syncAlliance, allied } = Function(
+  asset('../core.js') + ';return {simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,watchFlows,ownerSessionMs,valid,compactHistory,beaconIntel,sum,exitAlliance,ensureLayout,suggestParcel,fichaPessoal,same,newcomer,toEntities,fromEntities,diffEntities,ensureAlliances,syncAlliance,allied}',
 )()
 const html = asset('../Coroas-de-Ferro.html').replace(
   '<script>',
@@ -58,7 +58,7 @@ governors(w).forEach((g, i) => {
 })
 // O relógio é sempre o do servidor; o avanço administrativo fica gravado na partida.
 // Todo jogador tem planta de cidade: o cliente mostra a mesma cidade em patamares da versão offline.
-governors(w).forEach((g, i) => { if (i < PLAYERS) ensureLayout(g) })
+governors(w).forEach((g, i) => { if (i < PLAYERS) { ensureLayout(g); fichaPessoal(g) } })
 const serverNow = (state) => Date.now() + (state.clockOffset || 0)
 function persist(state, rev) {
   const { changed, removed } = diffEntities(persisted, toEntities(state), rev)
@@ -107,6 +107,8 @@ function snapshot(id) {
         history: member ? a.history : [] }]
     })),
   }
+  const colhendo = (j) => j.kind === 'hold' && j.action === 'gather', meus = me.jobs.filter(colhendo)
+  const disputaMinha = (j) => j.kind === 'out' && j.action === 'attack' && meus.some((m) => same(m.p, j.p))
   let bots = order.slice(1).map((i) => all[i]).map((b) => {
     let { clan, wins, shield, peace } = b.region
     return {
@@ -123,9 +125,11 @@ function snapshot(id) {
         treaty: b.estates.treaty?.until > w.t ? { until: b.estates.treaty.until } : null,
         requests: clan >= 0 && me.region.clan === clan ? b.estates.requests : [],
       },
+      // Marchas alheias visíveis: as que vêm à minha cidade, a mobilização aliada, quem ocupa um ponto de coleta e quem
+      // vem disputar um ponto onde há tropa minha. Tropas e carga só pelo que a Torre de vigia ou o batedor revelam.
       jobs: b.jobs
-        .filter((j) => j.p && (String(j.p) === String(me.base) || (j.rallyHost && allied(me, b))))
-        .map((j) => ({
+        .filter((j) => j.p && (same(j.p, me.base) || (j.rallyHost && allied(me, b)) || colhendo(j) || disputaMinha(j)))
+        .map((j) => colhendo(j) && !same(j.p, me.base) ? { id: j.id, kind: j.kind, action: j.action, p: j.p, start: j.start, end: j.end, a: [0, 0, 0, 0], loot: [0, 0, 0, 0], q: '' } : ({
           id: j.id,
           kind: j.kind,
           action: j.action,
@@ -135,7 +139,7 @@ function snapshot(id) {
           route: j.route,
           ...(j.rallyHost ? { rallyHost: true, rally: j.rally } : {}),
           frac: j.frac,
-          ...(j.action==='raid'&&j.kind==='out'?{beaconIntel:beaconIntel(me,b,j)}:{}),
+          ...((j.action==='raid'||disputaMinha(j))&&j.kind==='out'?{beaconIntel:beaconIntel(me,b,j)}:{}),
           a:j.action==='assist'||me.levels[13]>=8?j.a:me.levels[13]>=6?[sum(j.a),0,0,0]:[0,0,0,0],
         })),
     }
@@ -191,7 +195,7 @@ const allowed = new Set(
   ('build relocate demolish train tech heal trap collect collectUnit cancel boost recall march fav skip reward pending aid finish goal promote specialize ' +
     'signup join support give help tax fortify supply pact offer talent repair useItem dailyItem claimDaily claimWeekly claimLord royalAppoint capitalWithdraw ' +
     'formation allianceBuy send rallyStart rallyJoin rallyCancel rallyLeave contract wish wishPaid equip unequip forge enhance salvage combine ' +
-    'allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy admin').split(' '),
+    'allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy agenda agendaCancelar troca vip post story perfil admin').split(' '),
 )
 // Nestes comandos `i` é a posição de um jogador na visão do cliente.
 const targetsMember = new Set('allyAccept allyReject allyInvite allyKick allyRole allyTransfer'.split(' '))
@@ -215,6 +219,16 @@ function gravarFluxo(t) {
   const up = db.prepare('INSERT INTO flows VALUES(?,?,?,?,?,?) ON CONFLICT(dia,causa) DO UPDATE SET m=m+excluded.m,c=c+excluded.c,p=p+excluded.p,f=f+excluded.f')
   for (const [causa, v] of soma) up.run(Math.floor(t / 86400000), causa, ...v.map(Math.round))
 }
+const ADMIN_MARCA = 'admin:', resumo = (texto) => crypto.createHash('sha256').update(texto).digest('base64url')
+// Recibos e registro de operações têm tamanho fixo: os 512 recibos mais novos de cada conta (como na partida local) e as
+// últimas 20 mil operações. A limpeza roda a cada 64 comandos, dentro da mesma transação.
+const RECIBOS = 512, OPERACOES = 20000
+let desdePoda = 0
+function podar(id) {
+  if (++desdePoda % 64) return
+  db.prepare('DELETE FROM receipts WHERE actor=? AND rowid NOT IN (SELECT rowid FROM receipts WHERE actor=? ORDER BY rowid DESC LIMIT ?)').run(id, id, RECIBOS)
+  db.prepare('DELETE FROM oplog WHERE n<=(SELECT MAX(n) FROM oplog)-?').run(OPERACOES)
+}
 function transact(id, c, privileged=false) {
   const before = w,
     oldSeq = seq
@@ -226,9 +240,10 @@ function transact(id, c, privileged=false) {
     w = clone(w)
     simulate(w, serverNow(w))
     if (c) {
-      const key = JSON.stringify(c),
+      // Guarda só o resumo do pedido: basta para reconhecer a repetição e recusar o mesmo id com outro conteúdo.
+      const texto = JSON.stringify(c), key = c.type === 'admin' ? ADMIN_MARCA + resumo(texto) : resumo(texto),
         old = db.prepare('SELECT * FROM receipts WHERE actor=? AND cmd=?').get(id, c.commandId)
-      if (old) r = old.body === key ? JSON.parse(old.reply) : { error: 'REUSED_ID' }
+      if (old) r = old.body === key || old.body === texto ? JSON.parse(old.reply) : { error: 'REUSED_ID' }
       else {
         let candidate = clone(w),
           actor = governors(candidate)[id],
@@ -271,6 +286,7 @@ function transact(id, c, privileged=false) {
         }
         db.prepare('INSERT INTO receipts VALUES(?,?,?,?)').run(id, c.commandId, key, JSON.stringify(r))
         db.prepare('INSERT INTO oplog(t,actor,cmd,type,result) VALUES(?,?,?,?,?)').run(w.t, id, c.commandId, String(c.type).slice(0, 40), r.error || 'OK')
+        podar(id)
       }
     }
     for(const b of governors(w))compactHistory(b)
@@ -365,7 +381,7 @@ const server = http.createServer(async (req, res) => {
       const found = db
         .prepare('SELECT reply,body FROM receipts WHERE actor=? AND cmd=?')
         .get(id, req.url.slice(9))
-      if(found&&JSON.parse(found.body).type==='admin'&&!privileged)return send(403,{error:'FORBIDDEN'})
+      if(found&&(found.body.startsWith(ADMIN_MARCA)||found.body.startsWith('{')&&JSON.parse(found.body).type==='admin')&&!privileged)return send(403,{error:'FORBIDDEN'})
       return send(200, { r: found ? JSON.parse(found.reply) : null })
     }
     if (req.url === '/command' && req.method === 'POST') {

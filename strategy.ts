@@ -94,8 +94,8 @@ function botMarchArmy(b,fraction){
 
 // ---------- Mapa vivo: pontos de coleta com estoque finito (regra Coroas, estimada) ----------
 // Um ponto comporta várias viagens e se recupera por completo em duas horas.
-const WORLD={nodeVisits:RULES.mundo.visitasPorPonto,regenMs:RULES.mundo.regeneracaoMs}
-const nodeCapacity=p=>tile(p).l*160*WORLD.nodeVisits
+const WORLD={regenMs:RULES.mundo.regeneracaoMs}
+const nodeCapacity=p=>{const t=tile(p);return RULES.mundo.estoque[t.k]?.[t.l-1]||0}
 function nodeStock(w,p,t){
   const cap=nodeCapacity(p),n=w.veins?.[String(p)]
   return n?Math.min(cap,n.left+Math.floor(cap*Math.max(0,t-n.t)/WORLD.regenMs)):cap

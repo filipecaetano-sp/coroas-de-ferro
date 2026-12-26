@@ -101,7 +101,7 @@ async function adminSubmit(){
   const p={target:adminTarget,action:adminOperation}
   if(raw!==undefined){if(adminOperation==='item')p.item=raw;else p.i=Number(raw)}
   if(nr){p.n=Number(nr.value);if(!Number.isSafeInteger(p.n)||p.n<Number(nr.min)||p.n>Number(nr.max))return toast('Valor inválido')}
-  if(!confirm('Aplicar esta alteração em '+adminView.players.find(v=>v.id===adminTarget).name+'?'))return
+  if(!await perguntar({titulo:'Aplicar alteração?',texto:'Em '+adminView.players.find(v=>v.id===adminTarget).name+'.',ok:'Aplicar'}))return
   if(await cmd('admin',p)){
     await refreshAdmin();toast('Alteração registrada')
   }
@@ -110,13 +110,13 @@ async function adminSubmit(){
 async function adminQuick(action,n){
   if(!gateway.adminAllowed())return ownerAccess()
   const p=adminView.players.find(v=>v.id===adminTarget)
-  if(!p||!confirm('Aplicar esta ação de teste em '+p.name+'?'))return
+  if(!p||!await perguntar({titulo:'Aplicar ação de teste?',texto:'Em '+p.name+'.',ok:'Aplicar'}))return
   if(await cmd('admin',{target:adminTarget,action,n})){await refreshAdmin();toast('Alteração registrada')}
 }
 async function adminAdvance(minutes){
   if(!gateway.adminAllowed())return ownerAccess()
   if(!Number.isSafeInteger(minutes)||minutes<1||minutes>RULES.mundo.avancoMaximoMs/60000)return toast('Valor inválido')
-  if(!confirm('Avançar o mundo em '+intervalText(minutes*60000)+'?'))return
+  if(!await perguntar({titulo:'Avançar o tempo?',texto:'O mundo inteiro avança '+intervalText(minutes*60000)+'.',ok:'Avançar'}))return
   if(await cmd('admin',{target:0,action:'advanceTime',n:minutes})){await refreshAdmin();toast('Tempo avançado')}
 }
 const adminAdvanceCustom=()=>adminAdvance(Number($('#advanceValue')?.value)*Number($('#advanceUnit')?.value))

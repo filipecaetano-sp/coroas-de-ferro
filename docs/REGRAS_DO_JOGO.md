@@ -153,9 +153,10 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 ## VIP (0.64.0, regras 2026-12-25.4)
 - **Nível** sai dos pontos e nunca cai. **Ativação** é tempo: todo reino começa no VIP 1, com 0 ponto e 30 dias ativos.
 - Do nível, para sempre: conclusão grátis mais longa. Só com o VIP ativo: produção maior e itens da presença do dia. Nada militar e nada pago.
-- **Pontos**, uma vez por ciclo cada: presença do dia 10, semana completa 40, capítulos 20 a 60. Missões comuns, monstros e metas não dão pontos;
+- **Pontos**, uma vez por ciclo cada: presença do dia 10, dia completo 10, semana completa 40, capítulos 20 a 60. Missões comuns, monstros e metas não dão pontos;
   o tutorial não alcança o VIP 2 (500 pontos).
-- Vencida a ativação, o nível, os pontos e o histórico ficam. Ainda não há forma de renová-la dentro do jogo; `vipConcessao` já aceita tempo (`ms`).
+- **Renovar sem pagar (0.66.0):** o terceiro baú do dia soma 12 h de ativação e 10 pontos; o terceiro baú da semana, 48 h e 40 pontos (`RULES.vip.fontes`). O tempo acumula.
+- Vencida a ativação, o nível, os pontos e o histórico ficam.
 - Rivais não têm VIP nem correio.
 
 ## Correio e boas-vindas
@@ -206,3 +207,19 @@ saber; nenhum é inventado. Cada tema tem descanso próprio, e as lembranças so
 ## Mover construções (0.65.0)
 Segurar o dedo (ou o botão do mouse) por 0,45 s sobre a construção abre a grade: livre, ocupado, bloqueado e outro uso. Arrastar escolhe, soltar mantém, Confirmar grava. Lugar que
 não serve volta ao lote anterior. Castelo e muralha são fixos; construção em obra espera a obra. Nenhuma outra construção é movida.
+
+## Agenda de obras (0.66.0; `RULES.obras`, `agenda.ts`)
+- A partir do castelo 4, com todas as filas ocupadas, a próxima melhoria pode ser agendada: 2 pedidos, 3 com o VIP ativo. Só melhorias de construções que já existem ou estão em obra.
+- É paga na hora de agendar, com o custo daquele nível. Começa sozinha quando uma fila termina, também com o jogo fechado, na ordem em que foi pedida; quem ainda espera um requisito cede a vez.
+- Retirar devolve 80%, como cancelar uma obra. Se o pedido ficar impossível (obra anterior cancelada, construção desmontada), volta 100%.
+- Não acelera nada: mesmo tempo, mesmas filas. Serve a quem entra poucas vezes por dia. Rivais não usam, porque agem a cada turno.
+
+## Troca no Mercado (0.66.0; `RULES.mercado.troca`)
+- Valores fixos em madeira: madeira 1, comida 1, pedra 6, ferro 12, a mesma proporção em que os produtores rendem. Trocar e destrocar sempre perde.
+- Taxa de 35% menos 1 ponto por nível do Mercado, até o mínimo de 10%; o que ela tira é destruído. Limite por dia: 1.200 × nível² em valor.
+- Não cria recurso, não passa pela caravana e vale igual para os rivais, que trocam só o que excede quatro vezes a reserva da próxima obra.
+
+## Pontos do mapa e trégua de saque (0.66.0)
+- Estoque por nível do ponto (`RULES.mundo.estoque`): madeira e comida 1.280 a 36.000; pedra 1.280 a 14.000; ferro 1.280 a 7.500. Recuperação completa em 2 h, como antes.
+- Um rival que saqueou com sucesso não volta à mesma cidade por 3 dias (`RULES.ia.saciadoMs`). É decisão da IA, não regra contra pessoas.
+- Conquistar um ponto conta como batalha vencida nas tarefas e nos contratos, mesmo que a tropa fique nele colhendo.

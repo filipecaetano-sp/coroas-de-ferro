@@ -9,6 +9,7 @@ function irLote(i){
 function irPara(destino){
   const [tipo,resto='']=String(destino||'').split(':'),n=Number(resto)
   if(tipo==='lote')return irLote(n)
+  if(tipo==='construcao'){if(world)switchMap(0);return buildingUI(n)}
   if(tipo==='gratis')return obraConcluir(n)
   if(tipo==='fila')return s.jobs.some(j=>j.id===n)?job(n):queueCenter()
   if(tipo==='recolher'){closeAll();if(world)switchMap(0);return cmd('collect')}
@@ -133,7 +134,7 @@ function livroUI(){
         const estado=c.resgatado?'Concluído':pronto?'Recompensa à espera':c.liberado?feitos+' de '+c.objetivos.length+' objetivos':s.levels[0]<d.castelo?'Abre no castelo '+d.castelo:i?'Conclua o capítulo anterior':'Abre depois do Capítulo VI'
         return '<details class="lv-cap'+(c.resgatado?' feito':pronto?' pronto':c.liberado?' atual':' trancado')+'"'+(c.liberado&&!c.resgatado?' open':'')+'><summary><b>'+esc(d.titulo)+'</b><small>'+estado+'</small></summary>'+
           (c.liberado?'<div class="aj-fala menor">'+aldricImg((c.resgatado?d.conclusao:d.abertura).rosto)+'<div><p>'+esc(tratar(s,(c.resgatado?d.conclusao:d.abertura).texto))+'</p></div></div>'+
-            c.objetivos.map(o=>'<div class="lv-obj'+(o.atual>=o.alvo?' feito':'')+'"><span>'+esc(o.texto)+'</span><b>'+Math.floor(o.atual)+' / '+o.alvo+'</b></div>').join('')+premioFita({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.pontos.capitulo[i]})+
+            c.objetivos.map(o=>'<div class="lv-obj'+(o.atual>=o.alvo?' feito':'')+'"><span>'+esc(o.texto)+'</span><b>'+Math.floor(o.atual)+' / '+o.alvo+'</b></div>').join('')+premioFita({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i]})+
             (pronto?go('Receber recompensa',"jornadaReceber('"+c.id+"')"):''):'')+'</details>'
       }).join('')+
       '<h3 class="subheading">Memórias</h3>'+btn('Rever a entrada no reino','introCinema()')+btn('História da Coroa','introAbrir()')]

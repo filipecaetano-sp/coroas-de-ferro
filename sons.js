@@ -6,7 +6,7 @@ const SOM_VOLUMES={fx:.6,amb:.45,music:0},SOM_VOZES=6
 const SOM_REGRAS={toque:{min:45,quieto:true},fechar:{min:200,quieto:true},abrir:{min:200},combate:{min:1500},alerta:{min:6000,toque:4},evolucao:{min:1500,toque:3},vitoria:{min:1500,toque:3},derrota:{min:1500,toque:3},
   pronta:{min:900,toque:2},nivel:{min:1200,toque:2},tropa:{min:900,toque:2},premio:{min:400,toque:1},marcha:{min:900,toque:1}}
 // Som de cada ordem aceita. Ordem sem linha aqui usa 'confirma'; null é silêncio (registros internos e o que já tem som próprio).
-const SOM_ORDEM={collect:'receber',collectUnit:'receber',build:'obra',relocate:'soltar',demolish:'obra',train:'treino',march:'marcha',recall:'marcha',rallyStart:'marcha',rallyJoin:'marcha',research:'pagina',tech:'pagina',
+const SOM_ORDEM={agenda:'obra',agendaCancelar:'pagina',troca:'receber',collect:'receber',collectUnit:'receber',build:'obra',relocate:'soltar',demolish:'obra',train:'treino',march:'marcha',recall:'marcha',rallyStart:'marcha',rallyJoin:'marcha',research:'pagina',tech:'pagina',
   claimDaily:'premio',claimWeekly:'premio',claimLord:'premio',dailyItem:'premio',reward:'premio',goal:'premio',story:null,perfil:null,post:null,fav:null,finish:null,vip:null}
 const volumeSalvo=k=>{const n=Number(localStorage[k]??SOM_VOLUMES[k]);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):SOM_VOLUMES[k]}
 function audioVolume(key){return localStorage.mudo==='1'?0:volumeSalvo(key)}

@@ -15,7 +15,7 @@ function activityUI(){
       '<div class="activity-prizes">'+steps.map((goal,i)=>{
         const ready=score>=goal&&!flags[i],claimed=flags[i]
         return '<div class="activity-prize '+(ready?'ready':claimed?'claimed':'')+'"><b>'+number(goal)+(weekly?'':' pontos')+'</b>'+
-          '<div class="activity-items">'+Object.entries(prizes[i]).map(([id,n])=>'<span>'+portrait('item_'+id,'activity-icon')+'<small>'+esc(itemsById[id].name)+' ×'+n+'</small></span>').join('')+'</div>'+
+          '<div class="activity-items">'+Object.entries(prizes[i]).map(([id,n])=>'<span>'+portrait('item_'+id,'activity-icon')+'<small>'+esc(itemsById[id].name)+' ×'+n+'</small></span>').join('')+(i===2&&s.vip?'<span>'+portrait('medal_crown','activity-icon')+'<small>+'+VIP.fontes[weekly?'semana':'dia'].pontos+' pontos VIP · VIP ativo por +'+VIP.fontes[weekly?'semana':'dia'].horas+' h</small></span>':'')+'</div>'+
           (claimed?'<span class="activity-status">✓ Recebido</span>':ready?go('Receber',"cmd('"+(weekly?'claimWeekly':'claimDaily')+"',{i:"+i+'})'):'<span class="activity-status">Bloqueado</span>')+'</div>'
       }).join('')+'</div>'+
       (weekly?'': '<h3 class="subheading">Objetivos</h3>'+dailyTasks.map(([title,_,points,art],i)=>{

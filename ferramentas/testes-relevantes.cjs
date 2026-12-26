@@ -21,11 +21,11 @@ const EXTRAS = {
   war: ['military', 'march-stock', 'marchas-concorrencia', 'protection', 'spy'], alliances: ['alliance', 'ally', 'pact'],
   capital: ['capital-dominio', 'imperial'], inventory: ['items', 'item-revision'], strategy: ['study', 'tree'],
   military: ['units'], combat: ['military', 'units'], 'realm-ai': ['ai', 'rivals', 'world-sim'], owner: ['admin'],
-  admin: ['admin-time'], structures: ['estruturas', 'building', 'demolition', 'torres', 'traps'], equipment: ['equipamento', 'maestria'],
-  mapa: ['map'], relocation: ['teleporte'], domain: ['fluxo', 'time', 'fuzz'], recovery: ['recovery-fuzz'],
+  admin: ['admin-time'], agenda: ['correcoes66', 'economy', 'recovery'], structures: ['agenda', 'estruturas', 'building', 'demolition', 'torres', 'traps'], equipment: ['equipamento', 'maestria', 'correcoes66'],
+  mapa: ['map'], relocation: ['teleporte'], domain: ['agenda', 'correcoes66', 'fluxo', 'time', 'fuzz'], recovery: ['recovery-fuzz'],
   commands: ['audit', 'fuzz', 'assist'], perfil: ['story'], jornada: ['story', 'perfil'], story: ['perfil', 'conselheiro'], coleta: ['march-stock', 'marchas-concorrencia', 'spy'], conselheiro: ['story'], gateway: ['recovery', 'recovery-fuzz'], frontier: ['realm'],
 }
-const SALVAMENTO = ['catalog', 'economy', 'lotes', 'domain', 'recovery', 'gateway', 'structures', 'inventory', 'entities', 'story', 'perfil']
+const SALVAMENTO = ['agenda', 'catalog', 'economy', 'lotes', 'domain', 'recovery', 'gateway', 'structures', 'inventory', 'entities', 'story', 'perfil']
 
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'))
 const alterados = (args.length ? args : execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=all'], { encoding: 'utf8' })

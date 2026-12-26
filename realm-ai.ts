@@ -33,7 +33,7 @@ const holdsGrudge=(bot,d,t)=>!!bot.grudge&&bot.grudge.until>t&&same(bot.grudge.p
 // Um alvo que o batedor reprovou fica de lado por um dia; o rival passa a avaliar outros.
 const SPURN_MS=PVP.desprezoMs
 const spurned=(b,d,t)=>!!b.spurned?.some(x=>x.until>t&&same(x.p,d.base))
-function spurn(b,p,t){b.spurned=[{p:p.slice(),until:t+SPURN_MS},...(b.spurned||[]).filter(x=>x.until>t&&!same(x.p,p))].slice(0,8)}
+function spurn(b,p,t,ms=SPURN_MS){b.spurned=[{p:p.slice(),until:t+ms},...(b.spurned||[]).filter(x=>x.until>t&&!same(x.p,p))].slice(0,8)}
 // Escolhe entre alvos já permitidos (alcance, proteção, pacto e nível são filtrados antes).
 function botTarget(w,b,i,cities){
   const vinganca=cities.find(d=>holdsGrudge(b,d,w.t))

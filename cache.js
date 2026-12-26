@@ -1,6 +1,6 @@
 // Troca de versão: descarta só o que é cópia ou enquadramento da versão anterior.
 // A partida (banco CoroasVale, no IndexedDB), as preferências e a conta nunca são tocadas aqui.
-const GAME_BUILD='0.65.0'
+const GAME_BUILD='0.66.0'
 ;(()=>{
   try{
     if(localStorage.gameBuild===GAME_BUILD)return

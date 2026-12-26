@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-26.1'
+const RULES_VERSION='2026-12-26.2'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -42,6 +42,9 @@ const RULES=deepFreeze({
     taxaInicial:.30, taxaPorNivel:.007, taxaMinima:.05,     // a taxa é destruída (sumidouro)
     enviosPorDia:4,                  // limite diário = 4 caravanas cheias
     recebimentoPorCastelo:20000,     // limite diário de quem recebe: valor × castelo²
+    // Troca com os mercadores do vale: o que sobra vira o que falta, com taxa. O valor segue a produção da cidade
+    // (uma pedreira rende 1/6 de uma serraria do mesmo nível; uma mina, 1/12). A taxa é destruída (sumidouro).
+    troca:{valor:[1,1,6,12],taxaInicial:.35,taxaPorNivel:.01,taxaMinima:.10,limitePorNivel:1200}, // limite diário, em valor: 1200 × nível²
   },
   // Teletransporte (regras Coroas; o gênero exige marchas recolhidas, os números são próprios).
   teleporte:{esperaMs:1800000,inicialCasteloMax:5,distanciaMinima:2,raioAliado:8,raioInimigo:3,ermosCastelo:12,tentativas:4000},
@@ -92,6 +95,8 @@ const RULES=deepFreeze({
   // Aceleração gratuita: que filas concluem de graça e até quanto tempo falta. Única fonte desta regra.
   // vip:'nivel' = vale o tempo do nível VIP, mesmo com o VIP parado; vip:'ativo' = só com o VIP ativo.
   // fator multiplica o tempo do nível naquela fila.
+  // Agenda de obras: melhorias pagas que esperam uma fila livre. Lugares para todos e lugar extra com o VIP ativo.
+  obras:{agendaCastelo:4,agenda:2,agendaVip:1},
   gratis:{segundosBase:300,filas:{build:{vip:'nivel',fator:1},tech:{vip:'nivel',fator:1},train:{vip:'ativo',fator:1}}},
   // Coleta no mapa (ESTIMATIVAS próprias; do gênero só está confirmado que a marcha tem carga e que quem chega a um
   // ponto ocupado volta). A tropa fica no ponto até encher a carga, esgotar o ponto ou ser chamada de volta.
@@ -146,7 +151,8 @@ const RULES=deepFreeze({
     // (dia, semana ou única por identificador); não existe fonte repetível. Missões comuns não dão pontos.
     fontes:{
       presenca:{pontos:10,ciclo:'dia',nome:'Presença do dia'},
-      semana:{pontos:40,ciclo:'semana',nome:'Semana completa'},
+      dia:{pontos:10,horas:12,ciclo:'dia',nome:'Dia completo'},
+      semana:{pontos:40,horas:48,ciclo:'semana',nome:'Semana completa'},
       capitulo:{pontos:[20,30,40,50,60],ciclo:'unica',nome:'Capítulo da jornada'},
     },
     historico:40,
@@ -174,6 +180,7 @@ const RULES=deepFreeze({
     alcance:16,                  // distância máxima de um alvo
     diferencaCastelo:2,          // o rival não desce mais que isto abaixo do próprio castelo
     espiaoValidoMs:7200000, desprezoMs:86400000, rancorMs:86400000,
+    saciadoMs:259200000,         // depois de saquear uma cidade com sucesso, procura outros alvos por este tempo
     ausenteMs:86400000,          // o rival deixa de saquear quem está fora há mais que isto
   },
   // Tamanho da marcha: castelo garante o começo; a Praça de reunião o amplia nível a nível.
@@ -185,7 +192,9 @@ const RULES=deepFreeze({
     recuperacao:[{ate:86400000,passo:900000},{ate:604800000,passo:3600000},{ate:2592000000,passo:10800000},{ate:7776000000,passo:43200000},{ate:31536000000,passo:172800000},{ate:Infinity,passo:2592000000}],
     capitalRecuperacaoMs:604800000,  // além disto, numa ausência, novas disputas do trono esperam o retorno
     avancoMaximoMs:31536000000,  // ferramenta administrativa: até 365 dias por comando
-    visitasPorPonto:8, regeneracaoMs:7200000,
+    // Estoque de cada ponto de coleta por recurso (madeira, comida, pedra, ferro) e nível 1 a 5. Pontos altos pagam
+    // uma viagem longa; pedra e ferro são mais raros, como na produção da cidade. Volta ao cheio em regeneracaoMs.
+    estoque:[[1280,3200,8000,18000,36000],[1280,3200,8000,18000,36000],[1280,2560,4800,8400,14000],[1280,2560,3840,5120,7500]], regeneracaoMs:7200000,
   },
 })
 const VIP=RULES.vip

@@ -253,9 +253,11 @@ for(const a of BESTIARIO.acampamentos){
 // Progressão gratuita simulada (30, 90, 180 e 365 dias) dentro da faixa planejada
 {
   globalThis.VIP_SIM_QUIETO=true;(0,eval)(fs.readFileSync('ferramentas/simular-vip.js','utf8'))
-  const a=vipSimular([0,1,2,3,4,5,6],1,[2,10,30,75,150]),c=vipSimular([5,6],0,[7,45,120,300,600])
-  assert.deepEqual([30,90,180,365].map(d=>a[d].nivel),[2,3,3,4]);assert.deepEqual([30,90,180,365].map(d=>c[d].nivel),[1,1,2,2])
-  assert.ok(a[365].pontos<VIP.niveis[4].pontos&&a[365].pontos>VIP.niveis[3].pontos)
+  // Desde a 0.66.0 o terceiro baú do dia e da semana também dá pontos e renova a ativação (RULES.vip.fontes).
+  const a=vipSimular([0,1,2,3,4,5,6],1,[2,10,30,75,150],.9),c=vipSimular([5,6],0,[7,45,120,300,600],.5)
+  assert.deepEqual([30,90,180,365].map(d=>a[d].nivel),[2,3,4,5]);assert.deepEqual([30,90,180,365].map(d=>c[d].nivel),[1,1,2,3])
+  assert.ok(a[365].pontos<VIP.niveis[5].pontos&&a[365].pontos>VIP.niveis[4].pontos)
+  assert.ok(a[365].ativos>=90&&c[365].ativos<a[365].ativos&&c[365].ativos>0,'quem joga todo dia mantém a ativação sem pagar')
 }
 console.log('ok vip')
 }

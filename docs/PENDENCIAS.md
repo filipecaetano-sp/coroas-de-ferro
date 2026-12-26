@@ -1,4 +1,4 @@
-# Problemas conhecidos e pendências (0.65.0)
+# Problemas conhecidos e pendências (0.66.0)
 
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
@@ -8,7 +8,7 @@
 **Problemas conhecidos**
 - Memória cerca de 50–80 MB acima da 0.59.0 (arte e efeitos novos).
 - A estátua do Rei Fundador é um busto feito do retrato do governador.
-- Recursos acumulam no fim de jogo (mediana ~125 M no dia 730 simulado): falta consumo com retorno estratégico.
+- Madeira e comida ainda sobram no fim de jogo; a troca do Mercado (0.66.0) dá destino a uma parte, com limite por dia. Pedra e ferro seguem sendo o freio do castelo 24 em diante.
 - Rivais simulados não cobrem capital, diplomacia e ataque conjunto nas simulações longas.
 - Relógio e partida são do aparelho: no modo local o jogador pode alterá-los.
 
@@ -23,10 +23,9 @@
 - 60 quadros/s não foram demonstrados: no Chromium sem placa de vídeo e com freio de 4× o arraste fica perto de 40. Falta medir no aparelho.
 - Cena parada: 25 a 29 quadros/s nessa mesma condição, contra 28 a 30 na 0.63.0, por causa dos efeitos novos. O modo automático recua sozinho.
 - Vibração, sons e áreas seguras (recorte da câmera) só foram exercitados em navegador.
-- A ativação VIP de 30 dias não tem como ser renovada dentro do jogo; faltam as fontes (eventos). Os níveis 5 a 10 dependem delas.
+- Níveis VIP 6 a 10 pedem anos de tarefas completas; eventos especiais que deem mais pontos ainda não existem.
 - Pessoas que passam podem cobrir por instantes a placa de nível, como até a 0.62.0.
 - Arte antiga das construções segue no repositório, fora do pacote (`ARQUIVOS.md`).
-- A tela do desenvolvedor ainda usa o `confirm()` do sistema.
 
 **Reconstrução do reino (0.65.0)**
 - Os sons foram conferidos por medida e por decodificação no navegador; ninguém os ouviu num aparelho. Chuva, animais e multidão ficaram de fora por falta de arquivo com licença conferida.
@@ -34,6 +33,13 @@
 - As etapas da cidade mudam em quatro aparências, não a cada nível; entre elas mudam as construções, o salão e a decoração. No mapa do reino muda o castelo, não o terreno em volta.
 - O toque longo, a vibração e o áudio só foram exercitados em Chromium.
 - O tutorial com toques automáticos passou de 1 para 2 minutos, por causa da permanência no bosque.
+
+**Auditoria e progressão (0.66.0)**
+- Os números de progressão vêm de jogadores simulados (`ferramentas/progressao.js`), não de pessoas. Hábitos, erros e abandono reais podem mudar o ritmo.
+- O simulador não usa caravanas, reunião de guerra, capital nem disputa de território; quem usa tende a avançar um pouco mais rápido.
+- A agenda aceita só melhorias, porque uma construção nova precisa de um lote na hora.
+- Contas do servidor local têm tutorial, perfil, VIP e correio próprios, mas um jogador ainda não vê o perfil escolhido por outro: aparecem nome da cidade e castelo.
+- Conselhos com identificador desconhecido no save invalidam a narrativa, que então é recuperada da cópia; não acontece com saves feitos pelo jogo.
 
 **Multiplayer** (detalhes em `ARQUITETURA_MMO.md`)
 - O servidor copia o mundo inteiro por comando e atende num processo só; satura perto de 350 pedidos/s. Falta processar por entidade.

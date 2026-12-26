@@ -55,7 +55,7 @@ const wholeList=(a,n,reserve?:any)=>Array.from({length:n},(_,i)=>whole(a?.[i],re
 // every() pula posições vazias de uma lista; aqui cada uma é conferida.
 const isWholeList=(a,n)=>{if(!Array.isArray(a)||a.length!==n)return false;for(let i=0;i<n;i++)if(!count(a[i]))return false;return true}
 const point=p=>Array.isArray(p)&&p.length===2&&p.every(v=>count(v)&&v<size)
-const jobKinds=['out','back','hold','heal','tech','build','train','trap']
+const jobKinds=['out','back','hold','heal','tech','build','train','trap','forge']
 // Duas filas com o mesmo conteúdo são a mesma ordem gravada duas vezes: a cópia não devolve nada.
 const jobContent=j=>JSON.stringify([j.kind,j.start,j.end,j.i,j.p,j.a,j.cost,j.action])
 
@@ -67,6 +67,8 @@ function discardJob(w,b,j){
   const troops=2*armyCapacity(b)
   if(isWholeList(j.cost,4)&&j.cost.every(v=>v<=cap(b)))b.r=b.r.map((x,i)=>Math.min(cap(b),whole(x)+j.cost[i]))
   if(j.kind==='heal')add('hurt',j.a,beds(b)+troops)
+  // Materiais da forja voltam com o custo.
+  if(j.kind==='forge'&&/^mat[1-5]$/.test(j.mats?.id)&&count(j.mats.n)&&j.mats.n<=RULES.equipamento.materiais)b.inventory={...b.inventory,[j.mats.id]:Math.min(itemLimit,whole(b.inventory?.[j.mats.id])+j.mats.n)}
   if(['out','back','hold'].includes(j.kind)){
     add('army',j.a,troops);add('hurt',j.wounds,troops)
     if(j.partner&&town(w,j.partner))try{restorePartner(w,j)}catch{}
@@ -170,7 +172,7 @@ function repairGovernor(w,b,notes,bk:any=null){
     if(count(j.end)&&j.end<b.t){j.end=b.t;if(j.start>j.end)j.start=j.end;note('prazo')}
     let ok=validRecord(j)&&jobKinds.includes(j.kind)&&isWholeList(j.cost,4)&&!queues.has(j.q)&&j.end>=j.start&&
       (j.kind==='train'?j.q==='train'+j.i:j.kind==='build'?['build','build2','build3'].slice(0,buildLimit(b)).includes(j.q)&&!building.has(j.i):
-       j.kind==='tech'||j.kind==='heal'?j.q===j.kind:j.kind==='trap'?j.q==='trap'&&Number.isSafeInteger(j.n)&&j.n>0:officers.includes(j.q))
+       j.kind==='tech'||j.kind==='heal'?j.q===j.kind:j.kind==='forge'?j.q==='forge'&&validForge(j):j.kind==='trap'?j.q==='trap'&&Number.isSafeInteger(j.n)&&j.n>0:officers.includes(j.q))
     // Obra que passaria do nível do Castelo deixaria a partida inválida ao terminar: é desfeita com reembolso.
     if(ok&&j.kind==='build')ok=j.demolition?b.levels[j.i]===j.from&&j.from>0:b.levels[j.i]<MAX_LEVEL&&(!j.i||b.levels[j.i]<b.levels[0])
     if(!ok){discardJob(w,b,j);note('fila '+(j.kind||'?'));continue}
@@ -178,6 +180,7 @@ function repairGovernor(w,b,notes,bk:any=null){
     b.id=Math.max(b.id,j.id);jobs.push(j)
   }
   b.jobs=jobs
+  if(repairAgenda(b))note('agenda')
   if(repairLayout(b))note('layout')
   const e=b.estates&&typeof b.estates==='object'?b.estates:structuredClone(bk?.estates||estates())
   const keep=(k,f)=>{if(!Array.isArray(e[k])){e[k]=[];note(k)}else if(!e[k].every(f)){e[k]=e[k].filter(f);note(k)}}
@@ -288,7 +291,7 @@ function repairSave(original,backup:any=null){
       notes.push('correio')
     }
     if(w.avisoEscudo!==undefined&&!Number.isSafeInteger(w.avisoEscudo))delete w.avisoEscudo
-    for(const b of w.bots){delete b.story;delete b.perfil;delete b.vip;delete b.post;delete b.avisoEscudo}
+    for(const b of w.bots)if(!b.human){delete b.story;delete b.perfil;delete b.vip;delete b.post;delete b.avisoEscudo}
     return valid(w)?{world:w,notes}:null
   }catch{return null}
 }

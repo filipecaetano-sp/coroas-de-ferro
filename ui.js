@@ -160,6 +160,7 @@ const errors = {
   SHIELD: 'Confirme a perda da proteção da cidade.',
   STALE_VERSION: 'A cidade mudou. Confira e tente novamente.',
   QUEUE_BUSY: 'Fila ocupada. Aguarde ou use um acelerador.',
+  AGENDA_CHEIA: 'A agenda de obras está cheia.',
   ASSIST_FULL: 'A Embaixada do aliado não comporta mais reforços.',
   INSUFFICIENT_RESOURCES: 'Recursos insuficientes. Use a reserva do inventário.',
   EMPTY: 'Nada para recolher ou armazém cheio.',
@@ -190,7 +191,7 @@ const errors = {
 let confirmedAt = 0
 let sending = false
 // O que o jogador estava vendo ao decidir. Se só a versão mudou (evento alheio), o toque continua válido.
-const decisionKey = () => JSON.stringify([s.levels, s.tech, s.tier, s.branch, s.jobs.map(j => j.id), s.region.clan, s.army, s.hurt, s.traps, s.inventory, s.estates.treaty, s.strategy.donations, s.reward, s.dailyStep, s.base])
+const decisionKey = () => JSON.stringify([s.levels, s.tech, s.tier, s.branch, s.jobs.map(j => j.id), s.region.clan, s.army, s.hurt, s.traps, s.inventory, s.agenda, s.estates.treaty, s.strategy.donations, s.reward, s.dailyStep, s.base])
 const newCommandId = () => typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), v => v.toString(16).padStart(2, '0')).join('')
 async function sendCommand(type, payload) {
   // Um único identificador por toque; o reenvio usa o mesmo com sufixo, então nunca há um terceiro efeito.
@@ -222,7 +223,7 @@ async function cmd(type, payload = {}) {
       return false
     }
     somOrdem(type,payload)
-    if ((['fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
+    if ((['agenda','agendaCancelar','troca','fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
     else if(panel||!['finish','vip','post','story','perfil'].includes(type)) closeAll()
     if (type === 'tax' || type === 'pact' || type === 'supply' || type === 'fortify')
       toast(
@@ -235,6 +236,9 @@ async function cmd(type, payload = {}) {
       )
     if(type==='dailyItem')toast('Presente diário recebido')
     if(type==='promote')toast('Tropas promovidas')
+    if(type==='agenda')toast(agendaDe(s).length?'Obra agendada':'Obra iniciada')
+    if(type==='agendaCancelar')toast('Pedido retirado da agenda')
+    if(type==='troca')toast('Troca concluída · '+fmt(r.changes.at(-1).d))
     if(type==='specialize')toast('Especialização adotada')
     if(type==='allianceBuy')toast('Item adicionado ao inventário')
     if(type==='give')toast('Contribuição registrada · créditos recebidos')
@@ -322,12 +326,13 @@ function construction(lote=null) {
           job = s.jobs.find((j) => j.kind === 'build' && j.i === i),
           locked = d.req.length && !l,
           trava = castleLock(s,i),
+          agendada = agendaDe(s).find((a) => a.i === i),
           cheio = !l && !job && !d.req.length && i && i!==12 && !lotRoom(s,i).cabe
         const sizeText = s.layout && s.layout[i] ? lotName(s.layout[i]) : ''
         const label = job
           ? (job.demolition?'Em demolição':'Em construção')
           : l
-            ? 'Nível ' + l+(l===MAX_LEVEL?' · Máximo':'')
+            ? 'Nível ' + l+(l===MAX_LEVEL?' · Máximo':agendada?' · nível '+agendada.alvo+' na agenda':'')
             : locked
               ? 'Requer ' + names[d.req[0][0]] + ' ' + d.req[0][1]
               : cheio ? 'Sem lote livre' : secs(d.sec * 1000)
@@ -656,7 +661,7 @@ function buildingUI(i) {
             (!l && i && i!==12 && !d.req.length && lotMessage(i)
               ? '<p class="parcel-details">' + lotMessage(i) + '</p>' + btn('Ver construções','construction()')
               : j
-              ? btn('Obra em curso · ' + jobName(j), 'job(' + j.id + ')')
+              ? btn('Obra em curso · ' + jobName(j), 'job(' + j.id + ')') + agendaCartao(i)
               : d.req.length
                 ? ''
                 : go(
@@ -903,7 +908,7 @@ function detail(i) {
   if(!m)return toast('Relatório indisponível')
   markReport(m)
   relatorioAberto=m
-  show(() => {const [titulo,html]=combatInfo(m);return [titulo,html+(postPronto()?btn('Apagar relatório','relatorioApagar(relatorioAberto)','destructive'):'')]})
+  show(() => {const [titulo,html]=combatInfo(m);return [titulo,html+coletaDeNovo(m)+(postPronto()?btn('Apagar relatório','relatorioApagar(relatorioAberto)','destructive'):'')]})
 }
 function swapCampaign() {
   localStorage.classic = localStorage.classic === '1' ? '0' : '1'

@@ -85,7 +85,7 @@ async def quadro(b):
 async def antigos(b):
     p=await pagina(b,360,740)
     # Partidas gravadas com data futura: o jogo não volta no tempo, então marcha, treino e obra em curso continuam em curso ao abrir (o desvio do save anterior é zerado).
-    for nome in ('save-063','save-063-cheia','save-064','save-064-cheia','save-062-cheia'):
+    for nome in ('save-063','save-063-cheia','save-064','save-064-cheia','save-065','save-065-cheia','save-062-cheia'):
         dado=base64.b64encode((RAIZ/'ferramentas/fixtures'/(nome+'.json.gz')).read_bytes()).decode()
         r=await p.evaluate('''async d=>{const t=await new Response(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),w=JSON.parse(t);delete localStorage.clockSkew;w.savedAt=Date.now();const db=await gateway.db;await new Promise(r=>{const x=db.transaction('data','readwrite');x.objectStore('data').put(w,'world');x.objectStore('data').put(w,'backup');x.oncomplete=r});return [w.levels,w.layout,w.army,w.jobs.filter(j=>j.a).reduce((n,j)=>n+j.a.reduce((x,y)=>x+y,0),0)]}''',dado)
         await recarrega(p);n=await p.evaluate("[s.levels,s.layout,s.army,s.jobs.filter(j=>j.a).reduce((n,j)=>n+sum(j.a),0)]")

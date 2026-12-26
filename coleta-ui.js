@@ -40,6 +40,11 @@ function coletaPrevisao(p,a,q){
     '<small>'+(v.limite==='ponto'?'O ponto tem menos do que a carga: volta quando esgotar.':v.lotado?'O ponto já está com todas as frentes de trabalho: mais gente só aumenta a carga.':'Mais soldados aumentam o ritmo e a carga.')+(territoryBonus(s,s,p)>1?' Território aliado: +'+Math.round(RULES.mapa.bonusColeta*100)+'%.':'')+'</small>'+
     '<details class="cl-tropas"><summary>Quem colhe melhor</summary>'+units.map((n,i)=>'<small>'+n+': trabalho '+numero(RULES.coleta.porTropa[i]*3600)+'/h · carga '+stats[i][4]+' por soldado</small>').join('')+'</details>'
 }
+// No relatório da coleta: mandar outra coluna ao mesmo ponto sem procurar no mapa de novo.
+function coletaDeNovo(m){
+  if(m.action!=='gather'||m.defending||tile(m.p).k>3||s.jobs.some(j=>j.p&&same(j.p,m.p))||pontoOcupado(s,m.p)||nodeStock(s,m.p,s.t)<nodeCapacity(m.p)*.25)return ''
+  return go('Coletar aqui de novo',"dispatchUI('gather',["+m.p+"])")
+}
 // ---------- relatórios de ponto ----------
 function pontoRelatorio(m){
   const local=tile(m.p).name+' · '+m.p.join(', '),rival=governors(s).find(b=>b!==s&&lordOf(b)===m.who),lado=m.defending
@@ -52,9 +57,9 @@ function pontoRelatorio(m){
       (i.nivel>1?'<p>'+fmt(m.guard,units)+'</p>':'')+(i.nivel>2&&i.tiers?'<p class="nota">Níveis e bônus das tropas incluídos na previsão de combate.</p>':'<p class="nota">'+spyText(i)+'</p>')+ver]
   }
   if(!m.battle)return [m.title,data+'<p>'+(m.title.startsWith('Ponto protegido')?'O reino que estava no ponto passou a ter proteção antes da chegada. A coluna voltou sem combate.':'Não havia mais ninguém no ponto. A coluna voltou sem combate.')+'</p>'+ver]
-  const b=m.battle,ganhei=lado?!b.win:b.win,c=m.carga,t=m.intelTorre,k=tile(m.p).k,q=n=>numero(n)+' '+goods[k].toLowerCase()
+  const b=m.battle,vazio=m.title==='Ponto sem sobreviventes',ganhei=!vazio&&(lado?!b.win:b.win),c=m.carga,t=m.intelTorre,k=tile(m.p).k,q=n=>numero(n)+' '+goods[k].toLowerCase()
   const vista=t?[t.origin&&'Origem: '+t.origin.join(', '),t.castle!==undefined&&'Castelo do atacante: '+t.castle,t.formation&&'Formação: '+t.formation,t.commander&&'Comandante: '+t.commander,t.bonus!==undefined&&'Bônus de ataque: +'+t.bonus+'%'].filter(Boolean):[]
-  return [m.title,'<div class="rl-partes">'+selo(s,reinoNome(s),lado?'Defesa':'Ataque')+'<i>×</i>'+selo(rival,m.who||'Desconhecido',lado?'Ataque':'Defesa')+'</div><div class="cl-resultado '+(ganhei?'vitoria':'derrota')+'">'+(ganhei?'Vitória':'Derrota')+'</div>'+data+
+  return [m.title,'<div class="rl-partes">'+selo(s,reinoNome(s),lado?'Defesa':'Ataque')+'<i>×</i>'+selo(rival,m.who||'Desconhecido',lado?'Ataque':'Defesa')+'</div><div class="cl-resultado '+(ganhei?'vitoria':'derrota')+'">'+(vazio?'Ninguém restou':ganhei?'Vitória':'Derrota')+'</div>'+data+
     '<div class="cl-dados">'+coletaCartao('Sobreviventes',numero(sum(m.a)))+coletaCartao('Feridos',numero(sum(m.wounds)))+coletaCartao('Mortos',numero(sum(m.loss)))+coletaCartao('Tropa inimiga',numero(sum(m.guard)))+'</div>'+
     '<p>Sua tropa · '+fmt(m.original||m.a,units)+'<br>Inimigo · '+fmt(m.guard,units)+'</p>'+
     (lado?'<div class="cl-carga">'+(c.continua?'<b>A tropa continua no ponto.</b><small>Colhido até o ataque: '+q(c.colhido)+'. Preservado: '+q(c.preservado)+'.'+(c.preservado<c.colhido?' O que não coube em quem sobrou voltou ao ponto.':'')+'</small>':'<b>'+(sum(m.a)?'Os sobreviventes voltam com '+q(c.preservado)+'.':'Ninguém voltou de pé do ponto.')+'</b><small>Colhido até o ataque: '+q(c.colhido)+'. Levado pelo inimigo: '+q(c.tomado||0)+'.'+(c.preservado+(c.tomado||0)<c.colhido?' O resto ficou no ponto.':'')+'</small>')+'</div>':

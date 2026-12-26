@@ -34,6 +34,17 @@ const CONSELHOS:Conselho[]=[
     texto:w=>'Temos '+sum(w.hurt)+' feridos no hospital. Curar custa menos que treinar de novo.',alvo:()=>'lote:3',acao:'Curar'},
   {id:'obra',tema:'Construções',rosto:'determinada',repeteMs:14400000,quando:conselhoObra,
     texto:(w,x)=>x.i?'Os pedreiros estão livres. '+names[x.i]+' no nível '+(w.levels[x.i]+1)+' nos deixa mais perto do castelo '+(w.levels[0]+1)+'.':'Tudo pronto para ampliar o castelo ao nível '+(w.levels[0]+1)+'. Os pedreiros só esperam a sua palavra.',alvo:(w,x)=>'lote:'+x.i,acao:'Ver obra'},
+  {id:'agenda',tema:'Construções',rosto:'determinada',repeteMs:43200000,quando:w=>{
+      if(conselhoLivre(w)||!agendaLimite(w)||agendaDe(w).length)return null
+      const c=(niveisPrevistos(w)[0]<MAX_LEVEL?[0,...castleNeeds(niveisPrevistos(w)[0]+1).map((n:any)=>n[0])]:[]).find((i:number)=>!agendaPlano(w,i).erro)
+      return c===undefined?null:{i:c}},
+    texto:(w,x)=>'Os pedreiros estão ocupados, mas já podemos deixar paga a próxima obra: '+(x.i?names[x.i]:'o castelo')+'. Ela começa sozinha quando houver mão livre.',alvo:(w,x)=>'construcao:'+x.i,acao:'Agendar'},
+  {id:'troca',tema:'Recursos',rosto:'neutra',repeteMs:86400000,quando:w=>{
+      if(!w.levels[MERCADO]||trocaInfo(w).restante<trocaInfo(w).limite)return null
+      const x=nextInvestment(w,0);if(!x||x.inProgress||x.d.req.length)return null
+      const falta=[0,1,2,3].find(k=>x.d.cost[k]>w.r[k]),sobra=[0,1,2,3].find(k=>w.r[k]>x.d.cost[k]*3&&w.r[k]>cap(w)*.3)
+      return falta===undefined||sobra===undefined?null:{falta,sobra}},
+    texto:(w,x)=>'Temos '+goods[x.sobra].toLowerCase()+' de sobra e falta '+goods[x.falta].toLowerCase()+' para a próxima obra. Os mercadores aceitam a troca, com a taxa deles.',alvo:()=>'construcao:'+MERCADO,acao:'Ver Mercado'},
   {id:'armazem',tema:'Recursos',rosto:'neutra',quando:w=>w.levels[0]>=3&&w.r.findIndex((v:number)=>v>=cap(w)*.95)+1,
     texto:(w,x)=>'O armazém não comporta mais '+goods[x-1].toLowerCase()+'. Gaste em obras ou amplie o armazém.',alvo:()=>'lote:4',acao:'Ver armazém'},
   {id:'recolher',tema:'Recursos',rosto:'neutra',repeteMs:21600000,quando:w=>{const k=[0,1,2,3].find(k=>collectable(w,k)>=Math.max(200,rate(w,k)*3));return k===undefined?null:{k}},

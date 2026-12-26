@@ -9,8 +9,30 @@ function queueCenter(){
     (s.jobs.length?s.jobs.slice().sort((a,b)=>a.end-b.end).map(j=>btn(
       portrait(jobArt(j),'queue-art')+'<span class="queue-info"><b>'+esc(jobName(j))+'</b><small data-job-time="'+j.id+'">'+secs(j.end-s.t)+'</small>'+jobMeter(j)+'</span><span class="list-chevron">›</span>',
       'job('+j.id+')','queue-entry')).join(''):'<div class="invEmpty"><b>Nenhuma atividade em andamento</b><p>Construa, pesquise ou envie uma expedição para começar.</p></div>')+
+    agendaLista()+
     go('Construções','construction()')+btn('Exército','army()')
   ])
+}
+// ---------- agenda de obras: melhorias pagas que começam sozinhas quando uma fila termina ----------
+function agendaLista(){
+  const lim=agendaLimite(s),ag=agendaDe(s);if(!lim&&!ag.length)return ''
+  return '<h3 class="subheading">Agenda de obras · '+ag.length+' de '+lim+'</h3>'+
+    (ag.length?ag.map(a=>'<div class="agenda-item">'+portrait(site(a.i,a.alvo),'queue-art')+'<span><b>'+esc(names[a.i])+' · nível '+a.alvo+'</b><small>Já pago · começa quando um pedreiro ficar livre</small></span>'+btn('Retirar','agendaRetirar('+a.id+')')+'</div>').join(''):
+      '<p class="nota">Com as filas ocupadas, abra uma construção e agende a próxima melhoria. Ela começa sozinha, mesmo com o jogo fechado.</p>')
+}
+// No painel da construção, quando não dá para começar agora: o que agendar, quanto custa e por que não, se for o caso.
+function agendaCartao(i){
+  if(!agendaLimite(s))return ''
+  const lim=agendaLimite(s),ag=agendaDe(s),p=agendaPlano(s,i),marcada=ag.filter(a=>a.i===i).map(a=>a.alvo)
+  const motivo={AGENDA_CHEIA:'Agenda cheia: '+ag.length+' de '+lim+'. Espere uma obra terminar ou retire um pedido.',INSUFFICIENT_RESOURCES:'Faltam recursos para pagar esta obra agora.',
+    REQUIREMENT:p.alvo>MAX_LEVEL?'Nível máximo já previsto.':p.req.length?'Antes: '+names[p.req[0][0]]+' '+p.req[0][1]+'.':'Conclua a construção antes de agendar melhorias.'}[p.erro]
+  return '<div class="agenda-cartao"><b>Agendar a próxima obra</b>'+(marcada.length?'<small>Na agenda: nível '+marcada.join(' e ')+'.</small>':'')+
+    (motivo?'<small>'+esc(motivo)+'</small>'+(p.erro==='AGENDA_CHEIA'?btn('Ver agenda','queueCenter()'):''):
+      '<small>Nível '+p.alvo+' · '+secs(p.sec*1000)+' de obra. Pago agora, começa sozinho quando um pedreiro ficar livre, mesmo com o jogo fechado.</small>'+(p.alvo>s.levels[i]+1?cost(p):'')+go('Agendar nível '+p.alvo,"cmd('agenda',{i:"+i+'})'))+'</div>'
+}
+function agendaRetirar(id){
+  const a=agendaDe(s).find(x=>x.id===id);if(!a)return
+  return pedirCmd('Retirar da agenda?',names[a.i]+', nível '+a.alvo+'. Voltam '+Math.round(ECONOMY.refundRate*100)+'% dos recursos: '+fmt(a.cost.map(v=>Math.floor(v*ECONOMY.refundRate)))+'.','Retirar','agendaCancelar',{i:id})
 }
 function trainMax(u){
   const one=train(s,u,1).cost

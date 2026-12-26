@@ -28,6 +28,8 @@ function decide(s, c, old, privileged = false) {
     r.events = next.mail.slice(0, Math.max(0, next.mail.length - s.mail.length))
     r.changes = next.ledger.slice(s.ledger.length)
     compactHistory(next)
+    // Campo apagado pelo comando também sai do estado original.
+    for(const k of Object.keys(s))if(!Object.hasOwn(next,k))delete s[k]
     Object.assign(s, next)
   } catch (e) {
     r={key,t:s.t,version:s.v,error:e.message}
@@ -38,11 +40,13 @@ function valid(s, bot = false) {
   if(s.clockOffset!==undefined&&!(Number.isSafeInteger(s.clockOffset)&&s.clockOffset>=0))return false
   if(s.veins!==undefined&&!(s.veins&&Object.values(s.veins).every((n:any)=>Number.isSafeInteger(n?.left)&&n.left>=0&&Number.isSafeInteger(n.t)&&n.t>=0)))return false
   if(s.goals!==undefined&&!(Array.isArray(s.goals)&&s.goals.length===GOALS.length&&s.goals.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=GOALS[i].passos.length)))return false
-  if(s.story!==undefined&&(bot||!validStory(s.story)))return false
-  if(s.perfil!==undefined&&(bot||!validPerfil(s.perfil)))return false
+  // Perfil, tutorial, VIP e correio são de pessoas: o reino da partida local ou qualquer conta do servidor, nunca um rival.
+  const rival=bot&&!s.human
+  if(s.story!==undefined&&(rival||!validStory(s.story)))return false
+  if(s.perfil!==undefined&&(rival||!validPerfil(s.perfil)))return false
   if(s.cityName!==undefined&&typeof s.cityName!=='string')return false
-  if(s.vip!==undefined&&(bot||!validVip(s.vip)))return false
-  if(s.post!==undefined&&(bot||!validPost(s.post)))return false
+  if(s.vip!==undefined&&(rival||!validVip(s.vip)))return false
+  if(s.post!==undefined&&(rival||!validPost(s.post)))return false
   if(s.avisoEscudo!==undefined&&!Number.isSafeInteger(s.avisoEscudo))return false
   try {
     const nat = (n) => Number.isSafeInteger(n) && n >= 0
@@ -114,14 +118,14 @@ function valid(s, bot = false) {
       s.schema === 3 && s.mapRevision===mapRevision && s.economyRevision===ECONOMY.revision &&
       nat(s.lordXP) && s.lordXP<=lordXPFor(LORD_MAX) && nat(s.lordClaimed) && s.lordClaimed<=Math.floor(lordLevel(s)/5) && validInventory(s) && validAudit(s) && nat(s.dailyNext) && nat(s.dailyStep) && s.dailyStep<dailyItems.length &&
       validCourt(s,bot) && validLayout(s) && validStructures(s)&&validBuffs(s)&&(bot||validAlliances(s)) && validGear(s) &&
-      validEstate(s) && validStrategy(s) &&
+      validEstate(s) && validStrategy(s) && validAgenda(s) &&
       Object.keys(initial(0)).every((k) => Object.hasOwn(s, k)) &&
       Number.isSafeInteger(s.t) &&
       nat(s.v) && s.start<=s.t && arr(s.stockCarry,4) && arr(s.held,names.length) && Number.isSafeInteger(s.traps) && s.traps>=0 && arr(s.tier,4) && arr(s.branch,3) && s.branch.every(b=>b<=2) && s.tier.every(t=>t>=1&&t<=MAX_TIER) && s.stockCarry.every(n=>n<10) &&
       s.jobs.filter(j=>j.kind==='build').every(j=>['build','build2','build3'].slice(0,buildLimit(s)).includes(j.q)&&(j.demolition===true?Number.isInteger(j.i)&&j.i>0&&j.i<names.length&&s.levels[j.i]===j.from&&j.from>0&&j.cost.every(v=>v===0):j.demolition===undefined&&Number.isInteger(j.i)&&j.i>=0&&j.i<names.length&&s.levels[j.i]<MAX_LEVEL)) &&
       new Set(s.jobs.filter(j=>j.kind==='build').map(j=>j.i)).size===s.jobs.filter(j=>j.kind==='build').length &&
       new Set(s.jobs.map(j=>j.id)).size===s.jobs.length && new Set(s.jobs.map(j=>j.q)).size===s.jobs.length &&
-      s.jobs.every(j=>j.id<=s.id&&j.end>=j.start&&(j.kind==='build'?['build','build2','build3'].includes(j.q):j.kind==='train'?j.q==='train'+j.i:j.kind==='tech'||j.kind==='heal'||j.kind==='trap'||j.kind==='forge'?j.q===j.kind&&(j.kind!=='trap'||(Number.isSafeInteger(j.n)&&j.n>0)):officers.includes(j.q))) &&
+      s.jobs.every(j=>j.id<=s.id&&j.end>=j.start&&(j.kind==='build'?['build','build2','build3'].includes(j.q):j.kind==='train'?j.q==='train'+j.i:j.kind==='tech'||j.kind==='heal'||j.kind==='trap'||j.kind==='forge'?j.q===j.kind&&(j.kind!=='trap'||(Number.isSafeInteger(j.n)&&j.n>0))&&(j.kind!=='forge'||validForge(j)):officers.includes(j.q))) &&
       (s.demolitionPeaks===undefined||(arr(s.demolitionPeaks,names.length)&&s.demolitionPeaks.every(n=>n<=MAX_LEVEL))) &&
       arr(s.levels, names.length) &&
       s.levels[0] >= 1 &&

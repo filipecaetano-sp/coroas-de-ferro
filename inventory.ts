@@ -128,7 +128,8 @@ function itemAvailability(s,d:Item,i?:number){
   }
   if(d.kind==='gear'){
     max=Math.min(max,1)
-    if((s.gear?.items.length||0)>=RULES.equipamento.maximo)return no('O arsenal está cheio. Desmanche uma peça na Ferraria.')
+    // A peça que está na forja já tem lugar reservado.
+    if((s.gear?.items.length||0)+s.jobs.filter(j=>j.kind==='forge').length>=RULES.equipamento.maximo)return no('O arsenal está cheio. Desmanche uma peça na Ferraria.')
   }
   if(d.kind==='xp'){
     if(!Number.isSafeInteger(i)||i<0||i>=3)return no('Selecione um comandante.')
@@ -274,7 +275,7 @@ function vipConcessao(s:any,{chave,periodo=1,pontos=0,ms=0,origem}:any){
 }
 function vipPontos(s:any,fonte:string,id='',indice=0){
   const f=(VIP.fontes as any)[fonte],pontos=Array.isArray(f.pontos)?f.pontos[indice]:f.pontos
-  return vipConcessao(s,{chave:fonte+(id?':'+id:''),periodo:f.ciclo==='dia'?periodDay(s.t):f.ciclo==='semana'?periodWeek(s.t):1,pontos,origem:f.nome})
+  return vipConcessao(s,{chave:fonte+(id?':'+id:''),periodo:f.ciclo==='dia'?periodDay(s.t):f.ciclo==='semana'?periodWeek(s.t):1,pontos,ms:(f.horas||0)*3600000,origem:f.nome})
 }
 // Registro VIP de um reino: VIP 1, nenhum ponto e a ativação inicial. Nasce com o mundo do jogador.
 function vipIniciar(s:any){
