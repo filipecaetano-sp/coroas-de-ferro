@@ -51,7 +51,7 @@ function unitCollect(i){
 }
 function liveMenu(){
   if(!panel)return
-  for(const e of aside.querySelectorAll('[data-gather]')){const j=s.jobs.find(x=>x.id===Number(e.dataset.gather));if(j?.kind==='hold'&&j.action==='gather')e.textContent='Coletado até agora: '+fmt(gatheredSoFar(j,s.t))}
+  coletaAtualizar()
   for(const e of aside.querySelectorAll('[data-stock]'))e.textContent=Math.floor(s.stock[Number(e.dataset.stock)]/3600000)
   for(const e of aside.querySelectorAll('[data-collect]')){
     const n=collectable(s,Number(e.dataset.collect))

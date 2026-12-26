@@ -647,7 +647,7 @@ function kingdom() {
   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
     const p=[x,y],[u,v]=project(p)
     if(Math.abs(u-cx)>r||Math.abs(v-cy)>b||capitalDistrict(p))continue
-    const {k,l,name}=realmTile(p),h=terrainHash(x,y),empty=k!==5&&s.used[p]>s.t
+    const {k,l,name}=realmTile(p),h=terrainHash(x,y),empty=k<4?k>=0&&nodeStock(s,p,s.t)<50&&!pontoOcupado(s,p):k!==5&&s.used[p]>s.t
     if(k===6||k===9)continue
     items.push({x:u,y:v,p,k,l,name,h,empty})
   }
@@ -793,9 +793,9 @@ function kingdomOverview(){
     const [x0,x1]=span(0),[y0,y1]=span(1)
     for(let u=x0;u<=x1;u+=step)for(let v=y0;v<=y1;v+=step){
       const [x,y]=project([u,v])
-      if(Math.abs(x-cx)>r||Math.abs(y-cy)>b||capitalDistrict([u,v])||s.used[[u,v]]>s.t)continue
+      if(Math.abs(x-cx)>r||Math.abs(y-cy)>b||capitalDistrict([u,v]))continue
       const {k,l}=realmTile([u,v])
-      if(k<0||k>4)continue
+      if(k<0||k>4||k===4&&s.used[[u,v]]>s.t)continue
       const w=Math.max(72,Math.min(104,5/z))
       stamp(worldArt(k,l),x,y+13,w)
     }
@@ -867,7 +867,7 @@ function convoys() {
   for (let b of [s, ...s.bots])
     for (let j of b.jobs.filter((m) => m.p)) {
       if (j.kind === 'hold') {
-        if(j.action==='gather'&&z>=.16){const [u,v]=project(j.p),[cx,cy]=cams[1];if(Math.abs(u-cx)<W/2/z+60&&Math.abs(v-cy)<H/2/z+60){const fraction=Math.max(0,Math.min(1,(s.t-j.start)/Math.max(1,j.end-j.start)));oval('rgba(16,40,35,.8)',u,v+35,21,6);g.save();g.fillStyle='#dfbe6a';g.fillRect(u-17,v+33,34*fraction,4);g.restore()}}
+        if(j.action==='gather')coletaNoMapa(b,j)
         continue
       }
       if(s.t < j.start)continue

@@ -14,7 +14,7 @@ const vmctx=vm.createContext({assert,recipes,typeOf:i=>i,textures:new Map(Object
 vm.runInContext(fs.readFileSync('catalogo-arte.js','utf8')+code.slice(start,end)+`
 for(let l=1;l<=40;l++){
  // Trono na cidade: sete aparências em ordem de nobreza, todas com arte no pacote.
- assert.equal(site(0,l),l<=3?'throne_1':l<=7?'throne_2':l<=10?'castelo_pedra':l<=15?'castelo_nobre':l<=20?'throne_10':l<=25?'castelo_real':l<=30?'citadel_4':l<=35?'citadel_5':'citadel_6');assert.ok(textures.has(site(0,l)))
+ assert.equal(site(0,l),l<=2?'salao_ruina':l<=3?'throne_1':l<=7?'throne_2':l<=10?'castelo_pedra':l<=15?'castelo_nobre':l<=20?'throne_10':l<=25?'castelo_real':l<=30?'citadel_4':l<=35?'citadel_5':'citadel_6');assert.ok(textures.has(site(0,l)))
  if(l>1)assert.ok(castleSkin(l).largura>=castleSkin(l-1).largura,'o castelo nunca encolhe')
  {const n=+site(12,l).slice(7);assert.ok(site(12,l).startsWith('portao_')&&n>=4&&n<=10,'muralha sempre de pedra');assert.ok(!/madeira|tora|paliçada/i.test(architectureName(12,l)))}
  assert.ok(!Object.keys(textures).some(k=>k.startsWith('fog_')))

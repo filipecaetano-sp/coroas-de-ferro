@@ -91,9 +91,6 @@ function botMarchArmy(b,fraction){
 }
 
 // Early tutorial gathering stays quick; established kingdoms harvest in stages.
-function gatheringSeconds(s,n,territorio=1){return s.levels[0]<5||n<=0?0:Math.min(600,Math.max(10,Math.ceil(n/((5+Math.max(0,s.tech[0]-2)*2)*(1+gearBonus(s,3))*territorio))))}
-function gatheringAmount(s,p,j){return Math.min(cargo(s,j),Math.round(tile(p).l*160*(1+Math.max(0,s.levels[0]-10)*.10)))}
-function gatheredSoFar(j,t){const fraction=Math.max(0,Math.min(1,(t-j.start)/Math.max(1,j.end-j.start)));return j.loot.map(n=>Math.floor(n*fraction))}
 
 // ---------- Mapa vivo: pontos de coleta com estoque finito (regra Coroas, estimada) ----------
 // Um ponto comporta várias viagens e se recupera por completo em duas horas.

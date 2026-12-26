@@ -18,7 +18,7 @@ function realmContentSignature(){
   realmContentKey=[
     devMapEpoch,s.cityName,brasaoChave(brasaoDe(s,s)),s.base,typeof peerName==='undefined'?'':peerName,s.region.clan,capitalWarOpen(s),s.cup.owner,
     ...governors(s).map(b=>[b.base,b.region.clan,b.region.shield>s.t,b.levels[0],b.estates.lands.map(d=>d.p.join('_')).join('-')]),
-    ...Object.keys(s.used).filter(k=>s.used[k]>s.t).sort()
+    ...Object.keys(s.used).filter(k=>s.used[k]>s.t).sort(),'v',...Object.keys(s.veins||{}).filter(k=>nodeStock(s,k.split(',').map(Number),s.t)<50).sort()
   ].join('|')
   return realmContentKey
 }
@@ -127,7 +127,8 @@ function drawRealmFrame(t){
     const viewKey=camKey+'|'+content+'|'+realmMetrics.bakes
     if(viewKey!==realmViewKey||switched){realmPresent(c,cx,cy,z);realmViewKey=viewKey}
   }
-  const hasConvoys=!!(s.jobs.some(j=>j.p&&j.kind!=='hold')||s.bots.some(b=>b.jobs.some(j=>j.p&&j.kind!=='hold')))
+  // Marcha em movimento ou acampamento de coleta à vista: os dois são desenhados na camada viva.
+  const vivo=j=>j.p&&(j.kind!=='hold'||j.action==='gather'&&coletaNaTela(j.p)),hasConvoys=!!(s.jobs.some(vivo)||s.bots.some(b=>b.jobs.some(vivo)))
   const riverRange=!low&&settled&&z>=.13?visibleRiverRange(40):[1,0]
   const effects=!low&&settled&&z>=.13&&(riverRange[0]<=riverRange[1]||z>=.18&&visibleNature.length>0)
   const animated=effects||hasConvoys,interval=33

@@ -28,7 +28,7 @@ function crest(c, title, sub) {
 }
 function invasionList(state=s){return incomingRaids(state)}
 function warning(){
- const a=invasionList()
+ const a=[...invasionList(),...ataquesAosPontos(s)]
  return a.length?btn('⚔ Farol · '+a.length+(a.length===1?' ameaça · ':' ameaças · ')+secs(a[0].j.end-s.t),'defense()','danger'):''
 }
 function beaconPanel(l){
@@ -37,8 +37,8 @@ function beaconPanel(l){
  '<p><b>Capacidades atuais</b></p>'+now.map(([n,v])=>'<small>✓ '+esc(v)+'</small>').join('<br>')+
  (future.length?'<p><b>Próximos desbloqueios</b></p>'+future.slice(0,4).map(([n,v])=>'<small>Nível '+n+' · '+esc(v)+'</small>').join('<br>'):'<p>Vigilância máxima.</p>')+'</div>'
 }
-function beaconThreatCard(b,j){
- const d=j.beaconIntel||beaconIntel(s,b,j),rows=[]
+function beaconThreatCard(b,j,ponto){
+ const d=j.beaconIntel||beaconIntel(s,b,j),rows=ponto?['Alvo: sua tropa no ponto de '+goods[tile(j.p).k].toLowerCase()+' em '+j.p.join(', ')]:[]
  if(d.origin)rows.push('Origem: '+d.origin.join(' · '))
  if(d.range)rows.push('Tropas estimadas: '+d.range.join('–'))
  if(d.total!==undefined)rows.push('Tropas: '+d.total.toLocaleString('pt-BR'))
@@ -54,14 +54,14 @@ function beaconThreatCard(b,j){
  if(d.risk)rows.push('Risco estimado: '+d.risk+' (não prevê o resultado da batalha)')
  return '<div class="strategy-panel beacon-threat"><b>'+esc(d.name||'Marcha hostil não identificada')+'</b><p>Chegada em <span data-clock="'+j.end+'">'+secs(Math.max(0,j.end-s.t))+'</span></p>'+
  rows.map(t=>'<small>'+esc(t)+'</small>').join('<br>')+
- (d.origin?btn('Ver origem','center(['+d.origin+'])'):'')+'</div>'
+ (ponto?btn('Ver o ponto','target(['+j.p+'])'):'')+(d.origin?btn('Ver origem','center(['+d.origin+'])'):'')+'</div>'
 }
 function defense(){
  show(()=>[
   'Farol · Vigilância do castelo',
   crest(-1,'Castelo '+s.levels[0],shieldText(s))+
   '<div class="strategy-panel"><b>Farol nível '+(s.levels[13]||1)+'</b><small>Monitoramento contínuo das marchas hostis.</small></div>'+
-  (invasionList().length?invasionList().map(({b,j})=>beaconThreatCard(b,j)).join(''):'<p>Nenhuma ameaça detectada neste momento.</p>')+
+  ([...invasionList(),...ataquesAosPontos(s)].map(({b,j,ponto})=>beaconThreatCard(b,j,ponto)).join('')||'<p>Nenhuma ameaça detectada neste momento.</p>')+
   '<p>Tropas de defesa · '+fmt(s.army,units)+'</p>'+supportText()+
   '<p>Proteção · '+reserve(s).toLocaleString('pt-BR')+' de cada recurso</p>'+
   btn('Muro · '+hpWall(s)+' / '+100*s.levels[12],'buildingUI(12)')+
@@ -216,8 +216,8 @@ function dispatchUI(action,p=selected) {
   p=p.slice()
   let a = zero(),
     space = action === 'scout' ? 1 : marchSize(s),
-    raid = action === 'raid',
-    intel = s.mail.find((m) => same(m.p, p) && m.action === 'scout' && m.guard), maxChallenge=action==='attack'?challengeMax(s,p):0, tactical=['attack','rally','raid','capital'].includes(action)
+    ocupante = action==='attack'&&tile(p).k<4?pontoOcupado(s,p):null, disputa=!!ocupante, raid = action === 'raid'||disputa,
+    intel = disputa?s.mail.find(m=>m.ponto&&m.action==='scout'&&m.intel?.nivel>1&&same(m.p,p)&&m.t>=ocupante.j.start):s.mail.find((m) => same(m.p, p) && m.action === 'scout' && m.guard), maxChallenge=action==='attack'&&!disputa?challengeMax(s,p):0, tactical=['attack','rally','raid','capital'].includes(action)
   for (let i = 0; i < 4; i++) {
     a[i] = Math.min(s.army[i], space)
     space -= a[i]
@@ -258,7 +258,7 @@ function dispatchUI(action,p=selected) {
       ' s · Risco ' +
       risk +
       '</p>' +
-      (action==='gather'?'<small>Carga prevista: '+gatheringAmount(s,p,{a,q:officer})+' '+goods[tile(p).k]+' · Tempo de coleta '+secs(gatheringSeconds(s,gatheringAmount(s,p,{a,q:officer}),territoryBonus(s,s,p))*1000)+(territoryBonus(s,s,p)>1?' · território aliado':'')+'</small>':'')+
+      (action==='gather'?coletaPrevisao(p,a,officer):'')+
       (tactical?'<div class="strategy-estimate"><small>'+formations[activeFormation(a,formation)].name+(formation&&!activeFormation(a,formation)?' · requisitos da formação não atingidos':'')+'</small>'+(action!=='capital'&&(!raid||intel)?'<small>Baixas estimadas: '+Math.max(0,sum(army)-sum(test.left))+' de '+sum(army)+'</small>':'')+'</div>':'')+
       (challenge?'<small>Desafio nível '+challenge+' · '+fmt(challengeGuard(p,challenge),units)+' · recuperação do local '+secs(challengeCooldown(challenge))+'. As primeiras 8 vitórias por dia concedem experiência extra e itens.</small>':'')+
       (raid&&intel&&s.t-intel.t>=1800000?'<small>Espionagem com mais de 30 min: estimativa desatualizada.</small>':'')+
@@ -307,10 +307,10 @@ function dispatchUI(action,p=selected) {
         .join('') +
       '<div id="estimate"></div>' +
       (raid && protecaoPerdas(s).length
-        ? '<div class="alert">Invadir encerra: '+esc(protecaoPerdas(s).join(', '))+'. Outros reinos poderão saquear sua cidade.</div>'
+        ? '<div class="alert">'+(disputa?'Atacar':'Invadir')+' encerra: '+esc(protecaoPerdas(s).join(', '))+'. Outros reinos poderão saquear sua cidade.</div>'
         : '') +
       (sum(s.army)
-        ? go(raid ? 'Confirmar invasão' : 'Enviar marcha', 'sendMarch()')
+        ? go(disputa?'Atacar o ponto':raid ? 'Confirmar invasão' : 'Enviar marcha', 'sendMarch()')
         : btn('Treinar tropas', 'army()'))+
       (action==='capital'&&s.levels[SALAO]>0&&s.region.clan>=0&&sum(s.army)?btn('Convocar aliados · parte em '+RULES.salao.preparoMin[0]+' min','sendCapitalRally()'):''),
   ])
@@ -344,9 +344,9 @@ function dispatchUI(action,p=selected) {
   window.sendMarch = async () => {
     if (!officers.includes(officer)||s.jobs.some(j=>j.q===officer)||a.some((n,i)=>!Number.isSafeInteger(n)||n>s.army[i])||!sum(a) || sum(a) > (action==='scout'?1:marchSize(s)))
       return toast(action==='scout'?'Envie exatamente um batedor.':'Escolha entre 1 e '+marchSize(s)+' soldados disponíveis.')
-    if (raid && !await protecaoConfirmar('Invadir '+lord(p,s))) return
+    if (raid && !await protecaoConfirmar(disputa?'Atacar o ponto de '+lordOf(ocupante.b):'Invadir '+lord(p,s))) return
     await cmd('march', { a, p, action, officer, confirm: raid,formation,challenge,...(action==='capital'?{post}:{}) })
-    if (!panel && raid) overview(p)
+    if (!panel && raid && !disputa) overview(p)
   }
   refresh()
 }
@@ -387,6 +387,7 @@ function relatorioPartes(m,defendendo){
   return '<div class="rl-partes">'+lado(s,reinoNome(s),defendendo?'Defesa':'Ataque')+'<i>×</i>'+lado(rival,rival?(m.who||lord(m.p,s)):tile(m.p).name,defendendo?'Ataque':'Defesa')+'</div>'
 }
 function combatInfo(m) {
+  if (m.ponto) return pontoRelatorio(m)
   if (m.sighted) return ['Espião avistado', menuBanner(governorArt(m.p), (m.who||lord(m.p,s)), 'Coordenadas · ' + m.p) + '<small>' + clock(m.t) + '</small><p>Sua Torre de vigia percebeu um batedor deste reino. Um ataque pode vir em seguida.</p>']
   let side = m.defending,
     scout = m.action === 'scout',

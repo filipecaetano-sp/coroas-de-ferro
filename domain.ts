@@ -401,6 +401,7 @@ function finish(s, j, w = s) {
   if (kind === 'hold') {
     if (j.rallyHost) { launchRally(w, s, j); s.jobs.push(j); return }
     delete j.capital
+    if(j.action==='gather')fecharColeta(w,s,j,sum(j.loot))
     back(s, j, j.duration)
     if(j.action==='gather')report(s,j,'Coleta realizada')
     return
@@ -417,6 +418,7 @@ function finish(s, j, w = s) {
       return
     }
     if(tile(p).k===6){j.original=a.slice();j.loot=zero();j.wounds=zero();j.loss=zero();back(s,j,travelDuration(j));report(s,j,'Distrito imperial · retirada segura');return}
+    if(tile(p).k<4&&(j.action==='attack'||j.action==='scout'&&pontoOcupado(w,p))){disputaPonto(w,s,j);return}
     let special = same(p, first),
       target = tile(p),
       title = 'Exploração concluída',
@@ -434,7 +436,8 @@ function finish(s, j, w = s) {
         (j.previous !== undefined && j.previous !== String(owner(w, p)?.base || '')))
     )
       title = 'Bandeira alterada · retirada'
-    else if (w.used[String(p)] > s.t && j.action !== 'scout') title = 'Local já ocupado ou esgotado'
+    else if (target.k<4 && j.action==='gather' && pontoOcupado(w,p)) title = 'Ponto ocupado · retorno'
+    else if (target.k>3 && w.used[String(p)] > s.t && j.action !== 'scout') title = 'Local já ocupado ou esgotado'
     else if (j.action === 'rally') title = jointFight(w, s, j)
     else if (j.action === 'attack') {
       let bonus = attackSkill(s, j),
@@ -463,17 +466,8 @@ function finish(s, j, w = s) {
         w.used[String(p)] = s.t + (j.challenge?challengeCooldown(j.challenge):300000)
       }
     } else if (j.action === 'gather') {
-      const taken = Math.min(gatheringAmount(s,p,j), nodeStock(w,p,s.t))
-      j.loot[target.k] = taken
-      if (taken) drawNode(w,p,taken,s.t)
-      const harvest=gatheringSeconds(s,j.loot[target.k],territoryBonus(w,s,p))*1000
-      w.used[String(p)] = s.t + harvest + ms + 60000
-      if(harvest){
-        j.kind='hold';j.duration=ms;j.start=s.t;j.end=s.t+harvest
-        delete j.motionAt;delete j.motionFraction;delete j.travelDuration
-        s.jobs.push(j);return
-      }
-      title = taken ? 'Coleta realizada' : 'Ponto esgotado · retorno'
+      if(iniciarColeta(w,s,j,ms))return
+      title = 'Ponto esgotado · retorno'
     }
     if (target.k === 5 && j.battle?.win) {
       const anexou=annex(w,s,j)
@@ -721,7 +715,7 @@ function act(s: State, type: string, payload: any, w = s) {
       if (s.layout && j.kind === 'build' && !s.levels[j.i]) releaseLot(s, j.i)
       if (type === 'recall') {
         if(assisting){back(s,j,j.duration);report(s,j,'Reforço recolhido · retorno');break}
-        if(harvesting){const full=sum(j.loot);j.loot=gatheredSoFar(j,s.t);drawNode(w,j.p,sum(j.loot)-full,s.t);delete w.used[String(j.p)];back(s,j,j.duration);report(s,j,'Coleta parcial · retorno');break}
+        if(harvesting){fecharColeta(w,s,j,sum(gatheredSoFar(j,s.t)));back(s,j,j.duration);report(s,j,'Coleta parcial · retorno');break}
         let frac=marchProgress(j,s.t),dt=Math.ceil(travelDuration(j)*frac)
         j.frac = frac
         back(s, j, Math.max(1, dt))
@@ -765,6 +759,7 @@ function act(s: State, type: string, payload: any, w = s) {
           (action === 'scout' && k!==6 && tile(p).name !== 'Rio') ||
           ((action === 'attack' || (action === 'rally' && (s === w || s.human) && !same(p, first))) &&
             [4, 5].includes(k)) ||
+          (action === 'attack' && k >= 0 && k < 4 && !!pontoOcupado(w, p)) ||
           (action === 'gather' && k >= 0 && k < 4) ||
           (dest && action === 'raid' && !allied(s, dest)) ||
           (dest && action === 'assist' && dest !== s && allied(s, dest)),
@@ -778,6 +773,13 @@ function act(s: State, type: string, payload: any, w = s) {
         check(dest.levels[14]>0,'REQUIREMENT')
         const la=governors(w).flatMap(g=>g.jobs.filter(x=>x.action==='assist'&&x.kind!=='back'&&same(x.p,p))).reduce((n,x)=>n+sum(x.a),0)
         check(la+sum(a)<=RULES.alianca.reforcoPorEmbaixada*dest.levels[14],'ASSIST_FULL')
+      }
+      const ocupante = action === 'attack' && k < 4 ? pontoOcupado(w, p) : null
+      if (action === 'gather') check(!pontoOcupado(w, p), 'OCCUPIED')
+      if (ocupante) {
+        const motivo = disputaBloqueio(w, s, ocupante.b)
+        check(!motivo, motivo)
+        check(confirm === true || !(s === w || s.human ? protecaoPerdas(s).length : s.t < s.region.shield), 'SHIELD')
       }
       if (action === 'raid') {
         check(!pact(s, dest, w.t), 'TREATY')
@@ -798,7 +800,7 @@ function act(s: State, type: string, payload: any, w = s) {
         check([0,1,2].includes(post),'INVALID');check(canContend(w, s, sec, post), 'CUP')
         launchCapital(w,s)
       }
-      add('out', q, { cost: zero(), sec }, { a, p, action, formation, challenge, route: route(p, s.base), ...(action==='capital'?{post}:{}), ...(dest?{who:lordOf(dest)}:{}) })
+      add('out', q, { cost: zero(), sec }, { a, p, action, formation, challenge, route: route(p, s.base), ...(action==='capital'?{post}:{}), ...(dest?{who:lordOf(dest)}:ocupante?{who:lordOf(ocupante.b),ponto:true}:{}) })
       if (k === 5) s.jobs.at(-1).previous = String(owner(w, p)?.base || '')
       if (ally) {
         let j = s.jobs.at(-1)
@@ -810,7 +812,7 @@ function act(s: State, type: string, payload: any, w = s) {
         j.start += delay
         j.end += delay
       }
-      if (action === 'raid') {
+      if (action === 'raid' || ocupante) {
         // Quem ataca abre mão da própria proteção, inclusive da trégua pós-derrota.
         s.region.shield = 0
         s.region.peace = 0
@@ -998,7 +1000,7 @@ function turnBot(s, b, i, ativo=true) {
     if(b.levels[0]>=5)b.strategy.formation=activeFormation(b.army,1)
   }
   if(!sum(b.army)&&!b.jobs.some(j=>j.p))send('aid')
-  if (b.jobs.some((j) => j.p) || botCup(s, b, i) || botWar(s, b, i)) return
+  if (b.jobs.some((j) => j.p) || botCup(s, b, i) || botWar(s, b, i) || botPonto(s, b, i)) return
   let [x, y] = b.base,
     opts = []
   for (let dx = -7; dx <= 7; dx++)

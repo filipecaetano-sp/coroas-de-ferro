@@ -50,19 +50,19 @@ async def indicadores(b):
         const b=e.getBoundingClientRect(),[tx,ty]=screen(...topoDaObra(1)),meio=b.x+b.width/2,base=b.y+b.height;n++
         // Longe das bordas, o selo fica centrado e encostado no alto do prédio
         if(tx>90&&tx<W-90&&ty>220&&ty<H-200&&(Math.abs(meio-tx)>3||Math.abs(base-ty)>9))maus.push([zz,dx,dy,Math.round(meio-tx),Math.round(base-ty)])
-        if(b.x<0||b.right>W||b.width<43||b.height<39)maus.push(['tela',zz,b.width,b.height])}
+        const c=getComputedStyle(e,'::before'),k=b.width/e.offsetWidth;if(b.x<0||b.right>W||parseFloat(c.width)*k<48||parseFloat(c.height)*k<48)maus.push(['toque',zz,parseFloat(c.width)*k,parseFloat(c.height)*k])}
       return {n,maus}}''')
     ok('contador acompanha o prédio em 4 zooms e 4 posições',r['n']==16 and not r['maus'],r)
     # Dá tempo restante dentro da faixa gratuita: o contador vira selo GRÁTIS
     await p.evaluate(GRAVA,"const j=w_.jobs[0];j.end=w_.t+90000;j.start=w_.t-60000;w_.jobs.push({...j,id:++w_.id,i:5,q:'build2',start:w_.t-1000,end:w_.t+4*3600000});if(!valid(w_))w_.jobs.pop()");await recarrega(p)
     await p.evaluate("(()=>{const [x,y]=buildingPosition(s,1);cams[0]=[x,y-20,1.5]})()");await p.wait_for_selector('.obra-btn.pronto',timeout=8000);await p.wait_for_timeout(300)
     g=await p.evaluate('''()=>{const e=document.querySelector('.obra-btn.pronto'),b=e.getBoundingClientRect(),v=e.querySelector('img').getBoundingClientRect(),t=e.querySelector('span'),bs=[...document.querySelectorAll('.obra-btn')].map(x=>x.getBoundingClientRect());let bate=0;bs.forEach((a,k)=>bs.slice(k+1).forEach(c=>{if(a.x<c.right-1&&c.x<a.right-1&&a.y<c.bottom-1&&c.y<a.bottom-1)bate++}))
-      return {toque:b.width,visual:v.width,texto:t.textContent,linhas:t.getClientRects().length,rotulo:e.getAttribute('aria-label'),bate,nivel:s.levels[1]}}''')
-    ok('GRÁTIS pequeno, com toque maior que o desenho e sem sobrepor',g['toque']>=48 and g['visual']<=54 and g['toque']>g['visual']*1.2 and g['texto']=='GRÁTIS' and g['bate']==0 and 'grátis' in g['rotulo'],g)
+      const c=getComputedStyle(e,'::before'),k=b.width/e.offsetWidth;return {toque:Math.min(parseFloat(c.width),parseFloat(c.height))*k,visual:v.width,texto:t.textContent,linhas:t.getClientRects().length,rotulo:e.getAttribute('aria-label'),bate,nivel:s.levels[1]}}''')
+    ok('GRÁTIS pequeno, com toque maior que o desenho e sem sobrepor',g['toque']>=48 and g['visual']<=36 and g['toque']>g['visual']*1.2 and g['texto']=='GRÁTIS' and g['bate']==0 and 'grátis' in g['rotulo'],g)
     x=await p.locator('.obra-btn.pronto').bounding_box();await p.touchscreen.tap(x['x']+x['width']/2,x['y']+x['height']/2)
     await p.wait_for_function(f"s.levels[1]==={g['nivel']+1}",timeout=6000);await p.wait_for_timeout(700)
     ok('um toque conclui e o indicador sai',await p.evaluate("!s.jobs.some(j=>j.i===1)&&!document.querySelector('.obra-btn[data-lote=\"1\"]')"))
-    ok('sem direito, sem GRÁTIS',await p.evaluate("(()=>{const j={id:1,kind:'train',i:0,start:s.t,end:s.t+5000};return !freeFinish(s,j)})()"))
+    ok('sem direito, sem GRÁTIS',await p.evaluate("(()=>{const treino={id:1,kind:'train',i:0,start:s.t,end:s.t+5000},cura={id:2,kind:'heal',i:0,start:s.t,end:s.t+5000},semVip={...s,vip:{...s.vip,ativoAte:s.t-1}};return freeFinish(s,treino)===vipAtivo(s)&&!freeFinish(semVip,treino)&&!freeFinish(s,cura)&&!freeFinish(semVip,cura)})()"))
     ok('indicadores sem erro',not p.erros,p.erros)
 
 async def quadro(b):
@@ -84,11 +84,12 @@ async def quadro(b):
 
 async def antigos(b):
     p=await pagina(b,360,740)
-    for nome in ('save-063','save-063-cheia','save-062-cheia'):
+    # Partidas gravadas com data futura: o jogo não volta no tempo, então marcha, treino e obra em curso continuam em curso ao abrir (o desvio do save anterior é zerado).
+    for nome in ('save-063','save-063-cheia','save-064','save-064-cheia','save-062-cheia'):
         dado=base64.b64encode((RAIZ/'ferramentas/fixtures'/(nome+'.json.gz')).read_bytes()).decode()
-        r=await p.evaluate('''async d=>{const t=await new Response(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),w=JSON.parse(t);w.savedAt=Date.now();const db=await gateway.db;await new Promise(r=>{const x=db.transaction('data','readwrite');x.objectStore('data').put(w,'world');x.objectStore('data').put(w,'backup');x.oncomplete=r});return [w.levels,w.layout,w.army]}''',dado)
-        await recarrega(p);n=await p.evaluate("[s.levels,s.layout,s.army]")
-        k=len(r[0]);ok(nome+' abre com os mesmos níveis, lotes e tropas',n[0][:k]==r[0] and (r[1] is None or n[1][:len(r[1])]==r[1]) and n[2]==r[2])
+        r=await p.evaluate('''async d=>{const t=await new Response(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),w=JSON.parse(t);delete localStorage.clockSkew;w.savedAt=Date.now();const db=await gateway.db;await new Promise(r=>{const x=db.transaction('data','readwrite');x.objectStore('data').put(w,'world');x.objectStore('data').put(w,'backup');x.oncomplete=r});return [w.levels,w.layout,w.army,w.jobs.filter(j=>j.a).reduce((n,j)=>n+j.a.reduce((x,y)=>x+y,0),0)]}''',dado)
+        await recarrega(p);n=await p.evaluate("[s.levels,s.layout,s.army,s.jobs.filter(j=>j.a).reduce((n,j)=>n+sum(j.a),0)]")
+        k=len(r[0]);ok(nome+' abre com os mesmos níveis, lotes e tropas',n[0][:k]==r[0] and (r[1] is None or n[1][:len(r[1])]==r[1]) and n[2]==r[2] and n[3]==r[3],[n[2:],r[2:]])
         v=await p.evaluate("(()=>{const v=vipView(s);return [v.nivel,v.pontos,v.ativo,v.restante>0]})()");ok(nome+' VIP no formato novo',v[0]>=1 and v[1]>=0 and v[2]==v[3],v)
         await p.evaluate("vipTela()");ok(nome+' tela VIP',await p.locator('.vip-ativacao').count()==1);await p.evaluate("closeAll()")
     ok('partidas antigas sem erro',not p.erros,p.erros)

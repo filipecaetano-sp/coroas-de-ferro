@@ -115,13 +115,13 @@ function storyTick(){
   if(typeof STORY==='undefined'||!s||semIntro||window.introAtiva||document.querySelector('#loading'))return
   const q=s.story?.tutorial==='ativo'?storySituacao(s):null
   medirPasso(q?.passo||null,q?.estado)
-  if(!q){guiaRemover();return dicaTick(storyView(s))}
+  if(!q){guiaRemover();if(s.story)aldricTick(storyView(s));return}
   if(document.querySelector('#cerimonia,#registro'))return
-  dicaFechar()
+  aldricRemover()
   if(!guia){guiaMontar();guia.raf=requestAnimationFrame(guiaQuadro)}
   const antes=guia.passo;guia.sit=q
   if(antes!==q.passo){
-    if(antes){guia.livre=false;guia.feito=STORY.passos.find(p=>p.id===antes)?.objetivo||'';guia.feitoAte=performance.now()+2600;sound([392,523,659])}
+    if(antes){guia.livre=false;guia.feito=STORY.passos.find(p=>p.id===antes)?.objetivo||'';guia.feitoAte=performance.now()+2600;tocar('nivel')}
     if(guia.cap!==q.capitulo.id){guia.fita=guia.cap?'Capítulo '+q.capitulo.numero+' · '+q.capitulo.titulo:'';guia.cap=q.capitulo.id}
     guia.passo=q.passo;guia.rolado=''
   }
@@ -202,28 +202,80 @@ async function storySkip(){
 }
 async function storyResume(){closeAll();guiaRemover();await cmd('story',{op:'retomar'});storyTick()}
 
-// ---------- dicas depois do tutorial ----------
-let dica=null,dicaAte=0
-function dicaFechar(){if(!dica)return;dica.el.remove();dica.marca?.classList.remove('dica-alvo');dica=null}
-function dicaTick(v){
-  const livre=!panel&&!placement&&!world&&!ring&&!document.querySelector('.sobretela')&&!retornoPendente&&performance.now()>dicaAte
-  const d=livre&&v.tutorial!=='ativo'&&v.dica&&STORY.dicas.find(x=>x.id===v.dica)
-  if(!d)return dicaFechar()
-  if(dica&&dica.id===d.id)return
-  dicaFechar()
-  const el=document.createElement('section');el.id='dica';el.className='gd-cartao dica';el.setAttribute('aria-live','polite')
-  el.innerHTML='<div class="gd-rosto">'+aldricImg(d.rosto)+'</div><div class="gd-corpo"><div class="gd-topo"><span><b>'+esc(STORY.conselheiro.nome)+'</b></span><button type="button" data-d="ajuda" aria-label="Consultar ajuda">?</button><button type="button" data-d="fechar" aria-label="Dispensar sugestão">×</button></div><p>'+esc(tratar(s,d.texto))+'</p></div><div class="gd-objetivo"><button type="button" data-d="calar">Não sugerir mais</button><button type="button" class="go" data-d="ir">'+esc(d.acao)+'</button></div>'
-  const marca=guiaVisivel({perfil:'.governor-hud',correio:'footer [onclick="mail()"]',mochila:'footer [onclick="bag()"]',vip:'.vip-selo',escudo:'.shield-chip',cronica:'footer [onclick="missionList()"]',mapa:'#switch',alianca:'footer [onclick="alliance()"]'}[d.alvo]||'#nada')
-  el.addEventListener('click',async e=>{
-    const a=e.target.closest('[data-d]')?.dataset.d;if(!a)return
-    dicaFechar();dicaAte=performance.now()+(a==='ir'?20000:90000)
-    if(a==='calar'){await cmd('story',{op:'dicas'});return toast('Sugestões desligadas. Religue em Ajustes.')}
-    await cmd('story',{op:'visto',id:d.id});if(d.id==='dica_identidade'&&a==='fechar')await cmd('perfil',{op:'convite'})
-    if(a==='ir')irPara(d.alvo);else if(a==='ajuda')ajudaUI(d.ajuda)
-  })
-  document.body.appendChild(el);marca?.classList.add('dica-alvo');dica={el,id:d.id,marca};medir('dica',{passo:d.id})
+// ---------- conselheiro depois do tutorial ----------
+// Um ícone discreto no canto e um balão curto. O balão some sozinho e o ícone guarda a última fala; tocar nele mostra de novo ou
+// abre a lista do que vale agora. Quem decide o que dizer, e quando, é o motor (conselheiro.ts e as dicas de story.ts).
+const ALDRIC_BALAO_MS=16000
+let aldric=null,dicaAte=0
+function aldricMontar(){
+  const el=document.createElement('section');el.id='aldric';el.setAttribute('aria-label','Conselhos de Sir Aldric')
+  el.innerHTML='<button type="button" class="al-icone" data-al="icone" aria-label="Sir Aldric: ver conselhos">'+aldricImg('neutra')+'<i hidden></i></button><div class="al-vaga" aria-live="polite"></div>'
+  el.addEventListener('click',e=>{const a=e.target.closest('[data-al]')?.dataset.al;if(a)aldricAcao(a)})
+  document.body.appendChild(el)
+  aldric={el,icone:el.firstChild,vaga:el.lastChild,fala:null,aberta:false,ate:0,fixa:false,base:''}
 }
-setInterval(()=>{if(s&&!guia&&!window.introAtiva&&!semIntro&&!document.querySelector('#loading'))dicaTick(storyView(s))},1200)
+function aldricRemover(){aldric?.el.remove();aldric=null}
+const aldricLivre=()=>!panel&&!placement&&!window.introAtiva&&!semIntro&&!retornoPendente&&!document.querySelector('#loading,.sobretela,#registro')
+// A dica do roteiro (uma única vez cada) tem o mesmo formato do conselho.
+function aldricEscolher(v){
+  const c=conselhoProximo(s);if(c?.urgente)return c
+  const d=v.dica&&!world&&STORY.dicas.find(x=>x.id===v.dica)
+  return d?{id:d.id,dica:true,tema:'Sugestão',rosto:d.rosto,texto:tratar(s,d.texto),alvo:d.alvo,acao:d.acao,ajuda:d.ajuda}:c
+}
+function aldricFalar(f,fixa=false){
+  aldric.fala=f;aldric.aberta=true;aldric.fixa=fixa;aldric.ate=performance.now()+(f.urgente?26000:ALDRIC_BALAO_MS)
+  aldric.icone.querySelector('.aldric').src=textures.get('aldric_'+f.rosto)?.src||''
+  aldric.icone.classList.toggle('alerta',!!f.urgente);aldric.icone.querySelector('i').hidden=true
+  aldric.vaga.innerHTML='<div class="al-balao'+(f.urgente?' alerta':'')+'"><div><small>'+esc(f.tema)+'</small><p>'+esc(f.texto)+'</p>'+(f.acao?'<button type="button" class="al-ir" data-al="ir">'+esc(f.acao)+'</button>':'')+'</div><button type="button" class="al-x" data-al="fechar" aria-label="Fechar o conselho">×</button></div>'
+}
+function aldricCalar(){if(!aldric?.aberta)return;aldric.aberta=false;aldric.vaga.innerHTML='';aldric.icone.classList.remove('alerta')}
+// Marca como visto quando o balão aparece: fechar, ignorar ou sair do jogo não faz a mesma fala voltar logo.
+async function aldricVisto(f){
+  if(f.visto)return
+  f.visto=true;medir('dica',{passo:f.id})
+  if(f.dica){await cmd('story',{op:'visto',id:f.id});if(f.id==='dica_identidade'&&s.perfil?.convite)await cmd('perfil',{op:'convite'})}
+  else await cmd('story',{op:'conselho',id:f.id})
+}
+function aldricAcao(a){
+  if(!aldric)return
+  const f=aldric.fala
+  if(a==='fechar'){aldricCalar();dicaAte=performance.now()+45000}
+  else if(a==='ir'){aldricCalar();dicaAte=performance.now()+20000;irPara(f.alvo)}
+  else if(a==='icone'){
+    if(aldric.aberta||!f){aldricCalar();aldricUI()}
+    else{tocar('pagina');aldricFalar(f,true)}
+  }
+}
+function aldricTick(v){
+  if(v.tutorial==='ativo')return aldricRemover()
+  if(!aldric)aldricMontar()
+  const livre=aldricLivre();aldric.el.hidden=!livre;if(!livre){if(aldric.aberta&&panel)aldricCalar();return}
+  // Fica logo acima do que houver no rodapé, sem encostar nos controles da esquerda.
+  const topo=Math.min(...[...document.querySelectorAll('footer,footer #mission')].map(e=>e.getBoundingClientRect()).filter(r=>r.height).map(r=>r.top)),base=Math.round(innerHeight-topo+8)+'px'
+  if(isFinite(topo)&&base!==aldric.base){aldric.base=base;aldric.el.style.setProperty('--aldric-base',base)}
+  const agora=performance.now()
+  if(aldric.aberta){
+    // O alerta deixa de valer quando a ameaça passa: o balão não fica mentindo na tela.
+    if(aldric.fala.urgente&&!conselhosAgora(s).some(c=>c.id===aldric.fala.id)){aldricCalar();aldric.fala=null}
+    else if(!aldric.fixa&&agora>aldric.ate){aldricCalar();aldric.icone.querySelector('i').hidden=false}
+    return
+  }
+  if(ring||agora<dicaAte||sending||points.size||agora-camMovedAt<1500)return
+  const f=aldricEscolher(v);if(!f)return
+  aldricFalar(f);if(f.urgente)tocar('nega')
+  dicaAte=agora+ALDRIC_BALAO_MS+20000;aldricVisto(f)
+}
+// Conversa completa: o que vale agora, lembranças já ouvidas e os atalhos de ajuda.
+function aldricUI(){
+  show(()=>{
+    const lista=conselhosAgora(s),v=storyView(s),lidas=LENDAS.filter(l=>s.story?.conselhos?.[l.id]!==undefined)
+    return ['Sir Aldric','<div class="aj-fala">'+aldricImg(lista.some(c=>c.urgente)?'preocupada':'neutra')+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,lista.length?'Isto é o que eu faria agora, {meu senhor|minha senhora}.':'Nada pede pressa neste momento. O reino está em ordem.'))+'</p></div></div>'+
+      '<div class="al-lista">'+lista.slice(0,6).map(c=>'<div class="al-item'+(c.urgente?' alerta':'')+'"><small>'+esc(c.tema)+'</small><button type="button" onclick="irPara(\''+c.alvo+'\')">'+esc(c.acao)+'</button><p>'+esc(c.texto)+'</p></div>').join('')+'</div>'+
+      (lidas.length?'<h3 class="subheading">Lembranças da reconstrução</h3><div class="al-lista">'+lidas.map(l=>'<div class="al-item"><p>'+esc(tratar(s,l.texto))+'</p></div>').join('')+'</div>':'')+
+      '<div class="settings-group">'+chave('Conselhos espontâneos','Balões curtos enquanto você joga',v.dicas,"cmd('story',{op:'dicas'})")+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+'</div>']
+  })
+}
+setInterval(()=>{if(s&&!guia&&s.story&&!window.introAtiva&&!semIntro&&!document.querySelector('#loading'))aldricTick(storyView(s))},900)
 
 // ---------- capítulos ----------
 // Conclusão de capítulo: lembrança e prêmio já entregue pelo comando.
@@ -231,12 +283,12 @@ function storyConclusion(i){
   const d=STORY.capitulos[i],el=document.createElement('div');el.id='conclusao';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label','Capítulo concluído')
   el.innerHTML='<div class="quadro"><header>'+brasaoImg(s.perfil?.brasao||BRASAO_PADRAO,'cc-brasao',200)+'<small>Capítulo concluído</small><h2>'+esc(d.titulo)+'</h2></header><div class="rolagem"><div class="aj-fala">'+aldricImg(d.conclusao.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,d.conclusao.texto))+'</p></div></div>'+premioGrade(premioLista({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.pontos.capitulo[i]}))+'</div><button type="button" class="go">Continuar</button></div>'
   el.querySelector('.go').onclick=()=>el.remove()
-  document.body.appendChild(el);sound([294,440,587,880])
+  document.body.appendChild(el);tocar('evolucao')
 }
 function storySettings(){
   if(typeof STORY==='undefined'||!s.story)return ''
   const v=storyView(s),t=v.tutorial
-  return '<div class="settings-group"><h3>Sir Aldric</h3>'+chave('Sugestões opcionais','Aldric lembra o que ainda não foi visto',v.dicas,"cmd('story',{op:'dicas'})")+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+
+  return '<div class="settings-group"><h3>Sir Aldric</h3>'+chave('Conselhos espontâneos','Balões curtos de Aldric enquanto você joga',v.dicas,"cmd('story',{op:'dicas'})")+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+
     (t==='pulado'?btn('Retomar tutorial','storyResume()'):t==='ativo'?btn('Pular tutorial','storySkip()'):'')+'</div>'
 }
 
@@ -252,7 +304,7 @@ function cerimoniaAbrir(){
     '<button type="button" class="go">Abrir o baú</button></div>'
   const botao=el.querySelector('.go');el.aoVoltar=()=>{if(!botao.disabled){el.remove();storyTick()}}
   botao.onclick=()=>cerimoniaPremio(el,botao)
-  document.body.appendChild(el);sound([294,370,440,587])
+  document.body.appendChild(el);tocar('nivel')
 }
 async function cerimoniaPremio(el,botao){
   if(botao.disabled)return
@@ -264,13 +316,13 @@ async function cerimoniaPremio(el,botao){
   const carta=postView(s).mensagens.find(m=>m.id==='boasvindas'&&!m.resgatado),guardado=carta?await cmd('post',{op:'coletar',id:carta.id}):true
   let rapido=fxReduzido();const pausa=ms=>rapido?Promise.resolve():new Promise(r=>setTimeout(r,ms)),acelerar=()=>{rapido=true}
   el.addEventListener('click',acelerar);el.aoVoltar=acelerar;botao.onclick=null;botao.disabled=false;botao.textContent='Acelerar'
-  const bau=el.querySelector('.ce-bau'),img=bau.querySelector('img');bau.classList.add('abrindo');sound([147,196])
+  const bau=el.querySelector('.ce-bau'),img=bau.querySelector('img');bau.classList.add('abrindo');tocar('bau')
   for(let k=1;k<=5;k++){await pausa(k===1?320:105);img.src=textures.get('bau_'+k).src}
   bau.classList.add('aberto');fxFanfarra();if(!rapido){const [x,y]=fxCentro(bau);fxParticulas(x,y,34,'brasa')}
   const caixa=el.querySelector('.ce-premios'),n=vipPronto()?vipView(s).nivel:0
   caixa.innerHTML=premioGrade(premioLista({itens}),'ce-grade')+(n?'<div class="ce-vip">'+vipEmblema(n,'vip-mini')+'<span><b>VIP '+n+' ativo</b><small>Vence em '+vipDias(vipView(s).restante)+' · conclusão grátis e presença do dia</small></span></div>':'')
   const cartoes=[...caixa.querySelectorAll('.anexo,.ce-vip')];for(const c of cartoes)c.classList.add('espera')
-  for(const c of cartoes){await pausa(150);c.classList.remove('espera');if(!rapido)sound([523])}
+  for(const c of cartoes){await pausa(150);c.classList.remove('espera');if(!rapido)tocar('receber',{vol:.5})}
   el.removeEventListener('click',acelerar)
   const prox=proximoCastelo(s)
   if(prox)caixa.insertAdjacentHTML('beforeend','<p class="ce-proximo"><small>Próximo objetivo</small><b>Castelo no nível '+prox.nivel+'</b>'+(prox.libera.length?'<span>Libera: '+esc(prox.libera.join(', '))+'</span>':prox.falta.length?'<span>Falta: '+esc(prox.falta.join(', '))+'</span>':'')+'</p>')

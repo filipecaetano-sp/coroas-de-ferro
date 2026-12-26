@@ -17,6 +17,7 @@ function validRecord(j){
     if(!['out','back'].includes(j.kind)||!nat(j.motionAt)||j.motionAt<j.start||j.motionAt>j.end||!Number.isFinite(j.motionFraction)||j.motionFraction<0||j.motionFraction>1||!nat(j.travelDuration)||j.travelDuration<1)return false
   }
   if (j.kind === 'hold' && (!nat(j.duration) || !j.wounds || !j.loss)) return false
+  if([j.colhido,j.saque].some(n=>n!==undefined&&!nat(n)))return false
   if (j.battle && (!Array.isArray(j.battle.left) || !Array.isArray(j.battle.enemy))) return false
   if (j.allyLoot && (!Array.isArray(j.allyLoot) || !nats(j.allyLoot))) return false
   if (!nat(j.id) || !nat(j.start) || !nat(j.end) || typeof j.q !== 'string' ||

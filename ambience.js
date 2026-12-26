@@ -348,9 +348,9 @@ function villageMotion(atores=[]) {
   populateVillage(actorList)
   if(!low)cartRoutes.slice(0,5).forEach((points,k)=>person('carroca',points,65*k,34,21))
   // Sentinelas nos postos: respiram, olham em volta e trocam o peso, cada uma no seu tempo.
-  CITY_GUARDS.forEach(([u,v,h],n)=>{const [x,y]=parcelPoint(u,v,h),q=mod1(time/(6400+2600*fase(n))+fase(n+5)),pose=low||q<.52?0:q<.66?1:q<.80?2:q<.92?3:1;actorList.push({id:'pop_guarda',x,y,d:u+v,width:35,mirror:n%2===1,offset:n,frame:12+pose})})
+  CITY_GUARDS.forEach(([u,v,h],n)=>{if(!etapaTem('guardas',n))return;const [x,y]=parcelPoint(u,v,h),q=mod1(time/(6400+2600*fase(n))+fase(n+5)),pose=low||q<.52?0:q<.66?1:q<.80?2:q<.92?3:1;actorList.push({id:'pop_guarda',x,y,d:u+v,width:35,mirror:n%2===1,offset:n,frame:12+pose})})
   // Rondas curtas: as da muralha existem desde o começo; as duplas e o treino aparecem com o exército.
-  const tropa=sum(s.army),duplas=tropa>=30;PATROL_ROUTES.forEach((rota,n)=>{if(n>5&&!duplas)return;for(let k=0;k<(n>5&&n<8?2:1);k++){const [x,y,mirror,d]=walkPath(rota,(low?0:time/1000*(12+3*fase(n)))+400*fase(n+k*.02)-24*k+4000),L=k?6:0;actorList.push({id:'pop_guarda',x:x+L,y:y+L*.5,d:d+L*.025,width:35,mirror,offset:n+k,frame:low?0:Math.floor(mod1(time/(860+120*fase(n))+k*.5)*8)})}})
+  const tropa=sum(s.army),duplas=tropa>=30;PATROL_ROUTES.forEach((rota,n)=>{if(n>5&&!duplas||!etapaTem('rondas',n))return;for(let k=0;k<(n>5&&n<8?2:1);k++){const [x,y,mirror,d]=walkPath(rota,(low?0:time/1000*(12+3*fase(n)))+400*fase(n+k*.02)-24*k+4000),L=k?6:0;actorList.push({id:'pop_guarda',x:x+L,y:y+L*.5,d:d+L*.025,width:35,mirror,offset:n+k,frame:low?0:Math.floor(mod1(time/(860+120*fase(n))+k*.5)*8)})}})
   for(const id of workPhaseMotion.keys())if(!s.jobs.some(j=>j.id===id&&j.kind==='build'))workPhaseMotion.delete(id)
   for (const j of s.jobs) {
     if(j.kind!=='build'||(placement?.move&&placement.i===j.i))continue
@@ -401,7 +401,7 @@ function newVisualEvent(old, next) {
         ? names[completed[0]] + ' · obra concluída'
         : completed.length + ' obras concluídas',
     )
-    sound([330, 440, 554, 659])
+    tocar('pronta')
   }
 }
 function collectVisual(amounts) {

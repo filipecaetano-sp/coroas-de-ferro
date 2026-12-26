@@ -45,8 +45,10 @@ ok(w,base)
 A.deepEqual([w.perfil.nome,w.cityName,w.perfil.tratamento,w.perfil.registrado,w.perfil.estilo],['Isaura','Pedra Alta','f',true,''])
 erro(w,base,'REQUIREMENT')
 A.equal(tratar(w,'{Bem-vindo|Bem-vinda}, {nome} de {reino}'),'Bem-vinda, Isaura de Pedra Alta')
-// Personagem e tratamento são escolhas independentes
-ok(w,{op:'editar',tratamento:'m'});A.equal(tratar(w,'{senhor|senhora}'),'senhor');A.equal(w.perfil.personagem,'f');ok(w,{op:'editar',tratamento:'f'})
+// 0.65: o tratamento segue o personagem, inclusive nas mudanças posteriores; não existe mais como escolha à parte
+erro(w,{op:'editar',tratamento:'m'},'INVALID');ok(w,{op:'editar',personagem:'m'});A.equal(tratar(w,'{meu senhor|minha senhora}'),'meu senhor');ok(w,{op:'editar',personagem:'f'});A.equal(tratar(w,'{meu senhor|minha senhora}'),'minha senhora')
+// Perfil antigo com tratamento diferente do personagem: preservado até a identidade ser salva outra vez
+{const x=structuredClone(w);x.perfil.tratamento='m';A.ok(valid(x));ok(x,{op:'editar',estilo:PERFIL.estilos[0].id});A.equal(x.perfil.tratamento,'m');ok(x,{op:'editar',personagem:'f',nome:'Isaura'});A.equal(x.perfil.tratamento,'f')}
 A.equal(tratar(pioneerWorld(T0),'{senhor|senhora|soberania}'),'soberania')
 
 // Todos os estilos, retratos e brasões livres; nada muda na economia ou no combate

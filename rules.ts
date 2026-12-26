@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-25.4'
+const RULES_VERSION='2026-12-26.1'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -89,8 +89,42 @@ const RULES=deepFreeze({
       {recursos:[10000,10000,4000,1000],acelerador:10},
     ],
   },
-  // Aceleração gratuita: quem pode concluir de graça e até quanto tempo falta. Única fonte desta regra.
-  gratis:{tipos:['build','tech'],segundosBase:300},
+  // Aceleração gratuita: que filas concluem de graça e até quanto tempo falta. Única fonte desta regra.
+  // vip:'nivel' = vale o tempo do nível VIP, mesmo com o VIP parado; vip:'ativo' = só com o VIP ativo.
+  // fator multiplica o tempo do nível naquela fila.
+  gratis:{segundosBase:300,filas:{build:{vip:'nivel',fator:1},tech:{vip:'nivel',fator:1},train:{vip:'ativo',fator:1}}},
+  // Coleta no mapa (ESTIMATIVAS próprias; do gênero só está confirmado que a marcha tem carga e que quem chega a um
+  // ponto ocupado volta). A tropa fica no ponto até encher a carga, esgotar o ponto ou ser chamada de volta.
+  coleta:{
+    porTropa:[.05,.04,.03,.02],  // unidades por segundo de cada soldado: infantaria trabalha mais; cavalaria e cerco carregam mais
+    tetoBase:1.5, tetoPorNivel:.6, // frentes de trabalho do ponto: além disto, mais tropa só aumenta a carga
+    logistica:.15,               // por nível de Logística acima do 2º
+    castelo:.03,                 // por nível de castelo acima do 10º
+    minimoSeg:15,
+    // Começo do reino: a estadia é a mesma, só mais curta (até o castelo indicado, em segundos).
+    inicio:[{ate:2,maximo:40},{ate:4,maximo:150}],
+    // Disputa: qualquer um pode atacar um ponto ocupado por quem não é aliado nem tem pacto.
+    disputa:{
+      saque:.5,                  // parte do que já foi colhido que o vencedor pode levar, até a carga dele
+      protegeIniciante:true,     // reino novo tem a tropa no ponto poupada, contra qualquer atacante
+      protegeEscudo:false,       // escudo e trégua protegem a cidade, não a tropa fora dela
+      vencedorColhe:true,        // o vencedor ocupa o ponto com a carga que sobrar
+    },
+    ia:{parcela:.5,guardaPorCastelo:20,perdaMaxima:.35,alcance:12}, // rivais: supõem a guarda pelo castelo, sem ver o que não espionaram
+  },
+  // Exigências do castelo: nível → {construção: nível}. Uma ou duas por nível, mudando ao longo da progressão. As dos níveis
+  // 17 a 19 (mina, muralha e embaixada) coincidem com o que se confirmou do Clash of Kings; o resto é próprio.
+  // Regras de segurança (requisitos-test.js): nada acima do nível do castelo atual nem de construção ainda bloqueada.
+  castelo:{requisitos:{
+    2:{muralha:1}, 3:{serraria:2}, 4:{muralha:3}, 5:{armazem:4,quartel:2}, 6:{muralha:5}, 7:{academia:5,fazenda:6}, 8:{muralha:7,hospital:4},
+    9:{tenda:7,quartel:6}, 10:{muralha:9,armazem:9}, 11:{academia:9,embaixada:7}, 12:{muralha:11,arqueiros:9}, 13:{estabulo:10,fazenda:11},
+    14:{muralha:13,pedreira:11}, 15:{hospital:12,armazem:13}, 16:{muralha:15,academia:14}, 17:{mina:16,tenda:14}, 18:{muralha:17,quartel:15},
+    19:{embaixada:18,serraria:16}, 20:{muralha:19,academia:17}, 21:{pedreira:20,salao:15}, 22:{muralha:21,hospital:18}, 23:{arqueiros:19,armazem:21},
+    24:{muralha:23,mina:21}, 25:{academia:22,estabulo:20}, 26:{muralha:25,tenda:23}, 27:{praca:20,fazenda:25}, 28:{muralha:27,oficina:21},
+    29:{embaixada:24,pedreira:26}, 30:{muralha:29,academia:26}, 31:{quartel:28,mina:26}, 32:{muralha:31,armazem:29}, 33:{hospital:28,salao:22},
+    34:{muralha:33,farol:27}, 35:{academia:31,serraria:31}, 36:{muralha:35,arqueiros:30}, 37:{praca:28,mina:32}, 38:{muralha:37,estabulo:31},
+    39:{embaixada:32,tenda:33}, 40:{muralha:39,academia:35,armazem:36},
+  }},
   // VIP (ESTIMATIVAS próprias; sem pagamento e sem vantagem militar). São seis coisas separadas: nível (sai dos
   // pontos), pontos, ativação, vencimento, benefícios e histórico. A conclusão grátis é do NÍVEL e nunca vence;
   // produção e itens do dia dependem da ATIVAÇÃO. Curva e fontes: simulação em BALANCEAMENTO.md (ferramentas/simular-vip.js).

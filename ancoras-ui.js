@@ -1,6 +1,7 @@
 // Elementos presos à cidade: estado de cada obra e redoma do escudo no castelo.
 // Só posiciona com transform, no mesmo quadro em que a câmera anda (draw() chama ancorasQuadro); a cidade nunca é
 // repintada por causa deles. Quem decide se a conclusão é gratuita é o motor (RULES.gratis, freeState/freeFinish).
+// Treino com VIP ativo usa o mesmo medalhão, sobre o quartel dele; enquanto não é grátis, não aparece nada ali.
 // Estados da obra: medalhão GRÁTIS (conclui sem custo) · barra de tempo (toque acelera com item da mochila) ·
 // selo verde Concluída. Obra na fila ou em demolição não ganha botão. Não existe conclusão paga no jogo.
 const ancoras=document.createElement('div');ancoras.id='ancoras';document.body.appendChild(ancoras)
@@ -11,7 +12,7 @@ async function obraConcluir(id){
   const j=s.jobs.find(m=>m.id===id)
   if(!j||obraOcupada.has(id)||obraFechando.has(id)||!freeFinish(s,j))return
   obraOcupada.add(id)
-  const b=obraBotoes.get(id),ponto=b?fxCentro(b.el):[innerWidth/2,innerHeight*.45]
+  const b=obraBotoes.get(id),ponto=b?fxCentro(b.el):[innerWidth/2,innerHeight*.45];ponto.kind=j.kind
   if(b)b.el.disabled=true
   try{
     // A fila só encerra no próximo avanço do tempo: comemora quando a obra sair dela.
@@ -20,7 +21,7 @@ async function obraConcluir(id){
 }
 function obraConferir(){
   for(const [id,ponto] of obraFechando)if(!s.jobs.some(j=>j.id===id)){
-    obraFechando.delete(id);obraGiro(ponto);fxParticulas(ponto[0],ponto[1],16);sound([392,523,784,1047]);vibrar(35);obraSelo(ponto)}
+    obraFechando.delete(id);obraGiro(ponto);fxParticulas(ponto[0],ponto[1],16);tocar(ponto.kind==='train'?'tropa':'pronta');vibrar(35);obraSelo(ponto,ponto.kind)}
 }
 // O medalhão gira e some no lugar em que foi tocado.
 function obraGiro([x,y]){
@@ -29,36 +30,39 @@ function obraGiro([x,y]){
   const base='translate('+(x-26)+'px,'+(y-26)+'px) '
   el.animate([{transform:base+'scale(1)',opacity:1},{transform:base+'scale(1.22) rotateY(180deg)',opacity:1,offset:.45},{transform:base+'scale(.5) rotateY(360deg)',opacity:0}],{duration:560,easing:'ease-out'}).onfinish=()=>el.remove()
 }
-function obraSelo([x,y]){
-  const el=document.createElement('div');el.className='obra-feita';el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>Obra concluída';document.body.appendChild(el)
+const FILA_FEITA={train:'Treino concluído',tech:'Pesquisa concluída'}
+function obraSelo([x,y],tipo){
+  const el=document.createElement('div');el.className='obra-feita';el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>'+(FILA_FEITA[tipo]||'Obra concluída');document.body.appendChild(el)
   const px=Math.max(78,Math.min(innerWidth-78,x))-74
   if(fxReduzido()){el.style.transform='translate('+px+'px,'+(y-60)+'px)';setTimeout(()=>el.remove(),1200);return}
   el.animate([{transform:'translate('+px+'px,'+(y-20)+'px) scale(.7)',opacity:0},{transform:'translate('+px+'px,'+(y-60)+'px) scale(1.05)',opacity:1,offset:.2},{transform:'translate('+px+'px,'+(y-74)+'px) scale(1)',opacity:1,offset:.8},{transform:'translate('+px+'px,'+(y-90)+'px) scale(1)',opacity:0}],{duration:1500,easing:'ease-out'}).onfinish=()=>el.remove()
 }
 // O mesmo medalhão na tela da atividade.
-const gratisPainel=j=>'<div class="gratis-painel" data-free="'+j.id+'"'+(freeFinish(s,j)?'':' hidden')+'><button type="button" class="peca gratis-medalha" data-obra-painel="'+j.id+'" aria-label="Concluir grátis: '+esc(jobName(j))+'" onclick="obraConcluir('+j.id+')">'+gratisMiolo()+'</button><small>Conclusão sem custo e sem gastar itens</small></div>'
+const gratisPainel=j=>'<div class="gratis-painel" data-free="'+j.id+'"'+(freeFinish(s,j)?'':' hidden')+'><button type="button" class="peca gratis-medalha" data-obra-painel="'+j.id+'" aria-label="Concluir grátis: '+esc(jobName(j))+'" onclick="obraConcluir('+j.id+')">'+gratisMiolo()+'</button></div>'+(freeMotivo(s,j)?'<small class="nota gratis-nota" data-free-nota="'+j.id+'">'+freeMotivo(s,j)+'</small>':'')
 const gratisMiolo=()=>'<i class="halo"></i>'+portrait('medal_acelera','')+'<i class="fa a"></i><i class="fa b"></i><span>GRÁTIS</span>'
 const tempoMiolo=()=>portrait('item_speed300','')+'<span class="obra-tempo"><i></i><b></b></span>'
 function obraBotao(j){
   let b=obraBotoes.get(j.id)
   if(b)return b
-  const el=document.createElement('button');el.type='button';el.className='obra-btn';el.dataset.lote=j.i;el.dataset.obra=j.id
+  const el=document.createElement('button');el.type='button';el.className='obra-btn';el.dataset.lote=obraLote(j);el.dataset.obra=j.id
   el.onclick=()=>{const atual=s.jobs.find(m=>m.id===j.id);if(!atual)return;if(freeFinish(s,atual))obraConcluir(j.id);else job(j.id)}
   ancoras.appendChild(el);b={el,estado:'',pos:''};obraBotoes.set(j.id,b);return b
 }
 // Ponto mais alto da construção no mundo: o indicador nasce logo acima dele e não encosta no telhado.
 function topoDaObra(i){const k=cityItems.find(k=>k.i===i&&k.art);if(k)return [k.x,k.y-k.h];const [x,y]=buildingPosition(s,i);return [x,y-(i===12?96:80)]}
+const obraLote=j=>j.kind==='build'?j.i:jobHome(j)?.[0]
 function obrasAncorar(visivel){
   const vivos=new Set(),postos=[],guiaTopo=guia&&!guia.livre&&!guia.cartao.classList.contains('alto')?guia.cartao.getBoundingClientRect().top:H-104
   if(visivel)for(const j of s.jobs){
-    if(j.kind!=='build'||j.demolition||j.start>s.t||j.end<=s.t||obraFechando.has(j.id)||postos.length>=6)continue
-    if(ring&&ring.i===j.i)continue
-    const [wx,wy]=topoDaObra(j.i),[sx,sy]=screen(wx,wy),[,pe]=screen(...buildingPosition(s,j.i))
+    const lote=obraLote(j)
+    if(j.kind!=='build'&&(j.kind!=='train'||!freeFinish(s,j))||lote===undefined||j.demolition||j.start>s.t||j.end<=s.t||obraFechando.has(j.id)||postos.length>=6)continue
+    if(ring&&ring.i===lote)continue
+    const [wx,wy]=topoDaObra(lote),[sx,sy]=screen(wx,wy),[,pe]=screen(...buildingPosition(s,lote))
     if(sx<14||sx>W-14||pe<104||sy>H-110)continue
-    // Acompanha o zoom sem perder a área de toque: 64 px no medalhão e 44 px na barra, em escala 1.
-    const gratis=!!freeFinish(s,j),e=gratis?Math.max(.84,Math.min(1.06,.74+z*.3)):Math.max(.9,Math.min(1,.8+z*.2)),w=(gratis?64:104)*e,h=(gratis?64:44)*e
+    // O medalhão ocupa 46 × 44 px à vista e responde a 58 × 56 (margem invisível em volta); a barra, 104 × 44. Quase não muda com o zoom.
+    const gratis=!!freeFinish(s,j),e=gratis?Math.max(.92,Math.min(1.04,.86+z*.14)):Math.max(.9,Math.min(1,.8+z*.2)),w=(gratis?46:104)*e,h=(gratis?44:44)*e
     // Laterais livres só onde ficam as medalhas do HUD.
-    let y=Math.max(100,Math.min(guiaTopo-h-8,sy-h+(gratis?2:6)));const lado=y<330?54:6
+    let y=Math.max(100,Math.min(guiaTopo-h-8,sy-h+(gratis?-3:6)));const lado=y<330?54:6
     const x=Math.max(lado,Math.min(W-w-lado,sx-w/2))
     for(const p of postos)if(x<p[0]+p[2]&&x+w>p[0]&&y<p[1]+p[3]+4&&y+h+4>p[1])y=p[1]-h-6<100?p[1]+p[3]+6:p[1]-h-6
     if(y>H-h-90)continue
@@ -105,7 +109,7 @@ function escudoAncorar(visivel){
   const t=shortTime(resta),r=redoma.lastChild.lastChild
   if(r.textContent!==t)r.textContent=t
   redoma.classList.toggle('fim',fim)
-  if(fim&&escudoAvisado!==s.region.shield){escudoAvisado=s.region.shield;toast('Seu Escudo da Paz termina em poucos minutos');sound([330,262])}
+  if(fim&&escudoAvisado!==s.region.shield){escudoAvisado=s.region.shield;toast('Seu Escudo da Paz termina em poucos minutos');tocar('nega')}
 }
 // Chamado por draw() depois de fixar a câmera do quadro. Parado, o estado é conferido poucas vezes por segundo.
 let ancoraCam='',ancoraEm=0,ancoraVisivel=null

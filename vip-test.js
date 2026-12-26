@@ -136,7 +136,23 @@ for(const [pontos,seg] of [[0,300],[500,360],[65000,1200]]){
   j.end-=1000;ok(s,'finish',{i:j.id})
   erro(s,'REQUIREMENT','finish',{i:j.id})
   simulate(s,s.t+1000);erro(s,'REQUIREMENT','finish',{i:j.id})
-  s.jobs=[{kind:'train',q:'train',i:0,n:1,id:++s.id,start:s.t,end:s.t+1000,cost:zero()}];assert.equal(freeState(s,s.jobs[0]).elegivel,false);assert.equal(freeFinish(s,undefined),false)
+  assert.equal(freeFinish(s,undefined),false)
+}
+
+// Treinamento (0.65): a mesma conclusão grátis, mas só com o VIP ativo; cada fila conclui sozinha e entrega as tropas uma única vez
+for(const [pontos,seg] of [[0,300],[1500,420]]){
+  const s=structuredClone(w);s.vip.pontos=pontos;assert.ok(vipAtivo(s))
+  const treino=(i,ms)=>({kind:'train',q:'train'+i,i,a:[0,1,2,3].map(u=>u===i?20:0),id:++s.id,start:s.t,end:s.t+ms,cost:zero()})
+  s.army=zero();s.jobs=[treino(0,seg*1000),treino(1,seg*1000+1000)]
+  const [a,b]=s.jobs.map(j=>j.id);assert.equal(freeState(s,s.jobs[0]).faltam,0);assert.equal(freeState(s,s.jobs[1]).faltam,1000)
+  assert.match(freeMotivo(s,s.jobs[0]),/Pronto/);assert.match(freeMotivo(s,s.jobs[1]),/Grátis em 1 s/)
+  erro(s,'REQUIREMENT','finish',{i:b});ok(s,'finish',{i:a})
+  const r=structuredClone(s);erro(s,'REQUIREMENT','finish',{i:a})           // toque repetido
+  simulate(s,s.t);assert.deepEqual(s.army,[20,0,0,0]);assert.deepEqual(s.jobs.map(j=>j.id),[b])
+  simulate(r,r.t);assert.deepEqual(r.army,s.army)                             // reabrir a partida dá o mesmo resultado
+  // VIP vencido: a obra continua grátis (é do nível), o treino não, e a tela explica por quê
+  const v=structuredClone(w);v.vip.pontos=pontos;v.vip.ativoAte=v.t;v.jobs=[{...treino(0,1000),start:v.t,end:v.t+1000},{kind:'build',q:'build',i:1,id:999,start:v.t,end:v.t+1000,cost:zero()}];v.id=1000
+  assert.equal(freeState(v,v.jobs[0]).elegivel,false);assert.equal(freeFinish(v,v.jobs[1]),true);assert.match(freeMotivo(v,v.jobs[0]),/VIP ativo/);erro(v,'REQUIREMENT','finish',{i:v.jobs[0].id})
 }
 
 // Aviso de proteção: um só, sem depender do passo da simulação

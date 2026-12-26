@@ -30,6 +30,20 @@ function artBox(id,i,lote=s.layout?.[i]){
 }
 const artHeight=(id,w)=>{const t=textures.get(id);return t?w*t.height/t.width:0}
 // ---------- cena parada ----------
+// ---------- reconstrução ----------
+// A cidade começa em ruínas e volta por etapas, conforme o nível real do castelo (nada a gravar no save). Cada etapa troca só os
+// ladrilhos que mudam: cidade_e{etapa}_{linha}_{coluna}; o que não muda, e a última etapa inteira, é a cidade pronta.
+// decor: espaços decorativos já refeitos · fogos/panos: índices de CITY_LIVE acesos · guardas/rondas: postos já ocupados (null = todos)
+const ETAPAS_CIDADE=[
+  {ate:3,nome:'Fortaleza abandonada',decor:[7,12,13],fogos:[],fogueira:[-1.5,-3.4,112,1.5],panos:[],guardas:[4,5,6,7],rondas:[6,7],fonte:false},
+  {ate:7,nome:'Primeiros reparos',decor:[4,6,7,11,12,13],fogos:[7,8,9,11,12,13],panos:[7,8],guardas:[2,3,4,5,6,7,8,9,10],rondas:[6,7,8,9],fonte:true},
+  {ate:10,nome:'Pedra refeita',decor:null,fogos:null,panos:[7,8,12,13,14,15,16,17,18,19],guardas:null,rondas:null,fonte:true},
+  {ate:99,nome:'Cidade restaurada',decor:null,fogos:null,panos:null,guardas:null,rondas:null,fonte:true},
+]
+const cityStage=()=>ETAPAS_CIDADE.findIndex(e=>Math.max(1,s?.levels?.[0]||1)<=e.ate)
+const etapaTem=(campo,n)=>{const v=ETAPAS_CIDADE[cityStage()][campo];return !v||v.includes(n)}
+const cityFundo=(r,c,e=cityStage())=>textures.get('cidade_e'+e+'_'+r+'_'+c)||textures.get('cidade_'+r+'_'+c)
+const cityGeral=(e=cityStage())=>textures.get('cidade_e'+e+'_geral')||textures.get('cidade_geral')
 let cityItems=[],cityKey='',cityState=null,cityAt=0,cityTiles=[],cityMoved=true,cityBakes=0,chosenLot=null,lotPick=null
 function cadeado(){
   if(!cadeado.img&&typeof padlock==='function'&&typeof Image==='function'){
@@ -81,7 +95,7 @@ function lotAccess(id){
 // Peças altas dos espaços decorativos: entram na mesma ordem de profundidade das construções. Sem lote, sem toque, sem bônus.
 const DECOR_ITEMS=CITY_DECOR.filter(d=>CITY_DECOR_ART[d.id]).map(d=>{const [x,y,w,h]=CITY_DECOR_ART[d.id],id='decor_'+d.id,[,py]=parcelPoint(d.u,d.v,d.h);return {decor:d.id,art:id,x:x+w/2,y:y+h,w,h,prof:d.u+d.v+.2,ordem:py,caixa:[x,y,x+w,y+h],chave:id,pinta(){g.drawImage(textures.get(id),x,y,w,h)}}})
 function buildCityItems(){
-  const itens=[...DECOR_ITEMS],obra=new Map(s.jobs.filter(j=>j.kind==='build').map(j=>[j.i,j])),dono=new Map()
+  const itens=DECOR_ITEMS.filter(d=>etapaTem('decor',d.decor)),obra=new Map(s.jobs.filter(j=>j.kind==='build').map(j=>[j.i,j])),dono=new Map()
   for(let i=0;i<names.length;i++)if(i!==12&&parcelActive(s,i)&&s.layout[i]!==null&&s.layout[i]>=0)dono.set(i?s.layout[i]:0,i)
   const poe=(i,lote)=>{
     const l=s.levels[i],job=obra.get(i),art=job?constructionStage(job,l):cityBuildingArt(i,l||1),[x,y,w]=artBox(art,i),h=artHeight(art,w),movendo=placement?.move&&placement.i===i
@@ -115,11 +129,11 @@ function buildCityItems(){
 function syncCity(t){
   if(cityState===s&&t-cityAt<500&&cityKey)return
   cityState=s;cityAt=t
-  const itens=buildCityItems(),key=itens.map(k=>k.chave).join('|')
+  const itens=buildCityItems(),etapa=cityStage(),key='e'+etapa+'|'+itens.map(k=>k.chave).join('|')
   if(key===cityKey){cityItems.forEach((k,n)=>{k.abrir=itens[n].abrir});return}
   cityKey=key;cityItems=itens;cityMoved=true;rebuildRoutes();depthDue=true
   if(!cityTiles.length)for(let r=0;r<TILE_ROWS;r++)for(let c=0;c<TILE_COLS;c++)cityTiles.push({r,c,x:CITY_X+c*TILE_W,y:CITY_Y+r*TILE_H,cv:null,res:0,chave:null,sig:''})
-  for(const q of cityTiles){q.itens=itens.filter(k=>k.caixa[0]<q.x+TILE_W&&k.caixa[2]>q.x&&k.caixa[1]<q.y+TILE_H&&k.caixa[3]>q.y||k.acesso&&k.i&&tocaAcesso(k.acesso,q));q.sig=q.itens.map(k=>k.chave).join('|')}
+  for(const q of cityTiles){q.itens=itens.filter(k=>k.caixa[0]<q.x+TILE_W&&k.caixa[2]>q.x&&k.caixa[1]<q.y+TILE_H&&k.caixa[3]>q.y||k.acesso&&k.i&&tocaAcesso(k.acesso,q));q.sig=(textures.has('cidade_e'+etapa+'_'+q.r+'_'+q.c)?'e'+etapa+'|':'')+q.itens.map(k=>k.chave).join('|')}
 }
 function tocaAcesso(id,q){const [,u,v,pu,pv]=CITY_PLAN.portas[id-1],h=cityLot(id).h,a=parcelPoint(u,v,h),b=parcelPoint(pu,pv,h);return Math.min(a[0],b[0])-16<q.x+TILE_W&&Math.max(a[0],b[0])+16>q.x&&Math.min(a[1],b[1])-16<q.y+TILE_H&&Math.max(a[1],b[1])+16>q.y}
 // ---------- profundidade ----------
@@ -193,7 +207,7 @@ function bakeTile(q,res){
   const main=g,c=q.cv.getContext('2d',{alpha:false});g=c
   try{
     c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium'
-    const fundo=textures.get('cidade_'+q.r+'_'+q.c);c.drawImage(fundo,0,0,w,h)
+    const fundo=cityFundo(q.r,q.c);c.drawImage(fundo,0,0,w,h)
     c.setTransform(w/TILE_W,0,0,h/TILE_H,-q.x*w/TILE_W,-q.y*h/TILE_H)
     if(!placement)for(const k of q.itens)if(k.acesso)lotAccess(k.acesso)
     for(const k of q.itens)k.pinta()
@@ -236,7 +250,7 @@ function cityPosa(){const [f,x,y]=cityLugar();cityCanvas.style.transform='transl
 function paintCity(){
   // A sobra vai quase toda para o lado em que a câmera corre.
   const m=cityMargem(),n=Math.hypot(...cityRumo),d=v=>n>.4?Math.round(v/n*m*.7):0
-  const c=cityContext,k=z*dpr,ox=Math.round((W/2-cams[0][0]*z)*dpr)+m-d(cityRumo[0]),oy=Math.round((H/2-cams[0][1]*z)*dpr)+m-d(cityRumo[1]),geral=textures.get('cidade_geral'),w=cityCanvas.width,h=cityCanvas.height
+  const c=cityContext,k=z*dpr,ox=Math.round((W/2-cams[0][0]*z)*dpr)+m-d(cityRumo[0]),oy=Math.round((H/2-cams[0][1]*z)*dpr)+m-d(cityRumo[1]),geral=cityGeral(),w=cityCanvas.width,h=cityCanvas.height
   c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low'
   for(const q of cityTiles){
     // Bordas em pixel inteiro: vizinhos compartilham a mesma linha, sem emenda.
@@ -249,17 +263,20 @@ function paintCity(){
 }
 let cityPinturas=0
 // ---------- toque ----------
-function pickCity(sx,sy){
-  const [x,y]=worldPoint(sx,sy)
+// Construção sob um ponto do mundo: primeiro o desenho (respeita a transparência), depois o lote e, por fim, a muralha.
+function predioNoPonto(x,y){
   for(let n=cityItems.length-1;n>=0;n--){
-    const k=cityItems[n];if(!k.art||x<k.x-k.w/2||x>k.x+k.w/2||y>k.y||y<k.y-k.h)continue
+    const k=cityItems[n];if(!k.art||k.decor||x<k.x-k.w/2||x>k.x+k.w/2||y>k.y||y<k.y-k.h)continue
     const u=Math.floor(((x-k.x)/k.w+.5)*64),v=Math.floor((1+(y-k.y)/k.h)*64)
-    if(k.decor)continue
-    if((maskOf(k.art)?.[(Math.min(63,u)+Math.min(63,v)*64)*4+3]??255)>44)return k.abrir
+    if((maskOf(k.art)?.[(Math.min(63,u)+Math.min(63,v)*64)*4+3]??255)>44)return k.i
   }
-  const id=lotAt(x,y,1.12)
-  if(id){const i=lotOwner(s,id);return i>=0?()=>selectBuilding(i):()=>openLot(id)}
-  const [gx,gy]=cityGatePoint();if(onWall(x,y)||Math.abs(x-gx)<95&&y>gy-150&&y<gy+90)return ()=>typeof selectBuilding==='function'?selectBuilding(12):buildingUI(12)
+  const id=lotAt(x,y,1.12);if(id){const i=lotOwner(s,id);return i>=0?i:null}
+  const [gx,gy]=cityGatePoint();return onWall(x,y)||Math.abs(x-gx)<95&&y>gy-150&&y<gy+90?12:null
+}
+function pickCity(sx,sy){
+  const [x,y]=worldPoint(sx,sy),i=predioNoPonto(x,y)
+  if(i!==null)return ()=>typeof selectBuilding==='function'?selectBuilding(i):buildingUI(i)
+  const id=lotAt(x,y,1.12);if(id)return ()=>openLot(id)
 }
 function openLot(id){
   lotPick={id,at:performance.now()}
@@ -356,7 +373,7 @@ function cityWater(){
   // Ondulações curtas que nascem, andam um pouco e somem; margens que respiram.
   CITY_LIVE.ondas.forEach(([x,y,r],n)=>{if(z<.42&&n%2||!onCamera(x,y,r))return;const T=5200+3600*fase(n),f=mod1(time/T+fase(n+3)),a=Math.sin(f*Math.PI);if(a<.06)return;const w=r*2.1,h=w*.36;g.globalAlpha=.40*a;fxDraw('onda',n+Math.floor(time/T+fase(n+3)),x-w/2+(f-.5)*10*(n%2?1:-1),y-h/2+(f-.5)*3,w,h,n%3===1);motionStats.water++})
   CITY_LIVE.margens.forEach(([x,y,dir,lado],n)=>{if(z<.42&&n%2||!onCamera(x,y,40))return;const f=.5+.5*Math.sin(time/(1300+500*fase(n))+n);g.globalAlpha=.16+.30*f;fxDraw('margem',n,x-22,y-16.5+lado*(1.5+2.2*(1-f)),44,33,dir<0);motionStats.water++})
-  const f=CITY_PLAN.fonte,[x,y]=parcelPoint(f.u,f.v,f.h);if(onCamera(x,y,110)){for(let i=0;i<(cenaAgil?0:2);i++){const q=mod1(time/2300+i*.5);g.globalAlpha=.32*Math.sin(q*Math.PI);const r=52+q*58;fxDraw('anel',0,x-r/2,y-12-r*.30,r,r*.60)}g.globalAlpha=.88;fxDraw('fonte',Math.floor(time/80),x-80,y-85,160,130)}
+  const f=CITY_PLAN.fonte,[x,y]=parcelPoint(f.u,f.v,f.h);if(ETAPAS_CIDADE[cityStage()].fonte&&onCamera(x,y,110)){for(let i=0;i<(cenaAgil?0:2);i++){const q=mod1(time/2300+i*.5);g.globalAlpha=.32*Math.sin(q*Math.PI);const r=52+q*58;fxDraw('anel',0,x-r/2,y-12-r*.30,r,r*.60)}g.globalAlpha=.88;fxDraw('fonte',Math.floor(time/80),x-80,y-85,160,130)}
   g.restore()
 }
 // Tropas saem do castelo pela avenida até o portão, acompanhando os degraus.
@@ -375,8 +392,9 @@ const PATROL_ROUTES=CITY_PATROLS.map(p=>p.map(pathPoint))
 function activity(){
   const atores=[]
   vidaStats.fumaca=vidaStats.brasas=vidaStats.oficios=0;vidaPaisagem(vidaNivel())
-  CITY_LIVE.fogos.forEach(([u,v,h,e],n)=>{const [x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,n,night(),u+v)})})
-  CITY_LIVE.panos.forEach((p,n)=>atores.push({s:p[0]+p[1],pinta:()=>cloth(p,n)}))
+  const etapa=ETAPAS_CIDADE[cityStage()];if(etapa.fogueira){const [u,v,h,e]=etapa.fogueira,[x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,3,night(),u+v)})}
+  CITY_LIVE.fogos.forEach(([u,v,h,e],n)=>{if(!etapaTem('fogos',n))return;const [x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,n,night(),u+v)})})
+  CITY_LIVE.panos.forEach((p,n)=>etapaTem('panos',n)&&atores.push({s:p[0]+p[1],pinta:()=>cloth(p,n)}))
   for(const j of s.jobs)if(j.p&&j.start<=s.t){let f=workFraction(j);if(j.kind==='back')f=1-f;const [a,b,d]=marchStreet(f);atores.push({s:d,pinta:()=>spriteActor(marchArt(j),a,b,44,j.kind==='back',j.id,0,d)})}
   villageMotion(atores)
 }

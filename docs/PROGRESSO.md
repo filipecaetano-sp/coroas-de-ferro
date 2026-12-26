@@ -1,5 +1,19 @@
 # Progresso do plano mestre
 
+## Reconstrução do reino, coleta com permanência e disputa de pontos (2026-12-26, 0.65.0, versionCode 68)
+- **Cadastro:** Governador à esquerda (inicial) e Governadora à direita; tratamento automático, sem botão; prévia do brasão e do estandarte no espaço liberado.
+- **GRÁTIS:** selo de 32 px preso ao prédio com toque de 48 px; vale também para treinamento, só com VIP ativo. Regra por fila em `RULES.gratis.filas`; a tela diz por que não vale.
+- **Coleta:** a tropa fica no ponto até encher a carga, esgotar ou ser chamada; ritmo e carga por tropa; ponto ocupado visível, que pode ser atacado; carta para os dois lados
+  conforme o que cada um pode saber. Rivais disputam com as mesmas funções (`coleta.ts`).
+- **Mover construção:** toque longo ou mouse, com grade, estados e confirmação.
+- **Castelo:** exigências estratégicas do 2 ao 40 em `RULES.castelo.requisitos`, com plano dos próximos níveis.
+- **Sir Aldric** acompanha o reino depois do tutorial, com conselhos tirados do estado real e lembranças da história (`conselheiro.ts`).
+- **Reconstrução:** cidade em quatro aparências (abandonada, primeiros reparos, pedra refeita, restaurada) e salão entre ruínas nos dois primeiros níveis. Do castelo 11 em diante, a cidade de sempre.
+- **Som:** 30 sons com licença conferida (`CREDITOS.md`), ambiente conforme a câmera, volumes de efeitos, ambiente e música, silenciar.
+- **Corrigido:** conselho antigo que cobria o rodapé; passo do tutorial que podia apontar um ponto já ocupado; botões menores que 44 px no balão.
+- Regras `2026-12-26.1`. Save: `schema` 3, lotes iguais, sem campo obrigatório novo.
+- Testes e medições em `TESTES_0.65.0.md`. Não testado: aparelho real e áudio ouvido por alguém. APK não gerado.
+
 ## Polimento visual, agrupamento e VIP refeito (2026-12-26, 0.64.0, versionCode 67)
 - **Construções:** 19 tipos modelados em Blender com terreno próprio, até seis estágios e três etapas de obra. Tenda militar, serraria,
   fazenda e hospital foram refeitos do zero; `catalogo-arte.js` passou a ser a única fonte de arte, estágio, âncora e escala.

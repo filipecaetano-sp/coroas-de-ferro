@@ -55,7 +55,7 @@ const STORY={
     {id:'treinar',cap:'defesa',tipo:'treinar',lote:2,unidade:0,minimo:10,req:['quartel'],evento:'treino',objetivo:'Treine 10 soldados',rosto:'determinada',
       texto:'Dez voluntários esperam no pátio. Treine-os, e o vale saberá que há guarda outra vez.'},
     {id:'marcha',cap:'muralhas',tipo:'marcha',acao:'gather',req:['treinar'],evento:'marcha',objetivo:'Busque madeira no vale',rosto:'neutra',
-      texto:'Há um bosque a poucos passos do portão. Mande os soldados buscar madeira; é caminho seguro.'},
+      texto:'Há um bosque a poucos passos do portão. Escolha os soldados: eles vão até lá, ficam cortando madeira e só voltam com a carga cheia.'},
     {id:'acampamento',cap:'muralhas',tipo:'marcha',acao:'attack',minimo:10,req:['marcha'],evento:'vitoria',objetivo:'Vença o acampamento próximo',rosto:'preocupada',
       texto:'Bandidos acamparam perto da estrada. São poucos. Dez dos nossos bastam, se formos agora.'},
     {id:'cerimonia',cap:'reinado',tipo:'cerimonia',req:['acampamento'],evento:'premio',objetivo:'Receba a homenagem do reino',rosto:'comemorativa',
@@ -75,6 +75,7 @@ const STORY={
     espera:{rosto:'neutra',texto:'Falta {recurso}. A produção da cidade cobre isso em pouco tempo.',objetivo:'Aguarde a produção'},
     semTropa:{rosto:'preocupada',texto:'Não há soldados suficientes na cidade. Treine mais alguns antes de sair.',objetivo:'Treine mais soldados'},
     indo:{rosto:'neutra',texto:'A coluna está na estrada. Acompanhe pelo mapa; ela volta sozinha.',objetivo:'Acompanhe a marcha'},
+    coletando:{rosto:'satisfeita',texto:'Chegaram e já cortam madeira. O ponto é nosso enquanto ficarem, mas outro senhor pode atacá-lo. Se quiser, chame-os de volta antes.',objetivo:'Acompanhe a coleta'},
     voltando:{rosto:'satisfeita',texto:'Os nossos estão voltando com o que conseguiram carregar.',objetivo:'Aguarde o retorno'},
     livre:{rosto:'neutra',texto:'Seguimos quando quiser. Eu guardo o lugar onde paramos.',objetivo:'Continue quando quiser'},
   } as Record<string,any>,
@@ -192,7 +193,7 @@ function storyMigrate(s:any){
 function validStory(x:any){
   const textos=(a:any)=>Array.isArray(a)&&a.every(v=>typeof v==='string')&&new Set(a).size===a.length
   return !!x&&x.versao===STORY_VERSAO&&typeof x.prologo==='boolean'&&STORY_ESTADOS.includes(x.tutorial)&&typeof x.premio==='boolean'&&textos(x.feitos)&&textos(x.capitulos)&&
-    (x.pacote===undefined||typeof x.pacote==='boolean')&&(x.semDicas===undefined||typeof x.semDicas==='boolean')
+    (x.pacote===undefined||typeof x.pacote==='boolean')&&(x.semDicas===undefined||typeof x.semDicas==='boolean')&&(x.conselhos===undefined||validConselhos(x.conselhos))
 }
 const storyDone=(s:any,feitos:string[],id:string)=>feitos.includes(id)||!!STORY_FEITO[id]?.(s)
 function storyMark(s:any,id:string){if(s.story&&!s.story.feitos.includes(id))s.story.feitos.push(id)}
@@ -227,7 +228,7 @@ function storyApoio(s:any,custo:number[]):any{
 }
 // Bosque seguro para a primeira marcha: o do início, se ainda estiver livre e perto; senão, o depósito livre mais próximo.
 function storyColeta(s:any){
-  const livre=(p:any)=>inRealm(p)&&!(s.used[String(p)]>s.t)&&tile(p).k>=0&&tile(p).k<4&&nodeStock(s,p,s.t)>=50
+  const livre=(p:any)=>inRealm(p)&&!(s.used[String(p)]>s.t)&&tile(p).k>=0&&tile(p).k<4&&nodeStock(s,p,s.t)>=50&&!pontoOcupado(s,p)
   const perto=(p:any)=>Math.hypot(p[0]-s.base[0],p[1]-s.base[1])
   if(livre(starterWood)&&perto(starterWood)<=12)return starterWood.slice()
   let melhor:any=null
@@ -255,7 +256,7 @@ function storyPassoEstado(s:any,p:any):any{
   if(p.tipo==='treinar')return treinar(Math.max(1,p.minimo-s.trained))
   // marcha
   const alvo=p.acao==='attack'?first:storyColeta(s),colunas=storyMarchas(s),minha=colunas.find((j:any)=>j.kind!=='back'&&(p.acao!=='attack'||same(j.p,first)))||colunas[0]
-  if(minha)return {estado:'andamento',chave:minha.kind==='back'?'voltando':'indo',alvo:'fila:'+minha.id,fim:minha.end}
+  if(minha)return {estado:'andamento',chave:minha.kind==='back'?'voltando':minha.kind==='hold'?'coletando':'indo',alvo:'fila:'+minha.id,fim:minha.end}
   const minimo=p.minimo||1
   if(sum(s.army)<minimo)return treinar(minimo-sum(s.army),'semTropa')
   return {estado:'pronto',alvo:'marcha:'+alvo.join(',')}
@@ -269,7 +270,7 @@ function storySituacao(s:any){
   const troca=(t:string)=>tratar(s,t.replace(/\{recurso\}/g,e.recurso||''))
   const cap=STORY.livro.find(c=>c.id===p.cap)!
   return {passo:p.id,tipo:p.tipo,indice:fim?storyPassos.length:n,total:STORY.passos.length,capitulo:{id:cap.id,numero:cap.numero,titulo:cap.titulo},
-    estado:e.estado,alvo:e.alvo,fim:e.fim,falta:e.falta,bloqueio:e.bloqueio,
+    estado:e.estado,chave:e.chave||'',alvo:e.alvo,fim:e.fim,falta:e.falta,bloqueio:e.bloqueio,
     rosto:apoio?.rosto||p.rosto,texto:troca(apoio?.texto||p.texto),objetivo:troca(apoio?.objetivo||p.objetivo),meta:p.objetivo}
 }
 // Diagnóstico para suporte e testes: passo, estado, alvo, dependências e motivo do bloqueio, sem dado pessoal.
@@ -317,6 +318,7 @@ function storyOrder(s:any,{op,id}:any){
     check(STORY.passos.some(p=>p.id===id&&p.tipo==='ver')||STORY.dicas.some(d=>d.id===id),'INVALID')
     storyMark(s,id)
   }
+  else if(op==='conselho')conselhoMarcar(s,id)
   else if(op==='dicas'){if(x.semDicas)delete x.semDicas;else x.semDicas=true}
   else if(op==='pular'){if(x.tutorial==='ativo'){x.tutorial='pulado';x.premio=true;vipConceder(s)}}
   else if(op==='retomar'){if(x.tutorial==='pulado')x.tutorial='ativo'}

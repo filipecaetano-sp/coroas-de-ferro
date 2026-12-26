@@ -9,7 +9,7 @@ const keys=['castelo','serraria','quartel','hospital','deposito','fazenda','pedr
 const between=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b))
 ;(async()=>{
 const textures=new Map(),hashes=new Set()
-for(const id of Object.keys(source).filter(id=>/^(arq_|castelo_|work_|works_|workfx_|demo_|motion_|citadel_|throne_|gate_|portao_|beacon_)/.test(id)||['Vale','realm_ground'].includes(id))){
+for(const id of Object.keys(source).filter(id=>/^(arq_|castelo_|work_|works_|workfx_|demo_|motion_|citadel_|throne_|salao_ruina|gate_|portao_|beacon_)/.test(id)||['Vale','realm_ground'].includes(id))){
   const bytes=Buffer.from(source[id].split(',')[1],'base64')
   const img=await loadImage(bytes);textures.set(id,img)
   if(manifest[id]){

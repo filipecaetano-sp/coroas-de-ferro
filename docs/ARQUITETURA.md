@@ -1,4 +1,4 @@
-# Arquitetura atual (0.64.0)
+# Arquitetura atual (0.65.0)
 
 ```
 index.html + menu.css
@@ -8,7 +8,7 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 ```
 
 ## Motor (`*.ts` → `core.js`)
-- `compile-core.cjs` concatena 32 arquivos e remove os tipos (Node 22.13+). Escopo único, sem módulos; a ordem importa.
+- `compile-core.cjs` concatena 34 arquivos e remove os tipos (Node 22.13+). Escopo único, sem módulos; a ordem importa.
 - Estado: um objeto por partida (jogador na raiz, 12 rivais em `bots`), com `t` como tempo do mundo.
 - `simulate(mundo, t)` processa eventos em ordem; ausência longa usa passos maiores (`RULES.mundo.recuperacao`).
 - Toda ação passa por `decide(estado, comando, respostaAnterior, privilegiado)`: idempotente por `commandId`, versão esperada e
@@ -18,7 +18,17 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
   próximo passo a partir do estado) e `jornada.ts` (missões, proteção, `resumoAusencia`, ajuda). Todas passam por `decide()`, então o
   servidor pode usá-las sem mudança. Dado privado fica só em `s.perfil.privado` e nunca sai em `perfilPublico()`.
 
+- **Coleta e disputa** (`coleta.ts`): `coletaPrevia` (antes de enviar), `coletaEstado` (em curso), `disputaPonto` (chegada de ataque ou batedor) e `botPonto` (rivais).
+  Tudo é função do estado e do tempo do mundo, resolvido uma vez em `simulate`; as telas (`coleta-ui.js`) só leem.
+- **Conselheiro** (`conselheiro.ts`): `conselhosAgora(s)` devolve o que vale dizer agora, com tema, alvo e descanso. `story-ui.js` mostra o ícone e o balão.
+- **Requisitos do castelo:** tabela em `RULES.castelo.requisitos`, lida só por `castleNeeds` (`economy.ts`); tela em `requisitos-ui.js`.
+- **Conclusão grátis:** `freeState` e `freeMotivo` (`catalog.ts`) decidem por fila a partir de `RULES.gratis.filas`.
+
 ## Desenho
+- **Etapas da cidade (0.65.0):** `ETAPAS_CIDADE` (`cidade.js`) liga o nível do castelo a uma aparência: até 3 fortaleza abandonada, até 7 primeiros reparos, até 10 pedra
+  refeita, depois a cidade restaurada (os ladrilhos de sempre). `cityFundo` usa `cidade_e{etapa}_{linha}_{coluna}` quando existe e cai no ladrilho final quando não. A etapa
+  também escolhe decoração, fogos, panos, fonte, guardas e rondas. É só desenho: lotes, toque, profundidade e save são os mesmos.
+- **Mover construção** (`placement.js`): o gesto começa em `ui.js` (toque longo) e segue em `arrastoIniciar`, `arrastoMover` e `arrastoSoltar`; a gravação continua no comando `relocate`.
 - `art.js`: câmera (`CITY_CAMERA`), laço de quadros, cena guardada com folga. `cidade.js`: ladrilhos, lotes, profundidade, chama,
   panos, água, guardas e rondas. `vida.js`: fumaça, brasas, copas, folhas e ofícios. `ambience.js`: população e carroças. `realm-render.js` e
   `region.js`: mapa do reino.
@@ -33,6 +43,10 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 - `heraldica.js`: tinge símbolo, escudo e estandarte uma vez por combinação e guarda a tela pronta; o quadro só copia a imagem.
   `panosDaCidade()` refaz a folha de panos apenas quando o brasão muda.
 - Arte é decodificada sob demanda; na economia de energia as animações param.
+
+## Áudio
+- `assets/sons/montar.py` mistura as fontes e grava `sons-dados.js` (30 sons em Opus, cerca de 450 KB) e `CREDITOS.md`. `sons.js` toca: `tocar(id)`, `somOrdem` (som de cada comando aceito),
+  ambiente em laço (vento, água e fogo conforme a câmera) e volumes (`fx`, `amb`, `music`, `mudo` em `localStorage`). Nada soa antes do primeiro toque.
 
 ## Telas do início
 - `story-ui.js` lê `storySituacao`, acha o alvo na tela (`alvoNaTela`) e desenha o cartão; não guarda progresso próprio.
@@ -56,4 +70,5 @@ Formato e migrações em `SAVES.md`. `entities.ts` divide a partida em entidades
 Só é necessária para mudar a cidade: o resultado (`frames/`, `plano.ts`, `cidade-fx.js`) está versionado.
 Construções: `assets/arquitetura/blender/{produtivos,principais,canteiro,interface}.py` desenham as peças, `emissores.py` marca chaminés e fogos, e
 `acabamento.py` recorta e gera `arquitetura-geom.js`. Luz e copas: `assets/cidade/luz.py` (depois de `acabamento.py` da cidade).
+Etapas da cidade: `cenario.py` com `etapas.py` (estado 0, 1 e 2; cerca de 20 min cada) → `etapas-ladrilhos.py`; salão entre ruínas em `assets/fortaleza/ruina.py`.
 Etapas de obra: `assets/arquitetura/blender/obras.py` + `assets/arquitetura/acabamento.py` e `assets/construcao/compor-obras.py`.

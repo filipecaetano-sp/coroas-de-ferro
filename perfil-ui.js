@@ -74,7 +74,7 @@ function brasaoEditor(b,aba,fn,fnAba){
 let rascunho=null
 function brasaoUI(){rascunho={aba:'simbolo',brasao:{...s.perfil.brasao}};show(()=>['Brasão e estandarte','<div data-rascunho>'+brasaoEditor(rascunho.brasao,rascunho.aba,'brasaoCampo','brasaoAba')+'</div>'+go('Hastear este brasão','brasaoSalvar()')+btn('Restaurar brasão inicial',"perfilPadrao('brasao')")])}
 function brasaoAba(k){rascunho.aba=k;render()}
-function brasaoCampo(campo,id){rascunho.brasao[campo]=id;sound([420]);render()}
+function brasaoCampo(campo,id){rascunho.brasao[campo]=id;tocar('toque');render()}
 async function perfilSalvar(campos,aviso){
   if(!await cmd('perfil',{op:'editar',...campos}))return false
   toast(aviso);return true
@@ -92,6 +92,8 @@ async function perfilPadrao(grupo){
 function rostosHtml(personagem,retrato,fn){
   return '<div class="rg-rostos" role="listbox" aria-label="Rosto">'+PERFIL.retratos.filter(r=>r.personagem===personagem).map(r=>'<button type="button" role="option" aria-selected="'+(r.id===retrato)+'" class="peca'+(r.id===retrato?' ativa':'')+'" aria-label="'+esc(r.nome)+'" onclick="'+fn+"('"+r.id+"')\">"+portrait(r.arte,'')+'</button>').join('')+'</div>'
 }
+// Ordem única da escolha de personagem: Governador à esquerda, Governadora à direita.
+const GOVERNANTES=[['m','Governador'],['f','Governadora']]
 const escolhaHtml=(rotulo,opcoes,atual,fn)=>'<div class="escolha" role="radiogroup" aria-label="'+esc(rotulo)+'">'+opcoes.map(([id,n])=>'<button type="button" role="radio" aria-checked="'+(id===atual)+'" class="peca'+(id===atual?' ativa':'')+'" onclick="'+fn+"('"+id+"')\">"+n+'</button>').join('')+'</div>'
 const campoNome=(id,rotulo,valor,campo,fn)=>'<label class="campo" for="'+id+'"><span>'+rotulo+'</span><input id="'+id+'" data-campo="'+campo+'" type="text" maxlength="'+(PERFIL_LIMITES[campo][1]+4)+'" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="'+esc(valor)+'" oninput="'+fn+'(this)" aria-describedby="'+id+'Erro"><small id="'+id+'Erro" class="erro" role="status"></small></label>'
 const nomeErro=(valor,campo)=>{const m=nomeRecusado(valor,campo);return m?m==='curto'?'Use pelo menos '+PERFIL_LIMITES[campo][0]+' letras.':NOME_MOTIVO[m]:''}
@@ -101,11 +103,11 @@ function campoConferir(input){
 }
 function identidadeUI(){
   const p=s.perfil
-  rascunho={nome:p.nome,reino:s.cityName||'Valedouro',personagem:p.personagem,tratamento:p.tratamento||p.personagem,retrato:p.retrato,descricao:p.descricao}
+  rascunho={nome:p.nome,reino:s.cityName||'Valedouro',personagem:p.personagem,retrato:p.retrato,descricao:p.descricao}
   show(()=>{
     const r=rascunho,social=perfilSocial(p)
-    return ['Nome, rosto e reino','<div data-rascunho class="id-form"><div class="id-topo">'+retratoMoldura(perfilItem('retratos',r.retrato).arte,p.moldura,'pf-retrato')+'<div>'+escolhaHtml('Personagem',[['f','Governadora'],['m','Governador']],r.personagem,'identidadePersonagem')+
-      '<small class="nota">Como Sir Aldric fala com você</small>'+escolhaHtml('Tratamento',[['f','Minha senhora'],['m','Meu senhor']],r.tratamento,'identidadeTratamento')+'</div></div>'+
+    return ['Nome, rosto e reino','<div data-rascunho class="id-form"><div class="id-topo">'+retratoMoldura(perfilItem('retratos',r.retrato).arte,p.moldura,'pf-retrato')+'<div>'+escolhaHtml('Personagem',GOVERNANTES,r.personagem,'identidadePersonagem')+
+      '<small class="nota">'+(r.personagem==='f'?'Sir Aldric a chamará de minha senhora.':'Sir Aldric o chamará de meu senhor.')+'</small></div></div>'+
       rostosHtml(r.personagem,r.retrato,'identidadeRosto')+
       campoNome('idNome','Nome do governante',r.nome,'nome','identidadeTexto')+campoNome('idReino','Nome do reino',r.reino,'reino','identidadeTexto')+
       (social?'<label class="campo" for="idDescricao"><span>Descrição pública (opcional)</span><textarea id="idDescricao" data-campo="descricao" rows="2" maxlength="'+PERFIL_LIMITES.descricao+'" oninput="rascunho.descricao=this.value">'+esc(r.descricao)+'</textarea><small class="nota">Até '+PERFIL_LIMITES.descricao+' letras. Não coloque contatos nem dados pessoais.</small></label>':
@@ -115,13 +117,12 @@ function identidadeUI(){
 }
 function identidadeTexto(input){rascunho[input.dataset.campo]=input.value;campoConferir(input)}
 function identidadePersonagem(v){rascunho.personagem=v;rascunho.retrato=PERFIL.retratos.find(r=>r.personagem===v).id;render()}
-function identidadeTratamento(v){rascunho.tratamento=v;render()}
-function identidadeRosto(id){rascunho.retrato=id;sound([420]);render()}
+function identidadeRosto(id){rascunho.retrato=id;tocar('toque');render()}
 async function identidadeSalvar(){
   const r=rascunho,ruim=[...aside.querySelectorAll('input[data-campo]')].find(i=>!campoConferir(i))
   if(ruim){const c=ruim.dataset.campo;ruim.focus();ruim.parentElement.querySelector('.erro').textContent=nomeErro(ruim.value,c);return}
   if(perfilSocial(s.perfil)&&descricaoRecusada(r.descricao))return toast('A descrição não pode ter contatos, links ou palavras ofensivas.')
-  const d={nome:r.nome,reino:r.reino,personagem:r.personagem,tratamento:r.tratamento,retrato:r.retrato};if(perfilSocial(s.perfil))d.descricao=r.descricao
+  const d={nome:r.nome,reino:r.reino,personagem:r.personagem,retrato:r.retrato};if(perfilSocial(s.perfil))d.descricao=r.descricao
   if(await perfilSalvar(d,'Identidade atualizada'))prev()
 }
 

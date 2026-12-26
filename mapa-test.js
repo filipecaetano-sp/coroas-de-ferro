@@ -20,6 +20,6 @@ A.equal(territoryBonus(w,s,camp),1);s.estates.lands.push({p:[camp[0]+3,camp[1]],
 A.equal(territoryBonus(w,s,camp),1+RULES.mapa.bonusColeta)
 const aliado=w.bots[2],inimigo=w.bots[1]
 A.equal(territoryBonus(w,aliado,camp),1+RULES.mapa.bonusColeta);A.equal(territoryBonus(w,inimigo,camp),1)
-A.ok(gatheringSeconds(s,2000,1.15)<gatheringSeconds(s,2000))
+{const ritmo=()=>coletaRitmo(w,s,camp,[40,0,0,0]).porSegundo,com=ritmo();s.estates.lands.pop();A.ok(com>ritmo())}
 console.log('mapa OK')
 }

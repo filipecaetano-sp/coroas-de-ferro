@@ -149,10 +149,12 @@ function levelCost(t,l){
   return {cost:livre?[0,0,0,0]:[n('w'),n('f'),n('p'),n('m')],sec:Math.max(2,Math.round(d.t.v[l]*ramp(BALANCE.time,l))),
     confirmed:!(t>=9&&t<=11)&&['w','f','p','m'].every(c=>!d[c].v[l]||d[c].ok[l]),timeConfirmed:!(t>=9&&t<=11)&&!!d.t.ok[l]}
 }
-// Requisitos do castelo: muralha do nível anterior + estrutura de apoio quando há fonte.
-const CASTLE_NEEDS={4:[1,3],6:[4,4],7:[2,6],8:[8,7],9:[16,8],10:[4,9],16:[7,15],17:[6,16],21:[1,20]}
+// Requisitos do castelo: tabela própria em RULES.castelo.requisitos (o servidor pode trocá-la sem mexer no motor).
+const TIPO_POR_CHAVE:any={castelo:0,serraria:1,quartel:2,hospital:3,armazem:4,fazenda:5,pedreira:6,mina:7,academia:8,arqueiros:9,estabulo:10,oficina:11,muralha:12,farol:13,embaixada:14,praca:15,tenda:TENDA,
+  mercado:MERCADO,salao:SALAO,ferraria:FERRARIA,taverna:TAVERNA,poco:POCO}
+const castleNeeds=(l):number[][]=>Object.entries((RULES.castelo.requisitos as any)[l]||{}).map(([k,n])=>[TIPO_POR_CHAVE[k],n as number])
 function typeRequirements(t,l){
-  if(t===0)return l<2?[]:[[12,l-1],...(CASTLE_NEEDS[l]?[CASTLE_NEEDS[l]]:[])]
+  if(t===0)return castleNeeds(l)
   const req=[[0,l]]
   if(t===3&&l>1)req.push([16,l])   // hospital exige tenda do mesmo nível
   if(t===13&&l>1)req.push([5,l])   // torre de vigia exige fazenda do mesmo nível

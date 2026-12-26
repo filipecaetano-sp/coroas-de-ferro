@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.64.0**, versionCode **67**.
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.65.0**, versionCode **68**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -50,6 +50,12 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Arte de prédios | `catalogo-arte.js` (fonte única: estágios, etapas de obra, âncora, escala); castelo, muralha e farol em `sprites.js`; fontes Blender em `assets/arquitetura/blender`; `arte-fora.cjs` |
 | Vida e luz da cidade | `vida.js` (fumaça, brasas, copas, folhas, ofícios; níveis em `VIDA`), `assets/cidade/luz.py` → ladrilhos e `cidade-copas.js` |
 | Onde a construção nova entra | `lotes.ts` (`URBANISMO`, `clusterScore`, `suggestParcel`); nunca move o que já existe |
+| Etapas da cidade (ruína → restaurada) | `ETAPAS_CIDADE`/`cityStage` em `cidade.js`; ladrilhos `cidade_e{0,1,2}_*` de `assets/cidade/etapas.py` + `etapas-ladrilhos.py`; salão em ruínas `assets/fortaleza/ruina.py` |
+| Mover construção (toque longo) | `placement.js` (grade e gesto), comando `relocate` |
+| Coleta com permanência e disputa de pontos | `coleta.ts` (regras em `RULES.coleta`), `coleta-ui.js` |
+| Requisitos do castelo | `RULES.castelo.requisitos` → `castleNeeds` (`economy.ts`), `requisitos-ui.js` |
+| Conselhos de Sir Aldric | `conselheiro.ts` (o que dizer e quando), balão em `story-ui.js` |
+| Sons | `sons.js` (toca), `sons-dados.js` (gerado), `assets/sons/montar.py` + `catalogo.json` (licença de cada arquivo) |
 | Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js` |
 | Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` (variáveis do sistema visual no `:root` final), `fontes.css`; confirmação sempre por `perguntar`/`pedirCmd`, nunca `confirm()` |
 | Perfil, heráldica, estilos, privacidade | `perfil.ts` (catálogo e regras), `perfil-ui.js`, `registro-ui.js`, `heraldica.js` (cache de brasões), `ferramentas/arte-identidade.py` → `assets/identidade` |
@@ -83,5 +89,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.64.0.md` · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.65.0.md` · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

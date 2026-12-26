@@ -39,7 +39,7 @@ function selectBuilding(i){
   const [x,y]=buildingSpot(s,i),[sx,sy]=screen(x,y)
   // Traz para dentro da área livre quando está perto da borda ou atrás do HUD.
   if(sx<110||sx>W-110||sy<230||sy>H-250)glideTo(x,y+Math.min(60,40/z))
-  sound([360])
+  tocar('pagina')
 }
 let focusRing=-1
 function drawRing(novo=false){

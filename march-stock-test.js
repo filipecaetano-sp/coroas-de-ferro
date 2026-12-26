@@ -15,11 +15,11 @@ for(let semente=0;semente<25;semente++){
   let colhido=0
   const antes=[w,w.bots[0],w.bots[1]].map(b=>b.army[0]+sum(b.jobs.filter(j=>j.p).flatMap(j=>j.a))/1)
   const _back=back
-  back=function(s,j,ms){if(j.action==='gather'&&same(j.p,p))colhido+=j.loot[k];return _back(s,j,ms)}
+  back=function(s,j,ms){if(j.action==='gather'&&same(j.p,p)){colhido+=j.loot[k]
+    // Em qualquer instante, o total retirado nunca passa do estoque inicial mais o que voltou a crescer até ali.
+    ok(colhido<=estoque+Math.ceil(nodeCapacity(p)*(s.t-semente*3600000)/WORLD.regenMs),'retirado acima do estoque: '+colhido+' de '+estoque)}return _back(s,j,ms)}
   for(let h=1;h<=48;h++){simulate(w,semente*3600000+h*600000);ok(valid(w),'inválido')}
   back=_back
-  // a regeneração do ponto permite só o que voltou a crescer no período
-  ok(colhido<=estoque*1.5+1,'retirado acima do estoque: '+colhido+' de '+estoque)
   ok(nodeStock(w,p,w.t)>=0,'estoque negativo')
 }
 for(const [a,d,traps] of [[[1e6,1e6,1e6,1e6],[1e6,1e6,1e6,1e6],1e6],[[1,0,0,0],[0,0,0,1e6],0],[[0,0,0,0],[5,0,0,0],0],[[100,0,0,0],[0,0,0,0],0],[[0,3,0,0],[0,0,0,0],1e9]]){

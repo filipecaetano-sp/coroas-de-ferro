@@ -29,7 +29,7 @@ ataques ao mesmo alvo, não mira o jogador ausente há mais de 1 dia.
 ## Marchas
 - Vagas: 1 + pesquisa de logística, máximo 3. Capacidade: 40×castelo + 220×praça + 8×praça².
 - Tempo: peso da rota ÷ velocidade da tropa mais lenta, reduzido por aliança e logística.
-- Retorno só antes de chegar (ou durante coleta). Custos de fila cancelada voltam pela taxa de reembolso, uma vez.
+- Retorno só antes de chegar (ou durante a coleta, com o que já foi colhido). Custos de fila cancelada voltam pela taxa de reembolso, uma vez.
 - Tropas em marcha contam na capacidade do exército e nunca ficam em duas marchas.
 
 ## Economia
@@ -166,3 +166,43 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
   acampamentos não a removem; sacar ou entrar em ataque conjunto remove. Quem está num ataque conjunto não ativa escudo.
 - `BESTIARIO` (`story.ts`): dados de orcs e feras para PvE futuro, ainda sem jogabilidade.
 
+## Coleta com permanência e disputa de pontos (0.65.0, regras 2026-12-26.1; `RULES.coleta`, `coleta.ts`)
+Do gênero só está confirmado que a marcha tem limite de carga e que quem chega a um ponto ocupado dá meia-volta (`REFERENCIAS.md`). Os números e a regra de disputa são de Coroas.
+
+- **Fluxo:** ponto e tropa → marcha → a tropa fica no ponto → volta quando a carga enche, o ponto esgota ou o jogador chama. Um exército por ponto.
+- **Ritmo:** cada soldado trabalha a uma velocidade própria (infantaria 0,05, arqueiro 0,04, cavalaria 0,03 e catapulta 0,02 por segundo). O ponto tem frentes de
+  trabalho limitadas (1,5 mais 0,6 por nível do ponto, por segundo): acima disso, mais gente só aumenta a carga. Logística, castelo acima do 10, comandante e
+  território aliado somam. Poder de batalha não entra na conta.
+- **Carga:** a de cada tropa (cavalaria e cerco carregam mais). Mínimo de 15 s no ponto; até o castelo 2 a permanência é de no máximo 40 s e até o 4, 150 s.
+- **Tropa no ponto** não defende a cidade, não treina e não sai em outra marcha. Ela é a mesma contagem do exército: sai da cidade e só volta com o retorno.
+- **Estoque:** o que a tropa vai colher é reservado ao chegar. Voltar antes devolve ao ponto o que não foi colhido.
+- **Ponto ocupado:** quem vai coletar volta sem carga e recebe carta. Quem quiser disputar escolhe Atacar.
+- **Disputa:** combate normal, sem muralha nem torres. Se o atacante vence, ocupa o ponto e colhe com a carga que lhe sobra; pode tomar até metade do que o defensor tinha
+  colhido. Os sobreviventes do defensor voltam com o resto que ainda conseguem carregar; o que não cabe volta para o ponto. Se o defensor vence, continua colhendo
+  com quem sobrou, e a carga cai junto com a tropa.
+- **Baixas:** mortos e feridos pela regra de campo; feridos de quem volta entram no hospital ao chegar, dentro dos leitos.
+- **Quem pode:** aliado e reino com pacto não atacam. Reino em proteção de iniciante tem a tropa poupada, contra qualquer atacante. Escudo e trégua protegem a cidade,
+  não a tropa fora dela; atacar com escudo ativo pede confirmação e o derruba.
+- **Cartas:** as duas partes recebem relatório, inclusive o defensor que venceu. Data, local, resultado e baixas próprias aparecem sempre. Tropa, comandante e origem do
+  adversário dependem do farol de quem foi atacado (ou da espionagem de quem ataca), nas mesmas faixas do farol.
+- **Rivais:** saem para atacar pontos com as mesmas funções, supondo a guarda pelo nível do castelo (não enxergam a tropa real). Ataque a caminho aparece no farol.
+
+## Requisitos do castelo (0.65.0; `RULES.castelo.requisitos`)
+Cada nível pede uma ou duas construções (três no 40), e elas mudam ao longo da subida; a tabela completa está em `TABELAS.md`. A muralha acompanha os níveis pares e as outras
+se revezam. Os níveis 17 a 19 (mina, muralha e embaixada) coincidem com o que as fontes de fãs confirmam do Clash of Kings; o resto é próprio.
+
+- Nada exige nível maior que o do castelo atual, nem construção ainda bloqueada ou sem lote (`requisitos-test.js`, do 2 ao 40).
+- Castelo já conquistado nunca é rebaixado nem travado: a exigência vale só para o próximo nível.
+- A tela do castelo mostra a exigência, o nível atual e o próximo passo de cada uma; "Ver o plano dos próximos níveis" antecipa custo, tempo e o que cada nível libera.
+
+## Conclusão grátis por fila (0.65.0; `RULES.gratis.filas`, `freeState`)
+Construção e pesquisa usam o tempo do nível VIP, que não vence. **Treinamento** usa o mesmo tempo, mas só com a **ativação VIP em vigor**. Vale por fila: conclui aquela fila, uma vez.
+Fora do direito, a tela diz por quê (`freeMotivo`): falta tempo, ou o VIP não está ativo.
+
+## Sir Aldric depois do tutorial (0.65.0; `conselheiro.ts`)
+Ícone no canto inferior esquerdo e balões de até 16 s, que podem ser fechados, ignorados ou desligados. Os conselhos saem do estado real do reino e só do que o jogador pode
+saber; nenhum é inventado. Cada tema tem descanso próprio, e as lembranças sobre o reino aparecem uma vez. O tratamento ("meu senhor" ou "minha senhora") segue o personagem escolhido.
+
+## Mover construções (0.65.0)
+Segurar o dedo (ou o botão do mouse) por 0,45 s sobre a construção abre a grade: livre, ocupado, bloqueado e outro uso. Arrastar escolhe, soltar mantém, Confirmar grava. Lugar que
+não serve volta ao lote anterior. Castelo e muralha são fixos; construção em obra espera a obra. Nenhuma outra construção é movida.

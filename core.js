@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-25.4';
+const RULES_VERSION = '2026-12-26.1';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -352,11 +352,213 @@ const RULES = deepFreeze({
         ]
     },
     gratis: {
-        tipos: [
-            'build',
-            'tech'
+        segundosBase: 300,
+        filas: {
+            build: {
+                vip: 'nivel',
+                fator: 1
+            },
+            tech: {
+                vip: 'nivel',
+                fator: 1
+            },
+            train: {
+                vip: 'ativo',
+                fator: 1
+            }
+        }
+    },
+    coleta: {
+        porTropa: [
+            .05,
+            .04,
+            .03,
+            .02
         ],
-        segundosBase: 300
+        tetoBase: 1.5,
+        tetoPorNivel: .6,
+        logistica: .15,
+        castelo: .03,
+        minimoSeg: 15,
+        inicio: [
+            {
+                ate: 2,
+                maximo: 40
+            },
+            {
+                ate: 4,
+                maximo: 150
+            }
+        ],
+        disputa: {
+            saque: .5,
+            protegeIniciante: true,
+            protegeEscudo: false,
+            vencedorColhe: true
+        },
+        ia: {
+            parcela: .5,
+            guardaPorCastelo: 20,
+            perdaMaxima: .35,
+            alcance: 12
+        }
+    },
+    castelo: {
+        requisitos: {
+            2: {
+                muralha: 1
+            },
+            3: {
+                serraria: 2
+            },
+            4: {
+                muralha: 3
+            },
+            5: {
+                armazem: 4,
+                quartel: 2
+            },
+            6: {
+                muralha: 5
+            },
+            7: {
+                academia: 5,
+                fazenda: 6
+            },
+            8: {
+                muralha: 7,
+                hospital: 4
+            },
+            9: {
+                tenda: 7,
+                quartel: 6
+            },
+            10: {
+                muralha: 9,
+                armazem: 9
+            },
+            11: {
+                academia: 9,
+                embaixada: 7
+            },
+            12: {
+                muralha: 11,
+                arqueiros: 9
+            },
+            13: {
+                estabulo: 10,
+                fazenda: 11
+            },
+            14: {
+                muralha: 13,
+                pedreira: 11
+            },
+            15: {
+                hospital: 12,
+                armazem: 13
+            },
+            16: {
+                muralha: 15,
+                academia: 14
+            },
+            17: {
+                mina: 16,
+                tenda: 14
+            },
+            18: {
+                muralha: 17,
+                quartel: 15
+            },
+            19: {
+                embaixada: 18,
+                serraria: 16
+            },
+            20: {
+                muralha: 19,
+                academia: 17
+            },
+            21: {
+                pedreira: 20,
+                salao: 15
+            },
+            22: {
+                muralha: 21,
+                hospital: 18
+            },
+            23: {
+                arqueiros: 19,
+                armazem: 21
+            },
+            24: {
+                muralha: 23,
+                mina: 21
+            },
+            25: {
+                academia: 22,
+                estabulo: 20
+            },
+            26: {
+                muralha: 25,
+                tenda: 23
+            },
+            27: {
+                praca: 20,
+                fazenda: 25
+            },
+            28: {
+                muralha: 27,
+                oficina: 21
+            },
+            29: {
+                embaixada: 24,
+                pedreira: 26
+            },
+            30: {
+                muralha: 29,
+                academia: 26
+            },
+            31: {
+                quartel: 28,
+                mina: 26
+            },
+            32: {
+                muralha: 31,
+                armazem: 29
+            },
+            33: {
+                hospital: 28,
+                salao: 22
+            },
+            34: {
+                muralha: 33,
+                farol: 27
+            },
+            35: {
+                academia: 31,
+                serraria: 31
+            },
+            36: {
+                muralha: 35,
+                arqueiros: 30
+            },
+            37: {
+                praca: 28,
+                mina: 32
+            },
+            38: {
+                muralha: 37,
+                estabulo: 31
+            },
+            39: {
+                embaixada: 32,
+                tenda: 33
+            },
+            40: {
+                muralha: 39,
+                academia: 35,
+                armazem: 36
+            }
+        }
     },
     vip: {
         ativacaoInicialDias: 30,
@@ -1140,12 +1342,24 @@ costs.forEach((c, i)=>{
 });
 const FREE_SECONDS = RULES.gratis.segundosBase;
 function freeState(s, j) {
-    const elegivel = !!j && RULES.gratis.tipos.includes(j.kind) && j.start <= s.t && j.end > s.t;
+    const r = j && RULES.gratis.filas[j.kind], limite = Math.round(vipGratis(s) * (r ? r.fator : 1)) * 1000;
+    const elegivel = !!r && j.start <= s.t && j.end > s.t && (r.vip !== 'ativo' || vipAtivo(s));
     return {
         elegivel,
-        limite: vipGratis(s) * 1000,
-        faltam: elegivel ? Math.max(0, j.end - s.t - vipGratis(s) * 1000) : null
+        limite,
+        faltam: elegivel ? Math.max(0, j.end - s.t - limite) : null
     };
+}
+function freeMotivo(s, j) {
+    const r = j && RULES.gratis.filas[j.kind], e = freeState(s, j), min = (n)=>{
+        const m = Math.floor(n / 60000), g = Math.ceil(n % 60000 / 1000);
+        return m ? m + ' min' + (g ? ' ' + g + ' s' : '') : g + ' s';
+    };
+    if (!r) return 'Esta fila não tem conclusão grátis.';
+    if (r.vip === 'ativo' && !vipAtivo(s)) return 'Com o VIP ativo, este treino termina de graça quando faltarem ' + min(e.limite) + '.';
+    if (!e.elegivel) return '';
+    const base = r.vip === 'ativo' ? 'benefício do VIP ativo' : vipNivel(s) ? 'seu nível VIP' : 'regra do reino';
+    return e.faltam ? 'Grátis em ' + min(e.faltam) + ': vale quando faltarem ' + min(e.limite) + ' (' + base + ').' : 'Pronto para concluir de graça (' + base + ').';
 }
 function freeFinish(s, j) {
     return freeState(s, j).faltam === 0;
@@ -2528,54 +2742,36 @@ function levelCost(t, l) {
         timeConfirmed: !(t >= 9 && t <= 11) && !!d.t.ok[l]
     };
 }
-const CASTLE_NEEDS = {
-    4: [
-        1,
-        3
-    ],
-    6: [
-        4,
-        4
-    ],
-    7: [
-        2,
-        6
-    ],
-    8: [
-        8,
-        7
-    ],
-    9: [
-        16,
-        8
-    ],
-    10: [
-        4,
-        9
-    ],
-    16: [
-        7,
-        15
-    ],
-    17: [
-        6,
-        16
-    ],
-    21: [
-        1,
-        20
-    ]
+const TIPO_POR_CHAVE = {
+    castelo: 0,
+    serraria: 1,
+    quartel: 2,
+    hospital: 3,
+    armazem: 4,
+    fazenda: 5,
+    pedreira: 6,
+    mina: 7,
+    academia: 8,
+    arqueiros: 9,
+    estabulo: 10,
+    oficina: 11,
+    muralha: 12,
+    farol: 13,
+    embaixada: 14,
+    praca: 15,
+    tenda: TENDA,
+    mercado: MERCADO,
+    salao: SALAO,
+    ferraria: FERRARIA,
+    taverna: TAVERNA,
+    poco: POCO
 };
+const castleNeeds = (l)=>Object.entries(RULES.castelo.requisitos[l] || {}).map(([k, n])=>[
+            TIPO_POR_CHAVE[k],
+            n
+        ]);
 function typeRequirements(t, l) {
-    if (t === 0) return l < 2 ? [] : [
-        [
-            12,
-            l - 1
-        ],
-        ...CASTLE_NEEDS[l] ? [
-            CASTLE_NEEDS[l]
-        ] : []
-    ];
+    if (t === 0) return castleNeeds(l);
     const req = [
         [
             0,
@@ -8620,16 +8816,6 @@ function botMarchArmy(b, fraction) {
     }
     return a;
 }
-function gatheringSeconds(s, n, territorio = 1) {
-    return s.levels[0] < 5 || n <= 0 ? 0 : Math.min(600, Math.max(10, Math.ceil(n / ((5 + Math.max(0, s.tech[0] - 2) * 2) * (1 + gearBonus(s, 3)) * territorio))));
-}
-function gatheringAmount(s, p, j) {
-    return Math.min(cargo(s, j), Math.round(tile(p).l * 160 * (1 + Math.max(0, s.levels[0] - 10) * .10)));
-}
-function gatheredSoFar(j, t) {
-    const fraction = Math.max(0, Math.min(1, (t - j.start) / Math.max(1, j.end - j.start)));
-    return j.loot.map((n)=>Math.floor(n * fraction));
-}
 const WORLD = {
     nodeVisits: RULES.mundo.visitasPorPonto,
     regenMs: RULES.mundo.regeneracaoMs
@@ -10715,6 +10901,350 @@ function territoryBonus(w, s, p) {
     const perto = (g)=>g.estates.lands.some((l)=>Math.hypot(l.p[0] - p[0], l.p[1] - p[1]) <= RULES.mapa.raioTerritorio);
     return governors(w).some((g)=>(g === s || allied(s, g)) && perto(g)) ? 1 + RULES.mapa.bonusColeta : 1;
 }
+const COLETA = RULES.coleta;
+function coletaRitmo(w, s, p, a) {
+    const frente = a.reduce((n, v, u)=>n + v * COLETA.porTropa[u], 0), teto = COLETA.tetoBase + COLETA.tetoPorNivel * tile(p).l;
+    const bonus = (1 + COLETA.logistica * logisticsExtra(s.tech[0])) * (1 + COLETA.castelo * Math.max(0, s.levels[0] - 10)) * (1 + gearBonus(s, 3)) * territoryBonus(w, s, p);
+    return {
+        porSegundo: Math.min(frente, teto) * bonus,
+        lotado: frente >= teto,
+        bonus
+    };
+}
+function coletaSegundos(w, s, p, a, quantidade) {
+    const r = coletaRitmo(w, s, p, a).porSegundo;
+    if (quantidade <= 0 || r <= 0) return 0;
+    const inicio = COLETA.inicio.find((f)=>s.levels[0] <= f.ate), t = Math.max(COLETA.minimoSeg, Math.ceil(quantidade / r));
+    return inicio ? Math.min(inicio.maximo, t) : t;
+}
+function coletaPrevia(w, s, p, a, q) {
+    const capacidade = cargo(s, {
+        a,
+        q
+    }), estoque = nodeStock(w, p, s.t), quantidade = Math.min(capacidade, estoque), segundos = coletaSegundos(w, s, p, a, quantidade), ritmo = coletaRitmo(w, s, p, a);
+    return {
+        recurso: tile(p).k,
+        capacidade,
+        estoque,
+        quantidade,
+        segundos,
+        lotado: ritmo.lotado,
+        bonus: ritmo.bonus,
+        porHora: segundos ? Math.round(quantidade / segundos * 3600) : 0,
+        limite: capacidade <= estoque ? 'carga' : 'ponto'
+    };
+}
+function pontoOcupado(w, p) {
+    for (const b of governors(w))for (const j of b.jobs)if (j.kind === 'hold' && j.action === 'gather' && same(j.p, p)) return {
+        b,
+        j
+    };
+    return null;
+}
+function gatheredSoFar(j, t) {
+    const f = Math.max(0, Math.min(1, (t - j.start) / Math.max(1, j.end - j.start))), base = j.colhido || 0;
+    return j.loot.map((n)=>n ? Math.floor(Math.min(n, base) + Math.max(0, n - base) * f) : 0);
+}
+function coletaEstado(s, j) {
+    const colhido = sum(gatheredSoFar(j, s.t)), meta = sum(j.loot), k = j.loot.findIndex((n)=>n > 0), falta = Math.max(0, j.end - s.t);
+    return {
+        recurso: k < 0 ? tile(j.p).k : k,
+        colhido,
+        meta,
+        capacidade: cargo(s, j),
+        saque: j.saque || 0,
+        tropas: sum(j.a),
+        porHora: falta ? Math.round((meta - colhido) / falta * 3600000) : 0,
+        fim: j.end,
+        falta,
+        limite: j.limite || 'carga'
+    };
+}
+function iniciarColeta(w, s, j, ms, saque = 0) {
+    const k = tile(j.p).k, estoque = nodeStock(w, j.p, s.t), livre = Math.max(0, cargo(s, j) - saque), n = Math.min(livre, estoque);
+    if (n < 1) return false;
+    drawNode(w, j.p, n, s.t);
+    j.loot = zero();
+    j.loot[k] = n;
+    j.colhido = 0;
+    j.limite = livre <= estoque ? 'carga' : 'ponto';
+    if (saque) j.saque = saque;
+    j.kind = 'hold';
+    j.duration = ms;
+    j.start = s.t;
+    j.end = s.t + coletaSegundos(w, s, j.p, j.a, n) * 1000;
+    delete j.motionAt;
+    delete j.motionFraction;
+    delete j.travelDuration;
+    w.used[String(j.p)] = j.end;
+    s.jobs.push(j);
+    return true;
+}
+function fecharColeta(w, s, j, colhido) {
+    const k = tile(j.p).k, retirado = j.loot[k] || 0, leva = Math.min(colhido, Math.max(0, cargo(s, j) - (j.saque || 0)));
+    if (retirado > leva) drawNode(w, j.p, leva - retirado, s.t);
+    j.loot = zero();
+    j.loot[k] = leva + (j.saque || 0);
+    delete j.saque;
+    delete j.colhido;
+    delete w.used[String(j.p)];
+    return leva;
+}
+function disputaBloqueio(w, s, b) {
+    if (b === s || allied(s, b)) return 'ALLIED';
+    if (pact(s, b, w.t)) return 'TREATY';
+    if (COLETA.disputa.protegeIniciante && newcomer(b, s.t)) return 'NEWCOMER';
+    if (COLETA.disputa.protegeEscudo && safeUntil(b) > s.t) return 'PROTECTED';
+    return '';
+}
+function pontoIntel(s, b, h) {
+    const nivel = spyLevel(s, b), total = sum(h.a), passo = Math.max(10, Math.ceil(total * .25 / 10) * 10), r = {
+        nivel,
+        castle: b.levels[0],
+        formation: h.formation || 0,
+        loot: zero(),
+        ponto: true
+    };
+    r.faixa = nivel >= 2 ? [
+        total,
+        total
+    ] : [
+        Math.max(1, Math.floor(total / passo) * passo),
+        Math.floor(total / passo) * passo + passo
+    ];
+    if (nivel >= 2) r.loot = gatheredSoFar(h, s.t);
+    if (nivel >= 3) r.tiers = combatKit(b);
+    return r;
+}
+function disputaPonto(w, s, j) {
+    const ms = travelDuration(j), x = pontoOcupado(w, j.p);
+    j.original = j.a.slice();
+    j.loot = zero();
+    j.wounds = zero();
+    j.loss = zero();
+    j.ponto = true;
+    if (!x) {
+        back(s, j, ms);
+        report(s, j, 'Ponto vazio · retorno');
+        return;
+    }
+    const { b, j: h } = x;
+    if (j.action === 'scout') {
+        j.intel = pontoIntel(s, b, h);
+        j.who = lordOf(b);
+        j.guard = j.intel.nivel >= 2 ? h.a.slice() : zero();
+        if ((b === w || b.human) && b !== s && b.levels[13] >= 2) b.mail.unshift({
+            title: 'Espião avistado',
+            id: j.id,
+            t: b.t,
+            p: j.p.slice(),
+            who: lordOf(s),
+            a: [
+                1,
+                0,
+                0,
+                0
+            ],
+            q: j.q,
+            action: 'scout',
+            defending: true,
+            sighted: true,
+            ponto: true,
+            start: j.start,
+            end: b.t,
+            kind: 'back'
+        });
+        back(s, j, ms);
+        report(s, j, 'Espionagem do ponto concluída');
+        return;
+    }
+    if (disputaBloqueio(w, s, b)) {
+        back(s, j, ms);
+        report(s, j, 'Ponto protegido · retirada');
+        return;
+    }
+    const guarda = h.a.slice(), k = tile(j.p).k, colhido = sum(gatheredSoFar(h, s.t)), bonus = attackSkill(s, j), defense = defenseSkill(b, s.t), atacante = j.a.slice();
+    const extra = beaconIntel(b, s, {
+        ...j,
+        end: s.t
+    }), r = fight(j.a, guarda, bonus, 0, defense, j.formation || 0, h.formation || 0, combatKit(s), combatKit(b));
+    const batalha = {
+        ...r,
+        bonus,
+        wall: 0,
+        defense,
+        rules: 2,
+        versao: RULES_VERSION
+    }, caidos = sum(guarda) - sum(r.enemy), abatidos = sum(atacante) - sum(r.left);
+    j.guard = guarda;
+    j.battle = batalha;
+    bump(s, 'abates', caidos);
+    bump(s, 'guerra', sum(atacante));
+    if (r.win) bump(s, 'vitorias', 1);
+    bump(b, 'abates', abatidos);
+    honrar(w, s, b, caidos);
+    honrar(w, b, s, abatidos);
+    const da = harm(s, atacante, r.left);
+    j.a = r.left.slice();
+    j.loss = da.loss;
+    j.wounds = da.w;
+    const dd = harm(b, guarda, r.enemy);
+    h.a = r.enemy.slice();
+    h.loss = (h.loss || zero()).map((v, i)=>v + dd.loss[i]);
+    h.wounds = (h.wounds || zero()).map((v, i)=>v + dd.w[i]);
+    const relato = (titulo, mais)=>report(b, {
+            ...h,
+            ...mais,
+            p: j.p.slice(),
+            who: lordOf(s),
+            from: extra.origin,
+            intelTorre: {
+                level: extra.level,
+                formation: extra.formation,
+                commander: extra.commander,
+                castle: extra.castle,
+                bonus: extra.bonus
+            },
+            original: guarda,
+            a: r.enemy.slice(),
+            guard: atacante,
+            wounds: dd.w,
+            loss: dd.loss,
+            battle: batalha,
+            defending: true,
+            ponto: true,
+            action: 'attack'
+        }, titulo);
+    if (s === w && !b.human) {
+        shiftStanding(b, w.t, -15);
+        addClash(b, w.t, r.win ? 'Você tomou um ponto de coleta deste reino' : 'Seu ataque a um ponto foi repelido');
+    }
+    if (b === w && !s.human) addClash(s, w.t, r.win ? 'Este reino tomou um ponto de coleta seu' : 'Você defendeu um ponto contra este reino');
+    if (!b.human) b.grudge = {
+        p: s.base.slice(),
+        until: s.t + GRUDGE_MS
+    };
+    if (!s.human && s !== w) spurn(s, b.base, s.t);
+    if (!r.win && sum(h.a)) {
+        const antes = h.loot[k], leva = Math.min(colhido, Math.max(0, cargo(b, h) - (h.saque || 0))), alvo = Math.max(leva, Math.min(antes, Math.max(0, cargo(b, h) - (h.saque || 0))));
+        if (antes > alvo) drawNode(w, h.p, alvo - antes, s.t);
+        if (alvo < antes) h.limite = 'carga';
+        h.loot = zero();
+        h.loot[k] = alvo;
+        h.colhido = leva;
+        h.start = b.t;
+        h.end = b.t + (alvo > leva ? coletaSegundos(w, b, h.p, h.a, alvo - leva) * 1000 : 1000);
+        w.used[String(h.p)] = h.end;
+        relato('Ponto defendido', {
+            loot: zero(),
+            carga: {
+                colhido,
+                preservado: leva,
+                meta: alvo,
+                continua: true
+            }
+        });
+        back(s, j, ms);
+        report(s, j, 'Ataque ao ponto repelido');
+    } else {
+        const tomado = r.win ? Math.min(Math.floor(colhido * COLETA.disputa.saque), cargo(s, j)) : 0;
+        b.jobs.splice(b.jobs.indexOf(h), 1);
+        const antes = h.loot[k], salvo = Math.min(colhido - tomado, Math.max(0, cargo(b, h) - (h.saque || 0))), devolvido = antes - tomado - salvo;
+        if (devolvido > 0) drawNode(w, h.p, -devolvido, s.t);
+        const guardado = salvo + Math.min(h.saque || 0, cargo(b, h));
+        h.loot = zero();
+        h.loot[k] = guardado;
+        delete h.saque;
+        delete h.colhido;
+        delete w.used[String(h.p)];
+        back(b, h, h.duration);
+        relato('Ponto perdido', {
+            loot: h.loot.slice(),
+            carga: {
+                colhido,
+                preservado: guardado,
+                tomado,
+                continua: false
+            }
+        });
+        if (r.win) {
+            s.region.wins++;
+            const fica = COLETA.disputa.vencedorColhe && sum(j.a) > 0 && iniciarColeta(w, s, Object.assign(j, {
+                action: 'gather'
+            }), ms, tomado);
+            if (!fica) {
+                j.action = 'attack';
+                j.loot = zero();
+                j.loot[k] = tomado;
+                back(s, j, ms);
+            }
+            const l = zero();
+            l[k] = tomado;
+            report(s, {
+                ...j,
+                action: 'attack',
+                loot: l,
+                saque: undefined,
+                ocupou: fica
+            }, 'Ponto conquistado');
+            if (fica) {
+                delete j.battle;
+                delete j.guard;
+                j.original = j.a.slice();
+                j.loss = zero();
+                s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER, s.region.xp[officers.indexOf(j.q)] + 5);
+                if (itemCount(s, 'xp20') < itemLimit) modifyItem(s, 'xp20', 1);
+            }
+        } else {
+            b.region.wins++;
+            back(s, j, ms);
+            report(s, j, 'Ataque ao ponto repelido');
+        }
+    }
+    b.v++;
+}
+function ataquesAosPontos(w, s = w) {
+    const meus = s.jobs.filter((j)=>j.kind === 'hold' && j.action === 'gather');
+    return !meus.length ? [] : governors(w).filter((b)=>b !== s).flatMap((b)=>b.jobs.filter((j)=>j.kind === 'out' && j.action === 'attack' && j.end > s.t && meus.some((m)=>same(m.p, j.p) && m.end > j.end)).map((j)=>({
+                b,
+                j,
+                ponto: true,
+                key: b.base.join(',') + ':' + (j.id ?? j.start)
+            }))).sort((x, y)=>x.j.end - y.j.end);
+}
+function botPonto(w, b, i) {
+    const fase = Math.floor((w.t - w.start) / RULES.mundo.turnoMs), ia = COLETA.ia;
+    if (i % 4 < 2 || fase < 4 || !slotDue(fase, 8, (4 + i) % 8) || b.levels[0] < PVP.casteloMinimo || !b.levels[3] || recovering(b) || b.jobs.some((j)=>j.p)) return false;
+    const alvos = [];
+    for (const d of governors(w))if (d !== b) {
+        for (const j of d.jobs)if (j.kind === 'hold' && j.action === 'gather' && distance(j.p, b.base) <= ia.alcance && !disputaBloqueio(w, b, d) && raidableBy(w, b, d) && !spurned(b, d, w.t)) alvos.push({
+            d,
+            j,
+            l: distance(j.p, b.base)
+        });
+    }
+    alvos.sort((x, y)=>x.l - y.l);
+    for (const { d, j } of alvos){
+        const a = botMarchArmy(b, ia.parcela), n = Math.min(d.levels[0] * ia.guardaPorCastelo, marchSize(d)), suposta = [
+            Math.ceil(n * .6),
+            Math.ceil(n * .25),
+            Math.ceil(n * .15),
+            0
+        ];
+        if (!sum(a) || w.t + marchSeconds(w, b, j.p, a) * 1000 >= j.end) continue;
+        const r = fight(a, suposta, attackSkill(b), 0, 0, activeFormation(a, 1), 0, combatKit(b), BASE_TIERS);
+        if (!r.win || 1 - sum(r.left) / sum(a) > ia.perdaMaxima) continue;
+        act(b, 'march', {
+            p: j.p.slice(),
+            a,
+            action: 'attack',
+            formation: activeFormation(a, 1),
+            confirm: true
+        }, w);
+        return true;
+    }
+    return false;
+}
 const cityGap = (a, b)=>Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
 const seatOf = (b)=>Number.isInteger(b.seat) ? b.seat : seats.findIndex((x)=>same(x, b.base));
 function lordOf(b) {
@@ -11880,6 +12410,7 @@ function finish(s, j, w = s) {
             return;
         }
         delete j.capital;
+        if (j.action === 'gather') fecharColeta(w, s, j, sum(j.loot));
         back(s, j, j.duration);
         if (j.action === 'gather') report(s, j, 'Coleta realizada');
         return;
@@ -11910,6 +12441,10 @@ function finish(s, j, w = s) {
             report(s, j, 'Distrito imperial · retirada segura');
             return;
         }
+        if (tile(p).k < 4 && (j.action === 'attack' || j.action === 'scout' && pontoOcupado(w, p))) {
+            disputaPonto(w, s, j);
+            return;
+        }
         let special = same(p, first), target = tile(p), title = 'Exploração concluída', ms = travelDuration(j);
         j.loot = zero();
         j.wounds = zero();
@@ -11918,7 +12453,8 @@ function finish(s, j, w = s) {
         j.guard = target.k === 5 ? fortGuard(w, p) : challengeGuard(p, j.challenge || 0);
         if (special && s.human && !s.won && j.action === 'attack') delete w.used[String(p)];
         if (target.k === 5 && j.action !== 'scout' && (protectedFort(w, s, p) || j.previous !== undefined && j.previous !== String(owner(w, p)?.base || ''))) title = 'Bandeira alterada · retirada';
-        else if (w.used[String(p)] > s.t && j.action !== 'scout') title = 'Local já ocupado ou esgotado';
+        else if (target.k < 4 && j.action === 'gather' && pontoOcupado(w, p)) title = 'Ponto ocupado · retorno';
+        else if (target.k > 3 && w.used[String(p)] > s.t && j.action !== 'scout') title = 'Local já ocupado ou esgotado';
         else if (j.action === 'rally') title = jointFight(w, s, j);
         else if (j.action === 'attack') {
             let bonus = attackSkill(s, j), wall = target.k === 5 ? 5 : 0;
@@ -11955,23 +12491,8 @@ function finish(s, j, w = s) {
                 w.used[String(p)] = s.t + (j.challenge ? challengeCooldown(j.challenge) : 300000);
             }
         } else if (j.action === 'gather') {
-            const taken = Math.min(gatheringAmount(s, p, j), nodeStock(w, p, s.t));
-            j.loot[target.k] = taken;
-            if (taken) drawNode(w, p, taken, s.t);
-            const harvest = gatheringSeconds(s, j.loot[target.k], territoryBonus(w, s, p)) * 1000;
-            w.used[String(p)] = s.t + harvest + ms + 60000;
-            if (harvest) {
-                j.kind = 'hold';
-                j.duration = ms;
-                j.start = s.t;
-                j.end = s.t + harvest;
-                delete j.motionAt;
-                delete j.motionFraction;
-                delete j.travelDuration;
-                s.jobs.push(j);
-                return;
-            }
-            title = taken ? 'Coleta realizada' : 'Ponto esgotado · retorno';
+            if (iniciarColeta(w, s, j, ms)) return;
+            title = 'Ponto esgotado · retorno';
         }
         if (target.k === 5 && j.battle?.win) {
             const anexou = annex(w, s, j);
@@ -12321,10 +12842,7 @@ function act(s, type, payload, w = s) {
                         break;
                     }
                     if (harvesting) {
-                        const full = sum(j.loot);
-                        j.loot = gatheredSoFar(j, s.t);
-                        drawNode(w, j.p, sum(j.loot) - full, s.t);
-                        delete w.used[String(j.p)];
+                        fecharColeta(w, s, j, sum(gatheredSoFar(j, s.t)));
                         back(s, j, j.duration);
                         report(s, j, 'Coleta parcial · retorno');
                         break;
@@ -12361,7 +12879,7 @@ function act(s, type, payload, w = s) {
                 check(action === 'capital' && same(p, capital) || action === 'scout' && k !== 6 && tile(p).name !== 'Rio' || (action === 'attack' || action === 'rally' && (s === w || s.human) && !same(p, first)) && [
                     4,
                     5
-                ].includes(k) || action === 'gather' && k >= 0 && k < 4 || dest && action === 'raid' && !allied(s, dest) || dest && action === 'assist' && dest !== s && allied(s, dest));
+                ].includes(k) || action === 'attack' && k >= 0 && k < 4 && !!pontoOcupado(w, p) || action === 'gather' && k >= 0 && k < 4 || dest && action === 'raid' && !allied(s, dest) || dest && action === 'assist' && dest !== s && allied(s, dest));
                 if (k === 5 && action !== 'scout') {
                     check(!protectedFort(w, s, p) && !(w.used[String(p)] > s.t), 'PROTECTED');
                     check(s.estates.lands.length < territoryLimit(s), 'TERRITORY_CAPACITY');
@@ -12370,6 +12888,13 @@ function act(s, type, payload, w = s) {
                     check(dest.levels[14] > 0, 'REQUIREMENT');
                     const la = governors(w).flatMap((g)=>g.jobs.filter((x)=>x.action === 'assist' && x.kind !== 'back' && same(x.p, p))).reduce((n, x)=>n + sum(x.a), 0);
                     check(la + sum(a) <= RULES.alianca.reforcoPorEmbaixada * dest.levels[14], 'ASSIST_FULL');
+                }
+                const ocupante = action === 'attack' && k < 4 ? pontoOcupado(w, p) : null;
+                if (action === 'gather') check(!pontoOcupado(w, p), 'OCCUPIED');
+                if (ocupante) {
+                    const motivo = disputaBloqueio(w, s, ocupante.b);
+                    check(!motivo, motivo);
+                    check(confirm === true || !(s === w || s.human ? protecaoPerdas(s).length : s.t < s.region.shield), 'SHIELD');
                 }
                 if (action === 'raid') {
                     check(!pact(s, dest, w.t), 'TREATY');
@@ -12405,6 +12930,9 @@ function act(s, type, payload, w = s) {
                     } : {},
                     ...dest ? {
                         who: lordOf(dest)
+                    } : ocupante ? {
+                        who: lordOf(ocupante.b),
+                        ponto: true
                     } : {}
                 });
                 if (k === 5) s.jobs.at(-1).previous = String(owner(w, p)?.base || '');
@@ -12418,7 +12946,7 @@ function act(s, type, payload, w = s) {
                     j.start += delay;
                     j.end += delay;
                 }
-                if (action === 'raid') {
+                if (action === 'raid' || ocupante) {
                     s.region.shield = 0;
                     s.region.peace = 0;
                     s.region.hostil = s.t;
@@ -12753,7 +13281,7 @@ function turnBot(s, b, i, ativo = true) {
         if (b.levels[0] >= 5) b.strategy.formation = activeFormation(b.army, 1);
     }
     if (!sum(b.army) && !b.jobs.some((j)=>j.p)) send('aid');
-    if (b.jobs.some((j)=>j.p) || botCup(s, b, i) || botWar(s, b, i)) return;
+    if (b.jobs.some((j)=>j.p) || botCup(s, b, i) || botWar(s, b, i) || botPonto(s, b, i)) return;
     let [x, y] = b.base, opts = [];
     for(let dx = -7; dx <= 7; dx++)for(let dy = -7; dy <= 7; dy++){
         let p = [
@@ -13107,6 +13635,10 @@ function validRecord(j) {
         ].includes(j.kind) || !nat(j.motionAt) || j.motionAt < j.start || j.motionAt > j.end || !Number.isFinite(j.motionFraction) || j.motionFraction < 0 || j.motionFraction > 1 || !nat(j.travelDuration) || j.travelDuration < 1) return false;
     }
     if (j.kind === 'hold' && (!nat(j.duration) || !j.wounds || !j.loss)) return false;
+    if ([
+        j.colhido,
+        j.saque
+    ].some((n)=>n !== undefined && !nat(n))) return false;
     if (j.battle && (!Array.isArray(j.battle.left) || !Array.isArray(j.battle.enemy))) return false;
     if (j.allyLoot && (!Array.isArray(j.allyLoot) || !nats(j.allyLoot))) return false;
     if (!nat(j.id) || !nat(j.start) || !nat(j.end) || typeof j.q !== 'string' || ![
@@ -14664,7 +15196,6 @@ function perfilAplicar(s, d) {
             'nome',
             'reino',
             'personagem',
-            'tratamento',
             'retrato',
             'brasao',
             'moldura',
@@ -14686,14 +15217,7 @@ function perfilAplicar(s, d) {
             'f',
             'm'
         ].includes(d.personagem), 'INVALID');
-        p.personagem = d.personagem;
-    }
-    if ('tratamento' in d) {
-        check([
-            'f',
-            'm'
-        ].includes(d.tratamento), 'INVALID');
-        p.tratamento = d.tratamento;
+        p.personagem = p.tratamento = d.personagem;
     }
     const usar = (grupo, id)=>{
         const x = perfilItem(grupo, id);
@@ -14730,10 +15254,7 @@ function perfilOrder(s, { op, faixa, grupo, ...d }) {
     if (op === 'registrar') {
         check(!p.registrado, 'REQUIREMENT');
         check('nome' in d && 'reino' in d && 'personagem' in d && 'retrato' in d && PERFIL_FAIXAS.includes(faixa), 'INVALID');
-        perfilAplicar(s, {
-            ...d,
-            tratamento: d.tratamento || d.personagem
-        });
+        perfilAplicar(s, d);
         p.privado = {
             faixa
         };
@@ -15176,7 +15697,7 @@ const STORY = {
             evento: 'marcha',
             objetivo: 'Busque madeira no vale',
             rosto: 'neutra',
-            texto: 'Há um bosque a poucos passos do portão. Mande os soldados buscar madeira; é caminho seguro.'
+            texto: 'Há um bosque a poucos passos do portão. Escolha os soldados: eles vão até lá, ficam cortando madeira e só voltam com a carga cheia.'
         },
         {
             id: 'acampamento',
@@ -15265,6 +15786,11 @@ const STORY = {
             rosto: 'neutra',
             texto: 'A coluna está na estrada. Acompanhe pelo mapa; ela volta sozinha.',
             objetivo: 'Acompanhe a marcha'
+        },
+        coletando: {
+            rosto: 'satisfeita',
+            texto: 'Chegaram e já cortam madeira. O ponto é nosso enquanto ficarem, mas outro senhor pode atacá-lo. Se quiser, chame-os de volta antes.',
+            objetivo: 'Acompanhe a coleta'
         },
         voltando: {
             rosto: 'satisfeita',
@@ -15645,7 +16171,7 @@ function storyMigrate(s) {
 }
 function validStory(x) {
     const textos = (a)=>Array.isArray(a) && a.every((v)=>typeof v === 'string') && new Set(a).size === a.length;
-    return !!x && x.versao === STORY_VERSAO && typeof x.prologo === 'boolean' && STORY_ESTADOS.includes(x.tutorial) && typeof x.premio === 'boolean' && textos(x.feitos) && textos(x.capitulos) && (x.pacote === undefined || typeof x.pacote === 'boolean') && (x.semDicas === undefined || typeof x.semDicas === 'boolean');
+    return !!x && x.versao === STORY_VERSAO && typeof x.prologo === 'boolean' && STORY_ESTADOS.includes(x.tutorial) && typeof x.premio === 'boolean' && textos(x.feitos) && textos(x.capitulos) && (x.pacote === undefined || typeof x.pacote === 'boolean') && (x.semDicas === undefined || typeof x.semDicas === 'boolean') && (x.conselhos === undefined || validConselhos(x.conselhos));
 }
 const storyDone = (s, feitos, id)=>feitos.includes(id) || !!STORY_FEITO[id]?.(s);
 function storyMark(s, id) {
@@ -15710,7 +16236,7 @@ function storyApoio(s, custo) {
     });
 }
 function storyColeta(s) {
-    const livre = (p)=>inRealm(p) && !(s.used[String(p)] > s.t) && tile(p).k >= 0 && tile(p).k < 4 && nodeStock(s, p, s.t) >= 50;
+    const livre = (p)=>inRealm(p) && !(s.used[String(p)] > s.t) && tile(p).k >= 0 && tile(p).k < 4 && nodeStock(s, p, s.t) >= 50 && !pontoOcupado(s, p);
     const perto = (p)=>Math.hypot(p[0] - s.base[0], p[1] - s.base[1]);
     if (livre(starterWood) && perto(starterWood) <= 12) return starterWood.slice();
     let melhor = null;
@@ -15814,7 +16340,7 @@ function storyPassoEstado(s, p) {
     const alvo = p.acao === 'attack' ? first : storyColeta(s), colunas = storyMarchas(s), minha = colunas.find((j)=>j.kind !== 'back' && (p.acao !== 'attack' || same(j.p, first))) || colunas[0];
     if (minha) return {
         estado: 'andamento',
-        chave: minha.kind === 'back' ? 'voltando' : 'indo',
+        chave: minha.kind === 'back' ? 'voltando' : minha.kind === 'hold' ? 'coletando' : 'indo',
         alvo: 'fila:' + minha.id,
         fim: minha.end
     };
@@ -15843,6 +16369,7 @@ function storySituacao(s) {
             titulo: cap.titulo
         },
         estado: e.estado,
+        chave: e.chave || '',
         alvo: e.alvo,
         fim: e.fim,
         falta: e.falta,
@@ -15933,7 +16460,8 @@ function storyOrder(s, { op, id }) {
     else if (op === 'visto') {
         check(STORY.passos.some((p)=>p.id === id && p.tipo === 'ver') || STORY.dicas.some((d)=>d.id === id), 'INVALID');
         storyMark(s, id);
-    } else if (op === 'dicas') {
+    } else if (op === 'conselho') conselhoMarcar(s, id);
+    else if (op === 'dicas') {
         if (x.semDicas) delete x.semDicas;
         else x.semDicas = true;
     } else if (op === 'pular') {
@@ -16146,6 +16674,301 @@ const BESTIARIO = {
         }
     ]
 };
+const CONSELHO_RITMO = {
+    entreMs: 240000,
+    lendaMs: 5400000,
+    repeteMs: 72000000
+};
+const conselhoLivre = (w)=>!!freeBuildQueue(w);
+function conselhoObra(w) {
+    if (!conselhoLivre(w) || w.levels[0] >= MAX_LEVEL) return null;
+    const x = nextInvestment(w, 0);
+    if (!x || x.inProgress || x.d.req.length || !x.d.cost.every((v, k)=>v <= w.r[k])) return null;
+    return w.levels[x.i] > 0 || unlockFits(w, x.i) ? x : null;
+}
+const unlockFits = (w, i)=>{
+    const l = suggestParcel(w, i);
+    return l !== null && l !== undefined;
+};
+function conselhoPonto(w) {
+    if (w.jobs.some((j)=>j.p) || sum(w.army) < 20 || w.levels[0] < 2) return null;
+    let melhor = null;
+    for(let dx = -9; dx <= 9; dx++)for(let dy = -9; dy <= 9; dy++){
+        const p = [
+            w.base[0] + dx,
+            w.base[1] + dy
+        ];
+        if (!inRealm(p)) continue;
+        const t = tile(p);
+        if (!(t.k >= 0 && t.k < 4) || nodeStock(w, p, w.t) < nodeCapacity(p) * .6 || pontoOcupado(w, p)) continue;
+        const nota = Math.hypot(dx, dy) - t.l + w.r[t.k] / Math.max(1, cap(w)) * 6;
+        if (!melhor || nota < melhor.nota) melhor = {
+            p,
+            t,
+            nota
+        };
+    }
+    return melhor;
+}
+const CONSELHOS = [
+    {
+        id: 'ataque',
+        tema: 'Defesa',
+        rosto: 'preocupada',
+        urgente: true,
+        repeteMs: 1200000,
+        quando: (w)=>incomingRaids(w)[0],
+        texto: ()=>'O farol avistou uma coluna inimiga vindo para cá. Reveja a defesa enquanto há tempo.',
+        alvo: ()=>'protecao',
+        acao: 'Ver defesa'
+    },
+    {
+        id: 'ponto',
+        tema: 'Coleta',
+        rosto: 'preocupada',
+        urgente: true,
+        repeteMs: 1200000,
+        quando: (w)=>ataquesAosPontos(w)[0],
+        texto: (w, x)=>'Há uma coluna indo para o nosso ponto de ' + goods[tile(x.j.p).k].toLowerCase() + '. Chame a tropa de volta ou deixe que ela resista.',
+        alvo: ()=>'marchas',
+        acao: 'Ver marchas'
+    },
+    {
+        id: 'escudo',
+        tema: 'Defesa',
+        rosto: 'preocupada',
+        repeteMs: 36000000,
+        quando: (w)=>w.levels[0] >= PVP.casteloMinimo && safeUntil(w) > w.t && safeUntil(w) - w.t < 3600000,
+        texto: ()=>'A nossa proteção termina em menos de uma hora. Convém recolher a tropa e guardar o que for precioso.',
+        alvo: ()=>'protecao',
+        acao: 'Ver proteção'
+    },
+    {
+        id: 'feridos',
+        tema: 'Tropas',
+        rosto: 'preocupada',
+        quando: (w)=>sum(w.hurt) >= 5 && w.levels[3] > 0 && !w.jobs.some((j)=>j.kind === 'heal'),
+        texto: (w)=>'Temos ' + sum(w.hurt) + ' feridos no hospital. Curar custa menos que treinar de novo.',
+        alvo: ()=>'lote:3',
+        acao: 'Curar'
+    },
+    {
+        id: 'obra',
+        tema: 'Construções',
+        rosto: 'determinada',
+        repeteMs: 14400000,
+        quando: conselhoObra,
+        texto: (w, x)=>x.i ? 'Os pedreiros estão livres. ' + names[x.i] + ' no nível ' + (w.levels[x.i] + 1) + ' nos deixa mais perto do castelo ' + (w.levels[0] + 1) + '.' : 'Tudo pronto para ampliar o castelo ao nível ' + (w.levels[0] + 1) + '. Os pedreiros só esperam a sua palavra.',
+        alvo: (w, x)=>'lote:' + x.i,
+        acao: 'Ver obra'
+    },
+    {
+        id: 'armazem',
+        tema: 'Recursos',
+        rosto: 'neutra',
+        quando: (w)=>w.levels[0] >= 3 && w.r.findIndex((v)=>v >= cap(w) * .95) + 1,
+        texto: (w, x)=>'O armazém não comporta mais ' + goods[x - 1].toLowerCase() + '. Gaste em obras ou amplie o armazém.',
+        alvo: ()=>'lote:4',
+        acao: 'Ver armazém'
+    },
+    {
+        id: 'recolher',
+        tema: 'Recursos',
+        rosto: 'neutra',
+        repeteMs: 21600000,
+        quando: (w)=>{
+            const k = [
+                0,
+                1,
+                2,
+                3
+            ].find((k)=>collectable(w, k) >= Math.max(200, rate(w, k) * 3));
+            return k === undefined ? null : {
+                k
+            };
+        },
+        texto: (w, x)=>'Há ' + goods[x.k].toLowerCase() + ' pronta nos depósitos faz horas. Recolha antes que o monte pare de crescer.',
+        alvo: (w, x)=>'recolher:' + x.k,
+        acao: 'Recolher'
+    },
+    {
+        id: 'coleta',
+        tema: 'Coleta',
+        rosto: 'neutra',
+        repeteMs: 28800000,
+        quando: conselhoPonto,
+        texto: (w, x)=>'A tropa descansa e há ' + goods[x.t.k].toLowerCase() + ' por perto. Mande quem carrega bem; quanto mais gente, mais rápido o trabalho.',
+        alvo: (w, x)=>'marcha:' + x.p.join(','),
+        acao: 'Ver ponto'
+    },
+    {
+        id: 'treino',
+        tema: 'Tropas',
+        rosto: 'determinada',
+        repeteMs: 28800000,
+        quando: (w)=>w.levels[2] > 0 && w.levels[0] >= 3 && !w.jobs.some((j)=>j.kind === 'train') && train(w, 0, 10).cost.every((v, k)=>v * 3 <= w.r[k]) && sum(w.army) < armyCapacity(w) * .6,
+        texto: ()=>'O quartel está em silêncio. Um lote de soldados hoje evita aperto amanhã.',
+        alvo: ()=>'treinar',
+        acao: 'Treinar'
+    },
+    {
+        id: 'estudo',
+        tema: 'Pesquisa',
+        rosto: 'neutra',
+        repeteMs: 43200000,
+        quando: (w)=>w.levels[8] > 0 && sum(w.tech) > 0 && !w.jobs.some((j)=>j.kind === 'tech') && research.some((_, i)=>w.tech[i] < researchLimit(w, i) && !techPlan(w, i).req?.length && techPlan(w, i).cost.every((v, k)=>v <= w.r[k])),
+        texto: ()=>'A Academia está sem estudo em andamento, e temos com que pagar o próximo.',
+        alvo: ()=>'pesquisa',
+        acao: 'Pesquisar'
+    },
+    {
+        id: 'muralha',
+        tema: 'Defesa',
+        rosto: 'preocupada',
+        repeteMs: 86400000,
+        quando: (w)=>w.levels[0] >= 6 && w.levels[12] > 0 && w.levels[12] < w.levels[0] - 2,
+        texto: (w)=>'A muralha ficou no nível ' + w.levels[12] + ' enquanto o castelo cresceu. É ela que segura o primeiro golpe.',
+        alvo: ()=>'lote:12',
+        acao: 'Ver muralha'
+    },
+    {
+        id: 'farol',
+        tema: 'Defesa',
+        rosto: 'neutra',
+        repeteMs: 172800000,
+        quando: (w)=>w.levels[0] >= 5 && w.levels[13] < 3,
+        texto: (w)=>w.levels[13] ? 'O farol ainda vê pouco. Mais alto, ele diz quem vem e de onde.' : 'Sem farol, só saberemos do inimigo quando ele chegar ao portão.',
+        alvo: ()=>'lote:13',
+        acao: 'Ver farol'
+    },
+    {
+        id: 'estreia',
+        tema: 'Defesa',
+        rosto: 'solene',
+        repeteMs: 864000000,
+        quando: (w)=>w.levels[0] === PVP.casteloMinimo - 1,
+        texto: ()=>'No castelo ' + PVP.casteloMinimo + ' termina a proteção de reino novo. Antes disso, quero muralha firme e hospital pronto.',
+        alvo: ()=>'lote:12',
+        acao: 'Ver muralha'
+    },
+    {
+        id: 'oportunidade',
+        tema: 'Oportunidades',
+        rosto: 'determinada',
+        repeteMs: 43200000,
+        quando: (w)=>w.levels[0] >= 5 && w.won && !w.jobs.some((j)=>j.p) && sum(w.army) >= 60 && fama(w).drops < RULES.mapa.quedasPorDia,
+        texto: ()=>'Os acampamentos do vale guardam material de forja. Um batedor antes, a coluna depois.',
+        alvo: ()=>'mapa',
+        acao: 'Abrir mapa'
+    }
+];
+const LENDAS = [
+    {
+        id: 'l_chegada',
+        ate: 3,
+        texto: 'Quando chegamos, uma raiz atravessava o salão de fora a fora. Deixei um pedaço dela na parede, para lembrar.'
+    },
+    {
+        id: 'l_poco',
+        ate: 4,
+        texto: 'O primeiro balde que tiramos do poço veio com folhas e uma ferradura. Disseram que era sorte. Preferi ferver a água.'
+    },
+    {
+        id: 'l_muro',
+        de: 2,
+        ate: 7,
+        texto: 'As pedras caídas do muro velho são boas. Os antigos cortavam bem; só lhes faltou quem o defendesse.'
+    },
+    {
+        id: 'l_andaimes',
+        de: 4,
+        ate: 8,
+        texto: 'As crianças já dão nome aos andaimes. O mais alto chama-se Aldric, porque range e não cai.'
+    },
+    {
+        id: 'l_estandarte',
+        de: 5,
+        ate: 12,
+        texto: 'Guardei o estandarte da casa numa arca por onze invernos. Falta pouco para ele ver o vento outra vez.'
+    },
+    {
+        id: 'l_torre',
+        de: 8,
+        ate: 14,
+        texto: 'O mestre pedreiro pediu para gravar o nome do pai na torre refeita. Autorizei em seu nome, {meu senhor|minha senhora}.'
+    },
+    {
+        id: 'l_tapete',
+        de: 11,
+        texto: 'Estenderam o tapete vermelho no pátio. Pisei nele com a bota suja e ninguém teve coragem de reclamar.'
+    },
+    {
+        id: 'l_coroa',
+        de: 12,
+        texto: 'Os velhos contam que a Coroa se partiu num jantar, não numa guerra. Convém lembrar disso quando receber visitas.'
+    },
+    {
+        id: 'l_vale',
+        de: 6,
+        texto: 'Do alto da muralha contei fogueiras onde antes só havia mato. O vale está voltando a ser nosso, e de quem mora nele.'
+    },
+    {
+        id: 'l_capital',
+        de: 15,
+        texto: 'Já vi a Coroa de Ferro trocar de mãos três vezes. Quem a segurou por mais tempo foi quem menos falou dela.'
+    }
+];
+const conselhoVisto = (w, id)=>w.story?.conselhos?.[id];
+const conselhoUltimo = (w)=>Math.max(0, ...Object.values(w.story?.conselhos || {}));
+function conselhoFala(w, c, x) {
+    return {
+        id: c.id,
+        tema: c.tema,
+        rosto: c.rosto,
+        urgente: !!c.urgente,
+        texto: tratar(w, c.texto(w, x)),
+        alvo: c.alvo(w, x),
+        acao: c.acao
+    };
+}
+function conselhosAgora(w) {
+    return !w.story || w.story.tutorial === 'ativo' ? [] : CONSELHOS.map((c)=>({
+            c,
+            x: c.quando(w)
+        })).filter((o)=>o.x).map((o)=>conselhoFala(w, o.c, o.x));
+}
+const lendasAbertas = (w)=>LENDAS.filter((l)=>w.levels[0] >= (l.de || 1) && w.levels[0] <= (l.ate || MAX_LEVEL));
+function conselhoProximo(w) {
+    if (!w.story || w.story.tutorial === 'ativo' || w.story.semDicas) return null;
+    const folga = w.t - conselhoUltimo(w);
+    for (const c of CONSELHOS){
+        const v = conselhoVisto(w, c.id);
+        if (v !== undefined && w.t - v < (c.repeteMs || CONSELHO_RITMO.repeteMs) || !c.urgente && folga < CONSELHO_RITMO.entreMs) continue;
+        const x = c.quando(w);
+        if (x) return conselhoFala(w, c, x);
+    }
+    if (folga < CONSELHO_RITMO.lendaMs && conselhoUltimo(w)) return null;
+    const l = lendasAbertas(w).find((l)=>conselhoVisto(w, l.id) === undefined);
+    return l ? {
+        id: l.id,
+        tema: 'Lembrança',
+        rosto: 'neutra',
+        urgente: false,
+        texto: tratar(w, l.texto),
+        alvo: '',
+        acao: ''
+    } : null;
+}
+function validConselhos(x) {
+    return !!x && typeof x === 'object' && !Array.isArray(x) && Object.entries(x).every(([k, v])=>(CONSELHOS.some((c)=>c.id === k) || LENDAS.some((l)=>l.id === k)) && Number.isSafeInteger(v) && v >= 0);
+}
+function conselhoMarcar(s, id) {
+    check(CONSELHOS.some((c)=>c.id === id) || LENDAS.some((l)=>l.id === id), 'INVALID');
+    s.story.conselhos = {
+        ...s.story.conselhos || {},
+        [id]: s.t
+    };
+}
 const JORNADA_CATEGORIAS = [
     {
         id: 'historia',
@@ -16512,7 +17335,8 @@ const AJUDA = [
         acao: 'Abrir construções',
         texto: ()=>[
                 'O castelo limita o nível de tudo: nenhuma construção passa dele.',
-                'Obra com até ' + Math.round(FREE_SECONDS / 60) + ' minutos restantes pode ser concluída sem custo pelo medalhão GRÁTIS. O nível VIP amplia esse limite.',
+                'Obra com até ' + Math.round(FREE_SECONDS / 60) + ' minutos restantes pode ser concluída sem custo pelo medalhão GRÁTIS. O nível VIP amplia esse limite, mesmo com o VIP parado.',
+                'Com o VIP ativo, o mesmo medalhão conclui treinamentos: cada fila separada, dentro do tempo do seu nível.',
                 'Cancelar uma obra devolve ' + Math.round(ECONOMY.refundRate * 100) + '% dos recursos.'
             ]
     },
@@ -16547,7 +17371,8 @@ const AJUDA = [
         ir: 'mapa',
         acao: 'Abrir mapa',
         texto: ()=>[
-                'No mapa, toque em um bosque, campo ou jazida e escolha Coletar. A carga depende de quantos soldados vão.',
+                'No mapa, toque em um bosque, campo ou jazida e escolha a tropa. Ela marcha, fica no ponto trabalhando e volta com a carga: mais gente rende mais, até o limite de frentes do ponto.',
+                'O ponto é seu enquanto a tropa estiver nele, mas outro reino pode atacá-lo. Quem vence leva parte do colhido; quem perde volta com o que conseguir carregar. Os dois recebem relatório.',
                 'Acampamentos têm guarda. A tela de marcha mostra a previsão do combate antes de você confirmar.',
                 'Você pode chamar uma coluna de volta a qualquer momento. O relatório chega pelo correio.'
             ]

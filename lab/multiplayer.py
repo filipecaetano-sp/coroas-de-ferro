@@ -37,10 +37,11 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pl:
   assert a.evaluate('c=>gateway.enviarComando(c).then(x=>x.r)',first)==receipt
   assert a.evaluate('s.fav.length===1')
   assert bp.evaluate('s.fav.length===0')
-  a.wait_for_function("s.levels[1]===1&&s.mail.length>=2",timeout=20000)
-  bp.wait_for_function('s.mail.length>=1',timeout=26000)
+  # Coleta com permanência: quem chega primeiro ocupa o bosque; o segundo encontra o ponto ocupado e volta sem carga.
+  bp.wait_for_function('s.mail.length>=1',timeout=40000)
+  a.wait_for_function("s.levels[1]===1&&s.mail.length>=2",timeout=80000);bp.wait_for_function('!s.jobs.length',timeout=30000)
   assert a.evaluate('s.r[0]===1620&&s.army[0]===20')
-  assert bp.evaluate("s.mail.some(m=>m.title.includes('esgotado')) && s.r[0]===1500")
+  assert bp.evaluate("s.mail.some(m=>m.title.includes('ocupado')) && s.r[0]===1500 && s.army[0]===20")
   bp.reload();bp.wait_for_function("gateway.ready&&s.cityName==='Altamar'")
   bp.evaluate("cityTarget([220,252])");bp.screenshot(path=__import__('tempfile').gettempdir()+'/DuasContas.png')
   assert not errors,errors

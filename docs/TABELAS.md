@@ -1,4 +1,4 @@
-# Tabelas de progressão (regras 2026-12-24.4)
+# Tabelas de progressão (regras 2026-12-26.1)
 
 Geradas por `ferramentas/tabelas.js` a partir do motor. Custos e tempos vêm de `economy.ts` (dados públicos de referência, estimativas e ajustes próprios separados lá).
 
@@ -8,44 +8,44 @@ Geradas por `ferramentas/tabelas.js` a partir do motor. Custos e tempos vêm de 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | — | — | — | Serraria, Armazém, Fazenda, Muro, Farol, Tenda militar, tropas degrau 1 | 190 | 40 | 3.000 | 1 | 1 |
 | 2 | 336 mad, 336 com | 22 s | Muro 1 | Quartel, Hospital | 340 | 80 | 4.000 | 1 | 1 |
-| 3 | 468 mad, 468 com | 48 s | Muro 2 | Academia, Campo de arqueiros, Tenda militar 2, Taverna | 570 | 120 | 5.000 | 1 | 1 |
-| 4 | 696 mad, 696 com | 3.2 min | Muro 3, Serraria 3 | Estábulo, Fazenda 2, Serraria 2, Ferraria, tropas degrau 2 | 880 | 160 | 6.000 | 1 | 1 |
-| 5 | 1.128 mad, 1.128 com | 6.4 min | Muro 4 | Mercado, território | 1.120 | 200 | 7.000 | 2 | 1 |
-| 6 | 2.028 mad, 2.028 com | 12.8 min | Muro 5, Armazém 4 | Oficina de cerco, Hospital 2, Tenda militar 3 | 1.560 | 240 | 10.850 | 2 | 1 |
-| 7 | 3.840 mad, 3.840 com | 22.5 min | Muro 6, Quartel 6 | Fazenda 3, Serraria 3, Poço dos Desejos, tropas degrau 3, talento | 1.870 | 280 | 16.817 | 2 | 1 |
-| 8 | 7.680 mad, 7.680 com | 39.4 min | Muro 7, Academia 7 | Embaixada, Salão de Guerra, território | 2.200 | 320 | 26.067 | 3 | 1 |
-| 9 | 16.320 mad, 16.320 com | 2.1 h | Muro 8, Tenda militar 8 | Hospital 3, Tenda militar 4, território, talento | 2.550 | 360 | 40.404 | 4 | 1 |
+| 3 | 468 mad, 468 com | 48 s | Serraria 2 | Academia, Campo de arqueiros, Tenda militar 2, Taverna | 570 | 120 | 5.000 | 1 | 1 |
+| 4 | 696 mad, 696 com | 3.2 min | Muro 3 | Estábulo, Fazenda 2, Serraria 2, Ferraria, tropas degrau 2 | 880 | 160 | 6.000 | 1 | 1 |
+| 5 | 1.128 mad, 1.128 com | 6.4 min | Armazém 4, Quartel 2 | Mercado, território | 1.120 | 200 | 7.000 | 2 | 1 |
+| 6 | 2.028 mad, 2.028 com | 12.8 min | Muro 5 | Oficina de cerco, Hospital 2, Tenda militar 3 | 1.560 | 240 | 10.850 | 2 | 1 |
+| 7 | 3.840 mad, 3.840 com | 22.5 min | Academia 5, Fazenda 6 | Fazenda 3, Serraria 3, Poço dos Desejos, tropas degrau 3, talento | 1.870 | 280 | 16.817 | 2 | 1 |
+| 8 | 7.680 mad, 7.680 com | 39.4 min | Muro 7, Hospital 4 | Embaixada, Salão de Guerra, território | 2.200 | 320 | 26.067 | 3 | 1 |
+| 9 | 16.320 mad, 16.320 com | 2.1 h | Tenda militar 7, Quartel 6 | Hospital 3, Tenda militar 4, território, talento | 2.550 | 360 | 40.404 | 4 | 1 |
 | 10 | 34.695 mad, 34.695 com | 3.8 h | Muro 9, Armazém 9 | Pedreira, Praça de reunião, tropas degrau 4, 2ª fila de obra, território | 3.920 | 3.400 | 62.626 | 5 | 2 |
-| 11 | 60.836 mad, 60.836 com, 3.420 ped | 6.1 h | Muro 10 | talento | 4.410 | 3.828 | 90.181 | 5 | 2 |
-| 12 | 106.376 mad, 106.376 com, 6.657 ped | 9.2 h | Muro 11 | Fazenda 4, Serraria 4, Hospital 4, Tenda militar 5 | 4.920 | 4.272 | 122.747 | 5 | 2 |
-| 13 | 179.652 mad, 179.652 com, 12.516 ped | 13.2 h | Muro 12 | tropas degrau 5, território, talento | 5.450 | 4.732 | 160.323 | 6 | 2 |
-| 14 | 303.323 mad, 303.323 com, 23.524 ped | 18.5 h | Muro 13 | Fazenda 5, Serraria 5, Pedreira 2, Tenda militar 6 | 6.000 | 5.208 | 202.909 | 6 | 2 |
-| 15 | 511.993 mad, 511.993 com, 44.203 ped | 1.1 d | Muro 14 | Mina de ferro, Hospital 5, território, talento | 6.570 | 5.700 | 250.505 | 7 | 2 |
-| 16 | 864.000 mad, 864.000 com, 83.040 ped, 5.120 fer | 1.5 d | Muro 15, Mina de ferro 15 | Fazenda 6, Serraria 6, Tenda militar 7, tropas degrau 6 | 7.160 | 6.208 | 303.111 | 7 | 2 |
-| 17 | 1.159.000 mad, 1.159.000 com, 110.715 ped, 6.863 fer | 1.7 d | Muro 16, Pedreira 16 | Hospital 6, território, talento | 7.770 | 6.732 | 360.727 | 8 | 2 |
-| 18 | 1.434.143 mad, 1.434.143 com, 136.793 ped, 8.490 fer | 2.1 d | Muro 17 | Fazenda 7, Serraria 7, Pedreira 3, Mina de ferro 2, Tenda militar 8 | 8.400 | 7.272 | 423.353 | 8 | 2 |
-| 19 | 1.769.855 mad, 1.769.855 com, 168.561 ped, 10.476 fer | 2.6 d | Muro 18 | Hospital 7, tropas degrau 7, talento | 9.050 | 7.828 | 490.989 | 8 | 2 |
-| 20 | 2.177.655 mad, 2.177.655 com, 207.088 ped, 12.888 fer | 3.3 d | Muro 19 | Fazenda 8, Serraria 8, Tenda militar 9, 3ª fila de obra, território | 9.720 | 8.400 | 563.636 | 9 | 3 |
-| 21 | 2.659.600 mad, 2.659.600 com, 252.540 ped, 15.738 fer | 4 d | Muro 20, Serraria 20 | Pedreira 4, Mina de ferro 3, Hospital 8, pesquisa Maestria de infantaria (Academia 21), território, talento | 10.410 | 8.988 | 641.292 | 10 | 3 |
-| 22 | 3.230.483 mad, 3.230.483 com, 306.850 ped, 19.136 fer | 4.6 d | Muro 21 | Fazenda 9, Serraria 9, Tenda militar 10, tropas degrau 8 | 11.120 | 9.592 | 723.959 | 10 | 3 |
-| 23 | 3.904.583 mad, 3.904.583 com, 371.002 ped, 23.154 fer | 5.3 d | Muro 22 | Hospital 9, pesquisa Maestria de arqueiros (Academia 23), talento | 11.850 | 10.212 | 811.636 | 10 | 3 |
-| 24 | 4.692.465 mad, 4.692.465 com, 446.013 ped, 27.856 fer | 6.1 d | Muro 23 | Fazenda 10, Serraria 10, Pedreira 5, Mina de ferro 4 | 12.600 | 10.848 | 904.323 | 10 | 3 |
-| 25 | 5.601.749 mad, 5.601.749 com, 532.616 ped, 33.288 fer | 7 d | Muro 24 | Hospital 10, pesquisa Maestria de cavalaria (Academia 25), território, talento | 13.370 | 11.500 | 1.002.020 | 12 | 3 |
-| 26 | 6.877.114 mad, 6.877.114 com, 654.095 ped, 40.911 fer | 8 d | Muro 25 | tropas degrau 9, pesquisa Medicina de campanha (Academia 26) | 14.160 | 12.168 | 1.104.727 | 12 | 3 |
-| 27 | 8.413.631 mad, 8.413.631 com, 800.501 ped, 50.104 fer | 9.2 d | Muro 26 | Mina de ferro 5, talento | 14.970 | 12.852 | 1.212.444 | 12 | 3 |
-| 28 | 10.253.235 mad, 10.253.235 com, 975.851 ped, 61.124 fer | 10.5 d | Muro 27 | pesquisa Maestria de cerco (Academia 28) | 15.800 | 13.552 | 1.325.171 | 12 | 3 |
-| 29 | 12.439.527 mad, 12.439.527 com, 1.184.324 ped, 74.235 fer | 12 d | Muro 28 | pesquisa Logística imperial (Academia 29), território, talento | 16.650 | 14.268 | 1.442.909 | 13 | 3 |
-| 30 | 15.015.000 mad, 15.015.000 com, 1.430.000 ped, 89.700 fer | 13.8 d | Muro 29 | tropas degrau 10, território | 17.520 | 15.000 | 1.565.656 | 14 | 3 |
-| 31 | 15.881.250 mad, 15.881.250 com, 1.512.500 ped, 94.875 fer | 14.8 d | Muro 30 | talento | 18.410 | 15.748 | 1.693.414 | 14 | 3 |
-| 32 | 16.770.600 mad, 16.770.600 com, 1.597.200 ped, 100.188 fer | 15.9 d | Muro 31 | — | 19.320 | 16.512 | 1.826.181 | 14 | 3 |
-| 33 | 17.679.008 mad, 17.679.008 com, 1.683.715 ped, 105.615 fer | 17 d | Muro 32 | território, talento | 20.250 | 17.292 | 1.963.959 | 15 | 3 |
-| 34 | 18.601.391 mad, 18.601.391 com, 1.771.561 ped, 111.125 fer | 18.2 d | Muro 33 | — | 21.200 | 18.088 | 2.106.747 | 15 | 3 |
-| 35 | 19.531.460 mad, 19.531.460 com, 1.860.139 ped, 116.681 fer | 19.4 d | Muro 34 | território, talento | 22.170 | 18.900 | 2.254.545 | 16 | 3 |
-| 36 | 20.461.530 mad, 20.461.530 com, 1.948.717 ped, 122.238 fer | 20.8 d | Muro 35 | — | 23.160 | 19.728 | 2.407.353 | 16 | 3 |
-| 37 | 21.382.298 mad, 21.382.298 com, 2.036.409 ped, 127.738 fer | 22.2 d | Muro 36 | território, talento | 24.170 | 20.572 | 2.565.171 | 17 | 3 |
-| 38 | 22.282.606 mad, 22.282.606 com, 2.122.153 ped, 133.117 fer | 23.7 d | Muro 37 | — | 25.200 | 21.432 | 2.728.000 | 17 | 3 |
-| 39 | 23.149.151 mad, 23.149.151 com, 2.204.681 ped, 138.294 fer | 25.2 d | Muro 38 | — | 26.250 | 22.308 | 2.895.838 | 17 | 3 |
-| 40 | 23.966.180 mad, 23.966.180 com, 2.282.493 ped, 143.175 fer | 26.8 d | Muro 39 | território | 27.320 | 23.200 | 3.068.687 | 18 | 3 |
+| 11 | 60.836 mad, 60.836 com, 3.420 ped | 6.1 h | Academia 9, Embaixada 7 | talento | 4.410 | 3.828 | 90.181 | 5 | 2 |
+| 12 | 106.376 mad, 106.376 com, 6.657 ped | 9.2 h | Muro 11, Campo de arqueiros 9 | Fazenda 4, Serraria 4, Hospital 4, Tenda militar 5 | 4.920 | 4.272 | 122.747 | 5 | 2 |
+| 13 | 179.652 mad, 179.652 com, 12.516 ped | 13.2 h | Estábulo 10, Fazenda 11 | tropas degrau 5, território, talento | 5.450 | 4.732 | 160.323 | 6 | 2 |
+| 14 | 303.323 mad, 303.323 com, 23.524 ped | 18.5 h | Muro 13, Pedreira 11 | Fazenda 5, Serraria 5, Pedreira 2, Tenda militar 6 | 6.000 | 5.208 | 202.909 | 6 | 2 |
+| 15 | 511.993 mad, 511.993 com, 44.203 ped | 1.1 d | Hospital 12, Armazém 13 | Mina de ferro, Hospital 5, território, talento | 6.570 | 5.700 | 250.505 | 7 | 2 |
+| 16 | 864.000 mad, 864.000 com, 83.040 ped, 5.120 fer | 1.5 d | Muro 15, Academia 14 | Fazenda 6, Serraria 6, Tenda militar 7, tropas degrau 6 | 7.160 | 6.208 | 303.111 | 7 | 2 |
+| 17 | 1.159.000 mad, 1.159.000 com, 110.715 ped, 6.863 fer | 1.7 d | Mina de ferro 16, Tenda militar 14 | Hospital 6, território, talento | 7.770 | 6.732 | 360.727 | 8 | 2 |
+| 18 | 1.434.143 mad, 1.434.143 com, 136.793 ped, 8.490 fer | 2.1 d | Muro 17, Quartel 15 | Fazenda 7, Serraria 7, Pedreira 3, Mina de ferro 2, Tenda militar 8 | 8.400 | 7.272 | 423.353 | 8 | 2 |
+| 19 | 1.769.855 mad, 1.769.855 com, 168.561 ped, 10.476 fer | 2.6 d | Embaixada 18, Serraria 16 | Hospital 7, tropas degrau 7, talento | 9.050 | 7.828 | 490.989 | 8 | 2 |
+| 20 | 2.177.655 mad, 2.177.655 com, 207.088 ped, 12.888 fer | 3.3 d | Muro 19, Academia 17 | Fazenda 8, Serraria 8, Tenda militar 9, 3ª fila de obra, território | 9.720 | 8.400 | 563.636 | 9 | 3 |
+| 21 | 2.659.600 mad, 2.659.600 com, 252.540 ped, 15.738 fer | 4 d | Pedreira 20, Salão de Guerra 15 | Pedreira 4, Mina de ferro 3, Hospital 8, pesquisa Maestria de infantaria (Academia 21), território, talento | 10.410 | 8.988 | 641.292 | 10 | 3 |
+| 22 | 3.230.483 mad, 3.230.483 com, 306.850 ped, 19.136 fer | 4.6 d | Muro 21, Hospital 18 | Fazenda 9, Serraria 9, Tenda militar 10, tropas degrau 8 | 11.120 | 9.592 | 723.959 | 10 | 3 |
+| 23 | 3.904.583 mad, 3.904.583 com, 371.002 ped, 23.154 fer | 5.3 d | Campo de arqueiros 19, Armazém 21 | Hospital 9, pesquisa Maestria de arqueiros (Academia 23), talento | 11.850 | 10.212 | 811.636 | 10 | 3 |
+| 24 | 4.692.465 mad, 4.692.465 com, 446.013 ped, 27.856 fer | 6.1 d | Muro 23, Mina de ferro 21 | Fazenda 10, Serraria 10, Pedreira 5, Mina de ferro 4 | 12.600 | 10.848 | 904.323 | 10 | 3 |
+| 25 | 5.601.749 mad, 5.601.749 com, 532.616 ped, 33.288 fer | 7 d | Academia 22, Estábulo 20 | Hospital 10, pesquisa Maestria de cavalaria (Academia 25), território, talento | 13.370 | 11.500 | 1.002.020 | 12 | 3 |
+| 26 | 6.877.114 mad, 6.877.114 com, 654.095 ped, 40.911 fer | 8 d | Muro 25, Tenda militar 23 | tropas degrau 9, pesquisa Medicina de campanha (Academia 26) | 14.160 | 12.168 | 1.104.727 | 12 | 3 |
+| 27 | 8.413.631 mad, 8.413.631 com, 800.501 ped, 50.104 fer | 9.2 d | Praça de reunião 20, Fazenda 25 | Mina de ferro 5, talento | 14.970 | 12.852 | 1.212.444 | 12 | 3 |
+| 28 | 10.253.235 mad, 10.253.235 com, 975.851 ped, 61.124 fer | 10.5 d | Muro 27, Oficina de cerco 21 | pesquisa Maestria de cerco (Academia 28) | 15.800 | 13.552 | 1.325.171 | 12 | 3 |
+| 29 | 12.439.527 mad, 12.439.527 com, 1.184.324 ped, 74.235 fer | 12 d | Embaixada 24, Pedreira 26 | pesquisa Logística imperial (Academia 29), território, talento | 16.650 | 14.268 | 1.442.909 | 13 | 3 |
+| 30 | 15.015.000 mad, 15.015.000 com, 1.430.000 ped, 89.700 fer | 13.8 d | Muro 29, Academia 26 | tropas degrau 10, território | 17.520 | 15.000 | 1.565.656 | 14 | 3 |
+| 31 | 15.881.250 mad, 15.881.250 com, 1.512.500 ped, 94.875 fer | 14.8 d | Quartel 28, Mina de ferro 26 | talento | 18.410 | 15.748 | 1.693.414 | 14 | 3 |
+| 32 | 16.770.600 mad, 16.770.600 com, 1.597.200 ped, 100.188 fer | 15.9 d | Muro 31, Armazém 29 | — | 19.320 | 16.512 | 1.826.181 | 14 | 3 |
+| 33 | 17.679.008 mad, 17.679.008 com, 1.683.715 ped, 105.615 fer | 17 d | Hospital 28, Salão de Guerra 22 | território, talento | 20.250 | 17.292 | 1.963.959 | 15 | 3 |
+| 34 | 18.601.391 mad, 18.601.391 com, 1.771.561 ped, 111.125 fer | 18.2 d | Muro 33, Farol 27 | — | 21.200 | 18.088 | 2.106.747 | 15 | 3 |
+| 35 | 19.531.460 mad, 19.531.460 com, 1.860.139 ped, 116.681 fer | 19.4 d | Academia 31, Serraria 31 | território, talento | 22.170 | 18.900 | 2.254.545 | 16 | 3 |
+| 36 | 20.461.530 mad, 20.461.530 com, 1.948.717 ped, 122.238 fer | 20.8 d | Muro 35, Campo de arqueiros 30 | — | 23.160 | 19.728 | 2.407.353 | 16 | 3 |
+| 37 | 21.382.298 mad, 21.382.298 com, 2.036.409 ped, 127.738 fer | 22.2 d | Praça de reunião 28, Mina de ferro 32 | território, talento | 24.170 | 20.572 | 2.565.171 | 17 | 3 |
+| 38 | 22.282.606 mad, 22.282.606 com, 2.122.153 ped, 133.117 fer | 23.7 d | Muro 37, Estábulo 31 | — | 25.200 | 21.432 | 2.728.000 | 17 | 3 |
+| 39 | 23.149.151 mad, 23.149.151 com, 2.204.681 ped, 138.294 fer | 25.2 d | Embaixada 32, Tenda militar 33 | — | 26.250 | 22.308 | 2.895.838 | 17 | 3 |
+| 40 | 23.966.180 mad, 23.966.180 com, 2.282.493 ped, 143.175 fer | 26.8 d | Muro 39, Academia 35, Armazém 36 | território | 27.320 | 23.200 | 3.068.687 | 18 | 3 |
 
 *Com as construções de apoio no mesmo nível do castelo.
 

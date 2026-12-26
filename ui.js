@@ -43,33 +43,17 @@ function toast(msg) {
   clearTimeout(timer)
   timer = setTimeout(() => ($('#notice').textContent = ''), 3100)
 }
-function audioVolume(key,fallback){const n=Number(localStorage[key]??fallback);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):fallback}
-function sound(seq) {
-  if (!ac || !audioVolume('fx',.6)) return
-  seq.forEach((f, i) => {
-    let o = ac.createOscillator(),
-      a = ac.createGain(),
-      t = ac.currentTime + i * 0.095
-    o.type = 'triangle'
-    o.frequency.value = f
-    a.gain.setValueAtTime(Math.max(.001,.15 * audioVolume('fx',.6)), t)
-    a.gain.exponentialRampToValueAtTime(0.001, t + 0.32)
-    o.connect(a).connect(ac.destination)
-    o.start(t)
-    o.stop(t + 0.34)
-  })
-}
 document.addEventListener('pointerdown', () => {
   if (ac) {if(ac.state==='suspended')ac.resume().catch(()=>{});return}
   try{ac=new AudioContext()}catch{return}
   let k = 0
   setInterval(() => {
-    if (!audioVolume('music',0) || document.hidden || window.introAtiva) return
+    if (!audioVolume('music') || document.hidden || window.introAtiva) return
     let a = ac.createGain(),
       o = ac.createOscillator()
     o.frequency.value = [147, 220, 294, 349, 330, 220, 196, 165][k++ % 8]
     o.connect(a).connect(ac.destination)
-    a.gain.value = Math.max(.001,.055*audioVolume('music',0))
+    a.gain.value = Math.max(.001,.055*audioVolume('music'))
     a.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.8)
     o.start()
     o.stop(ac.currentTime + 1.9)
@@ -87,6 +71,7 @@ function show(fn, keep = true) {
   if (!wasOpen) menuReturnFocus=document.activeElement
   if (panel && keep) stack.push(panel)
   panel=fn
+  if(!wasOpen)tocar('abrir')
   aside.oninput=null
   shade.hidden=false
   modalState(true)
@@ -119,6 +104,7 @@ function prev() {
   show(stack.pop(), false)
 }
 function closeAll() {
+  if(panel)tocar('fechar')
   shade.hidden=true
   modalState(false)
   panel=null
@@ -168,6 +154,7 @@ const errors = {
   CUP: 'A disputa está indisponível ou a marcha chegaria tarde demais.',
   IMPERIAL_SHIELD:'Campo protetor imperial: somente expedições autorizadas para a capital durante a guerra do trono.',
   PROTECTED: 'Destino protegido.',
+  ALLIED: 'Reino aliado: vocês não disputam pontos.',
   NEWCOMER: 'Proteção de iniciante: cidade abaixo do castelo 8 que não atacou ninguém nas últimas 24 h.',
   NO_ALLY: 'Nenhum aliado disponível no momento.',
   SHIELD: 'Confirme a perda da proteção da cidade.',
@@ -191,7 +178,7 @@ const errors = {
   MARCHES:'Recolha todas as marchas, reforços e caravanas antes de mudar a cidade.',
   COOLDOWN:'Espere 30 minutos entre duas mudanças de cidade.',
   TERRAIN:'Escolha um terreno livre: sem rio, recurso, forte ou distrito imperial.',
-  OCCUPIED:'Já há uma cidade perto demais deste local.',
+  OCCUPIED:'Este local já está ocupado.',
   TERRITORY:'Este local está no território de um forte inimigo.',
   NOT_ALLY:'Só funciona com aliados: entre em uma aliança ou escolha um local perto de um aliado.',
   NAME:'Esse nome não pode ser usado. Confira o tamanho e os caracteres.',
@@ -234,11 +221,7 @@ async function cmd(type, payload = {}) {
       toast((errosTela[type]||{})[r.error] || errors[r.error] || 'Não foi possível concluir esta ação. Tente novamente.')
       return false
     }
-    sound(
-      { collect: [440, 660, 880], march: [110, 82, 110, 82], build: [99, 160], boost: [400, 800] }[
-        type
-      ] || [320, 490],
-    )
+    somOrdem(type,payload)
     if ((['fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
     else if(panel||!['finish','vip','post','story','perfil'].includes(type)) closeAll()
     if (type === 'tax' || type === 'pact' || type === 'supply' || type === 'fortify')
@@ -406,6 +389,7 @@ function setHud(el, html) {
 }
 function updateJobMeters() {
   for (const el of document.querySelectorAll('[data-free]')) el.hidden=!freeFinish(s,s.jobs.find(m=>m.id===+el.dataset.free))
+  for (const el of document.querySelectorAll('[data-free-nota]')) {const t=freeMotivo(s,s.jobs.find(m=>m.id===+el.dataset.freeNota));if(el.textContent!==t)el.textContent=t}
   for (let el of document.querySelectorAll('[data-job-meter]')) {
     const j = s.jobs.find((m) => m.id === +el.dataset.jobMeter)
     if (j) el.value = workFraction(j)
@@ -489,7 +473,7 @@ function hud(){
   const threat=invasions.length?iconControl('Invasão a caminho','medal_army','defense()',navCount(invasions.length)+'<span class="medal-clock">'+shortTime(Math.max(0,Math.min(...invasions.map(x=>x.j.end))-s.t))+'</span>','danger threat-medal'):''
   // Só o que importa agora: filas ocupadas mostram o tempo ao lado do próprio ícone.
   const relogio=(j,art,rotulo)=>{const gratis=freeFinish(s,j),nome=rotulo||jobName(j);return '<button class="icon-control timer-medal'+(gratis?' ready':'')+'" aria-label="'+esc(nome)+'" title="'+esc(nome)+'" data-hint="'+esc(nome)+'" onclick="'+(gratis?'obraConcluir('+j.id+')':'job('+j.id+')')+'">'+portrait(gratis?'medal_acelera':art,'medal-art')+'<span class="medal-clock"'+(gratis?'>GRÁTIS':' data-job-time="'+j.id+'">'+secs((j.start>s.t?j.start:j.end)-s.t))+'</span>'+jobMeter(j)+'</button>'}
-  const obras=s.jobs.filter(j=>j.kind==='build'),outras=s.jobs.filter(j=>['tech','train','heal','forge','trap'].includes(j.kind)),marchas=s.jobs.filter(j=>j.p)
+  const obras=s.jobs.filter(j=>j.kind==='build'),outras=s.jobs.filter(j=>['tech','train','heal','forge','trap'].includes(j.kind)).sort((a,b)=>freeFinish(s,b)-freeFinish(s,a)),marchas=s.jobs.filter(j=>j.p)
   setHud($('#tasks'),threat+
       (!world?(obras.length?obras.slice(0,2).map(j=>relogio(j,'medal_build')).join(''):'')+(freeBuildQueue(s)?iconControl('Construir','medal_build','construction()','<span class="medal-clock idle">Livre</span>','buildMenu'):''):'')+
       (fold?'':outras.slice(0,2).map(j=>relogio(j,j.kind==='tech'?'medal_book':j.kind==='heal'?'item_medkit':j.kind==='forge'?'item_build900':j.kind==='trap'?'medal_alliance':'item_train900')).join(''))+
@@ -542,7 +526,7 @@ function job(id) {
       '<div class="job-hero">'+(j.kind==='build'?'<img draggable="false" alt="" class="job-art" data-construction-art="'+id+'" data-art-id="'+art+'" src="'+textures.get(art).src+'">':portrait(art,'job-art'))+'<div>'+(j.kind==='build'?'<small data-construction-phase="'+id+'">'+workLabel(j)+'</small>':'')+'<small>' +(j.start>s.t?'Aguardando partida':'Tempo restante')+'</small><b class="job-clock" data-job-time="'+id+'">'+secs(j.end-s.t)+'</b><small>'+new Date(j.end).toLocaleDateString('pt-BR')+' · '+clock(j.end)+'</small></div></div>'+
       (j.start>s.t?'<p>Partida às '+clock(j.start)+' · '+lord(j.partner,s)+'</p>':'')+
         jobMeter(j) +
-        (j.kind==='build'||j.kind==='tech'?gratisPainel(j):'') +
+        (RULES.gratis.filas[j.kind]?gratisPainel(j):'') +
         (j.p
           ? '<p>' +
             j.q +
@@ -550,7 +534,7 @@ function job(id) {
             fmt(j.a, units) +
             '</p>' +
             btn('Ver destino ' + j.p, 'center([' + j.p + '])') +
-            (j.kind==='hold'&&j.action==='gather'?'<div class="strategy-panel"><small data-gather="'+id+'">Coletado até agora: '+fmt(gatheredSoFar(j,s.t))+'</small><small>Carga prevista: '+fmt(j.loot)+'</small></div>'+btn('Recolher carga parcial e voltar', "confirmOrder('recall',"+id+")"):'') +
+            (j.kind==='hold'&&j.action==='gather'?coletaMedidor(j)+btn('Chamar de volta com o que já colheu', "confirmOrder('recall',"+id+")"):'') +
             (j.kind === 'out' ? btn('Chamar de volta', "confirmOrder('recall'," + id + ')') : '') + (itemJobs(s,itemsById.march25).some(x=>x.id===id)?btn('Acelerar marcha','bag('+id+')'):'')
           : (s.region.clan >= 0 && !j.helped
               ? btn('Pedir ajuda da aliança', "cmd('help',{i:" + id + '})')
@@ -668,9 +652,7 @@ function buildingUI(i) {
                   ? btn('Receber recompensa de missão', "cmd('reward')")
                   : '')
               : '') +
-            d.req
-              .map(([b, n]) => btn('Requer ' + names[b] + ' ' + n + ' ›', 'buildingUI(' + b + ')'))
-              .join('') +
+            requisitosDe(i, d) +
             (!l && i && i!==12 && !d.req.length && lotMessage(i)
               ? '<p class="parcel-details">' + lotMessage(i) + '</p>' + btn('Ver construções','construction()')
               : j
@@ -879,13 +861,12 @@ function target(p) {
       ' · ' +
       route(p).len.toFixed(1).replace('.',',') +
       ' unidades de distância · ' +
-      (k === 4 ? 'Inimigos' : 'Neutro') +
+      (k === 4 ? 'Inimigos' : k < 4 && pontoOcupado(s, p) ? 'Ocupado' : 'Neutro') +
       '</b><p>' +
       marchSeconds(s,s,p,[1,0,0,0]) +
       ' s com infantaria</p>' +
       '<small>'+regionInfo(p).nome+(k===4||k===5?(ruinAt(p,s.t)?' · ruínas de hoje: '+materialName(siteReward(p,true).id)+' em dobro (castelo '+RULES.mapa.ruinaCastelo+'+, até '+RULES.mapa.ruinasPorDia+' ruínas por dia)':' · vitória rende '+materialName(siteReward(p,false).id)+' (até '+RULES.mapa.quedasPorDia+' por dia)'):'')+(k<4&&territoryBonus(s,s,p)>1?' · coleta +'+Math.round(RULES.mapa.bonusColeta*100)+'% por território aliado':'')+'</small>'+
-      (k < 4 ? '<p>Estoque do ponto · ' + nodeStock(s, p, s.t).toLocaleString('pt-BR') + ' de ' + nodeCapacity(p).toLocaleString('pt-BR') + '</p>' : '') +
-      (s.used[p] > s.t
+      (k >= 0 && k < 4 ? coletaPonto(p) : s.used[p] > s.t
         ? 'Indisponível até ' + clock(s.used[p])
         : (mode !== 'scout'
             ? go(mode === 'attack' ? 'Preparar ataque' : 'Preparar coleta', "dispatchUI('" + mode + "',[" + p + "])")
@@ -948,8 +929,8 @@ function settings() {
     'Ajustes',
     menuBanner(governorArt(s),reinoNome(s),'Coroas de Ferro · v'+GAME_BUILD+' · Modo offline')+
     (DEV_TOOLS.habilitado?listAction('item_royal','Área do desenvolvedor','Ferramentas de teste · acesso direto offline','ownerAccess()'):'')+
-    '<div class="settings-group"><h3>Áudio e experiência</h3>'+
-    ['fx','music'].map((k,i)=>row('<label>'+ (i?'Música':'Efeitos')+'</label>','<input aria-label="'+(i?'Música':'Efeitos')+'" type="range" min="0" max="1" step=".05" value="'+audioVolume(k,i?0:.6)+'" oninput="localStorage.'+k+'=this.value">')).join('')+
+    '<div class="settings-group"><h3>Áudio</h3>'+
+    somAjustes()+'</div><div class="settings-group"><h3>Imagem e experiência</h3>'+
     chave('Legendas dos ícones','Nomes sob as medalhas e as construções',localStorage.iconLabels==='1','toggleIconLabels()')+
     chave('Movimento reduzido','Limita a cidade a 30 quadros por segundo',low,'low=!low;localStorage.low=+low;syncMenuMotion();syncFx();render()')+
     chave('Efeitos visuais reduzidos','Sem partículas nem itens voando',localStorage.fxr==='1',"localStorage.fxr=+(localStorage.fxr!=='1');syncFx();render()")+
@@ -1029,7 +1010,7 @@ function updateRealmCoordinates(){
   if(realmCoordKey===key&&document.querySelector('#mini-current'))return
   realmCoordKey=key
   const a=document.querySelector('#settlement'),b=document.querySelector('#mini-current'),c=document.querySelector('#mini b')
-  if(a)a.textContent=p.join(' · ')
+  const placa=a?.querySelector('.coordinate-pair');if(placa)placa.textContent=p.join(' · ')
   if(b){b.style.left=p[0]/(size-1)*100+'%';b.style.top=p[1]/(size-1)*75+'%'}
   if(c)c.textContent=p.join(' · ')
 }
@@ -1068,15 +1049,17 @@ function startLotHold(e){
   if(world||placement||points.size!==1)return
   const x=e.x,y=e.y
   lotTimer=setTimeout(()=>{
-    if(world||placement||drag||points.size!==1)return
-    const id=lotAt(...worldPoint(x,y));if(!id||lotOwner(s,id)>=0)return
+    if(world||placement||panel||drag||points.size!==1||!s)return
+    const [wx,wy]=worldPoint(x,y),predio=predioNoPonto(wx,wy)
+    if(predio!==null){lotHeld=true;arrastoIniciar(predio,e);return}
+    const id=lotAt(wx,wy);if(!id)return
     lotPick={id,at:performance.now()};lotHeld=true
   },LOT_HOLD)
 }
 cv.oncontextmenu=(e)=>e.preventDefault()
 // Um toque que o sistema não encerra ficaria "preso" e faria todo toque seguinte parecer uma pinça.
-cv.onlostpointercapture=(e)=>{clearTimeout(lotTimer);points.delete(e.pointerId)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelLot();points.clear()}})
+cv.onlostpointercapture=(e)=>{clearTimeout(lotTimer);points.delete(e.pointerId);if(placement?.arrasto?.id===e.pointerId)arrastoSoltar(true)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelLot();arrastoSoltar(true);points.clear()}})
 let dragTrail=[],pinched=false // depois de uma pinça, o dedo restante não arrasta o prédio em posicionamento
 addEventListener('keydown',e=>{if(e.key==='Escape'){cancelLot();lotPick=null}})
 cv.onpointerdown = (e) => {
@@ -1087,6 +1070,8 @@ cv.onpointerdown = (e) => {
   drag = points.size > 1
   pinched = drag
   down = e
+  // No posicionamento, pegar o próprio prédio arrasta; tocar fora dele continua movendo a câmera. Dois dedos: zoom.
+  if(placement&&!world){if(drag)arrastoSoltar(true);else if(!placement.arrasto)arrastoPegar(e)}
   startLotHold(e)
 }
 cv.onpointermove = (e) => {
@@ -1095,6 +1080,7 @@ cv.onpointermove = (e) => {
   let b = [...points.values()].find((p) => p !== a)
   if (Math.hypot(e.x - down.x, e.y - down.y) > 6) drag = true
   if (drag) cancelLot()
+  if(placement?.arrasto&&!b){if(drag)arrastoMover(e);points.set(e.pointerId,e);return}
   if (drag) {
     if (b)
       zoom(
@@ -1111,12 +1097,14 @@ cv.onpointermove = (e) => {
 }
 cv.onpointercancel = (e) => {
   cancelLot()
+  arrastoSoltar(true)
   points.clear()
   drag = true
 }
 cv.onpointerup = (e) => {
   clearTimeout(lotTimer)
   points.delete(e.pointerId)
+  if(placement?.arrasto?.id===e.pointerId)arrastoSoltar()
   if(points.size===1)down=[...points.values()][0]
   // Inércia: só depois de um arraste rápido com um dedo, sem pinça.
   if(!world&&!placement&&drag&&!pinched&&!low&&!points.size&&dragTrail.length>2){
@@ -1140,15 +1128,16 @@ cv.onclick = (e) => {
 gateway.assinarEventos((next) => {
   if (s && !panel && next.mail[0]&&(!s.mail[0]||next.mail[0].id!==s.mail[0].id||next.mail[0].title!==s.mail[0].title||next.mail[0].t!==s.mail[0].t)) {
     toast(next.mail[0].title + ' · Consulte o correio')
-    sound(next.mail[0].kind === 'back' ? [330, 440, 660] : [220, 110])
+    somCarta(next.mail[0])
     vibrar(90)
   }
-  const incoming=invasionList(next),previousThreats=s?new Set(invasionList(s).map(x=>x.key)):new Set()
-  if(incoming.some(x=>!previousThreats.has(x.key))){
-    sound([240,120,240,120]);toast('Farol: marcha hostil detectada · Verifique a vigilância')
+  // Ameaças: marchas contra a cidade e contra os pontos onde há tropa colhendo.
+  const ameacas=w=>[...invasionList(w),...ataquesAosPontos(w)],incoming=ameacas(next),previousThreats=s?new Set(ameacas(s).map(x=>x.key)):new Set(),nova=incoming.find(x=>!previousThreats.has(x.key))
+  if(nova){
+    tocar('alerta');toast(nova.ponto?'Farol: ataque a caminho do seu ponto de coleta':'Farol: marcha hostil detectada · Verifique a vigilância')
     vibrar([120,100,120])
   }
-  let updated = s && (next.v !== s.v || incoming.map(x=>x.key).join('|')!==invasionList(s).map(x=>x.key).join('|') || (panel&&$('#capitalPanel')&&(next.cup.start!==s.cup.start||next.cup.owner!==s.cup.owner||next.cup.events.length!==s.cup.events.length||next.cup.events.at(-1)?.t!==s.cup.events.at(-1)?.t||next.cup.entries.length!==s.cup.entries.length||next.cup.done!==s.cup.done||next.court.holders.some((v,i)=>v!==s.court.holders[i]))))
+  let updated = s && (next.v !== s.v || incoming.map(x=>x.key).join('|')!==ameacas(s).map(x=>x.key).join('|') || (panel&&$('#capitalPanel')&&(next.cup.start!==s.cup.start||next.cup.owner!==s.cup.owner||next.cup.events.length!==s.cup.events.length||next.cup.events.at(-1)?.t!==s.cup.events.at(-1)?.t||next.cup.entries.length!==s.cup.entries.length||next.cup.done!==s.cup.done||next.court.holders.some((v,i)=>v!==s.court.holders[i]))))
   newVisualEvent(s, next)
   confirmedAt = performance.now()
   const previous=s

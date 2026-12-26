@@ -103,3 +103,10 @@ nem jogadores simulados.
 - Limites: sem autenticação de produção, contas alternativas não são detectáveis (imposto, limite diário e capacidade
   da Embaixada apenas reduzem o abuso). A rota de uma marcha hostil permite deduzir a origem antes do Farol 3.
 
+## Pontos de coleta disputados (0.65.0)
+- **Autoridade:** `march` com `action: 'gather'` ou `'attack'` só leva ponto, tropa e comandante. Ritmo, carga, chegada, ocupação, combate, baixas, divisão da carga e cartas são calculados no motor, no
+  momento da chegada, com o estado das duas partes. O cliente não informa resultado, quantidade nem horário.
+- **Ordem:** chegadas são eventos de `simulate`, em ordem de tempo; quem chega primeiro ocupa. O segundo coletor volta sem carga (`lab/multiplayer.py`, duas contas no mesmo bosque).
+- **Uma vez só:** o ataque vira `back` ou `hold` ao ser resolvido, então reabrir, reenviar o comando (mesmo `commandId`) ou reiniciar o servidor não repete combate nem entrega.
+- **Informação:** a tropa no ponto alheio só aparece por batedor ou combate, nas faixas de `pontoIntel`. O relatório de cada lado é montado no servidor com o que aquele lado pode saber.
+- **Falta:** contas, transporte seguro, processamento por ponto (hoje o mundo inteiro é copiado por comando) e teste com muitas chegadas simultâneas ao mesmo ponto.

@@ -436,8 +436,17 @@ def pintura(i,u,v,h,w,esp=False,pe=.06,cor=(1,1,1),z=None,frente=0,cinza=False,l
     me.materials.append(m_pintura(i,cor=cor,cinza=cinza,luz=luz));o=bpy.data.objects.new('p',me);sc.collection.objects.link(o)
     if DEC[0]:o['decor']=DEC[0]
     return o
+# etapa da reconstrução (etapas.py): sem a variável, a cidade pronta
+ETAPA=int(os.environ['ETAPA']) if os.environ.get('ETAPA') else None
+if ETAPA is not None:
+    random.seed(650+ETAPA)
+    def tapete(e,**k):[R.uniform(-.02,.02) for _ in range(44)]     # mesmo gasto de sorteio da franja: o resto da cena não muda
+    if ETAPA<2:
+        def estandarte(*a,**k):pass
+        def pendente(*a,**k):pass
+        def braseiro(*a,**k):pass
 exec(open(os.path.join(DIR,'cenas.py')).read())
-json.dump(dict(fogos=FOGOS,panos=PANOS),open(os.path.join(DIR,'fogos.json'),'w'))   # chamas e panos animados do jogo
+if ETAPA is None:json.dump(dict(fogos=FOGOS,panos=PANOS),open(os.path.join(DIR,'fogos.json'),'w'))   # chamas e panos animados do jogo
 TALL=[o for o in sc.collection.objects if o.get('decor')]
 def caixa_tela(obs):
     b=[9e9,9e9,-9e9,-9e9]
@@ -471,9 +480,9 @@ if __name__=='__main__':
     if len(a)>5:
         if len(a)>6:
             for o in TALL:o.visible_camera=True
-        quadro('../../cidade/render/recorte',*[float(k) for k in a[2:6]],escala=esc,amostras=am)
+        quadro(os.environ.get('SAIDA_CIDADE','../../cidade/render/recorte'),*[float(k) for k in a[2:6]],escala=esc,amostras=am)
     else:
         x,y,w,h=P['quadro'];n=max(1,round(w*h*esc*esc/2.2e6));f=h/n;s=16
         for i in range(n):
-            quadro(f'../../cidade/render/faixa_{i:02d}',x,y+i*f-s,x+w,y+(i+1)*f+s,escala=esc,amostras=am);print('faixa',i+1,n,flush=True)
-        json.dump(dict(n=n,folga=s,escala=esc,altura=f),open(os.path.join(DIR,'render','faixas.json'),'w'))
+            quadro(os.environ.get('SAIDA_CIDADE','../../cidade/render/faixa')+f'_{i:02d}',x,y+i*f-s,x+w,y+(i+1)*f+s,escala=esc,amostras=am);print('faixa',i+1,n,flush=True)
+        if ETAPA is None:json.dump(dict(n=n,folga=s,escala=esc,altura=f),open(os.path.join(DIR,'render','faixas.json'),'w'))

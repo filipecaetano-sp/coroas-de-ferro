@@ -27,7 +27,7 @@ class Jogo:
     def continuar(j):j.p.locator('#registro .rg-acoes .go').click();j.p.wait_for_timeout(180)
     def registrar(j,nome='Helena Prado',reino='Serra Clara',masc=False,estilo=None):
         p=j.p;p.wait_for_selector('#registro',timeout=40000)
-        if masc:p.get_by_role('radio',name='Governador',exact=True).click()
+        p.get_by_role('radio',name='Governador' if masc else 'Governadora',exact=True).click()
         p.locator('#registro .rg-rostos button').nth(2).click()
         p.locator('#registro input').first.fill(nome);j.continuar()
         p.locator('#registro input').first.fill(reino);j.continuar()
@@ -37,19 +37,19 @@ class Jogo:
         j.p.wait_for_selector('.cn-pular',timeout=10000);j.p.locator('.cn-pular').click();return j.ate('!!guia')
     def passo(j):
         return j.ev('''()=>{const q=s.story?.tutorial==='ativo'?storySituacao(s):null,f=guia&&!guia.foco.hidden?guia.foco.getBoundingClientRect():null
-          return {passo:q?.passo,estado:q?.estado,alvo:q?.alvo||'',tut:s.story.tutorial,painel:!!panel,ring:!!ring,foco:f?[f.x,f.y,f.width,f.height]:null}}''')
+          return {passo:q?.passo,estado:q?.estado,fase:q?.chave||'',alvo:q?.alvo||'',tut:s.story.tutorial,painel:!!panel,ring:!!ring,foco:f?[f.x,f.y,f.width,f.height]:null}}''')
     # Joga como quem segue o destaque: toca onde a orientação aponta. Para em `ate` ou no fim.
     def jogar(j,ate=None,limite=150,olhar=None):
         ini=time.time();vistos=[];ult=None;mudou=time.time()
         while time.time()-ini<limite:
-            e=j.passo();ch=(e['passo'],e['estado'],e['alvo'],e['painel'],e['ring'])
+            e=j.passo();ch=(e['passo'],e['estado'],e['fase'],e['alvo'],e['painel'],e['ring'])
             if ch!=ult:
                 ult=ch;mudou=time.time()
                 if e['passo'] and e['passo'] not in vistos:vistos.append(e['passo'])
                 j.p.wait_for_timeout(260)
                 if olhar:olhar(e)
             if e['tut']!='ativo' or (ate and e['passo']==ate):return vistos
-            if time.time()-mudou>(40 if e['alvo'].startswith('fila') else 9):ok('passo sem saída: '+str(e['passo']),False,e);return vistos
+            if time.time()-mudou>(55 if e['alvo'].startswith('fila') else 9):ok('passo sem saída: '+str(e['passo']),False,e);return vistos
             g=j.p.locator('.sobretela .quadro>.go')
             if e['alvo']=='cerimonia' and not g.count():j.p.locator('#guia [data-g="ir"]').click();j.p.wait_for_timeout(300);continue
             if g.count():g.last.click();j.p.wait_for_timeout(250);continue
@@ -80,16 +80,21 @@ LAYOUT='''(raiz)=>{
 def registro(pl):
     j=Jogo(pl);p=j.p;j.abrir();p.wait_for_selector('#registro',timeout=40000)
     ok('primeira tela é o registro',j.ev('!s.perfil.registrado&&!document.querySelector("#prologo")'))
-    ok('6 retratos femininos',p.locator('.rg-rostos button').count()==6)
+    g,a=[p.get_by_role('radio',name=n,exact=True) for n in('Governador','Governadora')]
+    ok('Governador à esquerda e escolhido',g.get_attribute('aria-checked')=='true' and g.bounding_box()['x']<a.bounding_box()['x'])
+    ok('sem escolha manual de tratamento',p.get_by_role('radiogroup',name='Personagem').get_by_role('radio').count()==2 and p.get_by_role('radiogroup').count()==2 and 'chama você' not in p.locator('#registro').inner_text())
+    rosto=lambda:j.ev('document.querySelector("#registro .rg-retrato img,#registro img.rg-retrato")?.src+"/"+[...document.querySelectorAll(".rg-rostos img")].map(i=>i.src).join()')
+    r0=rosto();a.click();p.wait_for_timeout(150);r1=rosto();ok('6 retratos femininos',p.locator('.rg-rostos button').count()==6 and r0!=r1,'mesmos retratos')
+    ok('título da placa acompanha a governadora','Governadora' in p.locator('.rg-placa').inner_text(),p.locator('.rg-placa').inner_text())
     ok('layout: governante',not (r:=p.evaluate(LAYOUT,'#registro')),r);j.foto('01-registro')
     for ruim in ['','a','   ','12345','<b>oi</b>','Nome longo demais para caber aqui mesmo']:
         p.locator('#registro input').first.fill(ruim);j.continuar()
         lido=p.locator('#registro input').first.input_value()
         ok('nome recusado: '+repr(ruim),p.locator('#registro .rg-corpo').get_attribute('data-etapa')=='0' or (len(ruim)>24 and len(lido)<=24),lido)
         if p.locator('#registro .rg-corpo').get_attribute('data-etapa')!='0':p.get_by_role('button',name='Voltar').click()
+    p.locator('#registro input').first.fill('')
     p.get_by_role('radio',name='Governador',exact=True).click();ok('6 retratos masculinos',p.locator('.rg-rostos button').count()==6)
-    ok('tratamento acompanha, mas pode ser outro',j.ev('document.querySelector("#registro").textContent.includes("Meu senhor")'))
-    p.get_by_role('radio',name='Minha senhora').click()
+    ok('título da placa acompanha o governador','Governadora' not in p.locator('.rg-placa').inner_text() and 'Governador' in p.locator('.rg-placa').inner_text(),p.locator('.rg-placa').inner_text())
     p.locator('.rg-rostos button').nth(4).click();p.locator('#registro input').first.fill('José d’Ávila');j.foto('02-governante');j.continuar()
     ok('layout: reino',not (r:=p.evaluate(LAYOUT,'#registro')),r)
     p.locator('#registro input').first.fill('Monte Alto')
@@ -107,25 +112,31 @@ def registro(pl):
     for k,v in enumerate(['29','02','2000']):cx.nth(k).fill(v)
     j.continuar();ok('registro aceito',j.ate('s.perfil.registrado'))
     r=j.ev('({n:s.perfil.nome,t:s.perfil.tratamento,p:s.perfil.personagem,e:s.perfil.estilo,b:s.perfil.brasao.simbolo,f:s.perfil.privado,c:s.cityName})')
-    ok('perfil gravado',r['n']=="José d'Ávila" and r['c']=='Monte Alto' and r['p']=='m' and r['t']=='f' and r['e']=='construtor' and r['b']=='lobo',r)
+    ok('perfil gravado',r['n']=="José d'Ávila" and r['c']=='Monte Alto' and r['p']=='m' and r['t']=='m' and r['e']=='construtor' and r['b']=='lobo',r)
     tudo=j.ev('''async()=>{const d=await gateway.db,l=n=>new Promise(r=>{const q=d.transaction(n).objectStore(n).getAll();q.onsuccess=()=>r(JSON.stringify(q.result))});let t='';for(const n of d.objectStoreNames)t+=await l(n);return t+JSON.stringify({...localStorage})}''')
     ok('data de nascimento não fica gravada em lugar nenhum','"2000"' not in tudo and '29/02' not in tudo and '2000-02-29' not in tudo)
     ok('perfil público sem faixa de idade',j.ev('!/faixa|idade|privado|nascimento/.test(JSON.stringify(perfilPublico(s,s)))'))
     ok('introdução curta',p.wait_for_selector('#cinema',timeout=4000) is not None);p.wait_for_timeout(500);j.foto('05-introducao')
     t=time.time();p.locator('.cn-pular').click();ok('introdução pulada na hora',j.ate('!document.querySelector("#cinema")&&!!guia',4000) and time.time()-t<3)
     p.reload();ok('recarregar não repete registro nem introdução',j.ate('typeof guia!=="undefined"&&!!guia',40000) and not p.locator('#registro,#cinema').count())
+    falas=j.ev('JSON.stringify([STORY.passos,STORY.dicas].flat().map(q=>tratar(s,q.texto)))');ok('Aldric trata pelo personagem','meu senhor' in falas and 'minha senhora' not in falas and '{' not in falas)
+    j.ev("cmd('perfil',{op:'editar',personagem:'f',retrato:'cora'})");ok('trocar o personagem troca o tratamento',j.ate("tratar(s,'{meu senhor|minha senhora}')==='minha senhora'",4000));j.ev("cmd('perfil',{op:'editar',personagem:'m',retrato:'raul'})")
     ok('perfil persiste',j.ev('s.perfil.nome')=="José d'Ávila");p.wait_for_timeout(300)
     ok('sem erro de console',not j.erros,j.erros);j.b.close()
 
 def tutorial(pl):
     j=Jogo(pl);p=j.p;j.abrir();j.registrar(estilo=1);reg=time.time()-j.t0;ok('introdução e guia',j.pular_cinema())
     ok('primeira ação do reino em até 60 s',time.time()-j.t0<60,time.time()-j.t0)
-    nomes={'serraria':'06-primeira-construcao','treinar':'08-treinamento','marcha':'09-mapa','missoes':'10-missoes','cerimonia':'11-cerimonia'};gratis={'n':0};maus=[]
+    nomes={'serraria':'06-primeira-construcao','treinar':'08-treinamento','marcha':'09-mapa','missoes':'10-missoes','cerimonia':'11-cerimonia'};gratis={'n':0};maus=[];fases=[]
     def olhar(e):
+        if e['passo']=='marcha' and e['fase'] in('indo','coletando','voltando') and e['fase'] not in fases:
+            fases.append(e['fase']);j.foto('09-marcha-'+e['fase'])
+            if e['fase']=='coletando':ok('explica que o ponto pode ser atacado','atacá-lo' in p.locator('#guia').inner_text(),p.locator('#guia').inner_text()[:300]);ok('medidor da coleta em curso',j.ev("(()=>{const j=s.jobs.find(j=>j.kind==='hold');return !!j&&sum(j.a)>0&&coletaEstado(s,j).capacidade>0})()"))
         if e['alvo'].startswith('gratis') and not gratis['n']:
             gratis['n']=1;b=p.locator('.obra-btn.gratis-medalha').first
             if b.count():
-                x=b.bounding_box();v=b.locator('img').bounding_box();ok('selo GRÁTIS circular, discreto e fácil de tocar',abs(x['width']-x['height'])<4 and x['width']>=48 and v['width']<=54 and x['width']>=v['width']*1.2,[x,v]);ok('texto GRÁTIS em uma linha',p.locator('.obra-btn.gratis-medalha span').first.bounding_box()['height']<26);j.foto('07-aceleracao-gratuita')
+                toque=b.evaluate('e=>{const c=getComputedStyle(e,"::before");return [parseFloat(c.width),parseFloat(c.height)]}')
+                x=b.bounding_box();v=b.locator('img').bounding_box();ok('selo GRÁTIS circular, discreto e fácil de tocar',abs(x['width']-x['height'])<4 and v['width']<=36 and min(toque)>=48,[x,v,toque]);ok('texto GRÁTIS em uma linha',p.locator('.obra-btn.gratis-medalha span').first.bounding_box()['height']<26);j.foto('07-aceleracao-gratuita')
         if e['painel'] or not e['passo']:
             if e['painel']:maus.extend(f"{e['passo']}: {x}" for x in p.evaluate(LAYOUT,'aside'))
         else:maus.extend(f"{e['passo']}: {x}" for x in p.evaluate(LAYOUT,'#guia'))
@@ -133,6 +144,7 @@ def tutorial(pl):
         if k in nomes and (k not in('treinar','missoes') or e['painel']):j.foto(nomes.pop(k))
     vistos=j.jogar(olhar=olhar);dur=time.time()-j.t0
     ok('todos os passos, em ordem',vistos==['castelo','serraria','madeira','fazenda','missoes','tenda','muralha','nivel2','quartel','treinar','marcha','acampamento','cerimonia'],vistos)
+    ok('a coleta mostra envio, permanência e retorno',fases==['indo','coletando','voltando'],fases)
     ok('layout ao longo do tutorial',not maus,sorted(set(maus)));print('duração com toques automáticos:',round(dur),'s; registro',round(reg),'s')
     p.wait_for_selector('#cerimonia .ce-proximo',timeout=15000);p.wait_for_timeout(300);j.foto('12-conclusao')
     ok('layout: cerimônia',not (r:=p.evaluate(LAYOUT,'#cerimonia')),r)
@@ -188,7 +200,7 @@ TELAS=['perfilUI()','identidadeUI()','brasaoUI()','aparenciaUI()','estiloUI()','
 def telas(pl):
     for w,h in [(320,568),(393,851),(800,1200),(740,360)]:
         j=Jogo(pl,w,h);p=j.p;j.abrir('?sem-intro');j.ate('typeof s!=="undefined"&&!!s&&sceneFrames>2',40000)
-        ok(f'{w}: registrar',j.ev("cmd('perfil',{op:'registrar',nome:'Bernardo Alvarenga',reino:'Vale das Sete Torres',personagem:'m',tratamento:'m',retrato:'raul',faixa:'nd'})"))
+        ok(f'{w}: registrar',j.ev("cmd('perfil',{op:'registrar',nome:'Bernardo Alvarenga',reino:'Vale das Sete Torres',personagem:'m',retrato:'raul',faixa:'nd'})"))
         for t in TELAS:
             j.ev(f'()=>{{closeAll();{t}}}');p.wait_for_timeout(170);r=p.evaluate(LAYOUT,'aside');ok(f'{w}x{h} {t}',not r,r)
             if w==393:j.foto('t-'+''.join(c for c in t if c.isalnum())[:24])
@@ -205,7 +217,7 @@ def telas(pl):
 
 def retorno(pl):
     j=Jogo(pl);p=j.p;j.abrir('?sem-intro');j.ate('typeof s!=="undefined"&&!!s&&sceneFrames>2',40000)
-    j.ev("cmd('perfil',{op:'registrar',nome:'Helena Prado',reino:'Serra Clara',personagem:'f',tratamento:'f',retrato:'cora',faixa:'nd'})");j.ev("cmd('story',{op:'prologo'})");j.ev("cmd('story',{op:'pular'})")
+    j.ev("cmd('perfil',{op:'registrar',nome:'Helena Prado',reino:'Serra Clara',personagem:'f',retrato:'cora',faixa:'nd'})");j.ev("cmd('story',{op:'prologo'})");j.ev("cmd('story',{op:'pular'})")
     # Fazenda no nível 3 e uma obra de 10 minutos em andamento quando o jogo fecha.
     j.ev("cmd('build',{i:1,lot:suggestParcel(s,1)})");p.wait_for_timeout(200)
     j.ev("()=>{const b=structuredClone(s);b.levels[5]=1;b.layout[5]=suggestParcel(b,5);for(const x of b.jobs)x.end=b.t+600000;return gateway.db.then(db=>new Promise(r=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(b,'world');t.oncomplete=r}))}")
@@ -215,9 +227,14 @@ def retorno(pl):
     ok('resumo do retorno aparece',p.wait_for_selector('#retorno',timeout=40000) is not None);p.wait_for_timeout(300);txt=p.locator('#retorno').inner_text();j.foto('19-retorno')
     ok('conta fatos reais','Produção acumulada' in txt and 'chegou ao nível 1' in txt,txt);ok('layout: retorno',not (r:=p.evaluate(LAYOUT,'#retorno')),r)
     p.locator('#retorno .go').click();ok('dispensa',p.locator('#retorno').count()==0)
-    p.wait_for_timeout(2600);ok('sugestão opcional depois',p.locator('#dica').count()==1)
-    if p.locator('#dica').count():
-        ok('layout: sugestão',not (r:=p.evaluate(LAYOUT,'#dica')),r);j.foto('20-sugestao');p.locator('[data-d="calar"]').click();ok('sugestões desligam',j.ate('!storyView(s).dicas&&!document.querySelector("#dica")',4000))
+    # Conselheiro depois do tutorial: ícone discreto, balão que fecha, lista ao tocar e opção de calar.
+    ok('ícone de Aldric aparece',p.wait_for_selector('#aldric .al-icone',timeout=8000) is not None)
+    ok('conselho em balão',p.wait_for_selector('.al-balao',timeout=15000) is not None);p.wait_for_timeout(300);ok('layout: conselho',not (r:=p.evaluate(LAYOUT,'#aldric')),r);j.foto('20-conselho')
+    b=p.locator('.al-balao').bounding_box();f=p.locator('footer').bounding_box();ok('balão acima dos controles',b['y']+b['height']<=f['y']+1 and b['height']<170 and p.locator('.al-icone').bounding_box()['x']<20,[b,f])
+    ok('balão não cobre a cidade ao toque',j.ev('document.elementFromPoint(innerWidth-30,innerHeight*.45).tagName')=='CANVAS')
+    p.locator('.al-x').click();ok('fecha',j.ate("!document.querySelector('.al-balao')",3000));p.wait_for_timeout(2500);ok('não insiste em seguida',p.locator('.al-balao').count()==0)
+    j.ev('aldricUI()');p.wait_for_timeout(250);ok('lista de conselhos',p.locator('aside .al-lista>*').count()>0 or 'Aldric' in p.locator('aside').inner_text());ok('layout: lista',not (r:=p.evaluate(LAYOUT,'aside')),r)
+    p.locator('aside .chave').first.click();ok('conselhos desligam',j.ate('!storyView(s).dicas',4000));j.ev('closeAll()');p.wait_for_timeout(1500);ok('calado',p.locator('.al-balao').count()==0)
     ok('sem erro de console',not j.erros,j.erros);j.b.close()
 
 PARTES={f.__name__:f for f in [registro,tutorial,interrompido,pular,telas,retorno]}

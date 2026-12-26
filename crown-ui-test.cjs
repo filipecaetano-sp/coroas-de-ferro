@@ -26,7 +26,7 @@ assert.match($('header').innerHTML,/portrait_cora/);assert.match($('header').inn
 delete s.perfil;lastHud='';hud()
 assert.match($('header').innerHTML,/hero_governor/);assert.match($('footer').innerHTML,/medal_map/)
 assert.match($('footer').innerHTML,/aria-label="Itens"/)
-construction();assert.equal((html.match(/class="constructionCard /g)||[]).length,22);assert.match(html,/Muro/);assert.match(html,/throne_1/)
+construction();assert.equal((html.match(/class="constructionCard /g)||[]).length,22);assert.match(html,/Muro/);assert.match(html,/salao_ruina/)
 // Com um lote tocado, só aparece o que cabe nele
 construction(CITY_LOTS.find(l=>l.uso==='produtivo'&&l.nivel===1).id);assert.equal((html.match(/class="constructionCard /g)||[]).length,6);assert.match(html,/Lotes produtivos: /);construction()
 window.setBuildFilter('ready');assert.ok((html.match(/class="constructionCard /g)||[]).length<22)

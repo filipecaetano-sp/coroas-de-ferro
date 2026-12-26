@@ -10,10 +10,12 @@
   reconhece sem ler: toras e serra, silos e plantio, lona e cavaletes de armas, leitos e ervas.
 - **Luz:** sol quente da esquerda, sombra fria, copas de outono pontuais. Verde e azul saturados só em vegetação, água e estandartes.
 - **Tipografia:** Coroas Titulo (títulos em versalete), Coroas Serifa (subtítulos e botões) e Coroas Texto (corpo). Texto de tela com 11 px ou mais; no HUD, 10,5 px ou mais em 360 px de largura.
-- **Selo GRÁTIS:** disco ornamentado de até 54 px sobre o prédio, ícone de aceleração, brilho dourado; área de toque de 48 px ou mais. Só existe quando a conclusão é grátis.
+- **Selo GRÁTIS (0.65.0):** disco de 32 px encostado no alto do prédio, com etiqueta curta; área de toque de 48 px ou mais. O mesmo em obra, pesquisa e treino. Só existe quando a conclusão é grátis.
 - **Estados:** disponível com borda dourada ou verde; bloqueado recua e perde cor; em curso acende; insuficiente em rubro. Nunca só pela cor: há sempre texto ou ícone.
-- **Muralha:** única, de pedra, seis torres, portão no eixo da avenida. Não muda com o nível (pendência conhecida).
-- **Castelo** (`sprites.js: CASTLE_SKINS`): 1–3 salão de madeira, 4–7 grande salão, 8–10 pedra, 11–15 nobre, 16–20 palácio fortificado,
+- **Muralha:** de pedra, seis torres, portão no eixo da avenida. Muda com as etapas da cidade: rompida e coberta de mato, remendada com madeira e andaimes, refeita.
+- **Etapas da cidade (0.65.0):** castelo 1–3 fortaleza abandonada (piso quebrado, mato, entulho, tendas e uma fogueira, sem estandartes nem tochas); 4–7 primeiros reparos (andaimes, paliçada,
+  parte do piso, fonte de volta); 8–10 pedra refeita (sem o tapete da escadaria); 11 em diante a cidade de sempre. Mesma câmera, luz, caminhos e lotes em todas.
+- **Castelo** (`sprites.js: CASTLE_SKINS`): 1–2 salão entre ruínas, 3 salão de madeira, 4–7 grande salão, 8–10 pedra, 11–15 nobre, 16–20 palácio fortificado,
   21–25 real, 26–30 cidadela real, 31–35 ducal, 36–40 imperial.
 - **Estátuas:** bronze escuro; tom próximo do piso faz a estátua sumir.
 - **Bairros decorativos (13):** Jardim da Rainha, Jardim do Rei, Fonte Real, Mirante da Cachoeira, Praça do Rei Fundador, Pátio de

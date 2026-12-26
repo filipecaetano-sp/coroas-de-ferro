@@ -52,12 +52,14 @@ const artwork = Promise.all(
 const soldiers = ['infantaria', 'arqueiro', 'cavalaria', 'catapulta']
 const materials = ['hud_wood','hud_food','hud_stone','hud_iron']
 // Desenho de cada construção: o catálogo (catalogo-arte.js) responde pelos prédios; aqui ficam castelo, muralha e farol.
-function citadelTier(l){return l<=2?1:l<=6?2:l<=12?3:l<=20?4:l<=30?5:6}
+// 0 = fortaleza em ruínas; 1 = refeita em madeira; daí em diante, pedra.
+function citadelTier(l){return l<=3?0:l<=6?1:l<=9?2:l<=12?3:l<=20?4:l<=30?5:6}
 const beaconNames=['Farol de madeira','Farol de vigia de madeira','Farol de enxaimel','Farol de pedra bruta','Farol ameado','Farol de sinalização','Farol fortificado','Farol senhorial','Farol do condado','Farol real','Farol imperial','Farol da coroa']
 const fortEnds=[2,4,6,9,12,16,20,24,28,32,36,40]
 // Aparência do trono na cidade: as melhores ilustrações do acervo, em ordem de nobreza e no mesmo ângulo.
 // largura = tamanho no mundo; pe = quanto a base do desenho avança além do ponto de apoio.
 const CASTLE_SKINS=[
+  {ate:2, id:'salao_ruina',nome:'Salão entre ruínas',largura:312,pe:8},
   {ate:3, id:'throne_1',nome:'Salão de madeira',largura:312,pe:8},
   {ate:7, id:'throne_2',nome:'Grande salão de madeira',largura:326,pe:10},
   {ate:10,id:'castelo_pedra',nome:'Castelo de pedra',largura:338,pe:14},

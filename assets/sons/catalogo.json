@@ -1,0 +1,94 @@
+{
+ "verificadoEm": "2026-12-26",
+ "licencaCC0": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "fontes": [
+  {
+   "titulo": "RPG Audio",
+   "autor": "Kenney (kenney.nl)",
+   "licenca": "CC0 1.0",
+   "link": "https://kenney.nl/assets/rpg-audio",
+   "arquivos": [
+    "kenney_beltHandle1.mp3",
+    "kenney_bookClose.mp3",
+    "kenney_bookFlip2.mp3",
+    "kenney_bookOpen.mp3",
+    "kenney_chop.mp3",
+    "kenney_cloth1.mp3",
+    "kenney_creak1.mp3",
+    "kenney_creak2.mp3",
+    "kenney_doorOpen_1.mp3",
+    "kenney_drawKnife1.mp3",
+    "kenney_drawKnife2.mp3",
+    "kenney_drawKnife3.mp3",
+    "kenney_dropLeather.mp3",
+    "kenney_handleCoins.mp3",
+    "kenney_handleCoins2.mp3",
+    "kenney_handleSmallLeather.mp3",
+    "kenney_knifeSlice.mp3",
+    "kenney_knifeSlice2.mp3",
+    "kenney_metalLatch.mp3"
+   ],
+   "uso": "Menus, baú, moedas, lenha e lâminas",
+   "verificacao": "Pacote npm game-sound-effects 0.2.6 (README: 606 sons de Kenney em CC0 1.0; a contagem das pastas de Kenney confere). Nomes de arquivo iguais aos do pacote original",
+   "atribuicaoObrigatoria": false
+  },
+  {
+   "titulo": "Impact Sounds",
+   "autor": "Kenney (kenney.nl)",
+   "licenca": "CC0 1.0",
+   "link": "https://kenney.nl/assets/impact-sounds",
+   "arquivos": [
+    "kenney_footstep_concrete_000.mp3",
+    "kenney_footstep_grass_001.mp3",
+    "kenney_footstep_grass_002.mp3",
+    "kenney_footstep_grass_003.mp3",
+    "kenney_impactMetal_heavy_000.mp3",
+    "kenney_impactMetal_light_002.mp3",
+    "kenney_impactMetal_light_004.mp3",
+    "kenney_impactMetal_medium_001.mp3",
+    "kenney_impactMining_000.mp3",
+    "kenney_impactMining_001.mp3",
+    "kenney_impactPlank_medium_000.mp3",
+    "kenney_impactPlank_medium_002.mp3",
+    "kenney_impactPlate_heavy_000.mp3",
+    "kenney_impactPlate_light_001.mp3",
+    "kenney_impactPlate_medium_002.mp3",
+    "kenney_impactSoft_medium_000.mp3",
+    "kenney_impactWood_heavy_001.mp3",
+    "kenney_impactWood_heavy_003.mp3",
+    "kenney_impactWood_light_000.mp3",
+    "kenney_impactWood_medium_000.mp3"
+   ],
+   "uso": "Madeira, pedra, metal, colheita e passos",
+   "verificacao": "Pacote npm game-sound-effects 0.2.6 (README: 606 sons de Kenney em CC0 1.0; a contagem das pastas de Kenney confere). Nomes de arquivo iguais aos do pacote original",
+   "atribuicaoObrigatoria": false
+  },
+  {
+   "titulo": "Toques de trompa, trompete, tímpano e harpa",
+   "autor": "Coroas de Ferro, com instrumentos do FluidR3 GM de Frank Wen",
+   "licenca": "Composição própria; banco de instrumentos sob licença MIT",
+   "link": "https://packages.debian.org/source/stable/fluid-soundfont",
+   "arquivos": [
+    "toques próprios"
+   ],
+   "uso": "Fanfarras, alertas, vitória, derrota e recompensas",
+   "verificacao": "/usr/share/doc/fluid-soundfont-gm/copyright do Ubuntu: Copyright (c) 2000-2002, 2008 Frank Wen; Copyright (c) 2008 Toby Smithe, licença MIT",
+   "atribuicaoObrigatoria": true
+  },
+  {
+   "titulo": "Vento, água, fogo e pedrisco",
+   "autor": "Coroas de Ferro",
+   "licenca": "Obra própria",
+   "link": "",
+   "arquivos": [
+    "vento próprio",
+    "água própria",
+    "fogo próprio",
+    "pedrisco próprio"
+   ],
+   "uso": "Ambiente da cidade e do reino, fogueiras e canteiros",
+   "verificacao": "Sintetizado por assets/sons/montar.py",
+   "atribuicaoObrigatoria": false
+  }
+ ]
+}

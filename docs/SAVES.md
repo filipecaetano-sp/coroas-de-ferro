@@ -50,3 +50,11 @@ O diário compara o dia de `s.t`, que não recua; sem servidor, adiantar o reló
   Quem teve ajuste recebe a carta `vip-ajuste`. Repetir a migração não muda nada; o pacote de boas-vindas não é entregue de novo.
 - Lotes não mudaram: `cityLayoutRevision` 12. O agrupamento automático só escolhe lugar para construção nova.
 - `layout`, níveis, recursos, tropas e itens entram iguais. Fixtures: `save-063` e `save-063-cheia`, abertas também no navegador (`polimento-test.py`).
+
+## 0.65.0: coleta com permanência, requisitos e etapas da cidade
+- `schema` 3 e `cityLayoutRevision` 12 continuam. Nenhum campo obrigatório novo: `colhido`, `limite` e `saque` só existem em marcha que chega ao ponto com esta versão.
+- Marcha de coleta gravada pela 0.64.0 continua: na estrada, chega e colhe pela regra nova; já no ponto, termina no horário que tinha, com a carga que tinha.
+- Castelo, construções, tropas, itens e pesquisas entram iguais. Quem já passou de um nível com requisitos diferentes não perde nada; a tabela nova vale do próximo em diante.
+- `perfil.tratamento` guardado é respeitado. A partir desta versão ele acompanha o personagem quando a identidade é salva de novo.
+- `s.story.conselhos` (opcional) guarda quando cada conselho apareceu; a etapa da cidade não é gravada, sai do nível do castelo.
+- Fixtures: `save-064` (tutorial com a marcha na estrada) e `save-064-cheia` (castelo 14, coleta no ponto e na estrada, obra, treino e feridos), abertas também no navegador.

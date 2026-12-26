@@ -1,4 +1,4 @@
-# Problemas conhecidos e pendências (0.64.0)
+# Problemas conhecidos e pendências (0.65.0)
 
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
@@ -7,7 +7,6 @@
 
 **Problemas conhecidos**
 - Memória cerca de 50–80 MB acima da 0.59.0 (arte e efeitos novos).
-- A pintura da muralha não muda com o nível.
 - A estátua do Rei Fundador é um busto feito do retrato do governador.
 - Recursos acumulam no fim de jogo (mediana ~125 M no dia 730 simulado): falta consumo com retorno estratégico.
 - Rivais simulados não cobrem capital, diplomacia e ataque conjunto nas simulações longas.
@@ -28,6 +27,13 @@
 - Pessoas que passam podem cobrir por instantes a placa de nível, como até a 0.62.0.
 - Arte antiga das construções segue no repositório, fora do pacote (`ARQUIVOS.md`).
 - A tela do desenvolvedor ainda usa o `confirm()` do sistema.
+
+**Reconstrução do reino (0.65.0)**
+- Os sons foram conferidos por medida e por decodificação no navegador; ninguém os ouviu num aparelho. Chuva, animais e multidão ficaram de fora por falta de arquivo com licença conferida.
+- A disputa de pontos é contra os rivais do jogo. No servidor local a chegada, a ocupação e a volta passam pelas mesmas funções, mas não há serviço online nem jogadores reais.
+- As etapas da cidade mudam em quatro aparências, não a cada nível; entre elas mudam as construções, o salão e a decoração. No mapa do reino muda o castelo, não o terreno em volta.
+- O toque longo, a vibração e o áudio só foram exercitados em Chromium.
+- O tutorial com toques automáticos passou de 1 para 2 minutos, por causa da permanência no bosque.
 
 **Multiplayer** (detalhes em `ARQUITETURA_MMO.md`)
 - O servidor copia o mundo inteiro por comando e atende num processo só; satura perto de 350 pedidos/s. Falta processar por entidade.

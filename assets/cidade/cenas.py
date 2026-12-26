@@ -496,4 +496,5 @@ for _ in range(9000):
     if h==A['oeste'] and rd<1.0 or math.hypot(u-fu,v-fv)<4 and h==A['praca']:continue
     if any(math.hypot(u-a,v-b)<.6 for a,b,_c in postos[-160:]):continue
     postos.append((u,v,.3));pintura(RA.choice(SOLTOS),u,v,h,RA.uniform(24,46)*(1.25 if h==0 else 1),RA.random()<.5,.22);k+=1
+if ETAPA is not None:exec(open(os.path.join(DIR,'etapas.py')).read())   # estágios da reconstrução
 fechar()

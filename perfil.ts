@@ -190,7 +190,7 @@ function perfilRepair(p:any,spare:any){
 }
 const perfilNome=(s:any)=>s.perfil?.nome||'Governante'
 const reinoNome=(s:any)=>s.cityName||'Valedouro'
-// Texto com tratamento: '{meu senhor|minha senhora}' segue a escolha do jogador; sem escolha, vale a terceira forma, se houver.
+// Texto com tratamento: '{meu senhor|minha senhora}' segue o personagem escolhido; antes da escolha, vale a terceira forma, se houver.
 function tratar(s:any,texto:string){
   const t=s.perfil?.tratamento||''
   return texto.replace(/\{nome\}/g,perfilNome(s)).replace(/\{reino\}/g,reinoNome(s))
@@ -219,11 +219,11 @@ function brasaoLeitura(b:any){
 // ---------- comandos ----------
 function perfilAplicar(s:any,d:any){
   const p=s.perfil,campos=Object.keys(d)
-  check(campos.length>0&&campos.every(k=>['nome','reino','personagem','tratamento','retrato','brasao','moldura','titulo','estilo','descricao','destaques'].includes(k)),'INVALID')
+  check(campos.length>0&&campos.every(k=>['nome','reino','personagem','retrato','brasao','moldura','titulo','estilo','descricao','destaques'].includes(k)),'INVALID')
   if('nome' in d){check(!nomeRecusado(d.nome,'nome'),'NAME');p.nome=nomeLimpo(d.nome)}
   if('reino' in d){check(!nomeRecusado(d.reino,'reino'),'NAME');s.cityName=nomeLimpo(d.reino)}
-  if('personagem' in d){check(['f','m'].includes(d.personagem),'INVALID');p.personagem=d.personagem}
-  if('tratamento' in d){check(['f','m'].includes(d.tratamento),'INVALID');p.tratamento=d.tratamento}
+  // O tratamento segue o personagem: não é uma escolha à parte. Perfil antigo com tratamento diferente só muda quando a identidade é salva de novo.
+  if('personagem' in d){check(['f','m'].includes(d.personagem),'INVALID');p.personagem=p.tratamento=d.personagem}
   const usar=(grupo,id)=>{const x=perfilItem(grupo,id);check(x,'INVALID');check(perfilLiberado(s,grupo,x),'LOCKED_ITEM');return id}
   if('retrato' in d)p.retrato=usar('retratos',d.retrato)
   if('moldura' in d)p.moldura=usar('molduras',d.moldura)
@@ -248,7 +248,7 @@ function perfilOrder(s:any,{op,faixa,grupo,...d}:any){
   if(op==='registrar'){
     check(!p.registrado,'REQUIREMENT')
     check('nome' in d&&'reino' in d&&'personagem' in d&&'retrato' in d&&PERFIL_FAIXAS.includes(faixa),'INVALID')
-    perfilAplicar(s,{...d,tratamento:d.tratamento||d.personagem})
+    perfilAplicar(s,d)
     p.privado={faixa};p.registrado=true;p.convite=false
   }
   else if(op==='editar'){

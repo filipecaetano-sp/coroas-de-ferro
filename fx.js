@@ -28,7 +28,7 @@ function fxParticulas(x,y,n=34,tipo='faisca'){
   }
   if(!fxRaf){fxAntes=performance.now();fxRaf=requestAnimationFrame(fxQuadro)}
 }
-function fxFanfarra(){sound([392,392,523,659,784,659,784,1047])}
+function fxFanfarra(){tocar('vitoria')}
 const fxCentro=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}
 function itensLista(itens){return Object.entries(itens||{}).filter(([id,n])=>n>0&&itemsById[id])}
 // Prêmio de qualquer origem numa lista só: recursos, aceleradores do reino, itens e pontos VIP.
@@ -69,7 +69,7 @@ function fxResumo(premio,titulo,nota='Guardado na sua mochila'){
   el.innerHTML='<div class="quadro"><header><h2>'+esc(titulo)+'</h2><small>'+esc(nota)+'</small></header><div class="rolagem">'+premioGrade(lista)+'</div><button type="button" class="go">Continuar</button></div>'
   el.aoVoltar=()=>{el.remove();fxVoar(lista.map(p=>p.art),fxMochila())}
   el.querySelector('.go').onclick=el.aoVoltar
-  document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true});sound([523,659,880])
+  document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true});tocar('premio')
 }
 // ---------- anúncios de progresso ----------
 // Faixa única no alto, uma de cada vez e sem capturar toque: nada espera por ela. A mesma chave substitui o anúncio que
@@ -93,7 +93,7 @@ function fxProximo(){
     el.animate([{opacity:0,transform:'translate(-50%,-14px) scale(.94)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.15)'})
     const s=el.querySelector('.an-selo');if(s&&a.grande){const [x,y]=fxCentro(s);fxParticulas(x,y,14)}
   }
-  if(a.som)sound(a.som);if(a.grande)vibrar(30)
+  if(a.som)tocar(a.som);if(a.grande)vibrar(30)
   setTimeout(()=>{
     const fim=()=>{el.remove();if(fxFaixa===el)fxFaixa=null;fxProximo()}
     if(fxReduzido())return fim()
@@ -107,19 +107,22 @@ function fxMudanca(antes,depois){
   if(depois.levels[0]>antes.levels[0]){
     const n=v=>CITY_LOTS.filter(l=>l.nivel<=v).length,lotes=n(depois.levels[0])-n(antes.levels[0]),tipos=new Set(names.map((_,i)=>i).filter(i=>!castleLock(antes,i)).map(typeOf)),
       novas=names.map((_,i)=>i).filter(i=>castleLock(antes,i)&&!castleLock(depois,i)&&!tipos.has(typeOf(i))&&tipos.add(typeOf(i)))   // só tipos inéditos: a segunda serraria não é novidade
-    fxAnunciar({chave:'castelo',grande:true,art:site(0,depois.levels[0]),titulo:'Castelo · Nível '+depois.levels[0],som:[330,440,554,659,880],
+    fxAnunciar({chave:'castelo',grande:true,art:site(0,depois.levels[0]),titulo:'Castelo · Nível '+depois.levels[0],som:'evolucao',
       nota:[lotes>0&&lotes+(lotes>1?' lotes liberados':' lote liberado'),novas.length&&novas.length+(novas.length>1?' estruturas novas':' estrutura nova')].filter(Boolean).join(' · ')||'O reino inteiro celebra',novas:novas.map(i=>[site(i,1),names[i]])})
   }
   const a=lordLevel(antes),b=lordLevel(depois)
   if(b>a){
     const selo=document.querySelector('.governor-hud');if(selo&&!panel&&!fxReduzido()){const [x,y]=fxCentro(selo);fxParticulas(x,y+22,10);selo.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:620})}
-    if(!guiado)fxAnunciar({chave:'governante',art:'medal_crown',titulo:'Governante · Nível '+b,nota:'Seu nome pesa mais no reino',som:[392,523,659]})
+    if(!guiado)fxAnunciar({chave:'governante',art:'medal_crown',titulo:'Governante · Nível '+b,nota:'Seu nome pesa mais no reino',som:'nivel'})
   }
+  // Marcha de coleta que acabou de chegar ao ponto.
+  for(const j of depois.jobs)if(j.kind==='hold'&&j.action==='gather'&&antes.jobs.some(n=>n.id===j.id&&n.kind==='out')){
+    const k=tile(j.p).k;tocar('coleta'+Math.max(0,Math.min(3,k)));toast('Tropas no ponto · '+goods[k]+' por '+secs(j.end-depois.t))}
   // Tropas e pesquisa que terminaram sozinhas.
   for(const j of antes.jobs){
     if(j.end>depois.t||depois.jobs.some(n=>n.id===j.id))continue
-    if(j.kind==='train'&&depois.army[j.i]>antes.army[j.i]){const i=schools[j.i];visualBursts.push({kind:'tropa',i,art:soldiers[j.i],value:compactNumber(depois.army[j.i]-antes.army[j.i]),t:performance.now()});toast(units[j.i]+' · '+fmtNumero(depois.army[j.i]-antes.army[j.i])+' em prontidão');sound([196,262,330])}
-    else if(j.kind==='tech'){toast('Pesquisa concluída');sound([523,659,784]);visualBursts.push({kind:'saber',i:jobHome(j)?.[0]??8,art:'medal_book',value:'',t:performance.now()})}
+    if(j.kind==='train'&&depois.army[j.i]>antes.army[j.i]){const i=schools[j.i];visualBursts.push({kind:'tropa',i,art:soldiers[j.i],value:compactNumber(depois.army[j.i]-antes.army[j.i]),t:performance.now()});toast(units[j.i]+' · '+fmtNumero(depois.army[j.i]-antes.army[j.i])+' em prontidão');tocar('tropa')}
+    else if(j.kind==='tech'){toast('Pesquisa concluída');tocar('nivel');visualBursts.push({kind:'saber',i:jobHome(j)?.[0]??8,art:'medal_book',value:'',t:performance.now()})}
   }
 }
 const fmtNumero=n=>n.toLocaleString('pt-BR')

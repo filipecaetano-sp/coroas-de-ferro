@@ -1,4 +1,4 @@
-# Balanceamento e escala (regras 2026-12-24.4)
+# Balanceamento e escala (regras 2026-12-26.1)
 As seções estão em ordem cronológica; quando divergirem, vale a mais recente e, acima dela, `rules.ts`.
 
 **0.60.0:** sem mudança de números. Com 48 lotes (eram 66), a partida simulada de fila única chega ao castelo 25 em 413 dias
@@ -166,3 +166,17 @@ Lords Mobile não foram confirmados.
 Pacote: 2.000 madeira, 2.000 comida, 500 pedra, 250 ferro, 5 de 30 s, 4 de 5 min, 2 de construção 15 min, 1 de 1 h,
 escudo 24 h, 20 soldados em cartas, 40 XP de comandante e 1 baú de recursos. Castelo 1 a 8 custa 16.176 madeira e comida e
 5.127 s de obra: o pacote cobre só o começo.
+
+## Coleta, requisitos do castelo e treino grátis (0.65.0; estimativas próprias)
+**Coleta** (`RULES.coleta`): trabalho por soldado e por segundo 0,05 / 0,04 / 0,03 / 0,02 (infantaria, arqueiro, cavalaria, catapulta). Teto do ponto 1,5 + 0,6 × nível por segundo:
+um ponto 4 enche com cerca de 78 infantes e rende perto de 14.000 por hora com qualquer exército maior; daí em diante só a carga cresce. Antes a permanência dependia
+só da quantidade, e a tropa não fazia diferença no ritmo.
+
+- Tutorial: 7 s de ida, 40 s no bosque e 7 s de volta com 10, 20 ou 30 soldados. O tutorial automático inteiro leva 122 s (eram 26 ações e 46 s de espera somada antes da permanência).
+- Disputa: o vencedor leva no máximo metade do que o defensor tinha colhido. O total de recursos e de tropas se conserva em todos os desfechos (`coleta-test.js`).
+
+**Requisitos do castelo:** 2 por nível em média, 17 tipos diferentes ao longo da subida, contra praticamente os mesmos (muro, armazém e um par que girava) antes. A partida simulada de
+fila única chega ao 40 em 4.898 dias (limite do teste: 5.475).
+
+**Treino grátis:** mesmo tempo do nível VIP (5 a 20 min), só com a ativação em vigor. Lotes pequenos terminam na hora; o limite do lote (40% da capacidade) e o custo não mudaram,
+então o ganho é de tempo, nunca de tropa ou recurso.

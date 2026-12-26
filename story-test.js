@@ -117,7 +117,11 @@ console.log('tutorial: '+conta.ordem.length+' passos, '+conta.toques+' ações, 
   assert.equal(passoId(x),'treinar');ok(x,'train',{i:0,n:10})
   const t=storySituacao(x);assert.equal(t.estado,'andamento');assert.doesNotMatch(t.texto,/Treine/,'treino já começou')
   simulate(x,x.jobs[0].end);ok(x,'march',{p:storyColeta(x),a:[10,0,0,0],action:'gather'})
-  assert.equal(storySituacao(x).objetivo,'Acompanhe a marcha');simulate(x,x.jobs[0].end+1);assert.equal(storySituacao(x).objetivo,'Aguarde o retorno')
+  assert.equal(storySituacao(x).objetivo,'Acompanhe a marcha');simulate(x,x.jobs[0].end+1)
+  // 0.65: a tropa permanece no bosque antes de voltar, inclusive depois de fechar e reabrir
+  assert.equal(x.jobs[0].kind,'hold');assert.equal(storySituacao(x).objetivo,'Acompanhe a coleta');assert.ok(x.jobs[0].end-x.jobs[0].start<=RULES.coleta.inicio[0].maximo*1000)
+  {const y=structuredClone(x);simulate(y,y.t+3600000);assert.equal(passoId(y),'acampamento','ficar fora não trava o tutorial')}
+  simulate(x,x.jobs[0].end+1);assert.equal(storySituacao(x).objetivo,'Aguarde o retorno')
   x.r=[0,0,0,0];simulate(x,x.jobs[0].end);assert.equal(passoId(x),'acampamento')
   x.army=[4,0,0,0];x.r=[900,900,0,0];const f=storySituacao(x);assert.equal(f.alvo,'treinar');assert.equal(f.objetivo,'Treine mais soldados')
   const d=storyDiagnostico(x);assert.equal(d.passo,'acampamento');assert.equal(d.dependencias.length,STORY.passos.length);assert.ok(!JSON.stringify(d).includes('Isaura'),'diagnóstico sem dado pessoal')

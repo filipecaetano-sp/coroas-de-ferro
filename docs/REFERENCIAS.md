@@ -70,3 +70,16 @@ bônus de rei menores e fadiga do campeão, para uma aliança não travar as dis
 | Troca de reino: castelo alto ou cartas de transferência, só em eventos | chaptercheats.com; touchtapplay.com | **não implementado** (há um reino) |
 | Território da aliança: +20% protegido no depósito, +30% produção, +15% coleta | official-clashofkings.fandom.com/wiki/Alliances; app4vn.com/archives/48837 | Coroas usa só +15% de coleta |
 | Depósito da aliança protege recursos do saque | boostroom.com | não implementado |
+
+## Coleta, disputa de pontos e requisitos do castelo (consulta em 26/12/2026; páginas de fãs lidas por resumo de busca)
+As páginas completas não abriram neste ambiente. Só entra como confirmado o que apareceu em mais de uma fonte ou na central de ajuda do jogo citado.
+
+| Informação | Fonte | Situação | Uso em Coroas |
+|---|---|---|---|
+| A marcha colhe até a carga e volta sozinha; tropa diferente carrega diferente | boostroom.com (guia de recursos do CoK); riseofkingdomsguides.com; allclash.com | confirmado no gênero | adotado |
+| Quem vai coletar um ponto ocupado dá meia-volta | hbogamessupport.wbgames.com (ajuda oficial de outro jogo do gênero) | confirmado no gênero | adotado, com carta |
+| Ponto ocupado pode ser atacado e o coletor volta com o que colheu | riseofkingdomsguides.com; Total Battle FAQ (scorewarrior) | confirmado em jogos parecidos; **não confirmado no CoK** | regra própria |
+| CoK: castelo 17, 18 e 19 pedem mina 16, muralha 17 e embaixada 18 | mejoress.com; boostroom.com (guia de castelo) | parcial, fontes de fãs | três níveis coincidem |
+| Rise of Kingdoms: cada nível da prefeitura pede muralha e outra construção que varia | riseofkingdoms.fandom.com | fonte de fãs, outro jogo | ideia de revezamento |
+
+Velocidade por tropa, teto do ponto, divisão do que foi colhido, informação nos relatórios e a tabela completa do castelo são **próprios**, não são dados do Clash of Kings.

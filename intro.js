@@ -14,7 +14,7 @@ function introContexto(){
 }
 function introSomLigar(){
   if(introSom||!introContexto())return
-  const fx=audioVolume('fx',.6),mus=audioVolume('music',0),fontes=[],saida=ac.createGain()
+  const fx=audioVolume('amb'),mus=audioVolume('music'),fontes=[],saida=ac.createGain()
   saida.gain.setValueAtTime(.0001,ac.currentTime);saida.gain.exponentialRampToValueAtTime(1,ac.currentTime+1.6);saida.connect(ac.destination)
   if(fx){
     const n=ac.sampleRate*3,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);let v=0,semente=7
@@ -39,7 +39,7 @@ function introSomDesligar(){
   setTimeout(()=>{for(const o of fontes)try{o.stop()}catch{}saida.disconnect()},900)
 }
 // Passagem de cena: sopro grave e um sino.
-function introToque(){sound([196,294])}
+function introToque(){tocar('pagina')}
 
 // ---------- carregamento ----------
 const LOAD_DICAS=['Recolha a produção antes de o armazém encher.','O castelo libera novos lotes a cada nível que sobe.','Cidades abaixo do Castelo 8 que não atacam ficam protegidas.','Aceleradores encurtam obras, pesquisas e treinamentos.','Feridos voltam às fileiras depois de tratados no hospital.','A muralha protege o vale: melhore-a junto com o castelo.']
@@ -113,7 +113,7 @@ function introCena(i){
   prologo.i=i
   prologo.el.dataset.cena=i
   const {el}=prologo,c=STORY.prologo[i],cenas=el.querySelector('.pl-cenas'),img=new Image()
-  img.alt='';img.draggable=false;img.className='pl-img v'+(i%4);img.src=introArte(c.arte)||textures.get('cidade_geral')?.src||''
+  img.alt='';img.draggable=false;img.className='pl-img v'+(i%4);img.src=introArte(c.arte)||(c.arte==='cidade_ruina'?textures.get('cidade_e0_geral'):textures.get('cidade_geral'))?.src||''
   const mostrar=()=>{
     if(!prologo||prologo.i!==i)return
     cenas.appendChild(img);const velhas=[...cenas.children].slice(0,-1)

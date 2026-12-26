@@ -17,7 +17,7 @@ const vipDados=n=>VIP.niveis.find(x=>x.n===n)||{n,pontos:0,gratisSeg:FREE_SECOND
 function vipBeneficios(n,anterior,ativo=true){
   const a=vipDados(n),b=anterior===undefined?null:vipDados(anterior),muda=k=>b&&a[k]!==b[k]?' class="melhora"':'',q=itensLista(a.diario).length
   return '<div class="vip-dupla"><div class="vip-grupo"><b>Permanente</b><ul class="vip-lista"><li'+muda('gratisSeg')+'><span>Conclusão grátis de obra e pesquisa</span><b>'+vipTempo(a.gratisSeg)+'</b></li></ul></div>'+
-    '<div class="vip-grupo'+(ativo?'':' parado')+'"><b>Enquanto ativo</b><ul class="vip-lista"><li'+muda('producao')+'><span>Produção de recursos</span><b>'+vipPct(a.producao)+'</b></li><li'+(b?' class="melhora"':'')+'><span>Itens na presença do dia</span><b>'+q+(q===1?' tipo':' tipos')+'</b></li></ul></div></div>'
+    '<div class="vip-grupo'+(ativo?'':' parado')+'"><b>Enquanto ativo</b><ul class="vip-lista"><li'+muda('producao')+'><span>Produção de recursos</span><b>'+vipPct(a.producao)+'</b></li><li'+(b?' class="melhora"':'')+'><span>Conclusão grátis de treinamento</span><b>'+vipTempo(a.gratisSeg*RULES.gratis.filas.train.fator)+'</b></li><li'+(b?' class="melhora"':'')+'><span>Itens na presença do dia</span><b>'+q+(q===1?' tipo':' tipos')+'</b></li></ul></div></div>'
 }
 const vipDias=ms=>{const h=Math.ceil(ms/3600000),d=Math.floor(h/24);return d>=2?d+' dias':h>1?h+' horas':Math.max(1,Math.ceil(ms/60000))+' min'}
 function vipHistorico(h){

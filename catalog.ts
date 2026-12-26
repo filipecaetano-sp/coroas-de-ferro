@@ -195,12 +195,22 @@ const UNLOCKS=[
 function castleLock(s,i){return !s.levels[i]&&!s.demolitionPeaks?.[i]&&!s.jobs.some(j=>j.kind==='build'&&j.i===i)&&s.levels[0]<UNLOCKS[i].nivel?UNLOCKS[i].nivel:0}
 costs.forEach((c,i)=>{c[5]=UNLOCKS[i].nivel})
 
-// Obras e pesquisas com pouco tempo restante são concluídas sem custo: 5 min, ou mais conforme o VIP.
+// Fila com pouco tempo restante é concluída sem custo. Quais filas, quanto tempo e se o VIP precisa estar ativo: RULES.gratis.
 const FREE_SECONDS=RULES.gratis.segundosBase
-// Situação da aceleração gratuita de uma fila: 'pronta' agora, ou quanto falta para ficar. A tela e o comando usam a mesma resposta.
+// Situação da aceleração gratuita de uma fila: pronta agora (faltam 0), quanto falta para ficar, ou não elegível. A tela e o comando usam a mesma resposta.
 function freeState(s,j){
-  const elegivel=!!j&&RULES.gratis.tipos.includes(j.kind)&&j.start<=s.t&&j.end>s.t
-  return {elegivel,limite:vipGratis(s)*1000,faltam:elegivel?Math.max(0,j.end-s.t-vipGratis(s)*1000):null}
+  const r=j&&RULES.gratis.filas[j.kind],limite=Math.round(vipGratis(s)*(r?r.fator:1))*1000
+  const elegivel=!!r&&j.start<=s.t&&j.end>s.t&&(r.vip!=='ativo'||vipAtivo(s))
+  return {elegivel,limite,faltam:elegivel?Math.max(0,j.end-s.t-limite):null}
+}
+// Por que a conclusão grátis está ou não disponível, em palavras para o jogador.
+function freeMotivo(s,j){
+  const r=j&&RULES.gratis.filas[j.kind],e=freeState(s,j),min=n=>{const m=Math.floor(n/60000),g=Math.ceil(n%60000/1000);return m?m+' min'+(g?' '+g+' s':''):g+' s'}
+  if(!r)return 'Esta fila não tem conclusão grátis.'
+  if(r.vip==='ativo'&&!vipAtivo(s))return 'Com o VIP ativo, este treino termina de graça quando faltarem '+min(e.limite)+'.'
+  if(!e.elegivel)return ''
+  const base=r.vip==='ativo'?'benefício do VIP ativo':vipNivel(s)?'seu nível VIP':'regra do reino'
+  return e.faltam?'Grátis em '+min(e.faltam)+': vale quando faltarem '+min(e.limite)+' ('+base+').':'Pronto para concluir de graça ('+base+').'
 }
 function freeFinish(s,j){return freeState(s,j).faltam===0}
 // Metas do reino: objetivos de longo prazo em etapas, medidos pelo estado real da partida.
