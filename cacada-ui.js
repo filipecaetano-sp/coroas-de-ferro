@@ -62,7 +62,7 @@ function cacaAlvoPainel(){
   const previa=plano&&semBloqueio?'<div class="cc-previa">'+cacaSelo(plano.dificuldade)+'<small>'+(plano.r.win?(chefe?'Vence esta frente':'Vitória prevista'):chefe?'Fere '+cacaPct(plano.parte)+' da frente antes de recuar':'Derrota prevista com a tropa atual')+' · '+sum(plano.a)+' soldados, baixas de '+cacaPct(plano.perdas)+'</small></div>':''
   const saber='<small class="cc-saber">Saber de caçador: '+cacaGrauTexto[grau]+(grau?' · ataque +'+cacaPct(grau*CACA.saber.ataque)+' contra esta espécie':'')+(s.caca?.abates?.[m.e]?' · '+s.caca.abates[m.e]+' vitórias':'')+'</small>'
   return [cacaNome(m.e),cabeca+fases+previa+tropa+info+
-    '<h3 class="subheading">'+(chefe?'Por assalto, conforme o dano':'Recompensas da vitória')+'</h3>'+premioGrade(premioLista({recursos:premio.recursos,itens:chefe?{}:itens}))+
+    '<h3 class="subheading">'+(chefe?'Por assalto, conforme o dano':'Recompensas da vitória')+(premio.farta?' <em class="cc-farta">Fartura do dia · recursos '+CACA.fartura.fator+'×</em>':'')+'</h3>'+premioGrade(premioLista({recursos:premio.recursos,itens:chefe?{}:itens}))+
     (chefe?'<small>Troféus, materiais e itens saem da partilha final, no correio, na medida do dano de cada um. O último golpe não vale mais que os outros.</small>':'')+
     (primeira?'<div class="cc-primeira"><b>Primeira vitória</b>'+itensGrade(primeira)+'</div>':'')+saber+
     (motivo?'<div class="alert">'+motivo+'</div>'+(motivo.startsWith('Faltam')?btn('Recuperar vigor','vigorUI()'):motivo.startsWith('Não há')?btn('Treinar tropas','army()'):''):
@@ -124,7 +124,7 @@ function cacaEstimativa(m){
   if(!n)return '<p class="cc-vazio">Escolha ao menos um soldado.</p>'
   if(n>teto)return '<div class="alert">A marcha comporta '+fmtNumero(teto)+' soldados.</div>'
   const e=cacaPrevia(s,s,m,pl.a,pl.formation,pl.officer),ativa=activeFormation(pl.a,pl.formation),chefe=!!cacaEspecie(m.e).encontro
-  return '<div class="cc-previa">'+cacaSelo(e.dificuldade)+'<small>'+fmtNumero(n)+' / '+fmtNumero(teto)+' soldados · baixas de '+cacaPct(e.perdas)+' ('+fmtNumero(n-sum(e.r.left))+', das quais '+fmtNumero(e.mortos)+' mortos)</small></div>'+
+  return '<div class="cc-previa">'+cacaSelo(e.dificuldade)+'<small>'+fmtNumero(n)+' / '+fmtNumero(teto)+' soldados · baixas de '+cacaPct(e.perdas)+' ('+fmtNumero(n-sum(e.r.left))+(e.mortos?', das quais '+fmtNumero(e.mortos)+' mortos'+(freeBeds(s)<n-sum(e.r.left)?' por falta de leito':''):' feridos, todos com leito')+')</small></div>'+
     '<small>'+(chefe?'Dano previsto: '+fmtNumero(e.dano)+' ('+cacaPct(e.dano/chefeDe(s,m.id).total,1)+' da vida)':e.r.win?'Vitória em '+e.r.rounds+(e.r.rounds===1?' rodada':' rodadas'):'Derrota: '+cacaPct(e.parte)+' do bando cai')+' · '+(ativa===pl.formation?formations[ativa].name:'formação sem os requisitos')+' · ida '+secs(1000*marchSeconds(s,s,m.p,pl.a))+' · carga '+fmtNumero(cargo(s,{q:pl.officer,a:pl.a}))+'</small>'
 }
 function cacaEstima(){const m=monstroEm(s,cacaAlvoP),el=$('#ccEstima');if(el&&m)el.innerHTML=cacaEstimativa(m)}
@@ -161,6 +161,11 @@ function cacaLinha(m,chefe=false){
 function cacaVer(p){center(p);cacaAlvoUI(p)}
 
 // ---------- pavilhão de caça ----------
+// As primeiras vitórias do dia rendem mais: quem joga pouco não perde por trocar uma coleta por uma caçada.
+function pavFartura(){
+  const n=Math.min(CACA.fartura.vitorias,cacaDe(s).dia.vitorias),t=CACA.fartura.vitorias
+  return '<p class="cc-fartura"><b>Fartura do dia</b> '+(n<t?(t-n===1?'A próxima ':'As próximas '+(t-n)+' ')+(t-n===1?'vitória contra criatura ou covil traz':'vitórias contra criaturas ou covis trazem')+' recursos '+CACA.fartura.fator+'×.':'Já aproveitada hoje. Volta amanhã.')+'</p>'
+}
 let pavAba='contratos',pavEspecie=''
 const PAV_ABAS=[['contratos','Contratos','medal_contratos'],['bestiario','Bestiário','medal_caca'],['invasao','Invasão','medal_trombeta'],['chefes','Chefes','conquista_vitoria'],['troca','Troca','medal_troca']]
 function pavilhaoUI(aba='',especie=''){if(aba)pavAba=aba;pavEspecie=especie;show(pavilhaoPainel)}
@@ -190,7 +195,7 @@ function pavContratos(){
   const f=cacaFechos(s),n=cacaProntas(s),v=vigorInfo(s),fimDia=(periodDay(s.t)+1)*day,fimSem=((periodWeek(s.t)+1)*7-3)*day
   return '<button type="button" class="peca mi-castelo" onclick="vigorUI()">'+portrait('medal_stamina','')+'<span><small>Vigor</small><b>'+v.livre+' / '+v.maximo+'</b><em>'+(v.cheio?'Barra cheia: bom momento para caçar':'Cheio em '+secs(v.cheioMs))+'</em></span></button>'+
     '<div class="mi-cabeca"><h3>Contratos do dia</h3>'+(n>1?'<button type="button" class="go" onclick="cacaReceberTudo()">Receber tudo · '+n+'</button>':'<small>Renova em <span data-clock="'+fimDia+'">'+secs(fimDia-s.t)+'</span></small>')+'</div>'+
-    cacaContratos(s).map(x=>pavCartao('contrato',x,x.texto)).join('')+pavCartao('contrato',{...f.dia,meta:1},'Os três contratos','Fecha o dia do caçador')+
+    cacaContratos(s).map(x=>pavCartao('contrato',x,x.texto)).join('')+pavFartura()+pavCartao('contrato',{...f.dia,meta:1},'Os três contratos','Fecha o dia do caçador')+
     '<div class="mi-cabeca"><h3>Desafio da semana</h3><small>Renova em <span data-clock="'+fimSem+'">'+secs(fimSem-s.t)+'</span></small></div>'+
     cacaSemana(s).map(x=>pavCartao('semana',x,x.texto)).join('')+pavCartao('semana',{...f.semana,meta:1},'Semana completa','Os três desafios e pontos VIP')+
     go('Procurar criaturas','cacaBuscaUI()')+pavHistorico()

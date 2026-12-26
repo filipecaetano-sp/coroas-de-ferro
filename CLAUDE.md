@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.67.0**, versionCode **70**.
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.68.0**, versionCode **71**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -55,14 +55,21 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Mover construção (toque longo) | `placement.js` (grade e gesto), comando `relocate` |
 | Coleta com permanência e disputa de pontos | `coleta.ts` (regras em `RULES.coleta`), `coleta-ui.js` |
 | Vigor (stamina) | `vigor.ts` (regras em `RULES.vigor`), indicador e painel em `cacada-ui.js` |
-| Caçadas, chefes, invasão, contratos | `cacadas.ts` (regras em `RULES.cacadas`), luta em `cacada-arte.js`, telas em `cacada-ui.js`, `relevo.ts` gerado por `ferramentas/relevo.cjs` (onde criatura cabe) |
+| Caçadas, chefes, invasão, contratos | `cacadas.ts` (regras em `RULES.cacadas`; `cacaDestino`: leves, feridos e mortos), luta em `cacada-arte.js`, telas em `cacada-ui.js`, `relevo.ts` gerado por `ferramentas/relevo.cjs` (onde criatura cabe) |
 | Requisitos do castelo | `RULES.castelo.requisitos` → `castleNeeds` (`economy.ts`), `requisitos-ui.js` |
 | Agenda de obras (melhorias pagas que começam sozinhas) | `agenda.ts` (regras em `RULES.obras`), cartão e lista em `operations-ui.js` |
 | Troca e caravana do Mercado | `structures.ts` (`trocaPlano`, regras em `RULES.mercado`), `structures-ui.js` |
 | Simulador de jogador casual, ativo e intensivo (1 a 180 dias) | `ferramentas/progressao.js` |
 | Conselhos de Sir Aldric | `conselheiro.ts` (o que dizer e quando), balão em `story-ui.js` |
 | Sons | `sons.js` (toca), `sons-dados.js` (gerado), `assets/sons/montar.py` + `catalogo.json` (licença de cada arquivo) |
-| Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js` |
+| Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js`; paisagem por setor em `setores.js` (gerada por `geography-plan.cjs`, `roads-plan.cjs`) |
+| Dez províncias, sedes e marcos | `provincias.ts` (regras), `provincias-ui.js`; geração do terreno em `ferramentas/provincias.cjs` |
+| Motor de animação (criaturas, tropas, efeitos) | `animacao.js` (`animaNivel`, `ANIMA_NIVEIS`), folhas de `assets/{criaturas,unidades,efeitos,covis}` |
+| Marchas, carroças, coleta e desfecho no mapa | `tropas-mapa.js` (sempre em linha reta; nunca desviar), peso em `RULES.rota` |
+| Castelos vivos, cerco, incêndio e reparo | `castelo-vida.js`; marcas em `war.ts` (`marcaCerco`, `cercoGrau`), regras em `RULES.cerco` |
+| Brilho de VIP, molduras e poder | `prestigio.js`, `movimento.css` |
+| Abertura de painéis, nuvens, prêmios, desfile | `movimento.js`, `movimento.css` |
+| Perfil social e chat | `social.ts` (regras em `RULES.social`), `chat-ui.js`, `perfil-ui.js`, `social.css`, `lab/social.cjs` |
 | Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` (variáveis do sistema visual no `:root` final), `fontes.css`; confirmação sempre por `perguntar`/`pedirCmd`, nunca `confirm()` |
 | Perfil, heráldica, estilos, privacidade | `perfil.ts` (catálogo e regras), `perfil-ui.js`, `registro-ui.js`, `heraldica.js` (cache de brasões), `ferramentas/arte-identidade.py` → `assets/identidade` |
 | Abertura, tutorial por objetivos, capítulos | `story.ts` (textos e regras; narrador único: Sir Aldric), `intro.js`, `story-ui.js` |
@@ -88,6 +95,7 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 - A cidade é uma pintura única em 30 ladrilhos (Blender), com camada animada por cima. Não há grade, névoa interna nem muralha de madeira.
 - 48 lotes fixos (14 principais, 34 produtivos), liberados pelo castelo; 13 espaços decorativos sem toque nem bônus.
 - Obra excedente de save antigo vira anexo, nunca some.
+- Reino de 768×768 com dez províncias do mesmo mundo, sem rio. Toda marcha é a reta entre origem e destino, em regra e em desenho.
 - Combate determinístico, sem sorte. Proteção de iniciante até o castelo 8.
 - Desempenho: nada de filtro, sombra com desfoque ou repintura da cidade por quadro; em movimento a camada viva redesenha quadro sim,
   quadro não. Medir com `ferramentas/desempenho.py` antes e depois de mexer no desenho.
@@ -95,5 +103,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.67.0.md` · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.68.0.md` · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

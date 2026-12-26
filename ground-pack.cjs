@@ -33,7 +33,6 @@ add('realm_earth',dirt,[],89)
 add('realm_earth_mip',dirt,['-resize','192x192!'],85)
 // New stone crossing replaces the old bridge at the same map coordinates.
 // Keep its old public asset ID, but store the new file under a distinct name.
-add('map_bridge',newDir+'/Ponte.png',['-trim','+repage','-resize','768x768>'],94,'realm_bridge_v2')
 const banks=[['reeds',0,0],['stones',627,0],['gravel',0,627],['bush',627,627]]
 for(const [id,x,y] of banks)add('terrain_bank_'+id,newDir+'/Margens.png',['-crop','627x627+'+x+'+'+y,'+repage','-trim','+repage','-resize','256x256>'],94)
 for(const [id,e] of Object.entries(atlas.frames)){

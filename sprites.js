@@ -11,6 +11,9 @@ function decodeTextureBytes(src){
   return bytes
 }
 const ARTE_ESSENCIAL=/^(hud_|ui_|cidade_geral)/
+// Folhas de animação não seguram a abertura: entram uma a uma depois da primeira tela. Até lá, a camada viva simplesmente
+// não as desenha (animaFolha devolve nulo) e o mapa mostra a figura parada.
+const ARTE_ADIADA=/^(uni_|bicho_|castp_|covilp_|fx_reino$)/
 const SEM_MASCARA=/^(ui_|gear_|arq_(?:estandarte|obra_)|realm_|terrain_|hud_|item_|hero_|crest_|portrait_|aldric_|simbolo_|escudo_|estandarte_|ornamento_|estilo_|moldura_|bau_|seta$|elmo_|motion_|pop_|medal_|plaza_|cidade_|decor_|portao_|ward_nature_|cast_)/
 // Máscara de toque 64×64, calculada na primeira vez que o desenho é consultado.
 function maskOf(id){
@@ -22,18 +25,33 @@ function maskOf(id){
   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,64,64)
   m=x.getImageData(0,0,64,64).data;masks.set(id,m);return m
 }
-artTotal = Object.keys(sources).length
+function arteImagem(src){
+  const img = new Image()
+  img.src = URL.createObjectURL(
+    new Blob([typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(src.slice(src.indexOf(',')+1)):decodeTextureBytes(src)], {
+      type: 'image/webp',
+    }),
+  )
+  return img
+}
+const artAdiada=Object.keys(sources).filter(id=>ARTE_ADIADA.test(id))
+let artCompleta=false
+// Uma folha por intervalo de folga do navegador: não rouba quadro da cidade nem do gesto.
+const arteFolga=f=>typeof requestIdleCallback==='function'?setTimeout(()=>requestIdleCallback(f,{timeout:120}),16):setTimeout(f,points.size?90:40)
+// O que a tela pede agora passa à frente da fila.
+function artePrimeiro(id){const n=artAdiada.indexOf(id);if(n>0){artAdiada.splice(n,1);artAdiada.unshift(id)}}
+function arteResto(){
+  const id=artAdiada.shift();if(!id){artCompleta=true;return}
+  textures.set(id,arteImagem(sources[id]));sources[id]=''
+  arteFolga(arteResto)
+}
+artTotal = Object.keys(sources).length - artAdiada.length
 const artwork = Promise.all(
-  Object.entries(sources).map(async ([id, src]) => {
-    const img = new Image()
-    img.src = URL.createObjectURL(
-      new Blob([typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(src.slice(src.indexOf(',')+1)):decodeTextureBytes(src)], {
-        type: 'image/webp',
-      }),
-    )
+  Object.entries(sources).filter(([id])=>!ARTE_ADIADA.test(id)).map(async ([id, src]) => {
+    const img = arteImagem(src)
     textures.set(id, img)
-    // O texto base64 já virou Blob: soltá-lo poupa ~26 MB de memória (o minimapa ainda é usado como texto).
-    if(id!=='realm_minimap')sources[id]=''
+    // O texto base64 já virou Blob: soltá-lo poupa ~26 MB de memória 
+    sources[id]=''
     // Só o cabeçalho precisa estar lido (medidas). A decodificação completa fica para quando a arte for
     // usada; o essencial da primeira tela é decodificado já, para não engasgar no primeiro quadro.
     await new Promise((ok,no)=>{if(img.complete&&img.naturalWidth)return ok(0);img.onload=ok;img.onerror=no})
@@ -43,6 +61,7 @@ const artwork = Promise.all(
 )
   .then(() => {
     artReady = true
+    setTimeout(arteResto,350)
     for(const [id,key] of [['hud_metal','--hud-metal'],['hud_leather','--hud-leather'],...['retrato','placa','painel','cartao','botao_ferro','botao_ouro','botao_rubro','slot_comum','slot_incomum','slot_raro','slot_epico','slot_lendario'].map(n=>['ui_'+n,'--ui-'+n.replace('_','-')])]){
       if(textures.has(id))document.documentElement.style.setProperty(key,'url("'+textures.get(id).src+'")')
     }

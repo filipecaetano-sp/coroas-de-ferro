@@ -150,6 +150,7 @@ function repairGovernor(w,b,notes,bk:any=null){
     else if(!count(region[k]))region[k]=whole(region[k],spare?.[k])
   }
   if(region.given!==undefined&&!count(region.given))region.given=whole(region.given)
+  for(const k of ['golpe','queda','reparo'])if(region[k]!==undefined&&!count(region[k]))delete region[k]
   region.talents=region.talents.map(v=>Math.min(v,talentLimit(b)))
   region.breach=Math.min(region.breach,100*b.levels[12]);b.region=region
   if(!Array.isArray(b.mail)){b.mail=[];note('mail')}

@@ -52,7 +52,9 @@ function obraBotao(j){
 function topoDaObra(i){const k=cityItems.find(k=>k.i===i&&k.art);if(k)return [k.x,k.y-k.h];const [x,y]=buildingPosition(s,i);return [x,y-(i===12?96:80)]}
 const obraLote=j=>j.kind==='build'?j.i:jobHome(j)?.[0]
 function obrasAncorar(visivel){
-  const vivos=new Set(),postos=[],guiaTopo=guia&&!guia.livre&&!guia.cartao.classList.contains('alto')?guia.cartao.getBoundingClientRect().top:H-104
+  // Com a barra do chat, a faixa da missão sobe: os indicadores param antes dela.
+  const rodape=document.body.classList.contains('com-chat')?36:0
+  const vivos=new Set(),postos=[],guiaTopo=guia&&!guia.livre&&!guia.cartao.classList.contains('alto')?guia.cartao.getBoundingClientRect().top:H-104-rodape
   if(visivel)for(const j of s.jobs){
     const lote=obraLote(j)
     if(j.kind!=='build'&&(j.kind!=='train'||!freeFinish(s,j))||lote===undefined||j.demolition||j.start>s.t||j.end<=s.t||obraFechando.has(j.id)||postos.length>=6)continue
@@ -65,7 +67,7 @@ function obrasAncorar(visivel){
     let y=Math.max(100,Math.min(guiaTopo-h-8,sy-h+(gratis?-3:6)));const lado=y<330?54:6
     const x=Math.max(lado,Math.min(W-w-lado,sx-w/2))
     for(const p of postos)if(x<p[0]+p[2]&&x+w>p[0]&&y<p[1]+p[3]+4&&y+h+4>p[1])y=p[1]-h-6<100?p[1]+p[3]+6:p[1]-h-6
-    if(y>H-h-90)continue
+    if(y>H-h-90-rodape)continue
     postos.push([x,y,w,h]);vivos.add(j.id)
     const b=obraBotao(j),estado=gratis?'G':secs(j.end-s.t),pos='translate('+(Math.round(x*dpr)/dpr).toFixed(2)+'px,'+(Math.round(y*dpr)/dpr).toFixed(2)+'px) scale('+e.toFixed(2)+')'
     if(b.estado!==estado){

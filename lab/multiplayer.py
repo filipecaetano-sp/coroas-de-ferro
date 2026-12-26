@@ -21,15 +21,15 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pl:
    assert p.evaluate('gateway.ready && gateway.ws.readyState===1')
    assert p.evaluate('!s.bots.some(b=>b.r||b.army||b.mail||b.ledger)')
   a,bp=clients
-  assert a.evaluate('home')==[220,252] and bp.evaluate('home')==[216,253]
+  assert a.evaluate('home')==[348,380] and bp.evaluate('home')==[344,381]
   a.click('#mission');a.locator('aside .go').click();a.click('#confirmPlace')  # escolhe o lote sugerido
   a.wait_for_function('s.jobs.length===1')
   assert bp.evaluate('s.jobs.length===0 && s.r[1]===1500')
   for p in clients:
-   p.evaluate("window.order=cmd('march',{p:[221,251],a:[10,0,0,0],action:'gather'})")
+   p.evaluate("window.order=cmd('march',{p:[349,379],a:[10,0,0,0],action:'gather'})")
   for p in clients:
    p.evaluate("window.order");assert p.evaluate('s.army[0]===10')
-  first=a.evaluate("({commandId:'repeat-01',type:'fav',payload:{p:[221,251]},worldId:'vale-01',expectedVersion:s.v})")
+  first=a.evaluate("({commandId:'repeat-01',type:'fav',payload:{p:[349,379]},worldId:'vale-01',expectedVersion:s.v})")
   receipt=a.evaluate('c=>gateway.enviarComando(c).then(x=>x.r)',first)
   stop();a.wait_for_timeout(1300);assert a.evaluate('!gateway.ready')
   assert boot()==links
@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pl:
   assert a.evaluate('s.r[0]===1620&&s.army[0]===20')
   assert bp.evaluate("s.mail.some(m=>m.title.includes('ocupado')) && s.r[0]===1500 && s.army[0]===20")
   bp.reload();bp.wait_for_function("gateway.ready&&s.cityName==='Altamar'")
-  bp.evaluate("cityTarget([220,252])");bp.screenshot(path=__import__('tempfile').gettempdir()+'/DuasContas.png')
+  bp.evaluate("cityTarget([348,380])");bp.screenshot(path=__import__('tempfile').gettempdir()+'/DuasContas.png')
   assert not errors,errors
   print('Two sessions, shared resource, reboot and idempotency OK')
  finally:stop()

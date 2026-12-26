@@ -25,17 +25,17 @@ with tempfile.TemporaryDirectory() as d:
   assert not any('r' in b or 'army' in b for b in state(0)['bots'])
   assert call(1,'/admin/login',{'key':'wrong'})[0]==403
   assert command(1,'admin',{'target':0,'action':'item','item':'royal','n':5})['error']=='FORBIDDEN'
-  c=order(0,'fav',{'p':[221,251]})
+  c=order(0,'fav',{'p':[349,379]})
   r=call(0,'/command',c)[1]['r']
-  assert 'error' not in r and state(0)['fav']==[[221,251]] and not state(1)['fav']
+  assert 'error' not in r and state(0)['fav']==[[349,379]] and not state(1)['fav']
   assert call(0,'/command',c)[1]['r']==r
-  assert call(0,'/command',{**c,'payload':{'p':[222,251]}})[1]['r']['error']=='REUSED_ID'
+  assert call(0,'/command',{**c,'payload':{'p':[350,379]}})[1]['r']['error']=='REUSED_ID'
   assert command(0,'collect',{'i':5})['error']=='INVALID'
   assert command(0,'claimLord',{})['error']=='REQUIREMENT'
-  assert command(0,'march',{'p':[221,251],'a':[10,0,0,0],'action':'gather'}).get('error') is None
+  assert command(0,'march',{'p':[349,379],'a':[10,0,0,0],'action':'gather'}).get('error') is None
   assert state(0)['army'][0]==10 and state(1)['army'][0]==20
   server.terminate();server.wait(timeout=5);server,restored=boot()
-  assert restored==tokens and state(0)['fav']==[[221,251]]
+  assert restored==tokens and state(0)['fav']==[[349,379]]
   assert call(0,'/command',c)[1]['r']==r
   print('API: duas contas, privacidade, autorização, comandos inválidos, recibos idempotentes, reinício e persistência SQLite OK')
  finally:

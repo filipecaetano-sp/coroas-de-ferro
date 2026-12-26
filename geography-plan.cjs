@@ -1,8 +1,8 @@
 // Offline scenery planner. Uses the exact existing logical tile map and its
 // projected geometry. Nothing in this plan changes a saved target or route.
 const fs=require('node:fs'),{execFileSync}=require('node:child_process')
-const c=Function(fs.readFileSync('core.js','utf8')+'\nreturn {size,tile,project,inverse,capital,imperialBounds,capitalDistrict,terrainHash,riverX,roadRow,home,first,seats,hash,visualRiverPoint}')()
-const {size,tile,project,inverse,capital,imperialBounds,capitalDistrict,terrainHash,riverX,roadRow,home,seats,hash,visualRiverPoint}=c
+const c=Function(fs.readFileSync('core.js','utf8')+'\nreturn {size,tile,project,inverse,capital,imperialBounds,capitalDistrict,terrainHash,home,first,seats,hash,provinciaDe,PROVINCIAS,MARCOS,mapaDesloca}')()
+const {size,tile,project,inverse,capital,imperialBounds,capitalDistrict,terrainHash,home,seats,hash,provinciaDe,PROVINCIAS,MARCOS,mapaDesloca}=c
 const meta=JSON.parse(fs.readFileSync('assets/geografia/01-Paisagens.json'))
 const specs={
  hill_rock:[215,.58,1],hill_double:[228,.48,1],
@@ -26,14 +26,15 @@ function maskOverlap(id,bb,object){
 }
 const [cx,cy]=project(capital)
 const district=[cx+imperialBounds.left,cy+imperialBounds.top,cx+imperialBounds.right,cy+imperialBounds.bottom]
-const kind=new Int8Array(size*size),visualTiles=new Uint8Array(size*size)
-for(let x=0;x<size;x++)for(let y=0;y<size;y++){const {k,l}=tile([x,y]);kind[x*size+y]=k;visualTiles[x*size+y]=(k+1)|(l<<4)}
+const kind=new Int8Array(size*size)
+for(let x=0;x<size;x++)for(let y=0;y<size;y++)kind[x*size+y]=tile([x,y]).k
 const intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]
 const bounds=(x,y,w,h)=>[x-w/2,y-w*h,x+w/2,y+10]
 function limits(bb){
  const cs=[inverse(bb[0],bb[1]),inverse(bb[2],bb[1]),inverse(bb[0],bb[3]),inverse(bb[2],bb[3])]
  return [Math.max(0,Math.min(...cs.map(p=>p[0]))-2),Math.min(size-1,Math.max(...cs.map(p=>p[0]))+2),Math.max(0,Math.min(...cs.map(p=>p[1]))-2),Math.min(size-1,Math.max(...cs.map(p=>p[1]))+2)]
 }
+const marcos=new Set(MARCOS.map(m=>m.p[0]*size+m.p[1]))
 const grid=new Map(),accepted=[]
 function buckets(bb){
  const a=[];for(let x=Math.floor(bb[0]/640);x<=Math.floor(bb[2]/640);x++)for(let y=Math.floor(bb[1]/640);y<=Math.floor(bb[3]/640);y++)a.push(x+','+y)
@@ -41,7 +42,7 @@ function buckets(bb){
 }
 function candidate(p,id,scale=1){
  const [u,v]=p
- if(u<2||v<2||u>=size-2||v>=size-2||kind[u*size+v]!==7||u===riverX||roadRow(v))return null
+ if(u<2||v<2||u>=size-2||v>=size-2||kind[u*size+v]!==7)return null
  const [w0,h,level]=specs[id],w=Math.round(w0*scale),[x,py]=project(p),y=py+12
  const bb=bounds(x,y,w,h)
  const safety=[bb[0]-14,bb[1]-14,bb[2]+14,bb[3]+14]
@@ -51,24 +52,10 @@ function candidate(p,id,scale=1){
  const [x0,x1,y0,y1]=limits(safety)
  for(let a=x0;a<=x1;a++)for(let b=y0;b<=y1;b++){
    const k=kind[a*size+b]
-   // Preserve the visible river channel, including the new variable banks.
-   if(a===riverX)for(const t of [-.4,0,.4]){
-     const [rx,ry]=visualRiverPoint(b+t)
-     if(maskOverlap(id,bb,[rx-34,ry-34,rx+34,ry+34]))return null
-   }
-   // Water should not cover an existing road. Check each road segment
-   // against the actual alpha footprint, including road width and bend.
-   if((id==='lake_alpine'||id==='wetland_stream')&&roadRow(b)){
-    for(const t of [-.4,0,.4]){
-     const [rx,ry]=project([a+t,b])
-     if(maskOverlap(id,bb,[rx-15,ry-15,rx+15,ry+15]))return null
-    }
-   }
-   if((k>=0&&k<=5)||k===-1||k===8||(a===riverX&&roadRow(b))){
-    const [sx,sy]=project([a,b]),critical=k===-1||k===8||k===5
-    // Engineering reserve: both bridgeheads need an unbroken land corridor.
-    if(a===riverX&&roadRow(b)&&intersects(safety,[sx-132,sy-78,sx+132,sy+78]))return null
-    const object=critical?[sx-70,sy-95,sx+70,sy+26]:a===riverX&&roadRow(b)?[sx-74,sy-65,sx+74,sy+60]:[sx-42,sy-53,sx+42,sy+21]
+   const marco=marcos.has(a*size+b)
+   if((k>=0&&k<=5)||k===-1||k===8||marco){
+    const [sx,sy]=project([a,b]),critical=k===-1||k===8||k===5||marco
+    const object=marco?[sx-150,sy-170,sx+150,sy+60]:critical?[sx-70,sy-95,sx+70,sy+26]:[sx-42,sy-53,sx+42,sy+21]
     if(critical?intersects(safety,object):maskOverlap(id,bb,object))return null
    }
  }
@@ -85,14 +72,16 @@ function noise(x,y,s,salt){
  const h=(x,y)=>hash(x,y,salt)/4294967295
  return (h(i,j)*(1-t)+h(i+1,j)*t)*(1-r)+(h(i,j+1)*(1-t)+h(i+1,j+1)*t)*r
 }
-const height=(x,y)=>noise(x,y,85,511)*.57+noise(x,y,26,1103)*.28+noise(x,y,9,883)*.15
-const wet=(x,y)=>noise(x,y,64,811)*.65+noise(x,y,17,1401)*.35
+// O ruído usa a origem do mapa antigo (a paisagem conhecida anda junto com as cidades) e cada província inclina relevo e mata a seu favor.
+const D=mapaDesloca,daqui=(x,y)=>PROVINCIAS[provinciaDe([Math.max(0,Math.min(size-1,x)),Math.max(0,Math.min(size-1,y))])]
+const height=(x,y)=>noise(x-D,y-D,85,511)*.57+noise(x-D,y-D,26,1103)*.28+noise(x-D,y-D,9,883)*.15+daqui(x,y).relevo
+const wet=(x,y)=>noise(x-D,y-D,64,811)*.65+noise(x-D,y-D,17,1401)*.35+daqui(x,y).mata
 // Search a whole region deterministically for large ranges; prefer mountains
 // on high terrain. The small rare safe windows are discovered in build-time.
 function placeBlock(bx,by,step,ids){
  const choices=[]
- for(let x=bx+1;x<Math.min(size-2,bx+step-1);x++)for(let y=by+1;y<Math.min(size-2,by+step-1);y++)
-   if(kind[x*size+y]===7&&!roadRow(y)&&x!==riverX)choices.push({p:[x,y],score:terrainHash(x,y)})
+ for(let x=Math.max(2,bx+1);x<Math.min(size-2,bx+step-1);x++)for(let y=Math.max(2,by+1);y<Math.min(size-2,by+step-1);y++)
+   if(kind[x*size+y]===7)choices.push({p:[x,y],score:terrainHash(x,y)})
  choices.sort((a,b)=>a.score-b.score)
  for(const [id,scale] of ids)for(const q of choices){const f=candidate(q.p,id,scale);if(f){add(f);return true}}
  return false
@@ -116,7 +105,7 @@ landmark(capital,-1700,-600,[['lake_alpine',1],['wetland_stream',1],['forest_gro
 landmark(capital,1700,200,[['forest_grove',1.2],['hill_rock',1]],10)
 landmark(home,-650,-550,[['mountain_middle',1],['mountain_middle',.8],['hill_rock',1]],9)
 landmark(home,650,450,[['lake_alpine',1],['forest_grove',1]],9)
-for(let x=0;x<size;x+=18)for(let y=0;y<size;y+=18){
+for(let x=D%18-18;x<size;x+=18)for(let y=D%18-18;y<size;y+=18){
  const h=height(x+9,y+9),hsh=terrainHash(x,y)
  if(h>.35||hsh%4===0){
    const al=h>.52?'mountain_alpine':'mountain_massif'
@@ -124,7 +113,9 @@ for(let x=0;x<size;x+=18)for(let y=0;y<size;y+=18){
  }
 }
 for(let x=0;x<size;x+=8)for(let y=0;y<size;y+=8){
- const h=height(x+4,y+4),m=wet(x+4,y+4),r=terrainHash(x,y)
+ const h=height(x+4,y+4),m=wet(x+4,y+4),r=terrainHash(x,y),q=daqui(x+4,y+4)
+ // Planícies e campos ficam abertos de verdade: parte dos quadros não recebe relevo nenhum.
+ if(q.relevo<-.12&&(r>>>7)%10<4)continue
  let ids
  if(h>.57)ids=[[r%2?'mountain_middle':'mountain_ridge',.92],[r%2?'hill_rock':'hill_double',1],[ 'forest_grove',.8]]
  else if(m>.56&&h<.53)ids=[[r%2?'lake_alpine':'wetland_stream',1],['forest_grove',1],['hill_double',.8]]
@@ -138,5 +129,4 @@ for(const f of accepted)counts[f[2]]=(counts[f[2]]||0)+1
 if(!Object.keys(specs).every(k=>counts[k]>5))throw Error('Insufficient geographic diversity: '+JSON.stringify(counts))
 const stats={count:accepted.length,counts,largest:Math.max(...accepted.map(f=>f[3]))}
 fs.writeFileSync('assets/geografia/locais.json',JSON.stringify({meta:stats,features:accepted}))
-fs.mkdirSync('out',{recursive:true});fs.writeFileSync('out/geography.js','const realmFeatures='+JSON.stringify(accepted)+';\nconst realmTileCode='+JSON.stringify(Buffer.from(visualTiles).toString('base64'))+';')
 console.log('Geography:',stats)

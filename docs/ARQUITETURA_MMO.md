@@ -119,6 +119,16 @@ nem jogadores simulados.
 - **O que ainda falta para o online:** contas e autenticação de verdade, TLS, limite de pedidos antes da autenticação, estado por entidade com transação por operação (hoje o mundo inteiro é copiado por
   comando, num processo), recuperação automática de um banco danificado e cópia de segurança, mais de 13 governadores e migração de esquema do banco. Nada disso foi contratado ou publicado.
 
+## Perfil social, chat e cerco no servidor local (0.68.0)
+- **Banco à parte** (`lab/social.cjs`): mensagens, curtidas, amizades, bloqueios, denúncias e fotos ficam fora do mundo do jogo, com gravação atômica e 200 mensagens por canal.
+- **Quem pode ler e escrever** é decidido no servidor, por canal: Local pela província da cidade, Aliança pelo grupo atual, Privado só pelos dois. Trocar de província ou de aliança muda o acesso na hora.
+- **Uma vez só:** cada envio tem identificador próprio; repetir por queda de conexão devolve a mensagem já gravada. A página pede o que falta desde a última que recebeu.
+- **Antispam** pelo relógio do servidor, silêncio e retirada pela administração, bloqueio que vale nos dois sentidos.
+- **Foto:** o aparelho corta em 256×256 e recodifica, o que tira os metadados; o servidor confere tipo, dimensão e 40 KB antes de guardar, e só entrega a quem a privacidade permite.
+- **Cerco:** golpe, queda, reparo e estrago saem iguais para todas as contas; tropa e recurso dos outros, não.
+- **Provado com contas locais:** duas a quatro contas ao mesmo tempo em `lab/teste-servidor.cjs` e `chat-ui-test.py servidor`. **Não provado:** internet, muitas contas, moderação humana. O chat não faz parte de um serviço publicado.
+- **Troca de transporte:** as telas falam só com `socialTransporte` (`chat-ui.js`), que hoje tem o servidor local e o aparelho sem conexão.
+
 ## Caçadas e chefes no servidor local (0.67.0)
 - **Autoridade:** `march` com `action:'cacar'` leva só ponto, tropa e comandante. Nível, vida, vigor, resultado, baixas, prêmio e respawn são do motor; o cliente que mente sobre o alvo é recusado.
 - **Vida única:** feridas de criaturas e chefes ficam em `w.cacadas`, no mundo, e não na conta. Dois ataques no mesmo instante são resolvidos em ordem; o segundo encontra o que sobrou.

@@ -60,8 +60,10 @@ class Jogo:
         ok('tutorial no tempo',False,j.passo());return vistos
 
 # Defeitos do pedido original: texto em coluna, elemento cortado, botão coberto ou pequeno demais.
-LAYOUT='''(raiz)=>{
+# Mede a tela assentada: a folha entra deslizando 18 pontos em 0,26 s.
+LAYOUT='''async(raiz)=>{
   const r=document.querySelector(raiz);if(!r)return ['sem '+raiz]
+  await Promise.race([Promise.allSettled(r.getAnimations({subtree:true}).filter(a=>a.effect.getTiming().iterations<9).map(a=>a.finished)),new Promise(f=>setTimeout(f,1200))])
   const ruim=[],vis=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(e).visibility!=='hidden'}
   const rola=e=>{for(let x=e.parentElement;x&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x);if(/auto|scroll/.test(o.overflowX))return true}return false}
   for(const e of r.querySelectorAll('*')){
@@ -84,7 +86,7 @@ def registro(pl):
     ok('Governador à esquerda e escolhido',g.get_attribute('aria-checked')=='true' and g.bounding_box()['x']<a.bounding_box()['x'])
     ok('sem escolha manual de tratamento',p.get_by_role('radiogroup',name='Personagem').get_by_role('radio').count()==2 and p.get_by_role('radiogroup').count()==2 and 'chama você' not in p.locator('#registro').inner_text())
     rosto=lambda:j.ev('document.querySelector("#registro .rg-retrato img,#registro img.rg-retrato")?.src+"/"+[...document.querySelectorAll(".rg-rostos img")].map(i=>i.src).join()')
-    r0=rosto();a.click();p.wait_for_timeout(150);r1=rosto();ok('6 retratos femininos',p.locator('.rg-rostos button').count()==6 and r0!=r1,'mesmos retratos')
+    r0=rosto();a.click();p.wait_for_timeout(150);r1=rosto();n=lambda v:j.ev("PERFIL.retratos.filter(r=>r.personagem==='"+v+"').length");ok('todos os retratos femininos',p.locator('.rg-rostos button').count()==n('f')>=6 and r0!=r1,'mesmos retratos')
     ok('título da placa acompanha a governadora','Governadora' in p.locator('.rg-placa').inner_text(),p.locator('.rg-placa').inner_text())
     ok('layout: governante',not (r:=p.evaluate(LAYOUT,'#registro')),r);j.foto('01-registro')
     for ruim in ['','a','   ','12345','<b>oi</b>','Nome longo demais para caber aqui mesmo']:
@@ -93,7 +95,7 @@ def registro(pl):
         ok('nome recusado: '+repr(ruim),p.locator('#registro .rg-corpo').get_attribute('data-etapa')=='0' or (len(ruim)>24 and len(lido)<=24),lido)
         if p.locator('#registro .rg-corpo').get_attribute('data-etapa')!='0':p.get_by_role('button',name='Voltar').click()
     p.locator('#registro input').first.fill('')
-    p.get_by_role('radio',name='Governador',exact=True).click();ok('6 retratos masculinos',p.locator('.rg-rostos button').count()==6)
+    p.get_by_role('radio',name='Governador',exact=True).click();ok('todos os retratos masculinos',p.locator('.rg-rostos button').count()==n('m')>=6)
     ok('título da placa acompanha o governador','Governadora' not in p.locator('.rg-placa').inner_text() and 'Governador' in p.locator('.rg-placa').inner_text(),p.locator('.rg-placa').inner_text())
     p.locator('.rg-rostos button').nth(4).click();p.locator('#registro input').first.fill('José d’Ávila');j.foto('02-governante');j.continuar()
     ok('layout: reino',not (r:=p.evaluate(LAYOUT,'#registro')),r)

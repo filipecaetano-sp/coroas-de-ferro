@@ -10,7 +10,7 @@ function lordOf(b){
 }
 // Terreno que pode receber uma cidade (independe de quem está no mapa).
 function landForCity(p){
-  if(!inRealm(p)||capitalDistrict(p)||same(p,first)||same(p,starterWood)||p[0]===riverX)return false
+  if(!inRealm(p)||capitalDistrict(p)||same(p,first)||same(p,starterWood))return false
   const t=tile(p)
   return t.k===8||t.k===-1||t.k===7&&t.name==='Terreno livre'
 }

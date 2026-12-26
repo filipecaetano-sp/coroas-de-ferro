@@ -6,6 +6,6 @@ exec(open('regional.py').read().split(" tap('footer")[0]+"""
  tap('footer button:has-text("Correio")');action('Fortaleza conquistada');snap('Vitoria');close()
  tick(300);tap('#switch');tap('#region button:has-text("Fortes")');action('Meus');snap('Tributos');action('Receber')
  assert p.evaluate("sum(taxes(s,s.t).map(n=>Math.floor(n/3600000)))===0")
- p.evaluate('center([228,256])');p.wait_for_timeout(3300);snap('ReinoTerritorial')
+ p.evaluate('center([356,384])');p.wait_for_timeout(3300);snap('ReinoTerritorial')
  print('UI territory OK',errors)
 """)

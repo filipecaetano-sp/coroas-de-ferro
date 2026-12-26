@@ -211,7 +211,7 @@ function applyItem(s,id,n=1,i?,w=s,p?) {
       break
     case 'repair':
       check(s.levels[12]&&s.region.breach>0&&n<=Math.ceil(s.region.breach/amount),'ITEM_TARGET')
-      s.region.breach=Math.max(0,s.region.breach-amount*n)
+      s.region.breach=Math.max(0,s.region.breach-amount*n);if(!s.region.breach)muroPronto(s)
       break
     case 'heal':{
       check(s.levels[3]&&sum(s.hurt)>0&&n<=Math.ceil(sum(s.hurt)/amount),'ITEM_TARGET')

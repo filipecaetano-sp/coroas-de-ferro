@@ -14,7 +14,7 @@ const ordem = JSON.parse(le('build.sh').match(/for f in (\[[^\]]+\])/)[1].replac
 roda('compile-core.cjs')
 if (process.argv.includes('--pack')) for (const f of ['geography-plan.cjs', 'roads-plan.cjs', 'pack.cjs']) roda(f)
 else if (!fs.existsSync(TEX) || !fs.existsSync(GEO)) {
-  const h = le(HTML), t = h.indexOf('const sources='), c = h.indexOf(CORTE, t), g = h.indexOf('const realmFeatures=', c)
+  const h = le(HTML), t = h.indexOf('const sources='), c = h.indexOf(CORTE, t), g = h.indexOf('const realmSetores=', c)
   const fim = h.indexOf('\n' + le(ordem[ordem.indexOf(GEO) + 1]).slice(0, 80), g)
   if (t < 0 || c < 0 || g < 0 || fim < 0) throw Error('Não consegui extrair as texturas do HTML; use --pack.')
   fs.mkdirSync('out', { recursive: true })
@@ -22,7 +22,7 @@ else if (!fs.existsSync(TEX) || !fs.existsSync(GEO)) {
   fs.writeFileSync(TEX, h.slice(t, som > 0 && som < c ? som : c)); fs.writeFileSync(GEO, h.slice(g, fim))
   console.log('[build] texturas e geografia extraídas de ' + HTML + ' (arte alterada em assets/ exige --pack)')
 }
-const html = le('index.html').replace('/*FONTES*/', () => le('fontes.css')).replace('/*MENUSTYLE*/', () => le('menu.css'))
+const html = le('index.html').replace('/*FONTES*/', () => le('fontes.css')).replace('/*MENUSTYLE*/', () => le('menu.css') + '\n' + le('social.css') + '\n' + le('movimento.css'))
   .replace('/*SPLASH*/', () => '#loading .ld-arte{background-image:url(data:image/webp;base64,' + fs.readFileSync('assets/narrativa/splash.webp').toString('base64') + ')}.ld-marca .brasao{background-image:url(data:image/webp;base64,' + fs.readFileSync('assets/narrativa/logo.webp').toString('base64') + ')}')
   .replace('/*GAME*/', () => le(TEX) + '\n' + le(SONS) + CORTE + ordem.map(le).join('\n'))
 fs.writeFileSync(HTML, html)

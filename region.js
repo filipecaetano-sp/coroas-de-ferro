@@ -162,8 +162,8 @@ function cityTarget(p) {
         (holdsGrudge(b,s,s.t)&&s.bots.indexOf(b)%4>=2?'<p><small>Este reino lembra do seu ataque e prefere revidar em você até '+clock(b.grudge.until)+'.</small></p>':'')+
         '<p>Coordenadas · ' + p + '</p><small>' +
         route(p,s.base).len.toFixed(1).replace('.',',') +
-        ' unidades de distância · ' +
-        (route(p).stops.length > 2 ? 'Via ponte' : 'Rota direta') +
+        ' casas em linha reta · ' +
+        provinciaNome(p) +
         '</small>' +
         (scout
           ? '<p>Espionagem às ' +
@@ -263,7 +263,6 @@ function dispatchUI(action,p=selected) {
       (challenge?'<small>Desafio nível '+challenge+' · '+fmt(challengeGuard(p,challenge),units)+' · recuperação do local '+secs(challengeCooldown(challenge))+'. As primeiras 8 vitórias por dia concedem experiência extra e itens.</small>':'')+
       (raid&&intel&&s.t-intel.t>=1800000?'<small>Espionagem com mais de 30 min: estimativa desatualizada.</small>':'')+
       (action==='capital'&&cupStatus(s,s,sec,post)!=='ready'?'<p class="'+(cupStatus(s,s,sec,post)==='reinforce'?'small':'alert')+'">'+cupLabels[cupStatus(s,s,sec,post)]+'</p>':'')+
-      (route(p).stops.length > 2 ? '<small>Rota com pontos de passagem e desvios protegidos.</small>' : '') +
       (action === 'attack' || joint || raid
         ? same(p, first)
           ? '<small>Primeiro posto · atendimento provisório garantido.</small>'

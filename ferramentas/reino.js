@@ -29,7 +29,7 @@ const sortear=()=>{let x=rnd()*total;for(const p of PERFIS)if((x-=p.peso)<=0)ret
 // Reino povoado a partir do centro, com cidades a poucos quarteirões umas das outras (densidade constante):
 // assim há vizinhos, disputa por pontos e saques em qualquer tamanho de reino.
 const PASSO=6,vagas=[]
-for(let x=3;x<size-3;x+=PASSO)for(let y=3;y<size-3;y+=PASSO)if(!capitalDistrict([x,y])&&Math.abs(x-riverX)>1&&!roadRow(y))vagas.push([x,y])
+for(let x=3;x<size-3;x+=PASSO)for(let y=3;y<size-3;y+=PASSO)if(!capitalDistrict([x,y]))vagas.push([x,y])
 if(vagas.length<N)throw Error('mapa sem vagas: '+vagas.length+' para '+N)
 vagas.sort((a,b)=>Math.hypot(a[0]-size/2,a[1]-size/2)-Math.hypot(b[0]-size/2,b[1]-size/2))
 vagas.length=N

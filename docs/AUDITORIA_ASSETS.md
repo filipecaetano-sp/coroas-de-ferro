@@ -1,3 +1,8 @@
+> 0.68.0: 855 artes no pacote (eram 759 pela mesma contagem). Todas as novas foram feitas aqui: 8 folhas de criaturas (544 quadros; cada espécie com repouso, gesto próprio, andar, golpe, ferimento e morte, a partir das três pinturas de cada uma,
+> com esqueleto e malha), 37 folhas de tropas, carroças e ofícios modeladas em Blender (19 figuras, 1.968 quadros, oito direções), 27 peças de covis (vivo, panos e restos), 16 panos e bandeiras do castelo, 14 marcos e paragens das
+> províncias, a folha de efeitos (fogo, fumaça, poeira, impacto, reparo), dois medalhões de VIP e o do chat. Saíram a ponte, a água e as margens do rio. Referência de qualidade: as pinturas da 0.67.0. Limites: as tropas são
+> modelos 3D pequenos e, vistas muito de perto, têm menos detalhe que as pinturas das criaturas; o meio do golpe das criaturas usa rastro de movimento, e não uma pintura nova.
+
 > 0.67.0: 749 artes no pacote. O pacote recebido tinha 208 imagens: 152 ilustrações, 16 poses de criaturas e 40 pinturas do castelo. Conferidas uma a uma (transparência, corte, resto de fundo, nitidez no tamanho de
 > uso, escala e perspectiva): nenhuma rejeitada por defeito. As 152 ilustrações e as 16 poses estão em uso, reduzidas ao tamanho de tela. As 40 pinturas do castelo não entram inteiras: eram montagens
 > com emendas, saltos de tamanho e peças repetidas, e foram desfeitas em 18 peças limpas que o jogo remonta por nível. As oito prévias animadas do pacote ficaram de fora por repetirem as mesmas poses. Feitos aqui: oito ícones

@@ -38,10 +38,8 @@ ok.equal(w.army[0], 40)
 act(w, 'march', { ...raid, confirm: true })
 let eta = w.jobs[0].end
 ok.equal(w.region.shield, 0)
-ok.deepEqual(w.jobs[0].route.stops.slice(1, 3), [
-  legacyPoint([59,60]),
-  legacyPoint([57,60]),
-])
+// 0.68: nenhuma marcha desvia. O caminho gravado é a reta entre a origem e o destino.
+ok.deepEqual(w.jobs[0].route.stops, [w.base, b.base])
 simulate(w, eta)
 ok.equal(w.mail[0].title, 'Cidade vencida')
 ok.deepEqual(b.r, [3000, 3000, 3000, 2950])

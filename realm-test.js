@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const w=newWorld(0)
-assert.equal(size,512)
-assert.deepEqual(capital,[256,256])
+assert.equal(size,768)
+assert.deepEqual(capital,[384,384])
 assert.equal(imperialWidth,1600)
 assert.equal(worldZoomMax,4.5)
 assert.ok(worldZoomMin<=.005)
@@ -22,15 +22,15 @@ for(const action of ['gather','attack','raid','scout','rally','assist'])
 assert.throws(()=>act(w,'march',{p:[capital[0]+1,capital[1]],action:'capital',a:[1,0,0,0]}),/IMPERIAL_SHIELD/)
 assert.throws(()=>act(w,'march',{p:capital,action:'capital',a:[1,0,0,0]}),/CUP/)
 assert.deepEqual(w.r,resources);assert.deepEqual(w.army,army)
-let pairs=[[[230,230],[280,280]],[[230,280],[280,230]],[[240,255],[280,256]],[[280,255],[230,256]],[[255,230],[256,280]]]
+// A reta passa por cima do distrito imperial: o caminho nunca dobra (regra da 0.68).
+let pairs=[[[230,230],[280,280]],[[230,280],[280,230]],[[240,255],[280,256]],[[280,255],[230,256]],[[255,230],[256,280]]].map(q=>q.map(p=>p.map(v=>v+128)))
 for(const [a,b] of pairs){
   assert.ok(!capitalDistrict(a)&&!capitalDistrict(b))
-  assert.ok(segmentImperial(a,b))
+  let cruza=false;for(let q=0;q<=1;q+=.02)cruza||=capitalDistrict(a.map((v,i)=>Math.round(v+(b[i]-v)*q)));assert.ok(cruza)
   const r=route(b,a)
-  assert.ok(r.stops.length>2)
-  assert.ok(r.stops.slice(1).every((p,i)=>!segmentImperial(r.stops[i],p)))
+  assert.deepEqual(r.stops,[a,b]);assert.equal(r.len,distance(a,b))
 }
-for(let i=0;i<512;i+=17)for(let j=0;j<512;j+=19){
+for(let i=0;i<size;i+=17)for(let j=0;j<size;j+=19){
   const p=[i,j]
   assert.deepEqual(inverse(...project(p)),p)
 }
@@ -44,4 +44,4 @@ assert.ok(valid(w))
 act(w,'capitalWithdraw',{})
 simulate(w,w.jobs.find(j=>j.p).end)
 assert.deepEqual(w.army,army)
-console.log('Realm:',reserved,'reserved tiles, 512×512, true center, active protection, route detours, bounds, authorized imperial war and troop conservation OK')
+console.log('Realm:',reserved,'reserved tiles, 768×768, true center, active protection, straight routes, bounds, authorized imperial war and troop conservation OK')

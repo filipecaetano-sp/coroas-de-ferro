@@ -230,7 +230,7 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - Enviar a marcha **reserva** o custo; ele é **cobrado uma vez**, na luta. Alvo que sumiu, retirada no caminho e preparo cancelado soltam a reserva.
 - Poções de 10, 25, 50 e 100, com limite de 150 pontos por dia. Origem: contratos, desafio da semana, invasão, primeira vitória e troca de troféus. Nada é vendido.
 
-## Caçadas (0.67.0, regras 2026-12-26.3; `RULES.cacadas`, `cacadas.ts`)
+## Caçadas (0.67.0, ajustadas na 0.68.0; `RULES.cacadas`, `cacadas.ts`)
 | Inimigo | Castelo | Vigor | Níveis | Guarda |
 |---|---|---|---|---|
 | Lobo cinzento | 4 | 5 | 4–32 | cavalaria |
@@ -243,10 +243,13 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 | Rei das Cinzas (chefe do reino) | 22 | 25 | 22–40 | muda a cada fase |
 
 - **Lugar:** o reino é dividido em quadros de 12×12 casas com até três criaturas cada. Quem mora em cada vaga é conta pura do quadro e do período (12 h): não há lista gravada, e todo aparelho vê o mesmo.
-  Só casas de `relevo.ts` servem: chão livre, fora de estrada, rio, montanha, bosque e capital, sem recurso, acampamento ou forte colado, e a mais de 3 casas de qualquer cidade.
-- **Nível:** cresce rumo à capital (4–20, 14–36, 26–40 por região). Dá para tentar até quatro níveis acima do castelo.
+  Só casas de `relevo.ts` servem: chão livre, fora de estrada, montanha, bosque e capital, sem recurso, acampamento ou forte colado, e a mais de 3 casas de qualquer cidade.
+- **Nível:** cresce rumo à capital e à sede de cada província (4–20, 14–36, 26–40 por faixa; vale a mais mansa). Dá para tentar até quatro níveis acima do castelo.
 - **Luta:** a mesma conta de `combat.ts`, sem sorte; a prévia da tela é o resultado. Criatura que sobrevive continua ferida para o próximo ataque, de quem for. Vencida, a vaga reabre em 1 h 30 min com outra.
 - **Ataques simultâneos:** o segundo a chegar encontra o que sobrou; se já não há nada, volta sem gastar vigor.
+- **Baixas (0.68.0):** 35% de quem cai tem ferimento leve e volta com a coluna; o resto vai para o hospital. Contra criatura comum ninguém morre enquanto houver leito; contra chefe morrem 3 em cada 100. Sem
+  leito livre, o excedente morre. A prévia mostra mortos, feridos e leitos antes de enviar.
+- **Fartura do dia (0.68.0):** as duas primeiras vitórias do dia trazem cinco vezes os recursos, fora do limite de carga.
 - **Prêmios:** recursos pelo nível e pelo vigor gasto (dentro da carga da tropa), troféu da facção, experiência, e até 6 achados por dia. Primeira vitória contra cada espécie paga uma vez.
 - **Saber de caçador:** 1, 10, 40, 120 e 300 vitórias contra a espécie abrem o bestiário e somam 1% de ataque contra ela por grau.
 
@@ -262,3 +265,26 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - Troféus viram materiais, poções e recursos no pavilhão, com limite por semana em cada troca.
 - VIP: o desafio da semana completo e a primeira vitória contra cada chefe dão pontos (`RULES.vip.fontes`). Uma vez cada.
 - Rivais caçam e assaltam chefes com as mesmas funções, custos e prêmios.
+
+## Mapa, províncias e marchas (0.68.0, regras 2026-12-27.5; `provincias.ts`, `catalog.ts`, `RULES.rota`)
+- O reino tem 768×768 casas. O mapa antigo (512×512) está inteiro no meio; tudo mudou de lugar 128 casas nos dois eixos, sem mudar distâncias.
+- **Dez províncias** do mesmo mundo: Domínio Imperial no centro, com a Capital em (384,384), e nove em volta (Valedouro, Terras de Ferro, Montanhas de Cinzabruma, Fronteira Rubra, Planícies de Arvendal, Vale dos Reis,
+  Floresta de Eldra, Campos de Aurelion e Terras de Corvália). `provinciaDe(casa)` responde sempre igual; as divisas são tortas e fixas.
+- Cada uma tem lema, cor, terreno próprio, sede, um marco com história, coordenadas próprias (a partir da sede) e a mesma oferta de recursos, criaturas e chefes; a diferença entre a mais rica e a mais pobre é
+  conferida por teste (`provincias-test.js`). São partes de um reino só, não servidores.
+- **Não há mais rio.** Rios, lagos e cachoeiras da cidade continuam.
+- **Marcha em linha reta:** o caminho é a distância direta entre origem e destino, com qualquer objetivo e para qualquer reino. Tempo = distância × 4 ÷ velocidade da classe mais lenta. O peso 4 mantém os tempos
+  curtos na faixa de antes; trajetos que davam volta por ponte ficaram mais rápidos.
+
+## Cerco, incêndio e reparo (0.68.0; `RULES.cerco`, `cercoGrau` em `war.ts`)
+- Todos veem três marcas por cidade: último choque, queda e reparo. O grau (0 a 3) sai do dano que a muralha ainda tem; defesa vitoriosa sem dano não deixa marca.
+- Cena do choque: 7 s. Incêndio: até 45 min depois de uma cidade vencida, enfraquecendo. Obra do reparo aparece por 15 min. É só aparência: produção, defesa e custo seguem as regras de sempre.
+
+## Perfil social e chat (0.68.0; `RULES.social`, `social.ts`)
+- **Influência** (sem valor militar): 1 por curtida recebida, 5 por capítulo, 3 por conquista, 2 por título.
+- Uma curtida por pessoa, que pode ser retirada; até 50 amizades, 30 pedidos e 100 bloqueios. Quem bloqueia não recebe mensagem, pedido nem curtida e some do chat para os dois lados.
+- **Privacidade** por item (todos, só amigos ou ninguém): biografia, foto, números militares, troféus, conquistas, eventos, data de ingresso, província, atividade, mensagens e pedidos. Idade, tropa, recurso e defesa
+  nunca saem no perfil. Atividade e mensagem privada começam em "só amigos".
+- **Chat:** Global, Local (mesma província), Aliança e Privado. 240 caracteres, 1 mensagem a cada 1,2 s, 15 por minuto, sem repetir em 1 min; 200 mensagens guardadas por canal. Bloqueio por palavra ofensiva,
+  denúncia, silêncio e retirada pela administração. Foto e chat só para quem informa 13 anos ou mais.
+- Sem conexão, o chat mostra apenas o sistema e personagens do jogo, com esse aviso na tela, e não aceita envio.

@@ -97,6 +97,7 @@ function migrate(w) {
   }
   if(w.region){ensureAlliances(w);syncAlliance(w)}
   if(w.mapRevision===undefined)migrateRealmCoordinates(w)
+  else if(w.mapRevision===2)ampliarReino(w)
   for(const b of [w,...w.bots])if(b.economyRevision===undefined){
     // Preserve every tribute already accrued at the saved timestamp. New accrual is bounded.
     b.estates.tributes=taxes(b,b.t,true);for(const f of b.estates.lands)f.since=b.t
@@ -121,43 +122,6 @@ function fichaPessoal(s){
   vipMigrar(s)
   if(s.vip===undefined&&s.story)vipIniciar(s)
   if(s.vip&&!s.vip.pacote&&s.story&&(s.story.tutorial!=='ativo'||s.story.premio))vipConceder(s)
-}
-function segmentImperial(a,b){
-  if(capitalDistrict(a)||capitalDistrict(b))return true
-  const [cx,cy]=project(capital),[ax,ay]=project(a),[bx,by]=project(b)
-  let lo=0,hi=1
-  for(const [v,d,min,max] of [[ax-cx,bx-ax,imperialBounds.left,imperialBounds.right],[ay-cy,by-ay,imperialBounds.top,imperialBounds.bottom]]){
-    if(!d){if(v<min||v>max)return false;continue}
-    const t1=(min-v)/d,t2=(max-v)/d
-    lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))
-    if(lo>hi)return false
-  }
-  return true
-}
-function detourImperial(stops){
-  const [cx,cy]=project(capital),padding=240
-  const corners=[[imperialBounds.left-padding,imperialBounds.top-padding],[imperialBounds.right+padding,imperialBounds.top-padding],[imperialBounds.left-padding,imperialBounds.bottom+padding],[imperialBounds.right+padding,imperialBounds.bottom+padding]].map(([x,y])=>inverse(cx+x,cy+y))
-  const result=[stops[0]]
-  for(let j=1;j<stops.length;j++){
-    const a=stops[j-1],b=stops[j]
-    if(!segmentImperial(a,b)||capitalDistrict(a)||capitalDistrict(b)){result.push(b);continue}
-    const nodes=[a,b,...corners],dist=nodes.map(()=>Infinity),prev=nodes.map(()=>-1),seen=new Set()
-    dist[0]=0
-    for(let k=0;k<nodes.length;k++){
-      const i=nodes.map((_,i)=>i).filter(i=>!seen.has(i)).sort((a,b)=>dist[a]-dist[b])[0]
-      if(!Number.isFinite(dist[i]))break
-      if(i===1)break
-      seen.add(i)
-      nodes.forEach((q,n)=>{if(!seen.has(n)&&n!==i&&!segmentImperial(nodes[i],q)){
-        const d=dist[i]+distance(nodes[i],q)
-        if(d<dist[n]){dist[n]=d;prev[n]=i}
-      }})
-    }
-    let path=[],i=1
-    if(prev[i]>=0){while(i>0){path.unshift(nodes[i]);i=prev[i]}result.push(...path)}
-    else result.push(b)
-  }
-  return result
 }
 // Save migration: keep old terrain identity, including occupied forts. Forts
 // eclipsed by the new district are moved to the nearest free same-level fort.
@@ -211,35 +175,44 @@ function migrateRealmCoordinates(w){
     b.mapRevision=mapRevision;b.v++
   }
 }
-function route(p, base = home) {
-  let stops = [base]
-  if ((base[0] - riverX) * (p[0] - riverX) < 0) {
-    let best = Infinity,
-      y = 0,
-      d = base[0] > riverX ? 1 : -1
-    for (let n = 0; n < size; n += 6) {
-      let cost = distance([riverX + d, n], base) + distance([riverX - d, n], p)
-      if (cost < best) {
-        y = n
-        best = cost
-      }
+// Do reino de 512 casas (revisão 2) para o de 768 com dez províncias (revisão 3). O mapa antigo inteiro anda `mapaDesloca` casas nos
+// dois eixos: recursos, fortes, cidades, marchas e lembranças continuam nos mesmos lugares, uns em relação aos outros.
+function ampliarReino(w){
+  const chaves=new Set(['p','base','partner','host']),listas=new Set(['stops','fav']),par=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isInteger(n)&&n>=0&&n<512)
+  const anda=v=>[v[0]+mapaDesloca,v[1]+mapaDesloca],texto=v=>typeof v==='string'&&/^\d+,\d+$/.test(v)?String(anda(v.split(',').map(Number))):v
+  const passa=o=>{
+    if(!o||typeof o!=='object')return
+    for(const k of Object.keys(o)){
+      const v=o[k]
+      if(chaves.has(k)&&par(v))o[k]=anda(v)
+      else if(listas.has(k)&&Array.isArray(v))o[k]=v.map(q=>par(q)?anda(q):q)
+      else if(k==='previous')o[k]=texto(v)
+      else if(k==='ruins'&&Array.isArray(v))o[k]=v.map(texto)
+      else if((k==='used'||k==='veins')&&v&&typeof v==='object')o[k]=Object.fromEntries(Object.entries(v).map(([q,n])=>[texto(q),n]))
+      else passa(v)
     }
-    stops.push([riverX + d, y], [riverX - d, y])
   }
-  stops.push(p)
-  if(!capitalDistrict(p))stops=detourImperial(stops)
-  let weight = [],
-    len = 0
-  for (let k = 1; k < stops.length; k++) {
-    let a = stops[k - 1],
-      b = stops[k],
-      dist = distance(b, a),
-      road = a[1] === b[1] && a[1] % 6 === 0
-    let terrain = [0, 2, 3].includes(tile(b).k) ? 1.18 : 1
-    len += dist
-    weight.push(dist * (road && !same(p, first) ? 3 : 4) * terrain)
+  if(!governors(w).every(b=>b.mapRevision===2&&par(b.base)))throw Error('SAVE')
+  passa(w)
+  // A paisagem ao redor mudou: as vagas de criaturas recomeçam e um chefe que ficaria dentro da pedra muda de casa (com quem marcha até ele).
+  if(w.cacadas){
+    w.cacadas.vagas={}
+    for(const c of w.cacadas.chefes||[])if(!cacaTerreno(c.p)){
+      const p=chefeLugar(w,c.e,chefeCiclo(c.e,w.t),c.prov||0);if(!p)continue
+      c.p=p;for(const b of governors(w))for(const j of b.jobs)if(j.alvo?.id===c.id)j.p=p.slice()
+    }
   }
-  return { stops, weight, len }
+  // Toda rota gravada vira a linha reta entre os mesmos dois pontos. Partida e chegada já marcadas não mudam.
+  for(const b of governors(w)){
+    for(const j of [...b.jobs,...b.mail])if(j.route&&Array.isArray(j.p))j.route=route(j.p,j.route.stops?.[0]||b.base)
+    b.mapRevision=mapRevision;b.v++
+  }
+}
+// Caminho de uma marcha: sempre a reta entre origem e destino. Serra, lago, cidade ou fronteira não desviam ninguém;
+// só o terreno de coleta pesa no passo final. A distância é a direta, então o tempo também é.
+function route(p, base = home) {
+  const len=distance(p,base),terreno=[0,2,3].includes(tile(p).k)?1.18:1
+  return {stops:[base.slice(),p.slice()],weight:[len*RULES.rota.pesoPorCasa*terreno],len}
 }
 function travel(p, a, base = home) {
   return Math.max(
@@ -295,6 +268,20 @@ function reserve(b) {
 }
 function hpWall(b) {
   return Math.max(0, 100 * b.levels[12] - b.region.breach)
+}
+// O reino vê o cerco: hora do último choque e, se a cidade caiu, hora da queda. São só registros; muralha e custo do reparo não mudam.
+function marcaCerco(b,caiu) {
+  b.region.golpe=b.t;if(caiu)b.region.queda=b.t
+  delete b.region.reparo
+}
+// Estrago visível da muralha, em quatro degraus. É o que qualquer um enxerga de fora; o número exato continua sendo assunto de espião.
+const cercoGrau=b=>{
+  if(b.region.marca!==undefined)return b.region.marca
+  const teto=100*b.levels[12],d=teto?b.region.breach/teto:0,arde=b.region.queda&&b.t-b.region.queda<RULES.cerco.fogoMs
+  return d>=.62?3:d>=.28||arde&&d>0?2:d>=.08||arde?1:0
+}
+function muroPronto(b) {
+  b.region.reparo=b.t;delete b.region.queda
 }
 function wallBonus(b) {
   return Math.ceil(hpWall(b) / 40)
@@ -368,6 +355,7 @@ function regionOrder(s, type, i, w) {
       check(r.breach > 0)
       spend(s, repairCost(s), 'Reparo')
       r.breach = 0
+      muroPronto(s)
       break
     case 'give':
       syncStrategy(s)
@@ -483,6 +471,7 @@ function cityArrival(w, s, j) {
   d.w.forEach((v, k) => (b.hurt[k] += v))
   j.damage = Math.min(hpWall(b), Math.ceil(sum(j.original) / 2) + 15 * j.original[3])
   b.region.breach += j.damage
+  marcaCerco(b,result.win)
   let fracaoSaque = 0
   if (result.win) {
     s.region.wins++

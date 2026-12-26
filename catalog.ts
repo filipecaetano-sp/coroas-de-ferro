@@ -68,8 +68,9 @@ const needs = [
 ]
 // attack, defense, hp, speed, load (valores em rules.ts)
 const stats = RULES.combate.atributos
-// The old valley is moved as a single region, keeping its resource seed and distances.
-const legacyOffset=[160,192], mapRevision=2, size=512, riverX=58+legacyOffset[0], seed=619
+// O vale original foi mudado de lugar inteiro, com a mesma semente de recursos e as mesmas distâncias. Na revisão 3 o reino cresceu
+// de 512 para 768 casas de lado: o mapa antigo ficou no meio do novo, deslocado de `mapaDesloca`, e o rio deixou de existir.
+const mapaDesloca=128, legacyOffset=[160+mapaDesloca,192+mapaDesloca], mapRevision=3, size=768, seed=619
 const legacyPoint=(p:number[])=>[p[0]+legacyOffset[0],p[1]+legacyOffset[1]]
 const home=legacyPoint([60,60]), first=legacyPoint([63,60]), starterWood=legacyPoint([61,59])
 const capital=[size/2,size/2]
@@ -78,7 +79,7 @@ const imperialWidth=1600, imperialBaseOffset=240, imperialHeight=imperialWidth*2
 // full sprite, dome, and the extents of nearby city/resource sprites.
 const imperialBounds={left:-1120,right:1120,top:-1200,bottom:560}
 const imperialShield={rx:970,ry:660,cy:-270}
-const worldZoomMin=.003,worldZoomMax=4.5
+const worldZoomMin=.0022,worldZoomMax=4.5
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0),
   zero = () => [0, 0, 0, 0],
@@ -95,15 +96,6 @@ function capitalDistrict(p){
   return u>=imperialBounds.left&&u<=imperialBounds.right&&v>=imperialBounds.top&&v<=imperialBounds.bottom
 }
 function inRealm(p){return Array.isArray(p)&&p.length===2&&p.every(n=>Number.isInteger(n)&&n>=0&&n<size)}
-function roadRow(y){return y%6===0}
-// Visual centreline only. Every logical crossing remains at the exact grid
-// coordinate; the varying meanders within a river cell do not affect routing.
-function visualRiverPoint(v:number){
-  const a=Math.sin(v*Math.PI/6)
-  const bend=a*25+Math.sin(v*Math.PI/3)*8+a*a*(13*Math.sin(v*.21)+7*Math.sin(v*.093+1))
-  const [x,y]=project([riverX,v])
-  return [x+bend,y+bend*1.3]
-}
 function tile([x, y]: number[]) {
   if(!inRealm([x,y]))return {name:"Fronteira do reino",k:9,l:0}
   if(capitalDistrict([x,y]))return {name:same([x,y],capital)?"Capital Imperial":"Campo protetor imperial",k:6,l:5}
@@ -114,12 +106,13 @@ function tile([x, y]: number[]) {
   if (bot >= 0) return { name: bot === 0 && peerName ? peerName : rivals[bot] + ' · IA', k: 8, l: 1 }
   if (same([x, y], home)) return { name: 'Valedouro', k: -1, l: 1 }
   if (same([x, y], first)) return { name: 'Acampamento', k: 4, l: 1 }
-  if (x === riverX && !roadRow(y)) return { name: 'Rio', k: 7, l: 1 }
   if (same([x,y],starterWood)) k = 0
+  const marco=marcoEm(x,y)
+  if(marco)return {name:marco.nome,k:7,l:1,marco}
+  // Atrás de um grande marco não nasce ponto: ele ficaria escondido.
+  if(k<6&&marcoEm(x+2,y+2)?.sede)k=30
   return {
-    name:
-      ['Floresta', 'Plantação de trigo', 'Pedreira', 'Mina de ferro', 'Acampamento', 'Fortaleza'][k] ||
-      (x === riverX && !roadRow(y) ? 'Rio' : x === riverX ? 'Ponte' : 'Terreno livre'),
+    name:['Floresta', 'Plantação de trigo', 'Pedreira', 'Mina de ferro', 'Acampamento', 'Fortaleza'][k] || 'Terreno livre',
     k: k < 6 ? k : 7,
     l,
   }

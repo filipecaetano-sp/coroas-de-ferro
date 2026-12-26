@@ -78,3 +78,12 @@ O diário compara o dia de `s.t`, que não recua; sem servidor, adiantar o reló
 - Registro ilegível: a recuperação conserta só o campo atingido, sem encher a barra nem reabrir prêmio (nota `vigor` ou `caçadas`).
 - Retratos novos no catálogo do perfil; quem não os escolheu não muda.
 - Fixtures: `save-066` (tutorial) e `save-066-cheia` (castelo 16, coleta no ponto, duas obras, agenda e aliança), gravadas pelo motor da 0.66.0.
+
+## 0.68.0: reino maior, cerco visível e privacidade
+- `schema` 3 e `cityLayoutRevision` 12 continuam. `mapRevision` passa de 2 para 3: ao abrir, toda coordenada gravada (cidades, marchas, pontos, favoritos, territórios, acampamentos, chefes, cartas) soma 128 nos dois eixos, uma vez.
+  Distâncias, prazos, tropas, cargas e estoques ficam iguais. Quem estava na revisão 1 passa pelas duas migrações em ordem.
+- Marchas na estrada mantêm partida e chegada; o traçado gravado vira a reta entre as duas pontas.
+- `region.golpe`, `region.queda` e `region.reparo` (instantes, opcionais): último choque, última derrota da cidade e último reparo. Sem eles o castelo aparece inteiro.
+- `perfil.social = {foto?,privacidade?}` (opcional): escolha de usar foto própria e níveis de privacidade. A imagem não entra na partida: fica no banco `CoroasSocial` do aparelho ou na rota de fotos do servidor.
+- Chat e relações sociais não fazem parte da partida: `localStorage.chatLocal` no aparelho, banco próprio no servidor local.
+- Fixtures: `save-067` (tutorial) e `save-067-cheia` (castelo adiantado, marchas, criaturas feridas e chefes), gravadas pelo motor da 0.67.0.

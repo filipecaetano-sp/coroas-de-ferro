@@ -7,7 +7,7 @@ async def main():
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':780})
         erros=[];pg.on('pageerror',lambda e:erros.append(str(e)));pg.on('console',lambda m:m.type=='error' and erros.append(m.text))
         cdp=await pg.context.new_cdp_session(pg)
-        await pg.goto(URL);await pg.wait_for_function("typeof artReady!=='undefined'&&artReady",timeout=60000)
+        await pg.goto(URL);await pg.wait_for_function("typeof artReady!=='undefined'&&artReady&&artCompleta",timeout=60000)
         await pg.evaluate("()=>switchMap(1)");await pg.wait_for_timeout(1500);await pg.evaluate("()=>switchMap(0)");await pg.wait_for_timeout(1500)
         await cdp.send('HeapProfiler.collectGarbage')
         heap=(await cdp.send('Runtime.getHeapUsage'))['usedSize']/1048576

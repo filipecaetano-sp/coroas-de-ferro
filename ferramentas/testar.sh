@@ -21,7 +21,7 @@ if [[ $alvo =~ ^(motor|tudo)$ ]]; then
   OK=0; for t in *-test.js; do corre "$t" 300 bash -c "set -o pipefail; cat core.js $t | node"; done; echo "*-test.js: $OK sem falha"
 fi
 if [[ $alvo =~ ^(navegador|tudo)$ ]]; then
-  OK=0; for t in e2e.py stale-test.py recovery-test.py diplomacy-ui-test.py ui-audit.py assets-audit.py leak-test.py memoria-test.py cidade-test.py inicio-test.py polimento-test.py reino-test.py cacadas-ui-test.py; do corre "$t" 500 "$PY" "$t"; done; echo "navegador: $OK sem falha"
+  OK=0; for t in e2e.py stale-test.py recovery-test.py diplomacy-ui-test.py ui-audit.py assets-audit.py leak-test.py memoria-test.py cidade-test.py inicio-test.py polimento-test.py reino-test.py cacadas-ui-test.py mundo-vivo-test.py "chat-ui-test.py local" "chat-ui-test.py servidor"; do corre "${t// /-}" 500 "$PY" $t; done; echo "navegador: $OK sem falha"
 fi
 if [[ $alvo =~ ^(saves|tudo)$ ]]; then sh ferramentas/compat-saves.sh || F=1; fi
 if [[ $alvo =~ ^(servidor|tudo)$ ]]; then

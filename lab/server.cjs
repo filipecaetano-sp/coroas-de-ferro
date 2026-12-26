@@ -5,10 +5,13 @@ const { DatabaseSync } = require('node:sqlite'),
   crypto = require('node:crypto'),
   path = require('node:path')
 const { WebSocketServer } = require('./ws')
+const criarSocial = require('./social.cjs')
 const asset = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8')
-const { simulate, newWorld, act, governors, power, frontierOrder, migrate, adminOrder, adminOverview, watchFlows, ownerSessionMs, valid, compactHistory, beaconIntel, sum, exitAlliance, ensureLayout, suggestParcel, fichaPessoal, same, newcomer, toEntities, fromEntities, diffEntities, ensureAlliances, syncAlliance, allied } = Function(
-  asset('../core.js') + ';return {simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,watchFlows,ownerSessionMs,valid,compactHistory,beaconIntel,sum,exitAlliance,ensureLayout,suggestParcel,fichaPessoal,same,newcomer,toEntities,fromEntities,diffEntities,ensureAlliances,syncAlliance,allied}',
+const core = Function(
+  asset('../core.js') + ';return {cercoGrau,simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,watchFlows,ownerSessionMs,valid,compactHistory,beaconIntel,sum,exitAlliance,ensureLayout,suggestParcel,fichaPessoal,same,newcomer,toEntities,fromEntities,diffEntities,ensureAlliances,syncAlliance,allied,'+
+    'RULES,perfilPublico,perfilSocial,podeVer,privacidadeDe,codigoGovernador,socialNovo,socialValido,socialAplicar,socialModerar,socialRelacao,socialCurtidas,socialCurtiu,socialBloqueou,socialBarrados,socialAmigos,socialPedidos,chatChave,chatContexto,chatTemAcesso,chatRecusa,textoSocial,cartaoRelatorio,cartaoReuniao,fotoLimpar,DENUNCIA_MOTIVOS}',
 )()
+const { cercoGrau, simulate, newWorld, act, governors, power, frontierOrder, migrate, adminOrder, adminOverview, watchFlows, ownerSessionMs, valid, compactHistory, beaconIntel, sum, exitAlliance, ensureLayout, suggestParcel, fichaPessoal, same, newcomer, toEntities, fromEntities, diffEntities, ensureAlliances, syncAlliance, allied } = core
 const html = asset('../Coroas-de-Ferro.html').replace(
   '<script>',
   () => '<script>\n' + asset('network.js') + '\n',
@@ -77,6 +80,11 @@ function persist(state, rev) {
   }
 }
 const sockets = new WebSocketServer({ noServer: true, maxPayload: 256, perMessageDeflate: false })
+// Perfil social e chat: estado próprio, fora do mundo do jogo.
+const social = criarSocial({
+  core, arquivo: process.env.SOCIAL_DB || (process.env.REALM_DB || path.join(__dirname, 'test.sqlite')) + '.social.sqlite',
+  mundo: () => w, jogadores: PLAYERS, sockets, nomePadrao: (i) => playerName(i), viewOrder: (i) => viewOrder(i),
+})
 // Cada cliente se vê como o governador 0. `order` traduz a posição do cliente para a do servidor.
 const viewOrder = (id) => [id, ...governors(w).map((_, i) => i).filter((i) => i !== id)]
 function snapshot(id) {
@@ -113,7 +121,7 @@ function snapshot(id) {
   const colhendo = (j) => j.kind === 'hold' && j.action === 'gather', meus = me.jobs.filter(colhendo)
   const disputaMinha = (j) => j.kind === 'out' && j.action === 'attack' && meus.some((m) => same(m.p, j.p))
   let bots = order.slice(1).map((i) => all[i]).map((b) => {
-    let { clan, wins, shield, peace } = b.region
+    let { clan, wins, shield, peace, golpe, queda, reparo } = b.region
     return {
       base: b.base,
       seat: b.seat,
@@ -121,7 +129,10 @@ function snapshot(id) {
       lordXP:b.lordXP,
       royalRole:b.royalRole,
       human: b.human,
-      region: { clan, wins, shield, peace },
+      // Outra pessoa: só a apresentação pública (nome, retrato, brasão e título).
+      ...(b.human ? { publico: social.apresentacao(id, governors(w).indexOf(b)) } : {}),
+      // Marcas do cerco para todos verem o mesmo castelo ferido: a gravidade vai em quatro graus, nunca o dano exato do muro.
+      region: { clan, wins, shield, peace, golpe, queda, reparo, marca: cercoGrau(b) },
       levels: [b.levels[0]],
       estates: {
         lands: b.estates.lands,
@@ -358,8 +369,10 @@ const server = http.createServer(async (req, res) => {
   if (times.length >= RATE) return send(429, {})
   times.push(Date.now())
   hits.set(id, times)
+  social.visto(id)
   try {
     const privileged=DEV_ADMIN&&hasOwner(id,req.headers['x-owner-session'])
+    if(/^\/(social|chat|foto|admin\/social)(\/|\?|$)/.test(req.url))return await social.rota(req,res,{id,privileged,send})
     if(req.url==='/admin/login' && req.method==='POST'){
       if(!DEV_ADMIN||id!==0)return send(403,{error:'FORBIDDEN'})
       await reqJson(req)
@@ -414,6 +427,7 @@ server.on('upgrade', (req, socket, head) => {
       clearTimeout(timeout)
       if (!sessions.has(String(data))) return ws.terminate()
       ws.authenticated = true
+      ws.actor = sessions.get(String(data))
       ws.send(JSON.stringify({ seq }))
     })
   })
@@ -426,6 +440,7 @@ server.listen(port, '127.0.0.1', () => {
 })
 process.on('SIGTERM', () => {
   clearInterval(tick)
+  social.fechar()
   db.close()
   process.exit(0)
 })

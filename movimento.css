@@ -1,0 +1,41 @@
+/* Movimento e prestígio (0.68): brilho dos emblemas, placa de poder, botões, barras, prêmios e passagem entre cenários. */
+.brilho{position:absolute;pointer-events:none;z-index:1;max-width:none!important;margin:0!important}
+.vip-arte b{z-index:2}.governor-hud .profile-level,.governor-hud .xp-bar{z-index:2}
+.vip-arte.apagado img{filter:grayscale(1) brightness(.62) contrast(1.1)}.vip-arte.apagado b{color:#c9c0aa;text-shadow:0 1px 2px #000}
+.vip-topo .vip-grande{margin:4px 10px}
+canvas.vip-forja{position:relative;inset:auto;display:block;width:300px;height:300px;max-width:100%;margin:-6px auto -18px}
+.vip-depois{transition:opacity .35s ease,transform .35s ease}.forjando .vip-depois{opacity:0;transform:translateY(14px);pointer-events:none}.forjando .raios{opacity:.35}
+/* Placa de poder: ferro, bronze, prata, ouro e imperial. */
+.power-plate{position:relative}
+.power-plate.pg-0 b{color:#d8d6cf}.power-plate.pg-1 b{color:#f0c99c}.power-plate.pg-2 b{color:#eef4fa}.power-plate.pg-3 b{color:#ffe18c}.power-plate.pg-4 b{color:#fff0b8;text-shadow:0 0 7px #ffb63d99,0 1px 2px #000}
+.power-plate.pg-0 .settlement-medal{filter:grayscale(.8)}.power-plate.pg-1 .settlement-medal{filter:sepia(.5) saturate(1.2)}.power-plate.pg-2 .settlement-medal{filter:grayscale(.55) brightness(1.25)}.power-plate.pg-4 .settlement-medal{filter:drop-shadow(0 0 4px #ffc54f)}
+/* Ação principal: afunda de verdade ao toque e recebe um reflexo de metal de tempos em tempos. */
+.go{position:relative;overflow:hidden}
+.go:not(:disabled):before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:34%;pointer-events:none;background:linear-gradient(100deg,transparent,#fff8dc8c 45%,#fff8dcb3 52%,transparent);transform:translateX(-160%) skewX(-14deg);animation:mv-metal 6.4s ease-in-out 1.1s infinite}
+@keyframes mv-metal{0%,78%{transform:translateX(-160%) skewX(-14deg)}100%{transform:translateX(420%) skewX(-14deg)}}
+button:active:not(:disabled){transform:translateY(2px) scale(.972);transition-duration:.05s}
+aside .go:active:not(:disabled),.sobretela .go:active:not(:disabled){box-shadow:inset 0 3px 7px #4a2a0599,0 1px 2px #0008}
+.icon-control:active:not(:disabled) .medal-art{transform:scale(.9)}.icon-control .medal-art{transition:transform .14s cubic-bezier(.2,.8,.3,1.5)}
+/* Barras: a luz corre no sentido do avanço. */
+progress{position:relative}progress::-webkit-progress-value{transition:width .7s cubic-bezier(.2,.8,.25,1)}
+.barra-viva{position:relative;overflow:hidden}
+.work-meter,.goal progress,.vip-topo progress,.activity-progress progress,.lord-progress progress{background-clip:padding-box}
+.xp-bar i{position:relative;overflow:hidden;transition:width .7s cubic-bezier(.2,.8,.25,1)}
+.xp-bar i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff6cf99,transparent);transform:translateX(-100%);animation:mv-corre 3.4s linear infinite}
+@keyframes mv-corre{0%,40%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+/* Prêmio raro: feixe por trás da peça. */
+.peca{position:relative}
+.sobretela .peca.rare:before,.sobretela .peca.epic:before,.sobretela .peca.legendary:before{content:"";position:absolute;inset:-14%;z-index:-1;border-radius:50%;background:radial-gradient(circle,#79b7ff66,transparent 62%)}
+.sobretela .peca.epic:before{background:radial-gradient(circle,#c98bff80,transparent 64%)}
+.sobretela .peca.legendary:before{background:repeating-conic-gradient(#ffd06a66 0 10deg,transparent 10deg 26deg);-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%);animation:giro 14s linear infinite}
+.sobretela .premio-grade{isolation:isolate}
+canvas.an-tropa.desfile{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+canvas.an-tropa{position:relative;inset:auto;display:block;width:250px;height:92px;margin:2px auto -4px}
+#passagem{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#passagem i{position:absolute;left:50%;top:50%;width:96vmax;height:60vmax;margin:-30vmax -48vmax;background:center/100% 100% no-repeat;will-change:transform,opacity}
+#shade.saindo{pointer-events:none}
+body.fx-reduzido .go:before,body.reduced-motion .go:before,body.fx-reduzido .xp-bar i:after,body.reduced-motion .xp-bar i:after{display:none}
+body.fx-reduzido .peca.legendary:before{animation:none}
+@media(prefers-reduced-motion:reduce){.go:before,.xp-bar i:after{display:none}}
+.cc-farta{font:600 12.5px/1.2 var(--texto);font-style:normal;color:#ffe08a;background:#5a3c12;border:1px solid #b98a3c;border-radius:9px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.cc-fartura{margin:8px 0;padding:8px 11px;border-left:3px solid #d7a544;background:#2a1d0ecc;font:500 13.5px/1.4 var(--texto);color:#ead9b2}.cc-fartura b{color:#ffe08a;margin-right:4px}

@@ -18,11 +18,12 @@ const contar=g=>[0,1,2,3].map(u=>g.army[u]+g.hurt[u]+g.dead[u]+g.jobs.reduce((n,
   const fora=structuredClone(w);fora.base=[-1,4];assert.equal(valid(fora),false)
   const capitalOcupada=structuredClone(w);capitalOcupada.base=capital.slice();assert.equal(valid(capitalOcupada),false)
 }
-// Destino: água, recurso, cidade vizinha, distrito imperial e forte inimigo são recusados sem consumir o item.
+// Destino: serra, recurso, cidade vizinha, distrito imperial e forte inimigo são recusados sem consumir o item.
 {
   const w=mundo();modifyItem(w,'tpTarget',5)
   const outro=w.bots[0]
-  for(const p of [capital,[riverX,10],outro.base,[outro.base[0]+1,outro.base[1]],[-3,0],w.base]){
+  let serra=null;for(let x=20;x<size&&!serra;x+=3)for(let y=20;y<size&&!serra;y+=3)if(tile([x,y]).k>=0&&tile([x,y]).k<=4)serra=[x,y]
+  for(const p of [capital,serra,outro.base,[outro.base[0]+1,outro.base[1]],[-3,0],w.base]){
     const antes=JSON.stringify([w.base,w.inventory])
     assert.ok(cmdo(w,'useItem',{item:'tpTarget',n:1,p}).error,String(p))
     assert.equal(JSON.stringify([w.base,w.inventory]),antes,'recusa não altera nem consome')

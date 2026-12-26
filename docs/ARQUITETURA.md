@@ -1,4 +1,4 @@
-# Arquitetura atual (0.67.0)
+# Arquitetura atual (0.68.0)
 
 ```
 index.html + menu.css
@@ -8,7 +8,7 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 ```
 
 ## Motor (`*.ts` → `core.js`)
-- `compile-core.cjs` concatena 38 arquivos e remove os tipos (Node 22.13+). Escopo único, sem módulos; a ordem importa.
+- `compile-core.cjs` concatena 40 arquivos e remove os tipos (Node 22.13+). Escopo único, sem módulos; a ordem importa.
 - Estado: um objeto por partida (jogador na raiz, 12 rivais em `bots`), com `t` como tempo do mundo.
 - `simulate(mundo, t)` processa eventos em ordem; ausência longa usa passos maiores (`RULES.mundo.recuperacao`).
 - Toda ação passa por `decide(estado, comando, respostaAnterior, privilegiado)`: idempotente por `commandId`, versão esperada e
@@ -24,6 +24,11 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 - **Vigor** (`vigor.ts`): `vigorAgora`, `vigorGasta`, `vigorBebe`; o valor nasce de um ponto e um horário, sem relógio correndo.
 - **Caçadas** (`cacadas.ts`): `monstroEm`/`monstrosEntre` calculam as criaturas de cada quadro a partir do período; `cacadaPrevia` é a mesma conta usada na chegada; `chefesAtualiza` abre, muda de fase e
   encerra encontros; `invasaoInfo` diz quando há invasão. `relevo.ts` é gerado por `ferramentas/relevo.cjs` e diz onde uma criatura cabe.
+- **Províncias** (`provincias.ts`, 0.68.0): `provinciaDe(casa)`, sedes, marcos e modificadores de terreno, sem estado: qualquer aparelho ou servidor responde igual.
+- **Setores** (`setores.js`, 0.68.0): paisagem, estradas e enfeites do reino ficam guardados por setor e só são abertos e indexados quando a câmera ou uma consulta chega perto.
+- **Rotas** (`route` em `war.ts`): a reta entre dois pontos. Não existe mais busca de caminho.
+- **Cerco** (`cercoGrau`, `marcaCerco`, `muroPronto` em `war.ts`): o grau de estrago é função do dano da muralha e do horário da queda.
+- **Social** (`social.ts`): canais, acesso, recusas, amizades, bloqueios e denúncias como funções puras, iguais no aparelho e no servidor.
 - **Requisitos do castelo:** tabela em `RULES.castelo.requisitos`, lida só por `castleNeeds` (`economy.ts`); tela em `requisitos-ui.js`.
 - **Conclusão grátis:** `freeState` e `freeMotivo` (`catalog.ts`) decidem por fila a partir de `RULES.gratis.filas`.
 
@@ -46,6 +51,11 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
   pacote nem são carregados juntos.
 - **Criaturas e luta** (`cacada-arte.js`): criaturas paradas entram na pintura do mapa; só as que lutam são desenhadas por quadro. A cena dura 7 s e é função do relatório da luta: não decide nada.
 - **Telas de caçada** (`cacada-ui.js`): indicador e painel do vigor, ficha da criatura, lista com filtros, chefes, invasão, bestiário, contratos e troca de troféus.
+- **Motor de animação** (`animacao.js`, 0.68.0): `animaDados` traz as folhas de criaturas, unidades, efeitos, covis e panos. Criatura = tira de quadros recortados por ação; unidade = grade de direção × quadro, com âncora no
+  pé. `animaNivel()` (0 a 2) sai da qualidade gráfica, do movimento reduzido e do atraso medido; `ANIMA_NIVEIS` limita bichos, tropas e efeitos por quadro. Folhas são decodificadas ao aparecer e largadas depois.
+  Desenhos: `cacada-arte.js` (criaturas, luta, covis), `tropas-mapa.js` (colunas e coleta), `castelo-vida.js` (castelos, cerco e fogo), `prestigio.js` (metal, pedra e aura), `movimento.js` (painéis, nuvens, desfile, prêmio).
+- **Mapa em camadas:** cena parada em cache → marcas da natureza → retas das marchas → castelos → criaturas → colunas. As retas nunca desviam; quem está na frente cobre.
+- **Unidades e criaturas:** `assets/unidades/*.py` (Blender) e `assets/criaturas/montar.py` (esqueleto sobre a pintura original) refazem as folhas.
 - Profundidade: `cidade_prof` (exportada do Blender) + silhueta das obras escondem pessoas e efeitos ponto a ponto.
 - `heraldica.js`: tinge símbolo, escudo e estandarte uma vez por combinação e guarda a tela pronta; o quadro só copia a imagem.
   `panosDaCidade()` refaz a folha de panos apenas quando o brasão muda.

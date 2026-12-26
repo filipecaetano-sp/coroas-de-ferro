@@ -3,7 +3,7 @@
 'use strict'
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process'),assert=require('node:assert/strict'),crypto=require('node:crypto')
 const root=path.join(__dirname,'..')
-const core=Function(fs.readFileSync(path.join(root,'core.js'),'utf8')+';return{tile,seats,home,capital,nodeCapacity,fromEntities,valid,migrate,sum,same,governors,cycle,registration,monstrosEntre,cacaBloqueio,cacaEspecie,vigorTotal,vigorLivre,distance,RULES,MARKET:CIVIC_TYPES[0],HALL:CIVIC_TYPES[1]}')()
+const core=Function(fs.readFileSync(path.join(root,'core.js'),'utf8')+';return{tile,seats,home,capital,nodeCapacity,fromEntities,valid,migrate,sum,same,governors,cycle,registration,monstrosEntre,cacaBloqueio,cacaEspecie,vigorTotal,vigorLivre,distance,RULES,MARKET:CIVIC_TYPES[0],HALL:CIVIC_TYPES[1],provinciaDe,size,RULES_SOCIAL:RULES.social}')()
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'coroas-srv-')),port=18300+Math.floor(Math.random()*500),base='http://127.0.0.1:'+port,N=4
 const env={...process.env,PORT:String(port),REALM_DB:path.join(dir,'reino.sqlite'),COROAS_PLAYERS:String(N),COROAS_DEV_ADMIN:'1'}
 let server,tokens,admin=''
@@ -301,6 +301,10 @@ const passo=nome=>{ok.push(nome);console.log('ok ·',nome)}
       for(const a of gente){assert.ok(await troops(a)<=antes[a],'tropas não surgem '+a);assert.equal(await casa(a),0)
         const meus=(await state(a)).mail.filter(m=>String(m.p)===String(c4)&&m.action==='raid'&&!recebidos.includes(m.title))
         assert.equal(meus.length,mesma[a].error?0:1,'resultado da marcha '+a+': '+meus.map(m=>m.title))}
+      // Todos veem o mesmo castelo ferido, em graus: a medida exata do muro não sai do dono.
+      const vista=async a=>(await state(a)).bots.find(b=>String(b.base)===String(c4)).region
+      const [m0,m1]=[await vista(0),await vista(1)];assert.ok(m0.golpe>0&&Number.isInteger(m0.marca)&&m0.marca>=0&&m0.marca<=3);assert.equal(m0.breach,undefined)
+      assert.deepEqual([m0.golpe,m0.queda,m0.marca],[m1.golpe,m1.queda,m1.marca]);assert.ok(m0.queda===undefined||m0.marca>=1)
       passo(foram+' saques simultâneos à mesma cidade, com queda do servidor no meio')
 
       const reunioes=await Promise.all(gente.map(a=>cmd(a,'rallyStart',{p:c4,a:[50,0,0,0],n:5})))
@@ -365,6 +369,216 @@ const passo=nome=>{ok.push(nome);console.log('ok ·',nome)}
     assert.equal((await call(0,'/admin/login',{})).status,403)
     admin='';assert.equal((await cmd(0,'admin',{target:0,action:'resource',i:0,n:1})).error,'FORBIDDEN')
     passo('sem o contexto de desenvolvimento não existe área administrativa')
+    await stop()
+    await social()
     console.log('\nservidor local OK ·',ok.length,'cenários · concorrência real via HTTP num único processo (não é teste de capacidade)')
   }finally{await stop('SIGKILL').catch(()=>{});fs.rmSync(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error('FALHOU após:',ok.at(-1),'\n',e.message);process.exit(1)})
+
+// ---------- perfil social e chat: quatro contas sobre uma base limpa ----------
+// Foto sintética (o servidor confere a estrutura, não decodifica): JPEG 256×256 com EXIF e comentário para remover.
+function jpeg(lado=256,sobra=[],recheio=0){
+  const txt=s=>[...Buffer.from(s,'latin1')],seg=(m,d)=>[0xff,m,(d.length+2)>>8,(d.length+2)&255,...d]
+  return Buffer.from([0xff,0xd8,...seg(0xe0,txt('JFIF\0\x01\x01\0\0\x01\0\x01\0\0')),...seg(0xe1,txt('Exif\0\0GPS-SECRETO')),...seg(0xfe,txt('<script>x()</script>')),
+    ...seg(0xdb,[0,...Array(64).fill(1)]),...seg(0xc0,[8,lado>>8,lado&255,lado>>8,lado&255,3,1,0x22,0,2,0x11,1,3,0x11,1]),...seg(0xda,[3,1,0,2,0x11,3,0x11,0,63,0]),...Array(40+recheio).fill(7),0xff,0xd9,...sobra])
+}
+async function social(){
+  const {WebSocket}=require('./ws'),{DatabaseSync}=require('node:sqlite'),base1={REALM_DB:path.join(dir,'social.sqlite')}
+  const bancoSocial=base1.REALM_DB+'.social.sqlite'
+  admin='';tokens=await boot(base1);admin=(await call(0,'/admin/login',{})).body.token
+  const dono=()=>({'X-Owner-Session':admin})
+  const get=(a,u)=>call(a,u),enviar=(a,canal,texto,extra={})=>call(a,'/chat/enviar',{canal,texto,cid:crypto.randomUUID(),...extra}).then(r=>({status:r.status,...r.body}))
+  const ler=async(a,canal,desde=0)=>{const r=await get(a,'/chat/ler?canal='+encodeURIComponent(canal)+'&desde='+desde);return {status:r.status,...r.body}}
+  const textos=async(a,canal)=>(await ler(a,canal)).msgs.map(m=>m.texto)
+  const agir=async(a,op,c,extra={})=>{const r=await call(a,'/social/acao',{op,c,...extra});return {status:r.status,...r.body}}
+  const ficha=async(a,c)=>(await get(a,'/social/perfil?c='+c)).body
+  const moderar=async(d)=>(await call(0,'/admin/social',d,dono())).body
+  const pausa=()=>sleep(core.RULES_SOCIAL.chat.intervaloMs+60)
+  const foto=async(a,bytes)=>{for(;;){const r=await fetch(base+'/foto',{method:'POST',headers:{Authorization:'Bearer '+tokens[a],'Content-Type':'image/jpeg'},body:bytes});if(r.status===429){await sleep(300);continue}return {status:r.status,body:await r.json()}}}
+  const baixar=async(a,c)=>{for(;;){const r=await fetch(base+'/foto/'+c,{headers:{Authorization:'Bearer '+tokens[a]}});if(r.status===429){await sleep(300);continue}return {status:r.status,tipo:r.headers.get('content-type'),bytes:Buffer.from(await r.arrayBuffer())}}}
+  for(let i=0;i<N;i++){await adm(i,'building',{i:0,n:15});for(const b of [14,core.HALL])await adm(i,'building',{i:b,n:5});await adm(i,'troops',{i:0,n:300});for(let k=0;k<4;k++)await adm(i,'resource',{i:k,n:50000});await adm(i,'shield',{n:0})}
+
+  // Idade: sem informar 13 anos ou mais não há texto livre nem foto
+  assert.equal((await enviar(1,'global','oi')).error,'IDADE')
+  assert.equal((await foto(1,jpeg())).status,403)
+  for(const a of [0,1,2])await must(a,'perfil',{op:'editar',nome:['Isaura','Berengar','Catarina'][a],faixa:'adulto'})
+  await must(3,'perfil',{op:'editar',nome:'Pequeno',faixa:'menor13'})
+  assert.equal((await enviar(3,'global','oi')).error,'IDADE');assert.equal((await foto(3,jpeg())).status,403)
+  const C=[];for(let a=0;a<N;a++)C.push((await ficha(a,'eu')).perfil.codigo)
+  assert.equal(new Set(C).size,N);assert.ok(C.every(c=>/^CF-[0-9A-Z]{6}$/.test(c)))
+  assert.equal((await enviar(0,'privado:'+C[3],'oi')).error,'PRIVACIDADE','menor não recebe conversa privada')
+  assert.equal((await get('falso','/chat/resumo')).status,401);assert.equal((await get('falso','/foto/'+C[0])).status,401)
+  passo('menor de 13 (ou idade não informada) sem chat livre nem foto; código público único por conta')
+
+  // Perfil público: só o que a privacidade deixa, nunca dado militar protegido
+  await must(1,'perfil',{op:'privacidade',campo:'militar',valor:'ninguem'});await must(1,'perfil',{op:'privacidade',campo:'conquistas',valor:'amigos'})
+  const visto=await ficha(0,C[1]);assert.equal(visto.perfil.militar,null);assert.equal(visto.perfil.conquistas,null);assert.equal(visto.perfil.nome,'Berengar')
+  assert.ok((await ficha(1,'eu')).perfil.militar);assert.ok(visto.perfil.poder>0&&visto.perfil.posicao>=1&&visto.perfil.provincia)
+  assert.ok(!/faixa|adulto|menor13|privado":|privacidade|army|hurt|traps|stock|"r":|layout/.test(JSON.stringify(visto)),JSON.stringify(visto))
+  const sv=await state(0),outro=sv.bots.findIndex(b=>b.publico?.codigo===C[1])+1
+  assert.ok(outro>0);assert.equal((await get(0,'/social/perfil?i='+outro)).body.perfil.codigo,C[1])
+  const rival=(await get(0,'/social/perfil?i=12')).body;assert.equal(rival.conta,false);assert.equal(rival.perfil.humano,false);assert.equal(rival.perfil.vip,undefined);assert.equal(rival.perfil.militar,undefined)
+  assert.ok(!sv.bots.some(b=>b.perfil||b.mail||b.story))
+  passo('perfil público respeita a privacidade; rival aparece simples, como personagem do jogo')
+
+  // Curtidas concorrentes e repetidas
+  await Promise.all([0,2,3,0,2,3].map(a=>agir(a,'curtir',C[1])))
+  assert.equal((await ficha(0,C[1])).perfil.curtidas,3)
+  assert.equal((await agir(1,'curtir',C[1])).status,400,'nunca em si mesmo')
+  assert.equal((await agir(0,'curtir','CF-ZZZZZZ')).status,404)
+  await agir(3,'descurtir',C[1]);await agir(3,'descurtir',C[1]);assert.equal((await ficha(2,C[1])).perfil.curtidas,2)
+  assert.equal((await agir(0,'curtir',C[1],{curtidas:999,influencia:999})).perfil.curtidas,2,'o cliente não informa contadores')
+  passo('curtida única por pessoa, idempotente, sem curtir a si mesmo')
+
+  // Amizade cruzada e escolha de privacidade
+  await Promise.all([agir(0,'pedir',C[1]),agir(1,'pedir',C[0])])
+  assert.equal((await ficha(0,C[1])).relacao,'amigo');assert.equal((await ficha(1,C[0])).relacao,'amigo')
+  let ct=(await get(0,'/social/eu')).body;assert.deepEqual([ct.amigos.length,ct.enviados.length,ct.recebidos.length],[1,0,0])
+  assert.ok((await ficha(0,C[1])).perfil.conquistas,'amigo passa a ver as conquistas')
+  await must(3,'perfil',{op:'privacidade',campo:'pedidos',valor:'ninguem'});assert.equal((await agir(2,'pedir',C[3])).error,'PRIVACIDADE')
+  assert.equal((await agir(2,'aceitar',C[0])).error,'SEM_PEDIDO')
+  passo('pedidos de amizade cruzados viram uma amizade só; quem fechou os pedidos não recebe')
+
+  // Canais global e local
+  const bomDia='Bom dia, reino! Encontro em ('+core.home[0]+', '+core.home[1]+')'
+  assert.ok((await enviar(0,'global',bomDia)).id)
+  for(let a=0;a<N;a++)assert.ok((await textos(a,'global')).includes(bomDia),'global '+a)
+  const primeira=(await ler(2,'global')).msgs[0];assert.equal(primeira.autor.nome,'Isaura');assert.equal(primeira.autor.c,C[0])
+  await pausa();assert.ok((await enviar(0,'local','aviso só da província')).id)
+  const chaveAntes=(await ler(2,'local')).chave;assert.ok((await textos(2,'local')).includes('aviso só da província'))
+  {
+    await adm(2,'item',{item:'tpTarget',n:1})
+    const cidades=(await own(0)).all.filter(e=>e.type==='city').map(e=>e.data.base),minha=core.provinciaDe((await state(2)).base)
+    let lote
+    // O terreno livre mais próximo que já pertença a outra província, sem depender do tamanho do mapa.
+    for(let d=2;d<core.size&&!lote;d++)for(let x=core.home[0]-d;x<=core.home[0]+d&&!lote;x++)for(let y=core.home[1]-d;y<=core.home[1]+d&&!lote;y++){
+      const q=[x,y];if(Math.max(Math.abs(x-core.home[0]),Math.abs(y-core.home[1]))!==d||x<0||y<0||x>=core.size||y>=core.size)continue
+      if(core.provinciaDe(q)!==minha&&core.tile(q).name==='Terreno livre'&&cidades.every(c=>Math.max(Math.abs(c[0]-x),Math.abs(c[1]-y))>4))lote=q}
+    assert.ok(lote,'há terreno livre em outra província')
+    await must(2,'useItem',{item:'tpTarget',n:1,p:lote})
+    const depois=await ler(2,'local');assert.notEqual(depois.chave,chaveAntes);assert.ok(!depois.msgs.some(m=>m.texto.includes('província')),'mudou de província, muda o Local')
+    for(const canal of [chaveAntes,'local:0','alianca','alianca:0','privado:0:1','privado:'+C[2],'x'])assert.ok((await ler(2,canal)).status>=400,'canal nomeado à força: '+canal)
+  }
+  passo('canal Global do reino e Local da província: quem muda de cidade muda de Local')
+
+  // Aliança e privado não vazam por rota nenhuma
+  await must(0,'allyCreate',{name:'Torre Alta',tag:'TOR'});const A=(await state(0)).region.clan
+  await must(1,'allyRequest',{n:A});const vi=(eu,o)=>[eu,...Array.from({length:13},(_,i)=>i).filter(i=>i!==eu)].indexOf(o)
+  await must(0,'allyAccept',{i:vi(0,1)})
+  // Só as notificações de quem tem acesso.
+  const avisos=[0,0,0,0],wss=await Promise.all([0,1,2,3].map(a=>new Promise((ok,no)=>{const w=new WebSocket('ws://127.0.0.1:'+port+'/events',{origin:base});w.on('open',()=>w.send(tokens[a]));w.on('error',no);w.on('message',d=>{const m=JSON.parse(d);if(m.social)avisos[a]++;else ok(w)})})))
+  await pausa()
+  const segredoA='SEGREDO-DA-ALIANCA-7731',segredoP='SEGREDO-PRIVADO-9942'
+  assert.ok((await enviar(0,'alianca',segredoA)).id);await pausa()
+  assert.ok((await enviar(0,'privado:'+C[1],segredoP)).id)
+  await sleep(300);assert.deepEqual(avisos,[2,2,0,0],'aviso em tempo real só para quem tem o canal');wss.forEach(w=>w.close())
+  assert.ok((await textos(1,'alianca')).includes(segredoA));assert.ok((await textos(1,'privado:'+C[0])).includes(segredoP))
+  for(const a of [2,3]){
+    const tudo=[]
+    for(const u of ['/state','/sync?since=-1','/chat/resumo','/social/eu','/social/perfil?c=eu',...C.filter((_,i)=>i!==a).flatMap(c=>['/social/perfil?c='+c,'/chat/ler?canal=privado:'+c]),
+      ...[...Array(13).keys()].map(i=>'/social/perfil?i='+i),'/chat/ler?canal=global','/chat/ler?canal=local','/chat/ler?canal=alianca','/admin/social','/admin/overview'])tudo.push(JSON.stringify((await get(a,u)).body))
+    assert.ok(!tudo.join('').includes(segredoA)&&!tudo.join('').includes(segredoP),'vazou para a conta '+a)
+    assert.equal((await ler(a,'alianca')).status,403)
+  }
+  assert.equal((await get(1,'/admin/social')).status,403);assert.equal((await get(0,'/admin/social')).status,403,'sem a sessão do proprietário')
+  assert.ok(!JSON.stringify((await get(1,'/sync?since=-1')).body).includes(segredoA))
+  assert.equal((await enviar(2,'privado:'+C[0],'oi')).error,'PRIVACIDADE','privado só para amigos por padrão')
+  const res1=(await get(1,'/chat/resumo')).body;assert.ok(res1.canais.find(c=>c.canal==='privado:'+C[0]).naoLidas===1)
+  await call(1,'/chat/lido',{canal:'privado:'+C[0],id:999});assert.equal((await get(1,'/chat/resumo')).body.canais.find(c=>c.canal==='privado:'+C[0]).naoLidas,0)
+  passo('mensagens de aliança e privadas isoladas em todas as rotas; não lidas por canal')
+
+  // Antispam, limpeza e reenvio idempotente
+  await pausa()
+  const cid=crypto.randomUUID(),mesma=()=>call(2,'/chat/enviar',{canal:'global',texto:'ferro\u200b\u202e novo',cid}).then(r=>r.body)
+  const [m1,m2,m3]=await Promise.all([mesma(),mesma(),mesma()]);assert.equal(m1.id,m2.id);assert.equal(m1.id,m3.id)
+  assert.equal((await textos(0,'global')).filter(x=>x==='ferro novo').length,1,'controles e direção removidos, sem duplicar')
+  assert.equal((await call(2,'/chat/enviar',{canal:'global',texto:'outro',cid})).body.error,'REUSED_ID')
+  assert.equal((await enviar(2,'global','depressa')).error,'RAPIDO')
+  await pausa();assert.equal((await enviar(2,'global','FERRO, novo!')).error,'REPETIDA')
+  assert.equal((await enviar(2,'global','x'.repeat(241))).error,'LONGA');assert.equal((await enviar(2,'global',' \u200b ')).error,'VAZIA');assert.equal((await enviar(2,'global','que merda')).error,'IMPROPRIA')
+  assert.equal((await enviar(2,'global','oi',{resposta:9999})).error,'INVALID')
+  const alvo=(await ler(0,'global')).msgs.at(-1).id;assert.ok((await enviar(0,'global','respondendo',{resposta:alvo})).id)
+  assert.equal((await ler(1,'global')).msgs.at(-1).resposta.texto,'ferro novo')
+  {let n=0,r;for(;n<20;n++){await pausa();r=await enviar(2,'global','rajada '+n);if(r.error)break}assert.equal(r.error,'MUITAS');assert.ok(n<=core.RULES_SOCIAL.chat.porMinuto)}
+  passo('antispam no servidor, texto limpo, resposta citada e reenvio sem duplicar')
+
+  // Cartões montados pelo servidor a partir do próprio autor
+  {
+    const s0=await state(0);let p;for(let d=2;d<40&&!p;d++)for(let x=s0.base[0]-d;x<=s0.base[0]+d;x++){const q=[x,s0.base[1]+d];if(core.tile(q).k===0){p=q;break}}
+    await must(0,'march',{p,a:[100,0,0,0],action:'gather'});await avancar(720)
+    const m=(await state(0)).mail.find(m=>m.action==='gather')
+    await pausa();assert.ok((await enviar(0,'global','',{cartao:{tipo:'relatorio',id:m.id,t:m.t,titulo:m.title,guard:[9,9,9,9]}})).id)
+    const c=(await ler(1,'global')).msgs.at(-1).cartao;assert.deepEqual(Object.keys(c).sort(),['acao','p','t','tipo','titulo'])
+    await pausa();assert.equal((await enviar(2,'global','',{cartao:{tipo:'relatorio',id:m.id,t:m.t,titulo:m.title}})).error,'CARTAO','relatório alheio')
+    await pausa();assert.equal((await enviar(0,'global','',{cartao:{tipo:'reuniao'}})).error,'CARTAO','reunião só na aliança')
+    const alvoR=(await own(0)).all.find(e=>e.id==='city:7').data.base;await adm(7,'shield',{n:0});await adm(7,'building',{i:0,n:15})
+    await must(0,'rallyStart',{p:alvoR,a:[50,0,0,0],n:5,confirm:true})
+    await pausa();assert.ok((await enviar(0,'alianca','Juntem-se',{cartao:{tipo:'reuniao'}})).id)
+    assert.deepEqual((await ler(1,'alianca')).msgs.at(-1).cartao.p,alvoR)
+  }
+  passo('cartão de relatório só com o resumo público do autor; convite de ataque só na aliança')
+
+  // Sair da aliança tira o canal
+  await must(1,'allyLeave',{});assert.equal((await ler(1,'alianca')).status,403);assert.ok(!(await get(1,'/chat/resumo')).body.canais.some(c=>c.canal==='alianca'))
+  assert.equal((await enviar(1,'alianca','voltei')).status,403)
+  passo('quem sai da aliança perde o canal')
+
+  // Bloqueio
+  await agir(2,'bloquear',C[0]);assert.ok(!(await ler(2,'global')).msgs.some(m=>m.autor.c===C[0]))
+  assert.ok((await ler(1,'global')).msgs.some(m=>m.autor.c===C[0]))
+  for(const op of ['curtir','pedir']){assert.equal((await agir(0,op,C[2])).error,'BLOQUEADO');assert.equal((await agir(2,op,C[0])).error,'BLOQUEADO')}
+  await pausa();assert.equal((await enviar(0,'privado:'+C[2],'olá')).error,'BLOQUEADO')
+  await agir(1,'bloquear',C[0]);assert.equal((await ficha(0,C[1])).relacao,'outro');await agir(1,'desbloquear',C[0]);await agir(2,'desbloquear',C[0])
+  passo('bloqueio esconde as mensagens, impede contato e desfaz a amizade')
+
+  // Denúncia e moderação
+  await pausa();const ofensa=(await enviar(0,'global','mensagem a moderar')).id
+  await agir(1,'denunciar',C[0],{motivo:'mensagem',texto:'não gostei',msg:{canal:'global',id:ofensa}});await agir(1,'denunciar',C[0],{motivo:'mensagem',msg:{canal:'global',id:ofensa}})
+  assert.equal((await agir(2,'denunciar',C[0],{motivo:'mensagem',msg:{canal:'alianca',id:1}})).status,403,'não denuncia o que não lê')
+  assert.equal((await agir(1,'denunciar',C[0],{motivo:'porque sim'})).error,'INVALID')
+  let fila=(await get(0,'/admin/social'),(await call(0,'/admin/social',undefined,dono())).body)
+  assert.equal(fila.denuncias.length,1);assert.equal(fila.denuncias[0].msg.texto,'mensagem a moderar')
+  assert.equal((await call(1,'/admin/social',{op:'apagar',chave:'global',id:ofensa},dono())).status,403)
+  assert.ok((await moderar({op:'apagar',chave:'global',id:ofensa})).ok)
+  const pos=await ler(1,'global');assert.ok(!pos.msgs.some(m=>m.id===ofensa)&&pos.removidas.includes(ofensa))
+  await moderar({op:'silenciar',c:C[0],horas:1});await pausa();assert.equal((await enviar(0,'global','calado')).error,'SILENCIADO')
+  await moderar({op:'liberar',c:C[0]});assert.ok((await enviar(0,'global','voltei a falar')).id)
+  await moderar({op:'resolver',id:fila.denuncias[0].id});assert.ok((await call(0,'/admin/social',undefined,dono())).body.denuncias[0].resolvida)
+  await call(1,'/chat/silenciar',{canal:'global',v:true});assert.equal((await ler(1,'global')).silenciado,true)
+  passo('denúncia com prova, fila administrativa, mensagem apagada e conta silenciada por prazo')
+
+  // Foto: só o que é imagem de verdade, sem metadados, com privacidade e moderação
+  for(const [nome,b] of [['svg',Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="x()">'+' '.repeat(300)+'</svg>')],['png',Buffer.from('\x89PNG\r\n\x1a\n'+'0'.repeat(200),'latin1')],['polyglot',jpeg(256,[...Buffer.from('<html><script>x()</script>')])],['dimensão falsa',jpeg(1024)]])
+    assert.equal((await foto(0,b)).status,400,nome)
+  assert.equal((await foto(0,jpeg(256,[],45000))).status,413,'grande demais')
+  assert.equal((await baixar(1,C[0])).status,404)
+  assert.equal((await foto(0,jpeg())).body.v,1)
+  assert.equal((await ficha(1,C[0])).perfil.foto,0,'sem escolher usar a foto, segue o retrato pintado')
+  await must(0,'perfil',{op:'editar',foto:true});assert.equal((await ficha(1,C[0])).perfil.foto,1)
+  const img=await baixar(1,C[0]);assert.equal(img.status,200);assert.equal(img.tipo,'image/jpeg');assert.ok(!/GPS|Exif|script/.test(img.bytes.toString('latin1')))
+  await must(0,'perfil',{op:'privacidade',campo:'foto',valor:'amigos'});assert.equal((await baixar(2,C[0])).status,404);assert.equal((await ficha(2,C[0])).perfil.foto,0)
+  await must(0,'perfil',{op:'privacidade',campo:'foto',valor:'todos'})
+  await moderar({op:'ocultarFoto',c:C[0]});assert.equal((await baixar(2,C[0])).status,404);assert.equal((await ficha(2,C[0])).perfil.foto,0)
+  const nova=(await foto(0,jpeg())).body;assert.deepEqual(nova,{v:2,oculta:true});assert.equal((await baixar(2,C[0])).status,404,'reenviar não desfaz a moderação')
+  await moderar({op:'mostrarFoto',c:C[0]});assert.equal((await ficha(2,C[0])).perfil.foto,2);assert.equal((await baixar(2,C[0])).status,200)
+  passo('foto própria: SVG, polyglot, grande e dimensão falsa recusados; metadados removidos; privacidade e moderação')
+
+  // Reconexão com cursor, reinício do servidor e limite de histórico
+  const antes=await ler(1,'global'),cursor=antes.cursor
+  await pausa();await enviar(0,'global','enquanto você caiu um');await enviar(1,'global','enquanto você caiu dois')
+  await stop('SIGKILL');const novos=await boot(base1);assert.deepEqual(novos,tokens);admin=(await call(0,'/admin/login',{})).body.token
+  const volta=await ler(1,'global',cursor);assert.deepEqual(volta.msgs.map(m=>m.texto),['enquanto você caiu um','enquanto você caiu dois']);assert.ok(volta.msgs[0].id>cursor)
+  assert.deepEqual((await ler(1,'global',volta.cursor)).msgs,[])
+  assert.deepEqual((await ler(1,'global')).msgs.slice(0,-2).map(m=>m.id),antes.msgs.map(m=>m.id).slice(-(await ler(1,'global')).msgs.length+2),'histórico preservado')
+  assert.equal((await ficha(2,C[1])).perfil.curtidas,(await ficha(0,C[1])).perfil.curtidas);assert.equal((await ficha(0,C[0])).perfil.codigo,C[0],'código estável após reinício')
+  await stop('SIGKILL')
+  {const b=new DatabaseSync(bancoSocial),n=b.prepare("SELECT MAX(id) n FROM mensagens WHERE canal='global'").get().n,poe=b.prepare("INSERT INTO mensagens(canal,id,autor,t,cid,pedido,texto) VALUES('global',?,1,0,'seed','',?)")
+    b.exec('BEGIN');for(let i=1;i<=260;i++)poe.run(n+i,'antiga '+i);b.exec('COMMIT');b.close()}
+  await boot(base1)
+  await pausa();assert.equal((await enviar(1,'global','depois de muitas')).error,undefined)
+  {const todos=[];let d=cursor,r;do{r=await ler(1,'global',d);todos.push(...r.msgs.map(m=>m.id));d=r.cursor}while(r.mais)
+    const teto=(await ler(1,'global')).cursor,min=(await ler(1,'global')).min
+    assert.equal(teto-min+1,core.RULES_SOCIAL.chat.historico,'histórico limitado por canal')
+    assert.equal(new Set(todos).size,todos.length,'sem repetir');assert.equal(todos.at(-1),teto);assert.ok(todos.every((x,i)=>!i||x===todos[i-1]+1),'sem lacuna')}
+  passo('reconexão retoma pelo cursor sem duplicar nem perder; histórico sobrevive à queda e é limitado')
+}

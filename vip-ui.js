@@ -24,7 +24,7 @@ function vipTela(){
     const v=vipView(s),n=v.nivel,base=vipDados(n).pontos,max=v.proximo===null,F=VIP.fontes
     const prox=max?null:n+1,alvo=max?1:v.proximo-base,atual=max?1:Math.max(0,v.pontos-base)
     return ['Privilégio VIP',
-      '<div class="vip-topo">'+vipEmblema(n,'vip-grande')+'<div><b>VIP '+n+'</b><small>'+v.pontos.toLocaleString('pt-BR')+' pontos acumulados</small><progress max="'+Math.max(1,alvo)+'" value="'+atual+'"></progress><small>'+(max?'Nível máximo alcançado':'Faltam '+Math.max(0,v.proximo-v.pontos).toLocaleString('pt-BR')+' para o VIP '+prox)+'</small></div></div>'+
+      '<div class="vip-topo">'+vipEmblema(n,'vip-grande'+(v.ativo?'':' apagado'))+'<div><b>VIP '+n+'</b><small>'+v.pontos.toLocaleString('pt-BR')+' pontos acumulados</small><progress max="'+Math.max(1,alvo)+'" value="'+atual+'"></progress><small>'+(max?'Nível máximo alcançado':'Faltam '+Math.max(0,v.proximo-v.pontos).toLocaleString('pt-BR')+' para o VIP '+prox)+'</small></div></div>'+
       '<div class="vip-ativacao '+(v.ativo?'on':'off')+'"><i></i><span><b>'+(v.ativo?'VIP ativo':'VIP inativo')+'</b><small>'+(v.ativo?'Vence em '+vipDias(v.restante)+' · '+dataHora(v.venceEm):(v.venceEm?'Venceu em '+dataHora(v.venceEm)+'. ':'')+(v.ativo?'':'Complete as tarefas do dia para reativar. ')+'Nível, pontos e conclusão grátis continuam seus.')+'</small></span></div>'+
       '<div class="vip-presenca"><b>Presença do dia</b><small>+'+v.presenca+' pontos VIP'+(v.ativo?' e os itens do VIP '+n:'. Os itens voltam com o VIP ativo')+'.</small>'+(v.ativo?itensGrade(v.diario):'')+
       (v.diarioDisponivel?go('Registrar presença','vipDiario()'):'<button type="button" class="go" disabled>Registrada hoje</button>')+'</div>'+
@@ -46,7 +46,7 @@ async function vipDiario(){
 function vipSelo(){
   if(!vipPronto())return ''
   const v=vipView(s)
-  return '<button type="button" class="vip-selo'+(v.diarioDisponivel?' presente':'')+(v.ativo?'':' inativo')+'" aria-label="VIP '+v.nivel+(v.ativo?', ativo':', inativo')+(v.diarioDisponivel?' · presença do dia disponível':'')+'" onclick="vipTela()">'+vipEmblema(v.nivel,'vip-hud')+'<b>VIP '+v.nivel+'</b></button>'
+  return '<button type="button" class="vip-selo'+(v.diarioDisponivel?' presente':'')+(v.ativo?'':' inativo')+'" aria-label="VIP '+v.nivel+(v.ativo?', ativo':', inativo')+(v.diarioDisponivel?' · presença do dia disponível':'')+'" onclick="vipTela()">'+vipEmblema(v.nivel,'vip-hud'+(v.ativo?'':' apagado'))+'<b>VIP '+v.nivel+'</b></button>'
 }
 // Subida de nível: compara com o último nível já comemorado neste aparelho.
 function vipConferir(){
@@ -57,8 +57,11 @@ function vipConferir(){
   if(antes<1||n<antes)return
   document.querySelector('#vipsubiu')?.remove()
   const el=document.createElement('div');el.id='vipsubiu';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label','Nível VIP '+n)
-  el.innerHTML='<div class="quadro"><div class="raios"></div>'+vipEmblema(n,'vip-grande sobe')+'<h2>VIP '+n+' alcançado</h2>'+vipBeneficios(n,antes)+'<button type="button" class="go">Continuar</button></div>'
-  el.querySelector('.go').onclick=()=>el.remove()
-  document.body.appendChild(el);fxFanfarra();fxParticulas(innerWidth/2,innerHeight*.3,60)
+  el.innerHTML='<div class="quadro"><div class="raios"></div>'+(fxReduzido()?vipEmblema(n,'vip-grande sobe'):'<canvas class="vip-forja" role="img" aria-label="VIP '+n+'"></canvas>')+'<div class="vip-depois"><h2>VIP '+n+' alcançado</h2>'+vipBeneficios(n,antes)+'<button type="button" class="go">Continuar</button></div></div>'
+  el.querySelector('.go').onclick=el.aoVoltar=()=>el.remove()
+  document.body.appendChild(el)
+  const forja=el.querySelector('.vip-forja');if(!forja){fxFanfarra();return}
+  // O escudo antigo racha e o novo se forma; tocar pula a cena.
+  el.classList.add('forjando');vipForja(forja,antes,n,()=>{el.classList.remove('forjando');fxFanfarra()});el.addEventListener('click',()=>forja.pular())
 }
 setInterval(vipConferir,900)

@@ -182,6 +182,28 @@ function idadeFaixa(dia:any,mes:any,ano:any,hoje:{dia:number,mes:number,ano:numb
   return {faixa:anos<PERFIL_LIMITES.idadeSocial?'menor13':anos<PERFIL_LIMITES.idadeAdulta?'13a17':'adulto'}
 }
 
+// ---------- privacidade ----------
+// Cada item diz quem vê. Fica em `perfil.social`, opcional no save: sem ele valem os padrões abaixo.
+const PRIVACIDADE:{id:string,nome:string,padrao:string,niveis?:string[]}[]=[
+  {id:'descricao',nome:'Biografia',padrao:'todos'},{id:'foto',nome:'Foto própria',padrao:'todos'},
+  {id:'militar',nome:'Vitórias, derrotas, caçadas e chefes',padrao:'todos'},{id:'trofeus',nome:'Troféus de caçada',padrao:'todos'},
+  {id:'conquistas',nome:'Conquistas e vitrine',padrao:'todos'},{id:'eventos',nome:'Participação em eventos',padrao:'todos'},
+  {id:'ingresso',nome:'Data de ingresso',padrao:'todos'},{id:'provincia',nome:'Província',padrao:'todos'},
+  {id:'atividade',nome:'Estado de atividade',padrao:'amigos'},{id:'mensagens',nome:'Quem pode mandar mensagem privada',padrao:'amigos'},
+  {id:'pedidos',nome:'Quem pode pedir amizade',padrao:'todos',niveis:['todos','ninguem']},
+]
+const PRIVACIDADE_NIVEIS:Record<string,string>={todos:'Todos',amigos:'Só amigos',ninguem:'Ninguém'}
+const privacidadeItem=(id:any)=>PRIVACIDADE.find(x=>x.id===id)
+const privacidadeNiveis=(x:any):string[]=>x.niveis||Object.keys(PRIVACIDADE_NIVEIS)
+const privacidadeDe=(p:any,id:string):string=>p?.social?.privacidade?.[id]||privacidadeItem(id)!.padrao
+// `relacao` é a de quem olha com o dono do perfil: 'eu', 'amigo' ou outra.
+const podeVer=(p:any,id:string,relacao:string)=>relacao==='eu'||privacidadeDe(p,id)==='todos'||privacidadeDe(p,id)==='amigos'&&relacao==='amigo'
+function validPerfilSocial(x:any){
+  return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>k==='foto'||k==='privacidade')&&(x.foto===undefined||x.foto===true)&&
+    (x.privacidade===undefined||!!x.privacidade&&typeof x.privacidade==='object'&&!Array.isArray(x.privacidade)&&
+      Object.entries(x.privacidade).every(([k,v])=>!!privacidadeItem(k)&&privacidadeNiveis(privacidadeItem(k)).includes(v as string)))
+}
+
 // ---------- estado ----------
 function perfilNew(){
   return {versao:PERFIL_VERSAO,registrado:false,convite:true,nome:'',personagem:'m',tratamento:'',retrato:'governador',brasao:{...BRASAO_PADRAO},
@@ -196,7 +218,8 @@ function validPerfil(p:any){
     !!perfilItem('molduras',p.moldura)&&!!perfilItem('titulos',p.titulo)&&(p.estilo===''||!!perfilItem('estilos',p.estilo))&&
     typeof p.descricao==='string'&&[...p.descricao].length<=PERFIL_LIMITES.descricao&&
     textos(p.destaques)&&p.destaques.length<=PERFIL_LIMITES.destaques&&p.destaques.every(id=>!!perfilItem('conquistas',id))&&
-    textos(p.desbloqueios)&&!!p.privado&&PERFIL_FAIXAS.includes(p.privado.faixa)&&Object.keys(p.privado).length===1
+    textos(p.desbloqueios)&&!!p.privado&&PERFIL_FAIXAS.includes(p.privado.faixa)&&Object.keys(p.privado).length===1&&
+    (p.social===undefined||validPerfilSocial(p.social))
 }
 // Registro ilegível: aproveita campo a campo o que ainda faz sentido; o resto volta ao padrão.
 function perfilRepair(p:any,spare:any){
@@ -209,6 +232,14 @@ function perfilRepair(p:any,spare:any){
     t[k]=x[k];if(validPerfil(t))b[k]=x[k]
   }
   b.registrado=x.registrado===true&&!!b.nome
+  // Escolha de privacidade sobrevive ao reparo item a item; o ilegível volta ao padrão.
+  if(x.social&&typeof x.social==='object'){
+    const social:any={}
+    if(x.social.foto===true)social.foto=true
+    const escolhas=Object.entries(x.social.privacidade||{}).filter(([k,v])=>validPerfilSocial({privacidade:{[k]:v}}))
+    if(escolhas.length)social.privacidade=Object.fromEntries(escolhas)
+    if(Object.keys(social).length)b.social=social
+  }
   return b
 }
 const perfilNome=(s:any)=>s.perfil?.nome||'Governante'
@@ -242,7 +273,7 @@ function brasaoLeitura(b:any){
 // ---------- comandos ----------
 function perfilAplicar(s:any,d:any){
   const p=s.perfil,campos=Object.keys(d)
-  check(campos.length>0&&campos.every(k=>['nome','reino','personagem','retrato','brasao','moldura','titulo','estilo','descricao','destaques'].includes(k)),'INVALID')
+  check(campos.length>0&&campos.every(k=>['nome','reino','personagem','retrato','brasao','moldura','titulo','estilo','descricao','destaques','foto'].includes(k)),'INVALID')
   if('nome' in d){check(!nomeRecusado(d.nome,'nome'),'NAME');p.nome=nomeLimpo(d.nome)}
   if('reino' in d){check(!nomeRecusado(d.reino,'reino'),'NAME');s.cityName=nomeLimpo(d.reino)}
   // O tratamento segue o personagem: não é uma escolha à parte. Perfil antigo com tratamento diferente só muda quando a identidade é salva de novo.
@@ -264,6 +295,17 @@ function perfilAplicar(s:any,d:any){
     check(Array.isArray(d.destaques)&&d.destaques.length<=PERFIL_LIMITES.destaques&&new Set(d.destaques).size===d.destaques.length,'INVALID')
     p.destaques=d.destaques.map(id=>usar('conquistas',id))
   }
+  // Aqui só a escolha de usar a foto; a imagem fica fora da partida (IndexedDB e rota própria do servidor).
+  if('foto' in d){
+    check(typeof d.foto==='boolean','INVALID')
+    if(d.foto){check(perfilSocial(p),'SOCIAL');p.social={...p.social,foto:true}}
+    else perfilSemFoto(p)
+  }
+}
+function perfilSemFoto(p:any){
+  if(!p.social)return
+  delete p.social.foto
+  if(!Object.keys(p.social).length)delete p.social
 }
 function perfilOrder(s:any,{op,faixa,grupo,...d}:any){
   const p=s.perfil
@@ -275,7 +317,7 @@ function perfilOrder(s:any,{op,faixa,grupo,...d}:any){
     p.privado={faixa};p.registrado=true;p.convite=false
   }
   else if(op==='editar'){
-    if(faixa!==undefined){check(PERFIL_FAIXAS.includes(faixa),'INVALID');p.privado={faixa};if(!perfilSocial(p))p.descricao=''}
+    if(faixa!==undefined){check(PERFIL_FAIXAS.includes(faixa),'INVALID');p.privado={faixa};if(!perfilSocial(p)){p.descricao='';perfilSemFoto(p)}}
     if(faixa===undefined||Object.keys(d).length)perfilAplicar(s,d)
     // Partida antiga que ganha nome pela tela de perfil passa a contar como registrada.
     if(p.nome&&!p.registrado){p.registrado=true;p.convite=false;if(!p.tratamento)p.tratamento=p.personagem}
@@ -287,6 +329,11 @@ function perfilOrder(s:any,{op,faixa,grupo,...d}:any){
     else check(false,'INVALID')
   }
   else if(op==='convite')p.convite=false
+  else if(op==='privacidade'){
+    const {campo,valor}=d,x=privacidadeItem(campo)
+    check(Object.keys(d).length===2&&!!x&&privacidadeNiveis(x).includes(valor),'INVALID')
+    p.social={...p.social,privacidade:{...p.social?.privacidade,[campo]:valor}}
+  }
   else check(false,'INVALID')
 }
 
@@ -300,15 +347,47 @@ const BRASOES_RIVAIS=[
 const ESTILO_RIVAL:Record<string,string>={mercador:'mercador',guardiao:'guardiao',conquistador:'conquistador',saqueador:'estrategista'}
 function brasaoDe(w:any,b:any){
   if(b===w||b.perfil)return (b.perfil||w.perfil)?.brasao||BRASAO_PADRAO
+  if(b.publico)return b.publico.brasao
   const i=w.bots.indexOf(b),[forma,divisao,simbolo,cor1,cor2]=BRASOES_RIVAIS[(i<0?0:i)%BRASOES_RIVAIS.length]
   return {forma,divisao,simbolo,cor1,cor2,ornamento:'nenhum',estandarte:['reto','cauda','ponta'][Math.max(0,i)%3]}
 }
-// O que outros podem ver. Nunca inclui faixa etária, desbloqueios ou qualquer dado de registro.
-function perfilPublico(w:any,b:any){
+// O que outros podem ver: a ÚNICA fonte do que sai de um governador. Nunca inclui faixa etária, desbloqueios,
+// dado de registro, tropas, recursos ou defesas. `ver` traz o que só quem pergunta sabe (relação com o dono, curtidas,
+// atividade, versão da foto); no servidor é ele quem preenche.
+const influenciaDe=(curtidas:number,capitulos:number,conquistas:number,titulos:number)=>{
+  const r=RULES.social.influencia
+  return curtidas*r.curtida+capitulos*r.capitulo+conquistas*r.conquista+titulos*r.titulo
+}
+// Relatórios de derrota do próprio correio (só os recentes ficam guardados).
+const RELATOS_DERROTA=['Derrota','Ataque repelido','Ataque conjunto repelido','Ataque ao ponto repelido','Investida repelida','Cidade saqueada','Cidade vencida']
+const derrotasDe=(b:any)=>b.mail.filter((m:any)=>RELATOS_DERROTA.includes(m.title)&&(m.title!=='Cidade vencida'||m.defending)).length
+function perfilPublico(w:any,b:any,ver:any={}){
   const p=b.perfil,i=w.bots.indexOf(b),eu=b===w
   const base={castelo:b.levels[0],nivel:lordLevel(b),brasao:{...brasaoDe(w,b)}}
-  if(eu||p)return {...base,nome:perfilNome(b),reino:reinoNome(b),retrato:perfilItem('retratos',p?.retrato||'governador').arte,moldura:p?.moldura||'ferro',titulo:perfilTitulo(b),
-    estilo:p?.estilo||'',descricao:p&&perfilSocial(p)?p.descricao:'',destaques:(p?.destaques||[]).slice(),humano:true}
-  return {...base,nome:lordOf(b).split(' ·')[0],reino:b.cityName||'Reino de '+(rivals[i]||'fronteira'),retrato:'',moldura:'bronze',titulo:'',
+  // Pessoa de outra conta vista pelo aparelho: o servidor já mandou a apresentação pronta.
+  if(!eu&&!p&&b.publico)return {...base,estilo:'',descricao:'',destaques:[],humano:true,...b.publico}
+  if(!eu&&!p)return {...base,nome:lordOf(b).split(' ·')[0],reino:b.cityName||'Reino de '+(rivals[i]||'fronteira'),retrato:'',moldura:'bronze',titulo:'',
     estilo:b.human?'':ESTILO_RIVAL[personalityAt(i).id],descricao:'',destaques:[],humano:!!b.human}
+  const relacao=ver.relacao||(eu?'eu':'outro'),ve=(id:string)=>podeVer(p,id,relacao),social=perfilSocial(p)
+  const todos=governors(w),indice=todos.indexOf(b),curtidas=ver.curtidas||0
+  const conquistas=p?PERFIL.conquistas.filter(x=>perfilLiberado(b,'conquistas',x)).map(x=>x.id):[]
+  const titulos=p?PERFIL.titulos.filter(x=>x.id!=='nenhum'&&perfilLiberado(b,'titulos',x)).length:0
+  const clan=b.region.clan,alianca=clan>=0?{nome:allianceName(w,clan),sigla:allianceOf(w,clan)?.tag||''}:null
+  const abates=b.caca?.abates||{},chefes=(abates.gigante||0)+(abates.rei||0),temporadas=b.imperialHistory&&eu?b.imperialHistory:w.imperialHistory
+  return {...base,nome:p?.nome||ver.nomeReserva||'Governante',reino:b.cityName||ver.reinoReserva||'Valedouro',
+    retrato:perfilItem('retratos',p?.retrato||'governador').arte,moldura:p?.moldura||'ferro',titulo:perfilTitulo(b),
+    estilo:p?.estilo||'',descricao:p&&social&&ve('descricao')?p.descricao:'',destaques:ve('conquistas')?(p?.destaques||[]).slice():[],humano:true,
+    codigo:ver.codigo||codigoGovernador(w.start,indice),
+    // Versão da foto que pode ser mostrada; 0 = retrato pintado.
+    foto:social&&p.social?.foto&&ve('foto')?(ver.fotoV??1):0,
+    poder:power(b),posicao:rankTable(w,'poder').findIndex((r:any)=>r.i===indice)+1,curtidas,
+    influencia:influenciaDe(curtidas,b.story?.capitulos.length||0,conquistas.length,titulos),
+    vip:b.vip?vipView(b).nivel:0,alianca,
+    provincia:ve('provincia')?PROVINCIAS[provinciaDe(b.base)].nome:null,
+    ingresso:ve('ingresso')?ver.ingresso||w.start:null,
+    presenca:ve('atividade')?ver.atividade||null:null,
+    conquistas:ve('conquistas')?conquistas:null,
+    militar:ve('militar')?{vitorias:b.region.wins,derrotas:derrotasDe(b),cacadas:cacaTotal(b),chefes}:null,
+    trofeus:ve('trofeus')?Object.entries(abates).filter(([e,n]:any)=>n>0&&cacaEspecie(e)).map(([e,n]:any)=>({e,n,nivel:b.caca.melhor?.[e]||0})):null,
+    eventos:ve('eventos')?{coroas:temporadas.filter((h:any)=>h.winner===indice).length,participacoes:temporadas.filter((h:any)=>h.entries.includes(indice)).length}:null}
 }

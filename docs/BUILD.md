@@ -5,9 +5,9 @@ Node 22.13+ (validado em 22.24.0), Python 3.12+ (validado em 3.13.18), ImageMagi
 `requirements.txt` cobre navegador e APK; `requirements-arte.txt` só é preciso para refazer arte.
 
 ## Montagem
-- `bash build.sh` gera tudo a partir de `assets/`. Referência da 0.67.0:
-  - `Coroas-de-Ferro.html` `57c6743b9661499243ffff2e1eae80f05e517dbef01a5e1142475c18a07fc112` (42.744.546 bytes)
-  - `core.js` `71d5d8bae6e8838f1aa0aef153bc18952098961e952d7335fe8c2310517172de`
+- `bash build.sh` gera tudo a partir de `assets/`. Referência da 0.68.0:
+  - `Coroas-de-Ferro.html` `0e251387cd3408a0fe7f7b26fee03fcee181cb66ffba1029bfcd514e5021b3dd` (55.878.227 bytes)
+  - `core.js` `a3937f9d60772f9f875f3d49a53bebe4cdf0c8b6c5ca2225c65b68d1cb5044ff`
 - Outra versão do ImageMagick pode codificar as imagens com bytes diferentes; o jogo é o mesmo, a soma não.
 - Windows: `node build-win.cjs` reaproveita as texturas do HTML versionado e chega à mesma soma. Alterou arte: `--pack`, com o
   ImageMagick antes de `System32` no PATH (o `convert.exe` do Windows é outro programa).
@@ -25,7 +25,7 @@ Alterar `android/Main.java` ou recursos nativos exige o SDK; HTML e JS não.
 ### Ícone (0.67.0)
 - Ícone adaptável: `android/res/drawable-nodpi/icone_{fundo,frente}.webp`, `drawable/icone_mono.xml` (tema monocromático) e `drawable-anydpi-v26/icone.xml`. O manifesto aponta para `@drawable/icone`.
 - `android/wrapper.zip` já traz os recursos compilados com `aapt2`; o `repack.py` copia tudo o que está em `res/`. Mudou o ícone: recompilar com `aapt2 compile` e `aapt2 link` e trocar `resources.arsc` e `res/` do
-  pacote, sem tocar no `dex`. Conferido com `aapt2 dump`; nenhum APK da 0.67.0 foi gerado ainda.
+  pacote, sem tocar no `dex`. Conferido com `aapt2 dump`; um APK de teste da 0.67.0, com chave própria de teste, foi gerado e conferido em 26/12/2026; com o certificado oficial, ainda não.
 
 ## Assinatura
 O Android só atualiza o app se o certificado for o mesmo. Existem três identidades no mesmo pacote `br.com.valedouro.coroas.v2`:

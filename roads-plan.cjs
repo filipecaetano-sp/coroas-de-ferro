@@ -1,15 +1,13 @@
 // Deterministic offline road engineering. Coordinates are world-space pixels,
 // independent of the immutable simulation tiles and saved marches.
 const fs=require('node:fs')
-const art=fs.readFileSync('art.js','utf8')
-const core=Function(fs.readFileSync('core.js','utf8')+'\nconst kingdomRiverPoint=visualRiverPoint;\n'+art.slice(art.indexOf('function riverSection('),art.indexOf('function riverEdge('))+'\n'+art.slice(art.indexOf('function shoreObjectPosition('),art.indexOf('const bankDecals='))+'\nreturn {size,tile,hash,terrainHash,project,capital,imperialBounds,riverX,home,seats,shoreObjectPosition}')()
-const {size,tile,hash,terrainHash,project,capital,imperialBounds,riverX,home,seats,shoreObjectPosition}=core
-const N=size*2-1,NN=N*N,bank=riverX*2,B=320,step=14
+const core=Function(fs.readFileSync('core.js','utf8')+'\nreturn {size,tile,hash,terrainHash,project,capital,imperialBounds,home,seats,MARCOS,provinciaDe}')()
+const {size,tile,hash,terrainHash,project,capital,imperialBounds,home,seats,MARCOS}=core
+const N=size*2-1,NN=N*N,B=320,step=14
 const obstacles=[],buckets=new Map(),blocked=new Uint8Array(NN)
 const uv=(x,y)=>[x/80+y/40,y/40-x/80]
 const point=i=>[40*(Math.floor(i/N)-i%N),20*(Math.floor(i/N)+i%N)]
 const id=(u,v)=>u*N+v
-const side=i=>Math.floor(i/N)<bank?-1:1
 function bucketKeys(x0,y0,x1,y1){const r=[];for(let x=Math.floor(x0/B);x<=Math.floor(x1/B);x++)for(let y=Math.floor(y0/B);y<=Math.floor(y1/B);y++)r.push(x+','+y);return r}
 function obstacle(x0,y0,x1,y1,hard=true,pad=12){
  const r=[x0-pad,y0-pad,x1+pad,y1+pad,hard];obstacles.push(r)
@@ -46,14 +44,13 @@ for(let u=0;u<size;u++)for(let v=0;v<size;v++){
  const {k}=tile([u,v]);if(k!==-1&&k!==8&&(k<0||k>5))continue
  const h=terrainHash(u,v),w=k===-1?121:k===8?98:[78,72,73,75,92,96][k]
  let [x,y]=project([u,v]);if(k>=0&&k<=4){x+=(h%19)-9;y+=((h>>>13)%11)-5}
- ;[x,y]=shoreObjectPosition([u,v],x,y,w,h)
  // Keep the complete base / near terrain free; the tall transparent
  // upper part of a sprite is not its ground occupation.
  obstacle(x-w*.46,y-w*.32,x+w*.46,y+23,false,10)
  if(k===-1||k===8||k>=4)settlements.push({u,v,x,y,w,k})
 }
-// Wide exclusion along the meandering channel; accesses are explicit.
-for(let u=bank-2;u<=bank+2;u++)blocked.fill(1,u*N,(u+1)*N)
+// Marcos das províncias: a estrada chega até a frente deles, nunca por baixo.
+for(const m of MARCOS){const [x,y]=project(m.p),w=m.sede?210:130;obstacle(x-w*.46,y-w*.34,x+w*.46,y+30,true,10);settlements.push({u:m.p[0],v:m.p[1],x,y,w,k:9})}
 const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]
 const edgeSeen=new Uint8Array(NN),edgeGood=new Uint8Array(NN)
 function allowed(i,j,d){
@@ -61,10 +58,10 @@ function allowed(i,j,d){
  edgeSeen[i]|=m
  if(!blocked[j]&&clear(point(i),point(j))){edgeGood[i]|=m;return true}return false
 }
-function candidates(u,v,r=12,s=0,anchor=null,hardOnly=false){
+function candidates(u,v,r=12,anchor=null,hardOnly=false){
  const list=[]
  for(let a=Math.max(0,Math.round(u)-r);a<=Math.min(N-1,Math.round(u)+r);a++)for(let b=Math.max(0,Math.round(v)-r);b<=Math.min(N-1,Math.round(v)+r);b++){
-  const i=id(a,b);if(blocked[i]||s&&side(i)!==s)continue
+  const i=id(a,b);if(blocked[i])continue
   const d=(a-u)**2+(b-v)**2
   if(anchor&&!clear(anchor,point(i),hardOnly))continue
   list.push([i,d])
@@ -75,7 +72,7 @@ const nearest=(...args)=>candidates(...args)[0]??-1
 const dist=new Float64Array(NN),seen=new Uint32Array(NN),parent=new Int32Array(NN)
 let serial=0
 function route(start,end,margin=14){
- if(start<0||end<0||side(start)!==side(end))return null
+ if(start<0||end<0)return null
  if(start===end)return [start]
  const au=Math.floor(start/N),av=start%N,bu=Math.floor(end/N),bv=end%N
  const u0=Math.max(0,Math.min(au,bu)-margin),u1=Math.min(N-1,Math.max(au,bu)+margin),v0=Math.max(0,Math.min(av,bv)-margin),v1=Math.min(N-1,Math.max(av,bv)+margin)
@@ -109,12 +106,12 @@ function connect(a,b,type){
 const hubs=[],grid=new Map()
 for(let u=0;u<size;u+=step)for(let v=0;v<size;v+=step){
  const a=u/step,b=v/step,h=hash(a,b,1231),x=Math.min(size-1,u+3+h%9),y=Math.min(size-1,v+3+(h>>>9)%9)
- const n=nearest(x*2,y*2,13,x<riverX?-1:1)
+ const n=nearest(x*2,y*2,13)
  if(n>=0){const f={a,b,n};hubs.push(f);grid.set(a+','+b,f)}
 }
 let regional=0,failed=0
 for(const f of hubs)for(const [da,db] of [[1,0],[0,1],[1,1]]){
- const t=grid.get((f.a+da)+','+(f.b+db));if(!t||side(t.n)!==side(f.n))continue
+ const t=grid.get((f.a+da)+','+(f.b+db));if(!t)continue
  const h=hash(f.a,f.b,922+da*17+db*29)
  if(da&&db&&h%6!==0)continue
  if(!(da&&db)&&h%10===0)continue
@@ -126,22 +123,22 @@ function nearestUsed(n,r=32){
  if(n<0)return []
  const u=Math.floor(n/N),v=n%N,out=[]
  for(let a=Math.max(0,u-r);a<=Math.min(N-1,u+r);a++)for(let b=Math.max(0,v-r);b<=Math.min(N-1,v+r);b++){
-  const i=id(a,b);if(i!==n&&used.has(i)&&side(i)===side(n))out.push([i,(a-u)**2+(b-v)**2])
+  const i=id(a,b);if(i!==n&&used.has(i))out.push([i,(a-u)**2+(b-v)**2])
  }
  return out.sort((a,b)=>a[1]-b[1]).filter((v,i,a)=>i===0||v[1]>a[i-1][1]+3).slice(0,10).map(a=>a[0])
 }
 function join(n,type){if(n<0)return false;if(used.has(n))return true;for(const v of nearestUsed(n,40))if(connect(n,v,type))return true;return false}
 // Trail connections to all governors plus selected local forts/camps.
 let townLinks=0,localLinks=0;const terminals=[],zones=new Set(),destinations=new Set()
-for(const t of settlements.sort((a,b)=>(a.k===-1||a.k===8?-1:1)-(b.k===-1||b.k===8?-1:1)||hash(a.u,a.v,17)-hash(b.u,b.v,17))){
- const city=t.k===-1||t.k===8,key=Math.floor(t.u/16)+','+Math.floor(t.v/16)
+for(const t of settlements.sort((a,b)=>(a.k===-1||a.k>=8?-1:1)-(b.k===-1||b.k>=8?-1:1)||hash(a.u,a.v,17)-hash(b.u,b.v,17))){
+ const city=t.k===-1||t.k>=8,key=Math.floor(t.u/16)+','+Math.floor(t.v/16)
  if(!city&&(zones.has(key)||hash(t.u,t.v,691)%3))continue
  let linked=false
  // Prefer the entrance in front, but another edge is valid where the
  // terrain or a neighboring settlement blocks the front approach.
  for(const anchor of [[t.x,t.y+39],[t.x-t.w*.56-17,t.y+12],[t.x+t.w*.56+17,t.y+12],[t.x,t.y-t.w*.32-17]]){
   const q=uv(...anchor);if(q.some(v=>v<0||v>N-1))continue
-  const n=candidates(...q,city?10:5,t.u<riverX?-1:1,anchor).slice(0,city?30:4).find(i=>join(i,0))
+  const n=candidates(...q,city?10:5,anchor).slice(0,city?30:4).find(i=>join(i,0))
   if(n===undefined)continue
   if(city)townLinks++;else{localLinks++;zones.add(key)}
   destinations.add(n)
@@ -153,32 +150,12 @@ for(const t of settlements.sort((a,b)=>(a.k===-1||a.k===8?-1:1)-(b.k===-1||b.k==
  }
  if(!linked&&city)console.log('Unlinked town',t.u,t.v)
 }
-const crossings=[],approaches=[]
-for(let v=0;v<size;v+=6){
- let count=0
- for(const s of [-1,1]){
-  // Actual bridge deck extends about 58 world units from the center.
-  let linked=false
-  for(const clearance of [false,true]){
-   for(const reach of [.64,.50,.78]){
-    const anchor=project([riverX+s*reach,v]);
-    for(const n of candidates(bank+s*3,v*2,14,s,anchor,clearance).slice(0,24)){
-     if(join(n,1)){approaches.push([1,[...anchor,...point(n)]]);destinations.add(n);count++;linked=true;break}
-    }
-    if(linked)break
-   }
-   if(linked)break
-  }
-  if(!linked)console.log('Unlinked bridge bank',v,s)
- }
- crossings.push([v,count])
-}
-console.log('Settlement approaches',townLinks,localLinks,'bridges',crossings.filter(a=>a[1]===2).length,'/',crossings.length)
+console.log('Settlement approaches',townLinks,localLinks)
 // Collapse graph edges into chains without changing topology. Shared nodes
 // remain exact junctions; round non-junction bends only with clear geometry.
 const adjacency=new Map()
 for(const [key,type] of edges){const a=Math.floor(key/NN),b=key%NN;for(const [x,y] of [[a,b],[b,a]]){if(!adjacency.has(x))adjacency.set(x,[]);adjacency.get(x).push([y,type,key])}}
-// Remove only anonymous dead ends, never destination or bridge access.
+// Remove only anonymous dead ends, never a destination.
 // Remaining graph has loops/junctions or terminates at a real location.
 const leaves=[...adjacency].filter(([n,a])=>a.length===1&&!destinations.has(n)).map(a=>a[0])
 let pruned=0
@@ -217,7 +194,7 @@ function trace(start,edge){
 }
 for(const [a,adj] of adjacency)if(adj.length!==2||adj[0][1]!==adj[1][1])for(const e of adj)trace(a,e)
 for(const [a,adj] of adjacency)for(const e of adj)trace(a,e)
-const roadPaths=[...paths,...terminals,...approaches]
+const roadPaths=[...paths,...terminals]
 // Sparse roadside details, positioned clear of both terrain and roads.
 const roadBuckets=new Map()
 for(const [type,p] of roadPaths)for(let j=2;j<p.length;j+=2){const a=p.slice(j-2,j),b=p.slice(j,j+2);for(const k of bucketKeys(Math.min(a[0],b[0])-60,Math.min(a[1],b[1])-60,Math.max(a[0],b[0])+60,Math.max(a[1],b[1])+60)){if(!roadBuckets.has(k))roadBuckets.set(k,[]);roadBuckets.get(k).push([a,b])}}
@@ -229,7 +206,7 @@ for(const [n,adj] of adjacency){
  if(propZones.has(key))continue
  const kind=adj.length>=3?0:1+h%3,w=[38,27,52,48][kind]
  for(let i=0;i<8;i++){const a=(i+h%8)*Math.PI/4,q=[Math.round(p[0]+Math.cos(a)*49),Math.round(p[1]+Math.sin(a)*49)]
-  const [u,v]=uv(...q);if(u<5||u>N-5||v<5||v>N-5||Math.abs(u-bank)<5)continue
+  const [u,v]=uv(...q);if(u<5||u>N-5||v<5||v>N-5)continue
   if(!clear([q[0]-w*.43,q[1]-w*.53],[q[0]+w*.43,q[1]+9]))continue
   const near=roadBuckets.get(Math.floor(q[0]/B)+','+Math.floor(q[1]/B))||[]
   if(near.some(([a,b])=>segmentDist(q,a,b)<w*.5+14))continue
@@ -245,7 +222,7 @@ for(const n of adjacency.keys())if(!visitedNodes.has(n)){
 }
 components.sort((a,b)=>b-a)
 
-const stats={hubs:hubs.length,regional,failed,townLinks,localLinks,bridges:crossings.filter(a=>a[1]===2).length,crossings:crossings.length,paths:roadPaths.length,counts,props:props.length,edges:edges.size,pruned,components}
-fs.writeFileSync('assets/estradas/redes.json',JSON.stringify({stats,paths:roadPaths,props,crossings}))
-fs.writeFileSync('out/geography.js',fs.readFileSync('out/geography.js','utf8').split('\nconst realmRoads=')[0]+'\nconst realmRoads='+JSON.stringify(roadPaths)+';\nconst realmRoadProps='+JSON.stringify(props)+';\nconst realmRoadCrossings='+JSON.stringify(crossings)+';\n')
+const stats={hubs:hubs.length,regional,failed,townLinks,localLinks,paths:roadPaths.length,counts,props:props.length,edges:edges.size,pruned,components}
+fs.writeFileSync('assets/estradas/redes.json',JSON.stringify({stats,paths:roadPaths,props}))
+require('./geografia-pacote.cjs').grava()
 console.log('Road network',stats)

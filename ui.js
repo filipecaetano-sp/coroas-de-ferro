@@ -73,7 +73,7 @@ function show(fn, keep = true) {
   panel=fn
   if(!wasOpen)tocar('abrir')
   aside.oninput=null
-  shade.hidden=false
+  abrePainel()
   modalState(true)
   render()
   aside.scrollTop=0
@@ -99,13 +99,20 @@ function render() {
   if($('#estimate')&&window.refreshMarch)window.refreshMarch()
   for(const b of aside.querySelectorAll('.catalog-filters button,.invTabs .invTab'))b.setAttribute('aria-pressed',String(b.classList.contains('active')))
 }
+// Redesenho que não veio do jogador (estado novo, resposta do servidor): com o dedo no painel, espera soltar. Trocar o botão
+// entre encostar e soltar fazia o toque se perder.
+let dedoNoPainel=0,renderPendente=false
+function renderSuave(){if(dedoNoPainel&&performance.now()-dedoNoPainel<3000)renderPendente=true;else render()}
+function soltaPainel(){if(dedoNoPainel)setTimeout(()=>{dedoNoPainel=0;if(renderPendente){renderPendente=false;render()}},50)}
+aside.addEventListener('pointerdown',()=>{dedoNoPainel=performance.now()},true)
+for(const e of ['pointerup','pointercancel','blur'])window.addEventListener(e,soltaPainel,true)
 function prev() {
   if (!stack.length) return closeAll()
   show(stack.pop(), false)
 }
 function closeAll() {
   if(panel)tocar('fechar')
-  shade.hidden=true
+  fechaPainel()
   modalState(false)
   panel=null
   if(!placement)chosenLot=null
@@ -263,6 +270,7 @@ async function cmd(type, payload = {}) {
 function switchMap(k) {
   if (placementBusy) return
   if (placement) cancelPlacement()
+  if(world!==k)passagem(k)
   world = k
   if(typeof closeRing==='function')closeRing()
   lastHud = ''
@@ -465,13 +473,13 @@ function iconControl(label,art,op,extra='',css='',caption=label){
 }
 function hud(){
   const q=quest(s),cur=inverse(cams[1][0],cams[1][1]),ready=activityReady(s),stock=sum(s.stock.map((v,i)=>collectable(s,i)))
-  const key=[cacaLiberada()?vigorLivre(s)+'.'+cacaProntas(s):'',s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).ativo,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,world?!!realmMiniImage:false,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
+  const key=[cacaLiberada()?vigorLivre(s)+'.'+cacaProntas(s):'',s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).ativo,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
   if(key===lastHud){if(world)updateRealmCoordinates();updateJobMeters();return}
   lastHud=key
   focusId=s.skip?-1:s.pioneer?guidance[q]:[1,1,0,2,-1,-1,3,3][q]
   const escudo=s.region.shield>s.t?s.region.shield-s.t:0
   setHud($('#settlement'),world?'<span class="coordinate-pair">'+cur.join(' · ')+'</span>':
-    (typeof vipSelo==='function'?vipSelo():'')+'<button class="power-plate" aria-label="Poder '+power(s).toLocaleString('pt-BR')+'" title="Poder" data-hint="Poder '+power(s).toLocaleString('pt-BR')+'" onclick="progressionUI()">'+portrait('medal_army','settlement-medal')+'<b class="powerAmount">'+power(s).toLocaleString('pt-BR')+'</b></button>'+
+    (typeof vipSelo==='function'?vipSelo():'')+'<button class="power-plate pg-'+(typeof poderGrau==='function'?poderGrau(power(s)):0)+'" aria-label="Poder '+power(s).toLocaleString('pt-BR')+'" title="Poder" data-hint="Poder '+power(s).toLocaleString('pt-BR')+'" onclick="progressionUI()">'+portrait('medal_army','settlement-medal')+'<b class="powerAmount">'+power(s).toLocaleString('pt-BR')+'</b></button>'+
     (s.perfil?.estilo?'<button class="estilo-selo" aria-label="Estilo de governo: '+esc(perfilItem('estilos',s.perfil.estilo).nome)+'" data-hint="Estilo de governo: '+esc(perfilItem('estilos',s.perfil.estilo).nome)+'" onclick="perfilUI()">'+estiloImg(s.perfil.estilo)+'<b>'+s.levels[0]+'</b></button>':'')+
     (escudo?'<button class="shield-chip" aria-label="Escudo da Paz · '+secs(escudo)+'" data-hint="Escudo da Paz · '+secs(escudo)+'" onclick="protecaoUI()">'+portrait('item_shield8','settlement-medal')+'<span>'+shortTime(escudo)+'</span></button>':newcomer(s,s.t)?'<button class="shield-chip" aria-label="Proteção de iniciante, até o castelo '+PVP.casteloMinimo+'" data-hint="Proteção de iniciante, até o castelo '+PVP.casteloMinimo+'" onclick="protecaoUI()">'+portrait('item_shield8','settlement-medal')+'</button>':''))
   const lv=lordLevel(s),piso=lordXPFor(lv),teto=lordXPFor(Math.min(LORD_MAX,lv+1)),xp=lv>=LORD_MAX?1:sat((s.lordXP-piso)/Math.max(1,teto-piso))
@@ -491,7 +499,7 @@ function hud(){
       (s.jobs.length>0?iconControl('Filas de atividades','medal_queue','queueCenter()',navCount(s.jobs.length),'queue-medal'):'')+
       iconControl('Exército','medal_army','army()',navCount(marchas.length),'army-medal'))
   let right=world?
-      '<button id="mini" onclick="searchMap()" aria-label="Buscar coordenadas" title="Buscar coordenadas" data-hint="Buscar coordenadas"><i class="mini-capital" style="left:'+(capital[0]/(size-1)*100)+'%;top:'+(capital[1]/(size-1)*75)+'%"></i><i class="mini-home" style="left:'+(home[0]/(size-1)*100)+'%;top:'+(home[1]/(size-1)*75)+'%"></i><i id="mini-current" style="left:'+cur[0]/(size-1)*100+'%;top:'+cur[1]/(size-1)*75+'%"></i><b>'+cur.join(' · ')+'</b></button>'+
+      '<button id="mini" onclick="provinciasUI()" aria-label="Províncias e coordenadas" title="Províncias e coordenadas" data-hint="Províncias e coordenadas"><i id="mini-current" style="left:'+reinoMiniNo(cur)[0]+'%;top:'+reinoMiniNo(cur)[1]*.654+'%"></i><b>'+cur.join(' · ')+'</b></button>'+
       iconControl('Centralizar na minha cidade','medal_city','center(home)')+(cacaLiberada()?iconControl('Pavilhão de caça','medal_caca','pavilhaoUI()',navCount(cacaProntas(s),true),'caca-medal')+iconControl('Procurar criaturas','medal_vigiar','cacaBuscaUI()'):'')+iconControl('Fortes e territórios','medal_target','landUI()')+iconControl('Capital Imperial','medal_crown','focusCapital()')+
       '<div class="maptools realm-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>'+
       iconControl('Reino inteiro','medal_map','focusRealm()','','realm-overview')
@@ -501,6 +509,7 @@ function hud(){
       (s.layout?'<div class="town-tools">'+iconControl('Centralizar salão do trono','medal_target','recenterTown()','','maptool')+'</div><div class="maptools town-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>':'')
   $('#region').classList.toggle('realm-tools',!!world)
   setHud($('#region'),right)
+  if(world)miniAtualiza()
   const task=s.jobs.find(j=>j.kind==='build'&&j.i===focusId)
   const passo=s.story?.tutorial==='ativo'?storySituacao(s):null
   const objective=passo?passo.objetivo:task?jobName(task)+' · '+secs(task.end-s.t):s.skip||q<0?'Jornada do reino':(s.pioneer?chapters:quests)[q]
@@ -824,22 +833,20 @@ function openFound(p) {
   center(p)
   target(p)
 }
-function searchMap() {
-  show(() => [
-    'Mapa do reino',
-    '<p>Reino de '+size+' × '+size+' · Coordenadas de 0 a '+(size-1)+'</p>' +
+function buscaMapa(){
+  return '<p>Reino de '+size+' × '+size+' · Coordenadas de 0 a '+(size-1)+'</p>' +
       row(
         '<input type=number id=x min=0 max='+ (size-1)+' value='+home[0]+'>',
         '<input type=number id=y min=0 max='+ (size-1)+' value='+home[1]+'>',
         go('Ir', 'locate()'),
       ) +
-      btn('Procurar alvos','findUI()')+(cacaLiberada()?btn('Procurar criaturas','cacaBuscaUI()'):'')+btn('Ver reino inteiro','focusRealm()')+btn('Localizar Capital Imperial','focusCapital()')+btn('Classificação do reino', 'ranks()') +
+      btn('Procurar alvos','findUI()')+(cacaLiberada()?btn('Procurar criaturas','cacaBuscaUI()'):'')+btn('Localizar Capital Imperial','focusCapital()')+btn('Classificação do reino', 'ranks()') +
       btn(s.cityName || 'Valedouro', 'center(home)') +
       btn('Disputa da capital', 'capitalUI()') +
       btn('Primeiro acampamento', 'center(first)') +
-      s.fav.map((p) => btn(tile(p).name + ' · ' + p, 'center([' + p + '])')).join(''),
-  ])
+      s.fav.map((p) => btn(tile(p).name + ' · ' + p, 'center([' + p + '])')).join('')
 }
+const searchMap=()=>provinciasUI()
 function locate() {
   let p = [$('#x').valueAsNumber, $('#y').valueAsNumber]
   if (p.every((v) => Number.isInteger(v) && v >= 0 && v < size)) center(p)
@@ -867,8 +874,8 @@ function target(p) {
     mode = k < 4 ? 'gather' : k < 6 ? 'attack' : 'scout'
   if (k === 5) return fortInfo(p)
   if (k === 6) return capitalUI()
-  if (name === 'Rio') return toast('Use a ponte mais próxima para atravessar.')
-  if(k===7&&name!=='Ponte'&&roadAt(...project(p),5))name='Estrada'
+  const marco=k===7&&marcoEm(...p);if(marco)return marcoUI(marco)
+  if(k===7&&roadAt(...project(p),5))name='Estrada'
   selected = p
   show(() => [
     name + ' · ' + l,
@@ -941,7 +948,7 @@ function settings() {
       'Reino de teste',
       crest(-1, s.cityName, 'Conexão local · ' + s.base) +
         '<p>Partida mantida pelo servidor. O progresso offline permanece separado.</p>' +
-        btn('Centralizar cidade', 'center(home)') + (gateway.ownerEligible?btn(gateway.adminAllowed()?'Painel administrativo':'Acesso do proprietário','ownerAccess()'):'') +
+        btn('Centralizar cidade', 'center(home)') + (gateway.adminAllowed()?btn('Moderação do chat e denúncias','moderacaoUI()'):'') + (gateway.ownerEligible?btn(gateway.adminAllowed()?'Painel administrativo':'Acesso do proprietário','ownerAccess()'):'') +
         btn('Voltar', 'closeAll()'),
     ])
   show(() => [
@@ -1030,8 +1037,9 @@ function updateRealmCoordinates(){
   realmCoordKey=key
   const a=document.querySelector('#settlement'),b=document.querySelector('#mini-current'),c=document.querySelector('#mini b')
   const placa=a?.querySelector('.coordinate-pair');if(placa)placa.textContent=p.join(' · ')
-  if(b){b.style.left=p[0]/(size-1)*100+'%';b.style.top=p[1]/(size-1)*75+'%'}
+  if(b){const [x,y]=reinoMiniNo(p);b.style.left=x+'%';b.style.top=y*.654+'%'}
   if(c)c.textContent=p.join(' · ')
+  provinciaTravessia(p)
 }
 function queueRealmCoordinates(){
   if(realmCoordPending)return
@@ -1171,16 +1179,23 @@ gateway.assinarEventos((next) => {
   if (placement && updated) refreshPlacement()
   if(typeof storyTick==='function')storyTick()
   updateJobMeters()
-  if (updated && panel && !$('#estimate') && !$('#x') && !$('#adminForm') && !$('#ownerKey') && !$('#itemQty') && !$('#trainQty') && !$('[data-rascunho]') && !sending) render()
+  if (updated && panel && !$('#estimate') && !$('#x') && !$('#adminForm') && !$('#ownerKey') && !$('#itemQty') && !$('#trainQty') && !$('[data-rascunho]') && !sending) renderSuave()
   liveMenu()
 })
 gateway.onRecover=()=>toast('Um dado inválido foi corrigido. A cópia original foi guardada.')
+// A próxima consulta cai no instante em que uma marcha chega: a luta começa do começo e a chegada não atrasa.
+function proximaConsulta(){
+  if(!s)return 800
+  const agora=s.t+Math.max(0,performance.now()-confirmedAt);let ms=800
+  for(const j of s.jobs)if(j.p){const falta=j.end-agora+20;if(falta>0&&falta<ms)ms=falta}
+  return Math.max(60,ms)
+}
 async function poll() {
   try {
     // Durante o arraste a consulta espera: ler e validar a partida roubaria quadros do gesto.
     const agora=performance.now(),ocupado=!window.testServer&&!world&&(points.size>0||agora-camMovedAt<260)&&agora-confirmedAt<2500
     if (!document.hidden&&!ocupado) await gateway.obterEstado()
-    setTimeout(poll, window.testServer ? 950 : ocupado ? 160 : 800)
+    setTimeout(poll, window.testServer ? 950 : ocupado ? 160 : proximaConsulta())
   } catch {
     if (window.testServer) setTimeout(poll, 1200)
     else failure()

@@ -1,4 +1,4 @@
-# Problemas conhecidos e pendências (0.67.0)
+# Problemas conhecidos e pendências (0.68.0)
 
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
@@ -14,10 +14,9 @@
 
 **Identidade e início (0.63.0)**
 - Perfil é local: não há conta, autenticação nem verificação de idade. A faixa de idade é declarada e só limita a descrição pública.
-- Denúncia, bloqueio e moderação entre jogadores **não existem**. Há só o que os antecede: ids estáveis, `perfilPublico()` sem dado privado e
-  filtro local de nomes. Os outros reinos são do jogo e não há conversa; construir isso depende do servidor online.
+- Denúncia, bloqueio, silêncio e retirada de mensagem existem no servidor local (0.68.0). Falta gente para moderar e um serviço publicado; no aparelho sozinho os outros reinos são do jogo e não conversam.
 - Não existe moeda premium no jogo; o pacote de boas-vindas não a inclui.
-- `time-test.js` ("salto lento") exige 4 s e falha em máquina lenta, também na 0.62.0.
+- `time-test.js` ("salto lento") exige 4 s por salto e oscila nesta máquina: o salto de dez anos leva de 3,6 a 4,7 s. A 0.67.0 também oscilou. Um mês fora custa de 1,1 a 1,7 s de cálculo na volta; reduzir isso pede mudar o passo da simulação.
 
 **Polimento visual e VIP (0.64.0)**
 - 60 quadros/s não foram demonstrados: no Chromium sem placa de vídeo e com freio de 4× o arraste fica perto de 40. Falta medir no aparelho.
@@ -38,15 +37,22 @@
 - Os números de progressão vêm de jogadores simulados (`ferramentas/progressao.js`), não de pessoas. Hábitos, erros e abandono reais podem mudar o ritmo.
 - O simulador não usa caravanas, reunião de guerra, capital nem disputa de território; quem usa tende a avançar um pouco mais rápido.
 - A agenda aceita só melhorias, porque uma construção nova precisa de um lote na hora.
-- Contas do servidor local têm tutorial, perfil, VIP e correio próprios, mas um jogador ainda não vê o perfil escolhido por outro: aparecem nome da cidade e castelo.
 - Conselhos com identificador desconhecido no save invalidam a narrativa, que então é recuperada da cópia; não acontece com saves feitos pelo jogo.
 
 **Caçadas, vigor e castelos (0.67.0)**
 - **Licença dos sons de chuva, aves e feira:** o pacote de arte os declara CC0 (Freesound), mas as páginas de origem não abriram neste ambiente. Conferir antes de publicar em loja; `CREDITOS.md` traz os endereços.
 - O ícone novo do aplicativo foi conferido só pelas ferramentas do Android; ninguém o viu num aparelho.
 - O HTML cresceu 18% (36,1 para 42,7 MB), quase tudo arte e som novos. A memória medida subiu de 3% a 5%.
-- Criaturas são desenhos parados com movimento por deslocamento e troca de pose: não há animação quadro a quadro de andar. As poses de ação existem para as oito espécies.
-- Assaltos a chefes custam muita tropa a quem repete sempre que tem vigor (`BALANCEAMENTO.md`); vigiar com jogadores reais.
+
+**Mundo vivo, províncias e chat (0.68.0)**
+- **Aparelho real:** as animações foram vistas e medidas só em Chromium. Se o aparelho atrasar, o modo automático reduz bichos, tropas e efeitos sozinho; Ajustes permite fixar a qualidade ou reduzir movimento.
+- **Tamanho:** o HTML passou de 42,7 para 55,9 MB, quase tudo folhas de animação (criaturas, unidades, covis, panos e fogo).
+- **Criaturas em um ângulo:** as oito foram articuladas sobre a pintura original, vistas de um lado e espelhadas para o outro. Não têm costas; quando sobem o mapa, seguem de perfil. Tropas e carroças têm oito direções.
+- Quem luta com criatura é desenhado em grupo pequeno: a contagem é proporcional, não um boneco por soldado.
+- As dez províncias diferem em terreno, cor, vegetação, sede, marco e nome dos lugares; não há bônus por província (não foi pedido) nem construção exclusiva.
+- **Mortes de guerra:** quase todas vêm de ataque a cidade e reunião, não de caçada. O custo desse tipo de guerra não foi alterado; decidir se deve cair é escolha de projeto (`BALANCEAMENTO.md`).
+- **Chat e perfil social** funcionam de verdade só entre contas do servidor local. No aparelho sozinho, curtir, pedir amizade e enviar mensagem aparecem desligados, com a razão escrita.
+- O filtro de palavras é uma lista curta em português; ofensa disfarçada passa e depende de denúncia.
 
 **Multiplayer** (detalhes em `ARQUITETURA_MMO.md`)
 - O servidor copia o mundo inteiro por comando e atende num processo só; satura perto de 350 pedidos/s. Falta processar por entidade.

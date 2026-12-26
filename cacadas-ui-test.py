@@ -50,7 +50,7 @@ def cacar(pl):
     # Fecha o jogo na estrada e volta quando a tropa está chegando.
     j.estado("w=>{const j=w.jobs.find(j=>j.alvo);j.start-=j.end-w.t-3500;j.end=w.t+3500;}");j.ev('p=>{closeAll();switchMap(1);center(p);cams[1][2]=1}',m['p'])
     ok('a luta acontece à vista',j.ate('s.jobs.some(j=>cacaLutando(j))',12000));j.dorme(1500);j.foto('caca-luta');ok('cena desenhada para o jogador',j.ate('cenaMarcas.has("voz")',5000),j.ev('[...cenaMarcas]'))
-    ok('a pintura do mapa já não tem a criatura em luta',j.ev('id=>!cacaPintadas.some(c=>c.m.id===id)',m['id']))
+    ok('a pintura do mapa já não tem a criatura em luta',j.ev('id=>!cacaPintadas.some(c=>c.m&&c.m.id===id)',m['id']))
     ok('vitória contada uma vez',j.ev('e=>s.caca.abates[e]',m['e'])==1);ok('vigor cobrado na luta',j.ev('vigorTotal(s)')<=antes[1]-custo+1)
     ok('a cena termina e a tropa volta',j.ate("!s.jobs.some(j=>cacaLutando(j))",9000) and j.ev("s.jobs.some(j=>j.alvo&&j.kind==='back')"));j.dorme(700);j.foto('caca-volta')
     j.ev("()=>{closeAll();detail(s.mail.findIndex(m=>m.alvo))}");j.dorme(400);j.foto('caca-relatorio');t2=j.ev("document.querySelector('aside').innerText");ok('relatório da caçada no correio','Vitória' in t2 or 'vencid' in t2,t2[:200])
@@ -87,13 +87,14 @@ def castelos(pl):
     ok('obra termina e o castelo se transforma',j.ate('s.levels[0]===17',9000) and j.ate('casteloObra&&casteloObra.para===17',9000),j.ev('[s.levels[0],s.jobs.length]'));j.ev('()=>closeAll()');ok('a transformação acaba sozinha',j.ate('!casteloObra',12000));j.foto('castelo-17')
     j.fim()
 
-PARTES={f.__name__:f for f in [cacar,vigor,chefe,castelos]};alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
-if alvo=='todos':
-    fila=list(PARTES);vivos=[];erro=0
-    while fila or vivos:
-        while fila and len(vivos)<3:n=fila.pop(0);vivos.append((n,subprocess.Popen([sys.executable,__file__,n],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)))
-        n,pr=vivos.pop(0);o,_=pr.communicate();print(f'== {n}: '+('ok' if not pr.returncode else 'FALHA'));erro|=pr.returncode
-        print('\n'.join(l for l in o.splitlines() if not l.startswith('ok ')))
-    sys.exit(erro)
-with sync_playwright() as pl:PARTES[alvo](pl)
-print('FALHAS' if falhas else 'OK',alvo,falhas);sys.exit(bool(falhas))
+if __name__=='__main__':
+    PARTES={f.__name__:f for f in [cacar,vigor,chefe,castelos]};alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
+    if alvo=='todos':
+        fila=list(PARTES);vivos=[];erro=0
+        while fila or vivos:
+            while fila and len(vivos)<3:n=fila.pop(0);vivos.append((n,subprocess.Popen([sys.executable,__file__,n],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)))
+            n,pr=vivos.pop(0);o,_=pr.communicate();print(f'== {n}: '+('ok' if not pr.returncode else 'FALHA'));erro|=pr.returncode
+            print('\n'.join(l for l in o.splitlines() if not l.startswith('ok ')))
+        sys.exit(erro)
+    with sync_playwright() as pl:PARTES[alvo](pl)
+    print('FALHAS' if falhas else 'OK',alvo,falhas);sys.exit(bool(falhas))

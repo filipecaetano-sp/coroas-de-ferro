@@ -40,8 +40,13 @@ with sync_playwright() as pl:
    if r=='ausente' or r=='sem painel':continue
    if r!='ok':problemas[f'{tela}: {r}'].append(f'{w}x{h}');continue
    abertas+=1;p.wait_for_timeout(420)
+   # A entrada do painel é animada: mede depois que ela termina, mesmo com a máquina ocupada.
+   p.evaluate('()=>Promise.race([Promise.allSettled(document.querySelector("aside").getAnimations().filter(a=>a.effect.getTiming().iterations<9).map(a=>a.finished)),new Promise(f=>setTimeout(f,2500))])')
    for x in p.evaluate(CHECK):problemas[f'{tela.split("(")[0]}: {x}'].append(f'{w}x{h}')
-   if not p.evaluate('()=>{const x=document.querySelector("aside button[aria-label=Fechar]");if(!x)return false;x.click();return !panel&&document.querySelector("aside").closest("[hidden]")!==null}'):problemas[f'{tela}: não fecha'].append(f'{w}x{h}')
+   # Fechar vale na hora (sem painel e sem segurar o toque) e a saída animada termina logo depois.
+   if not p.evaluate('''async()=>{const x=document.querySelector("aside button[aria-label=Fechar]");if(!x)return false;x.click();const f=document.querySelector("aside").closest("#shade");
+     if(panel||!f.hidden&&getComputedStyle(f).pointerEvents!=='none')return false
+     for(let i=0;i<40&&!f.hidden;i++)await new Promise(r=>setTimeout(r,25));return f.hidden}'''):problemas[f'{tela}: não fecha'].append(f'{w}x{h}')
   c.close()
  b.close()
 print('telas abertas',abertas,'problemas',len(problemas),'erros',sorted(set(erros))[:5])

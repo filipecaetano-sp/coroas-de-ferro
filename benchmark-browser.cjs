@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),path=require('node:path'),fs=require('nod
  await page.waitForFunction(()=>artReady&&!!s,{timeout:60000});
  const result=await page.evaluate(async()=>{
    const raf=()=>new Promise(requestAnimationFrame),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-   switchMap(1);cams[1]=[...project([231,252]),.48];hud();
+   switchMap(1);cams[1]=[...project([359,380]),.48];hud();
    await sleep(400);
    const samples=[];
    async function measure(name,n,action){
@@ -23,7 +23,7 @@ const {chromium}=require('playwright'),path=require('node:path'),fs=require('nod
    await measure('pan-capital',36,i=>zoom(W/2,H/2,1,3,1));
    focusRealm();await sleep(350);
    await measure('overview',36,i=>zoom(W/2,H/2,1,2,1));
-   cams[1]=[...project([231,252]),.48];hud();await sleep(300);
+   cams[1]=[...project([359,380]),.48];hud();await sleep(300);
    return {samples,world,size,art:renderedArt.size,canvas:[cv.width,cv.height],version:document.title,body:document.querySelector('#settlement').textContent}
  });
  if(process.argv[3])await page.screenshot({path:process.argv[3]});

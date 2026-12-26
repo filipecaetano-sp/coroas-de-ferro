@@ -3,9 +3,9 @@ const c=vm.createContext({console,structuredClone,assert,window:{testServer:fals
 const art=fs.readFileSync('art.js','utf8')
 const sources=vm.runInNewContext(fs.readFileSync('out/textures.js','utf8')+'\nsources')
 c.sources=sources
-vm.runInContext(fs.readFileSync('core.js','utf8')+'\n'+fs.readFileSync('out/geography.js','utf8')+`
-let s=newWorld(100000),z=1,html='',title='',panel=null,loginCalls=0,dom={},lastToast='',cams=[[0,0,1],[...project([276,275]),1]],focus=null,resposta=true
-const kingdomRiverPoint=visualRiverPoint,castle=l=>'castelo_pedra',esc=String,fmt=a=>a.join(', '),portrait=(id,cls='')=>{assert.ok(sources[id],'missing asset: '+id);return '<img data-art="'+id+'">'}
+vm.runInContext(fs.readFileSync('core.js','utf8')+'\n'+fs.readFileSync('out/geography.js','utf8')+'\n'+fs.readFileSync('setores.js','utf8')+`
+let s=newWorld(100000),z=1,html='',title='',panel=null,loginCalls=0,dom={},lastToast='',cams=[[0,0,1],[...project([404,403]),1]],focus=null,resposta=true
+const castle=l=>'castelo_pedra',esc=String,fmt=a=>a.join(', '),portrait=(id,cls='')=>{assert.ok(sources[id],'missing asset: '+id);return '<img data-art="'+id+'">'}
 const btn=(t,a,cls='')=>'<button data-action="'+a+'">'+t+'</button>',go=btn,show=fn=>{panel=fn;render()},render=()=>{[title,html]=panel()},toast=m=>lastToast=m,perguntas=[],perguntar=async q=>{assert.ok(q.titulo&&q.ok);perguntas.push(q);return resposta},$=id=>dom[id],center=p=>focus=p,closeAll=()=>{},cmd=async(type,p)=>{adminOrder(s,p);return true}
 let gateway=new LocalGateway(false);gateway.adminData=async()=>adminOverview(s)
 const realLogin=gateway.adminLogin.bind(gateway);gateway.adminLogin=async k=>{loginCalls++;assert.equal(k,'');return realLogin(k)}

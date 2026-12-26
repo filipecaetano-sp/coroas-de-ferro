@@ -34,7 +34,7 @@ class RemoteGateway {
     let tag = document.createElement('div')
     tag.id = 'playerName'
     tag.style =
-      'position:fixed;bottom:121px;left:50%;transform:translateX(-50%);color:#ffdf96;background:#142633ef;font-size:13px;border:1px solid #ad8b56;border-radius:16px;padding:4px 11px;white-space:nowrap;pointer-events:none'
+      'position:fixed;top:calc(92px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#ffdf96;background:#142633ef;font-size:13px;border:1px solid #ad8b56;border-radius:16px;padding:4px 11px;white-space:nowrap;pointer-events:none'
     document.body.insertBefore(tag, document.querySelector('#shade'))
     document.body.append(this.mask)
     this.off()
@@ -56,12 +56,29 @@ class RemoteGateway {
     if (!r.ok) throw Error('OFFLINE')
     return r.json()
   }
+  // Perfil social, chat e foto: rotas próprias, fora do estado do jogo. Recusa do servidor volta como {error}.
+  async pedir(url, { corpo, cru, tipo, metodo, binario } = {}) {
+    const r = await fetch(url, {
+      method: metodo || (corpo !== undefined || cru ? 'POST' : 'GET'),
+      headers: { Authorization: 'Bearer ' + this.token, ...(this.#ownerToken ? { 'X-Owner-Session': this.#ownerToken } : {}), ...(tipo ? { 'Content-Type': tipo } : {}) },
+      body: cru || (corpo !== undefined ? JSON.stringify(corpo) : undefined),
+      signal: AbortSignal.timeout(8000),
+    })
+    if (binario) return r.ok ? r.blob() : null
+    const d = await r.json().catch(() => ({}))
+    if (!r.ok && !d.error) d.error = 'OFFLINE'
+    return d
+  }
   subscribe() {
     if (this.ws && this.ws.readyState <= 1) return
     let ws = (this.ws = new WebSocket('ws://' + location.host + '/events'))
     ws.onopen = () => ws.send(this.token)
     ws.onmessage = (e) => {
-      try{if(JSON.parse(e.data).seq>this.seq&&!this.pending)this.obterEstado().catch(()=>this.off())}catch{}
+      try{
+        const d=JSON.parse(e.data)
+        if(d.social)this.aoSocial?.()
+        else if(d.seq>this.seq&&!this.pending)this.obterEstado().catch(()=>this.off())
+      }catch{}
     }
     ws.onclose = () => {
       if (ws === this.ws) this.off()

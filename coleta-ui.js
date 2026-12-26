@@ -75,7 +75,7 @@ function coletaNoMapa(b,j){
   const [u,v]=project(j.p);if(!coletaNaTela(j.p))return
   const minha=b===s,cor=minha?'#ffdc74':allied(s,b)?'#7cdbdb':'#ff8a6a'
   g.save();g.strokeStyle=cor;g.lineWidth=2.4;g.globalAlpha=.9;g.beginPath();g.ellipse(u,v+22,46,21,0,0,7);g.stroke();g.restore()
-  if(z>=.34){ground(u+30,v+32,34);stamp('march_supply',u+30,v+34-(low?0:Math.abs(Math.sin(time/420+j.id))*1.2),40,false)}
+  if(z>=.24&&!coletaVida(b,j,minha?coletaEstado(s,j):null)){ground(u+30,v+32,34);stamp('march_supply',u+30,v+34,40,false)}
   mapaEstandarte(b,u-34,v+36,64)
   if(!minha)return
   const e=coletaEstado(s,j),f=Math.max(0,Math.min(1,e.colhido/Math.max(1,e.meta)))

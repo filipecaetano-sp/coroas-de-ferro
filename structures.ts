@@ -242,6 +242,7 @@ function resolveRally(w,s,j){
   const def=harm(b,defenders[0],theirs[0]);b.army=theirs[0];def.w.forEach((v,k)=>b.hurt[k]+=v)
   aux.forEach((x,i)=>{const d=harm(x.b,x.j.a,theirs[i+1]);x.j.a=theirs[i+1];d.w.forEach((v,k)=>x.j.wounds[k]+=v);d.loss.forEach((v,k)=>x.j.loss[k]+=v)})
   b.region.breach+=Math.min(Math.max(0,hpWall(b)),Math.ceil(sent/2)+15*total[3])
+  marcaCerco(b,result.win)
   let fracaoSaque=0
   if(result.win){
     s.region.wins++

@@ -69,7 +69,7 @@ function fxResumo(premio,titulo,nota='Guardado na sua mochila'){
   el.innerHTML='<div class="quadro"><header><h2>'+esc(titulo)+'</h2><small>'+esc(nota)+'</small></header><div class="rolagem">'+premioGrade(lista)+'</div><button type="button" class="go">Continuar</button></div>'
   el.aoVoltar=()=>{el.remove();fxVoar(lista.map(p=>p.art),fxMochila())}
   el.querySelector('.go').onclick=el.aoVoltar
-  document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true});tocar('premio')
+  document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true});tocar('premio');revelaPremio(el)
 }
 // ---------- anúncios de progresso ----------
 // Faixa única no alto, uma de cada vez e sem capturar toque: nada espera por ela. A mesma chave substitui o anúncio que
@@ -87,8 +87,10 @@ function fxProximo(){
   const a=fxFila.shift(),el=document.createElement('div');el.className='anuncio'+(a.grande?' grande':'');el.setAttribute('role','status')
   el.innerHTML='<div class="an-corpo">'+(a.art?'<span class="an-selo"><i></i>'+portrait(a.art,'')+'</span>':'')+'<div><b>'+esc(a.titulo)+'</b>'+(a.nota?'<small>'+esc(a.nota)+'</small>':'')+'</div></div>'+
     (a.novas?.length?'<div class="an-novas">'+a.novas.slice(0,4).map(([art,nome])=>'<figure>'+portrait(art,'')+padlock()+'<figcaption>'+esc(nome)+'</figcaption></figure>').join('')+'</div>':'')
+  if(a.tropa){const c=document.createElement('canvas');c.className='an-tropa';el.prepend(c);document.body.appendChild(el);if(!formatura(c,...a.tropa))c.remove()}
+  if(a.marcha&&!fxReduzido()){const c=document.createElement('canvas');c.className='an-tropa desfile';el.prepend(c);document.body.appendChild(el);if(!desfile(c,a.marcha))c.remove()}
   document.body.appendChild(el);fxFaixa=el
-  const dura=a.novas?.length?3000:2100
+  const dura=a.novas?.length||a.tropa||a.marcha?3000:2100
   if(!fxReduzido()){
     el.animate([{opacity:0,transform:'translate(-50%,-14px) scale(.94)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.15)'})
     const s=el.querySelector('.an-selo');if(s&&a.grande){const [x,y]=fxCentro(s);fxParticulas(x,y,14)}
@@ -119,12 +121,23 @@ function fxMudanca(antes,depois){
   // Marcha de coleta que acabou de chegar ao ponto.
   for(const j of depois.jobs)if(j.kind==='hold'&&j.action==='gather'&&antes.jobs.some(n=>n.id===j.id&&n.kind==='out')){
     const k=tile(j.p).k;tocar('coleta'+Math.max(0,Math.min(3,k)));toast('Tropas no ponto · '+goods[k]+' por '+secs(j.end-depois.t))}
+  // Quem voltou para casa: o que trouxe, quem veio ferido e, depois de batalha, a coluna cruzando o portão.
+  for(const j of antes.jobs)if(j.kind==='back'&&j.end<=depois.t&&!depois.jobs.some(n=>n.id===j.id))fxChegada(j,guiado)
   // Tropas e pesquisa que terminaram sozinhas.
   for(const j of antes.jobs){
     if(j.end>depois.t||depois.jobs.some(n=>n.id===j.id))continue
-    if(j.kind==='train'&&depois.army[j.i]>antes.army[j.i]){const i=schools[j.i];visualBursts.push({kind:'tropa',i,art:soldiers[j.i],value:compactNumber(depois.army[j.i]-antes.army[j.i]),t:performance.now()});toast(units[j.i]+' · '+fmtNumero(depois.army[j.i]-antes.army[j.i])+' em prontidão');tocar('tropa')}
-    else if(j.kind==='tech'){toast('Pesquisa concluída');tocar('nivel');visualBursts.push({kind:'saber',i:jobHome(j)?.[0]??8,art:'medal_book',value:'',t:performance.now()})}
+    if(j.kind==='train'&&depois.army[j.i]>antes.army[j.i]){const i=schools[j.i];visualBursts.push({kind:'tropa',i,art:soldiers[j.i],value:compactNumber(depois.army[j.i]-antes.army[j.i]),t:performance.now()});const n=depois.army[j.i]-antes.army[j.i];if(guiado||fxReduzido())toast(units[j.i]+' · '+fmtNumero(n)+' em prontidão');else fxAnunciar({chave:'tropa'+j.i,titulo:units[j.i]+' em prontidão',nota:'+'+fmtNumero(n)+' na praça de armas',tropa:[j.i,n]});tocar('tropa')}
+    else if(j.kind==='tech'){if(guiado)toast('Pesquisa concluída');else fxAnunciar({chave:'pesquisa',grande:true,art:RESEARCH_ART[j.i],titulo:research[j.i],nota:'Pesquisa concluída · nível '+depois.tech[j.i]});tocar('nivel');visualBursts.push({kind:'saber',i:jobHome(j)?.[0]??8,art:'medal_book',value:'',t:performance.now()})}
   }
+}
+function fxChegada(j,guiado){
+  const carga=j.loot||zero(),total=sum(carga),feridos=sum(j.wounds||zero()),volta=sum(j.a||zero())
+  const trouxe=carga.map((v,k)=>[v,k]).filter(([v])=>v>0).sort((a,b)=>b[0]-a[0]).slice(0,2).map(([v,k])=>'+'+compactNumber(v)+' '+goods[k].toLowerCase()).join(' · ')
+  if(total>0&&!panel&&!fxReduzido())fxRecolher(carga)
+  if(!j.battle||guiado){if(total>0){tocar('receber');toast('Carroças de volta · '+trouxe)}return}
+  const est=marchaEstado(j),venceu=est==='vitoria'||est==='custosa'||est==='volta'
+  fxAnunciar({chave:'chegada'+j.id,som:venceu?'tropa':'derrota',marcha:j,titulo:est==='aniquilada'?'Só o cavalo voltou':est==='destrocada'?'Voltaram os que puderam':venceu?est==='vitoria'?'Tropas de volta com despojos':'Tropas de volta':'Tropas de volta, derrotadas',
+    nota:[trouxe,volta?fmtNumero(volta)+' de pé':'',feridos?fmtNumero(feridos)+' no hospital':''].filter(Boolean).join(' · ')||'Ninguém mais resta na estrada'})
 }
 const fmtNumero=n=>n.toLocaleString('pt-BR')
 // Ação recusada: tremor curto no botão tocado, sem travar nada.

@@ -42,11 +42,14 @@ function animateCards(){
     {opacity:.25,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}
   ],{duration:190,delay:i*18,easing:'ease-out',fill:'backwards'}))
 }
+let menuFundo=0
 function animateMenu(fromOpen) {
   if(!motionOn())return
   for(const a of aside.getAnimations())a.cancel()
   // Keep animation composited, run only on deliberate navigation, not polling.
-  aside.animate(fromOpen?[{opacity:.55,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}]:[{opacity:.3,transform:'translateY(25px)'},{opacity:1,transform:'translateY(0)'}],{duration:fromOpen?170:240,easing:'cubic-bezier(.2,.75,.25,1)'})
+  // A folha se levanta do chão; dentro dela, avançar vem da direita e voltar vem da esquerda.
+  const lado=stack.length<menuFundo?-1:1;menuFundo=stack.length
+  aside.animate(fromOpen?[{opacity:.4,transform:'perspective(900px) translateX('+lado*26+'px) rotateY('+lado*-3+'deg)'},{opacity:1,transform:'none'}]:[{opacity:.2,transform:'perspective(900px) translateY(46px) rotateX(-9deg) scale(.97)'},{opacity:1,transform:'none'}],{duration:fromOpen?190:290,easing:'cubic-bezier(.2,.85,.25,1)'})
   animateCards()
 }
 // Confirmed HUD state changes receive one short pulse, not a constant glow.
@@ -54,6 +57,7 @@ function pulseResourceChanges(previous,next){
   if(!motionOn()||!previous||!next)return
   const vals=[document.querySelector('#settlement .powerAmount'),...document.querySelectorAll('header .resourceAmount')]
   ;[power(next)-power(previous),...next.r.map((n,i)=>n-previous.r[i])].forEach((d,i)=>{
+    if(d>0&&vals[i])contaAte(vals[i],i?previous.r[i-1]:power(previous),i?next.r[i-1]:power(next),i?compactNumber:v=>v.toLocaleString('pt-BR'))
     if(d>0&&vals[i])vals[i].animate([{color:'#9cfac7',transform:'scale(1.10)'},{color:'#fff2d2',transform:'scale(1)'}],{duration:550,easing:'ease-out'})
   })
 }

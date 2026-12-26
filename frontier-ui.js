@@ -52,8 +52,6 @@ function miniChart(points) {
     160 + 6 * (p[0] - home[0] - p[1] + home[1]),
     82 + 3 * (p[0] - home[0] + p[1] - home[1]),
   ]
-  let [x, y] = xy([riverX, home[1]])
-  a += '<path d="M' + (x - 180) + ' ' + (y + 90) + 'l360 -180" stroke="#60b9d599" stroke-width="6"/>'
   for (let b of s.bots) {
     let [x, y] = xy(b.base)
     a +=

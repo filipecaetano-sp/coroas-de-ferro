@@ -38,7 +38,7 @@ const anda=(w,ms)=>{const t=w.t+ms;for(const b of w.bots)b.next=t+D;simulate(w,t
   assert.ok(todos.length>2000&&todos.length<=Math.ceil(size/CACA.celula)**2*CACA.vagas,'população dentro do controle')
   for(const m of todos){
     const f=cacaEspecie(m.e),t=tile(m.p)
-    assert.ok(t.k===7&&t.name==='Terreno livre'&&!roadRow(m.p[1])&&!capitalDistrict(m.p),'terreno livre')
+    assert.ok(t.k===7&&t.name==='Terreno livre'&&!capitalDistrict(m.p),'terreno livre')
     assert.ok(m.n>=f.niveis[0]&&m.n<=f.niveis[1]);assert.ok(!casas.has(String(m.p)),'uma criatura por casa');casas.add(String(m.p))
     assert.ok(governors(w).every(b=>Math.max(Math.abs(b.base[0]-m.p[0]),Math.abs(b.base[1]-m.p[1]))>CACA.folgaCidade),'longe das cidades')
   }
@@ -120,11 +120,12 @@ const anda=(w,ms)=>{const t=w.t+ms;for(const b of w.bots)b.next=t+D;simulate(w,t
   w.army=[9000,0,0,0];w.hurt=[0,0,0,0]
   faz(w,'march',{p:g.p,a:[3000,0,0,0],action:'cacar',officer:'Lia'});faz(w,'march',{p:g.p,a:[3000,0,0,0],action:'cacar',officer:'Breno'})
   const vig=vigorTotal(w),passou=Math.floor((w.jobs.find(j=>j.alvo&&j.kind==='out').end-w.t)/VIGOR.regeneraMs);anda(w,w.jobs.find(j=>j.alvo&&j.kind==='out').end-w.t)
-  assert.equal(w.cacadas.chefes.length,0);const h=w.cacadas.historico[0];assert.ok(h.venceu);assert.equal(h.dano[0]+h.dano[2],h.total);assert.ok([passou,passou+1].includes(vigorTotal(w)-vig+f.vigor),'o segundo golpe achou o lugar vazio e não pagou')
+  // 0.68: as outras oito províncias têm os próprios gigantes; o de Valedouro é o que caiu.
+  assert.equal(chefeDe(w,g.id),undefined);assert.deepEqual(w.cacadas.chefes.map(c=>c.prov),[2,3,4,5,6,7,8,9]);const h=w.cacadas.historico[0];assert.ok(h.venceu);assert.equal(h.dano[0]+h.dano[2],h.total);assert.ok([passou,passou+1].includes(vigorTotal(w)-vig+f.vigor),'o segundo golpe achou o lugar vazio e não pagou')
   const cartas=w.post.filter(m=>m.id==='chefe-'+g.id);assert.equal(cartas.length,1);assert.ok(cartas[0].itens.runa>0&&cartas[0].itens.vigor50===1&&cartas[0].itens.mat4===1)
   assert.equal(w.caca.primeiras.gigante!==undefined,true);assert.ok(itemCount(b,'runa')>=1,'o rival recebe a parte dele')
   assert.ok(cartas[0].itens.runa>itemCount(b,'runa'),'quem feriu mais recebe mais')
-  chefesAtualiza(w,w.t);assert.equal(w.post.filter(m=>m.id==='chefe-'+g.id).length,1,'não paga de novo');assert.equal(w.cacadas.chefes.length,0,'não reaparece no mesmo ciclo')
+  chefesAtualiza(w,w.t);assert.equal(w.post.filter(m=>m.id==='chefe-'+g.id).length,1,'não paga de novo');assert.equal(chefeDe(w,g.id),undefined,'não reaparece no mesmo ciclo')
   assert.equal(h.dano[1],undefined)
 }
 // Prazo vencido: ele vai embora e quem o feriu recebe na medida do dano, sem o extra da vitória.
@@ -176,6 +177,20 @@ const anda=(w,ms)=>{const t=w.t+ms;for(const b of w.bots)b.next=t+D;simulate(w,t
   assert.equal(erro(w,'caca',{op:'semana',i:3}),'REQUIREMENT')
   w.inventory.presa=100;w.inventory.insignia=100;for(let i=0;i<4;i++)faz(w,'caca',{op:'troca',id:'mat2'});assert.equal(erro(w,'caca',{op:'troca',id:'mat2'}),'LIMIT');assert.equal(w.inventory.presa,60)
   assert.equal(erro(w,'caca',{op:'troca',id:'mat5'}),'ITEM_EMPTY');assert.equal(erro(w,'caca',{op:'troca',id:'toString'}),'INVALID');assert.equal(erro(w,'caca',{op:'nada'}),'INVALID')
+}
+// ---------- baixas, leitos e fartura do dia (0.68) ----------
+{
+  // Com leito para todos, criatura comum não mata ninguém; a prévia e a batalha dão o mesmo número.
+  const w=reino(12,[2000,0,0,0]);w.levels[3]=12;const m=perto(w,m=>m.n<=10&&!cacaEspecie(m.e).encontro)[0],plano=cacaEscala(w,w,m)
+  assert.equal(plano.mortos,0);const caem=sum(plano.a)-sum(plano.r.left);assert.ok(caem>=0)
+  const cheio=cacaDestino(w,m,[100,0,0,0],[40,0,0,0]);assert.deepEqual([sum(cheio.w),sum(cheio.loss)],[60,0])
+  // Sem leito, o excedente morre: o hospital continua importando.
+  const lotado=structuredClone(w);lotado.hurt[0]+=freeBeds(lotado);const sem=cacaDestino(lotado,m,[100,0,0,0],[40,0,0,0]);assert.deepEqual([sum(sem.w),sum(sem.loss)],[0,60])
+  // Contra chefe morrem três em cada cem, mesmo com leito.
+  const gig={...m,e:'gigante'},c=cacaDestino(w,gig,[1000,0,0,0],[0,0,0,0]);assert.ok(sum(c.loss)>0&&sum(c.loss)<=30)
+  // As duas primeiras vitórias do dia rendem mais; da terceira em diante, o normal.
+  const d=cacaAbre(w).dia,base=cacaRecursos(m.n,cacaEspecie(m.e).vigor,1);assert.ok(cacaPremio(w,m).farta);assert.ok(sum(cacaPremio(w,m).recursos)>=sum(base)*CACA.fartura.fator*.98)
+  d.vitorias=CACA.fartura.vitorias;assert.ok(!cacaPremio(w,m).farta);assert.deepEqual(cacaPremio(w,m).recursos,base)
 }
 // ---------- teto diário de achados ----------
 {

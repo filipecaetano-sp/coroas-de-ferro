@@ -69,7 +69,7 @@ function adminOrder(w,payload) {
     case 'shield':
       check(integer(n,0,72),'INVALID');b.region.shield=n?b.t+n*3600000:0;detail='Proteção: '+n+' h';break
     case 'repair':
-      check(b.region.breach>0,'EMPTY');b.region.breach=0;detail='Muro reparado';break
+      check(b.region.breach>0,'EMPTY');b.region.breach=0;muroPronto(b);detail='Muro reparado';break
     case 'heal':
       check(sum(b.hurt)>0,'EMPTY');b.hurt.forEach((v,k)=>{b.army[k]+=v;b.healed+=v});b.hurt=zero();detail='Soldados feridos recuperados';break
     case 'xp':

@@ -1,12 +1,12 @@
 const fs=require('node:fs'),vm=require('node:vm'),A=require('node:assert/strict')
 const c=vm.createContext({console,structuredClone,assert:A})
 const art=fs.readFileSync('art.js','utf8')
-vm.runInContext(fs.readFileSync('core.js','utf8')+'\n'+fs.readFileSync('out/geography.js','utf8')+'\nlet s=newWorld(100000),z=1;const kingdomRiverPoint=visualRiverPoint;\n'+art.slice(art.indexOf('let visibleNature='),art.indexOf('function kingdom() {')),c)
+vm.runInContext(fs.readFileSync('core.js','utf8')+'\n'+fs.readFileSync('out/geography.js','utf8')+'\n'+fs.readFileSync('setores.js','utf8')+'\nlet s=newWorld(100000),z=1;\n'+art.slice(art.indexOf('let visibleNature='),art.indexOf('function kingdom() {')),c)
 const run=x=>vm.runInContext(x,c)
-run('assert.ok(addDevCastle(capital,5).error);assert.ok(addDevCastle([riverX,282],5).error);assert.ok(addDevCastle(home,5).error)')
+run('assert.ok(addDevCastle(capital,5).error);assert.ok(addDevCastle('+JSON.stringify(require('./assets/geografia/locais.json').features.find(f=>/^mountain_/.test(f[2])).slice(0,2))+',5).error);assert.ok(addDevCastle(home,5).error)')
 const result=run(`(()=>{
  const chosen=[]
- for(const [u,v] of [[276,275],[256,270],[205,278],[100,100],[440,440]]){
+ for(const [u,v] of [[404,403],[384,398],[333,406],[100,100],[660,640]]){
   let selected=null
   for(let radius=1;radius<=5&&!selected;radius++)for(let a=-radius;a<=radius&&!selected;a++)for(let b=-radius;b<=radius&&!selected;b++){
    if(Math.max(Math.abs(a),Math.abs(b))!==radius)continue
@@ -34,4 +34,4 @@ const result=run(`(()=>{
  s.bots[0].base=seats[0];assert.equal(syncCastleRoads().length,0)
  return chosen.map(c=>c.p)
 })()`)
-console.log('Automatic castle connections: 5 regions, both river banks, exact road junctions, blocked placements, cache reuse, incoming base and cleanup OK',JSON.stringify(result))
+console.log('Automatic castle connections: 5 regions, exact road junctions, blocked placements, cache reuse, incoming base and cleanup OK',JSON.stringify(result))

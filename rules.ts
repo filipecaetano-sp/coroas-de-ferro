@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-26.3'
+const RULES_VERSION='2026-12-27.5'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -50,9 +50,13 @@ const RULES=deepFreeze({
   teleporte:{esperaMs:1800000,inicialCasteloMax:5,distanciaMinima:2,raioAliado:8,raioInimigo:3,ermosCastelo:12,tentativas:4000},
   // Bônus temporários (itens). Mesmo tipo soma duração, nunca força; o teto limita o acúmulo.
   bonus:{producao:{pct:.25,tetoHoras:72},ataque:{pct:.1,tetoHoras:12},defesa:{pct:.1,tetoHoras:24}},
+  // Marcha: peso por casa de distância direta. O tempo é peso ÷ velocidade da classe mais lenta.
+  rota:{pesoPorCasa:4},
+  // Marcas do cerco que todos veem: a cena do choque, quanto o incêndio dura numa cidade vencida e quanto a obra do reparo aparece.
+  cerco:{cenaMs:7000,fogoMs:2700000,obraMs:900000},
   mapa:{
-    // Raio em casas a partir da capital. Todas as cidades fundadoras ficam na primeira faixa.
-    regioes:[{nome:'Terras do Reino',raio:75,guarda:1,material:1},{nome:'Marcas',raio:170,guarda:1.3,material:2},{nome:'Ermos',raio:1000,guarda:1.7,material:3}],
+    // Raio em casas a partir da capital e a partir da sede de cada província (vale a faixa mais mansa). As cidades fundadoras ficam na primeira.
+    regioes:[{nome:'Terras do Reino',raio:75,sede:42,guarda:1,material:1},{nome:'Marcas',raio:170,sede:96,guarda:1.3,material:2},{nome:'Ermos',raio:2000,sede:2000,guarda:1.7,material:3}],
     quedasPorDia:6,ruinaUmaEm:41,ruinaCastelo:8,ruinasPorDia:3,raioTerritorio:12,bonusColeta:.15
   },
   capital:{pontosTorre:.25,bonusTorre:.1,fadigaPorCoroa:.15,fadigaMinima:.55},
@@ -75,7 +79,9 @@ const RULES=deepFreeze({
     folgaCidade:3,                   // nada nasce a menos disto de uma cidade
     raioBusca:80, nivelAcima:4,      // até quatro níveis acima do castelo dá para tentar
     combateMs:7000,                  // a tropa fica em combate no local antes de voltar
-    ferir:.94,                       // parcela das baixas que vira ferido quando há leito
+    // Quem cai numa caçada: parte tem ferimento leve e volta andando com a coluna; o resto vai para o hospital. Contra
+    // criaturas ninguém morre enquanto houver leito; contra chefe, três em cem morrem. Sem leito, o excedente morre.
+    leves:.35, ferir:{comum:1,encontro:.97},
     // Nível das criaturas por distância da capital (as mesmas três regiões do mapa).
     regioes:[[4,20],[14,36],[26,40]],
     tendencia:1.9,                   // acima de 1, os níveis baixos da faixa são mais comuns
@@ -106,13 +112,16 @@ const RULES=deepFreeze({
           {ate:.33,nome:'Coroa partida',texto:'O próprio rei desce do trono. Nenhum golpe seu é leve.',tropa:[.4,.2,.25,.15],muro:0,ataque:.35}]},
     },
     // O que se ganha. Recursos crescem com o vigor gasto e o nível; materiais e itens têm teto por dia.
-    recursos:[3.6,2], partilha:[.36,.36,.18,.1],
+    recursos:[5,2], partilha:[.36,.36,.18,.1],
+    // Fartura: as primeiras vitórias do dia trazem despojo multiplicado. Paga a marcha que a caçada tira da coleta de quem
+    // joga pouco, sem render mais a quem caça o dia inteiro.
+    fartura:{vitorias:2,fator:5},
     trofeuPorVigor:.13, achadoPorVigor:3, achadosPorDia:6,  // achado: 3% por ponto de vigor, no máximo 6 por dia
     achados:[{ate:9,itens:['speed300','wood500','food500','xp20','mat1']},{ate:19,itens:['speed300','wood500','xp20','mat2','mat1','food500']},
       {ate:29,itens:['build900','xp20','mat2','mat1','xp100','xp20']},{ate:40,itens:['build900','mat3','xp100','mat2','xp100','mat2']}],
     xpSenhorPorVigor:1, xpComandantePorVigor:1.2,
     // Chefes: tudo proporcional ao dano efetivo. Vencer melhora a parte de quem participou; o último golpe não vale mais.
-    chefe:{recursos:1.5,vitoria:1.25,trofeus:14,danoMinimo:.01,rivalAssaltos:2,historico:6,
+    chefe:{anelProvincia:[12,34],recursos:1.8,vitoria:1.25,trofeus:14,danoMinimo:.01,rivalAssaltos:2,historico:6,
       faixas:[{de:.01,itens:{speed300:1}},{de:.05,itens:{speed300:2,mat2:1}},{de:.15,itens:{build900:1,mat3:1}},{de:.35,itens:{mat2:1,xp100:1}}],
       baixas:.4,                     // o chefe derruba e espalha: de cada cinco que caem, três se levantam e voltam para a fila
       conjunto:.08},                 // ataque conjunto: +8% de ataque pela coordenação
@@ -269,6 +278,17 @@ const RULES=deepFreeze({
     // Estoque de cada ponto de coleta por recurso (madeira, comida, pedra, ferro) e nível 1 a 5. Pontos altos pagam
     // uma viagem longa; pedra e ferro são mais raros, como na produção da cidade. Volta ao cheio em regeneracaoMs.
     estoque:[[1280,3200,8000,18000,36000],[1280,3200,8000,18000,36000],[1280,2560,4800,8400,14000],[1280,2560,3840,5120,7500]], regeneracaoMs:7200000,
+  },
+  // Perfil social e chat (social.ts). Nada aqui dá vantagem militar ou econômica.
+  social:{
+    // Influência pública: soma simples, sem valor militar. Curtidas recebidas, capítulos concluídos, conquistas e títulos liberados.
+    influencia:{curtida:1,capitulo:5,conquista:3,titulo:2},
+    // Antispam medido pelo relógio do servidor.
+    chat:{max:240,intervaloMs:1200,porMinuto:15,repetidaMs:60000,historico:200,pagina:60,citacao:90},
+    amizades:50,pedidos:30,bloqueios:100,
+    denuncia:{texto:140,abertas:20},
+    foto:{lado:256,bytes:40960},
+    presencaMs:{online:90000,hoje:86400000},
   },
 })
 const VIP=RULES.vip

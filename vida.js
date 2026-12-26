@@ -59,6 +59,7 @@ function brasas(x,y,e,n,quantas){
 }
 // ---------- prédios: chaminés, fogueiras, fornalhas e gente do ofício ----------
 function vidaPredios(atores,q){
+  if(z>=.3){const c=cityItems.find(k=>k.i===0&&k.art);if(c&&onCamera(c.x,c.y-c.h*.5,c.w))casteloFeridoVivo(atores,c)}
   if(z<.42)return
   let chamines=0,oficios=0
   for(const k of cityItems){

@@ -9,9 +9,10 @@ const padlock=()=>'<i class="padlock"></i>'
 const textures=new Map(Object.keys(sources).map(k=>[k,{src:k}]))
 const mapElements={},$=id=>mapElements[id]||(mapElements[id]={innerHTML:'',classList:{toggle(){}}})
 const fmt=a=>a.join(','),esc=String,portrait=(id,cls='')=>{assert.ok(textures.has(id),"arte ausente: "+id);return '<img data-art="'+id+'" class="'+cls+'">'},btn=(t,o,c='')=>'<button class="'+c+'" onclick="'+o+'">'+t+'</button>'
-const setHud=(el,h)=>{el.innerHTML=h},warning=()=>'',invasionList=()=>[],unreadMail=()=>0,updateRealmCoordinates=()=>{},updateJobMeters=()=>{},secs=n=>String(Math.ceil(n/1000)),jobMeter=()=>'',jobName=j=>names[j.i]
+const setHud=(el,h)=>{el.innerHTML=h},warning=()=>'',invasionList=()=>[],unreadMail=()=>0,updateRealmCoordinates=()=>{},miniAtualiza=()=>{},updateJobMeters=()=>{},secs=n=>String(Math.ceil(n/1000)),jobMeter=()=>'',jobName=j=>names[j.i]
 const go=(t,o)=>btn(t,o,'go'),show=fn=>{panel=fn;html=fn()[1]},render=()=>{html=panel()[1]},animateCards=()=>{}
 ensureLayout(s)
+`+fs.readFileSync('provincias-ui.js','utf8').match(/^const reinoMiniNo=.*$/m)[0]+`
 const estiloImg=id=>'<img data-art="estilo_'+id+'">'
 const sat=x=>Math.max(0,Math.min(1,x)),TOWN_ZOOM=1
 `+fs.readFileSync('cacada-ui.js','utf8').match(/^const cacaLiberada=.*$|^function vigorHud[\s\S]*?^}$/gm).join('\n')+'\n'+cut(ui,'function shortTime','function jobMeter(')+cut(sprites,'const soldiers','// Desenho de cada construção')+fs.readFileSync('catalogo-arte.js','utf8')+fs.readFileSync('castelo-arte.js','utf8')+cut(sprites,'const beaconNames','// Contextual assets')+cut(sprites,'function governorArt','function worldArt')+cut(ui,'function compactNumber','function researchBenefit')+cut(ui,'function iconControl','function cost(')+cut(ui,'// Situação dos lotes, em palavras','function recenterTown()')+cut(fs.readFileSync('inventory-ui.js','utf8'),'let inventoryCategory','function itemDetails(')+`

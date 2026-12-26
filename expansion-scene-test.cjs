@@ -9,12 +9,13 @@ vm.runInContext(fs.readFileSync('core.js','utf8')+'\n'+fs.readFileSync('out/geog
 let s=newWorld(100000),W=412,H=915,z=1,dpr=1,focusId=0,world=0,fold=false,hitSprites=[],hitLabels=[],overlay=[],seen=[]
 let cams=[[0,0,1],[...project(home),1]]
 let g={save(){},translate(){},scale(){},quadraticCurveTo(){},fillText(){},fillRect(){},restore(){},beginPath(){},closePath(){},moveTo(){},lineTo(){},ellipse(){},fill(){},stroke(){},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}},measureText(x){return {width:String(x).length*8}}}
-const oval=()=>{},ground=()=>{},capitalUI=()=>{},civic=[],clearing=()=>{},roadNetwork=()=>{},buildingUI=()=>{},target=()=>{},grass=()=>{},kingdomRiverPoint=()=>[0,0],path=()=>{},poly=()=>{},lane=()=>{},rect=()=>{},banner=()=>40,secs=x=>String(x),workFraction=()=>.4,site=(i,l)=>i===0?'cast_base_16':'arq_serraria_1',castle=l=>'cast_base_16'
+const low=false,graphicMode='eco',time=0,confirmedAt=0,pi=Math.PI,textures=new Map();let realmOverlayDirty=false
+const oval=()=>{},ground=()=>{},capitalUI=()=>{},civic=[],clearing=()=>{},roadNetwork=()=>{},buildingUI=()=>{},target=()=>{},grass=()=>{},path=()=>{},poly=()=>{},lane=()=>{},rect=()=>{},banner=()=>40,secs=x=>String(x),workFraction=()=>.4,site=(i,l)=>i===0?'cast_base_16':'arq_serraria_1',castle=l=>'cast_base_16'
 const document={querySelectorAll:()=>[]}
 const screen=(x,y)=>[W/2+(x-cams[world][0])*z,H/2+(y-cams[world][1])*z]
 function stamp(id,x,y,w){assert.ok(sources[id],id);assert.ok([x,y,w].every(Number.isFinite),id+' invalid dimension');seen.push(id);return w}
 const place=stamp,mapaEstandarte=(b,x,y,w)=>assert.ok(brasaoDe(s,b).simbolo&&[x,y,w].every(Number.isFinite)),mapaBrasao=b=>brasaoDe(s,b).simbolo
-`+spriteHelpers+'\n'+worldMap+'\n'+fs.readFileSync('cacada-arte.js','utf8'),c)
+`+spriteHelpers+'\n'+worldMap+'\n'+['setores.js','provincias-ui.js','animacao.js','castelo-vida.js','cacada-arte.js','tropas-mapa.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n'),c)
 const run=x=>vm.runInContext(x,c)
 run('hitSprites=[];overlay=[];seen=[];world=1;kingdom()')
 assert.ok(run('seen.some(k=>/^map_(wood|food|stone|iron)_/.test(k))'))

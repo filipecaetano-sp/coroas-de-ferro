@@ -61,6 +61,9 @@ for (const id of ['Vale', 'Pioneiro'])
       ],
       { maxBuffer: 4000000 },
     ).toString('base64')
+// Medidas das folhas de animação, lidas por animacao.js. Arte sem folha fica de fora e o jogo usa a pintura parada.
+const lerAnima=(f,k)=>{if(!fs.existsSync(f))return {};const j=JSON.parse(fs.readFileSync(f));return k?j[k]||{}:j}
+fs.writeFileSync('out/animacoes.js','const ANIMA_DADOS='+JSON.stringify({criaturas:lerAnima('assets/criaturas/criaturas.json'),unidades:lerAnima('assets/unidades/unidades.json','folhas'),efeitos:lerAnima('assets/efeitos/efeitos.json'),covis:lerAnima('assets/covis/covis.json'),panos:lerAnima('assets/castelo/panos.json')})+';')
 fs.writeFileSync('out/textures.js', 'const sources=' + JSON.stringify(frames) + ';')
 // Dedicated population art. Source portions contain complete, isolated figures.
 const people = [
@@ -167,8 +170,8 @@ for(const [key,entry] of Object.entries(geoAtlas.frames)){
   frames[key]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
 fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
-// Prebaked seamless terrain and a true minimap avoid work at first map entry.
-for(const [id,file] of [['realm_relief','02-Relevo.png'],['realm_minimap','04-Minimapa.png']]){
+// Relevo sem emenda já pronto; o minimapa é desenhado pelas próprias divisas (provincias-ui.js).
+for(const [id,file] of [['realm_relief','02-Relevo.png']]){
   const src=geoDir+'/'+file,dst='out/textures/'+id+'.webp'
   if(!fs.existsSync(dst)||[src,__filename].some(p=>fs.statSync(p).mtimeMs>fs.statSync(dst).mtimeMs))
     execFileSync('convert',[src,'-modulate','98,60,95','-strip','-quality','96','-define','webp:alpha-quality=100',dst])
@@ -265,7 +268,8 @@ for(const f of fs.readdirSync('assets/identidade/frames').sort()){
 }
 // Castelo por peças (castelo-arte.js monta os 40 níveis) e ilustrações das caçadas, itens, equipamentos, pesquisas e tropas
 // (ferramentas/arte-cacadas.py). Já vêm prontas; as de mesmo nome substituem as antigas.
-for(const pasta of ['assets/castelo/frames/','assets/cacadas/frames/'])for(const f of fs.readdirSync(pasta).sort()){
+// Folhas de animação da 0.68: criaturas (assets/criaturas), unidades em 3D (assets/unidades), marcos das províncias e efeitos.
+for(const pasta of ['assets/castelo/frames/','assets/cacadas/frames/','assets/criaturas/frames/','assets/unidades/frames/','assets/marcos/frames/','assets/efeitos/frames/','assets/covis/frames/'].filter(fs.existsSync))for(const f of fs.readdirSync(pasta).sort()){
  const id=f.slice(0,-5);fs.copyFileSync(pasta+f,'out/textures/'+f)
  frames[id]='data:image/webp;base64,'+fs.readFileSync(pasta+f).toString('base64')
 }

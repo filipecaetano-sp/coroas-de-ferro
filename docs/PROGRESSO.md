@@ -1,5 +1,22 @@
 # Progresso do plano mestre
 
+## Mundo vivo, identidade social e dez províncias (2026-12-26, 0.68.0, versionCode 71)
+- **Motor de animação** (`animacao.js`): um lugar só para estados, ritmo e início sorteados, quadros, luz local, partículas, sombra e limites por qualidade. Oito criaturas com esqueleto e seis ações cada
+  (parado, especial, andar, atacar, ferido, morrer), tropas, ofícios, carroças e máquinas modelados em 3D com oito direções.
+- **Luta contra criaturas:** antecipação, golpe, projétil, impacto, reação, mudança pela vida que resta, morte própria, dissolução e despojos.
+- **Castelos vivos** no mapa: panos, chaminés, tochas, janelas, sentinelas, rondas, comércio, portão que abre para as marchas, obra e prestígio conforme o nível. **Cerco, incêndio, estrago e reparo** seguem o dano
+  gravado, no mapa e dentro da própria cidade, e voltam depois de reabrir.
+- **Covis** com fogueira de luz viva, fumaça, panos, sentinelas, moradores em volta, alarme, destruição e reconstrução.
+- **Marchas:** coluna montada pela composição, objetivo, carga e desfecho; coleta com ofício próprio por recurso; volta vitoriosa, derrotada, destroçada ou em recuo, com maca, feridos e carroça quebrada; desfile na chegada.
+- **Mapa:** o rio saiu; toda marcha segue a reta entre origem e destino, em distância, tempo e desenho. Reino de 768×768 com dez províncias persistentes, capital protegida no centro, navegação e minimapa.
+- **VIP e prestígio** (`prestigio.js`), **microanimações** (`movimento.js`), **perfil social** e **chat** com quatro canais (`social.ts`, `chat-ui.js`, `lab/social.cjs`).
+- **Caçadas mais leves:** ninguém morre contra criatura comum enquanto houver leito; as duas primeiras vitórias do dia rendem cinco vezes mais recursos (`BALANCEAMENTO.md`).
+- **Corrigido:** "undefined" no aviso de chefe pelo chat; atalhos do perfil desalinhados; barra do chat por cima da missão; roteiros do servidor com coordenadas do mapa antigo;
+  luta que começava pelo meio porque a chegada da marcha era notada até 0,8 s depois; zoom do mapa lento; quadros do golpe sem a cabeça da criatura; botão de acelerar por baixo da missão; toque perdido quando a tela era redesenhada com o dedo encostado.
+- **Mais leve onde dava:** folhas de animação entram depois da primeira tela, em tempo ocioso; camada viva do mapa acompanha a câmera durante o gesto.
+- Regras `2026-12-27.5`. Save: `schema` 3, lotes iguais, mapa na revisão 3 com migração (`SAVES.md`).
+- Testes e medições em `TESTES_0.68.0.md`. Não testado: aparelho real, áudio ouvido por alguém, multiplayer online. APK não gerado.
+
 ## Integração artística, vigor e caçadas (2026-12-26, 0.67.0, versionCode 70)
 - **Arte:** as 152 imagens do pacote recebido estão em uso (retratos, conquistas, títulos, formações, medalhões, eventos, capítulos, tropas, patentes, VIP, criaturas, covis, marca e ícone do aplicativo); oito
   ícones de poções e troféus foram feitos aqui. Quatro troféus novos em Blender.

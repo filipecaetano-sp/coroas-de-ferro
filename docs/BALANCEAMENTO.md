@@ -257,3 +257,43 @@ Mesmo roteiro da 0.66.0 com e sem caçadas (`ferramentas/progressao.js`, semente
 - O poder do ativo no dia 90 fica 11% abaixo da 0.66.0: o exército estava menor naquele dia (8.631 soldados); a soma de níveis fica 1% abaixo e no dia 60 o poder era igual.
 - `SEMCACA=1` desliga as caçadas no roteiro, para comparar na mesma versão.
 - O roteiro escolhe sempre o alvo vencível e a tropa automática. Gente erra mais e caça menos: tratar como teto.
+
+## Perdas do PvE revistas (0.68.0, regras 2026-12-27.5; estimativas próprias)
+Pergunta: caçar todos os dias deixava o jogador mais fraco? Medido com o roteiro da 0.67.0 instrumentado por tipo de luta (`ferramentas/progressao.js`; 90 dias, semente 1, já com as marchas retas).
+
+Mortos em 90 dias por origem, com as regras de caça da 0.67.0 e com as novas:
+
+| Perfil | Caça, covil e chefe (0.67) | Caça, covil e chefe (0.68) | Cidades e reuniões (0.67) | Cidades e reuniões (0.68) |
+|---|---|---|---|---|
+| Casual | 4.847 | 1.579 | 37.144 | 37.044 |
+| Ativo | 25.131 | 8.787 | 46.011 | 48.331 |
+| Intensivo | 41.253 | 9.186 | 30.502 | 37.241 |
+
+- **A maior parte das mortes nunca foi das caçadas**, e sim de ataques e reuniões contra cidades, que o roteiro repete sempre que vence. Essa regra não mudou: guerra entre reinos continua custando caro.
+- Nas caçadas o prejuízo tinha duas partes: 6% das baixas morriam mesmo com hospital livre, e a marcha saía da vaga de uma coleta que renderia cerca de 340 mil recursos. Para quem joga pouco, ignorar as criaturas
+  dava quase o mesmo resultado.
+- **Mudanças:** 35% de quem cai volta com ferimento leve; contra criatura comum ninguém morre com leito livre (chefe: 3%, era 6%); recursos por vitória 3,6 → 5 (chefe 1,5 → 1,8); duas primeiras vitórias do dia
+  rendem cinco vezes mais (`RULES.cacadas.fartura`).
+
+Castelo · soma de níveis · poder · mortos acumulados, 0.68.0, semente 1:
+
+| Dia | Casual | Ativo | Intensivo |
+|---|---|---|---|
+| 7 | 13 · 218 · 42.990 · 0 | 15 · 404 · 85.460 · 6 | 15 · 414 · 92.020 · 245 |
+| 30 | 19 · 485 · 89.450 · 3.973 | 22 · 756 · 151.590 · 8.207 | 22 · 795 · 168.840 · 8.745 |
+| 60 | 22 · 817 · 139.820 · 17.158 | 26 · 1.042 · 207.470 · 29.394 | 27 · 1.074 · 230.570 · 24.036 |
+| 90 | 25 · 995 · 171.810 · 38.629 | 29 · 1.218 · 218.450 · 57.213 | 29 · 1.268 · 265.950 · 47.053 |
+| 90 na 0.67.0 | 24 · 981 · 167.220 · 42.864 | 28 · 1.217 · 214.870 · 76.392 | 29 · 1.243 · 265.090 · 84.085 |
+
+Quem caça contra quem ignora as criaturas, dia 90 (soma de níveis · poder):
+
+| Perfil, semente | Caça | Não caça |
+|---|---|---|
+| Casual, 1 | 995 · 171.810 | 972 · 169.320 |
+| Casual, 2 | 1.008 · 173.220 | 981 · 154.280 |
+| Casual, 3 | 991 · 155.240 | 971 · 152.830 |
+| Ativo, 1 | 1.218 · 218.450 | 1.231 · 213.550 |
+| Ativo, 2 | 1.224 · 245.530 | 1.215 · 239.610 |
+
+- Em todas as comparações quem caça termina com mais poder; na soma de níveis ganha em quatro de cinco e perde 1% na outra. A vantagem é pequena de propósito (1% a 3%, com um caso de 12%): caçar não vira o caminho obrigatório.
+- Limites: jogador simulado, três sementes no casual, duas no ativo e uma no intensivo (sem a versão que não caça). Gente erra mais e escolhe pior; tratar como direção, não como previsão.

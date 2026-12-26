@@ -18,6 +18,16 @@
 - **Castelo (0.67.0, `castelo-arte.js`):** quarenta aparências, uma por nível, em nove eras (salão arruinado, salão de madeira, casa-forte, castelo de pedra, castelo nobre, palácio fortificado, cidadela real,
   castelo ducal, trono imperial). Cada nível acrescenta algo ao anterior (torre, ala, telhado, estandarte, luz) sem trocar o corpo da mesma era. A receita vale igual na cidade, na prévia e no mapa.
 - **Criaturas (0.67.0):** nível e vida em placa discreta sob os pés; cor da borda diz a dificuldade e o texto da ficha confirma. Silhueta muda com a faixa de nível. Covis de facções diferentes não dividem desenho.
+- **Movimento de gente e bicho (0.68.0):** pernas, patas, braços, arma, pano e roda têm quadros próprios. Balançar, encolher ou girar a imagem inteira não conta como animação. Cada um começa num ponto sorteado e
+  tem ritmo próprio; ninguém anda no compasso do vizinho. Golpe tem preparo, peso e recuperação; quem apanha reage.
+- **Unidades (0.68.0):** modelos 3D em oito direções, mesma luz e mesmo ângulo da cidade, com manto e escudo tingidos na cor do reino. Carroça vazia, cheia por recurso e quebrada são desenhos diferentes.
+- **Fogo e estrago (0.68.0):** nascem no telhado, com fuligem que desce pela parede; a força segue o dano gravado. Castelo inteiro não arde.
+- **Marchas (0.68.0):** reta tracejada que anda no sentido da tropa. Laranja para ataque, verde para coleta, violeta para espionagem, azul para reforço, âmbar para caçada, ouro para a capital, creme para a volta, vermelho vivo para quem vem
+  contra a sua cidade e cinza para as dos outros reinos (`MARCHA_CORES`).
+- **Províncias (0.68.0):** nome em versalete com filete, na cor da província, só de longe; divisa em tracejado fino. O terreno muda de tom e de vegetação sem emenda.
+- **VIP (0.68.0):** 1–2 ferro e bronze com reflexo raro; 3–4 bronze polido; 5–6 prata e safira; 7–8 ouro e rubi com pó de ouro; 9 ouro imperial, louros e aura; 10 coroa e aura cheia. Vencido, o emblema fica apagado e parado.
+  VIP, poder e castelo têm lugar, forma e cor próprios e nunca se misturam.
+- **Painéis (0.68.0):** entram com profundidade e saem em 170 ms; o toque vale antes de a animação acabar. Tudo que dura mais de um segundo pode ser pulado com um toque. "Reduzir movimento" troca tudo por mudança direta.
 - **Vigor (0.67.0):** barra verde sob o retrato do governante, com número; acima de 100, dourada.
 - **Estátuas:** bronze escuro; tom próximo do piso faz a estátua sumir.
 - **Bairros decorativos (13):** Jardim da Rainha, Jardim do Rei, Fonte Real, Mirante da Cachoeira, Praça do Rei Fundador, Pátio de

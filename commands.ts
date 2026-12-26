@@ -106,6 +106,7 @@ function valid(s, bot = false) {
       s.region.points.length !== 2 ||
       !s.region.points.every(nat) ||
       !(s.region.given === undefined || nat(s.region.given)) ||
+      !['golpe','queda','reparo'].every(k=>s.region[k]===undefined||nat(s.region[k])) ||
       !(s.region.tech === undefined || (s.region.tech.length === 2 && s.region.tech.every(c=>c.length===2&&c.every(v=>nat(v)&&v<=20)))) ||
       s.region.breach > 100 * s.levels[12] || s.region.talents.some(v=>v>talentLimit(s))
     )

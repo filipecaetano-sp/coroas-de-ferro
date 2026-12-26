@@ -141,7 +141,7 @@ function adminCreateCastle(auto){
     const start=inverse(...cams[1]),choices=[]
     // Expanding rings find an available build site without manual dragging.
     for(let r=2;r<=14;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)if(Math.max(Math.abs(dx),Math.abs(dy))===r){
-      const q=[start[0]+dx,start[1]+dy];if(!inRealm(q)||tile(q).k!==7||capitalDistrict(q)||Math.abs(q[0]-riverX)<2)continue
+      const q=[start[0]+dx,start[1]+dy];if(!inRealm(q)||tile(q).k!==7||capitalDistrict(q)||marcoEm(...q))continue
       const [x,y]=project(q);if(roadAt(x,y,65)||natureAt(x,y))continue
       choices.push(q)
     }

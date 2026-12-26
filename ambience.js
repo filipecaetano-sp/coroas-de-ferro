@@ -424,6 +424,12 @@ function drawBursts() {
       const w=parcelWidth(b.i),e=Math.max(.8,w/150),q=1-Math.pow(1-f,3),rad=(18+q*62)*e
       if(f<.45&&!low){const c=radialTexture('255,214,132'),k=Math.sin(f/.45*Math.PI);g.globalAlpha=k*.55;g.drawImage(c,x-w*.62,y-w*.52,w*1.24,w*.86)}
       if(!low&&f<.6)for(let k=0;k<3;k++)drawDustFrame(Math.min(15,Math.floor(f/.6*15)),x+(k-1)*w*.32,y+4,w*(.34+f*.4),(1-f/.6)*.55,k%2!==0)
+      // O prédio novo assenta no lugar e uma faixa de luz sobe do alicerce à cumeeira.
+      const novo=!low&&b.i&&f<.5&&cityItems.find(q=>q.i===b.i&&q.art)
+      if(novo){
+        const u=f/.5,W_=novo.w*(1+.055*Math.sin(Math.min(1,u*1.6)*Math.PI)*(1-u)),H_=novo.h*1.1,molda=()=>typeof ARQ!=='undefined'&&ARQ[novo.art]?stamp(novo.art,novo.x,novo.y,W_):place(novo.art,novo.x,novo.y,W_)
+        g.save();g.globalAlpha=1;molda();g.beginPath();g.rect(novo.x-novo.w,novo.y+30-(H_+30)*u*1.2,novo.w*2,H_*.24);g.clip();g.globalCompositeOperation='lighter';g.globalAlpha=.75*Math.sin(u*Math.PI);molda();g.restore()
+      }
       g.globalAlpha=(1-f)*.9;g.lineWidth=2.4*(1-f*.6);g.strokeStyle='#ffe4a1';g.beginPath();g.ellipse(x,y-6,rad,rad*.46,0,0,2*Math.PI);g.stroke()
       if(!low){const c=radialTexture('255,226,150');for(let k=0;k<16;k++){const a=k*2.4,p=Math.min(1,f*1.35+crowdHash(k)*.12),r=(1.6+crowdHash(k+9)*1.9)*e*(1-p*.5);g.globalAlpha=Math.sin(Math.min(1,p)*Math.PI);g.drawImage(c,x+Math.cos(a)*rad*.8-r*2,y-8+Math.sin(a)*rad*.36-p*(46+crowdHash(k+4)*46)*e-r*2,r*4,r*4)}}
       g.globalAlpha=Math.min(1,(1-f)*2.2)
@@ -484,24 +490,6 @@ function drawWeather() {
   }
   g.restore()
 }
-function kingdomRiverPoint(v) {
-  return visualRiverPoint(v)
-}
-function kingdomWaterMotion() {
-  if(low)return
-  const [a,b]=visibleRiverRange(40)
-  for(let k=a;k<=b;k++){
-    const f=(time/(3700+(k%5)*340)+k*.618)%1,v=k+f
-    if(Math.abs(v-Math.round(v/6)*6)<.65)continue
-    const [x,y]=kingdomRiverPoint(v),[u,w]=kingdomRiverPoint(v+.10)
-    if(!onCamera(x,y,20))continue
-    // Small glints drifting within the water; no long uniform stripes.
-    const len=Math.hypot(u-x,w-y)||1,nx=-(w-y)/len,ny=(u-x)/len
-    const side=4*Math.sin(k*2.39),alpha=Math.sin(f*Math.PI)*.23
-    path('rgba(201,239,226,'+alpha+')',.75,x+nx*side,y+ny*side,u+nx*(side+1),w+ny*(side+1))
-  }
-}
-
 // Small ambient motions anchored to actual illustrated lakes and forests.
 // Disabled by the existing reduced-motion option; never affects saved state.
 function kingdomNatureMotion(){

@@ -1,0 +1,103 @@
+"""Mundo vivo da 0.68 no navegador: folhas de animação, marchas, coleta, províncias, prestígio e transições.
+Uso: python3 mundo-vivo-test.py [folhas|marchas|provincias|prestigio|todos]. CAPTURAS=pasta guarda as telas."""
+import os,subprocess,sys
+from playwright.sync_api import sync_playwright
+os.environ.setdefault('PYTHONDONTWRITEBYTECODE','1')
+import importlib.util,pathlib
+_e=importlib.util.spec_from_file_location('cacadas_ui',pathlib.Path(__file__).with_name('cacadas-ui-test.py'));_m=importlib.util.module_from_spec(_e);_e.loader.exec_module(_m)
+Jogo,ok,FORTE,falhas=_m.Jogo,_m.ok,_m.FORTE,_m.falhas
+
+# Quadros vizinhos de uma ação precisam mudar de verdade na metade de baixo (pernas, patas, rodas): imagem deslizando não passa.
+FOLHAS='''async()=>{
+  const f=[],img=async id=>{const i=textures.get(id);if(!i)return null;await i.decode?.().catch(()=>{});return i},c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true})
+  const pega=(im,sx,sy,w,h,W_,H_)=>{c.width=W_;c.height=H_;x.clearRect(0,0,W_,H_);x.drawImage(im,sx,sy,w,h,0,0,W_,H_);return x.getImageData(0,Math.floor(H_*.5),W_,Math.ceil(H_*.5)).data}
+  const muda=(a,b)=>{let n=0,t=0;for(let i=3;i<a.length;i+=4){if(a[i]>60||b[i]>60){t++;if(Math.abs(a[i]-b[i])>70||Math.abs(a[i-1]-b[i-1])+Math.abs(a[i-2]-b[i-2])+Math.abs(a[i-3]-b[i-3])>54)n++}}return t?n/t:0}
+  let unid=0,quadros=0
+  for(const [u,acoes] of Object.entries(animaDados.unidades))for(const [ac,d] of Object.entries(acoes)){
+    const id='uni_'+u+'_'+ac,im=await img(id);if(!im){f.push(id+' sem imagem');continue}
+    const [w,h]=d.celula;unid++;quadros+=d.quadros*d.direcoes.length
+    if(im.naturalWidth<w*d.quadros||im.naturalHeight<h*d.direcoes.length)f.push(id+' menor que a grade')
+    if(d.ancora[0]<0||d.ancora[0]>w||d.ancora[1]<0||d.ancora[1]>h)f.push(id+' âncora fora')
+    for(let l=0;l<d.direcoes.length;l++){let s_=0,cheio=0;for(let q=0;q<d.quadros;q++){const a=pega(im,q*w,l*h,w,h,w,h),b=pega(im,((q+1)%d.quadros)*w,l*h,w,h,w,h);s_+=muda(a,b);let n=0;for(let i=3;i<a.length;i+=4)if(a[i]>60)n++;if(n>12)cheio++}
+      if(cheio<d.quadros)f.push(id+' '+d.direcoes[l]+' quadro vazio');if(['andar','galope','trabalhar','carregar'].includes(ac)&&s_/d.quadros<.05)f.push(id+' '+d.direcoes[l]+' parado: '+(s_/d.quadros).toFixed(3))}
+  }
+  let bichos=0
+  for(const [k,d] of Object.entries(animaDados.criaturas)){
+    const im=await img('bicho_'+k);if(!im){f.push(k+' sem folha');continue}
+    for(const a of ['parado','especial','andar','atacar','ferido','morrer']){const v=d.anima[a];if(!v){f.push(k+' sem '+a);continue}
+      const [ini,n]=v;bichos++;let s_=0;for(let q=0;q<n-1;q++){const A=d.quadros[ini+q],B=d.quadros[ini+q+1],w=Math.max(A[2],B[2]),h=Math.max(A[3],B[3]);if(A[0]+A[2]>im.naturalWidth||A[1]+A[3]>im.naturalHeight)f.push(k+' '+a+' fora da folha')
+        const le=Q=>{c.width=w;c.height=h;x.clearRect(0,0,w,h);x.drawImage(im,Q[0],Q[1],Q[2],Q[3],0,h-Q[3],Q[2],Q[3]);return x.getImageData(0,0,w,h).data};s_+=muda(le(A),le(B))}
+      if(s_/(n-1)<(a==='parado'?.008:.03))f.push(k+' '+a+' quase sem movimento: '+(s_/(n-1)).toFixed(3))}
+  }
+  return {f,unid,quadros,bichos}}'''
+
+def folhas(pl):
+    j=Jogo(pl);ok('as folhas entram depois da primeira tela, sem segurar a abertura',j.ate('artCompleta',15000));r=j.ev(FOLHAS);ok('folhas inteiras e com movimento no corpo ('+str(r['unid'])+' ações de tropa, '+str(r['quadros'])+' quadros, '+str(r['bichos'])+' ações de criatura)',not r['f'],r['f'])
+    r=j.ev('''()=>{const f=[],tem=(u,a)=>!!animaDados.unidades[u]?.[a]
+      for(const u of TROPA_FOLHAS)if(!tem(u,TROPA_ACOES[u]||'andar'))f.push(u)
+      for(const c of CARGA_FOLHAS)if(!tem('carroca_'+c,'andar'))f.push('carroca_'+c)
+      for(const o of OFICIO)for(const a of ['andar','trabalhar','carregar'])if(!tem(o,a))f.push(o+' '+a)
+      for(const [u,a] of [['carroca_vazia','andar'],['carroca_quebrada','andar'],['ferido','andar'],['maca','andar'],['cavalo_cansado','andar'],['espiao','andar'],['infantaria','atacar'],['infantaria','cair'],['arqueiro','atirar'],['cavalaria','atacar'],['catapulta','disparar']])if(!tem(u,a))f.push(u+' '+a)
+      return f}''');ok('toda tropa, carroça e ofício tem folha própria',not r,r)
+    # Movimento reduzido e qualidade baixa: nada de laço de criaturas, e as criaturas continuam no mapa.
+    j.ev("()=>{const t=graphicMode;window.__t=t;graphicMode='eco'}");ok('qualidade baixa desliga as criaturas animadas',j.ev('()=>animaNivel()')==0);j.ev('()=>{graphicMode=__t}')
+    ok('níveis de animação crescem com a qualidade',j.ev('()=>ANIMA_NIVEIS.every((n,i)=>!i||n.bichos>ANIMA_NIVEIS[i-1].bichos&&n.tropas>ANIMA_NIVEIS[i-1].tropas)'));j.fim()
+
+def marchas(pl):
+    j=Jogo(pl);j.estado(FORTE);j.ev('()=>switchMap(1)');j.dorme(900)
+    r=j.ev('''async()=>{const w=s,q=[];for(let r=3;r<30&&q.length<3;r++)for(let a=-r;a<=r&&q.length<3;a++){const p=[w.base[0]+a,w.base[1]-r];if(inRealm(p)&&tile(p).k>=0&&tile(p).k<4&&!q.some(o=>distance(o,p)<6))q.push(p)}
+      for(let i=0;i<Math.min(q.length,marchLimit(w));i++)await cmd('march',{p:q[i],a:[60,20,0,0],action:'gather',formation:0,officer:officers[i]});return q}''')
+    j.dorme(700);n=j.ev("()=>s.jobs.filter(x=>x.p&&x.action==='gather').length");ok('expedições de coleta na estrada',n>=1,(n,r))
+    # A linha desenhada e a posição da coluna ficam exatamente sobre a reta entre a cidade e o destino.
+    d=j.ev('''()=>{const o=[];const antes=marchaLinha;window.__l=[];const f=(a,b,p)=>window.__l.push([a,b,p]);
+      for(const m of marchasDoQuadro){const [x0,y0]=project(m.j.route.stops[0]),[x1,y1]=project(m.j.route.stops.at(-1)),n=Math.hypot(x1-x0,y1-y0);o.push([m.j.route.stops.length,Math.abs((x1-x0)*(m.y-y0)-(y1-y0)*(m.x-x0))/n,Math.hypot(m.de[0]-x0,m.de[1]-y0),Math.hypot(m.ate[0]-x1,m.ate[1]-y1)])}return o}''')
+    ok('trajeto é a reta perfeita entre origem e destino',d and all(p[0]==2 and p[1]<.01 and p[2]<.01 and p[3]<.01 for p in d),d)
+    ok('distância e tempo seguem a reta',j.ev('()=>s.jobs.filter(x=>x.p).every(x=>Math.abs(x.route.len-distance(s.base,x.p))<1e-6)'))
+    j.foto('marchas')
+    # Castelo vencido: o estrago aparece na cidade e no mapa, e some com o reparo. Defesa sem dano não deixa marca.
+    r=j.ev('''()=>{const w=structuredClone(s),g=()=>casteloGrau(casteloEstado(w));w.levels[12]=10;w.region.breach=0;w.region.queda=0;w.region.golpe=w.t;const limpo=g();w.region.queda=w.t;w.region.breach=100;const leve=g();w.region.breach=950;const forte=g();w.region.breach=0;w.region.queda=w.t-RULES.cerco.fogoMs-1;return [limpo,leve,forte,g()]}''')
+    ok('estrago do castelo segue o dano real e some com o reparo',r[0]==0 and 0<r[1]<=r[2] and r[2]==3 and r[3]==0,r)
+    # Gravado, o estrago volta depois de reabrir o jogo.
+    j.estado(FORTE[:-1]+';w.region.breach=600;w.region.golpe=w.region.queda=w.t-9000}');j.ev('()=>switchMap(0)');ok('depois de reiniciar, o castelo ferido segue ferido dentro da cidade',j.ate('casteloGrau(casteloEstado(s))>0&&!!castFerido',5000),j.ev('()=>[s.region.breach,s.region.queda,casteloGrau(casteloEstado(s)),world]'));j.dorme(600);j.foto('ferido')
+    # Uma coluna de cada desfecho: a composição desenhada corresponde ao que a marcha guarda.
+    r=j.ev('''()=>{const J={id:9,kind:'back',action:'attack',a:[200,80,0,0],original:[400,200,0,0],loot:[0,0,0,0],wounds:[0,0,0,0],p:home,start:0,end:1},t=o=>{const m=marchaFiguras({...J,...o});return [m.est,m.rasgado,m.l.map(f=>f.folha)]}
+      return {vitoria:t({a:[380,190,0,0],battle:{win:true},loot:[9000,0,0,0],wounds:[60,0,0,0]}),derrota:t({battle:{win:false},wounds:[50,0,0,0]}),destrocada:t({battle:{win:false},a:[60,0,0,0],wounds:[50,0,0,0]}),aniquilada:t({battle:{win:false},a:[0,0,0,0]}),recuo:t({frac:.5}),ida:t({kind:'out',action:'gather',a:[100,0,0,0]}),espia:t({kind:'out',action:'scout',a:[1,0,0,0]})}}''')
+    ok('volta vitoriosa traz carroça cheia e maca',r['vitoria'][0]=='vitoria' and 'carroca_madeira' in r['vitoria'][2] and 'maca' in r['vitoria'][2],r['vitoria'])
+    ok('derrota volta com estandarte rasgado, feridos e carroça quebrada',r['derrota'][0]=='derrota' and r['derrota'][1] and {'ferido','maca','carroca_quebrada','cavalo_cansado'}<=set(r['derrota'][2]),r['derrota'])
+    ok('exército destroçado, aniquilado e recuo são distintos',[r['destrocada'][0],r['aniquilada'][0],r['recuo'][0]]==['destrocada','aniquilada','recuo'] and not r['recuo'][1],r)
+    ok('coleta sai com lenhador e carroça vazia; espião vai só',any(o in r['ida'][2] for o in('lenhador','colhedor','minerador')) and 'carroca_vazia' in r['ida'][2] and r['espia'][2]==['espiao'],(r['ida'],r['espia']))
+    j.ev("()=>{switchMap(0);fxChegada({id:4,kind:'back',action:'attack',a:[200,80,0,0],original:[400,200,0,0],loot:[4000,0,0,0],wounds:[30,0,0,0],battle:{win:true},p:home,start:0,end:1},false)}")
+    ok('chegada mostra a coluna, a carga e o hospital',j.ate("document.querySelector('.anuncio canvas.desfile')&&/madeira/.test(document.querySelector('.anuncio').textContent)&&/hospital/.test(document.querySelector('.anuncio').textContent)",6000));j.dorme(500);j.foto('chegada');j.fim()
+
+def provincias(pl):
+    j=Jogo(pl);j.estado(FORTE);j.ev('()=>switchMap(1)');j.dorme(700)
+    r=j.ev('''()=>PROVINCIAS.map((p,i)=>{provinciasUI(i);return [p.nome,aside.textContent.includes(p.nome),!!aside.querySelector('.pv-mapa img')]})''');ok('dez províncias com ficha e mapa',len(r)==10 and all(x[1] and x[2] for x in r),r)
+    r=j.ev('''()=>{const f=[];for(let i=0;i<10;i++){provinciaIr(i);const p=inverse(cams[1][0],cams[1][1]);if(provinciaDe(p.map(v=>Math.max(0,Math.min(size-1,v))))!==i)f.push(PROVINCIAS[i].nome)}closeAll();return f}''');ok('navegar leva à província escolhida',not r,r)
+    j.dorme(500);r=j.ev('()=>{focusRealm();return provinciaCaixas(cams[1][0],cams[1][1],cams[1][2]).length}');ok('reino inteiro mostra os dez nomes',r==10,r);j.dorme(900);j.foto('reino')
+    ok('nenhuma textura de rio no reino',j.ev("()=>![...textures.keys()].some(k=>/^(map_bridge|terrain_bank_|realm_water)/.test(k))"));j.fim()
+
+def prestigio(pl):
+    j=Jogo(pl);j.estado(FORTE);j.dorme(300)
+    # Painel: fecha com movimento, mas reabrir no meio não o esconde; com movimento reduzido some na hora.
+    j.ev('()=>{localStorage.fxr="";syncFx?.();vipTela()}');j.dorme(350);j.ev('()=>{closeAll();vipTela()}');j.dorme(500);ok('reabrir durante a saída mantém o painel',j.ev('()=>!shade.hidden&&!!panel'))
+    r=j.ev('''async()=>{const b=aside.querySelector('button'),d=n=>new Promise(r=>setTimeout(r,n));aside.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));renderSuave();const segura=aside.querySelector('button')===b;
+      window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));await d(140);return [segura,aside.querySelector('button')!==b]}''');ok('com o dedo no painel o redesenho espera e vem depois',r==[True,True],r)
+    j.ev('()=>closeAll()');ok('fechar libera o toque na hora',j.ev("()=>!panel&&(shade.hidden||getComputedStyle(shade).pointerEvents==='none')"));ok('painel some ao fim do movimento',j.ate('shade.hidden',1500))
+    ok('nuvens cobrem a passagem e vão embora',j.ev("()=>{switchMap(1);return document.querySelectorAll('#passagem i').length>4}") and j.ate("!document.querySelector('#passagem')",6000));j.ev('()=>switchMap(0)');j.dorme(1200)
+    r=j.ev('''()=>[1,2,3,4,5,6,7,8,9,10].map(n=>{const g=BRILHO_GRAU[BRILHO_ARTE['vip_'+n]];return [n,!!textures.get('vip_'+n),g.per,g.metal+(g.aura||0)*10+(g.ouro||0)+(g.pedra||0)+(g.coroa||0)]})''')
+    ok('dez emblemas VIP, cada faixa mais rica que a anterior',all(x[1] and x[2] for x in r) and all(r[a][2]>=r[a+1][2] and r[a][3]<=r[a+1][3] for a in range(9)) and r[0][2]>r[9][2] and r[0][3]<r[9][3],r)
+    ok('VIP, poder e castelo são indicadores separados',j.ev("()=>!!document.querySelector('.power-plate[class*=pg-]')&&!!document.querySelector('.vip-hud')&&poderGrau(0)===0&&poderGrau(1e9)>poderGrau(1e4)"))
+    j.ev("()=>{localStorage['coroasVip_'+s.start]=1;window.__v=s.vip.pontos;s.vip.pontos=VIP.niveis.find(x=>x.n===4).pontos;vipConferir()}")
+    ok('subida de VIP tem cena própria',j.ate("!!document.querySelector('#vipsubiu canvas.vip-forja')",3000),j.ev("()=>document.querySelector('#vipsubiu')?.innerHTML.slice(0,200)"))
+    j.ev("()=>document.querySelector('#vipsubiu').click()");ok('tocar pula a cena e mostra os benefícios',j.ate("document.querySelector('#vipsubiu')&&!document.querySelector('#vipsubiu').classList.contains('forjando')",900));j.foto('vip');j.ev("()=>{document.querySelector('#vipsubiu .go').click()}")
+    j.ev('()=>{localStorage.fxr="1";fxResumo({itens:{supplies:2,royal:1}},"Teste")}');ok('efeitos reduzidos: prêmio aparece inteiro, sem espera',j.ev("()=>document.querySelectorAll('.premio-grade .peca').length>=2&&[...document.querySelectorAll('.premio-grade .peca')].every(p=>!p.getAnimations().length)"))
+    j.fim()
+
+if __name__=='__main__':
+    PARTES=dict(folhas=folhas,marchas=marchas,provincias=provincias,prestigio=prestigio);alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
+    if alvo=='todos':
+        ps=[(n,subprocess.Popen([sys.executable,__file__,n],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)) for n in PARTES];ruim=0
+        for n,p in ps:out=p.communicate()[0];print('==',n);print(out,end='');ruim|=p.returncode
+        print('mundo vivo OK' if not ruim else 'mundo vivo com FALHA');sys.exit(ruim)
+    with sync_playwright() as pl:PARTES[alvo](pl)
+    if falhas:print('FALHAS:',falhas);sys.exit(1)
