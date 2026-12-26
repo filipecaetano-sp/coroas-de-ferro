@@ -244,16 +244,16 @@ Mesmo roteiro da 0.66.0 com e sem caçadas (`ferramentas/progressao.js`, semente
 | Dia | Casual 0.66 | Casual 0.67 | Ativo 0.66 | Ativo 0.67 | Intensivo 0.66 | Intensivo 0.67 |
 |---|---|---|---|---|---|---|
 | 1 | 8 · 95 · 16.700 | 8 · 95 · 16.730 | 10 · 145 · 34.600 | 10 · 145 · 34.580 | 10 · 149 · 34.000 | 10 · 149 · 33.950 |
-| 7 | 13 · 220 · 43.200 | 13 · 220 · 43.190 | 15 · 397 · 83.600 | 15 · 400 · 81.580 | 15 · 417 · 93.900 | 15 · 423 · 94.530 |
-| 30 | 19 · 477 · 85.200 | 19 · 480 · 85.550 | 21 · 705 · 141.900 | 21 · 711 · 143.680 | 22 · 734 · 162.800 | 22 · 803 · 167.370 |
-| 60 | 23 · 787 · 140.000 | 22 · 782 · 136.370 | 25 · 1.005 · 199.700 | 25 · 1.013 · 200.510 | 26 · 1.063 · 225.000 | 26 · 1.085 · 226.980 |
-| 90 | 25 · 985 · 171.800 | 24 · 981 · 167.220 | 28 · 1.230 · 240.600 | 28 · 1.217 · 214.870 | 29 · 1.250 · 266.000 | 29 · 1.245 · 264.940 |
+| 7 | 13 · 220 · 43.200 | 13 · 220 · 43.190 | 15 · 397 · 83.600 | 15 · 400 · 81.580 | 15 · 417 · 93.900 | 15 · 418 · 94.250 |
+| 30 | 19 · 477 · 85.200 | 19 · 480 · 85.550 | 21 · 705 · 141.900 | 21 · 711 · 143.680 | 22 · 734 · 162.800 | 22 · 802 · 169.680 |
+| 60 | 23 · 787 · 140.000 | 22 · 782 · 136.370 | 25 · 1.005 · 199.700 | 25 · 1.013 · 200.510 | 26 · 1.063 · 225.000 | 26 · 1.071 · 225.580 |
+| 90 | 25 · 985 · 171.800 | 24 · 981 · 167.220 | 28 · 1.230 · 240.600 | 28 · 1.217 · 214.870 | 29 · 1.250 · 266.000 | 29 · 1.243 · 265.090 |
 
 - **Sem inflação de progresso:** castelo e soma de níveis ficam na faixa da 0.66.0 nos três perfis. O que as caçadas dão (recursos, aceleradores, materiais) volta em tropa perdida, cura e treino.
-- Em 90 dias: casual 128 caçadas e 79 assaltos a chefes; ativo 971 e 450; intensivo 1.671 e 436. Materiais I a V do ativo: 722, 268, 83, 13 e 7.
+- Em 90 dias: casual 128 caçadas e 79 assaltos a chefes; ativo 971 e 450; intensivo 1.664 e 439. Materiais I a V do ativo: 722, 268, 83, 13 e 7.
 - Aceleradores usados em 90 dias: +17% (casual), +34% (ativo) e +30% (intensivo). Pontos VIP: +4%, +12% e +6%.
-- Mortos em 90 dias sobem bastante no ativo e no intensivo (76 mil e 97 mil soldados, contra 48 mil e 44 mil): são quase todos de assaltos a chefes, que o roteiro repete sempre que há vigor.
+- Mortos em 90 dias sobem nos três perfis: casual de 30 para 43 mil, ativo de 48 para 76 mil, intensivo de 44 para 84 mil. O roteiro repete assaltos a chefes sempre que há vigor; a parte de cada tipo de luta não foi separada.
 - Intensivo: 12 visitas por dia de 25 min, sem faltar, primeira visita de 150 min.
-- O poder do ativo no dia 90 fica 11% abaixo da 0.66.0: é a tropa morta em assaltos a chefes naquele momento; construções e pesquisas estão iguais.
+- O poder do ativo no dia 90 fica 11% abaixo da 0.66.0: o exército estava menor naquele dia (8.631 soldados); a soma de níveis fica 1% abaixo e no dia 60 o poder era igual.
 - `SEMCACA=1` desliga as caçadas no roteiro, para comparar na mesma versão.
 - O roteiro escolhe sempre o alvo vencível e a tropa automática. Gente erra mais e caça menos: tratar como teto.
