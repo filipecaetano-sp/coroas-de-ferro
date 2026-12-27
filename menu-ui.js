@@ -99,14 +99,57 @@ function decorateVisualMenus(){
   for(const el of children){if(el.matches('button.visual-action')&&el.querySelector('.list-art'))run.push(el);else flush()}flush()
 }
 document.body.classList.toggle('show-icon-labels',localStorage.iconLabels==='1')
-let hintTimer,hintTarget,hintConsumed=false,hintOrigin
+// Dicas reutilizáveis. Fora do canvas para não disputar o gesto de mover construções.
+function orientaPainel(titulo){
+  if(aside.querySelector('.aj-grade,.aj-fala'))return
+  const regras=[[/marcha|recuar/i,'marchas'],[/vigor/i,'vigor'],[/inventário|mochila/i,'inventario'],[/cura|hospital/i,'hospital'],[/loja|pacote/i,'loja'],[/trein|quartel|exército/i,'tropas'],[/caça|criatura/i,'cacadas'],[/armazém|mercado|silo/i,'economia'],[/constru|castelo/i,'construcoes'],[/pesquisa|academia/i,'pesquisa'],[/combate|batalha/i,'combate'],[/vip/i,'vip'],[/aliança/i,'aliancas'],[/evento/i,'eventos'],[/perfil/i,'identidade'],[/missões/i,'missoes'],[/busca/i,'busca'],[/ajustes|configura/i,'seguranca']]
+  const tema=regras.find(([r])=>r.test(titulo))?.[1]
+  const h=aside.querySelector('h2')
+  if(h&&tema)h.lastElementChild.insertAdjacentHTML('beforebegin','<button class="aj-link" aria-label="Ajuda sobre esta tela" onclick="ajudaUI(\''+tema+'\')">?</button>')
+  for(const b of aside.querySelectorAll('.itemCard,.lj-item,.lj-obter button')){
+    const id=b.getAttribute('onclick')?.match(/(?:itemDetails|lojaProduto)\('([^']+)'/)?.[1]
+    if(id)b.dataset.info=id
+  }
+}
+let hintTimer,hintConsumed=false,hintOrigin
 function cancelIconHint(){clearTimeout(hintTimer);hintTimer=0}
+function fichaInfo(el){
+  const id=el.dataset.info,p=LOJA_POR_ID[id],d=itemsById[p?.item||id]
+  const nome=d?.name||(p?lojaNome(p):el.dataset.hint||el.getAttribute('aria-label')||el.title||el.innerText)
+  if(!nome)return
+  const dlg=document.createElement('dialog')
+  dlg.className='info-real'
+  const img=el.querySelector('img')
+  if(img)dlg.append(img.cloneNode())
+  const linha=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;dlg.append(e)}
+  linha('h3',nome)
+  if(d){
+    linha('small',itemRarities[d.rarity]+' · Em posse: '+itemCount(s,d.id))
+    linha('p',d.description)
+    const venda=LOJA_PRODUTOS.some(a=>a.item===d.id)
+    linha('p',(venda?'Loja Real':dailyItems.includes(d.id)?'Presente diário':'Consulte as recompensas')+' · Abra o item no inventário para ver as opções.')
+    const limite=itemAvailability(s,d,itemJobs(s,d)[0]?.id)
+    if(!limite.max&&limite.reason)linha('small',limite.reason)
+  }else if(p)linha('p',p.descricao||'Consulte a prévia e os requisitos na Loja Real.')
+  if(p){const c=lojaCabe(s,p);linha('p',lojaMoedas(lojaPreco(s,p).preco)+' · '+(c.max?'Disponível: '+c.max:c.motivo))}
+  const fechar=document.createElement('button')
+  fechar.textContent='Fechar';fechar.onclick=()=>dlg.close();dlg.append(fechar)
+  dlg.onclose=()=>dlg.remove()
+  document.body.append(dlg);dlg.showModal()
+}
+const dicaAlvo=e=>e.target.closest?.('[data-info],[data-hint],aside button,aside [title],#cartaoMapa button,.gear-slot')
 document.addEventListener('pointerdown',e=>{
-  const el=e.target.closest?.('[data-hint]');cancelIconHint();hintTarget=el;hintConsumed=false
-  if(!el||e.pointerType==='mouse')return
+  cancelIconHint();hintConsumed=false
+  const el=dicaAlvo(e)
+  if(!el||!e.isPrimary||e.button||e.pointerType==='mouse'||el.closest('dialog'))return
   hintOrigin=[e.clientX,e.clientY]
-  hintTimer=setTimeout(()=>{if(el.isConnected){hintConsumed=true;toast(el.dataset.hint)}},600)
-},{passive:true})
-document.addEventListener('pointermove',e=>{if(hintTimer&&hintOrigin&&Math.hypot(e.clientX-hintOrigin[0],e.clientY-hintOrigin[1])>9)cancelIconHint()},{passive:true})
-for(const type of ['pointerup','pointercancel'])document.addEventListener(type,cancelIconHint,{passive:true})
-document.addEventListener('click',e=>{if(hintConsumed&&hintTarget?.contains(e.target)){e.preventDefault();e.stopImmediatePropagation()}hintConsumed=false;hintTarget=null},true)
+  hintTimer=setTimeout(()=>{if(el.isConnected){hintConsumed=true;fichaInfo(el)}},540)
+},{passive:true,capture:true})
+document.addEventListener('pointermove',e=>{if(hintTimer&&hintOrigin&&Math.hypot(e.clientX-hintOrigin[0],e.clientY-hintOrigin[1])>9)cancelIconHint()},{passive:true,capture:true})
+for(const type of ['pointerup','pointercancel','scroll'])document.addEventListener(type,cancelIconHint,{passive:true,capture:true})
+document.addEventListener('click',e=>{if(hintConsumed){e.preventDefault();e.stopImmediatePropagation()}hintConsumed=false},true)
+document.addEventListener('keydown',e=>{
+  if(e.key!=='F1'&&!(e.altKey&&e.key==='i'))return
+  const el=dicaAlvo(e)
+  if(el&&!document.querySelector('dialog[open]')){e.preventDefault();fichaInfo(el)}
+})

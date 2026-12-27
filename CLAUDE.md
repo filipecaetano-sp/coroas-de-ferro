@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.71.0**, versionCode **74**.
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.72.0**, versionCode **75**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -115,5 +115,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/CONTINUIDADE.md` (para quem assume o projeto) · `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.71.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.72.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

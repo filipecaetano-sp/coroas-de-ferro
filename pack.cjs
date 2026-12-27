@@ -64,7 +64,6 @@ for (const id of ['Vale', 'Pioneiro'])
 // Medidas das folhas de animação, lidas por animacao.js. Arte sem folha fica de fora e o jogo usa a pintura parada.
 const lerAnima=(f,k)=>{if(!fs.existsSync(f))return {};const j=JSON.parse(fs.readFileSync(f));return k?j[k]||{}:j}
 fs.writeFileSync('out/animacoes.js','const ANIMA_DADOS='+JSON.stringify({criaturas:lerAnima('assets/criaturas/criaturas.json'),unidades:lerAnima('assets/unidades/unidades.json','folhas'),efeitos:lerAnima('assets/efeitos/efeitos.json'),covis:lerAnima('assets/covis/covis.json'),panos:lerAnima('assets/castelo/panos.json')})+';')
-fs.writeFileSync('out/textures.js', 'const sources=' + JSON.stringify(frames) + ';')
 // Dedicated population art. Source portions contain complete, isolated figures.
 const people = [
   ['lenhador', '620x625+0+0'],
@@ -114,7 +113,6 @@ for (const f of fs.readdirSync(eraDir).filter(x => x.endsWith('.json')).sort()) 
   }
 }
 if(count !== Math.ceil(playableLevel/2)*20) throw Error('Pranchas de evolução jogáveis incompletas')
-fs.writeFileSync('out/textures.js', 'const sources=' + JSON.stringify(frames) + ';')
 // Inventory icons are original RGBA assets packed for mobile display.
 let inventoryCount=0
 for (const f of fs.readdirSync('assets/inventario').filter(x=>x.endsWith('.json')).sort()){
@@ -129,7 +127,6 @@ for (const f of fs.readdirSync('assets/inventario').filter(x=>x.endsWith('.json'
   }
 }
 if(inventoryCount!==32)throw Error('Inventário incompleto')
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 // Arquitetura modelada (assets/arquitetura/frames, gerada por acabamento.py): já no tamanho final.
 for(const f of fs.readdirSync('assets/arquitetura/frames').filter(x=>x.endsWith('.png')).sort()){
   const key=f.slice(0,-4),src='assets/arquitetura/frames/'+f,dst='out/textures/'+key+'.webp'
@@ -153,13 +150,11 @@ for(const f of fs.readdirSync('assets/expansao').filter(x=>x.endsWith('.json')).
   }
 }
 if(expansionCount!==64)throw Error('Pranchas complementares incompletas')
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 // Standalone high-detail imperial capital, not a tile-sized atlas icon.
 const imperialSource='assets/CapitalImperial.png',imperialDst='out/textures/imperial_capital.webp'
 if(!fs.existsSync(imperialDst)||[imperialSource,__filename].some(p=>fs.statSync(p).mtimeMs>fs.statSync(imperialDst).mtimeMs))
   execFileSync('convert',[imperialSource,'-trim','+repage','-resize','1440x1440>','-strip','-quality','94','-define','webp:alpha-quality=100',imperialDst])
 frames.imperial_capital='data:image/webp;base64,'+fs.readFileSync(imperialDst).toString('base64')
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 // Original landscape atlas: preserve transparent feathering and larger map art.
 const geoDir='assets/geografia',geoAtlas=JSON.parse(fs.readFileSync(geoDir+'/01-Paisagens.json'))
 for(const [key,entry] of Object.entries(geoAtlas.frames)){
@@ -169,7 +164,6 @@ for(const [key,entry] of Object.entries(geoAtlas.frames)){
     execFileSync('convert',[src,'-crop',w+'x'+h+'+'+x+'+'+y,'+repage','-strip','-quality','94','-define','webp:alpha-quality=100',dst])
   frames[key]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 // Relevo sem emenda já pronto; o minimapa é desenhado pelas próprias divisas (provincias-ui.js).
 for(const [id,file] of [['realm_relief','02-Relevo.png']]){
   const src=geoDir+'/'+file,dst='out/textures/'+id+'.webp'
@@ -177,11 +171,9 @@ for(const [id,file] of [['realm_relief','02-Relevo.png']]){
     execFileSync('convert',[src,'-modulate','98,60,95','-strip','-quality','96','-define','webp:alpha-quality=100',dst])
   frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 // Original material compilation and 16 ground decals; former procedural grass
 // stays in the project for legacy tooling, but no longer ships in the game.
 Object.assign(frames,require('./ground-pack.cjs'))
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 // Dedicated construction plates; leave larger architecture untouched and
 // encode all cutout stages/props as compact independent WebP textures.
 const workDir='assets/construcao',worksManifest=JSON.parse(fs.readFileSync(workDir+'/manifest.json'))
@@ -194,7 +186,6 @@ for(const [id,{file}] of Object.entries(worksManifest)){
     execFileSync('convert',[src,'-resize',bound+'x'+bound+'>','-strip','-quality','92','-define','webp:alpha-quality=100',dst])
   frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 // New original demolition plates and four-frame tool/haul sequences.
 const demoDir='assets/demolicao',demoManifest=JSON.parse(fs.readFileSync(demoDir+'/manifest.json'))
 if(Object.keys(demoManifest).length!==48)throw Error('Assets de demolição incompletos')
@@ -205,7 +196,6 @@ for(const [id,{file}] of Object.entries(demoManifest)){
     execFileSync('convert',[src,'-resize',bound+'x'+bound+'>','-strip','-quality','92','-define','webp:alpha-quality=100',dst])
   frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 
 // Three padded sprite atlases: worker frames remain anatomically registered.
 const motionDir='assets/movimento'
@@ -215,7 +205,6 @@ for(const id of ['motion_hammer','motion_pickcarry','motion_dust']){
    execFileSync('convert',[src,'-strip','-quality','90','-define','webp:alpha-quality=100',dst])
  frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 
 // Five original population atlases with four rows of registered poses.
 for(const id of ['pop_cidadao','pop_camponesa','pop_mercador','pop_artesao']){
@@ -224,7 +213,6 @@ for(const id of ['pop_cidadao','pop_camponesa','pop_mercador','pop_artesao']){
    execFileSync('convert',[src,'-strip','-quality','90','-define','webp:alpha-quality=100',dst])
  frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 
 // Original crownwork medallions, six player castles, and four material plates.
 const crownManifest=JSON.parse(fs.readFileSync('assets/coroa/manifest.json'))
@@ -235,7 +223,6 @@ for(const [id,{file}] of Object.entries(crownManifest)){
    execFileSync('convert',[src,'-strip','-quality',id.startsWith('citadel_')?'94':'92','-define','webp:alpha-quality=100',dst])
  frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 
 // Original fortress expansion: 48 modular palace/wall/tower/gate pieces,
 // six fog banks and 32 late-game buildings. Converted once, packed locally.
@@ -247,7 +234,6 @@ for(const [id,{file}] of Object.entries(fortressManifest)){
    execFileSync('convert',[src,'-strip','-quality',id.startsWith('fog_')?'84':'91','-define','webp:alpha-quality=100',dst])
  frames[id]='data:image/webp;base64,'+fs.readFileSync(dst).toString('base64')
 }
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 // Portões de pedra usados como ilustração da Muralha nos painéis (assets/muralhas guarda a coleção completa).
 for(let n=4;n<=10;n++){
  const id='portao_'+n,src='assets/muralhas/portao-'+n+'.png',dst='out/textures/'+id+'.webp'

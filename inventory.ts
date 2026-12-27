@@ -131,7 +131,7 @@ function itemAvailability(s,d:Item,i?:number){
   if(d.kind==='speed'||d.kind==='march'){
     const j=itemJobs(s,d).find(j=>j.id===i)
     if(!j)return no(d.kind==='march'?'Nenhuma marcha comum em andamento.':'Nenhuma fila compatível em andamento.')
-    max=Math.min(max,d.kind==='march'?1:Math.ceil((j.end-s.t)/(d.amount*1000)))
+    max=Math.min(max,d.kind==='march'?marchaLimite(s,j):Math.ceil((j.end-s.t)/(d.amount*1000)))
   }
   if(d.kind==='material')return no('Materiais são usados na Ferraria.')
   if(d.kind==='trofeu')return no('Troféus são trocados no Pavilhão de caça.')
@@ -214,7 +214,7 @@ function applyItem(s,id,n=1,i?,w=s,p?) {
       if(item.kind==='march'){
         j.travelDuration=travelDuration(j);j.motionFraction=marchProgress(j,s.t);j.motionAt=s.t
       }
-      j.end=s.t+Math.max(0,remain-(item.kind==='march'?Math.ceil(remain*.25):amount*n*1000))
+      j.end=s.t+Math.max(0,remain-(item.kind==='march'?marchaAcelerada(s,j,n).corta:amount*n*1000))
       advance(s,s.t,w)
       break
     }

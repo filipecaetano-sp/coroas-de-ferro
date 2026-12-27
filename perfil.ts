@@ -439,7 +439,7 @@ const ESTILO_RIVAL:Record<string,string>={mercador:'mercador',guardiao:'guardiao
 function brasaoDe(w:any,b:any){
   if(b===w||b.perfil)return (b.perfil||w.perfil)?.brasao||BRASAO_PADRAO
   if(b.publico)return b.publico.brasao
-  const i=w.bots.indexOf(b),[forma,divisao,simbolo,cor1,cor2]=BRASOES_RIVAIS[(i<0?0:i)%BRASOES_RIVAIS.length]
+  const i=Number.isInteger(b.seat)&&b.seat>=0?b.seat:w.bots.indexOf(b),[forma,divisao,simbolo,cor1,cor2]=BRASOES_RIVAIS[(i<0?0:i)%BRASOES_RIVAIS.length]
   return {forma,divisao,simbolo,cor1,cor2,ornamento:'nenhum',estandarte:['reto','cauda','ponta'][Math.max(0,i)%3]}
 }
 // O que outros podem ver: a ÚNICA fonte do que sai de um governador. Nunca inclui faixa etária, desbloqueios,

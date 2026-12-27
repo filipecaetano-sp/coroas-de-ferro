@@ -1,5 +1,13 @@
 # Build, assinatura e versão
 
+## Montagem da 0.72.0
+
+Em clone limpo, use `node build-win.cjs --loja` para incorporar as artes da Loja Real, preservando a codificação das demais imagens. A extração inclui os metadados de animação. Se outras artes mudarem, use a montagem completa. O empacotador só escreve o índice final de imagens depois de excluir as obsoletas.
+
+- HTML `6ef21a0db076adc913acff7c649a7c1c1f50a05f74f6d0c7130928d8f1f46de4`
+- Motor `3fb666cc496c960451348e9496b8b1adb25a013684fd4ac8798ee25086ebcea7`
+- No Windows com a chave oficial, para testar sem publicar, use `powershell -NoProfile -ExecutionPolicy Bypass -File build-win.ps1 -BuildApk -SkipBuild` na raiz atualizada.
+
 ## Ambiente
 Node 22.13+ (validado em 22.24.0), Python 3.12+ (validado em 3.13.18), ImageMagick com o comando `convert` (validado em 6.9.12-98).
 `requirements.txt` cobre navegador e APK; `requirements-arte.txt` só é preciso para refazer arte.

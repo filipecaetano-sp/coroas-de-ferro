@@ -25,13 +25,15 @@ function inventoryPanel(){
     '<div class="invTabs">'+tabs+'</div>'+
     (inventoryJob!==null?'<p class="invHint">Aceleradores compatíveis com a fila selecionada.</p>'+btn('Ver todos os itens',"inventoryJob=null;inventoryCategory='Todos';render()"):'')+
     '<div class="itemGrid">'+cards+'</div>'+
+    (inventoryJob===null?'':atalhosLoja(itemCatalog.filter(d=>['speed','march'].includes(d.kind)&&itemJobs(s,d).some(j=>j.id===inventoryJob)),'Fila'))+
     (!all.length?'<div class="invEmpty"><b>Nenhum item nesta categoria</b><p>Receba recompensas de missões e expedições ou veja o catálogo.</p>'+btn('Ver catálogo','inventoryOwned=false;inventoryJob=null;render()')+'</div>':'')+
-    '<div class="invReserve"><b>Presente diário</b><small>Próximo item: '+esc(itemsById[dailyItems[s.dailyStep%dailyItems.length]].name)+'</small>'+
+    '<div class="invReserve">'+inventoryIcon(itemsById[dailyItems[s.dailyStep%dailyItems.length]],"ic-res")+'<b>Presente diário</b><small>'+esc(itemsById[dailyItems[s.dailyStep%dailyItems.length]].name)+'</small>'+
     (s.dailyNext<=s.t?go('Receber item do dia',"cmd('dailyItem')"):'<small>Disponível em <span data-clock="'+s.dailyNext+'">'+secs(s.dailyNext-s.t)+'</span></small>')+'</div>'+
-    '<div class="invReserve"><b>Reserva de recursos</b><small>Excedentes do armazém são preservados aqui.</small>'+
+    '<div class="invReserve">'+portrait("item_supplies","ic-res")+'<b>Reserva de recursos</b>'+
     (sum(s.pending)?'<p>'+fmt(s.pending)+'</p>'+btn('Resgatar carga',"cmd('pending')"):'<small>Nenhuma carga pendente.</small>')+'</div>'+
-    '<div class="invReserve"><b>Ajuda do reino</b><small>Ajuda emergencial conforme estoque e reserva · a cada 6 h. Disponível agora: '+fmt(aidPlan(s))+(aidTroops(s)?' · '+aidTroops(s)+' soldados de infantaria':'')+'.</small>'+
-    (s.aid>s.t?'<small>Disponível em <span data-clock="'+s.aid+'">'+secs(s.aid-s.t)+'</span></small>':sum(aidPlan(s))||aidTroops(s)?go('Pedir ajuda',"cmd('aid')"):'<small>Seu reino possui recursos suficientes.</small>')+'</div>'
+    '<div class="invReserve">'+portrait("medal_alliance","ic-res")+'<b>Ajuda do reino · 6 h</b>'+
+    (sum(aidPlan(s))||aidTroops(s)?'<small>'+fmt(aidPlan(s))+(aidTroops(s)?' · '+aidTroops(s)+' soldados de infantaria':'')+'</small>':'')+
+    (s.aid>s.t?'<small>Disponível em <span data-clock="'+s.aid+'">'+secs(s.aid-s.t)+'</span></small>':sum(aidPlan(s))||aidTroops(s)?go('Pedir ajuda',"cmd('aid')"):'<small>Estoque suficiente</small>')+'</div>'
   ]
 }
 function itemTargetOptions(d,prefer){
@@ -65,7 +67,7 @@ function itemDetails(id,prefer=null){
         (d.kind==='teleport'&&['alvo','inicial'].includes(d.mode)?go('Escolher no mapa',"closeAll();toast('Toque em um terreno livre para mudar a cidade')"):
         go(d.kind==='chest'?'Abrir baú':d.kind==='gear'?'Guardar no arsenal':d.kind==='teleport'?'Mudar a cidade':'Usar item',"useSelectedItem('"+id+"')")):
         '<p class="invHint">'+(itemAvailability(s,d,selected).reason)+'</p>')+
-      btn('Voltar ao inventário','prev()')
+      (!itemCount(s,id)&&typeof atalhosLoja==='function'?atalhosLoja([d],'Inventário'):'')+btn('Voltar ao inventário','prev()')
     ]
   })
 }

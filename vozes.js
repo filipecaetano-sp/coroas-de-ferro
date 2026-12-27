@@ -175,10 +175,33 @@ const vozFala=t=>{const i=t.indexOf('|');return {humor:t.slice(0,i),texto:t.slic
 const vozMemo=new Map()
 function vozPensamentos(perfil){let l=vozMemo.get(perfil);if(!l){l=VOZ_PENSA.concat(VOZ_PERFIS[perfil].pensa).map((t,i)=>({...vozLe(t),id:(i<VOZ_PENSA.length?'p':perfil)+i}));vozMemo.set(perfil,l)}return l}
 const vozCena=(c,id)=>({id,tema:c[0],se:c[1],a:c[2],b:c[3].map(vozFala),c:c[4]||[],nao:c[5]||''})
+const vozMilitar=p=>['soldado','guarda','sentinela'].includes(p)
+// As cinco respostas seguem VOZ_HUMORES. Só companheiros de armas compartilham estas cenas.
+const VOZ_RONDA=[
+ ['seguranca','','Algo na estrada?', 'Ainda bem que está livre.|Vou conferir a curva.|Nada até a ponte.|Só poeira e meus espirros.|Nada à vista.'],
+ ['guerra','','A mão treme antes da luta?', 'Só até ver vocês ao lado.|Até hoje. E já vi muita batalha.|Respiro e firmo o escudo.|Até a espada bate os dentes.|Na primeira vez, sim.'],
+ ['saudade','','Do que sente mais falta em casa?', 'Dos meus filhos correndo até mim.|Do abraço da minha mãe.|Da mesa cheia no domingo.|Da sopa. A daqui quebra a colher.|Da voz do meu pai.'],
+ ['trabalho','','Primeira ronda?', 'Sim. Esperei meses por isso.|Sim. Se eu errar, me avise.|Já perdi a conta.|Com essas botas, sim.|É a primeira.'],
+ ['esperanca','','Depois da guerra, vai pra onde?', 'Pra casa. Vamos juntos até o rio.|Espero que todos possamos voltar.|Vou acompanhar os feridos.|Pra cama. Por uma semana.|Pra minha família.'],
+ ['orgulho','','Por que entrou na guarda?', 'Pra ver as crianças brincando em paz.|Minha vila não tinha muralha.|Alguém precisa vigiar o portão.|Pelo uniforme. Antes de saber o peso.|Meu irmão serviu aqui.'],
+ ['trabalho','treino','Como foi o treino?', 'A formação está melhorando.|Ainda abro a guarda no giro.|Falta acertar o passo.|Acertei o alvo do vizinho.|Melhor que ontem.'],
+ ['guerra','marcha','Pensa em quem está na estrada?', 'Vão voltar com histórias boas.|Espero que tenham água.|Vou deixar o posto pronto.|Tomara que tragam pão melhor.|Meu amigo foi com eles.'],
+ ['seguranca','feridos','Posso ajudar os feridos?', 'Fique com eles um pouco.|Veja se precisam de água.|Leve panos limpos.|Guarde minhas piadas pra depois.|Faça companhia.'],
+ ['vitoria','vitoria','Vamos brindar à vitória?', 'A todos que lutaram!|Depois de contar quem voltou.|Depois da rendição da guarda.|Se sobrou alguma coisa no barril!|Aos companheiros.'],
+ ['guerra','cerco','Quem cobre o portão?', 'Nós dois, lado a lado.|Eu. Fique por perto.|Minha fileira.|Eu, com os dois olhos abertos.|Eu cubro.'],
+ ['seguranca','fogo','E os moradores?', 'Vamos tirá-los daqui.|Confira se alguém ficou pra trás.|Abra caminho pra saída.|Hoje até eu corro depressa.|Vou buscá-los.'],
+ ['tristeza','derrota','Vai ficar aqui sozinho?', 'Sente comigo. Vamos lembrar dos nossos.|Não consigo parar de pensar neles.|Vou prestar minha homenagem.|Hoje não tenho piadas.|Se puder, fique.'],
+ ['seguranca','noite','Quer que eu assuma o posto?', 'Aceito. Amanhã retribuo.|Sim. Vigie a trilha.|Só quando der a hora.|Minhas pernas agradecem.|Mais um instante.']
+].map(([tema,se,a,r],i)=>vozCena([tema,se,[a],r.split('|').map((t,k)=>VOZ_HUMORES[k]+'|'+t)],'ronda'+i))
+function vozPesoMilitar(m){
+  if(m.id.startsWith('ronda'))return 16
+  if(['comercio','prosperidade','festa'].includes(m.tema))return 0
+  return ['seguranca','guerra','saudade','familia','vitoria','derrota','orgulho','esperanca'].includes(m.tema)?4:1
+}
 const VOZ_COMUNS=VOZ_CENAS.map((c,i)=>vozCena(c,'c'+i))
 // Cena de ofício só entre colegas; as comuns, entre quaisquer dois.
 function vozConversas(p1,p2){
-  const k=p1+'+'+p2;let l=vozMemo.get(k);if(!l){l=VOZ_COMUNS.filter(c=>c.nao!==p1&&c.nao!==p2);if(p1===p2)l=l.concat(VOZ_PERFIS[p1].cenas.map((c,i)=>vozCena(c,p1+'c'+i)));vozMemo.set(k,l)}return l
+  const k=p1+'+'+p2;let l=vozMemo.get(k);if(!l){l=VOZ_COMUNS.filter(c=>c.nao!==p1&&c.nao!==p2);if(vozMilitar(p1)&&vozMilitar(p2))l=l.concat(VOZ_RONDA);if(p1===p2)l=l.concat(VOZ_PERFIS[p1].cenas.map((c,i)=>vozCena(c,p1+'c'+i)));vozMemo.set(k,l)}return l
 }
 const VOZ_CONTRAI={de:{o:'do',a:'da'},em:{o:'no',a:'na'},a:{o:'ao',a:'à'}}
 // "o torneio" → "do torneio"; "minha mãe" → "da minha mãe".
@@ -225,7 +248,7 @@ function vozSorteia(l,ctx,mem,rnd,peso){
 const vozTom=(h,m)=>!m?1:h===m?3:.35
 function vozPensa(perfil,sexo,humor,ctx,rnd,mem){
   for(let i=0;i<6;i++){
-    const m=vozSorteia(vozPensamentos(perfil),ctx,mem,rnd,m=>vozTom(humor,m.humor));if(!m)return null
+    const m=vozSorteia(vozPensamentos(perfil),ctx,mem,rnd,m=>vozTom(humor,m.humor)*(vozMilitar(perfil)?vozPesoMilitar(m):1));if(!m)return null
     const texto=vozMonta(m.texto,sexo,vozLaco(ctx,rnd)(perfil,perfil));if(mem.textos.includes(texto))continue
     vozLembra(mem,m,[texto]);return {tema:m.tema,texto}
   }
@@ -234,13 +257,13 @@ function vozPensa(perfil,sexo,humor,ctx,rnd,mem){
 // a e b: {perfil,sexo,humor,nome}. A resposta segue o humor de quem responde; o fecho, quando há, é de quem perguntou.
 function vozConversa(a,b,ctx,rnd,mem){
   for(let i=0;i<6;i++){
-    const c=vozSorteia(vozConversas(a.perfil,b.perfil),ctx,mem,rnd,()=>1);if(!c)return null
+    const c=vozSorteia(vozConversas(a.perfil,b.perfil),ctx,mem,rnd,vozMilitar(a.perfil)||vozMilitar(b.perfil)?vozPesoMilitar:()=>1);if(!c)return null
     const laco=vozLaco(ctx,rnd),abre=vozMonta(c.a[Math.floor(rnd()*c.a.length)],a.sexo,laco(a.perfil,b.perfil))
     const r=c.b.find(x=>x.humor===b.humor)&&rnd()<.8?c.b.find(x=>x.humor===b.humor):c.b[Math.floor(rnd()*c.b.length)],responde=vozMonta(r.texto,b.sexo,laco(b.perfil,a.perfil))
     if(mem.textos.includes(abre+responde))continue
     const falas=[{quem:0,texto:abre},{quem:1,texto:responde}]
     if(c.c.length&&rnd()<.55)falas.push({quem:0,texto:vozMonta(c.c[Math.floor(rnd()*c.c.length)],a.sexo,laco(a.perfil,b.perfil))})
-    else if(rnd()<.22)falas.push({quem:0,texto:['Até mais, ','Fique bem, ','Bom trabalho, '][Math.floor(rnd()*3)]+b.nome+'.'})
+    else if(!c.id.startsWith("ronda")&&rnd()<.22)falas.push({quem:0,texto:['Até mais, ','Fique bem, ','Bom trabalho, '][Math.floor(rnd()*3)]+b.nome+'.'})
     vozLembra(mem,c,[abre+responde]);return {tema:c.tema,falas}
   }
   return null

@@ -107,6 +107,7 @@ function render() {
     html
   faixasRoladas(faixas)
   decorateVisualMenus()
+  orientaPainel(title)
   if($('#estimate')&&window.refreshMarch)window.refreshMarch()
   for(const b of aside.querySelectorAll('.catalog-filters button,.invTabs .invTab'))b.setAttribute('aria-pressed',String(b.classList.contains('active')))
 }
@@ -495,7 +496,9 @@ function iconControl(label,art,op,extra='',css='',caption=label){
 }
 function hud(){
   const q=quest(s),cur=inverse(cams[1][0],cams[1][1]),ready=activityReady(s),stock=sum(s.stock.map((v,i)=>collectable(s,i)))
-  const key=[cacaLiberada()?vigorLivre(s)+'.'+cacaProntas(s):'',s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).ativo,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
+  const tickVigor=document.querySelector?.('.vg-rec')
+  if(tickVigor){const v=vigorInfo(s);tickVigor.value=v.cheio?1:1-v.proximoMs/VIGOR.regeneraMs}
+  const key=[world?vigorLivre(s):'',cacaLiberada()?vigorLivre(s)+'.'+cacaProntas(s):'',s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).ativo,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
   if(key===lastHud){if(world)updateRealmCoordinates();updateJobMeters();return}
   lastHud=key
   focusId=s.skip?-1:s.pioneer?guidance[q]:[1,1,0,2,-1,-1,3,3][q]
@@ -505,7 +508,7 @@ function hud(){
     (s.perfil?.estilo?'<button class="estilo-selo" aria-label="Estilo de governo: '+esc(perfilItem('estilos',s.perfil.estilo).nome)+'" data-hint="Estilo de governo: '+esc(perfilItem('estilos',s.perfil.estilo).nome)+'" onclick="perfilUI()">'+estiloImg(s.perfil.estilo)+'<b>'+s.levels[0]+'</b></button>':'')+
     (escudo?'<button class="shield-chip" aria-label="Escudo da Paz · '+secs(escudo)+'" data-hint="Escudo da Paz · '+secs(escudo)+'" onclick="protecaoUI()">'+portrait('item_shield8','settlement-medal')+'<span>'+shortTime(escudo)+'</span></button>':newcomer(s,s.t)?'<button class="shield-chip" aria-label="Proteção de iniciante, até o castelo '+PVP.casteloMinimo+'" data-hint="Proteção de iniciante, até o castelo '+PVP.casteloMinimo+'" onclick="protecaoUI()">'+portrait('item_shield8','settlement-medal')+'</button>':''))
   const lv=lordLevel(s),piso=lordXPFor(lv),teto=lordXPFor(Math.min(LORD_MAX,lv+1)),xp=lv>=LORD_MAX?1:sat((s.lordXP-piso)/Math.max(1,teto-piso))
-  document.body.classList.toggle('com-vigor',cacaLiberada())
+  document.body.classList.toggle('com-vigor',!!world||cacaLiberada())
   setHud($('header'),
     '<button class="governor-hud" aria-label="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" title="Perfil do governante" data-hint="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" onclick="perfilUI()">'+avatarHtml(avatarDe(s),'governor-avatar')+'<span class="profile-level">'+lv+'</span><span class="xp-bar"><i style="width:'+Math.round(xp*100)+'%"></i></span></button>'+vigorHud()+
     s.r.map((v,i)=>iconControl(goods[i]+' '+v.toLocaleString('pt-BR'),materials[i],'resources()','<span class="resourceAmount">'+compactNumber(v)+'</span>','resource-hud',goods[i])).join('')+
@@ -522,7 +525,7 @@ function hud(){
       (marchas.length?iconControl('Marchas ativas','item_march25','marchasUI()',navCount(marchas.length),'marchas-medal'):'')+iconControl('Exército','medal_army','army()','','army-medal'))
   let right=world?
       '<button id="mini" onclick="provinciasUI()" aria-label="Províncias e coordenadas" title="Províncias e coordenadas" data-hint="Províncias e coordenadas"><i id="mini-current" style="left:'+reinoMiniNo(cur)[0]+'%;top:'+reinoMiniNo(cur)[1]*.654+'%"></i><b>'+cur.join(' · ')+'</b></button>'+
-      iconControl('Buscar no reino','medal_vigiar','buscaUI()','','busca-medal')+iconControl('Voltar ao meu castelo','medal_city','buscaCasa()')+(cacaLiberada()?iconControl('Pavilhão de caça','medal_caca','pavilhaoUI()',navCount(cacaProntas(s),true),'caca-medal'):'')+iconControl('Fortes e territórios','medal_target','landUI()')+iconControl('Capital Imperial','medal_crown','focusCapital()')+
+      iconControl('Buscar no reino','busca_lupa','buscaUI()','','busca-medal')+iconControl('Voltar ao meu castelo','medal_city','buscaCasa()')+(cacaLiberada()?iconControl('Pavilhão de caça','medal_caca','pavilhaoUI()',navCount(cacaProntas(s),true),'caca-medal'):'')+iconControl('Fortes e territórios','medal_target','landUI()')+iconControl('Capital Imperial','medal_crown','focusCapital()')+
       iconControl('Reino inteiro','medal_map','focusRealm()','','realm-overview')+
       '<div class="maptools realm-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>'
     :iconControl('Eventos','medal_event','activityUI()',navCount(ready,true),'eventsMenu')+
