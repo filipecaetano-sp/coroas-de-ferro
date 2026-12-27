@@ -190,7 +190,7 @@ const UNLOCKS=[
   {nivel:1,funcao:'Produz comida.'},
   {nivel:1,funcao:'Produz pedra.'},
   {nivel:3,funcao:'Produz ferro.'},
-  {nivel:3,funcao:'Libera pesquisas do reino.'},
+  {nivel:5,funcao:'Libera pesquisas do reino.'},
   {nivel:3,funcao:'Treina arqueiros.'},
   {nivel:4,funcao:'Treina a cavalaria.'},
   {nivel:6,funcao:'Constrói armas de cerco.'},

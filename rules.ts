@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-30.2'
+const RULES_VERSION='2026-12-30.3'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -82,10 +82,10 @@ const RULES=deepFreeze({
   // Reforço enviado por um jogador: cabe 300 × nível da Embaixada do aliado e fica 4 h (ou até ser recolhido).
   alianca:{reforcoPorEmbaixada:300,reforcoMs:14400000,criarCastelo:8,custo:[20000,20000,0,0],maxMembros:30,maxOficiais:4,trocaMs:3600000,historico:60},
   // Vigor: fôlego das expedições contra criaturas. Nada além de caçada e assalto a chefe o consome.
-  // Referência de gênero: barra de 100 pontos que se recompõe com o tempo e aceita poções acima do cheio.
+  // Referência de gênero: barra de 100 pontos que se recompõe com o tempo e não aceita poções acima do cheio.
   vigor:{
     maximo:100, regeneraMs:300000,   // 1 ponto a cada 5 min: de vazio a cheio em 8 h 20 min
-    teto:200,                        // poções podem passar do máximo até aqui; o tempo só repõe até o máximo
+    teto:200,                        // compatibilidade com excedente antigo
     pocaoPorDia:150,                 // pontos que se pode beber por dia, somando todas as poções
   },
   // Caçadas: criaturas que nascem no mapa, encontros com chefes e invasões. Valores próprios, ajustados por

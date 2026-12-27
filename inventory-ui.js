@@ -98,7 +98,8 @@ function maxItem(){const i=$('#itemQty');if(i){i.value=i.max;validateItemQty()}}
 async function useSelectedItem(id){
   const d=itemsById[id],i=$('#itemTarget')?Number($('#itemTarget').value):undefined,n=Number($('#itemQty')?.value||0)
   if(!Number.isSafeInteger(n)||n<1||n>itemUseLimit(d,i))return toast('Quantidade ou destino inválido: confira o limite')
-    // Itens raros, proteção e mudança de cidade pedem confirmação.
+  if(d.kind==='vigor')return vigorBeber(id,n)
+  // Itens raros, proteção e mudança de cidade pedem confirmação.
   if((['shield','teleport'].includes(d.kind)||['epic','legendary'].includes(d.rarity))&&!await perguntar({titulo:'Usar '+d.name+'?',texto:(n>1?n+' unidades serão consumidas. ':'')+d.description,ok:'Usar'}))return
   const origem=aside.querySelector('.itemDetailArt'),ponto=origem?fxCentro(origem):null
   if(await cmd('useItem',{item:id,i,n})){

@@ -24,11 +24,23 @@ const anda=(w,ms)=>{const t=w.t+ms;for(const b of w.bots)b.next=t+D;simulate(w,t
   // Somar não perde a fração do ponto que vinha.
   vigorSoma(w,3);assert.equal(vigorTotal(w),5);anda(w,MIN);assert.equal(vigorTotal(w),6)
   anda(w,30*H);assert.equal(vigorTotal(w),VIGOR.maximo,'o tempo nunca passa do máximo')
-  // Poções passam do máximo, até o teto e o limite do dia; o tempo não soma acima do máximo.
-  w.inventory.vigor50=9;faz(w,'useItem',{item:'vigor50',n:2});assert.equal(vigorTotal(w),200);assert.equal(w.inventory.vigor50,7)
-  assert.equal(erro(w,'useItem',{item:'vigor50',n:1}),'ITEM_TARGET');anda(w,3*H);assert.equal(vigorTotal(w),200)
-  w.vigor.n=100;assert.equal(vigorCabe(w),50,'limite diário de poções');faz(w,'useItem',{item:'vigor50',n:1});w.vigor.n=100
-  assert.equal(vigorCabe(w),0);anda(w,D);assert.equal(vigorCabe(w),100)
+  w.inventory.vigor50=9
+  const beber={item:'vigor50',n:1}
+  for(const n of [100,200]){
+    w.vigor.n=n;assert.equal(erro(w,'useItem',beber),'VIGOR_FULL')
+    anda(w,3*H);assert.equal(vigorTotal(w),n);assert.equal(w.inventory.vigor50,9)
+  }
+  w.vigor.n=90;w.vigor.t=w.t
+  assert.equal(erro(w,'useItem',beber),'VIGOR_REVIEW')
+  assert.equal(erro(w,'useItem',{...beber,perdaConfirmada:39}),'VIGOR_REVIEW')
+  assert.equal(erro(w,'useItem',{...beber,n:2}),'ITEM_TARGET')
+  faz(w,'useItem',{...beber,perdaConfirmada:40})
+  assert.equal(vigorTotal(w),100);assert.equal(w.inventory.vigor50,8)
+  assert.equal(erro(w,'useItem',{...beber,perdaConfirmada:40}),'VIGOR_FULL')
+  w.vigor.n=0;faz(w,'useItem',{...beber,n:2});w.vigor.n=0
+  assert.equal(vigorCabe(w),40)
+  faz(w,'useItem',{...beber,perdaConfirmada:10});assert.equal(vigorTotal(w),40)
+  assert.equal(vigorCabe(w),0);anda(w,D);w.vigor.n=0;w.vigor.t=w.t;assert.equal(vigorCabe(w),100)
   // Só caçada gasta vigor: coleta e acampamento não.
   const x=reino(12,[600,0,0,0]),v=vigorTotal(x),mato=findTargets(x,0,0,1)[0].p,campo=findTargets(x,4,1,1)[0].p
   faz(x,'march',{p:mato,a:[100,0,0,0],action:'gather'});faz(x,'march',{p:campo,a:[100,0,0,0],action:'attack'});anda(x,H);assert.equal(vigorTotal(x),v)

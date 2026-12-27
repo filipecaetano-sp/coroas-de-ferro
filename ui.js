@@ -193,6 +193,7 @@ const errors = {
   SEM_ALVO:'A criatura já não está aqui. O vigor não foi gasto.',
   NIVEL_ALTO:'Nível alto demais para o seu castelo.',
   VIGOR:'Vigor insuficiente. Espere ou beba uma poção.',
+  VIGOR_FULL:'Seu vigor já está cheio.',VIGOR_REVIEW:'O vigor mudou. Confira a recuperação novamente.',
   VIGOR_LIMIT:'A barra de vigor não comporta esta poção agora.',
   FORBIDDEN:'Acesso administrativo bloqueado.',
   ROYAL:'Nomeação indisponível: confirme o cargo, a elegibilidade e a fase do torneio.',

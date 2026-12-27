@@ -571,7 +571,7 @@ function act(s: State, type: string, payload: any, w = s) {
     case 'royalAppoint': royalOrder(w,s,i,p,n);break
     case 'capitalWithdraw': withdrawCapital(w,s);break
     case 'useItem':
-      applyItem(s,item,n,i,w,p)
+      applyItem(s,item,n,i,w,p,payload.perdaConfirmada)
       break
     case 'claimLord':
       claimLord(s)
