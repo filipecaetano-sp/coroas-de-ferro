@@ -51,14 +51,14 @@ let W,
       ? matchMedia('(prefers-reduced-motion: reduce)').matches
       : localStorage.low === '1',
   focusId = 1
-let graphicMode=['auto','high','medium','eco'].includes(localStorage.graphics)?localStorage.graphics:'auto',adaptiveDpr=2
+let graphicMode=['auto','ultra','high','medium','eco'].includes(localStorage.graphics)?localStorage.graphics:'auto',adaptiveDpr=2
 function graphicRatio(w,h){
-  const ratio=graphicMode==='high'?2:graphicMode==='medium'?1.5:graphicMode==='eco'?1.25:adaptiveDpr
-  const budget=graphicMode==='high'?2600000:graphicMode==='medium'?1300000:graphicMode==='eco'?950000:1650000
+  const ratio=graphicMode==='ultra'?2.5:graphicMode==='high'?2:graphicMode==='medium'?1.5:graphicMode==='eco'?1.25:adaptiveDpr
+  const budget=graphicMode==='ultra'?3400000:graphicMode==='high'?2600000:graphicMode==='medium'?1300000:graphicMode==='eco'?950000:1650000
   return Math.max(.75,Math.min(devicePixelRatio||1,ratio,Math.sqrt(budget/Math.max(1,w*h))))
 }
 function setGraphicMode(mode){
-  if(!['auto','high','medium','eco'].includes(mode))return
+  if(!['auto','ultra','high','medium','eco'].includes(mode))return
   graphicMode=mode;adaptiveDpr=2;vidaCorte=vidaAtraso=0;vidaEspera=120000;localStorage.graphics=mode;resize();render()
 }
 function resize() {

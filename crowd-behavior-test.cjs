@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(f,'utf8'),amb=read('ambience.js'),cut=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b))
 const context=vm.createContext({textures:new Map(),assert,structuredClone,console})
-vm.runInContext(read('core.js')+'\n'+`const vozAlguem=()=>{};let s=pioneerWorld(100000),W=1050,H=1575,z=1,world=0,time=0,low=false,cams=[[0,0,1]],villageRoutes=new Map(),populationRoutes=[],motionStats={};const mod1=n=>((n%1)+1)%1;const onCamera=(x,y,m)=>Math.abs(x-cams[0][0])<=W/(2*z)+m&&Math.abs(y-cams[0][1])<=H/(2*z)+m;`+
+vm.runInContext(read('core.js')+'\n'+`const vozAlguem=()=>{};let s=pioneerWorld(100000),W=1050,H=1575,z=1,world=0,time=0,low=false,graphicMode='auto',cams=[[0,0,1]],villageRoutes=new Map(),populationRoutes=[],motionStats={};const mod1=n=>((n%1)+1)%1;const onCamera=(x,y,m)=>Math.abs(x-cams[0][0])<=W/(2*z)+m&&Math.abs(y-cams[0][1])<=H/(2*z)+m;`+
 'const pathPoint=p=>parcelPoint(p[0],p[1],p[2]);let cartRoutes=[];'+cut(amb,'// The population is presentation-only','const night=')+cut(amb,'const populationArt=','function villageMotion()')+`
 function configure(l){
  s.levels=names.map((_,i)=>i>15?0:i===0?l:l===1?0:l<5?([1,4,5].includes(i)?1:0):Math.min(l,40))

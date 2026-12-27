@@ -77,6 +77,7 @@ for(const d of itemCatalog)Object.assign(d,{rarity:d.rarity||'common',empilha:tr
 // Origens legítimas (sem contar ferramentas administrativas), para auditoria e documentação.
 function itemOrigins(id:string){
   const o:string[]=[]
+  if(itemsById[id]?.kind==='trofeu')o.push('caçadas · '+itemsById[id].description.split('.')[0])
   if(id==='tpStart')o.push('início da conta')
   if(missionItems.includes(id))o.push('missões')
   if(dailyItems.includes(id))o.push('presente diário')
@@ -136,8 +137,9 @@ function itemAvailability(s,d:Item,i?:number){
   if(d.kind==='material')return no('Materiais são usados na Ferraria.')
   if(d.kind==='trofeu')return no('Troféus são trocados no Pavilhão de caça.')
   if(d.kind==='vigor'){
-    max=Math.min(max,Math.floor(vigorCabe(s)/d.amount))
-    reason=vigorTotal(s)+d.amount>VIGOR.teto?'O vigor não passa de '+VIGOR.teto+' pontos.':'O limite de poções de hoje, '+VIGOR.pocaoPorDia+' pontos, foi alcançado.'
+    max=Math.min(max,Math.ceil(vigorCabe(s)/d.amount))
+    if(vigorTotal(s)>=VIGOR.maximo)return no('Seu vigor já está cheio.','VIGOR_FULL')
+    reason='O limite de poções de hoje, '+VIGOR.pocaoPorDia+' pontos, foi alcançado.'
   }
   if(d.kind==='shield'){
     if(s.jobs.some(j=>(j.kind==='out'&&hostile(j.action))||j.kind==='hold'&&j.action==='rally'&&(j.rallyHost||!j.capital)))return no('Aguarde o término da invasão para ativar o escudo.')
@@ -190,7 +192,7 @@ const TELEPORT_WHY={MARCHES:'Recolha todas as marchas, coletas, reforços e cara
 // Carregamento real: horas da produção de base das próprias construções, sem VIP, bênção nem outro bônus passageiro.
 // Assim vale o mesmo, em tempo, no castelo 5 e no 35, e ligar um bônus antes de abrir não rende nada.
 function cargaRende(s,horas){return [0,1,2,3].map(k=>Math.floor(producers(s,k).reduce((n,i)=>n+unitRate(typeOf(i),s.levels[i]),0)*horas))}
-function applyItem(s,id,n=1,i?,w=s,p?) {
+function applyItem(s,id,n=1,i?,w=s,p?,perdaConfirmada?:number) {
   check(typeof id==='string'&&Object.hasOwn(itemsById,id),'INVALID')
   const item=itemsById[id],k=item.target,amount=item.amount||0
   check(Number.isSafeInteger(n)&&n>0&&n<=1000&&itemCount(s,id)>=n,'ITEM_EMPTY')
@@ -198,7 +200,13 @@ function applyItem(s,id,n=1,i?,w=s,p?) {
   check(n<=available.max,available.code||'ITEM_TARGET')
   // Apply changes to a cloned command candidate; failed validation never consumes items.
   switch(item.kind){
-    case 'vigor':vigorSoma(s,amount*n,true);break
+    case 'vigor':{
+      const ganho=Math.min(vigorCabe(s),amount*n)
+      check(ganho>0,'VIGOR_LIMIT')
+      check(ganho===amount*n||perdaConfirmada===amount*n-ganho,'VIGOR_REVIEW')
+      vigorSoma(s,ganho,true)
+      break
+    }
     case 'resource': {
       let d=zero();d[k]=amount*n
       credit(s,d,'Inventário: '+item.name)

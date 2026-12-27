@@ -3,7 +3,7 @@
 // quadro: nenhum objeto é criado por partícula. A quantidade segue a qualidade gráfica e cai sozinha se o aparelho atrasa.
 const VIDA={
   // fumaça: baforadas por chaminé · chamines: limite na tela · copas, folhas, luzes: limite na tela · brasas: por tocha
-  niveis:[{fumaca:0,chamines:0,copas:0,folhas:0,luzes:0,brasas:0,oficios:0},{fumaca:4,chamines:6,copas:5,folhas:5,luzes:6,brasas:1,oficios:3},{fumaca:6,chamines:10,copas:11,folhas:9,luzes:12,brasas:1,oficios:6}],
+  niveis:[{fumaca:0,chamines:0,copas:0,folhas:0,luzes:0,brasas:0,oficios:0},{fumaca:4,chamines:6,copas:5,folhas:5,luzes:6,brasas:1,oficios:3},{fumaca:6,chamines:10,copas:11,folhas:9,luzes:12,brasas:1,oficios:6},{fumaca:7,chamines:12,copas:15,folhas:14,luzes:16,brasas:2,oficios:8}],
   // Quem trabalha à vista em cada ofício: figura, ponto do lote (células) e lado.
   oficios:{1:['hammer',1.98,1.02],4:['pick',1.05,1.98],11:['hammer',1.30,1.96],7:['pick',1.30,1.98],5:['pop_camponesa',1.98,1.25],6:['pick',1.25,1.98]},
   // Ofício de cada um para as vozes da cidade.
@@ -23,9 +23,9 @@ function vidaNivel(){
   if(low||localStorage.fxr==='1'||graphicMode==='eco')return VIDA.niveis[0]
   if(graphicMode==='medium')return VIDA.niveis[1]
   if(graphicMode==='auto')return VIDA.niveis[Math.max(0,(townSlow>=10?1:2)-vidaCorte)]
-  return VIDA.niveis[2]
+  return VIDA.niveis[graphicMode==='ultra'?3:2]
 }
-const vento=()=>.75+.25*Math.sin(time/3100)+.14*Math.sin(time/1270)
+const vento=()=>.78+.23*Math.sin(time/3100)+.14*Math.sin(time/1270)+.22*Math.sin(time/15800)
 // Baforada com volume: lóbulos claros do lado da luz sobre lóbulos em sombra, sem contorno.
 const tufos=[]
 function tufo(n){

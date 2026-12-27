@@ -20,7 +20,7 @@ function vigorAcerta(s:any){
 }
 const vigorDia=(s:any)=>s.vigor?.dia?.d===periodDay(s.t)?s.vigor.dia.n:0
 // Quanto ainda dá para beber agora: respeita o teto da barra e o limite do dia.
-const vigorCabe=(s:any)=>Math.max(0,Math.min(VIGOR.teto-vigorTotal(s),VIGOR.pocaoPorDia-vigorDia(s)))
+const vigorCabe=(s:any)=>Math.max(0,Math.min(VIGOR.maximo-vigorTotal(s),VIGOR.pocaoPorDia-vigorDia(s)))
 function vigorSoma(s:any,pontos:number,pocao=false){
   check(Number.isSafeInteger(pontos)&&pontos>0,'INVALID')
   if(pocao)check(pontos<=vigorCabe(s),'VIGOR_LIMIT')

@@ -52,10 +52,10 @@ function visualGrao(tipo,x,y,r,a,gira=0){
 // Rastro da marcha: sai do meio da coluna e fica para trás. Quantidade segue o nível de animação do aparelho.
 function visualRastro(b,j,x,y,dx,dy){
   const tipos=VISUAL_TIPOS[visualVe(b).marcha];if(!tipos||z<.2)return
-  const n=low?0:animaNivel()>1?26:animaNivel()>0?15:7,q=Math.hypot(dx,dy*2)||1,ux=dx/q,uy=dy/q,brasa=tipos[0]==='brasa',brilho=tipos[0]==='estrela',ga=g.globalAlpha
+  const n=low||localStorage.fxr==='1'?0:graphicMode==='ultra'?32:animaNivel()>1?26:animaNivel()>0?15:7,q=Math.hypot(dx,dy*2)||1,ux=dx/q,uy=dy/q,brasa=tipos[0]==='brasa',brilho=tipos[0]==='estrela',ga=g.globalAlpha
   for(let i=0;i<n;i++){
-    const s_=animaSorte(j.id||1,i+40),q_=animaSorte(7,i),t=time/(2600+s_*1700)+s_*9,f=t%1,tras=-14+q_*96+f*70,lado=(s_-.5)*62+Math.sin(s_*40+f*5)*9,alto=brasa?6+f*46:46-f*46
-    visualGrao(tipos[i%tipos.length],x-ux*tras-uy*2*lado,y-uy*tras+ux*lado*.5-alto,(brasa?4.2:brilho?6.4:6)*(1-f*.3),Math.min(1,Math.sin(f*Math.PI)*1.5),brasa||brilho?0:f*6+s_*7)
+    const s_=animaSorte(j.id||1,i+40),q_=animaSorte(7,i),t=time/(2600+s_*1700)+s_*9,f=t%1,tras=-14+q_*96+f*70,lado=(s_-.5)*62+Math.sin(s_*40+f*5)*9+f*f*vento()*18,alto=brasa?6+f*46:46-f*46
+    visualGrao(tipos[i%tipos.length],x-ux*tras-uy*2*lado,y-uy*tras+ux*lado*.5-alto,(brasa?4.2:brilho?6.4:6)*(1-f*f*.65),Math.min(1,f*9)*(1-f*f),brasa||brilho?0:f*6+s_*7)
   }
   g.globalAlpha=ga
 }
@@ -156,7 +156,7 @@ function portaoVeste(atores){
 const PRACA_PONTO=[-2.25,.25,112]
 function pracaItem(){
   const id=visualVe(s).praca,arte=id&&perfilItem('pracas',id)?.arte,im=arte&&textures.get(arte);if(!im?.naturalWidth)return null
-  const [u,v,h]=PRACA_PONTO,[x,y]=parcelPoint(u,v,h),w=id==='fonte'?116:112,a=w*im.naturalHeight/im.naturalWidth,X=x-w/2,Y=y+w*.2-a
+  const [u,v,h]=PRACA_PONTO,[x,y]=parcelPoint(u,v,h),w=Math.min(id==='fonte'?116:112,135*im.naturalWidth/im.naturalHeight),a=w*im.naturalHeight/im.naturalWidth,X=x-w/2,Y=y+w*.2-a
   return {decor:'praca',art:arte,x,y:y+w*.2,w,h:a,prof:u+v+.4,ordem:y,caixa:[X,Y,X+w,Y+a],chave:arte,pinta(){g.drawImage(im,X,Y,w,a)}}
 }
 // ---------- estandarte vivo nos cartões ----------

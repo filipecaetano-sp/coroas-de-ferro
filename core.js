@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-30.2';
+const RULES_VERSION = '2026-12-30.3';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -3734,7 +3734,7 @@ const UNLOCKS = [
         funcao: 'Produz ferro.'
     },
     {
-        nivel: 3,
+        nivel: 5,
         funcao: 'Libera pesquisas do reino.'
     },
     {
@@ -4584,8 +4584,8 @@ function addType(nome, nivel, funcao) {
     return i;
 }
 const MERCADO = addType('Mercado', 5, 'Troca recursos e os envia a aliados.');
-const SALAO = addType('Salão de Guerra', 8, 'Organiza ataques conjuntos da aliança.');
-const FERRARIA = addType('Ferraria', 4, 'Forja e aprimora equipamentos.');
+const SALAO = addType('Salão de Guerra', 12, 'Organiza ataques conjuntos da aliança.');
+const FERRARIA = addType('Ferraria', 6, 'Forja e aprimora equipamentos.');
 const TAVERNA = addType('Taverna', 3, 'Oferece contratos diários.');
 const POCO = addType('Poço dos Desejos', 7, 'Concede desejos e oferendas.');
 const CIVIC_TYPES = [
@@ -5572,6 +5572,11 @@ const BALANCE = Object.freeze({
         30: .065,
         40: .04
     },
+    insumos: {
+        16: 0,
+        24: 1,
+        40: 1
+    },
     upkeep: [
         1,
         1,
@@ -5594,6 +5599,7 @@ const FATOR_CUSTO = Array.from({
 function levelCost(t, l) {
     const d = TABLES[TABLE_OF[t]], f = FATOR_CUSTO[l] ?? ramp(BALANCE.cost, l), n = (c)=>Math.round(d[c].v[l] * f);
     const livre = l === 1 && (t === 1 || t === 5);
+    const pedra = n('p'), troca = Math.floor(pedra * .10 * ramp(BALANCE.insumos, l));
     return {
         cost: livre ? [
             0,
@@ -5601,9 +5607,9 @@ function levelCost(t, l) {
             0,
             0
         ] : [
-            n('w'),
-            n('f'),
-            n('p'),
+            n('w') + 3 * troca,
+            n('f') + 6 * troca,
+            pedra - troca,
             n('m')
         ],
         sec: Math.max(2, Math.round(d.t.v[l] * (FATOR_TEMPO[l] ?? ramp(BALANCE.time, l)))),
@@ -10919,6 +10925,7 @@ for (const d of itemCatalog)Object.assign(d, {
 });
 function itemOrigins(id) {
     const o = [];
+    if (itemsById[id]?.kind === 'trofeu') o.push('caçadas · ' + itemsById[id].description.split('.')[0]);
     if (id === 'tpStart') o.push('início da conta');
     if (missionItems.includes(id)) o.push('missões');
     if (dailyItems.includes(id)) o.push('presente diário');
@@ -11005,8 +11012,9 @@ function itemAvailability(s, d, i) {
     if (d.kind === 'material') return no('Materiais são usados na Ferraria.');
     if (d.kind === 'trofeu') return no('Troféus são trocados no Pavilhão de caça.');
     if (d.kind === 'vigor') {
-        max = Math.min(max, Math.floor(vigorCabe(s) / d.amount));
-        reason = vigorTotal(s) + d.amount > VIGOR.teto ? 'O vigor não passa de ' + VIGOR.teto + ' pontos.' : 'O limite de poções de hoje, ' + VIGOR.pocaoPorDia + ' pontos, foi alcançado.';
+        max = Math.min(max, Math.ceil(vigorCabe(s) / d.amount));
+        if (vigorTotal(s) >= VIGOR.maximo) return no('Seu vigor já está cheio.', 'VIGOR_FULL');
+        reason = 'O limite de poções de hoje, ' + VIGOR.pocaoPorDia + ' pontos, foi alcançado.';
     }
     if (d.kind === 'shield') {
         if (s.jobs.some((j)=>j.kind === 'out' && hostile(j.action) || j.kind === 'hold' && j.action === 'rally' && (j.rallyHost || !j.capital))) return no('Aguarde o término da invasão para ativar o escudo.');
@@ -11077,7 +11085,7 @@ function cargaRende(s, horas) {
         3
     ].map((k)=>Math.floor(producers(s, k).reduce((n, i)=>n + unitRate(typeOf(i), s.levels[i]), 0) * horas));
 }
-function applyItem(s, id, n = 1, i, w = s, p) {
+function applyItem(s, id, n = 1, i, w = s, p, perdaConfirmada) {
     check(typeof id === 'string' && Object.hasOwn(itemsById, id), 'INVALID');
     const item = itemsById[id], k = item.target, amount = item.amount || 0;
     check(Number.isSafeInteger(n) && n > 0 && n <= 1000 && itemCount(s, id) >= n, 'ITEM_EMPTY');
@@ -11085,8 +11093,13 @@ function applyItem(s, id, n = 1, i, w = s, p) {
     check(n <= available.max, available.code || 'ITEM_TARGET');
     switch(item.kind){
         case 'vigor':
-            vigorSoma(s, amount * n, true);
-            break;
+            {
+                const ganho = Math.min(vigorCabe(s), amount * n);
+                check(ganho > 0, 'VIGOR_LIMIT');
+                check(ganho === amount * n || perdaConfirmada === amount * n - ganho, 'VIGOR_REVIEW');
+                vigorSoma(s, ganho, true);
+                break;
+            }
         case 'resource':
             {
                 let d = zero();
@@ -13150,6 +13163,16 @@ function adminOrder(w, payload) {
             b.tech[i] = n;
             detail = research[i] + ' → ' + n;
             break;
+        case 'vigor':
+            check(b.carteira?.ambiente !== 'producao', 'FORBIDDEN');
+            check(integer(n, vigorReserva(b), VIGOR.maximo), 'INVALID');
+            b.vigor = {
+                ...vigorRegistro(b),
+                n,
+                t: b.t
+            };
+            detail = 'Vigor de teste → ' + n;
+            break;
         case 'moedas':
             check(integer(n, -1000000, 1000000) && n !== 0, 'INVALID');
             carteiraIniciar(b);
@@ -13185,6 +13208,9 @@ function adminOverview(w, remote = false) {
         players: governors(w).map((b, i)=>({
                 id: i,
                 name: b.cityName || (i === 0 ? 'Valedouro' : remote && i === 1 ? 'Altamar' : rivals[i - 1] + ' · IA'),
+                vigor: vigorInfo(b),
+                producao: goods.map((_, k)=>rate(b, k)),
+                consumo: upkeepPerHour(b),
                 levels: b.levels.slice(),
                 resources: b.r.slice(),
                 pending: b.pending.slice(),
@@ -14819,7 +14845,7 @@ function vigorAcerta(s) {
     return s.vigor;
 }
 const vigorDia = (s)=>s.vigor?.dia?.d === periodDay(s.t) ? s.vigor.dia.n : 0;
-const vigorCabe = (s)=>Math.max(0, Math.min(VIGOR.teto - vigorTotal(s), VIGOR.pocaoPorDia - vigorDia(s)));
+const vigorCabe = (s)=>Math.max(0, Math.min(VIGOR.maximo - vigorTotal(s), VIGOR.pocaoPorDia - vigorDia(s)));
 function vigorSoma(s, pontos, pocao = false) {
     check(Number.isSafeInteger(pontos) && pontos > 0, 'INVALID');
     if (pocao) check(pontos <= vigorCabe(s), 'VIGOR_LIMIT');
@@ -18950,6 +18976,19 @@ function researchLimit(s, i) {
     if (i >= 3) return Math.min(10, Math.floor(l / (i === 5 ? 3 : 2)));
     return i === 0 ? l >= 5 ? 2 + Math.floor(Math.max(0, l - 10) / 5) : Math.min(1, l) : l;
 }
+function marcosCastelo(n) {
+    const estudos = (nivel)=>({
+            levels: {
+                0: nivel,
+                8: nivel >= UNLOCKS[8].nivel ? nivel : 0
+            }
+        });
+    const antes = estudos(n - 1), depois = estudos(n);
+    return [
+        ...ACADEMIA.filter((_, i)=>!researchLimit(antes, i) && researchLimit(depois, i) > 0).map((e)=>e.nome),
+        ...CACA_IDS.filter((e)=>Math.max(CACA.castelo, cacaEspecie(e).castelo) === n).map(cacaNome)
+    ];
+}
 function techPlan(s, i) {
     const rank = s.tech[i], preco = (c)=>estudoReduz(s, 'custoPesquisa', payable(s, c.map((v)=>Math.round(v))));
     if (i >= 16) {
@@ -19375,7 +19414,7 @@ function act(s, type, payload, w = s) {
             withdrawCapital(w, s);
             break;
         case 'useItem':
-            applyItem(s, item, n, i, w, p);
+            applyItem(s, item, n, i, w, p, payload.perdaConfirmada);
             break;
         case 'claimLord':
             claimLord(s);
@@ -27000,7 +27039,7 @@ const AJUDA = [
         texto: ()=>[
                 'Só as caçadas gastam vigor. Ele volta sozinho, 1 ponto a cada ' + VIGOR.regeneraMs / 60000 + ' minutos, até ' + VIGOR.maximo + ', mesmo com o jogo fechado.',
                 'O vigor fica reservado durante a marcha e só é gasto quando a luta acontece. Se o alvo sumir ou você voltar antes, ele não é cobrado.',
-                'Poções passam do limite, até ' + VIGOR.teto + ', com ' + VIGOR.pocaoPorDia + ' pontos por dia.'
+                'Poções recuperam até ' + VIGOR.maximo + ', com limite de ' + VIGOR.pocaoPorDia + ' pontos por dia.'
             ]
     },
     {

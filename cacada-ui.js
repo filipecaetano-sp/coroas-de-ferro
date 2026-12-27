@@ -20,14 +20,23 @@ function vigorPainel(){
       (v.reserva?'<small class="vg-nota">'+v.reserva+' em marcha: só é gasto se houver luta.</small>':'')+'</div></div>'+
     '<div class="stat-strip"><div><small>Próximo ponto</small><b>'+(v.cheio?'Cheio':'<span data-clock="'+(s.t+v.proximoMs)+'">'+secs(v.proximoMs)+'</span>')+'</b></div><div><small>Barra cheia</small><b>'+(v.cheio?'Agora':'<span data-clock="'+(s.t+v.cheioMs)+'">'+secs(v.cheioMs)+'</span>')+'</b></div><div><small>Poções hoje</small><b>'+v.bebido+' / '+v.porDia+'</b></div></div>'+
     '<h3 class="subheading">Recuperar agora</h3>'+
-    (tem.length?tem.map(d=>{const n=itemCount(s,d.id),cabe=Math.min(n,Math.floor(v.cabe/d.amount));return '<div class="mi-cartao">'+portrait('item_'+(d.art||d.id),'vg-item')+'<div class="mi-texto"><b>'+esc(d.name)+'</b><small>+'+d.amount+' de vigor · você tem '+n+'</small></div><div class="mi-acao">'+(cabe?'<button type="button" class="go" onclick="vigorBeber(\''+d.id+'\',1)">Beber</button>'+(cabe>1?'<button type="button" onclick="vigorBeber(\''+d.id+'\','+cabe+')">Beber '+cabe+'</button>':''):'<span class="mi-feito">'+(v.bebido+d.amount>v.porDia?'Limite do dia':'Não cabe')+'</span>')+'</div></div>'}).join(''):'<p class="cc-vazio">Nenhuma poção na mochila. Elas vêm das fontes abaixo.</p>')+
+    (tem.length?tem.map(d=>{const n=itemCount(s,d.id),cabe=Math.min(n,Math.ceil(v.cabe/d.amount));return '<div class="mi-cartao">'+portrait('item_'+(d.art||d.id),'vg-item')+'<div class="mi-texto"><b>'+esc(d.name)+'</b><small>+'+d.amount+' de vigor · você tem '+n+'</small></div><div class="mi-acao">'+(cabe?'<button type="button" class="go" onclick="vigorBeber(\''+d.id+'\',1)">Beber</button>'+(cabe>1?'<button type="button" onclick="vigorBeber(\''+d.id+'\','+cabe+')">Beber '+cabe+'</button>':''):'<span class="mi-feito">'+(v.cheio?'Seu vigor já está cheio.':'Limite do dia')+'</span>')+'</div></div>'}).join(''):'<p class="cc-vazio">Nenhuma poção na mochila. Elas vêm das fontes abaixo.</p>')+
     atalhosLoja(pocoes,'Poções na Loja Real')+
     '<details><summary>De onde vem o vigor</summary>'+
     '<ul class="vg-fontes"><li>Um ponto a cada '+VIGOR.regeneraMs/60000+' minutos, mesmo com o jogo fechado. De vazio a cheio em '+secs(VIGOR.maximo*VIGOR.regeneraMs)+'.</li><li>Contratos do dia e desafio da semana.</li><li>Metas da invasão orc.</li><li>Primeira vitória contra cada criatura.</li><li>Troca de presas no pavilhão.</li></ul>'+
-    '<small>O tempo repõe até '+VIGOR.maximo+'; poções podem levar a barra a '+VIGOR.teto+'. Coleta, ataques e defesa nunca gastam vigor.</small></details>'+
+    '<small>Poções e descanso recuperam até '+VIGOR.maximo+'. Coleta, ataques e defesa nunca gastam vigor.</small></details>'+
     go('Pavilhão de caça','pavilhaoUI()')+btn('Procurar criaturas',"buscaUI({categoria:'monstros'})")]
 }
-async function vigorBeber(id,n){if(await cmd('useItem',{item:id,n})){toast('Vigor restaurado · +'+itemsById[id].amount*n);tocar('pocao')}}
+async function vigorBeber(id,n){
+  const d=itemsById[id],a=itemAvailability(s,d)
+  if(!a.max)return toast(a.reason)
+  n=Math.min(a.max,n)
+  const ganho=Math.min(vigorCabe(s),d.amount*n),perda=d.amount*n-ganho
+  if(!await perguntar({titulo:d.name,texto:n+' un. · +'+ganho+' de vigor'+(perda?' · Você perderá '+perda+' pontos do efeito.':''),ok:perda?'Aceitar perda e beber':'Beber',perigo:!!perda}))return
+  if(await cmd('useItem',{item:id,n,perdaConfirmada:perda})){
+    toast('Vigor restaurado · +'+ganho);tocar('pocao')
+  }
+}
 
 // ---------- alvo ----------
 let cacaAlvoP=null,cacaPlano=null
