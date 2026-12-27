@@ -1,5 +1,15 @@
 # Progresso do plano mestre
 
+## Refinamento de mapa, marchas e inventário (27/12/2026, 0.72.0, versionCode 75)
+
+- O cache da cena atualiza o governante pelo assento estável. O brasão de uma cópia conserva a identidade. A chave do mapa inclui o desenho heráldico e o cosmético.
+- Cartão de marcha com destino localizável, efetivo, composição expansível e controles por ícone. O cartão é montado quando a chave muda. Cronômetro e barra continuam vivos. Aceleração unitária ou em lote no mesmo comando.
+- Acesso direto à ficha de compra, com preço e confirmação. O saldo continua no livro-razão. Pagamentos reais desligados.
+- Vigor no mapa inclusive antes de liberar a caça, recuperação e atalhos para poções. Fartura redistribuída pelas três primeiras vitórias regulares.
+- Inventário sem moldura metálica, atalhos compactos, lupa, seis pacotes e novos ícones. 18 ilustrações originais em 19 arquivos WebP, incluindo o tamanho pequeno da moeda. Foram substituídos 18 arquivos e acrescentada a lupa. As molduras de retrato foram preservadas.
+- Ajuda com 27 tópicos, busca por palavras sem acentos e atalhos nos cabeçalhos. Toque prolongado ou F1 e Alt+I no controle em foco. Diálogos para a guarda, sentinelas e soldados com respostas por personalidade.
+- [Capturas, testes, desempenho e simulação](TESTES_0.72.0.md).
+
 ## Busca, vozes da cidade, Moeda Real e Loja Real (2026-12-27, 0.71.0, versionCode 74)
 - **Busca do reino:** refeita para o celular: cinco grupos com medalhões próprios, faixa de nível, "Recomendados" pela força real, dificuldade em palavra e traços, filtros recolhidos e lista curta com "Mostrar mais". Tocar localiza;
   alvo que sumiu é conferido na hora e trocado com aviso. Favoritos, compartilhar e navegação continuam.

@@ -233,11 +233,11 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - Um rival que saqueou com sucesso não volta à mesma cidade por 3 dias (`RULES.ia.saciadoMs`). É decisão da IA, não regra contra pessoas.
 - Conquistar um ponto conta como batalha vencida nas tarefas e nos contratos, mesmo que a tropa fique nele colhendo.
 
-## Vigor (0.67.0; `RULES.vigor`, `vigor.ts`; números Coroas, estimados)
+## Vigor (0.72.0; `RULES.vigor`, `vigor.ts`; números Coroas, estimados)
 - Máximo 100; 1 ponto a cada 5 minutos, inclusive com o jogo fechado; de vazio a cheio em 8 h 20 min. O tempo repõe só até o máximo; poções vão até 200.
 - Só caçada e assalto a chefe usam vigor. Coleta, acampamento, ataque e defesa nunca.
 - Enviar a marcha **reserva** o custo; ele é **cobrado uma vez**, na luta. Alvo que sumiu, retirada no caminho e preparo cancelado soltam a reserva.
-- Poções de 10, 25, 50 e 100, com limite de 150 pontos por dia. Origem: contratos, desafio da semana, invasão, primeira vitória e troca de troféus. Nada é vendido.
+- Poções de 10, 25, 50 e 100, com limite de 150 pontos por dia. Origem: contratos, desafio da semana, invasão, primeira vitória e troca de troféus. A Loja Real oferece 25, 50 e 100 por Moedas Reais, com cotas.
 
 ## Caçadas (0.67.0, ajustadas na 0.68.0 e na 0.69.0; `RULES.cacadas`, `cacadas.ts`)
 | Inimigo | Castelo | Vigor | Níveis | Guarda |
@@ -264,6 +264,7 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - **Baixas (0.68.0):** 35% de quem cai tem ferimento leve e volta com a coluna; o resto vai para o hospital. Contra criatura comum ninguém morre enquanto houver leito; contra chefe morrem 3 em cada 100. Sem
   leito livre, o excedente morre. A prévia mostra mortos, feridos e leitos antes de enviar.
 - **Fartura do dia (0.68.0):** as duas primeiras vitórias do dia trazem cinco vezes os recursos, fora do limite de carga.
+- **Fartura:** as três primeiras vitórias do dia sobre criaturas e covis têm recursos triplicados e ignoram a carga.
 - **Prêmios:** recursos pelo nível e pelo vigor gasto (dentro da carga da tropa), troféu da facção, experiência, e até 6 achados por dia. Primeira vitória contra cada espécie paga uma vez.
 - **Saber de caçador:** 1, 10, 40, 120 e 300 vitórias contra a espécie abrem o bestiário e somam 1% de ataque contra ela por grau.
 
@@ -300,7 +301,7 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 
 ## Marcha em andamento (0.69.0; `marcha.ts`)
 - Tocar numa tropa no mapa mostra missão, origem, destino, composição, poder, carga, bônus e chegada. Marcha de outro reino mostra só o que a Torre de vigia já permitia.
-- **Acelerar:** um item de 25% encurta só o que falta, da posição em que a tropa está. Vem da mochila, da loja da aliança (créditos) ou do pavilhão (8 presas de lobo, até 4 por semana).
+- **Acelerar:** cada acelerador retira 25% do tempo ainda restante, até dez itens por comando, com previsão e limite pelo tempo restante. Há venda avulsa na Loja Real. O corte parte da posição em que a tropa está. Vem da mochila, da loja da aliança (créditos) ou do pavilhão (8 presas de lobo, até 4 por semana).
 - **Reforçar ataque:** o Estandarte de Guerra vale para o reino inteiro, na hora da luta, e não altera batalha já decidida; usar de novo soma tempo, não porcentagem.
 - **Recuar:** a tropa volta de onde está, com soldados e carga, no mesmo passo.
 - **Mudar destino:** coleta, acampamento, exploração e caçada aceitam outro ponto livre, a partir de onde a tropa está, com as exigências de uma marcha nova. Marcha contra outro reino não muda de rumo: quem defende

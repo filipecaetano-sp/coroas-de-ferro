@@ -1,10 +1,10 @@
 # Continuidade: como assumir o projeto
 
-Escrito em 2026-12-27, no fechamento da 0.71.0 (versionCode 74), para quem chega sem o histórico das conversas. Regras e mapa do código estão em `CLAUDE.md`; aqui está o que não se deduz lendo o código.
+Atualização de 27/12/2026, 0.72.0 (versionCode 75). A referência anterior é 0acae54. Leia [a validação com capturas](TESTES_0.72.0.md) antes de retomar o trabalho.
 
 ## Estado
-- Ramo `main` = 0.71.0, com a bateria inteira passando (`TESTES_0.71.0.md`). O ciclo novo parte dela.
-- **Nunca testado em Android real.** O dono do projeto vai testar num POCO X6 Pro; o que ele relatar vem antes de qualquer funcionalidade nova.
+- O desenvolvimento segue na main. Os relatos do POCO X6 Pro referem-se à versão anterior. A 0.72.0 foi exercitada em Chromium.
+- O HTML passou na comparação SHA-256. A assinatura no Actions parou por configuração ausente. Use o Windows com a chave oficial ou os segredos do workflow manual. Não substituir a chave.
 - Pagamentos reais desligados. O fluxo só existe em ensaio, no servidor local.
 - Não há servidor publicado: multiplayer, chat e perfil social entre contas funcionam só em `lab/`, na rede local.
 - Situação do APK e das chaves: `BUILD.md`, seção "Assinatura".

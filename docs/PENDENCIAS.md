@@ -1,4 +1,10 @@
-# Problemas conhecidos e pendências (0.71.0)
+# Problemas conhecidos e pendências (0.72.0)
+
+**Entrega da 0.72.0**
+- Assinatura oficial pendente. O laboratório GitHub não encontrou a configuração completa de APK_KEY_BASE64 e APK_KEY_PASSWORD. A chave local do Windows é a alternativa. Ver BUILD.md.
+- Confirmar no POCO X6 Pro a instalação sobre o jogo, o save real, o uso de memória e os gestos. Emulamos telas no navegador.
+- Continuar a revisão editorial dos menus secundários. Dicas genéricas ainda usam o rótulo do controle quando faltam metadados de efeito ou origem. As ilustrações existentes de poções, escudos e teleportes foram mantidas.
+- Medir o impacto da terceira vitória com Fartura sobre tropas com pouca carga. Ver TESTES_0.72.0.md.
 
 **Entrega da 0.71.0**
 - APK oficial: só pode ser assinado onde está a chave `048df817…430b` (o Windows do dono do projeto) ou no workflow com os segredos cadastrados. Conferir em Releases se a `v0.71.0` já saiu.

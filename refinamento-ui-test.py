@@ -51,6 +51,7 @@ with sync_playwright() as pl:
         item.click()
         assert j.ate("document.querySelector('.itemDetail')")
         tela('vigorUI()','vigor')
+    original=j.ev('marchaSel.id')
         j.p.locator('.lj-obter button').first.click()
         assert j.ate("document.querySelector('.lj-total')"),j.erros
         j.p.get_by_text('Voltar · Poções',exact=False).first.click()
@@ -64,3 +65,33 @@ with sync_playwright() as pl:
         j.fim()
         assert not j.erros,j.erros
         print(largura,'OK',flush=True)
+
+    # Partida descartável, saldo simulado. O atalho não pode gastar moedas ou usar o item.
+    loja=runpy.run_path('loja-ui-test.py')
+    j=loja['abrir'](pl)
+    j.ev("""async()=>{
+      switchMap(1)
+      outer:for(let x=10;x<30;x++)for(let y=-15;y<15;y++){
+        const p=[s.base[0]+x,s.base[1]+y]
+        if(tile(p).k>=0&&tile(p).k<4&&!pontoOcupado(s,p)&&nodeStock(s,p,s.t)>500){
+          if(await cmd('march',{p,a:[100,0,0,0],action:'gather'}))break outer
+        }
+      }
+      const j=s.jobs.find(x=>x.p)
+      marchaAbre(s,j);marchaAcelerarUI(j.id)
+    }""")
+    original=j.ev('marchaSel.id')
+    j.p.locator('.lj-obter button').first.click()
+    assert j.ate("document.querySelector('.lj-total')"),j.erros
+    assert j.ev("lojaSaldo()===3000 && !itemCount(s,'march25')")
+    j.p.locator('aside button.go',has_text='Comprar').click()
+    j.p.locator('.pergunta [data-sim]').click()
+    assert j.ate("itemCount(s,'march25')===1")
+    assert j.ate("!panel && document.querySelector('#cartaoMapa.ma-minha:not([hidden])')")
+    assert j.ev('marchaSel.id')==original
+    j.p.locator('#cartaoMapa .ma-ordem',has_text='Acelerar').click()
+    assert j.ate("document.querySelector('.ma-conta')")
+    assert j.ev("lojaSaldo()===3000-LOJA_POR_ID['item:march25'].preco && itemCount(s,'march25')===1")
+    j.fim()
+    assert not j.erros,j.erros
+    print('Compra confirmada e retorno à marcha OK')
