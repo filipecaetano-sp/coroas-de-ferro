@@ -53,7 +53,18 @@ function marchaAcoes(w:any,s:any,j:any){
   }
 }
 // Aceleração: quanto falta agora e quanto faltará depois. A mesma conta de applyItem.
-const marchaAcelerada=(s:any,j:any)=>{const falta=Math.max(0,j.end-s.t),corta=Math.ceil(falta*.25);return {falta,corta,depois:falta-corta,chega:s.t+falta-corta}}
+// Cada selo atua sobre o restante, com o mesmo arredondamento do uso unitário.
+function marchaAcelerada(s:any,j:any,n=1){
+  const falta=Math.max(0,j.end-s.t)
+  let depois=falta
+  for(let i=0;i<n&&depois;i++)depois-=Math.ceil(depois*itemsById.march25.amount/100)
+  return {falta,corta:falta-depois,depois,chega:s.t+depois}
+}
+function marchaLimite(s:any,j:any){
+  let n=1
+  while(n<10&&marchaAcelerada(s,j,n).depois>1000)n++
+  return n
+}
 // O bônus de ataque é do reino inteiro e vale na hora da luta, não na do envio.
 function marchaEstandarte(s:any,j:any){
   const ate=Math.max(s.t,s.buffs?.ataque||0),dura=itemsById.buffAtk1.amount!*1000

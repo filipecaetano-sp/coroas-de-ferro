@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-30.1';
+const RULES_VERSION = '2026-12-30.2';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -668,8 +668,8 @@ const RULES = deepFreeze({
             .1
         ],
         fartura: {
-            vitorias: 2,
-            fator: 5
+            vitorias: 3,
+            fator: 3
         },
         trofeuPorVigor: .13,
         achadoPorVigor: 3,
@@ -11000,7 +11000,7 @@ function itemAvailability(s, d, i) {
     if (d.kind === 'speed' || d.kind === 'march') {
         const j = itemJobs(s, d).find((j)=>j.id === i);
         if (!j) return no(d.kind === 'march' ? 'Nenhuma marcha comum em andamento.' : 'Nenhuma fila compatível em andamento.');
-        max = Math.min(max, d.kind === 'march' ? 1 : Math.ceil((j.end - s.t) / (d.amount * 1000)));
+        max = Math.min(max, d.kind === 'march' ? marchaLimite(s, j) : Math.ceil((j.end - s.t) / (d.amount * 1000)));
     }
     if (d.kind === 'material') return no('Materiais são usados na Ferraria.');
     if (d.kind === 'trofeu') return no('Troféus são trocados no Pavilhão de caça.');
@@ -11109,7 +11109,7 @@ function applyItem(s, id, n = 1, i, w = s, p) {
                     j.motionFraction = marchProgress(j, s.t);
                     j.motionAt = s.t;
                 }
-                j.end = s.t + Math.max(0, remain - (item.kind === 'march' ? Math.ceil(remain * .25) : amount * n * 1000));
+                j.end = s.t + Math.max(0, remain - (item.kind === 'march' ? marchaAcelerada(s, j, n).corta : amount * n * 1000));
                 advance(s, s.t, w);
                 break;
             }
@@ -14413,15 +14413,22 @@ function marchaAcoes(w, s, j) {
         conjunta
     };
 }
-const marchaAcelerada = (s, j)=>{
-    const falta = Math.max(0, j.end - s.t), corta = Math.ceil(falta * .25);
+function marchaAcelerada(s, j, n = 1) {
+    const falta = Math.max(0, j.end - s.t);
+    let depois = falta;
+    for(let i = 0; i < n && depois; i++)depois -= Math.ceil(depois * itemsById.march25.amount / 100);
     return {
         falta,
-        corta,
-        depois: falta - corta,
-        chega: s.t + falta - corta
+        corta: falta - depois,
+        depois,
+        chega: s.t + depois
     };
-};
+}
+function marchaLimite(s, j) {
+    let n = 1;
+    while(n < 10 && marchaAcelerada(s, j, n).depois > 1000)n++;
+    return n;
+}
 function marchaEstandarte(s, j) {
     const ate = Math.max(s.t, s.buffs?.ataque || 0), dura = itemsById.buffAtk1.amount * 1000;
     return {
@@ -22948,7 +22955,7 @@ const ESTILO_RIVAL = {
 function brasaoDe(w, b) {
     if (b === w || b.perfil) return (b.perfil || w.perfil)?.brasao || BRASAO_PADRAO;
     if (b.publico) return b.publico.brasao;
-    const i = w.bots.indexOf(b), [forma, divisao, simbolo, cor1, cor2] = BRASOES_RIVAIS[(i < 0 ? 0 : i) % BRASOES_RIVAIS.length];
+    const i = Number.isInteger(b.seat) && b.seat >= 0 ? b.seat : w.bots.indexOf(b), [forma, divisao, simbolo, cor1, cor2] = BRASOES_RIVAIS[(i < 0 ? 0 : i) % BRASOES_RIVAIS.length];
     return {
         forma,
         divisao,
@@ -26776,6 +26783,126 @@ function resumoAusencia(antes, depois) {
 }
 const AJUDA = [
     {
+        id: "inicio",
+        titulo: "Primeiros passos",
+        arte: "medal_city",
+        ir: "missoes",
+        acao: "Ver jornada",
+        texto: ()=>[
+                "Siga os objetivos de Sir Aldric. Recolha a produção e confira os requisitos antes de ampliar o castelo."
+            ]
+    },
+    {
+        id: "economia",
+        titulo: "Economia",
+        arte: "medal_collect",
+        ir: "recursos",
+        acao: "Ver produção",
+        texto: ()=>[
+                "Compare produção e consumo das tropas antes de treinar. O excedente dos itens vai para a reserva da mochila. Confira o estoque antes de pedir ajuda emergencial."
+            ]
+    },
+    {
+        id: "combate",
+        titulo: "Combate",
+        arte: "medal_target",
+        ir: "mapa",
+        acao: "Ver mapa",
+        texto: ()=>[
+                "Confira a previsão, as perdas e os leitos livres. Atacar outro reino pode encerrar sua proteção. Leia o aviso da ordem antes de partir."
+            ]
+    },
+    {
+        id: "hospital",
+        titulo: "Hospital",
+        arte: "item_heal3600",
+        ir: "hospital",
+        acao: "Ver hospital",
+        texto: ()=>[
+                "Confira os leitos antes de sair. Feridos precisam de cura para voltar à tropa. Confira o custo e o prazo antes de iniciar."
+            ]
+    },
+    {
+        id: "equipamento",
+        titulo: "Equipamentos",
+        arte: "item_armor",
+        ir: "forja",
+        acao: "Abrir Ferraria",
+        texto: ()=>[
+                "Guarde as peças da mochila no arsenal. Na Ferraria, confira os atributos e equipe a peça no comandante."
+            ]
+    },
+    {
+        id: "vip",
+        titulo: "VIP",
+        arte: "medal_crown",
+        ir: "vip",
+        acao: "Ver benefícios",
+        texto: ()=>[
+                "Os pontos definem seu nível. Confira o prazo ativo e a janela de conclusão grátis. O botão aparece nas filas elegíveis quando resta pouco tempo."
+            ]
+    },
+    {
+        id: "eventos",
+        titulo: "Eventos",
+        arte: "medal_event",
+        ir: "eventos",
+        acao: "Ver eventos",
+        texto: ()=>[
+                "Confira o prazo e as metas de cada evento. Resgate os prêmios disponíveis antes da virada do ciclo."
+            ]
+    },
+    {
+        id: "loja",
+        titulo: "Loja Real",
+        arte: "loja_cesta",
+        ir: "loja",
+        acao: "Visitar loja",
+        texto: ()=>[
+                "Selecione o produto, confira quantidade, saldo final e cotas antes de confirmar. Abrir uma oferta não faz uma compra. Pagamentos reais estão desligados."
+            ]
+    },
+    {
+        id: "moeda",
+        titulo: "Moeda Real",
+        arte: "moeda_real",
+        ir: "loja:recompensas",
+        acao: "Ver recompensas",
+        texto: ()=>[
+                "Resgate moedas em conquistas e eventos elegíveis. Elas não podem ser transferidas. Consulte os lançamentos no extrato da carteira."
+            ]
+    },
+    {
+        id: "cosmeticos",
+        titulo: "Cosméticos",
+        arte: "medal_crown",
+        ir: "perfil",
+        acao: "Ver perfil",
+        texto: ()=>[
+                "Retrato, moldura e brasão identificam seu reino. Teste a prévia antes de equipar. Aparências não aumentam o poder militar."
+            ]
+    },
+    {
+        id: "seguranca",
+        titulo: "Segurança",
+        arte: "item_shield8",
+        ir: "perfil",
+        acao: "Ver perfil",
+        texto: ()=>[
+                "Não compartilhe dados pessoais no chat. Use bloqueio e denúncia em caso de abuso. Exporte a partida nos ajustes antes de trocar de aparelho. Desinstalar apaga os dados locais."
+            ]
+    },
+    {
+        id: "faq",
+        titulo: "Perguntas frequentes",
+        arte: "busca_lupa",
+        ir: "mochila",
+        acao: "Ver mochila",
+        texto: ()=>[
+                "Sumiu uma carga? Confira a reserva. Sem vigor? Aguarde a recuperação ou consulte os contratos. Um acelerador não aparece? Confira o tipo da fila e o saldo do item."
+            ]
+    },
+    {
         id: 'recursos',
         titulo: 'Recursos',
         arte: 'item_supplies',
@@ -26790,7 +26917,7 @@ const AJUDA = [
     },
     {
         id: 'construcoes',
-        titulo: 'Construções',
+        titulo: 'Castelo e construções',
         arte: 'medal_build',
         ir: 'construir',
         acao: 'Abrir construções',
@@ -26816,7 +26943,7 @@ const AJUDA = [
     },
     {
         id: 'tropas',
-        titulo: 'Tropas e hospital',
+        titulo: 'Exército e hospital',
         arte: 'medal_army',
         ir: 'treinar',
         acao: 'Treinar',
@@ -26843,7 +26970,7 @@ const AJUDA = [
     {
         id: 'busca',
         titulo: 'Busca do reino',
-        arte: 'medal_vigiar',
+        arte: 'busca_lupa',
         ir: 'busca',
         acao: 'Abrir busca',
         texto: ()=>[
@@ -26925,7 +27052,7 @@ const AJUDA = [
     },
     {
         id: 'inventario',
-        titulo: 'Mochila e correio',
+        titulo: 'Inventário e correio',
         arte: 'medal_bag',
         ir: 'mochila',
         acao: 'Abrir mochila',

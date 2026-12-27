@@ -70,3 +70,17 @@ const perto=(a,b,e=.02)=>assert.ok(distance(a,b)<=e,a+' × '+b)
   const w=novo(),i=allianceStore.findIndex(x=>x.id==='march25');assert.equal(i,allianceStore.length-1,'oferta nova entra no fim: a lista de compras é por posição');assert.ok(CACA.loja.some(x=>x.id==='march25'))
 }
 console.log('Marchas: aceleração sem salto nem consumo dobrado, retirada da posição real, mudança de destino em reta e ordens só do dono OK')
+// Aceleração em lote equivale ao uso sequencial sem avançar o relógio.
+{
+  const w=novo(),p=recurso(w).at(-1)
+  ok(w,'march',{p,a:[500,0,0,0],action:'gather'})
+  const seqW=structuredClone(w),j=w.jobs.find(j=>j.p),prevista=marchaAcelerada(w,j,3)
+  const payload={item:'march25',i:j.id,n:3}
+  ok(w,'useItem',payload)
+  for(let k=0;k<3;k++)ok(seqW,'useItem',{...payload,n:1})
+  const atual=w.jobs.find(x=>x.id===j.id)
+  assert.equal(atual.end,prevista.chega)
+  assert.equal(atual.end,seqW.jobs.find(x=>x.id===j.id).end)
+  assert.equal(w.inventory.march25,2)
+  assert.ok(valid(w))
+}

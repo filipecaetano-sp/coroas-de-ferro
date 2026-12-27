@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-30.1'
+const RULES_VERSION='2026-12-30.2'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -151,7 +151,7 @@ const RULES=deepFreeze({
     recursos:[5,2], partilha:[.36,.36,.18,.1],
     // Fartura: as primeiras vitórias do dia trazem despojo multiplicado. Paga a marcha que a caçada tira da coleta de quem
     // joga pouco, sem render mais a quem caça o dia inteiro.
-    fartura:{vitorias:2,fator:5},
+    fartura:{vitorias:3,fator:3},
     trofeuPorVigor:.13, achadoPorVigor:3, achadosPorDia:6,  // achado: 3% por ponto de vigor, no máximo 6 por dia
     achados:[{ate:9,itens:['speed300','wood500','food500','xp20','mat1']},{ate:19,itens:['speed300','wood500','xp20','mat2','mat1','food500']},
       {ate:29,itens:['build900','xp20','mat2','mat1','xp100','xp20']},{ate:40,itens:['build900','mat3','xp100','mat2','xp100','mat2']}],

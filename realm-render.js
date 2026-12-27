@@ -37,7 +37,7 @@ function realmContentSignature(){
   realmContentState=s;realmContentVersion=s.v;realmContentTime=s.t;realmDevEpoch=devMapEpoch
   realmContentKey=[
     devMapEpoch,s.cityName,brasaoChave(brasaoDe(s,s)),s.base,typeof peerName==='undefined'?'':peerName,s.region.clan,capitalWarOpen(s),s.cup.owner,
-    ...governors(s).map(b=>[b.base,b.region.clan,b.region.shield>s.t,b.levels[0],b.estates.lands.map(d=>d.p.join('_')).join('-')]),
+    ...governors(s).map(b=>[b.seat,brasaoChave(brasaoDe(s,b)),visualVe(b).estandarte,b.base,b.region.clan,b.region.shield>s.t,b.levels[0],b.estates.lands.map(d=>d.p.join('_')).join('-')]),
     ...Object.keys(s.used).filter(k=>s.used[k]>s.t).sort(),'c',typeof cacaAssina==='function'?cacaAssina():'',casteloAssina(),'v',...Object.keys(s.veins||{}).filter(k=>nodeStock(s,k.split(',').map(Number),s.t)<50).sort()
   ].join('|')
   return realmContentKey

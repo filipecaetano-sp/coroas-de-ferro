@@ -6,7 +6,7 @@ const lojaSaldo=()=>s.carteira?.saldo||0
 const moedaHtml=(n,cls='')=>'<span class="mr '+cls+'">'+portrait('moeda_real_p','')+'<b>'+Number(n).toLocaleString('pt-BR')+'</b></span>'
 const lojaSeloRaridade=r=>'<em class="lj-raro r-'+r+'">'+LOJA_RARIDADES[r]+'</em>'
 const lojaNomeItem=id=>itemsById[id]?.name||id
-const lojaArte=p=>p.item?'item_'+p.item:p.arte
+const lojaArte=p=>p.item?'item_'+(itemsById[p.item]?.art||p.item):p.arte
 const lojaNome=p=>p.item?lojaNomeItem(p.item):p.nome
 // Molduras aparecem em volta do retrato do próprio jogador; o resto, pela arte do produto.
 const lojaFigura=(p,cls='')=>p.grupo==='molduras'?avatarHtml({...avatarDe(s),moldura:p.id.split(':').at(-1)},'lj-mold '+cls):portrait(lojaArte(p),cls)
@@ -63,7 +63,7 @@ function cosmeticoPrevia(grupo,id){
   if(grupo==='simbolos')return '<div class="lj-previa">'+brasaoImg({...s.perfil.brasao,simbolo:id},'lj-brasao',240)+'</div>'
   return '<div class="lj-previa">'+portrait(x.arte,'lj-arte')+'</div>'
 }
-function lojaProduto(id){
+function lojaProduto(id,origem=""){
   const p=LOJA_POR_ID[id];if(!p)return
   lojaQtd=1
   show(()=>{
@@ -80,7 +80,7 @@ function lojaProduto(id){
       (meu&&p.unico?cosmeticoBotao(grupo,cid):
         (cabe.max>1?'<div class="ct-passo"><button type="button" class="peca" aria-label="Menos" '+(lojaQtd<2?'disabled ':'')+'onclick="lojaQtd--;render()">−</button><b>'+lojaQtd+'<small>até '+cabe.max+' agora</small></b><button type="button" class="peca" aria-label="Mais" '+(lojaQtd>=cabe.max?'disabled ':'')+'onclick="lojaQtd++;render()">+</button></div>':'')+
         '<div class="lj-total"><span>Total'+(p.oferta&&cheio>preco?'<small>Avulsos: '+(cheio*lojaQtd).toLocaleString('pt-BR')+'</small>':'')+'</span>'+moedaHtml(total,falta>0?'falta':'')+'</div>'+
-        (cabe.max<1?'<p class="erro">'+esc(cabe.motivo)+'</p>':falta>0?'<p class="erro">Faltam '+lojaMoedas(falta)+'.</p>'+btn('Como conseguir Moedas Reais',"lojaCategoria('recompensas')"):go('Comprar',"lojaComprar('"+p.id+"')")))]
+        (cabe.max<1?'<p class="erro">'+esc(cabe.motivo)+'</p>':falta>0?'<p class="erro">Faltam '+lojaMoedas(falta)+'.</p>'+btn('Como conseguir Moedas Reais',"lojaCategoria('recompensas')"):go('Comprar',"lojaComprar('"+p.id+"')")))+(origem?btn('Voltar · '+esc(origem),'prev()'):'')]
   })
 }
 const cosmeticoBotao=(grupo,id)=>{const usa=cosmeticoEmUso(grupo,id),fixo=['molduras','retratos','simbolos'].includes(grupo);return usa?(fixo?'<button type="button" class="go" disabled>Em uso</button>':btn('Desequipar',"cosmeticoUsar('"+grupo+"','')")):go('Equipar',"cosmeticoUsar('"+grupo+"','"+id+"')")}
@@ -200,4 +200,11 @@ function guardaRoupaUI(grupo){
 function guardaRoupaVer(grupo,id){
   show(()=>{const x=perfilCatalogo(s,grupo).find(x=>x.id===id);return [x.nome,cosmeticoPrevia(grupo,id)+'<div class="lj-ficha"><em class="lj-raro">'+LOJA_GRUPOS[grupo][1]+'</em>'+(x.merito?'<em class="lj-raro r-imperial">Mérito</em>':'')+'<p>'+esc(lojaCosmetico(grupo,id)?.descricao||x.requisito||'')+'</p></div>'+
     (cosmeticoCena(grupo)?btn(cosmeticoCena(grupo)==='cidade'?'Ver na minha cidade':'Ver no mapa',"visualTesta('"+grupo+"','"+id+"')"):'')+(x.liberado?cosmeticoBotao(grupo,id):'<p class="erro">'+esc(x.requisito)+'</p>')]})
+}
+
+// A pilha de painéis mantém a fila ou a marcha original, inclusive após a compra.
+function atalhosLoja(itens,origem){
+  const disponiveis=LOJA_PRODUTOS.filter(p=>p.item&&itens.some(d=>d.id===p.item))
+  if(!disponiveis.length)return '<small>Sem venda avulsa. Consulte as recompensas e o inventário.</small>'
+  return '<div class="lj-obter">'+disponiveis.map(p=>btn(lojaFigura(p)+'<span>Obter · '+esc(lojaNome(p))+'</span>'+moedaHtml(lojaPreco(s,p).preco),"lojaProduto('"+p.id+"','"+origem+"')")).join('')+'</div>'
 }

@@ -124,7 +124,7 @@ async function protecaoConfirmar(acao){
 function ajudaUI(id){
   const a=id&&ajudaTema(id)
   if(a)return show(()=>[a.titulo,'<div class="aj-fala">'+aldricImg('neutra')+'<div>'+a.texto().map(t=>'<p>'+esc(t)+'</p>').join('')+'</div></div>'+go(a.acao,"irPara('"+a.ir+"')")+btn('Todos os assuntos','ajudaUI()')])
-  show(()=>['Central de ajuda','<p>Escolha um assunto. Os números mostrados são os das regras do jogo.</p><div class="aj-grade">'+AJUDA.map(t=>'<button type="button" class="peca" onclick="ajudaUI(\''+t.id+'\')">'+portrait(t.arte,'')+'<span>'+esc(t.titulo)+'</span></button>').join('')+'</div>'+(s.story?btn('Livro do reinado','livroUI()'):'')])
+  show(()=>['Central de ajuda','<input class="aj-busca" type="search" data-rascunho aria-label="Buscar na ajuda" placeholder="Buscar assunto ou palavra" oninput="ajudaFiltra(this.value)"><small id="aj-vazia" hidden>Nenhum assunto encontrado.</small><div class="aj-grade">'+AJUDA.map(t=>'<button type="button" class="peca" onclick="ajudaUI(\''+t.id+'\')">'+portrait(t.arte,'')+'<span>'+esc(t.titulo)+'</span></button>').join('')+'</div>'+(s.story?btn('Livro do reinado','livroUI()'):'')])
 }
 function livroUI(){
   show(()=>{
@@ -170,3 +170,14 @@ function retornoMostrar(){
 }
 function retornoFala(r){const l=r.ataques?STORY.retorno.ataque:r.ausencia>172800000?STORY.retorno.longa:STORY.retorno.curta;return l[Math.floor(s.t/86400000)%l.length]}
 function retornoIr(destino){document.querySelector('#retorno')?.remove();irPara(destino)}
+function ajudaFiltra(texto){
+  const limpa=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  const termos=limpa(texto).trim().split(/\s+/)
+  let n=0
+  aside.querySelectorAll('.aj-grade button').forEach((b,i)=>{
+    const a=AJUDA[i],t=limpa([a.titulo,...a.texto()].join(' '))
+    b.hidden=!termos.every(k=>t.includes(k))
+    if(!b.hidden)n++
+  })
+  $('#aj-vazia').hidden=!!n
+}

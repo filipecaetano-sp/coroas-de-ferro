@@ -82,7 +82,7 @@ const casteloVivo=()=>typeof cacaViva==='function'&&cacaViva()&&!!animaDados.pan
 // Chamado pela pintura do reino: com a vida ligada, só a sombra fica no chão e o castelo passa à camada viva.
 function casteloNoMapa(gov,id,x,y,w){
   const l=gov.levels[0],e=casteloEstado(gov),grau=casteloGrau(e)
-  if(casteloVivo()&&z>=.16){const m=casteloMoldura(l),h=w*m.h/m.w;ground(x,y,w);casteloPintados.push({gov,l,x,y,w,h,me:gov===s});return h}
+  if(casteloVivo()&&z>=.16){const m=casteloMoldura(l),h=w*m.h/m.w;ground(x,y,w);casteloPintados.push({gov,seat:gov===s?-1:seatOf(gov),l,x,y,w,h,me:gov===s});return h}
   ground(x,y,w);const h=grau?(()=>{const c=casteloVivoTela(l,grau,-1,Math.min(256,w*z*dpr)),h=w*c.height/c.width;g.drawImage(c,x-w/2,y-h,w,h);renderedArt.add(id);return h})():stamp(id,x,y,w)
   mapaEstandarte(gov,x-w*.52,y+2,w*(gov===s?.60:.74));if(gov.region.shield>s.t)peaceDome(x,y,w,h);return h
 }
@@ -93,6 +93,10 @@ function castelosVivos(t,lista,vista){
   const [cx,cy]=cams[1],rx=W/2/z,ry=H/2/z
   for(const c of [...lista].sort((a,b)=>a.y-b.y)){
     if(Math.abs(c.x-cx)>rx+c.w||c.y<cy-ry-40||c.y>cy+ry+c.h+30)continue
+    // A cena sobrevive à substituição do mundo por um recibo ou snapshot.
+    const atual=c.me?s:s.bots.find(b=>b.seat===c.seat) || s.bots[c.seat]
+    if(!atual||!same(atual.base,c.gov.base))continue
+    c.gov=atual
     c.m??=casteloMoldura(c.l);c.sem??=(c.gov.base[0]*31+c.gov.base[1]*17)%997
     casteloCena(c,t,vista)
   }
