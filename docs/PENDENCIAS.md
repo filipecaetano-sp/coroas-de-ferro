@@ -89,4 +89,5 @@
 - **Moeda sobrando:** quem compra todo o limite todo mês junta mais moeda do que há para gastar em cerca de três meses, porque as cotas seguram o que dá avanço. A tela avisa antes da compra.
 - Preços, cotas e ganhos são estimativas próprias, conferidas com jogadores simulados, não com pessoas.
 - Os balões dos moradores foram lidos por amostra; ninguém leu as mais de 28 mil falas distintas uma a uma.
+- A tropa do perfil casual que compra tudo variou de +8% a +53% sobre o gratuito nas simulações: vigiar com jogadores reais (`BALANCEAMENTO.md`).
 - As aparências foram vistas e medidas só em Chromium.

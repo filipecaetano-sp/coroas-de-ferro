@@ -5,9 +5,9 @@ Node 22.13+ (validado em 22.24.0), Python 3.12+ (validado em 3.13.18), ImageMagi
 `requirements.txt` cobre navegador e APK; `requirements-arte.txt` só é preciso para refazer arte.
 
 ## Montagem
-- `bash build.sh` gera tudo a partir de `assets/`. Referência da 0.70.0:
-  - `Coroas-de-Ferro.html` `bdaa771d7ce0ac8d1d04e4afb90e9378f504616adb3c56cc23aa3a2c12564def` (60.676.957 bytes)
-  - `core.js` `626cf668d25ea0d78890eb3ac056f9656faf52a9b6f1cbf380be6e9cb7abaa9c`
+- `bash build.sh` gera tudo a partir de `assets/`. Referência da 0.71.0:
+  - `Coroas-de-Ferro.html` `aeed1733b4a672ef407a251165ef57c853819a54ab34fcee96b2a2549c19179c` (63.584.420 bytes)
+  - `core.js` `226fb592d970444e5d60dc69798b85de28c6fd1bbab84e8e530c92eb9bd81ece`
 - Outra versão do ImageMagick pode codificar as imagens com bytes diferentes; o jogo é o mesmo, a soma não.
 - Windows: `node build-win.cjs` reaproveita as texturas do HTML versionado e chega à mesma soma. Alterou arte: `--pack`, com o
   ImageMagick antes de `System32` no PATH (o `convert.exe` do Windows é outro programa).

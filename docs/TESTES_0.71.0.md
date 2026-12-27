@@ -35,7 +35,35 @@ Executado em 27/12/2026, em Linux com Chromium sem placa de vídeo. **Nenhum tes
 - Compra de pacote por quem declarou de 13 a 17 anos era aceita no ensaio; agora é recusada.
 
 ## Desempenho
-Medição contra a 0.70.0 em andamento.
+`ferramentas/desempenho.py 4` (processador freado 4×), 393×850 a 2,75×, castelo 25, `QUALIDADE=medium`, versões alternadas, sem outro processo pesado. A máquina estava mais lenta que na medição da 0.70.0: compare só dentro da tabela.
+
+| Cidade, dois pares de rodadas | 0.70.0 | 0.71.0 |
+|---|---|---|
+| Abertura | 1,68 · 1,69 s | 1,70 · 1,74 s |
+| Parado, quadros/s (limite 30) | 28,4 · 29,3 | 30,0 · 28,9 |
+| Parado, desenho por quadro | 6,3 · 5,9 ms | 5,6 · 5,9 ms |
+| Arraste, quadros/s | 44,4 · 42,3 | 42,3 · 45,0 |
+| Zoom contínuo, quadros/s | 43,7 · 38,7 | 40,0 · 42,6 |
+| Memória após coleta | 519 · 529 MB | 521 · 523 MB |
+
+| Mapa, dois pares de rodadas | 0.70.0 | 0.71.0 |
+|---|---|---|
+| Parado, quadros/s | 29,6 · 29,6 | 16,5 · 28,4 |
+| Parado, desenho por quadro | 10,0 · 8,5 ms | 15,8 · 11,2 ms |
+| Arraste, quadros/s | 10,3 · 15,1 | 11,7 · 13,3 |
+| Zoom contínuo, quadros/s | 26,2 · 25,0 | 21,9 · 23,5 |
+| Memória da página no mapa | 683 · 680 MB | 689 · 704 MB |
+| Depois de 16 idas e voltas | 695 · 694 MB | 702 · 716 MB |
+
+- **Cidade:** sem diferença, já com os balões dos moradores ligados. Cada balão é pintado uma vez e depois só carimbado (menos de 0,5 ms por quadro no teste).
+- **Mapa parado:** a primeira tabela sugeria piora. Repetido só esse trecho, com três rodadas alternadas e doze janelas de 2,5 s por versão, o desenho por quadro deu **12,6 ms na 0.70.0 e 12,3 ms na 0.71.0**: era variação da máquina.
+- **Memória:** de 6 a 24 MB a mais no mapa (até 3,5%), sem crescer nas idas e voltas.
+- **Saltos de tempo:** 30 dias, um ano e dez anos levam o mesmo nas duas versões (dez anos: 6,4 e 6,7 s na 0.70.0; 6,7 e 5,9 s na 0.71.0, em tempo de processador). `time-test.js` estourou o limite de 4 s enquanto simulações ocupavam a
+  máquina, também com o motor da 0.70.0, e passou com ela livre. A asserção não mudou.
+
+| Pacote | 0.70.0 | 0.71.0 |
+|---|---|---|
+| HTML | 60.676.957 bytes | 63.584.420 bytes (+4,8%) |
 
 ## Não executado
 - Aparelho Android (toque, bateria, memória, atualização sobre a versão instalada), APK e build no Windows.
