@@ -36,6 +36,9 @@ O Android só atualiza o app se o certificado for o mesmo. Existem três identid
 | `f7e4d9e955fa7b3277b58b609ba363f38e7b29987177a366f59ffd3e02e492cf` | 0.33.0–0.60.0 anteriores; chave não localizada |
 | `d83bca8c6c8b4d23231386ffad46e94674b7d6869c89f5a0e74565f757b9d7c5` | 0.11.1–0.32.0 |
 
+- **Chave temporária, fora da linha oficial:** os APKs de teste da 0.69.0 e da 0.70.0 entregues em conversa em 2026-12-27 têm o certificado `08c86144cddb7d36aff6e80ae3a4a7b58a94d426bee01d76612a6c0ceb2caef1`. Nunca foram publicados no
+  Releases. O Android recusa instalar o APK oficial (`048d…`) por cima deles: é preciso exportar a partida em Ajustes, conferir que o arquivo foi salvo, remover o app de teste, instalar o oficial e importar. Quem tem a 0.60.0, 0.61.0 ou 0.62.0 do
+  Releases atualiza direto.
 - Troca decidida em 2026-12-25: quem tem um APK `f7e4…` instalado precisa desinstalá-lo, o que apaga o progresso salvo no
   aparelho. Para levar a partida: Ajustes → Exportar partida antes, Importar partida depois.
 - A chave atual fica fora do repositório, em `%LOCALAPPDATA%\Coroas-de-Ferro-Signing`
@@ -45,7 +48,8 @@ O Android só atualiza o app se o certificado for o mesmo. Existem três identid
 
 ## GitHub Actions
 `android-apk.yml` agora é só manual. Antes, cada push em `main` gerava um APK e, sem segredos, criava chave temporária. Para usá-lo,
-os segredos `APK_KEY_BASE64` e `APK_KEY_PASSWORD` precisam conter a chave atual. Ainda não foi executado depois da mudança.
+os segredos `APK_KEY_BASE64` e `APK_KEY_PASSWORD` precisam conter a chave atual. Executado em 25 e 27/12/2026: montou o jogo e parou na
+assinatura porque os segredos não existem no repositório. Ele guarda o APK como artefato por um dia; não publica no Releases.
 
 ## Nova versão
 1. `cache.js` (`GAME_BUILD`), `android/AndroidManifest.xml` (`versionCode` + 1 e `versionName`), `package.json` e `expansion-art-test.cjs`.

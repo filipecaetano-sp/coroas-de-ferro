@@ -12,7 +12,8 @@
 - **Pagamentos:** fluxo completo só em ensaio, no servidor local: pedido, comprovante assinado, confirmação, entrega, reembolso, conciliação e livro permanente. **Nenhuma cobrança real; no aparelho não há botão de compra.**
 - **Corrigido:** partida com um contador, contrato do dia, poço ou mercado estragado ficava irrecuperável; busto do Rei Fundador parecia flutuar; teste aleatório de comandos terminava sem falhar mesmo quando achava erro.
 - Regras `2026-12-30.1` (os números de `rules.ts` não mudaram; os da loja têm versão própria em `LOJA_VERSAO`). Save: `schema` 3, campos novos opcionais (`SAVES.md`).
-- Preços, conteúdos e o que falta para cobrar: `LOJA_REAL.md`. Simulações: `BALANCEAMENTO.md`. Testes: `TESTES_0.71.0.md`. Não testado: aparelho real, pagamento verdadeiro, multiplayer online. APK não gerado.
+- Preços, conteúdos e o que falta para cobrar: `LOJA_REAL.md`. Simulações: `BALANCEAMENTO.md`. Testes: `TESTES_0.71.0.md`. Não testado: aparelho real, pagamento verdadeiro, multiplayer online.
+- Fechamento: integrada à `main`, com guia de passagem em `CONTINUIDADE.md`. Situação do APK oficial em `PENDENCIAS.md`.
 
 ## Imersão, cidade viva, som, VIP e refinamento (2026-12-27, 0.70.0, versionCode 73)
 - **VIP:** GRÁTIS de 2, 3, 4, 5, 7, 9, 11, 14, 17 e 20 min; vale para obra, estudo, treino e agora cura (treino e cura pedem ativação). Curva de pontos nova, sem rebaixar ninguém, com duas fontes gratuitas a mais. Partir lotes não

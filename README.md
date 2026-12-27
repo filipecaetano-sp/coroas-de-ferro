@@ -4,6 +4,7 @@ MMORTS medieval isométrico em um único arquivo HTML, embalado em APK (WebView)
 no servidor local (`lab/`).
 
 - **Montar:** `bash build.sh` (Windows: `node build-win.cjs`). **Testar:** `bash ferramentas/testar.sh motor`.
+- **Assumindo o projeto agora:** `AGENTS.md` e `docs/CONTINUIDADE.md`.
 - **Regras de trabalho, comandos e índice dos documentos:** `CLAUDE.md`.
 - **APK, assinatura e versão:** `docs/BUILD.md`.
 

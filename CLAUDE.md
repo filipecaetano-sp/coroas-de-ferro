@@ -71,7 +71,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Simulador de jogador casual, ativo e intensivo (1 a 180 dias) | `ferramentas/progressao.js` |
 | Conselhos de Sir Aldric | `conselheiro.ts` (o que dizer e quando: fases, acontecimentos, histórico, `CONSELHO_RITMO`), balão e retrato em `story-ui.js`; pálpebra em `ferramentas/arte-piscar.py` |
 | Sons | `sons.js` (mesa, prioridade, distância, laços e cenas), `sons-dados.js` (gerado), `assets/sons/montar.py` + `catalogo.json` (licença de cada arquivo) |
-| Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js`; paisagem por setor em `setores.js` (gerada por `geography-plan.cjs`, `roads-plan.cjs`) |
+| Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js`; paisagem por setor lida por `setores.js` (dados gerados por `geography-plan.cjs`, `roads-plan.cjs`) |
 | Acampamentos e fortes: distância mínima | `RULES.reino.acampamentos`, `acampamentoSobra`/`forteSobra` em `catalog.ts`; `fortesSepara` em `war.ts` |
 | Profundidade no mapa (quem passa por trás some) | `mapaSolido`, `mapaPisa`, `mapaAtras` em `realm-render.js` |
 | Dimensões do reino, dez províncias, sedes e marcos | `RULES.reino`; `provincias.ts` (regras), `provincias-ui.js`; geração do terreno em `ferramentas/provincias.cjs` |
@@ -114,6 +114,6 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 - Administração sem senha só no modo local de desenvolvimento (`DEV_TOOLS`, `COROAS_DEV_ADMIN=1`).
 
 ## Documentos
-Consultar só o do assunto. `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
+Consultar só o do assunto. `docs/CONTINUIDADE.md` (para quem assume o projeto) · `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
 (multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.71.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

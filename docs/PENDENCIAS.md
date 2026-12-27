@@ -1,8 +1,12 @@
 # Problemas conhecidos e pendências (0.71.0)
 
+**Entrega da 0.71.0**
+- APK oficial: só pode ser assinado onde está a chave `048df817…430b` (o Windows do dono do projeto) ou no workflow com os segredos cadastrados. Conferir em Releases se a `v0.71.0` já saiu.
+- APKs de teste da 0.69.0 e da 0.70.0 têm outro certificado; o oficial não instala por cima deles (`BUILD.md`, "Assinatura").
+
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
-- `build-win.ps1` e o workflow foram ajustados nesta migração, mas não executados no Windows nem no GitHub.
+- O workflow do GitHub monta o jogo, mas não assina: faltam os segredos da chave (`BUILD.md`).
 - `build.sh` (com ImageMagick) não foi executado no Windows; aqui a montagem usa `build-win.cjs`.
 
 **Problemas conhecidos**
