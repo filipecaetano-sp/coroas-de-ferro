@@ -14,6 +14,7 @@ const job=(w,kind,dur=7200000)=>{const j={id:++w.id,start:w.t,end:w.t+dur,kind,q
 // Situação em que o item tem o que fazer. Devolve os dados extras do comando.
 function preparar(w,d){
   switch(d.kind){
+    case 'vigor':w.vigor={n:0,t:w.t};return {}
     case 'speed':return {i:job(w,d.job||'build').id}
     case 'march':{const j={id:++w.id,start:w.t,end:w.t+100000,kind:'out',q:'Lia',p:first.slice(),a:[1,0,0,0],cost:zero(),action:'gather'};w.jobs.push(j);return {i:j.id}}
     case 'xp':return {i:0}

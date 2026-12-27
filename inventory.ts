@@ -77,6 +77,7 @@ for(const d of itemCatalog)Object.assign(d,{rarity:d.rarity||'common',empilha:tr
 // Origens legítimas (sem contar ferramentas administrativas), para auditoria e documentação.
 function itemOrigins(id:string){
   const o:string[]=[]
+  if(itemsById[id]?.kind==='trofeu')o.push('caçadas · '+itemsById[id].description.split('.')[0])
   if(id==='tpStart')o.push('início da conta')
   if(missionItems.includes(id))o.push('missões')
   if(dailyItems.includes(id))o.push('presente diário')

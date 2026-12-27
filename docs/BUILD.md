@@ -1,5 +1,11 @@
 # Build, assinatura e versão
 
+## Teste 0.73.0
+
+Android 76. Em clone limpo, `node build-win.cjs --loja --no-tests`. O HTML reproduzido no Actions tem SHA-256 `cf7ed895eb31c187d11291216e97827b9cda09fabec10356b4905a643b82ea19`.
+Certificado v2 de teste `de36efbfdceaa58af0364e4ea39cd548db0734b0b43d8d2cddbd7dc23089643b`. A chave não faz parte do projeto. A identidade oficial não foi alterada.
+O APK de teste não atualiza a instalação com certificado diferente. Exporte e guarde a partida fora do aplicativo antes de desinstalar.
+
 ## Montagem da 0.72.0
 
 Em clone limpo, use `node build-win.cjs --loja` para incorporar as artes da Loja Real, preservando a codificação das demais imagens. A extração inclui os metadados de animação. Se outras artes mudarem, use a montagem completa. O empacotador só escreve o índice final de imagens depois de excluir as obsoletas.

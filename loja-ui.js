@@ -21,7 +21,7 @@ function lojaUI(cat=''){
   if(cat)return lojaCategoria(cat)
   show(()=>['Loja Real',lojaCabeca()+
     '<div class="lj-cats">'+LOJA_CATEGORIAS.map(c=>{const n=c.id==='recompensas'?lojaAvisos(s):0;return '<button type="button" class="peca lj-cat" onclick="lojaCategoria(\''+c.id+'\')">'+(c.arte.startsWith('moldura_')?avatarHtml({...avatarDe(s),moldura:c.arte.slice(8)},'lj-mold'):portrait(c.arte,''))+'<span>'+c.nome+'</span>'+(n?navCount(n,true):'')+'</button>'}).join('')+'</div>'+
-    '<p class="nota">Moeda Real é rara: vem de conquistas, de poucos eventos e dos Pacotes Reais. Tudo que a jornada exige continua disponível sem ela. Não pode ser trocada nem enviada a outro reino.</p>'])
+    '<details><summary>Como conseguir Moeda Real</summary><p class="nota">Moeda Real é rara: vem de conquistas, de poucos eventos e dos Pacotes Reais. Tudo que a jornada exige continua disponível sem ela. Não pode ser trocada nem enviada a outro reino.</p></details>'])
 }
 const LOJA_NOTAS={molduras:'Molduras não dão poder. As de mérito, no guarda-roupa, só se conquistam jogando.',governante:'Aparência do governante no perfil, no chat e nas classificações.',cosmeticos:'Rastros e chegadas das suas marchas no mapa, vistos por quem estiver olhando.',
   castelo:'Fogo, portão e monumento da sua cidade.',estandartes:'Símbolos novos para o brasão e estandartes vivos.',ofertas:'Sempre abertas e sem contagem regressiva. O desconto é sobre a soma dos preços avulsos desta mesma loja.',
@@ -61,7 +61,7 @@ function cosmeticoPrevia(grupo,id){
   if(grupo==='retratos')return '<div class="lj-previa">'+retratoMoldura(x.arte,s.perfil.moldura,'lj-grande')+'</div>'
   if(['cores_titulo','fundos','estandartes_vivos'].includes(grupo))return '<div class="lj-previa larga">'+perfilCartao({...p,titulo:p.titulo||'Título honorífico',visual:{...p.visual,[LOJA_CAMPO[grupo]]:id}},governorArt(s))+'</div>'
   if(grupo==='simbolos')return '<div class="lj-previa">'+brasaoImg({...s.perfil.brasao,simbolo:id},'lj-brasao',240)+'</div>'
-  return '<div class="lj-previa">'+portrait(x.arte,'lj-arte')+'</div>'
+  return '<div class="lj-previa'+(!fxReduzido()&&['epica','lendaria','imperial'].includes(x.raridade)?' realce':'')+'">'+portrait(x.arte,'lj-arte')+'</div>'
 }
 function lojaProduto(id,origem=""){
   const p=LOJA_POR_ID[id];if(!p)return

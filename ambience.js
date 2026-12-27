@@ -18,7 +18,14 @@ function realTime() {
 function workFraction(j) {
   return sat((realTime() - j.start) / Math.max(1, j.end - j.start))
 }
+let climaTeste=null
+function labClima(luz,chuva){
+  if(!gateway.adminAllowed())return
+  climaTeste=luz===null?null:{luz,chuva,ate:performance.now()+60000}
+  closeAll()
+}
 function phaseLight() {
+  if(climaTeste&&performance.now()<climaTeste.ate)return climaTeste.luz
   if (low || !cinematicLight) return 0
   // Visual cycle only. Starts at daylight; no impact on production.
   let t = (((time - sceneBirth) % 260000) + 260000) % 260000
@@ -298,7 +305,8 @@ function crowdVisible(route){
 }
 function crowdBudget(eco,zoom){
   // Mobile-friendly hard ceilings plus less detail in overview/reduced mode.
-  return eco?16:zoom<.5?26:zoom<.85?38:54
+  const teto=zoom<.5?26:zoom<.85?38:54
+  return eco||graphicMode==='eco'?16:Math.round(teto*(graphicMode==='ultra'?1.25:graphicMode==='medium'?.75:1))
 }
 function populateVillage(actors,clock=time){
   const count=residentCount(s.levels[0]),routes=populationRoutes
@@ -446,6 +454,8 @@ function drawBursts() {
 }
 
 function rainAmount() {
+  if(climaTeste&&performance.now()<climaTeste.ate)return climaTeste.chuva
+  if(graphicMode==='eco'||localStorage.fxr==='1')return 0
   if (low || !weatherEnabled) return 0
   const q = (((time - sceneBirth) % 210000) + 210000) % 210000
   return Math.min(sat((q - 155000) / 8000), sat((195000 - q) / 9000))
@@ -459,7 +469,8 @@ function drawWeather() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0)
   g.fillStyle = 'rgba(35,55,70,' + amt * 0.15 + ')'
   g.fillRect(0, 0, W, H)
-  const count = Math.min(140, Math.round((W * H) / 4200))
+  const count = Math.min(graphicMode==='ultra'?180:graphicMode==='medium'?54:120, Math.round((W * H) / 3900))
+  const drift=vento()*8
   g.lineWidth = 0.7
   for (let group = 0; group < 5; group++) {
     g.strokeStyle = 'rgba(196,224,233,' + amt * (0.15 + group * 0.05) + ')'
@@ -468,7 +479,7 @@ function drawWeather() {
       const x = ((i * 137.5 + time * 0.072) % (W + 45)) - 20,
         y = ((i * 83.79 + time * (0.4 + (i % 3) * 0.04)) % (H + 30)) - 12
       g.moveTo(x, y)
-      g.lineTo(x + 6, y + 16 + (i % 4) * 3)
+      g.lineTo(x + drift, y + 16 + (i % 4) * 3)
       motionStats.rain++
     }
     g.stroke()

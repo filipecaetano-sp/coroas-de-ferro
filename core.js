@@ -10925,6 +10925,7 @@ for (const d of itemCatalog)Object.assign(d, {
 });
 function itemOrigins(id) {
     const o = [];
+    if (itemsById[id]?.kind === 'trofeu') o.push('caçadas · ' + itemsById[id].description.split('.')[0]);
     if (id === 'tpStart') o.push('início da conta');
     if (missionItems.includes(id)) o.push('missões');
     if (dailyItems.includes(id)) o.push('presente diário');
@@ -13162,6 +13163,16 @@ function adminOrder(w, payload) {
             b.tech[i] = n;
             detail = research[i] + ' → ' + n;
             break;
+        case 'vigor':
+            check(b.carteira?.ambiente !== 'producao', 'FORBIDDEN');
+            check(integer(n, vigorReserva(b), VIGOR.maximo), 'INVALID');
+            b.vigor = {
+                ...vigorRegistro(b),
+                n,
+                t: b.t
+            };
+            detail = 'Vigor de teste → ' + n;
+            break;
         case 'moedas':
             check(integer(n, -1000000, 1000000) && n !== 0, 'INVALID');
             carteiraIniciar(b);
@@ -13197,6 +13208,9 @@ function adminOverview(w, remote = false) {
         players: governors(w).map((b, i)=>({
                 id: i,
                 name: b.cityName || (i === 0 ? 'Valedouro' : remote && i === 1 ? 'Altamar' : rivals[i - 1] + ' · IA'),
+                vigor: vigorInfo(b),
+                producao: goods.map((_, k)=>rate(b, k)),
+                consumo: upkeepPerHour(b),
                 levels: b.levels.slice(),
                 resources: b.r.slice(),
                 pending: b.pending.slice(),
@@ -18961,6 +18975,19 @@ function researchLimit(s, i) {
     }
     if (i >= 3) return Math.min(10, Math.floor(l / (i === 5 ? 3 : 2)));
     return i === 0 ? l >= 5 ? 2 + Math.floor(Math.max(0, l - 10) / 5) : Math.min(1, l) : l;
+}
+function marcosCastelo(n) {
+    const estudos = (nivel)=>({
+            levels: {
+                0: nivel,
+                8: nivel >= UNLOCKS[8].nivel ? nivel : 0
+            }
+        });
+    const antes = estudos(n - 1), depois = estudos(n);
+    return [
+        ...ACADEMIA.filter((_, i)=>!researchLimit(antes, i) && researchLimit(depois, i) > 0).map((e)=>e.nome),
+        ...CACA_IDS.filter((e)=>Math.max(CACA.castelo, cacaEspecie(e).castelo) === n).map(cacaNome)
+    ];
 }
 function techPlan(s, i) {
     const rank = s.tech[i], preco = (c)=>estudoReduz(s, 'custoPesquisa', payable(s, c.map((v)=>Math.round(v))));

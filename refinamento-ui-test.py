@@ -51,7 +51,6 @@ with sync_playwright() as pl:
         item.click()
         assert j.ate("document.querySelector('.itemDetail')")
         tela('vigorUI()','vigor')
-    original=j.ev('marchaSel.id')
         j.p.locator('.lj-obter button').first.click()
         assert j.ate("document.querySelector('.lj-total')"),j.erros
         j.p.get_by_text('Voltar · Poções',exact=False).first.click()

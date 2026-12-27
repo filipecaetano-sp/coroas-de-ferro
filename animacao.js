@@ -84,7 +84,7 @@ function bichoRoteiro(sem,arte,w,alcance){
 function bichoVida(sem,arte,t,w,alcance=0){
   const r=bichoRoteiro(sem,arte,w,alcance),d=animaDados.criaturas[arte];let m=(t+r.atraso*r.total)%r.total,i=0
   while(i<r.partes.length-1&&m>=r.partes[i].ms)m-=r.partes[i++].ms
-  const p=r.partes[i],a=r.partes[(i+r.partes.length-1)%r.partes.length],u=p.de+(p.ate-p.de)*m/p.ms,fa=d.anima[a.nome]
+  const p=r.partes[i],a=r.partes[(i+r.partes.length-1)%r.partes.length],u=p.de+(p.ate-p.de)*(.5-.5*Math.cos(Math.PI*m/p.ms)),fa=d.anima[a.nome]
   return {nome:p.nome,quadro:animaQuadro(d.anima[p.nome],m*r.ritmo),idade:m,vira:p.vira,dx:r.px*u,dy:r.px*u*r.sobe,antes:a.nome!==p.nome&&a.vira===p.vira?[a.nome,fa[1]-1]:null}
 }
 

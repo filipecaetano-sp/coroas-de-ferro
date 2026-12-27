@@ -235,14 +235,14 @@ function colunasVivas(atores){
 const POSTO_RUMO=[1,3,1,3,1,1,1,1,1,1,3,1,1,3]
 function guardasVivos(atores,t){
   const cor=tropaCor(s)
-  CITY_GUARDS.forEach(([u,v,h],n)=>{if(!etapaTem('guardas',n))return;const [x,y]=parcelPoint(u,v,h);if(gentePinta(atores,'gua','parado',POSTO_RUMO[n]??1,low?0:t*(.75+.3*fase(n))+fase(n+5)*2500,x,y,u+v,{cor}))vozAlguem('g'+n,'guarda',x,y,{parado:true,grupo:'posto'+(n>>1)})})
+  CITY_GUARDS.forEach(([u,v,h],n)=>{if(!etapaTem('guardas',n))return;const [x,y]=parcelPoint(u,v,h);if(gentePinta(atores,'gua','parado',((POSTO_RUMO[n]??1)+(!low&&localStorage.fxr!=='1'&&(t+n*7137)%(16700+817*n)<2600?1:0))%8,low?0:t*(.75+.3*fase(n))+fase(n+5)*2500,x,y,u+v,{cor}))vozAlguem('g'+n,'guarda',x,y,{parado:true,grupo:'posto'+(n>>1)})})
   // Rondas da muralha desde o começo; duplas na praça e na avenida quando há tropa para isso.
   const duplas=sum(s.army)>=30
   PATROL_ROUTES.forEach((rota,n)=>{
     if(n>5&&!duplas||!etapaTem('rondas',n))return
     const tr=trilhaDe('ronda'+n,rota),d=tropaDados('gua','andar');if(!d)return
     for(let k=0;k<(n>5&&n<8?2:1);k++){
-      const vel=16+4*fase(n),p=rondaPose(tr,(low?0:t/1000)+400*fase(n)-k*.05,vel,4),x=p.x+(k?7:0),y=p.y+(k?3.5:0)
+      const vel=16+4*fase(n),p=rondaPose(tr,(low?0:t/1000)+400*fase(n)-k*.05,vel,3+fase(n+7)*3),x=p.x+(k?7:0),y=p.y+(k?3.5:0)
       gentePinta(atores,'gua',p.anda?'andar':'parado',p.dir,p.anda?passoMs(d,p.dist)+k*420:t+k*900,x,y,p.d+(k?.18:0),{cor});vozAlguem('r'+n+'_'+k,n<6?'sentinela':'guarda',x,y,{parado:!p.anda,grupo:n>5?'ronda'+n:''})
     }
   })

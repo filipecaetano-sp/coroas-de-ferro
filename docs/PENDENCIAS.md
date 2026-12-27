@@ -1,4 +1,12 @@
-# Problemas conhecidos e pendências (0.72.0)
+# Problemas conhecidos e pendências (0.73.0)
+
+## 0.73.0 em validação
+
+- Testar no Android real após exportar o save. O APK de teste tem outra assinatura. A chave oficial permanece externa.
+- Cobrir o restante da direção de arte, especialmente títulos, fundos, retratos, medalhas e diferenças entre animações imperiais e lendárias. Manter os IDs de propriedade.
+- Aumentar a variedade de turnos, treino em duplas, montaria e rotinas de trabalhadores. Ainda não há todos os estados e poses solicitados.
+- Ampliar o laboratório com simulação de confrontos e progressão, edição de produção, feridos e concessão individual de cosméticos em ambiente de teste. Não alterar a autorização das rotas públicas.
+- Repetir a economia com múltiplas sementes, PVP humano, perdas e perfis reais. Validar fontes de consumo depois do castelo 40. Faltam a revisão de todos os requisitos fora dos edifícios, dos atalhos do tutorial e os testes prolongados de consumo de memória e gestos no aparelho.
 
 **Entrega da 0.72.0**
 - Assinatura oficial pendente. O laboratório GitHub não encontrou a configuração completa de APK_KEY_BASE64 e APK_KEY_PASSWORD. A chave local do Windows é a alternativa. Ver BUILD.md.

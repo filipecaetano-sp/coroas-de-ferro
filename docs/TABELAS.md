@@ -1,4 +1,4 @@
-# Tabelas de progressão (regras 2026-12-26.3)
+# Tabelas de progressão (regras 2026-12-30.3)
 
 Geradas por `ferramentas/tabelas.js` a partir do motor. Custos e tempos vêm de `economy.ts` (dados públicos de referência, estimativas e ajustes próprios separados lá).
 
@@ -8,44 +8,44 @@ Geradas por `ferramentas/tabelas.js` a partir do motor. Custos e tempos vêm de 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | — | — | — | Serraria, Armazém, Fazenda, Muro, Farol, Tenda militar, tropas degrau 1 | 190 | 40 | 3.000 | 1 | 1 |
 | 2 | 336 mad, 336 com | 22 s | Muro 1 | Quartel, Hospital | 340 | 80 | 4.000 | 1 | 1 |
-| 3 | 468 mad, 468 com | 48 s | Serraria 2 | Academia, Campo de arqueiros, Tenda militar 2, Taverna | 570 | 120 | 5.000 | 1 | 1 |
-| 4 | 696 mad, 696 com | 3.2 min | Muro 3 | Estábulo, Fazenda 2, Serraria 2, Ferraria, tropas degrau 2 | 880 | 160 | 6.000 | 1 | 1 |
-| 5 | 1.128 mad, 1.128 com | 8.8 min | Armazém 4, Quartel 2 | Mercado, território | 1.120 | 200 | 7.000 | 2 | 1 |
-| 6 | 2.028 mad, 2.028 com | 22.4 min | Muro 5 | Oficina de cerco, Hospital 2, Tenda militar 3 | 1.560 | 240 | 10.850 | 2 | 1 |
-| 7 | 3.840 mad, 3.840 com | 53.4 min | Academia 5, Fazenda 6 | Fazenda 3, Serraria 3, Poço dos Desejos, tropas degrau 3, talento | 1.870 | 280 | 16.817 | 2 | 1 |
-| 8 | 7.680 mad, 7.680 com | 2 h | Muro 7, Hospital 4 | Embaixada, Salão de Guerra, território | 2.200 | 320 | 26.067 | 3 | 1 |
-| 9 | 15.200 mad, 15.200 com | 4.3 h | Tenda militar 7, Quartel 6 | Hospital 3, Tenda militar 4, território, talento | 2.550 | 360 | 40.404 | 4 | 1 |
-| 10 | 30.198 mad, 30.198 com | 6.3 h | Muro 9, Armazém 9 | Pedreira, Praça de reunião, tropas degrau 4, 2ª fila de obra, território | 3.920 | 3.400 | 62.626 | 5 | 2 |
-| 11 | 49.629 mad, 49.629 com, 2.790 ped | 9 h | Academia 9, Embaixada 7 | talento | 4.410 | 3.828 | 90.181 | 5 | 2 |
-| 12 | 81.555 mad, 81.555 com, 5.104 ped | 12.6 h | Muro 11, Campo de arqueiros 9 | Fazenda 4, Serraria 4, Hospital 4, Tenda militar 5 | 4.920 | 4.272 | 122.747 | 5 | 2 |
-| 13 | 132.531 mad, 132.531 com, 9.233 ped | 16.3 h | Estábulo 10, Fazenda 11 | tropas degrau 5, território, talento | 5.450 | 4.732 | 160.323 | 6 | 2 |
+| 3 | 468 mad, 468 com | 48 s | Serraria 2 | Campo de arqueiros, Tenda militar 2, Taverna | 570 | 120 | 5.000 | 1 | 1 |
+| 4 | 696 mad, 696 com | 3.2 min | Muro 3 | Lobo cinzento, Batedor orc, Posto de batedores, Toca de lobos, Estábulo, Fazenda 2, Serraria 2, tropas degrau 2 | 880 | 160 | 6.000 | 1 | 1 |
+| 5 | 1.128 mad, 1.128 com | 8.8 min | Armazém 4, Quartel 2 | Logística, Economia, Táticas militares, Arquitetura, Instrução, Medicina, Erudição, Estradas militares, Cofres, Engenharia de armadilhas, Agricultura, Silvicultura, Lâminas temperadas, Carroças reforçadas, Academia, Mercado, território | 1.120 | 200 | 7.000 | 2 | 1 |
+| 6 | 2.028 mad, 2.028 com | 22.4 min | Muro 5 | Colheita organizada, Arcos longos, Muralhas reforçadas, Oficina de cerco, Hospital 2, Tenda militar 3, Ferraria | 1.560 | 240 | 10.850 | 2 | 1 |
+| 7 | 3.840 mad, 3.840 com | 53.4 min | Academia 5, Fazenda 6 | Cantaria, Intendência militar, Mestres pedreiros, Vigias, Trilhas de caça, Fazenda 3, Serraria 3, Poço dos Desejos, tropas degrau 3, talento | 1.870 | 280 | 16.817 | 2 | 1 |
+| 8 | 7.680 mad, 7.680 com | 2 h | Muro 7, Hospital 4 | Celeiros e silos, Enfermarias, Escudos reforçados, Lanças de choque, Batedores, Guerreiro orc, Atirador orc, Acampamento de guerra, Embaixada, território | 2.200 | 320 | 26.067 | 3 | 1 |
+| 9 | 15.200 mad, 15.200 com | 4.3 h | Tenda militar 7, Quartel 6 | Arquivos reais, Hospital 3, Tenda militar 4, território, talento | 2.550 | 360 | 40.404 | 4 | 1 |
+| 10 | 30.198 mad, 30.198 com | 6.3 h | Muro 9, Armazém 9 | Metalurgia, Boticários, Gibões acolchoados, Armadilhas letais, Pedreira, Praça de reunião, tropas degrau 4, 2ª fila de obra, território | 3.920 | 3.400 | 62.626 | 5 | 2 |
+| 11 | 49.629 mad, 49.629 com, 2.790 ped | 9 h | Academia 9, Embaixada 7 | Engenharia civil, Guarnição, talento | 4.410 | 3.828 | 90.181 | 5 | 2 |
+| 12 | 81.555 mad, 81.555 com, 5.104 ped | 12.6 h | Muro 11, Campo de arqueiros 9 | Bardas de ferro, Contraespionagem, Fazenda 4, Serraria 4, Hospital 4, Tenda militar 5, Salão de Guerra | 4.920 | 4.272 | 122.747 | 5 | 2 |
+| 13 | 132.531 mad, 132.531 com, 9.233 ped | 16.3 h | Estábulo 10, Fazenda 11 | Estado-maior, tropas degrau 5, território, talento | 5.450 | 4.732 | 160.323 | 6 | 2 |
 | 14 | 215.261 mad, 215.261 com, 16.695 ped | 21.1 h | Muro 13, Pedreira 11 | Fazenda 5, Serraria 5, Pedreira 2, Tenda militar 6 | 6.000 | 5.208 | 202.909 | 6 | 2 |
-| 15 | 349.456 mad, 349.456 com, 30.171 ped | 1.1 d | Hospital 12, Armazém 13 | Mina de ferro, Hospital 5, território, talento | 6.570 | 5.700 | 250.505 | 7 | 2 |
+| 15 | 349.456 mad, 349.456 com, 30.171 ped | 1.1 d | Hospital 12, Armazém 13 | Administração do reino, Engenharia de cerco, Ogro de cerco, Chefe de clã, Fortaleza ocupada, Mina de ferro, Hospital 5, território, talento | 6.570 | 5.700 | 250.505 | 7 | 2 |
 | 16 | 567.000 mad, 567.000 com, 54.495 ped, 3.360 fer | 1.5 d | Muro 15, Academia 14 | Fazenda 6, Serraria 6, Tenda militar 7, tropas degrau 6 | 7.160 | 6.208 | 303.111 | 7 | 2 |
-| 17 | 788.500 mad, 788.500 com, 75.323 ped, 4.669 fer | 1.7 d | Mina de ferro 16, Tenda militar 14 | Hospital 6, território, talento | 7.770 | 6.732 | 360.727 | 8 | 2 |
-| 18 | 1.013.790 mad, 1.013.790 com, 96.698 ped, 6.002 fer | 2.1 d | Muro 17, Quartel 15 | Fazenda 7, Serraria 7, Pedreira 3, Mina de ferro 2, Tenda militar 8 | 8.400 | 7.272 | 423.353 | 8 | 2 |
-| 19 | 1.303.257 mad, 1.303.257 com, 124.122 ped, 7.714 fer | 2.6 d | Embaixada 18, Serraria 16 | Hospital 7, tropas degrau 7, talento | 9.050 | 7.828 | 490.989 | 8 | 2 |
-| 20 | 1.675.119 mad, 1.675.119 com, 159.299 ped, 9.914 fer | 3.3 d | Muro 19, Academia 17 | Fazenda 8, Serraria 8, Tenda militar 9, 3ª fila de obra, território | 9.720 | 8.400 | 563.636 | 9 | 3 |
-| 21 | 2.114.600 mad, 2.114.600 com, 200.790 ped, 12.513 fer | 4 d | Pedreira 20, Salão de Guerra 15 | Pedreira 4, Mina de ferro 3, Hospital 8, pesquisa Maestria de infantaria (Academia 21), território, talento | 10.410 | 8.988 | 641.292 | 10 | 3 |
-| 22 | 2.663.732 mad, 2.663.732 com, 253.016 ped, 15.779 fer | 4.6 d | Muro 21, Hospital 18 | Fazenda 9, Serraria 9, Tenda militar 10, tropas degrau 8 | 11.120 | 9.592 | 723.959 | 10 | 3 |
-| 23 | 3.352.048 mad, 3.352.048 com, 318.502 ped, 19.877 fer | 5.3 d | Campo de arqueiros 19, Armazém 21 | Hospital 9, pesquisa Maestria de arqueiros (Academia 23), talento | 11.850 | 10.212 | 811.636 | 10 | 3 |
-| 24 | 4.213.642 mad, 4.213.642 com, 400.501 ped, 25.013 fer | 6.1 d | Muro 23, Mina de ferro 21 | Fazenda 10, Serraria 10, Pedreira 5, Mina de ferro 4 | 12.600 | 10.848 | 904.323 | 10 | 3 |
-| 25 | 5.290.541 mad, 5.290.541 com, 503.026 ped, 31.439 fer | 7 d | Academia 22, Estábulo 20 | Hospital 10, pesquisa Maestria de cavalaria (Academia 25), território, talento | 13.370 | 11.500 | 1.002.020 | 12 | 3 |
-| 26 | 6.553.485 mad, 6.553.485 com, 623.314 ped, 38.985 fer | 8 d | Muro 25, Tenda militar 23 | tropas degrau 9, pesquisa Medicina de campanha (Academia 26) | 14.160 | 12.168 | 1.104.727 | 12 | 3 |
-| 27 | 8.098.120 mad, 8.098.120 com, 770.482 ped, 48.225 fer | 9.2 d | Praça de reunião 20, Fazenda 25 | Mina de ferro 5, talento | 14.970 | 12.852 | 1.212.444 | 12 | 3 |
-| 28 | 9.979.815 mad, 9.979.815 com, 949.828 ped, 59.494 fer | 10.5 d | Muro 27, Oficina de cerco 21 | pesquisa Maestria de cerco (Academia 28) | 15.800 | 13.552 | 1.325.171 | 12 | 3 |
-| 29 | 12.261.819 mad, 12.261.819 com, 1.167.405 ped, 73.175 fer | 12 d | Embaixada 24, Pedreira 26 | pesquisa Logística imperial (Academia 29), território, talento | 16.650 | 14.268 | 1.442.909 | 13 | 3 |
-| 30 | 15.015.000 mad, 15.015.000 com, 1.430.000 ped, 89.700 fer | 13.8 d | Muro 29, Academia 26 | tropas degrau 10, território | 17.520 | 15.000 | 1.565.656 | 14 | 3 |
-| 31 | 15.881.250 mad, 15.881.250 com, 1.512.500 ped, 94.875 fer | 14.8 d | Quartel 28, Mina de ferro 26 | talento | 18.410 | 15.748 | 1.693.414 | 14 | 3 |
-| 32 | 16.770.600 mad, 16.770.600 com, 1.597.200 ped, 100.188 fer | 15.9 d | Muro 31, Armazém 29 | — | 19.320 | 16.512 | 1.826.181 | 14 | 3 |
-| 33 | 17.679.008 mad, 17.679.008 com, 1.683.715 ped, 105.615 fer | 17 d | Hospital 28, Salão de Guerra 22 | território, talento | 20.250 | 17.292 | 1.963.959 | 15 | 3 |
-| 34 | 18.601.391 mad, 18.601.391 com, 1.771.561 ped, 111.125 fer | 18.2 d | Muro 33, Farol 27 | — | 21.200 | 18.088 | 2.106.747 | 15 | 3 |
-| 35 | 19.531.460 mad, 19.531.460 com, 1.860.139 ped, 116.681 fer | 19.4 d | Academia 31, Serraria 31 | território, talento | 22.170 | 18.900 | 2.254.545 | 16 | 3 |
-| 36 | 20.461.530 mad, 20.461.530 com, 1.948.717 ped, 122.238 fer | 20.8 d | Muro 35, Campo de arqueiros 30 | — | 23.160 | 19.728 | 2.407.353 | 16 | 3 |
-| 37 | 21.382.298 mad, 21.382.298 com, 2.036.409 ped, 127.738 fer | 22.2 d | Praça de reunião 28, Mina de ferro 32 | território, talento | 24.170 | 20.572 | 2.565.171 | 17 | 3 |
-| 38 | 22.282.606 mad, 22.282.606 com, 2.122.153 ped, 133.117 fer | 23.7 d | Muro 37, Estábulo 31 | — | 25.200 | 21.432 | 2.728.000 | 17 | 3 |
-| 39 | 23.149.151 mad, 23.149.151 com, 2.204.681 ped, 138.294 fer | 25.2 d | Embaixada 32, Tenda militar 33 | — | 26.250 | 22.308 | 2.895.838 | 17 | 3 |
-| 40 | 23.966.180 mad, 23.966.180 com, 2.282.493 ped, 143.175 fer | 26.8 d | Muro 39, Academia 35, Armazém 36 | território | 27.320 | 23.200 | 3.068.687 | 18 | 3 |
+| 17 | 791.323 mad, 794.146 com, 74.382 ped, 4.669 fer | 1.7 d | Mina de ferro 16, Tenda militar 14 | Produção avançada, Hospital 6, território, talento | 7.770 | 6.732 | 360.727 | 8 | 2 |
+| 18 | 1.021.041 mad, 1.028.292 com, 94.281 ped, 6.002 fer | 2.1 d | Muro 17, Quartel 15 | Gigante de granito, Fazenda 7, Serraria 7, Pedreira 3, Mina de ferro 2, Tenda militar 8 | 8.400 | 7.272 | 423.353 | 8 | 2 |
+| 19 | 1.317.219 mad, 1.331.181 com, 119.468 ped, 7.714 fer | 2.6 d | Embaixada 18, Serraria 16 | Hospital 7, tropas degrau 7, talento | 9.050 | 7.828 | 490.989 | 8 | 2 |
+| 20 | 1.699.011 mad, 1.722.903 com, 151.335 ped, 9.914 fer | 3.3 d | Muro 19, Academia 17 | Caçada imperial, Fazenda 8, Serraria 8, Tenda militar 9, 3ª fila de obra, território | 9.720 | 8.400 | 563.636 | 9 | 3 |
+| 21 | 2.152.247 mad, 2.189.894 com, 188.241 ped, 12.513 fer | 4 d | Pedreira 20, Salão de Guerra 15 | Maestria de infantaria, Pedreira 4, Mina de ferro 3, Hospital 8, pesquisa Maestria de infantaria (Academia 21), território, talento | 10.410 | 8.988 | 641.292 | 10 | 3 |
+| 22 | 2.720.660 mad, 2.777.588 com, 234.040 ped, 15.779 fer | 4.6 d | Muro 21, Hospital 18 | Tesouro imperial, Estratégia avançada, Rei das Cinzas, Fazenda 9, Serraria 9, Tenda militar 10, tropas degrau 8 | 11.120 | 9.592 | 723.959 | 10 | 3 |
+| 23 | 3.435.652 mad, 3.519.256 com, 290.634 ped, 19.877 fer | 5.3 d | Campo de arqueiros 19, Armazém 21 | Maestria de arqueiros, Hospital 9, pesquisa Maestria de arqueiros (Academia 23), talento | 11.850 | 10.212 | 811.636 | 10 | 3 |
+| 24 | 4.333.792 mad, 4.453.942 com, 360.451 ped, 25.013 fer | 6.1 d | Muro 23, Mina de ferro 21 | Fazenda 10, Serraria 10, Pedreira 5, Mina de ferro 4 | 12.600 | 10.848 | 904.323 | 10 | 3 |
+| 25 | 5.441.447 mad, 5.592.353 com, 452.724 ped, 31.439 fer | 7 d | Academia 22, Estábulo 20 | Maestria de cavalaria, Hospital 10, pesquisa Maestria de cavalaria (Academia 25), território, talento | 13.370 | 11.500 | 1.002.020 | 12 | 3 |
+| 26 | 6.740.478 mad, 6.927.471 com, 560.983 ped, 38.985 fer | 8 d | Muro 25, Tenda militar 23 | Medicina de campanha, tropas degrau 9, pesquisa Medicina de campanha (Academia 26) | 14.160 | 12.168 | 1.104.727 | 12 | 3 |
+| 27 | 8.329.264 mad, 8.560.408 com, 693.434 ped, 48.225 fer | 9.2 d | Praça de reunião 20, Fazenda 25 | Mina de ferro 5, talento | 14.970 | 12.852 | 1.212.444 | 12 | 3 |
+| 28 | 10.264.761 mad, 10.549.707 com, 854.846 ped, 59.494 fer | 10.5 d | Muro 27, Oficina de cerco 21 | Maestria de cerco, pesquisa Maestria de cerco (Academia 28) | 15.800 | 13.552 | 1.325.171 | 12 | 3 |
+| 29 | 12.612.039 mad, 12.962.259 com, 1.050.665 ped, 73.175 fer | 12 d | Embaixada 24, Pedreira 26 | Logística imperial, pesquisa Logística imperial (Academia 29), território, talento | 16.650 | 14.268 | 1.442.909 | 13 | 3 |
+| 30 | 15.444.000 mad, 15.873.000 com, 1.287.000 ped, 89.700 fer | 13.8 d | Muro 29, Academia 26 | tropas degrau 10, território | 17.520 | 15.000 | 1.565.656 | 14 | 3 |
+| 31 | 16.335.000 mad, 16.788.750 com, 1.361.250 ped, 94.875 fer | 14.8 d | Quartel 28, Mina de ferro 26 | talento | 18.410 | 15.748 | 1.693.414 | 14 | 3 |
+| 32 | 17.249.760 mad, 17.728.920 com, 1.437.480 ped, 100.188 fer | 15.9 d | Muro 31, Armazém 29 | — | 19.320 | 16.512 | 1.826.181 | 14 | 3 |
+| 33 | 18.184.121 mad, 18.689.234 com, 1.515.344 ped, 105.615 fer | 17 d | Hospital 28, Salão de Guerra 22 | território, talento | 20.250 | 17.292 | 1.963.959 | 15 | 3 |
+| 34 | 19.132.859 mad, 19.664.327 com, 1.594.405 ped, 111.125 fer | 18.2 d | Muro 33, Farol 27 | — | 21.200 | 18.088 | 2.106.747 | 15 | 3 |
+| 35 | 20.089.499 mad, 20.647.538 com, 1.674.126 ped, 116.681 fer | 19.4 d | Academia 31, Serraria 31 | território, talento | 22.170 | 18.900 | 2.254.545 | 16 | 3 |
+| 36 | 21.046.143 mad, 21.630.756 com, 1.753.846 ped, 122.238 fer | 20.8 d | Muro 35, Campo de arqueiros 30 | — | 23.160 | 19.728 | 2.407.353 | 16 | 3 |
+| 37 | 21.993.218 mad, 22.604.138 com, 1.832.769 ped, 127.738 fer | 22.2 d | Praça de reunião 28, Mina de ferro 32 | território, talento | 24.170 | 20.572 | 2.565.171 | 17 | 3 |
+| 38 | 22.919.251 mad, 23.555.896 com, 1.909.938 ped, 133.117 fer | 23.7 d | Muro 37, Estábulo 31 | — | 25.200 | 21.432 | 2.728.000 | 17 | 3 |
+| 39 | 23.810.555 mad, 24.471.959 com, 1.984.213 ped, 138.294 fer | 25.2 d | Embaixada 32, Tenda militar 33 | — | 26.250 | 22.308 | 2.895.838 | 17 | 3 |
+| 40 | 24.650.927 mad, 25.335.674 com, 2.054.244 ped, 143.175 fer | 26.8 d | Muro 39, Academia 35, Armazém 36 | território | 27.320 | 23.200 | 3.068.687 | 18 | 3 |
 
 *Com as construções de apoio no mesmo nível do castelo.
 
@@ -108,20 +108,20 @@ Liberada no castelo 2 · até 1 unidade. Treina a infantaria.
 | 14 | 114.400 mad, 65.230 com, 10.873 ped | 10.8 h | Castelo 14 | exército 6.000 (+30) · lote de treino 2.400 | 5.592 |
 | 15 | 167.700 mad, 95.675 com, 15.938 ped | 13.9 h | Castelo 15 | exército 6.570 (+30) · lote de treino 2.628 | 7.002 |
 | 16 | 228.900 mad, 131.250 com, 21.795 ped, 5.449 fer | 18.1 h | Castelo 16 | exército 7.160 (+30) · lote de treino 2.864 | 8.726 |
-| 17 | 316.438 mad, 180.525 com, 30.149 ped, 7.537 fer | 22.6 h | Castelo 17 | exército 7.770 (+30) · lote de treino 3.108 | 10.833 |
-| 18 | 406.925 mad, 232.675 com, 38.722 ped, 9.676 fer | 1.1 d | Castelo 18 | exército 8.400 (+30) · lote de treino 3.360 | 13.407 |
-| 19 | 522.111 mad, 298.349 com, 49.725 ped, 12.431 fer | 1.4 d | Castelo 19 | exército 9.050 (+30) · lote de treino 3.620 | 16.553 |
-| 20 | 670.000 mad, 383.000 com, 63.800 ped, 16.000 fer | 1.6 d | Castelo 20 | exército 9.720 (+30) · lote de treino 3.888 | 20.397 |
-| 21 | 844.870 mad, 483.060 com, 80.510 ped, 20.079 fer | 2 d | Castelo 21 | exército 10.410 (+30) · lote de treino 4.164 | 24.756 |
-| 22 | 1.064.362 mad, 608.556 com, 101.426 ped, 25.174 fer | 2.3 d | Castelo 22 | exército 11.120 (+30) · lote de treino 4.448 | 29.700 |
-| 23 | 1.339.511 mad, 765.874 com, 127.646 ped, 31.529 fer | 2.8 d | Castelo 23 | exército 11.850 (+30) · lote de treino 4.740 | 35.306 |
-| 24 | 1.683.957 mad, 962.813 com, 160.469 ped, 39.446 fer | 3.4 d | Castelo 24 | exército 12.600 (+30) · lote de treino 5.040 | 41.663 |
-| 25 | 2.114.514 mad, 1.208.987 com, 201.498 ped, 49.294 fer | 4.1 d | Castelo 25 | exército 13.370 (+30) · lote de treino 5.348 | 48.871 |
-| 26 | 2.619.509 mad, 1.497.722 com, 249.620 ped, 60.773 fer | 4.9 d | Castelo 26 | exército 14.160 (+30) · lote de treino 5.664 | 57.046 |
-| 27 | 3.237.196 mad, 1.850.888 com, 308.481 ped, 74.742 fer | 5.8 d | Castelo 27 | exército 14.970 (+30) · lote de treino 5.988 | 66.317 |
-| 28 | 3.989.739 mad, 2.281.160 com, 380.193 ped, 91.674 fer | 7 d | Castelo 28 | exército 15.800 (+30) · lote de treino 6.320 | 76.829 |
-| 29 | 4.902.460 mad, 2.803.014 com, 467.169 ped, 112.104 fer | 8.4 d | Castelo 29 | exército 16.650 (+30) · lote de treino 6.660 | 88.750 |
-| 30 | 6.003.737 mad, 3.432.676 com, 572.113 ped, 136.627 fer | 10.1 d | Castelo 30 | exército 17.520 (+30) · lote de treino 7.008 | 102.269 |
+| 17 | 317.566 mad, 182.781 com, 29.773 ped, 7.537 fer | 22.6 h | Castelo 17 | exército 7.770 (+30) · lote de treino 3.108 | 10.833 |
+| 18 | 409.829 mad, 238.483 com, 37.754 ped, 9.676 fer | 1.1 d | Castelo 18 | exército 8.400 (+30) · lote de treino 3.360 | 13.407 |
+| 19 | 527.703 mad, 309.533 com, 47.861 ped, 12.431 fer | 1.4 d | Castelo 19 | exército 9.050 (+30) · lote de treino 3.620 | 16.553 |
+| 20 | 679.570 mad, 402.140 com, 60.610 ped, 16.000 fer | 1.6 d | Castelo 20 | exército 9.720 (+30) · lote de treino 3.888 | 20.397 |
+| 21 | 859.963 mad, 513.246 com, 75.479 ped, 20.079 fer | 2 d | Castelo 21 | exército 10.410 (+30) · lote de treino 4.164 | 24.756 |
+| 22 | 1.087.180 mad, 654.192 com, 93.820 ped, 25.174 fer | 2.3 d | Castelo 22 | exército 11.120 (+30) · lote de treino 4.448 | 29.700 |
+| 23 | 1.373.018 mad, 832.888 com, 116.477 ped, 31.529 fer | 2.8 d | Castelo 23 | exército 11.850 (+30) · lote de treino 4.740 | 35.306 |
+| 24 | 1.732.095 mad, 1.059.089 com, 144.423 ped, 39.446 fer | 3.4 d | Castelo 24 | exército 12.600 (+30) · lote de treino 5.040 | 41.663 |
+| 25 | 2.174.961 mad, 1.329.881 com, 181.349 ped, 49.294 fer | 4.1 d | Castelo 25 | exército 13.370 (+30) · lote de treino 5.348 | 48.871 |
+| 26 | 2.694.395 mad, 1.647.494 com, 224.658 ped, 60.773 fer | 4.9 d | Castelo 26 | exército 14.160 (+30) · lote de treino 5.664 | 57.046 |
+| 27 | 3.329.740 mad, 2.035.976 com, 277.633 ped, 74.742 fer | 5.8 d | Castelo 27 | exército 14.970 (+30) · lote de treino 5.988 | 66.317 |
+| 28 | 4.103.796 mad, 2.509.274 com, 342.174 ped, 91.674 fer | 7 d | Castelo 28 | exército 15.800 (+30) · lote de treino 6.320 | 76.829 |
+| 29 | 5.042.608 mad, 3.083.310 com, 420.453 ped, 112.104 fer | 8.4 d | Castelo 29 | exército 16.650 (+30) · lote de treino 6.660 | 88.750 |
+| 30 | 6.175.370 mad, 3.775.942 com, 514.902 ped, 136.627 fer | 10.1 d | Castelo 30 | exército 17.520 (+30) · lote de treino 7.008 | 102.269 |
 
 ## Hospital
 
@@ -145,20 +145,20 @@ Liberada no castelo 2 · até 10 unidades (castelo 2, 6, 9, 12, 15, 17, 19, 21, 
 | 14 | 24.200 mad, 2.519 ped | 2 h | Castelo 14, Tenda militar 14 | leitos 28.000 (+500) | 872 |
 | 15 | 30.877 mad, 3.217 ped | 2.6 h | Castelo 15, Tenda militar 15 | leitos 37.500 (+500) | 1.092 |
 | 16 | 39.375 mad, 4.106 ped, 615 fer | 3.4 h | Castelo 16, Tenda militar 16 | leitos 40.000 (+500) | 1.365 |
-| 17 | 54.509 mad, 5.678 ped, 852 fer | 4.2 h | Castelo 17, Tenda militar 17 | leitos 51.000 (+500) | 1.706 |
-| 18 | 70.008 mad, 7.292 ped, 1.094 fer | 5.1 h | Castelo 18, Tenda militar 18 | leitos 54.000 (+500) | 2.133 |
-| 19 | 89.901 mad, 9.365 ped, 1.405 fer | 6.1 h | Castelo 19, Tenda militar 19 | leitos 66.500 (+500) | 2.666 |
-| 20 | 115.428 mad, 12.024 ped, 1.804 fer | 7.3 h | Castelo 20, Tenda militar 20 | leitos 70.000 (+500) | 3.333 |
-| 21 | 145.555 mad, 15.162 ped, 2.274 fer | 8.7 h | Castelo 21, Tenda militar 21 | leitos 84.000 (+500) | 4.166 |
-| 22 | 183.370 mad, 19.101 ped, 2.865 fer | 10.5 h | Castelo 22, Tenda militar 22 | leitos 88.000 (+500) | 5.207 |
-| 23 | 230.773 mad, 24.039 ped, 3.606 fer | 12.6 h | Castelo 23, Tenda militar 23 | leitos 103.500 (+500) | 6.509 |
-| 24 | 290.114 mad, 30.220 ped, 4.533 fer | 15.1 h | Castelo 24, Tenda militar 24 | leitos 108.000 (+500) | 8.136 |
-| 25 | 364.291 mad, 37.947 ped, 5.692 fer | 18.1 h | Castelo 25, Tenda militar 25 | leitos 125.000 (+500) | 10.170 |
-| 26 | 451.292 mad, 47.009 ped, 7.051 fer | 21.7 h | Castelo 26, Tenda militar 26 | leitos 130.000 (+500) | 12.713 |
-| 27 | 557.708 mad, 58.094 ped, 8.714 fer | 1.1 d | Castelo 27, Tenda militar 27 | leitos 135.000 (+500) | 15.891 |
-| 28 | 687.357 mad, 71.599 ped, 10.740 fer | 1.3 d | Castelo 28, Tenda militar 28 | leitos 140.000 (+500) | 19.863 |
-| 29 | 844.602 mad, 87.979 ped, 13.197 fer | 1.6 d | Castelo 29, Tenda militar 29 | leitos 145.000 (+500) | 24.829 |
-| 30 | 1.034.331 mad, 107.742 ped, 16.161 fer | 1.9 d | Castelo 30, Tenda militar 30 | leitos 150.000 (+500) | 31.037 |
+| 17 | 54.719 mad, 420 com, 5.608 ped, 852 fer | 4.2 h | Castelo 17, Tenda militar 17 | leitos 51.000 (+500) | 1.706 |
+| 18 | 70.554 mad, 1.092 com, 7.110 ped, 1.094 fer | 5.1 h | Castelo 18, Tenda militar 18 | leitos 54.000 (+500) | 2.133 |
+| 19 | 90.954 mad, 2.106 com, 9.014 ped, 1.405 fer | 6.1 h | Castelo 19, Tenda militar 19 | leitos 66.500 (+500) | 2.666 |
+| 20 | 117.231 mad, 3.606 com, 11.423 ped, 1.804 fer | 7.3 h | Castelo 20, Tenda militar 20 | leitos 70.000 (+500) | 3.333 |
+| 21 | 148.396 mad, 5.682 com, 14.215 ped, 2.274 fer | 8.7 h | Castelo 21, Tenda militar 21 | leitos 84.000 (+500) | 4.166 |
+| 22 | 187.666 mad, 8.592 com, 17.669 ped, 2.865 fer | 10.5 h | Castelo 22, Tenda militar 22 | leitos 88.000 (+500) | 5.207 |
+| 23 | 237.082 mad, 12.618 com, 21.936 ped, 3.606 fer | 12.6 h | Castelo 23, Tenda militar 23 | leitos 103.500 (+500) | 6.509 |
+| 24 | 299.180 mad, 18.132 com, 27.198 ped, 4.533 fer | 15.1 h | Castelo 24, Tenda militar 24 | leitos 108.000 (+500) | 8.136 |
+| 25 | 375.673 mad, 22.764 com, 34.153 ped, 5.692 fer | 18.1 h | Castelo 25, Tenda militar 25 | leitos 125.000 (+500) | 10.170 |
+| 26 | 465.392 mad, 28.200 com, 42.309 ped, 7.051 fer | 21.7 h | Castelo 26, Tenda militar 26 | leitos 130.000 (+500) | 12.713 |
+| 27 | 575.135 mad, 34.854 com, 52.285 ped, 8.714 fer | 1.1 d | Castelo 27, Tenda militar 27 | leitos 135.000 (+500) | 15.891 |
+| 28 | 708.834 mad, 42.954 com, 64.440 ped, 10.740 fer | 1.3 d | Castelo 28, Tenda militar 28 | leitos 140.000 (+500) | 19.863 |
+| 29 | 870.993 mad, 52.782 com, 79.182 ped, 13.197 fer | 1.6 d | Castelo 29, Tenda militar 29 | leitos 145.000 (+500) | 24.829 |
+| 30 | 1.066.653 mad, 64.644 com, 96.968 ped, 16.161 fer | 1.9 d | Castelo 30, Tenda militar 30 | leitos 150.000 (+500) | 31.037 |
 
 ## Armazém
 
@@ -182,20 +182,20 @@ Liberada no castelo 1 · até 1 unidade. Aumenta a capacidade de recursos.
 | 14 | 89.968 mad, 9.372 ped | 53.8 min | Castelo 14 | protege 202.909 (+42.586) | 3.331 |
 | 15 | 157.238 mad, 16.379 ped | 1.1 h | Castelo 15 | protege 250.505 (+47.596) | 4.172 |
 | 16 | 174.300 mad, 18.165 ped, 2.730 fer | 1.5 h | Castelo 16 | protege 303.111 (+52.606) | 5.199 |
-| 17 | 241.738 mad, 25.211 ped, 3.777 fer | 1.8 h | Castelo 17 | protege 360.727 (+57.616) | 6.454 |
-| 18 | 310.382 mad, 32.353 ped, 4.850 fer | 2.2 h | Castelo 18 | protege 423.353 (+62.626) | 7.988 |
-| 19 | 398.925 mad, 41.513 ped, 6.227 fer | 2.6 h | Castelo 19 | protege 490.989 (+67.636) | 9.863 |
-| 20 | 512.000 mad, 53.300 ped, 8.000 fer | 3.1 h | Castelo 20 | protege 563.636 (+72.647) | 12.153 |
-| 21 | 645.050 mad, 67.221 ped, 10.088 fer | 3.8 h | Castelo 21 | protege 641.292 (+77.656) | 14.750 |
-| 22 | 813.100 mad, 84.694 ped, 12.690 fer | 4.5 h | Castelo 22 | protege 723.959 (+82.667) | 17.696 |
-| 23 | 1.023.295 mad, 106.588 ped, 15.947 fer | 5.4 h | Castelo 23 | protege 811.636 (+87.677) | 21.230 |
-| 24 | 1.286.428 mad, 133.997 ped, 20.018 fer | 6.5 h | Castelo 24 | protege 904.323 (+92.687) | 25.471 |
-| 25 | 1.615.344 mad, 168.257 ped, 25.099 fer | 7.8 h | Castelo 25 | protege 1.002.020 (+97.697) | 30.558 |
-| 26 | 2.001.126 mad, 208.441 ped, 31.047 fer | 9.3 h | Castelo 26 | protege 1.104.727 (+102.707) | 36.661 |
-| 27 | 2.472.997 mad, 257.592 ped, 38.311 fer | 11.2 h | Castelo 27 | protege 1.212.444 (+107.717) | 43.984 |
-| 28 | 3.047.889 mad, 317.474 ped, 47.148 fer | 13.4 h | Castelo 28 | protege 1.325.171 (+112.727) | 52.768 |
-| 29 | 3.745.145 mad, 390.101 ped, 57.848 fer | 16.1 h | Castelo 29 | protege 1.442.909 (+117.738) | 63.308 |
-| 30 | 4.586.446 mad, 477.733 ped, 70.738 fer | 19.3 h | Castelo 30 | protege 1.565.656 (+122.747) | 75.952 |
+| 17 | 242.683 mad, 1.890 com, 24.896 ped, 3.777 fer | 1.8 h | Castelo 17 | protege 360.727 (+57.616) | 6.454 |
+| 18 | 312.806 mad, 4.848 com, 31.545 ped, 4.850 fer | 2.2 h | Castelo 18 | protege 423.353 (+62.626) | 7.988 |
+| 19 | 403.593 mad, 9.336 com, 39.957 ped, 6.227 fer | 2.6 h | Castelo 19 | protege 490.989 (+67.636) | 9.863 |
+| 20 | 519.995 mad, 15.990 com, 50.635 ped, 8.000 fer | 3.1 h | Castelo 20 | protege 563.636 (+72.647) | 12.153 |
+| 21 | 657.653 mad, 25.206 com, 63.020 ped, 10.088 fer | 3.8 h | Castelo 21 | protege 641.292 (+77.656) | 14.750 |
+| 22 | 832.156 mad, 38.112 com, 78.342 ped, 12.690 fer | 4.5 h | Castelo 22 | protege 723.959 (+82.667) | 17.696 |
+| 23 | 1.051.273 mad, 55.956 com, 97.262 ped, 15.947 fer | 5.4 h | Castelo 23 | protege 811.636 (+87.677) | 21.230 |
+| 24 | 1.326.625 mad, 80.394 com, 120.598 ped, 20.018 fer | 6.5 h | Castelo 24 | protege 904.323 (+92.687) | 25.471 |
+| 25 | 1.665.819 mad, 100.950 com, 151.432 ped, 25.099 fer | 7.8 h | Castelo 25 | protege 1.002.020 (+97.697) | 30.558 |
+| 26 | 2.063.658 mad, 125.064 com, 187.597 ped, 31.047 fer | 9.3 h | Castelo 26 | protege 1.104.727 (+102.707) | 36.661 |
+| 27 | 2.550.274 mad, 154.554 com, 231.833 ped, 38.311 fer | 11.2 h | Castelo 27 | protege 1.212.444 (+107.717) | 43.984 |
+| 28 | 3.143.130 mad, 190.482 com, 285.727 ped, 47.148 fer | 13.4 h | Castelo 28 | protege 1.325.171 (+112.727) | 52.768 |
+| 29 | 3.862.175 mad, 234.060 com, 351.091 ped, 57.848 fer | 16.1 h | Castelo 29 | protege 1.442.909 (+117.738) | 63.308 |
+| 30 | 4.729.765 mad, 286.638 com, 429.960 ped, 70.738 fer | 19.3 h | Castelo 30 | protege 1.565.656 (+122.747) | 75.952 |
 
 ## Fazenda
 
@@ -310,7 +310,7 @@ Liberada no castelo 15 · até 5 unidades (castelo 15, 18, 21, 24, 27). Produz f
 
 ## Academia
 
-Liberada no castelo 3 · até 1 unidade. Libera pesquisas do reino.
+Liberada no castelo 5 · até 1 unidade. Libera pesquisas do reino.
 
 | Nível | Custo | Tempo | Requisitos | Benefício | Poder |
 | --- | --- | --- | --- | --- | --- |
@@ -330,20 +330,20 @@ Liberada no castelo 3 · até 1 unidade. Libera pesquisas do reino.
 | 14 | 129.113 mad, 10.759 ped | 53.8 min | Castelo 14 | pesquisas até nível 14 | 0 |
 | 15 | 189.268 mad, 15.763 ped | 1.1 h | Castelo 15 | pesquisas até nível 15 | 0 |
 | 16 | 221.840 mad, 18.487 ped, 2.311 fer | 1.5 h | Castelo 16 | pesquisas até nível 16 | 0 |
-| 17 | 306.879 mad, 25.573 ped, 3.197 fer | 1.8 h | Castelo 17 | pesquisas até nível 17 | 0 |
-| 18 | 394.136 mad, 32.845 ped, 4.106 fer | 2.2 h | Castelo 18 | pesquisas até nível 18 | 0 |
-| 19 | 506.128 mad, 42.221 ped, 5.275 fer | 2.6 h | Castelo 19 | pesquisas até nível 19 | 0 |
-| 20 | 649.844 mad, 54.154 ped, 6.769 fer | 3.1 h | Castelo 20 | pesquisas até nível 20 | 0 |
-| 21 | 824.500 mad, 68.288 ped, 8.536 fer | 3.8 h | Castelo 21 | pesquisas até nível 21 | 0 |
-| 22 | 1.036.347 mad, 86.037 ped, 10.755 fer | 4.5 h | Castelo 22 | pesquisas até nível 22 | 0 |
-| 23 | 1.301.300 mad, 108.290 ped, 13.536 fer | 5.4 h | Castelo 23 | pesquisas até nível 23 | 0 |
-| 24 | 1.636.800 mad, 136.144 ped, 17.018 fer | 6.5 h | Castelo 24 | pesquisas até nível 24 | 0 |
-| 25 | 2.048.500 mad, 170.963 ped, 21.372 fer | 7.8 h | Castelo 25 | pesquisas até nível 25 | 0 |
-| 26 | 2.543.400 mad, 211.804 ped, 26.478 fer | 9.3 h | Castelo 26 | pesquisas até nível 26 | 0 |
-| 27 | 3.141.600 mad, 261.763 ped, 32.725 fer | 11.2 h | Castelo 27 | pesquisas até nível 27 | 0 |
-| 28 | 3.869.000 mad, 322.633 ped, 40.333 fer | 13.4 h | Castelo 28 | pesquisas até nível 28 | 0 |
-| 29 | 4.754.100 mad, 396.462 ped, 49.559 fer | 16.1 h | Castelo 29 | pesquisas até nível 29 | 0 |
-| 30 | 5.824.000 mad, 485.550 ped, 60.692 fer | 19.3 h | Castelo 30 | pesquisas até nível 30 | 0 |
+| 17 | 307.836 mad, 1.914 com, 25.254 ped, 3.197 fer | 1.8 h | Castelo 17 | pesquisas até nível 17 | 0 |
+| 18 | 396.599 mad, 4.926 com, 32.024 ped, 4.106 fer | 2.2 h | Castelo 18 | pesquisas até nível 18 | 0 |
+| 19 | 510.877 mad, 9.498 com, 40.638 ped, 5.275 fer | 2.6 h | Castelo 19 | pesquisas até nível 19 | 0 |
+| 20 | 657.965 mad, 16.242 com, 51.447 ped, 6.769 fer | 3.1 h | Castelo 20 | pesquisas até nível 20 | 0 |
+| 21 | 837.304 mad, 25.608 com, 64.020 ped, 8.536 fer | 3.8 h | Castelo 21 | pesquisas até nível 21 | 0 |
+| 22 | 1.055.703 mad, 38.712 com, 79.585 ped, 10.755 fer | 4.5 h | Castelo 22 | pesquisas até nível 22 | 0 |
+| 23 | 1.329.725 mad, 56.850 com, 98.815 ped, 13.536 fer | 5.4 h | Castelo 23 | pesquisas até nível 23 | 0 |
+| 24 | 1.677.642 mad, 81.684 com, 122.530 ped, 17.018 fer | 6.5 h | Castelo 24 | pesquisas até nível 24 | 0 |
+| 25 | 2.099.788 mad, 102.576 com, 153.867 ped, 21.372 fer | 7.8 h | Castelo 25 | pesquisas até nível 25 | 0 |
+| 26 | 2.606.940 mad, 127.080 com, 190.624 ped, 26.478 fer | 9.3 h | Castelo 26 | pesquisas até nível 26 | 0 |
+| 27 | 3.220.128 mad, 157.056 com, 235.587 ped, 32.725 fer | 11.2 h | Castelo 27 | pesquisas até nível 27 | 0 |
+| 28 | 3.965.789 mad, 193.578 com, 290.370 ped, 40.333 fer | 13.4 h | Castelo 28 | pesquisas até nível 28 | 0 |
+| 29 | 4.873.038 mad, 237.876 com, 356.816 ped, 49.559 fer | 16.1 h | Castelo 29 | pesquisas até nível 29 | 0 |
+| 30 | 5.969.665 mad, 291.330 com, 436.995 ped, 60.692 fer | 19.3 h | Castelo 30 | pesquisas até nível 30 | 0 |
 
 ## Campo de arqueiros
 
@@ -367,20 +367,20 @@ Liberada no castelo 3 · até 1 unidade. Treina arqueiros.
 | 14 | 114.400 mad, 65.230 com, 10.873 ped | 10.8 h | Castelo 14 | exército 6.000 (+30) · lote de treino 2.400 | 5.592 |
 | 15 | 167.700 mad, 95.675 com, 15.938 ped | 13.9 h | Castelo 15 | exército 6.570 (+30) · lote de treino 2.628 | 7.002 |
 | 16 | 228.900 mad, 131.250 com, 21.795 ped, 5.449 fer | 18.1 h | Castelo 16 | exército 7.160 (+30) · lote de treino 2.864 | 8.726 |
-| 17 | 316.438 mad, 180.525 com, 30.149 ped, 7.537 fer | 22.6 h | Castelo 17 | exército 7.770 (+30) · lote de treino 3.108 | 10.833 |
-| 18 | 406.925 mad, 232.675 com, 38.722 ped, 9.676 fer | 1.1 d | Castelo 18 | exército 8.400 (+30) · lote de treino 3.360 | 13.407 |
-| 19 | 522.111 mad, 298.349 com, 49.725 ped, 12.431 fer | 1.4 d | Castelo 19 | exército 9.050 (+30) · lote de treino 3.620 | 16.553 |
-| 20 | 670.000 mad, 383.000 com, 63.800 ped, 16.000 fer | 1.6 d | Castelo 20 | exército 9.720 (+30) · lote de treino 3.888 | 20.397 |
-| 21 | 844.870 mad, 483.060 com, 80.510 ped, 20.079 fer | 2 d | Castelo 21 | exército 10.410 (+30) · lote de treino 4.164 | 24.756 |
-| 22 | 1.064.362 mad, 608.556 com, 101.426 ped, 25.174 fer | 2.3 d | Castelo 22 | exército 11.120 (+30) · lote de treino 4.448 | 29.700 |
-| 23 | 1.339.511 mad, 765.874 com, 127.646 ped, 31.529 fer | 2.8 d | Castelo 23 | exército 11.850 (+30) · lote de treino 4.740 | 35.306 |
-| 24 | 1.683.957 mad, 962.813 com, 160.469 ped, 39.446 fer | 3.4 d | Castelo 24 | exército 12.600 (+30) · lote de treino 5.040 | 41.663 |
-| 25 | 2.114.514 mad, 1.208.987 com, 201.498 ped, 49.294 fer | 4.1 d | Castelo 25 | exército 13.370 (+30) · lote de treino 5.348 | 48.871 |
-| 26 | 2.619.509 mad, 1.497.722 com, 249.620 ped, 60.773 fer | 4.9 d | Castelo 26 | exército 14.160 (+30) · lote de treino 5.664 | 57.046 |
-| 27 | 3.237.196 mad, 1.850.888 com, 308.481 ped, 74.742 fer | 5.8 d | Castelo 27 | exército 14.970 (+30) · lote de treino 5.988 | 66.317 |
-| 28 | 3.989.739 mad, 2.281.160 com, 380.193 ped, 91.674 fer | 7 d | Castelo 28 | exército 15.800 (+30) · lote de treino 6.320 | 76.829 |
-| 29 | 4.902.460 mad, 2.803.014 com, 467.169 ped, 112.104 fer | 8.4 d | Castelo 29 | exército 16.650 (+30) · lote de treino 6.660 | 88.750 |
-| 30 | 6.003.737 mad, 3.432.676 com, 572.113 ped, 136.627 fer | 10.1 d | Castelo 30 | exército 17.520 (+30) · lote de treino 7.008 | 102.269 |
+| 17 | 317.566 mad, 182.781 com, 29.773 ped, 7.537 fer | 22.6 h | Castelo 17 | exército 7.770 (+30) · lote de treino 3.108 | 10.833 |
+| 18 | 409.829 mad, 238.483 com, 37.754 ped, 9.676 fer | 1.1 d | Castelo 18 | exército 8.400 (+30) · lote de treino 3.360 | 13.407 |
+| 19 | 527.703 mad, 309.533 com, 47.861 ped, 12.431 fer | 1.4 d | Castelo 19 | exército 9.050 (+30) · lote de treino 3.620 | 16.553 |
+| 20 | 679.570 mad, 402.140 com, 60.610 ped, 16.000 fer | 1.6 d | Castelo 20 | exército 9.720 (+30) · lote de treino 3.888 | 20.397 |
+| 21 | 859.963 mad, 513.246 com, 75.479 ped, 20.079 fer | 2 d | Castelo 21 | exército 10.410 (+30) · lote de treino 4.164 | 24.756 |
+| 22 | 1.087.180 mad, 654.192 com, 93.820 ped, 25.174 fer | 2.3 d | Castelo 22 | exército 11.120 (+30) · lote de treino 4.448 | 29.700 |
+| 23 | 1.373.018 mad, 832.888 com, 116.477 ped, 31.529 fer | 2.8 d | Castelo 23 | exército 11.850 (+30) · lote de treino 4.740 | 35.306 |
+| 24 | 1.732.095 mad, 1.059.089 com, 144.423 ped, 39.446 fer | 3.4 d | Castelo 24 | exército 12.600 (+30) · lote de treino 5.040 | 41.663 |
+| 25 | 2.174.961 mad, 1.329.881 com, 181.349 ped, 49.294 fer | 4.1 d | Castelo 25 | exército 13.370 (+30) · lote de treino 5.348 | 48.871 |
+| 26 | 2.694.395 mad, 1.647.494 com, 224.658 ped, 60.773 fer | 4.9 d | Castelo 26 | exército 14.160 (+30) · lote de treino 5.664 | 57.046 |
+| 27 | 3.329.740 mad, 2.035.976 com, 277.633 ped, 74.742 fer | 5.8 d | Castelo 27 | exército 14.970 (+30) · lote de treino 5.988 | 66.317 |
+| 28 | 4.103.796 mad, 2.509.274 com, 342.174 ped, 91.674 fer | 7 d | Castelo 28 | exército 15.800 (+30) · lote de treino 6.320 | 76.829 |
+| 29 | 5.042.608 mad, 3.083.310 com, 420.453 ped, 112.104 fer | 8.4 d | Castelo 29 | exército 16.650 (+30) · lote de treino 6.660 | 88.750 |
+| 30 | 6.175.370 mad, 3.775.942 com, 514.902 ped, 136.627 fer | 10.1 d | Castelo 30 | exército 17.520 (+30) · lote de treino 7.008 | 102.269 |
 
 ## Estábulo
 
@@ -404,20 +404,20 @@ Liberada no castelo 4 · até 1 unidade. Treina a cavalaria.
 | 14 | 114.400 mad, 65.230 com, 10.873 ped | 10.8 h | Castelo 14 | exército 6.000 (+30) · lote de treino 2.400 | 5.592 |
 | 15 | 167.700 mad, 95.675 com, 15.938 ped | 13.9 h | Castelo 15 | exército 6.570 (+30) · lote de treino 2.628 | 7.002 |
 | 16 | 228.900 mad, 131.250 com, 21.795 ped, 5.449 fer | 18.1 h | Castelo 16 | exército 7.160 (+30) · lote de treino 2.864 | 8.726 |
-| 17 | 316.438 mad, 180.525 com, 30.149 ped, 7.537 fer | 22.6 h | Castelo 17 | exército 7.770 (+30) · lote de treino 3.108 | 10.833 |
-| 18 | 406.925 mad, 232.675 com, 38.722 ped, 9.676 fer | 1.1 d | Castelo 18 | exército 8.400 (+30) · lote de treino 3.360 | 13.407 |
-| 19 | 522.111 mad, 298.349 com, 49.725 ped, 12.431 fer | 1.4 d | Castelo 19 | exército 9.050 (+30) · lote de treino 3.620 | 16.553 |
-| 20 | 670.000 mad, 383.000 com, 63.800 ped, 16.000 fer | 1.6 d | Castelo 20 | exército 9.720 (+30) · lote de treino 3.888 | 20.397 |
-| 21 | 844.870 mad, 483.060 com, 80.510 ped, 20.079 fer | 2 d | Castelo 21 | exército 10.410 (+30) · lote de treino 4.164 | 24.756 |
-| 22 | 1.064.362 mad, 608.556 com, 101.426 ped, 25.174 fer | 2.3 d | Castelo 22 | exército 11.120 (+30) · lote de treino 4.448 | 29.700 |
-| 23 | 1.339.511 mad, 765.874 com, 127.646 ped, 31.529 fer | 2.8 d | Castelo 23 | exército 11.850 (+30) · lote de treino 4.740 | 35.306 |
-| 24 | 1.683.957 mad, 962.813 com, 160.469 ped, 39.446 fer | 3.4 d | Castelo 24 | exército 12.600 (+30) · lote de treino 5.040 | 41.663 |
-| 25 | 2.114.514 mad, 1.208.987 com, 201.498 ped, 49.294 fer | 4.1 d | Castelo 25 | exército 13.370 (+30) · lote de treino 5.348 | 48.871 |
-| 26 | 2.619.509 mad, 1.497.722 com, 249.620 ped, 60.773 fer | 4.9 d | Castelo 26 | exército 14.160 (+30) · lote de treino 5.664 | 57.046 |
-| 27 | 3.237.196 mad, 1.850.888 com, 308.481 ped, 74.742 fer | 5.8 d | Castelo 27 | exército 14.970 (+30) · lote de treino 5.988 | 66.317 |
-| 28 | 3.989.739 mad, 2.281.160 com, 380.193 ped, 91.674 fer | 7 d | Castelo 28 | exército 15.800 (+30) · lote de treino 6.320 | 76.829 |
-| 29 | 4.902.460 mad, 2.803.014 com, 467.169 ped, 112.104 fer | 8.4 d | Castelo 29 | exército 16.650 (+30) · lote de treino 6.660 | 88.750 |
-| 30 | 6.003.737 mad, 3.432.676 com, 572.113 ped, 136.627 fer | 10.1 d | Castelo 30 | exército 17.520 (+30) · lote de treino 7.008 | 102.269 |
+| 17 | 317.566 mad, 182.781 com, 29.773 ped, 7.537 fer | 22.6 h | Castelo 17 | exército 7.770 (+30) · lote de treino 3.108 | 10.833 |
+| 18 | 409.829 mad, 238.483 com, 37.754 ped, 9.676 fer | 1.1 d | Castelo 18 | exército 8.400 (+30) · lote de treino 3.360 | 13.407 |
+| 19 | 527.703 mad, 309.533 com, 47.861 ped, 12.431 fer | 1.4 d | Castelo 19 | exército 9.050 (+30) · lote de treino 3.620 | 16.553 |
+| 20 | 679.570 mad, 402.140 com, 60.610 ped, 16.000 fer | 1.6 d | Castelo 20 | exército 9.720 (+30) · lote de treino 3.888 | 20.397 |
+| 21 | 859.963 mad, 513.246 com, 75.479 ped, 20.079 fer | 2 d | Castelo 21 | exército 10.410 (+30) · lote de treino 4.164 | 24.756 |
+| 22 | 1.087.180 mad, 654.192 com, 93.820 ped, 25.174 fer | 2.3 d | Castelo 22 | exército 11.120 (+30) · lote de treino 4.448 | 29.700 |
+| 23 | 1.373.018 mad, 832.888 com, 116.477 ped, 31.529 fer | 2.8 d | Castelo 23 | exército 11.850 (+30) · lote de treino 4.740 | 35.306 |
+| 24 | 1.732.095 mad, 1.059.089 com, 144.423 ped, 39.446 fer | 3.4 d | Castelo 24 | exército 12.600 (+30) · lote de treino 5.040 | 41.663 |
+| 25 | 2.174.961 mad, 1.329.881 com, 181.349 ped, 49.294 fer | 4.1 d | Castelo 25 | exército 13.370 (+30) · lote de treino 5.348 | 48.871 |
+| 26 | 2.694.395 mad, 1.647.494 com, 224.658 ped, 60.773 fer | 4.9 d | Castelo 26 | exército 14.160 (+30) · lote de treino 5.664 | 57.046 |
+| 27 | 3.329.740 mad, 2.035.976 com, 277.633 ped, 74.742 fer | 5.8 d | Castelo 27 | exército 14.970 (+30) · lote de treino 5.988 | 66.317 |
+| 28 | 4.103.796 mad, 2.509.274 com, 342.174 ped, 91.674 fer | 7 d | Castelo 28 | exército 15.800 (+30) · lote de treino 6.320 | 76.829 |
+| 29 | 5.042.608 mad, 3.083.310 com, 420.453 ped, 112.104 fer | 8.4 d | Castelo 29 | exército 16.650 (+30) · lote de treino 6.660 | 88.750 |
+| 30 | 6.175.370 mad, 3.775.942 com, 514.902 ped, 136.627 fer | 10.1 d | Castelo 30 | exército 17.520 (+30) · lote de treino 7.008 | 102.269 |
 
 ## Oficina de cerco
 
@@ -441,20 +441,20 @@ Liberada no castelo 6 · até 1 unidade. Constrói armas de cerco.
 | 14 | 114.400 mad, 65.230 com, 10.873 ped | 10.8 h | Castelo 14 | exército 6.000 (+30) · lote de treino 2.400 | 5.592 |
 | 15 | 167.700 mad, 95.675 com, 15.938 ped | 13.9 h | Castelo 15 | exército 6.570 (+30) · lote de treino 2.628 | 7.002 |
 | 16 | 228.900 mad, 131.250 com, 21.795 ped, 5.449 fer | 18.1 h | Castelo 16 | exército 7.160 (+30) · lote de treino 2.864 | 8.726 |
-| 17 | 316.438 mad, 180.525 com, 30.149 ped, 7.537 fer | 22.6 h | Castelo 17 | exército 7.770 (+30) · lote de treino 3.108 | 10.833 |
-| 18 | 406.925 mad, 232.675 com, 38.722 ped, 9.676 fer | 1.1 d | Castelo 18 | exército 8.400 (+30) · lote de treino 3.360 | 13.407 |
-| 19 | 522.111 mad, 298.349 com, 49.725 ped, 12.431 fer | 1.4 d | Castelo 19 | exército 9.050 (+30) · lote de treino 3.620 | 16.553 |
-| 20 | 670.000 mad, 383.000 com, 63.800 ped, 16.000 fer | 1.6 d | Castelo 20 | exército 9.720 (+30) · lote de treino 3.888 | 20.397 |
-| 21 | 844.870 mad, 483.060 com, 80.510 ped, 20.079 fer | 2 d | Castelo 21 | exército 10.410 (+30) · lote de treino 4.164 | 24.756 |
-| 22 | 1.064.362 mad, 608.556 com, 101.426 ped, 25.174 fer | 2.3 d | Castelo 22 | exército 11.120 (+30) · lote de treino 4.448 | 29.700 |
-| 23 | 1.339.511 mad, 765.874 com, 127.646 ped, 31.529 fer | 2.8 d | Castelo 23 | exército 11.850 (+30) · lote de treino 4.740 | 35.306 |
-| 24 | 1.683.957 mad, 962.813 com, 160.469 ped, 39.446 fer | 3.4 d | Castelo 24 | exército 12.600 (+30) · lote de treino 5.040 | 41.663 |
-| 25 | 2.114.514 mad, 1.208.987 com, 201.498 ped, 49.294 fer | 4.1 d | Castelo 25 | exército 13.370 (+30) · lote de treino 5.348 | 48.871 |
-| 26 | 2.619.509 mad, 1.497.722 com, 249.620 ped, 60.773 fer | 4.9 d | Castelo 26 | exército 14.160 (+30) · lote de treino 5.664 | 57.046 |
-| 27 | 3.237.196 mad, 1.850.888 com, 308.481 ped, 74.742 fer | 5.8 d | Castelo 27 | exército 14.970 (+30) · lote de treino 5.988 | 66.317 |
-| 28 | 3.989.739 mad, 2.281.160 com, 380.193 ped, 91.674 fer | 7 d | Castelo 28 | exército 15.800 (+30) · lote de treino 6.320 | 76.829 |
-| 29 | 4.902.460 mad, 2.803.014 com, 467.169 ped, 112.104 fer | 8.4 d | Castelo 29 | exército 16.650 (+30) · lote de treino 6.660 | 88.750 |
-| 30 | 6.003.737 mad, 3.432.676 com, 572.113 ped, 136.627 fer | 10.1 d | Castelo 30 | exército 17.520 (+30) · lote de treino 7.008 | 102.269 |
+| 17 | 317.566 mad, 182.781 com, 29.773 ped, 7.537 fer | 22.6 h | Castelo 17 | exército 7.770 (+30) · lote de treino 3.108 | 10.833 |
+| 18 | 409.829 mad, 238.483 com, 37.754 ped, 9.676 fer | 1.1 d | Castelo 18 | exército 8.400 (+30) · lote de treino 3.360 | 13.407 |
+| 19 | 527.703 mad, 309.533 com, 47.861 ped, 12.431 fer | 1.4 d | Castelo 19 | exército 9.050 (+30) · lote de treino 3.620 | 16.553 |
+| 20 | 679.570 mad, 402.140 com, 60.610 ped, 16.000 fer | 1.6 d | Castelo 20 | exército 9.720 (+30) · lote de treino 3.888 | 20.397 |
+| 21 | 859.963 mad, 513.246 com, 75.479 ped, 20.079 fer | 2 d | Castelo 21 | exército 10.410 (+30) · lote de treino 4.164 | 24.756 |
+| 22 | 1.087.180 mad, 654.192 com, 93.820 ped, 25.174 fer | 2.3 d | Castelo 22 | exército 11.120 (+30) · lote de treino 4.448 | 29.700 |
+| 23 | 1.373.018 mad, 832.888 com, 116.477 ped, 31.529 fer | 2.8 d | Castelo 23 | exército 11.850 (+30) · lote de treino 4.740 | 35.306 |
+| 24 | 1.732.095 mad, 1.059.089 com, 144.423 ped, 39.446 fer | 3.4 d | Castelo 24 | exército 12.600 (+30) · lote de treino 5.040 | 41.663 |
+| 25 | 2.174.961 mad, 1.329.881 com, 181.349 ped, 49.294 fer | 4.1 d | Castelo 25 | exército 13.370 (+30) · lote de treino 5.348 | 48.871 |
+| 26 | 2.694.395 mad, 1.647.494 com, 224.658 ped, 60.773 fer | 4.9 d | Castelo 26 | exército 14.160 (+30) · lote de treino 5.664 | 57.046 |
+| 27 | 3.329.740 mad, 2.035.976 com, 277.633 ped, 74.742 fer | 5.8 d | Castelo 27 | exército 14.970 (+30) · lote de treino 5.988 | 66.317 |
+| 28 | 4.103.796 mad, 2.509.274 com, 342.174 ped, 91.674 fer | 7 d | Castelo 28 | exército 15.800 (+30) · lote de treino 6.320 | 76.829 |
+| 29 | 5.042.608 mad, 3.083.310 com, 420.453 ped, 112.104 fer | 8.4 d | Castelo 29 | exército 16.650 (+30) · lote de treino 6.660 | 88.750 |
+| 30 | 6.175.370 mad, 3.775.942 com, 514.902 ped, 136.627 fer | 10.1 d | Castelo 30 | exército 17.520 (+30) · lote de treino 7.008 | 102.269 |
 
 ## Muro
 
@@ -478,20 +478,20 @@ Liberada no castelo 1 · até 1 unidade. Defende o castelo contra invasões.
 | 14 | 279.400 mad, 279.400 com, 8.712 ped | 11.4 h | Castelo 14 | armadilhas 700 (+50) · muralha 1400 PV | 6.217 |
 | 15 | 408.820 mad, 408.820 com, 12.776 ped | 15.4 h | Castelo 15 | armadilhas 750 (+50) · muralha 1500 PV | 7.785 |
 | 16 | 559.037 mad, 559.037 com, 17.470 ped, 1.456 fer | 20.3 h | Castelo 16 | armadilhas 800 (+50) · muralha 1600 PV | 9.731 |
-| 17 | 773.335 mad, 773.335 com, 24.167 ped, 2.014 fer | 1.1 d | Castelo 17 | armadilhas 850 (+50) · muralha 1700 PV | 12.164 |
-| 18 | 993.222 mad, 993.222 com, 31.038 ped, 2.586 fer | 1.3 d | Castelo 18 | armadilhas 900 (+50) · muralha 1800 PV | 15.205 |
-| 19 | 1.275.443 mad, 1.275.443 com, 39.858 ped, 3.321 fer | 1.7 d | Castelo 19 | armadilhas 950 (+50) · muralha 1900 PV | 19.006 |
-| 20 | 1.637.606 mad, 1.637.606 com, 51.175 ped, 4.265 fer | 2 d | Castelo 20 | armadilhas 1.000 (+50) · muralha 2000 PV | 23.758 |
-| 21 | 2.065.470 mad, 2.065.470 com, 64.536 ped, 5.377 fer | 2.2 d | Castelo 21 | armadilhas 1.050 (+50) · muralha 2100 PV | 29.697 |
-| 22 | 2.602.632 mad, 2.602.632 com, 81.307 ped, 6.774 fer | 2.5 d | Castelo 22 | armadilhas 1.100 (+50) · muralha 2200 PV | 37.122 |
-| 23 | 3.276.152 mad, 3.276.152 com, 102.333 ped, 8.524 fer | 2.9 d | Castelo 23 | armadilhas 1.150 (+50) · muralha 2300 PV | 46.402 |
-| 24 | 4.119.487 mad, 4.119.487 com, 128.655 ped, 10.716 fer | 3.2 d | Castelo 24 | armadilhas 1.200 (+50) · muralha 2400 PV | 58.003 |
-| 25 | 5.173.889 mad, 5.173.889 com, 161.560 ped, 13.455 fer | 3.7 d | Castelo 25 | armadilhas 1.250 (+50) · muralha 2500 PV | 72.503 |
-| 26 | 6.410.929 mad, 6.410.929 com, 200.157 ped, 16.667 fer | 4.1 d | Castelo 26 | armadilhas 1.300 (+50) · muralha 2600 PV | 90.629 |
-| 27 | 7.924.365 mad, 7.924.365 com, 247.371 ped, 20.596 fer | 4.7 d | Castelo 27 | armadilhas 1.350 (+50) · muralha 2700 PV | 113.287 |
-| 28 | 9.768.645 mad, 9.768.645 com, 304.896 ped, 25.383 fer | 5.3 d | Castelo 28 | armadilhas 1.400 (+50) · muralha 2800 PV | 141.608 |
-| 29 | 12.006.000 mad, 12.006.000 com, 374.670 ped, 31.188 fer | 6 d | Castelo 29 | armadilhas 1.450 (+50) · muralha 2900 PV | 177.010 |
-| 30 | 14.703.000 mad, 14.703.000 com, 458.835 ped, 38.192 fer | 6.7 d | Castelo 30 | armadilhas 1.500 (+50) · muralha 3000 PV | 221.263 |
+| 17 | 774.241 mad, 775.147 com, 23.865 ped, 2.014 fer | 1.1 d | Castelo 17 | armadilhas 850 (+50) · muralha 1700 PV | 12.164 |
+| 18 | 995.547 mad, 997.872 com, 30.263 ped, 2.586 fer | 1.3 d | Castelo 18 | armadilhas 900 (+50) · muralha 1800 PV | 15.205 |
+| 19 | 1.279.925 mad, 1.284.407 com, 38.364 ped, 3.321 fer | 1.7 d | Castelo 19 | armadilhas 950 (+50) · muralha 1900 PV | 19.006 |
+| 20 | 1.645.280 mad, 1.652.954 com, 48.617 ped, 4.265 fer | 2 d | Castelo 20 | armadilhas 1.000 (+50) · muralha 2000 PV | 23.758 |
+| 21 | 2.077.569 mad, 2.089.668 com, 60.503 ped, 5.377 fer | 2.2 d | Castelo 21 | armadilhas 1.050 (+50) · muralha 2100 PV | 29.697 |
+| 22 | 2.620.926 mad, 2.639.220 com, 75.209 ped, 6.774 fer | 2.5 d | Castelo 22 | armadilhas 1.100 (+50) · muralha 2200 PV | 37.122 |
+| 23 | 3.303.014 mad, 3.329.876 com, 93.379 ped, 8.524 fer | 2.9 d | Castelo 23 | armadilhas 1.150 (+50) · muralha 2300 PV | 46.402 |
+| 24 | 4.158.082 mad, 4.196.677 com, 115.790 ped, 10.716 fer | 3.2 d | Castelo 24 | armadilhas 1.200 (+50) · muralha 2400 PV | 58.003 |
+| 25 | 5.222.357 mad, 5.270.825 com, 145.404 ped, 13.455 fer | 3.7 d | Castelo 25 | armadilhas 1.250 (+50) · muralha 2500 PV | 72.503 |
+| 26 | 6.470.974 mad, 6.531.019 com, 180.142 ped, 16.667 fer | 4.1 d | Castelo 26 | armadilhas 1.300 (+50) · muralha 2600 PV | 90.629 |
+| 27 | 7.998.576 mad, 8.072.787 com, 222.634 ped, 20.596 fer | 4.7 d | Castelo 27 | armadilhas 1.350 (+50) · muralha 2700 PV | 113.287 |
+| 28 | 9.860.112 mad, 9.951.579 com, 274.407 ped, 25.383 fer | 5.3 d | Castelo 28 | armadilhas 1.400 (+50) · muralha 2800 PV | 141.608 |
+| 29 | 12.118.401 mad, 12.230.802 com, 337.203 ped, 31.188 fer | 6 d | Castelo 29 | armadilhas 1.450 (+50) · muralha 2900 PV | 177.010 |
+| 30 | 14.840.649 mad, 14.978.298 com, 412.952 ped, 38.192 fer | 6.7 d | Castelo 30 | armadilhas 1.500 (+50) · muralha 3000 PV | 221.263 |
 
 ## Farol
 
@@ -515,20 +515,20 @@ Liberada no castelo 1 · até 1 unidade. Vigia e avisa sobre ataques inimigos.
 | 14 | 60.219 mad, 6.271 ped | 4.6 h | Castelo 14, Fazenda 14 | espionagem/alerta nível 14 | 0 |
 | 15 | 85.880 mad, 8.946 ped | 5.8 h | Castelo 15, Fazenda 15 | espionagem/alerta nível 15 | 0 |
 | 16 | 124.147 mad, 12.932 ped, 1.365 fer | 7.8 h | Castelo 16, Fazenda 16 | espionagem/alerta nível 16 | 0 |
-| 17 | 162.454 mad, 16.922 ped, 2.538 fer | 9.4 h | Castelo 17, Fazenda 17 | espionagem/alerta nível 17 | 0 |
-| 18 | 208.646 mad, 21.734 ped, 3.260 fer | 11.3 h | Castelo 18, Fazenda 18 | espionagem/alerta nível 18 | 0 |
-| 19 | 267.931 mad, 27.909 ped, 4.186 fer | 13.6 h | Castelo 19, Fazenda 19 | espionagem/alerta nível 19 | 0 |
-| 20 | 344.011 mad, 35.834 ped, 5.375 fer | 16.3 h | Castelo 20, Fazenda 20 | espionagem/alerta nível 20 | 0 |
-| 21 | 433.798 mad, 45.187 ped, 6.778 fer | 19.5 h | Castelo 21, Fazenda 21 | espionagem/alerta nível 21 | 0 |
-| 22 | 546.496 mad, 56.926 ped, 8.539 fer | 23.4 h | Castelo 22, Fazenda 22 | espionagem/alerta nível 22 | 0 |
-| 23 | 687.771 mad, 71.643 ped, 10.746 fer | 1.2 d | Castelo 23, Fazenda 23 | espionagem/alerta nível 23 | 0 |
-| 24 | 864.626 mad, 90.065 ped, 13.509 fer | 1.4 d | Castelo 24, Fazenda 24 | espionagem/alerta nível 24 | 0 |
-| 25 | 1.085.695 mad, 113.093 ped, 16.963 fer | 1.7 d | Castelo 25, Fazenda 25 | espionagem/alerta nível 25 | 0 |
-| 26 | 1.344.985 mad, 140.102 ped, 21.015 fer | 2 d | Castelo 26, Fazenda 26 | espionagem/alerta nível 26 | 0 |
-| 27 | 1.662.135 mad, 173.139 ped, 25.970 fer | 2.4 d | Castelo 27, Fazenda 27 | espionagem/alerta nível 27 | 0 |
-| 28 | 2.048.528 mad, 213.388 ped, 32.007 fer | 2.9 d | Castelo 28, Fazenda 28 | espionagem/alerta nível 28 | 0 |
-| 29 | 2.517.164 mad, 262.204 ped, 39.329 fer | 3.5 d | Castelo 29, Fazenda 29 | espionagem/alerta nível 29 | 0 |
-| 30 | 3.082.613 mad, 321.105 ped, 48.164 fer | 4.2 d | Castelo 30, Fazenda 30 | espionagem/alerta nível 30 | 0 |
+| 17 | 163.087 mad, 1.266 com, 16.711 ped, 2.538 fer | 9.4 h | Castelo 17, Fazenda 17 | espionagem/alerta nível 17 | 0 |
+| 18 | 210.275 mad, 3.258 com, 21.191 ped, 3.260 fer | 11.3 h | Castelo 18, Fazenda 18 | espionagem/alerta nível 18 | 0 |
+| 19 | 271.069 mad, 6.276 com, 26.863 ped, 4.186 fer | 13.6 h | Castelo 19, Fazenda 19 | espionagem/alerta nível 19 | 0 |
+| 20 | 349.384 mad, 10.746 com, 34.043 ped, 5.375 fer | 16.3 h | Castelo 20, Fazenda 20 | espionagem/alerta nível 20 | 0 |
+| 21 | 442.270 mad, 16.944 com, 42.363 ped, 6.778 fer | 19.5 h | Castelo 21, Fazenda 21 | espionagem/alerta nível 21 | 0 |
+| 22 | 559.303 mad, 25.614 com, 52.657 ped, 8.539 fer | 23.4 h | Castelo 22, Fazenda 22 | espionagem/alerta nível 22 | 0 |
+| 23 | 706.575 mad, 37.608 com, 65.375 ped, 10.746 fer | 1.2 d | Castelo 23, Fazenda 23 | espionagem/alerta nível 23 | 0 |
+| 24 | 891.644 mad, 54.036 com, 81.059 ped, 13.509 fer | 1.4 d | Castelo 24, Fazenda 24 | espionagem/alerta nível 24 | 0 |
+| 25 | 1.119.622 mad, 67.854 com, 101.784 ped, 16.963 fer | 1.7 d | Castelo 25, Fazenda 25 | espionagem/alerta nível 25 | 0 |
+| 26 | 1.387.015 mad, 84.060 com, 126.092 ped, 21.015 fer | 2 d | Castelo 26, Fazenda 26 | espionagem/alerta nível 26 | 0 |
+| 27 | 1.714.074 mad, 103.878 com, 155.826 ped, 25.970 fer | 2.4 d | Castelo 27, Fazenda 27 | espionagem/alerta nível 27 | 0 |
+| 28 | 2.112.542 mad, 128.028 com, 192.050 ped, 32.007 fer | 2.9 d | Castelo 28, Fazenda 28 | espionagem/alerta nível 28 | 0 |
+| 29 | 2.595.824 mad, 157.320 com, 235.984 ped, 39.329 fer | 3.5 d | Castelo 29, Fazenda 29 | espionagem/alerta nível 29 | 0 |
+| 30 | 3.178.943 mad, 192.660 com, 288.995 ped, 48.164 fer | 4.2 d | Castelo 30, Fazenda 30 | espionagem/alerta nível 30 | 0 |
 
 ## Embaixada
 
@@ -552,20 +552,20 @@ Liberada no castelo 8 · até 1 unidade. Sede das relações com a aliança.
 | 14 | 68.784 mad, 11.977 ped | 53.8 min | Castelo 14 | ajudas 16 de 69 s | 2.485 |
 | 15 | 102.340 mad, 17.093 ped | 1.1 h | Castelo 15 | territórios 7 (+1) · ajudas 17 de 72 s | 3.107 |
 | 16 | 119.272 mad, 19.907 ped, 3.365 fer | 1.5 h | Castelo 16 | ajudas 18 de 75 s | 3.883 |
-| 17 | 140.621 mad, 23.453 ped, 4.821 fer | 1.8 h | Castelo 17 | ajudas 19 de 78 s | 4.854 |
-| 18 | 165.767 mad, 27.628 ped, 6.907 fer | 2.2 h | Castelo 18 | ajudas 20 de 81 s | 6.068 |
-| 19 | 212.625 mad, 35.438 ped, 8.870 fer | 2.6 h | Castelo 19 | ajudas 21 de 84 s | 7.585 |
-| 20 | 272.687 mad, 45.448 ped, 11.388 fer | 3.1 h | Castelo 20 | territórios 9 (+1) · ajudas 22 de 87 s | 9.481 |
-| 21 | 343.464 mad, 57.244 ped, 14.360 fer | 3.8 h | Castelo 21 | ajudas 23 de 90 s | 11.851 |
-| 22 | 432.198 mad, 72.034 ped, 18.091 fer | 4.5 h | Castelo 22 | ajudas 24 de 93 s | 14.814 |
-| 23 | 543.303 mad, 90.551 ped, 22.768 fer | 5.4 h | Castelo 23 | ajudas 25 de 96 s | 18.517 |
-| 24 | 682.227 mad, 113.706 ped, 28.622 fer | 6.5 h | Castelo 24 | ajudas 26 de 99 s | 23.147 |
-| 25 | 855.678 mad, 142.615 ped, 35.940 fer | 7.8 h | Castelo 25 | territórios 12 (+1) · ajudas 27 de 102 s | 28.933 |
-| 26 | 1.058.819 mad, 176.473 ped, 44.524 fer | 9.3 h | Castelo 26 | ajudas 28 de 105 s | 36.167 |
-| 27 | 1.306.992 mad, 217.836 ped, 55.023 fer | 11.2 h | Castelo 27 | ajudas 29 de 108 s | 45.208 |
-| 28 | 1.608.979 mad, 268.169 ped, 67.814 fer | 13.4 h | Castelo 28 | ajudas 30 de 111 s | 56.510 |
-| 29 | 1.974.795 mad, 329.141 ped, 83.327 fer | 16.1 h | Castelo 29 | ajudas 31 de 114 s | 70.638 |
-| 30 | 2.415.636 mad, 402.617 ped, 102.046 fer | 19.3 h | Castelo 30 | territórios 14 (+1) · ajudas 32 de 117 s | 88.297 |
+| 17 | 141.500 mad, 1.758 com, 23.160 ped, 4.821 fer | 1.8 h | Castelo 17 | ajudas 19 de 78 s | 4.854 |
+| 18 | 167.837 mad, 4.140 com, 26.938 ped, 6.907 fer | 2.2 h | Castelo 18 | ajudas 20 de 81 s | 6.068 |
+| 19 | 216.609 mad, 7.968 com, 34.110 ped, 8.870 fer | 2.6 h | Castelo 19 | ajudas 21 de 84 s | 7.585 |
+| 20 | 279.503 mad, 13.632 com, 43.176 ped, 11.388 fer | 3.1 h | Castelo 20 | territórios 9 (+1) · ajudas 22 de 87 s | 9.481 |
+| 21 | 354.195 mad, 21.462 com, 53.667 ped, 14.360 fer | 3.8 h | Castelo 21 | ajudas 23 de 90 s | 11.851 |
+| 22 | 448.404 mad, 32.412 com, 66.632 ped, 18.091 fer | 4.5 h | Castelo 22 | ajudas 24 de 93 s | 14.814 |
+| 23 | 567.072 mad, 47.538 com, 82.628 ped, 22.768 fer | 5.4 h | Castelo 23 | ajudas 25 de 96 s | 18.517 |
+| 24 | 716.337 mad, 68.220 com, 102.336 ped, 28.622 fer | 6.5 h | Castelo 24 | ajudas 26 de 99 s | 23.147 |
+| 25 | 898.461 mad, 85.566 com, 128.354 ped, 35.940 fer | 7.8 h | Castelo 25 | territórios 12 (+1) · ajudas 27 de 102 s | 28.933 |
+| 26 | 1.111.760 mad, 105.882 com, 158.826 ped, 44.524 fer | 9.3 h | Castelo 26 | ajudas 28 de 105 s | 36.167 |
+| 27 | 1.372.341 mad, 130.698 com, 196.053 ped, 55.023 fer | 11.2 h | Castelo 27 | ajudas 29 de 108 s | 45.208 |
+| 28 | 1.689.427 mad, 160.896 com, 241.353 ped, 67.814 fer | 13.4 h | Castelo 28 | ajudas 30 de 111 s | 56.510 |
+| 29 | 2.073.537 mad, 197.484 com, 296.227 ped, 83.327 fer | 16.1 h | Castelo 29 | ajudas 31 de 114 s | 70.638 |
+| 30 | 2.536.419 mad, 241.566 com, 362.356 ped, 102.046 fer | 19.3 h | Castelo 30 | territórios 14 (+1) · ajudas 32 de 117 s | 88.297 |
 
 ## Praça de reunião
 
@@ -589,20 +589,20 @@ Liberada no castelo 10 · até 1 unidade. Reduz o tempo de reunião das tropas.
 | 14 | 38.024 mad, 19.012 com, 4.753 ped | 53.8 min | Castelo 14 | exército 6.000 (+100) · marcha 5.208 (+436) | 0 |
 | 15 | 55.740 mad, 27.870 com, 6.967 ped | 1.1 h | Castelo 15 | exército 6.570 (+100) · marcha 5.700 (+452) | 0 |
 | 16 | 76.230 mad, 38.115 com, 9.524 ped, 2.384 fer | 1.5 h | Castelo 16 | exército 7.160 (+100) · marcha 6.208 (+468) | 0 |
-| 17 | 105.825 mad, 52.705 com, 13.176 ped, 3.299 fer | 1.8 h | Castelo 17 | exército 7.770 (+100) · marcha 6.732 (+484) | 0 |
-| 18 | 135.418 mad, 67.709 com, 16.925 ped, 4.235 fer | 2.2 h | Castelo 18 | exército 8.400 (+100) · marcha 7.272 (+500) | 0 |
-| 19 | 173.897 mad, 86.949 com, 21.737 ped, 5.434 fer | 2.6 h | Castelo 19 | exército 9.050 (+100) · marcha 7.828 (+516) | 0 |
-| 20 | 223.275 mad, 111.638 com, 27.909 ped, 6.977 fer | 3.1 h | Castelo 20 | exército 9.720 (+100) · marcha 8.400 (+532) | 0 |
-| 21 | 281.550 mad, 140.775 com, 35.194 ped, 8.798 fer | 3.8 h | Castelo 21 | exército 10.410 (+100) · marcha 8.988 (+548) | 0 |
-| 22 | 354.695 mad, 177.348 com, 44.337 ped, 11.084 fer | 4.5 h | Castelo 22 | exército 11.120 (+100) · marcha 9.592 (+564) | 0 |
-| 23 | 446.388 mad, 223.194 com, 55.798 ped, 13.949 fer | 5.4 h | Castelo 23 | exército 11.850 (+100) · marcha 10.212 (+580) | 0 |
-| 24 | 561.173 mad, 280.587 com, 70.147 ped, 17.537 fer | 6.5 h | Castelo 24 | exército 12.600 (+100) · marcha 10.848 (+596) | 0 |
-| 25 | 704.655 mad, 352.328 com, 88.082 ped, 22.020 fer | 7.8 h | Castelo 25 | exército 13.370 (+100) · marcha 11.500 (+612) | 0 |
-| 26 | 872.943 mad, 436.472 com, 109.118 ped, 27.279 fer | 9.3 h | Castelo 26 | exército 14.160 (+100) · marcha 12.168 (+628) | 0 |
-| 27 | 1.078.785 mad, 539.393 com, 134.848 ped, 33.712 fer | 11.2 h | Castelo 27 | exército 14.970 (+100) · marcha 12.852 (+644) | 0 |
-| 28 | 1.329.568 mad, 664.784 com, 166.196 ped, 41.549 fer | 13.4 h | Castelo 28 | exército 15.800 (+100) · marcha 13.552 (+660) | 0 |
-| 29 | 1.633.729 mad, 816.865 com, 204.216 ped, 51.054 fer | 16.1 h | Castelo 29 | exército 16.650 (+100) · marcha 14.268 (+676) | 0 |
-| 30 | 2.000.727 mad, 1.000.363 com, 250.091 ped, 62.522 fer | 19.3 h | Castelo 30 | exército 17.520 (+100) · marcha 15.000 (+692) | 0 |
+| 17 | 106.317 mad, 53.689 com, 13.012 ped, 3.299 fer | 1.8 h | Castelo 17 | exército 7.770 (+100) · marcha 6.732 (+484) | 0 |
+| 18 | 136.687 mad, 70.247 com, 16.502 ped, 4.235 fer | 2.2 h | Castelo 18 | exército 8.400 (+100) · marcha 7.272 (+500) | 0 |
+| 19 | 176.342 mad, 91.839 com, 20.922 ped, 5.434 fer | 2.6 h | Castelo 19 | exército 9.050 (+100) · marcha 7.828 (+516) | 0 |
+| 20 | 227.460 mad, 120.008 com, 26.514 ped, 6.977 fer | 3.1 h | Castelo 20 | exército 9.720 (+100) · marcha 8.400 (+532) | 0 |
+| 21 | 288.147 mad, 153.969 com, 32.995 ped, 8.798 fer | 3.8 h | Castelo 21 | exército 10.410 (+100) · marcha 8.988 (+548) | 0 |
+| 22 | 364.670 mad, 197.298 com, 41.012 ped, 11.084 fer | 4.5 h | Castelo 22 | exército 11.120 (+100) · marcha 9.592 (+564) | 0 |
+| 23 | 461.034 mad, 252.486 com, 50.916 ped, 13.949 fer | 5.4 h | Castelo 23 | exército 11.850 (+100) · marcha 10.212 (+580) | 0 |
+| 24 | 582.215 mad, 322.671 com, 63.133 ped, 17.537 fer | 6.5 h | Castelo 24 | exército 12.600 (+100) · marcha 10.848 (+596) | 0 |
+| 25 | 731.079 mad, 405.176 com, 79.274 ped, 22.020 fer | 7.8 h | Castelo 25 | exército 13.370 (+100) · marcha 11.500 (+612) | 0 |
+| 26 | 905.676 mad, 501.938 com, 98.207 ped, 27.279 fer | 9.3 h | Castelo 26 | exército 14.160 (+100) · marcha 12.168 (+628) | 0 |
+| 27 | 1.119.237 mad, 620.297 com, 121.364 ped, 33.712 fer | 11.2 h | Castelo 27 | exército 14.970 (+100) · marcha 12.852 (+644) | 0 |
+| 28 | 1.379.425 mad, 764.498 com, 149.577 ped, 41.549 fer | 13.4 h | Castelo 28 | exército 15.800 (+100) · marcha 13.552 (+660) | 0 |
+| 29 | 1.694.992 mad, 939.391 com, 183.795 ped, 51.054 fer | 16.1 h | Castelo 29 | exército 16.650 (+100) · marcha 14.268 (+676) | 0 |
+| 30 | 2.075.754 mad, 1.150.417 com, 225.082 ped, 62.522 fer | 19.3 h | Castelo 30 | exército 17.520 (+100) · marcha 15.000 (+692) | 0 |
 
 ## Tenda militar
 
@@ -626,20 +626,20 @@ Liberada no castelo 1 · até 10 unidades (castelo 1, 3, 6, 9, 12, 14, 16, 18, 2
 | 14 | 30.391 mad, 3.166 ped | 2 h | Castelo 14 | +43 por lote, +6% treino | 0 |
 | 15 | 44.505 mad, 4.644 ped | 2.6 h | Castelo 15 | +47 por lote, +7% treino | 0 |
 | 16 | 49.498 mad, 5.156 ped, 773 fer | 3.5 h | Castelo 16 | +51 por lote, +7% treino | 0 |
-| 17 | 68.472 mad, 7.133 ped, 1.070 fer | 4.3 h | Castelo 17 | +55 por lote, +8% treino | 0 |
-| 18 | 87.942 mad, 9.161 ped, 1.374 fer | 5.3 h | Castelo 18 | +59 por lote, +8% treino | 0 |
-| 19 | 113.400 mad, 11.745 ped, 1.762 fer | 6.3 h | Castelo 19 | +64 por lote, +9% treino | 0 |
-| 20 | 145.600 mad, 15.056 ped, 2.259 fer | 7.4 h | Castelo 20 | +69 por lote, +10% treino | 0 |
-| 21 | 183.602 mad, 18.956 ped, 2.844 fer | 8.6 h | Castelo 21 | +75 por lote, +10% treino | 0 |
-| 22 | 231.300 mad, 23.843 ped, 3.577 fer | 10.1 h | Castelo 22 | +81 por lote, +11% treino | 0 |
-| 23 | 291.094 mad, 29.960 ped, 4.495 fer | 11.9 h | Castelo 23 | +87 por lote, +12% treino | 0 |
-| 24 | 365.946 mad, 37.605 ped, 5.642 fer | 14 h | Castelo 24 | +94 por lote, +13% treino | 0 |
-| 25 | 459.512 mad, 47.146 ped, 7.074 fer | 16.4 h | Castelo 25 | +102 por lote, +14% treino | 0 |
-| 26 | 569.255 mad, 58.314 ped, 8.750 fer | 19.3 h | Castelo 26 | +110 por lote, +15% treino | 0 |
-| 27 | 703.486 mad, 71.951 ped, 10.797 fer | 22.6 h | Castelo 27 | +119 por lote, +16% treino | 0 |
-| 28 | 867.024 mad, 88.539 ped, 13.287 fer | 1.1 d | Castelo 28 | +128 por lote, +17% treino | 0 |
-| 29 | 1.065.370 mad, 108.623 ped, 16.301 fer | 1.3 d | Castelo 29 | +139 por lote, +19% treino | 0 |
-| 30 | 1.304.693 mad, 132.815 ped, 19.933 fer | 1.5 d | Castelo 30 | +150 por lote, +20% treino | 0 |
+| 17 | 68.739 mad, 534 com, 7.044 ped, 1.070 fer | 4.3 h | Castelo 17 | +55 por lote, +8% treino | 0 |
+| 18 | 88.629 mad, 1.374 com, 8.932 ped, 1.374 fer | 5.3 h | Castelo 18 | +59 por lote, +8% treino | 0 |
+| 19 | 114.720 mad, 2.640 com, 11.305 ped, 1.762 fer | 6.3 h | Castelo 19 | +64 por lote, +9% treino | 0 |
+| 20 | 147.856 mad, 4.512 com, 14.304 ped, 2.259 fer | 7.4 h | Castelo 20 | +69 por lote, +10% treino | 0 |
+| 21 | 187.154 mad, 7.104 com, 17.772 ped, 2.844 fer | 8.6 h | Castelo 21 | +75 por lote, +10% treino | 0 |
+| 22 | 236.664 mad, 10.728 com, 22.055 ped, 3.577 fer | 10.1 h | Castelo 22 | +81 por lote, +11% treino | 0 |
+| 23 | 298.957 mad, 15.726 com, 27.339 ped, 4.495 fer | 11.9 h | Castelo 23 | +87 por lote, +12% treino | 0 |
+| 24 | 377.226 mad, 22.560 com, 33.845 ped, 5.642 fer | 14 h | Castelo 24 | +94 por lote, +13% treino | 0 |
+| 25 | 473.654 mad, 28.284 com, 42.432 ped, 7.074 fer | 16.4 h | Castelo 25 | +102 por lote, +14% treino | 0 |
+| 26 | 586.748 mad, 34.986 com, 52.483 ped, 8.750 fer | 19.3 h | Castelo 26 | +110 por lote, +15% treino | 0 |
+| 27 | 725.071 mad, 43.170 com, 64.756 ped, 10.797 fer | 22.6 h | Castelo 27 | +119 por lote, +16% treino | 0 |
+| 28 | 893.583 mad, 53.118 com, 79.686 ped, 13.287 fer | 1.1 d | Castelo 28 | +128 por lote, +17% treino | 0 |
+| 29 | 1.097.956 mad, 65.172 com, 97.761 ped, 16.301 fer | 1.3 d | Castelo 29 | +139 por lote, +19% treino | 0 |
+| 30 | 1.344.536 mad, 79.686 com, 119.534 ped, 19.933 fer | 1.5 d | Castelo 30 | +150 por lote, +20% treino | 0 |
 
 ## Mercado
 
@@ -663,24 +663,24 @@ Liberada no castelo 5 · até 1 unidade. Troca recursos e os envia a aliados.
 | 14 | 68.784 mad, 11.977 ped | 53.8 min | Castelo 14 | envio de até 980.000 por carga · taxa 21% | 2.485 |
 | 15 | 102.340 mad, 17.093 ped | 1.1 h | Castelo 15 | envio de até 1.125.000 por carga · taxa 20% | 3.107 |
 | 16 | 119.272 mad, 19.907 ped, 3.365 fer | 1.5 h | Castelo 16 | envio de até 1.280.000 por carga · taxa 20% | 3.883 |
-| 17 | 140.621 mad, 23.453 ped, 4.821 fer | 1.8 h | Castelo 17 | envio de até 1.445.000 por carga · taxa 19% | 4.854 |
-| 18 | 165.767 mad, 27.628 ped, 6.907 fer | 2.2 h | Castelo 18 | envio de até 1.620.000 por carga · taxa 18% | 6.068 |
-| 19 | 212.625 mad, 35.438 ped, 8.870 fer | 2.6 h | Castelo 19 | envio de até 1.805.000 por carga · taxa 17% | 7.585 |
-| 20 | 272.687 mad, 45.448 ped, 11.388 fer | 3.1 h | Castelo 20 | envio de até 2.000.000 por carga · taxa 17% | 9.481 |
-| 21 | 343.464 mad, 57.244 ped, 14.360 fer | 3.8 h | Castelo 21 | envio de até 2.205.000 por carga · taxa 16% | 11.851 |
-| 22 | 432.198 mad, 72.034 ped, 18.091 fer | 4.5 h | Castelo 22 | envio de até 2.420.000 por carga · taxa 15% | 14.814 |
-| 23 | 543.303 mad, 90.551 ped, 22.768 fer | 5.4 h | Castelo 23 | envio de até 2.645.000 por carga · taxa 15% | 18.517 |
-| 24 | 682.227 mad, 113.706 ped, 28.622 fer | 6.5 h | Castelo 24 | envio de até 2.880.000 por carga · taxa 14% | 23.147 |
-| 25 | 855.678 mad, 142.615 ped, 35.940 fer | 7.8 h | Castelo 25 | envio de até 3.125.000 por carga · taxa 13% | 28.933 |
-| 26 | 1.058.819 mad, 176.473 ped, 44.524 fer | 9.3 h | Castelo 26 | envio de até 3.380.000 por carga · taxa 12% | 36.167 |
-| 27 | 1.306.992 mad, 217.836 ped, 55.023 fer | 11.2 h | Castelo 27 | envio de até 3.645.000 por carga · taxa 12% | 45.208 |
-| 28 | 1.608.979 mad, 268.169 ped, 67.814 fer | 13.4 h | Castelo 28 | envio de até 3.920.000 por carga · taxa 11% | 56.510 |
-| 29 | 1.974.795 mad, 329.141 ped, 83.327 fer | 16.1 h | Castelo 29 | envio de até 4.205.000 por carga · taxa 10% | 70.638 |
-| 30 | 2.415.636 mad, 402.617 ped, 102.046 fer | 19.3 h | Castelo 30 | envio de até 4.500.000 por carga · taxa 10% | 88.297 |
+| 17 | 141.500 mad, 1.758 com, 23.160 ped, 4.821 fer | 1.8 h | Castelo 17 | envio de até 1.445.000 por carga · taxa 19% | 4.854 |
+| 18 | 167.837 mad, 4.140 com, 26.938 ped, 6.907 fer | 2.2 h | Castelo 18 | envio de até 1.620.000 por carga · taxa 18% | 6.068 |
+| 19 | 216.609 mad, 7.968 com, 34.110 ped, 8.870 fer | 2.6 h | Castelo 19 | envio de até 1.805.000 por carga · taxa 17% | 7.585 |
+| 20 | 279.503 mad, 13.632 com, 43.176 ped, 11.388 fer | 3.1 h | Castelo 20 | envio de até 2.000.000 por carga · taxa 17% | 9.481 |
+| 21 | 354.195 mad, 21.462 com, 53.667 ped, 14.360 fer | 3.8 h | Castelo 21 | envio de até 2.205.000 por carga · taxa 16% | 11.851 |
+| 22 | 448.404 mad, 32.412 com, 66.632 ped, 18.091 fer | 4.5 h | Castelo 22 | envio de até 2.420.000 por carga · taxa 15% | 14.814 |
+| 23 | 567.072 mad, 47.538 com, 82.628 ped, 22.768 fer | 5.4 h | Castelo 23 | envio de até 2.645.000 por carga · taxa 15% | 18.517 |
+| 24 | 716.337 mad, 68.220 com, 102.336 ped, 28.622 fer | 6.5 h | Castelo 24 | envio de até 2.880.000 por carga · taxa 14% | 23.147 |
+| 25 | 898.461 mad, 85.566 com, 128.354 ped, 35.940 fer | 7.8 h | Castelo 25 | envio de até 3.125.000 por carga · taxa 13% | 28.933 |
+| 26 | 1.111.760 mad, 105.882 com, 158.826 ped, 44.524 fer | 9.3 h | Castelo 26 | envio de até 3.380.000 por carga · taxa 12% | 36.167 |
+| 27 | 1.372.341 mad, 130.698 com, 196.053 ped, 55.023 fer | 11.2 h | Castelo 27 | envio de até 3.645.000 por carga · taxa 12% | 45.208 |
+| 28 | 1.689.427 mad, 160.896 com, 241.353 ped, 67.814 fer | 13.4 h | Castelo 28 | envio de até 3.920.000 por carga · taxa 11% | 56.510 |
+| 29 | 2.073.537 mad, 197.484 com, 296.227 ped, 83.327 fer | 16.1 h | Castelo 29 | envio de até 4.205.000 por carga · taxa 10% | 70.638 |
+| 30 | 2.536.419 mad, 241.566 com, 362.356 ped, 102.046 fer | 19.3 h | Castelo 30 | envio de até 4.500.000 por carga · taxa 10% | 88.297 |
 
 ## Salão de Guerra
 
-Liberada no castelo 8 · até 1 unidade. Organiza ataques conjuntos da aliança.
+Liberada no castelo 12 · até 1 unidade. Organiza ataques conjuntos da aliança.
 
 | Nível | Custo | Tempo | Requisitos | Benefício | Poder |
 | --- | --- | --- | --- | --- | --- |
@@ -700,24 +700,24 @@ Liberada no castelo 8 · até 1 unidade. Organiza ataques conjuntos da aliança.
 | 14 | 68.784 mad, 11.977 ped | 53.8 min | Castelo 14 | ataque conjunto +140% de capacidade | 2.485 |
 | 15 | 102.340 mad, 17.093 ped | 1.1 h | Castelo 15 | ataque conjunto +150% de capacidade | 3.107 |
 | 16 | 119.272 mad, 19.907 ped, 3.365 fer | 1.5 h | Castelo 16 | ataque conjunto +160% de capacidade | 3.883 |
-| 17 | 140.621 mad, 23.453 ped, 4.821 fer | 1.8 h | Castelo 17 | ataque conjunto +170% de capacidade | 4.854 |
-| 18 | 165.767 mad, 27.628 ped, 6.907 fer | 2.2 h | Castelo 18 | ataque conjunto +180% de capacidade | 6.068 |
-| 19 | 212.625 mad, 35.438 ped, 8.870 fer | 2.6 h | Castelo 19 | ataque conjunto +190% de capacidade | 7.585 |
-| 20 | 272.687 mad, 45.448 ped, 11.388 fer | 3.1 h | Castelo 20 | ataque conjunto +200% de capacidade | 9.481 |
-| 21 | 343.464 mad, 57.244 ped, 14.360 fer | 3.8 h | Castelo 21 | ataque conjunto +210% de capacidade | 11.851 |
-| 22 | 432.198 mad, 72.034 ped, 18.091 fer | 4.5 h | Castelo 22 | ataque conjunto +220% de capacidade | 14.814 |
-| 23 | 543.303 mad, 90.551 ped, 22.768 fer | 5.4 h | Castelo 23 | ataque conjunto +230% de capacidade | 18.517 |
-| 24 | 682.227 mad, 113.706 ped, 28.622 fer | 6.5 h | Castelo 24 | ataque conjunto +240% de capacidade | 23.147 |
-| 25 | 855.678 mad, 142.615 ped, 35.940 fer | 7.8 h | Castelo 25 | ataque conjunto +250% de capacidade | 28.933 |
-| 26 | 1.058.819 mad, 176.473 ped, 44.524 fer | 9.3 h | Castelo 26 | ataque conjunto +260% de capacidade | 36.167 |
-| 27 | 1.306.992 mad, 217.836 ped, 55.023 fer | 11.2 h | Castelo 27 | ataque conjunto +270% de capacidade | 45.208 |
-| 28 | 1.608.979 mad, 268.169 ped, 67.814 fer | 13.4 h | Castelo 28 | ataque conjunto +280% de capacidade | 56.510 |
-| 29 | 1.974.795 mad, 329.141 ped, 83.327 fer | 16.1 h | Castelo 29 | ataque conjunto +290% de capacidade | 70.638 |
-| 30 | 2.415.636 mad, 402.617 ped, 102.046 fer | 19.3 h | Castelo 30 | ataque conjunto +300% de capacidade | 88.297 |
+| 17 | 141.500 mad, 1.758 com, 23.160 ped, 4.821 fer | 1.8 h | Castelo 17 | ataque conjunto +170% de capacidade | 4.854 |
+| 18 | 167.837 mad, 4.140 com, 26.938 ped, 6.907 fer | 2.2 h | Castelo 18 | ataque conjunto +180% de capacidade | 6.068 |
+| 19 | 216.609 mad, 7.968 com, 34.110 ped, 8.870 fer | 2.6 h | Castelo 19 | ataque conjunto +190% de capacidade | 7.585 |
+| 20 | 279.503 mad, 13.632 com, 43.176 ped, 11.388 fer | 3.1 h | Castelo 20 | ataque conjunto +200% de capacidade | 9.481 |
+| 21 | 354.195 mad, 21.462 com, 53.667 ped, 14.360 fer | 3.8 h | Castelo 21 | ataque conjunto +210% de capacidade | 11.851 |
+| 22 | 448.404 mad, 32.412 com, 66.632 ped, 18.091 fer | 4.5 h | Castelo 22 | ataque conjunto +220% de capacidade | 14.814 |
+| 23 | 567.072 mad, 47.538 com, 82.628 ped, 22.768 fer | 5.4 h | Castelo 23 | ataque conjunto +230% de capacidade | 18.517 |
+| 24 | 716.337 mad, 68.220 com, 102.336 ped, 28.622 fer | 6.5 h | Castelo 24 | ataque conjunto +240% de capacidade | 23.147 |
+| 25 | 898.461 mad, 85.566 com, 128.354 ped, 35.940 fer | 7.8 h | Castelo 25 | ataque conjunto +250% de capacidade | 28.933 |
+| 26 | 1.111.760 mad, 105.882 com, 158.826 ped, 44.524 fer | 9.3 h | Castelo 26 | ataque conjunto +260% de capacidade | 36.167 |
+| 27 | 1.372.341 mad, 130.698 com, 196.053 ped, 55.023 fer | 11.2 h | Castelo 27 | ataque conjunto +270% de capacidade | 45.208 |
+| 28 | 1.689.427 mad, 160.896 com, 241.353 ped, 67.814 fer | 13.4 h | Castelo 28 | ataque conjunto +280% de capacidade | 56.510 |
+| 29 | 2.073.537 mad, 197.484 com, 296.227 ped, 83.327 fer | 16.1 h | Castelo 29 | ataque conjunto +290% de capacidade | 70.638 |
+| 30 | 2.536.419 mad, 241.566 com, 362.356 ped, 102.046 fer | 19.3 h | Castelo 30 | ataque conjunto +300% de capacidade | 88.297 |
 
 ## Ferraria
 
-Liberada no castelo 4 · até 1 unidade. Forja e aprimora equipamentos.
+Liberada no castelo 6 · até 1 unidade. Forja e aprimora equipamentos.
 
 | Nível | Custo | Tempo | Requisitos | Benefício | Poder |
 | --- | --- | --- | --- | --- | --- |
@@ -737,20 +737,20 @@ Liberada no castelo 4 · até 1 unidade. Forja e aprimora equipamentos.
 | 14 | 114.400 mad, 65.230 com, 10.873 ped | 10.8 h | Castelo 14 | forja até degrau 3 e qualidade 3 de 5 | 5.592 |
 | 15 | 167.700 mad, 95.675 com, 15.938 ped | 13.9 h | Castelo 15 | forja até degrau 3 e qualidade 3 de 5 | 7.002 |
 | 16 | 228.900 mad, 131.250 com, 21.795 ped, 5.449 fer | 18.1 h | Castelo 16 | forja até degrau 3 e qualidade 3 de 5 | 8.726 |
-| 17 | 316.438 mad, 180.525 com, 30.149 ped, 7.537 fer | 22.6 h | Castelo 17 | forja até degrau 3 e qualidade 4 de 5 | 10.833 |
-| 18 | 406.925 mad, 232.675 com, 38.722 ped, 9.676 fer | 1.1 d | Castelo 18 | forja até degrau 3 e qualidade 4 de 5 | 13.407 |
-| 19 | 522.111 mad, 298.349 com, 49.725 ped, 12.431 fer | 1.4 d | Castelo 19 | forja até degrau 3 e qualidade 4 de 5 | 16.553 |
-| 20 | 670.000 mad, 383.000 com, 63.800 ped, 16.000 fer | 1.6 d | Castelo 20 | forja até degrau 4 e qualidade 4 de 5 | 20.397 |
-| 21 | 844.870 mad, 483.060 com, 80.510 ped, 20.079 fer | 2 d | Castelo 21 | forja até degrau 4 e qualidade 4 de 5 | 24.756 |
-| 22 | 1.064.362 mad, 608.556 com, 101.426 ped, 25.174 fer | 2.3 d | Castelo 22 | forja até degrau 4 e qualidade 4 de 5 | 29.700 |
-| 23 | 1.339.511 mad, 765.874 com, 127.646 ped, 31.529 fer | 2.8 d | Castelo 23 | forja até degrau 4 e qualidade 4 de 5 | 35.306 |
-| 24 | 1.683.957 mad, 962.813 com, 160.469 ped, 39.446 fer | 3.4 d | Castelo 24 | forja até degrau 4 e qualidade 5 de 5 | 41.663 |
-| 25 | 2.114.514 mad, 1.208.987 com, 201.498 ped, 49.294 fer | 4.1 d | Castelo 25 | forja até degrau 4 e qualidade 5 de 5 | 48.871 |
-| 26 | 2.619.509 mad, 1.497.722 com, 249.620 ped, 60.773 fer | 4.9 d | Castelo 26 | forja até degrau 4 e qualidade 5 de 5 | 57.046 |
-| 27 | 3.237.196 mad, 1.850.888 com, 308.481 ped, 74.742 fer | 5.8 d | Castelo 27 | forja até degrau 5 e qualidade 5 de 5 | 66.317 |
-| 28 | 3.989.739 mad, 2.281.160 com, 380.193 ped, 91.674 fer | 7 d | Castelo 28 | forja até degrau 5 e qualidade 5 de 5 | 76.829 |
-| 29 | 4.902.460 mad, 2.803.014 com, 467.169 ped, 112.104 fer | 8.4 d | Castelo 29 | forja até degrau 5 e qualidade 5 de 5 | 88.750 |
-| 30 | 6.003.737 mad, 3.432.676 com, 572.113 ped, 136.627 fer | 10.1 d | Castelo 30 | forja até degrau 5 e qualidade 5 de 5 | 102.269 |
+| 17 | 317.566 mad, 182.781 com, 29.773 ped, 7.537 fer | 22.6 h | Castelo 17 | forja até degrau 3 e qualidade 4 de 5 | 10.833 |
+| 18 | 409.829 mad, 238.483 com, 37.754 ped, 9.676 fer | 1.1 d | Castelo 18 | forja até degrau 3 e qualidade 4 de 5 | 13.407 |
+| 19 | 527.703 mad, 309.533 com, 47.861 ped, 12.431 fer | 1.4 d | Castelo 19 | forja até degrau 3 e qualidade 4 de 5 | 16.553 |
+| 20 | 679.570 mad, 402.140 com, 60.610 ped, 16.000 fer | 1.6 d | Castelo 20 | forja até degrau 4 e qualidade 4 de 5 | 20.397 |
+| 21 | 859.963 mad, 513.246 com, 75.479 ped, 20.079 fer | 2 d | Castelo 21 | forja até degrau 4 e qualidade 4 de 5 | 24.756 |
+| 22 | 1.087.180 mad, 654.192 com, 93.820 ped, 25.174 fer | 2.3 d | Castelo 22 | forja até degrau 4 e qualidade 4 de 5 | 29.700 |
+| 23 | 1.373.018 mad, 832.888 com, 116.477 ped, 31.529 fer | 2.8 d | Castelo 23 | forja até degrau 4 e qualidade 4 de 5 | 35.306 |
+| 24 | 1.732.095 mad, 1.059.089 com, 144.423 ped, 39.446 fer | 3.4 d | Castelo 24 | forja até degrau 4 e qualidade 5 de 5 | 41.663 |
+| 25 | 2.174.961 mad, 1.329.881 com, 181.349 ped, 49.294 fer | 4.1 d | Castelo 25 | forja até degrau 4 e qualidade 5 de 5 | 48.871 |
+| 26 | 2.694.395 mad, 1.647.494 com, 224.658 ped, 60.773 fer | 4.9 d | Castelo 26 | forja até degrau 4 e qualidade 5 de 5 | 57.046 |
+| 27 | 3.329.740 mad, 2.035.976 com, 277.633 ped, 74.742 fer | 5.8 d | Castelo 27 | forja até degrau 5 e qualidade 5 de 5 | 66.317 |
+| 28 | 4.103.796 mad, 2.509.274 com, 342.174 ped, 91.674 fer | 7 d | Castelo 28 | forja até degrau 5 e qualidade 5 de 5 | 76.829 |
+| 29 | 5.042.608 mad, 3.083.310 com, 420.453 ped, 112.104 fer | 8.4 d | Castelo 29 | forja até degrau 5 e qualidade 5 de 5 | 88.750 |
+| 30 | 6.175.370 mad, 3.775.942 com, 514.902 ped, 136.627 fer | 10.1 d | Castelo 30 | forja até degrau 5 e qualidade 5 de 5 | 102.269 |
 
 ## Taverna
 
@@ -774,20 +774,20 @@ Liberada no castelo 3 · até 1 unidade. Oferece contratos diários.
 | 14 | 38.024 mad, 19.012 com, 4.753 ped | 53.8 min | Castelo 14 | 4 contratos por dia | 0 |
 | 15 | 55.740 mad, 27.870 com, 6.967 ped | 1.1 h | Castelo 15 | 4 contratos por dia | 0 |
 | 16 | 76.230 mad, 38.115 com, 9.524 ped, 2.384 fer | 1.5 h | Castelo 16 | 4 contratos por dia | 0 |
-| 17 | 105.825 mad, 52.705 com, 13.176 ped, 3.299 fer | 1.8 h | Castelo 17 | 4 contratos por dia | 0 |
-| 18 | 135.418 mad, 67.709 com, 16.925 ped, 4.235 fer | 2.2 h | Castelo 18 | 4 contratos por dia | 0 |
-| 19 | 173.897 mad, 86.949 com, 21.737 ped, 5.434 fer | 2.6 h | Castelo 19 | 4 contratos por dia | 0 |
-| 20 | 223.275 mad, 111.638 com, 27.909 ped, 6.977 fer | 3.1 h | Castelo 20 | 5 contratos por dia | 0 |
-| 21 | 281.550 mad, 140.775 com, 35.194 ped, 8.798 fer | 3.8 h | Castelo 21 | 5 contratos por dia | 0 |
-| 22 | 354.695 mad, 177.348 com, 44.337 ped, 11.084 fer | 4.5 h | Castelo 22 | 5 contratos por dia | 0 |
-| 23 | 446.388 mad, 223.194 com, 55.798 ped, 13.949 fer | 5.4 h | Castelo 23 | 5 contratos por dia | 0 |
-| 24 | 561.173 mad, 280.587 com, 70.147 ped, 17.537 fer | 6.5 h | Castelo 24 | 5 contratos por dia | 0 |
-| 25 | 704.655 mad, 352.328 com, 88.082 ped, 22.020 fer | 7.8 h | Castelo 25 | 5 contratos por dia | 0 |
-| 26 | 872.943 mad, 436.472 com, 109.118 ped, 27.279 fer | 9.3 h | Castelo 26 | 5 contratos por dia | 0 |
-| 27 | 1.078.785 mad, 539.393 com, 134.848 ped, 33.712 fer | 11.2 h | Castelo 27 | 5 contratos por dia | 0 |
-| 28 | 1.329.568 mad, 664.784 com, 166.196 ped, 41.549 fer | 13.4 h | Castelo 28 | 5 contratos por dia | 0 |
-| 29 | 1.633.729 mad, 816.865 com, 204.216 ped, 51.054 fer | 16.1 h | Castelo 29 | 5 contratos por dia | 0 |
-| 30 | 2.000.727 mad, 1.000.363 com, 250.091 ped, 62.522 fer | 19.3 h | Castelo 30 | 6 contratos por dia | 0 |
+| 17 | 106.317 mad, 53.689 com, 13.012 ped, 3.299 fer | 1.8 h | Castelo 17 | 4 contratos por dia | 0 |
+| 18 | 136.687 mad, 70.247 com, 16.502 ped, 4.235 fer | 2.2 h | Castelo 18 | 4 contratos por dia | 0 |
+| 19 | 176.342 mad, 91.839 com, 20.922 ped, 5.434 fer | 2.6 h | Castelo 19 | 4 contratos por dia | 0 |
+| 20 | 227.460 mad, 120.008 com, 26.514 ped, 6.977 fer | 3.1 h | Castelo 20 | 5 contratos por dia | 0 |
+| 21 | 288.147 mad, 153.969 com, 32.995 ped, 8.798 fer | 3.8 h | Castelo 21 | 5 contratos por dia | 0 |
+| 22 | 364.670 mad, 197.298 com, 41.012 ped, 11.084 fer | 4.5 h | Castelo 22 | 5 contratos por dia | 0 |
+| 23 | 461.034 mad, 252.486 com, 50.916 ped, 13.949 fer | 5.4 h | Castelo 23 | 5 contratos por dia | 0 |
+| 24 | 582.215 mad, 322.671 com, 63.133 ped, 17.537 fer | 6.5 h | Castelo 24 | 5 contratos por dia | 0 |
+| 25 | 731.079 mad, 405.176 com, 79.274 ped, 22.020 fer | 7.8 h | Castelo 25 | 5 contratos por dia | 0 |
+| 26 | 905.676 mad, 501.938 com, 98.207 ped, 27.279 fer | 9.3 h | Castelo 26 | 5 contratos por dia | 0 |
+| 27 | 1.119.237 mad, 620.297 com, 121.364 ped, 33.712 fer | 11.2 h | Castelo 27 | 5 contratos por dia | 0 |
+| 28 | 1.379.425 mad, 764.498 com, 149.577 ped, 41.549 fer | 13.4 h | Castelo 28 | 5 contratos por dia | 0 |
+| 29 | 1.694.992 mad, 939.391 com, 183.795 ped, 51.054 fer | 16.1 h | Castelo 29 | 5 contratos por dia | 0 |
+| 30 | 2.075.754 mad, 1.150.417 com, 225.082 ped, 62.522 fer | 19.3 h | Castelo 30 | 6 contratos por dia | 0 |
 
 ## Poço dos Desejos
 
@@ -811,20 +811,20 @@ Liberada no castelo 7 · até 1 unidade. Concede desejos e oferendas.
 | 14 | 89.968 mad, 9.372 ped | 53.8 min | Castelo 14 | 3 desejos grátis por dia | 3.331 |
 | 15 | 157.238 mad, 16.379 ped | 1.1 h | Castelo 15 | 3 desejos grátis por dia | 4.172 |
 | 16 | 174.300 mad, 18.165 ped, 2.730 fer | 1.5 h | Castelo 16 | 3 desejos grátis por dia | 5.199 |
-| 17 | 241.738 mad, 25.211 ped, 3.777 fer | 1.8 h | Castelo 17 | 3 desejos grátis por dia | 6.454 |
-| 18 | 310.382 mad, 32.353 ped, 4.850 fer | 2.2 h | Castelo 18 | 3 desejos grátis por dia | 7.988 |
-| 19 | 398.925 mad, 41.513 ped, 6.227 fer | 2.6 h | Castelo 19 | 3 desejos grátis por dia | 9.863 |
-| 20 | 512.000 mad, 53.300 ped, 8.000 fer | 3.1 h | Castelo 20 | 3 desejos grátis por dia | 12.153 |
-| 21 | 645.050 mad, 67.221 ped, 10.088 fer | 3.8 h | Castelo 21 | 4 desejos grátis por dia | 14.750 |
-| 22 | 813.100 mad, 84.694 ped, 12.690 fer | 4.5 h | Castelo 22 | 4 desejos grátis por dia | 17.696 |
-| 23 | 1.023.295 mad, 106.588 ped, 15.947 fer | 5.4 h | Castelo 23 | 4 desejos grátis por dia | 21.230 |
-| 24 | 1.286.428 mad, 133.997 ped, 20.018 fer | 6.5 h | Castelo 24 | 4 desejos grátis por dia | 25.471 |
-| 25 | 1.615.344 mad, 168.257 ped, 25.099 fer | 7.8 h | Castelo 25 | 4 desejos grátis por dia | 30.558 |
-| 26 | 2.001.126 mad, 208.441 ped, 31.047 fer | 9.3 h | Castelo 26 | 4 desejos grátis por dia | 36.661 |
-| 27 | 2.472.997 mad, 257.592 ped, 38.311 fer | 11.2 h | Castelo 27 | 4 desejos grátis por dia | 43.984 |
-| 28 | 3.047.889 mad, 317.474 ped, 47.148 fer | 13.4 h | Castelo 28 | 5 desejos grátis por dia | 52.768 |
-| 29 | 3.745.145 mad, 390.101 ped, 57.848 fer | 16.1 h | Castelo 29 | 5 desejos grátis por dia | 63.308 |
-| 30 | 4.586.446 mad, 477.733 ped, 70.738 fer | 19.3 h | Castelo 30 | 5 desejos grátis por dia | 75.952 |
+| 17 | 242.683 mad, 1.890 com, 24.896 ped, 3.777 fer | 1.8 h | Castelo 17 | 3 desejos grátis por dia | 6.454 |
+| 18 | 312.806 mad, 4.848 com, 31.545 ped, 4.850 fer | 2.2 h | Castelo 18 | 3 desejos grátis por dia | 7.988 |
+| 19 | 403.593 mad, 9.336 com, 39.957 ped, 6.227 fer | 2.6 h | Castelo 19 | 3 desejos grátis por dia | 9.863 |
+| 20 | 519.995 mad, 15.990 com, 50.635 ped, 8.000 fer | 3.1 h | Castelo 20 | 3 desejos grátis por dia | 12.153 |
+| 21 | 657.653 mad, 25.206 com, 63.020 ped, 10.088 fer | 3.8 h | Castelo 21 | 4 desejos grátis por dia | 14.750 |
+| 22 | 832.156 mad, 38.112 com, 78.342 ped, 12.690 fer | 4.5 h | Castelo 22 | 4 desejos grátis por dia | 17.696 |
+| 23 | 1.051.273 mad, 55.956 com, 97.262 ped, 15.947 fer | 5.4 h | Castelo 23 | 4 desejos grátis por dia | 21.230 |
+| 24 | 1.326.625 mad, 80.394 com, 120.598 ped, 20.018 fer | 6.5 h | Castelo 24 | 4 desejos grátis por dia | 25.471 |
+| 25 | 1.665.819 mad, 100.950 com, 151.432 ped, 25.099 fer | 7.8 h | Castelo 25 | 4 desejos grátis por dia | 30.558 |
+| 26 | 2.063.658 mad, 125.064 com, 187.597 ped, 31.047 fer | 9.3 h | Castelo 26 | 4 desejos grátis por dia | 36.661 |
+| 27 | 2.550.274 mad, 154.554 com, 231.833 ped, 38.311 fer | 11.2 h | Castelo 27 | 4 desejos grátis por dia | 43.984 |
+| 28 | 3.143.130 mad, 190.482 com, 285.727 ped, 47.148 fer | 13.4 h | Castelo 28 | 5 desejos grátis por dia | 52.768 |
+| 29 | 3.862.175 mad, 234.060 com, 351.091 ped, 57.848 fer | 16.1 h | Castelo 29 | 5 desejos grátis por dia | 63.308 |
+| 30 | 4.729.765 mad, 286.638 com, 429.960 ped, 70.738 fer | 19.3 h | Castelo 30 | 5 desejos grátis por dia | 75.952 |
 
 ## Pesquisas
 
@@ -846,6 +846,39 @@ Liberada no castelo 7 · até 1 unidade. Concede desejos e oferendas.
 | Maestria de cerco | 0 / 0 / 3 |
 | Medicina de campanha | 0 / 0 / 5 |
 | Logística imperial | 0 / 0 / 2 |
+| Agricultura | 10 / 10 / 10 |
+| Silvicultura | 10 / 10 / 10 |
+| Cantaria | 5 / 10 / 10 |
+| Metalurgia | 2 / 10 / 10 |
+| Produção avançada | 0 / 5 / 10 |
+| Celeiros e silos | 4 / 10 / 10 |
+| Colheita organizada | 6 / 10 / 10 |
+| Engenharia civil | 1 / 10 / 10 |
+| Enfermarias | 4 / 10 / 10 |
+| Administração do reino | 0 / 7 / 10 |
+| Arquivos reais | 3 / 10 / 10 |
+| Boticários | 2 / 10 / 10 |
+| Lâminas temperadas | 8 / 10 / 10 |
+| Escudos reforçados | 4 / 10 / 10 |
+| Arcos longos | 6 / 10 / 10 |
+| Gibões acolchoados | 2 / 10 / 10 |
+| Lanças de choque | 4 / 10 / 10 |
+| Bardas de ferro | 0 / 10 / 10 |
+| Engenharia de cerco | 0 / 7 / 10 |
+| Intendência militar | 5 / 10 / 10 |
+| Muralhas reforçadas | 6 / 10 / 10 |
+| Guarnição | 1 / 10 / 10 |
+| Armadilhas letais | 2 / 10 / 10 |
+| Mestres pedreiros | 5 / 10 / 10 |
+| Vigias | 2 / 5 / 5 |
+| Contraespionagem | 0 / 4 / 5 |
+| Carroças reforçadas | 7 / 10 / 10 |
+| Batedores | 2 / 5 / 5 |
+| Estado-maior | 0 / 9 / 10 |
+| Trilhas de caça | 5 / 10 / 10 |
+| Tesouro imperial | 0 / 0 / 9 |
+| Estratégia avançada | 0 / 0 / 9 |
+| Caçada imperial | 0 / 1 / 10 |
 
 ## Tropas (degrau 1)
 
@@ -856,7 +889,7 @@ Liberada no castelo 7 · até 1 unidade. Concede desejos e oferendas.
 | Cavalaria | 19 | 5 | 44 | 1.6 | 17 | 9 mad, 14 com, 3 fer | 6 s | 2 | 3 mad, 5 com, 1 fer |
 | Cerco | 21 | 4 | 48 | 0.6 | 26 | 14 mad, 10 com, 4 ped, 5 fer | 7 s | 2 | 5 mad, 3 com, 2 ped, 2 fer |
 
-## Itens (59)
+## Itens (67)
 
 | ID | Nome | Categoria | Raridade | Tipo | Quantidade | Empilha | Limite | Validade | Origem | Efeito |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -870,15 +903,15 @@ Liberada no castelo 7 · até 1 unidade. Concede desejos e oferendas.
 | iron125 | Ferro · 125 | Recursos | uncommon | resource | 125 | sim | 100.000 | sem validade | presente diário, nível do senhor | Receba 125 unidades de ferro. |
 | speed30 | Aceleração · 30 s | Aceleradores | common | speed | 30 | sim | 100.000 | sem validade | presente diário, recompensas de capítulo | Reduz em 30 segundos uma fila de construção, pesquisa, treinamento ou cura. |
 | speed300 | Aceleração · 5 min | Aceleradores | uncommon | speed | 300 | sim | 100.000 | sem validade | missões, presente diário, atividade diária, loja da aliança, contratos da taverna, baú: Baú militar | Reduz em 5 minutos uma fila de construção, pesquisa, treinamento ou cura. |
-| speed3600 | Aceleração · 1 h | Aceleradores | rare | speed | 3600 | sim | 100.000 | sem validade | missões, presente diário, atividade semanal, nível do senhor, contratos da taverna, baú: Baú de campanha | Reduz em 1 hora uma fila de construção, pesquisa, treinamento ou cura. |
-| build900 | Aceleração de construção · 15 min | Aceleradores | uncommon | speed | 900 | sim | 100.000 | sem validade | missões, presente diário, atividade semanal | Reduz em 15 minutos o tempo restante de uma construção. |
-| research900 | Aceleração de pesquisa · 15 min | Aceleradores | uncommon | speed | 900 | sim | 100.000 | sem validade | missões, presente diário | Reduz em 15 minutos o tempo restante de uma pesquisa. |
+| speed3600 | Aceleração · 1 h | Aceleradores | rare | speed | 3600 | sim | 100.000 | sem validade | missões, presente diário, atividade semanal, nível do senhor, contratos da taverna, Loja Real, baú: Baú de campanha | Reduz em 1 hora uma fila de construção, pesquisa, treinamento ou cura. |
+| build900 | Aceleração de construção · 15 min | Aceleradores | uncommon | speed | 900 | sim | 100.000 | sem validade | missões, presente diário, atividade semanal, cesta do intendente, toda semana | Reduz em 15 minutos o tempo restante de uma construção. |
+| research900 | Aceleração de pesquisa · 15 min | Aceleradores | uncommon | speed | 900 | sim | 100.000 | sem validade | missões, presente diário, cesta do intendente, toda semana | Reduz em 15 minutos o tempo restante de uma pesquisa. |
 | train900 | Aceleração de treinamento · 15 min | Aceleradores | uncommon | speed | 900 | sim | 100.000 | sem validade | presente diário, atividade semanal | Reduz em 15 minutos o tempo restante do treinamento de tropas. |
-| heal900 | Aceleração de cura · 15 min | Aceleradores | uncommon | speed | 900 | sim | 100.000 | sem validade | presente diário | Reduz em 15 minutos o tempo restante da cura no hospital. |
-| march25 | Aceleração de marcha · 25% | Aceleradores | rare | march | 25 | sim | 100.000 | sem validade | presente diário | Reduz em 25% o tempo restante do percurso atual, sem alterar o progresso já percorrido. Não se aplica às marchas imperiais, de ajuda ou de ataque conjunto. |
+| heal900 | Aceleração de cura · 15 min | Aceleradores | uncommon | speed | 900 | sim | 100.000 | sem validade | presente diário, cesta do intendente, toda semana | Reduz em 15 minutos o tempo restante da cura no hospital. |
+| march25 | Aceleração de marcha · 25% | Aceleradores | rare | march | 25 | sim | 100.000 | sem validade | presente diário, loja da aliança, Loja Real | Reduz em 25% o tempo restante do percurso atual, sem alterar o progresso já percorrido. Não se aplica às marchas imperiais, de ajuda ou de ataque conjunto. |
 | shield1 | Escudo da Paz · 1 h | Proteção | uncommon | shield | 3600 | sim | 100.000 | sem validade | missões, presente diário, loja da aliança | Adiciona 1 hora de proteção contra invasões (até 72 horas acumuladas). |
-| shield8 | Escudo da Paz · 8 h | Proteção | rare | shield | 28800 | sim | 100.000 | sem validade | presente diário, nível do senhor, baú: Baú imperial | Adiciona 8 horas de proteção contra invasões (até 72 horas acumuladas). |
-| repair | Kit de reparo | Proteção | common | repair | 50 | sim | 100.000 | sem validade | presente diário | Repara até 50 pontos de dano à muro construído. |
+| shield8 | Escudo da Paz · 8 h | Proteção | rare | shield | 28800 | sim | 100.000 | sem validade | presente diário, nível do senhor, Loja Real, baú: Baú imperial | Adiciona 8 horas de proteção contra invasões (até 72 horas acumuladas). |
+| repair | Kit de reparo | Proteção | common | repair | 50 | sim | 100.000 | sem validade | presente diário, Loja Real | Repara até 50 pontos de dano à muro construído. |
 | medkit | Kit de cura | Proteção | common | heal | 10 | sim | 100.000 | sem validade | missões, presente diário, loja da aliança, baú: Baú militar | Cura instantaneamente até 10 soldados feridos que ainda não estão em tratamento. |
 | xp20 | Experiência de comandante · 20 | Comandantes | common | xp | 20 | sim | 100.000 | sem validade | missões, presente diário, atividade diária, vitória em expedição | Concede 20 pontos de experiência ao comandante escolhido. |
 | xp100 | Experiência de comandante · 100 | Comandantes | rare | xp | 100 | sim | 100.000 | sem validade | presente diário, contratos da taverna, baú: Baú imperial, baú: Baú de campanha | Concede 100 pontos de experiência ao comandante escolhido. |
@@ -889,6 +922,13 @@ Liberada no castelo 7 · até 1 unidade. Concede desejos e oferendas.
 | recruit1 | Carta de recrutamento · Arqueiros | Recrutamento | common | recruit | 10 | sim | 100.000 | sem validade | presente diário | Recruta 10 arqueiros instantaneamente. Requer o Campo de arqueiros. |
 | recruit2 | Carta de recrutamento · Cavalaria | Recrutamento | uncommon | recruit | 10 | sim | 100.000 | sem validade | presente diário | Recruta 10 cavaleiros instantaneamente. Requer o Estábulo. |
 | recruit3 | Carta de recrutamento · Cerco | Recrutamento | uncommon | recruit | 5 | sim | 100.000 | sem validade | presente diário | Recruta 5 máquinas de cerco instantaneamente. Requer a Oficina de cerco. |
+| build3600 | Aceleração de construção · 1 h | Aceleradores | rare | speed | 3600 | sim | 100.000 | sem validade | Loja Real, baú: Baú do tesouro real | Reduz em 1 hora o tempo restante de uma construção. |
+| research3600 | Aceleração de pesquisa · 1 h | Aceleradores | rare | speed | 3600 | sim | 100.000 | sem validade | Loja Real, baú: Baú do tesouro real | Reduz em 1 hora o tempo restante de uma pesquisa. |
+| train3600 | Aceleração de treinamento · 1 h | Aceleradores | rare | speed | 3600 | sim | 100.000 | sem validade | Loja Real | Reduz em 1 hora o tempo restante do treinamento de tropas. |
+| heal3600 | Aceleração de cura · 1 h | Aceleradores | rare | speed | 3600 | sim | 100.000 | sem validade | Loja Real | Reduz em 1 hora o tempo restante da cura no hospital. |
+| carga1 | Carregamento real · 1 h | Recursos | uncommon | carga | 1 | sim | 100.000 | sem validade | cesta do intendente, toda semana, Loja Real | Entrega o que as suas próprias produções rendem em 1 hora, nos quatro recursos. |
+| carga4 | Carregamento real · 4 h | Recursos | rare | carga | 4 | sim | 100.000 | sem validade | Loja Real, baú: Baú do tesouro real | Entrega o que as suas próprias produções rendem em 4 horas, nos quatro recursos. |
+| carga12 | Carregamento real · 12 h | Recursos | epic | carga | 12 | sim | 100.000 | sem validade | Loja Real | Entrega o que as suas próprias produções rendem em 12 horas, nos quatro recursos. |
 | supplies | Baú de recursos | Baús | common | chest | — | sim | 100.000 | sem validade | missões, presente diário, atividade diária, loja da aliança | Contém pacotes de 100 madeira, 100 comida e 50 pedra. Os pacotes ficam no inventário. |
 | military | Baú militar | Baús | uncommon | chest | — | sim | 100.000 | sem validade | missões, presente diário | Contém uma carta de recrutamento de infantaria (10), um kit de cura e uma aceleração de 5 minutos. |
 | royal | Baú imperial | Baús | rare | chest | — | sim | 100.000 | sem validade | missões, presente diário, atividade semanal | Contém pacotes de 500 madeira e 500 comida, um Escudo da Paz de 8 horas e 100 pontos de experiência de comandante. |
@@ -896,37 +936,31 @@ Liberada no castelo 7 · até 1 unidade. Concede desejos e oferendas.
 | food2500 | Comida · 2.500 | Recursos | rare | resource | 2500 | sim | 100.000 | sem validade | loja da aliança, baú: Baú de campanha | Receba 2.500 unidades de comida. |
 | stone1250 | Pedra · 1.250 | Recursos | rare | resource | 1250 | sim | 100.000 | sem validade | loja da aliança, baú: Baú de campanha | Receba 1.250 unidades de pedra. |
 | iron625 | Ferro · 625 | Recursos | rare | resource | 625 | sim | 100.000 | sem validade | loja da aliança, baú: Baú de campanha | Receba 625 unidades de ferro. |
-| speed28800 | Aceleração · 8 h | Aceleradores | rare | speed | 28800 | sim | 100.000 | sem validade | loja da aliança | Reduz em 8 horas o tempo restante de uma fila interna. |
-| shield24 | Escudo da Paz · 24 h | Proteção | rare | shield | 86400 | sim | 100.000 | sem validade | loja da aliança | Adiciona 24 horas de proteção até o limite de 72 horas. |
+| speed28800 | Aceleração · 8 h | Aceleradores | rare | speed | 28800 | sim | 100.000 | sem validade | loja da aliança, Loja Real | Reduz em 8 horas o tempo restante de uma fila interna. |
+| shield24 | Escudo da Paz · 24 h | Proteção | rare | shield | 86400 | sim | 100.000 | sem validade | loja da aliança, Loja Real | Adiciona 24 horas de proteção até o limite de 72 horas. |
 | campaignChest | Baú de campanha | Baús | rare | chest | — | sim | 100.000 | sem validade | loja da aliança | Pacotes de 2.500 madeira, 2.500 comida, 1.250 pedra, 625 ferro, aceleração de 1 hora e 100 XP. |
+| bauTesouro | Baú do tesouro real | Baús | epic | chest | — | sim | 100.000 | sem validade | Loja Real | Contém um carregamento de 4 horas, uma aceleração de construção e uma de pesquisa de 1 hora cada, e um tônico de 25 de vigor. |
 | mat1 | Couro curtido | Materiais | common | material | — | sim | 100.000 | sem validade | poço dos desejos, contratos da taverna | Material comum de forja. |
 | mat2 | Ferro temperado | Materiais | uncommon | material | — | sim | 100.000 | sem validade | poço dos desejos, contratos da taverna | Material incomum de forja. |
 | mat3 | Aço de guerra | Materiais | rare | material | — | sim | 100.000 | sem validade | poço dos desejos, contratos da taverna | Material raro de forja. |
 | mat4 | Gema do reino | Materiais | epic | material | — | sim | 100.000 | sem validade | poço dos desejos, contratos da taverna | Material épico de forja. |
 | mat5 | Relíquia antiga | Materiais | legendary | material | — | sim | 100.000 | sem validade | poço dos desejos, contratos da taverna | Material lendário de forja. |
-| presa | Presa de lobo | Troféus | common | trofeu | — | sim | 100.000 | sem validade |  | Arrancada de lobos e tocas. Troque no Pavilhão de caça. |
-| insignia | Insígnia de clã | Troféus | uncommon | trofeu | — | sim | 100.000 | sem validade |  | Osso e ferro com a marca de uma tribo orc. Troque no Pavilhão de caça. |
-| runa | Runa de granito | Troféus | epic | trofeu | — | sim | 100.000 | sem validade |  | Lasca da pele de um gigante, ainda morna. Só sai do Gigante de granito. |
-| cinza | Brasa do Rei | Troféus | legendary | trofeu | — | sim | 100.000 | sem validade |  | Brasa da coroa partida, que não apaga. Só sai do Rei das Cinzas. |
-| vigor10 | Caldo de campanha · 10 | Vigor | uncommon | vigor | 10 | sim | 100.000 | sem validade |  | Repõe 10 pontos de vigor. |
-| vigor25 | Tônico do caçador · 25 | Vigor | rare | vigor | 25 | sim | 100.000 | sem validade |  | Repõe 25 pontos de vigor. |
-| vigor50 | Elixir de vigor · 50 | Vigor | epic | vigor | 50 | sim | 100.000 | sem validade |  | Repõe 50 pontos de vigor. |
-| vigor100 | Fôlego do campeão · 100 | Vigor | legendary | vigor | 100 | sim | 100.000 | sem validade |  | Repõe 100 pontos de vigor. |
-| buffProd8 | Bênção da Colheita · 8 h | Bônus | rare | buff | 28800 | sim | 100.000 | sem validade | presente diário, loja da aliança | Produção 25% maior por 8 horas. Usos repetidos somam duração, até 72 horas. |
+| presa | Presa de lobo | Troféus | common | trofeu | — | sim | 100.000 | sem validade | caçadas · Arrancada de lobos e tocas | Arrancada de lobos e tocas. Troque no Pavilhão de caça. |
+| insignia | Insígnia de clã | Troféus | uncommon | trofeu | — | sim | 100.000 | sem validade | caçadas · Osso e ferro com a marca de uma tribo orc | Osso e ferro com a marca de uma tribo orc. Troque no Pavilhão de caça. |
+| runa | Runa de granito | Troféus | epic | trofeu | — | sim | 100.000 | sem validade | caçadas · Lasca da pele de um gigante, ainda morna | Lasca da pele de um gigante, ainda morna. Só sai do Gigante de granito. |
+| cinza | Brasa do Rei | Troféus | legendary | trofeu | — | sim | 100.000 | sem validade | caçadas · Brasa da coroa partida, que não apaga | Brasa da coroa partida, que não apaga. Só sai do Rei das Cinzas. |
+| vigor10 | Caldo de campanha · 10 | Vigor | uncommon | vigor | 10 | sim | 100.000 | sem validade | cesta do intendente, toda semana | Repõe 10 pontos de vigor. |
+| vigor25 | Tônico do caçador · 25 | Vigor | rare | vigor | 25 | sim | 100.000 | sem validade | Loja Real, baú: Baú do tesouro real | Repõe 25 pontos de vigor. |
+| vigor50 | Elixir de vigor · 50 | Vigor | epic | vigor | 50 | sim | 100.000 | sem validade | Loja Real | Repõe 50 pontos de vigor. |
+| vigor100 | Fôlego do campeão · 100 | Vigor | legendary | vigor | 100 | sim | 100.000 | sem validade | Loja Real | Repõe 100 pontos de vigor. |
+| buffProd8 | Bênção da Colheita · 8 h | Bônus | rare | buff | 28800 | sim | 100.000 | sem validade | presente diário, loja da aliança, Loja Real | Produção 25% maior por 8 horas. Usos repetidos somam duração, até 72 horas. |
 | buffAtk1 | Estandarte de Guerra · 1 h | Bônus | rare | buff | 3600 | sim | 100.000 | sem validade | presente diário, loja da aliança | Ataque 10% maior por 1 hora. Usos repetidos somam duração, até 12 horas. |
 | buffDef4 | Juramento da Guarda · 4 h | Bônus | rare | buff | 14400 | sim | 100.000 | sem validade | presente diário, loja da aliança | Defesa 10% maior por 4 horas. Usos repetidos somam duração, até 24 horas. |
 | tpStart | Teleporte de estreia | Teletransporte | uncommon | teleport | — | sim | 100.000 | sem validade | início da conta | Leva sua cidade a um local escolhido. Vale só até o castelo 5. |
-| tpRandom | Teleporte aleatório | Teletransporte | uncommon | teleport | — | sim | 100.000 | sem validade | presente diário, loja da aliança | Leva sua cidade a um terreno livre sorteado no reino. |
-| tpAlliance | Teleporte de aliança | Teletransporte | rare | teleport | — | sim | 100.000 | sem validade | loja da aliança | Leva sua cidade para perto de um aliado ou de um forte da aliança. |
-| tpTarget | Teleporte dirigido | Teletransporte | epic | teleport | — | sim | 100.000 | sem validade | loja da aliança | Leva sua cidade a qualquer terreno livre que você escolher. |
+| tpRandom | Teleporte aleatório | Teletransporte | uncommon | teleport | — | sim | 100.000 | sem validade | presente diário, loja da aliança, Loja Real | Leva sua cidade a um terreno livre sorteado no reino. |
+| tpAlliance | Teleporte de aliança | Teletransporte | rare | teleport | — | sim | 100.000 | sem validade | loja da aliança, Loja Real | Leva sua cidade para perto de um aliado ou de um forte da aliança. |
+| tpTarget | Teleporte dirigido | Teletransporte | epic | teleport | — | sim | 100.000 | sem validade | loja da aliança, Loja Real | Leva sua cidade a qualquer terreno livre que você escolher. |
 
 ## Alertas automáticos de progressão
 
-- Item presa: sem origem no jogo
-- Item insignia: sem origem no jogo
-- Item runa: sem origem no jogo
-- Item cinza: sem origem no jogo
-- Item vigor10: sem origem no jogo
-- Item vigor25: sem origem no jogo
-- Item vigor50: sem origem no jogo
-- Item vigor100: sem origem no jogo
+Nenhum.

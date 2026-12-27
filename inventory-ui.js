@@ -66,7 +66,7 @@ function itemDetails(id,prefer=null){
       (max>0?'<label class="invLabel" for="itemQty">Quantidade</label><div class="invQtyRow"><button aria-label="Diminuir quantidade" onclick="stepItem(-1)">−</button><input type="number" id="itemQty" data-item="'+id+'" min="1" max="'+max+'" value="1" inputmode="numeric" step="1" oninput="validateItemQty()"><button aria-label="Aumentar quantidade" onclick="stepItem(1)">+</button><button onclick="maxItem()">Máx.</button></div>'+
         (d.kind==='teleport'&&['alvo','inicial'].includes(d.mode)?go('Escolher no mapa',"closeAll();toast('Toque em um terreno livre para mudar a cidade')"):
         go(d.kind==='chest'?'Abrir baú':d.kind==='gear'?'Guardar no arsenal':d.kind==='teleport'?'Mudar a cidade':'Usar item',"useSelectedItem('"+id+"')")):
-        '<p class="invHint">'+(itemAvailability(s,d,selected).reason)+'</p>')+
+        (d.kind==='vigor'?'<button disabled>Beber</button>':'')+'<p class="invHint">'+(itemAvailability(s,d,selected).reason)+'</p>')+
       (!itemCount(s,id)&&typeof atalhosLoja==='function'?atalhosLoja([d],'Inventário'):'')+btn('Voltar ao inventário','prev()')
     ]
   })

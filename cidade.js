@@ -202,7 +202,7 @@ function drawBehind(x,y,w,h,d,pinta,corpo=[x,y,w,h],oculto=hiddenPart(...corpo,d
   c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-out';c.imageSmoothingEnabled=true;c.drawImage(cutMask,0,0,a,b,0,0,w*k,h*k);c.globalCompositeOperation='source-over'
   g.drawImage(cutCanvas,0,0,cw,ch,x,y,cw/k,ch/k);return true
 }
-const cityBaseRes=()=>graphicMode==='high'?1.5:graphicMode==='medium'?1:graphicMode==='eco'?.8:1.25
+const cityBaseRes=()=>(graphicMode==='high'||graphicMode==='ultra')?1.5:graphicMode==='medium'?1:graphicMode==='eco'?.8:1.25
 function bakeTile(q,res){
   const inicio=performance.now(),w=Math.round(TILE_W*res),h=Math.round(TILE_H*res)
   if(!q.cv)q.cv=document.createElement('canvas')
@@ -509,7 +509,7 @@ function draw(t){
   if(mapStatic.style.display!=='none'){mapStatic.style.display='none';mapLabels.style.display='none'}
   const agil=points.size>0||!!camGlide||!!camInertia||t-camMovedAt<200;cenaAgil=agil;if(agil||placement)acordaQuadro()
   // Em movimento acompanha a tela (60, 90 ou 120 Hz): o quadro só transforma camadas prontas. O limite vale para a cena parada.
-  if(agil||placement)cityFrameDue=0;else if(!cityFrameReady(t,low?12:graphicMode==='high'?60:30))return
+  if(agil||placement)cityFrameDue=0;else if(!cityFrameReady(t,low?12:(graphicMode==='high'||graphicMode==='ultra')?60:30))return
   const inicio=performance.now();time=t
   // Primeiro quadro com a partida aberta: enquadra pelo castelo que o jogador tem.
   if(camFresh){camFresh=false;cams[0]=townHome()}
