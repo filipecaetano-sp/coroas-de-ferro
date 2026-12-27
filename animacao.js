@@ -4,7 +4,7 @@
 const animaDados=typeof ANIMA_DADOS!=='undefined'?ANIMA_DADOS:{criaturas:{},unidades:{},efeitos:{},covis:{}}
 // Níveis: 0 baixa (tudo parado), 1 média, 2 alta. bichos/tropas: figuras por quadro; efeitos: fogo, fumaça e faíscas por quadro;
 // folhas: memória máxima de folhas abertas, em megabytes.
-const ANIMA_NIVEIS=[{bichos:0,bando:0,tropas:14,efeitos:0,folhas:40},{bichos:12,bando:1,tropas:26,efeitos:14,folhas:84},{bichos:26,bando:2,tropas:46,efeitos:34,folhas:140}]
+const ANIMA_NIVEIS=[{bichos:0,bando:0,tropas:14,efeitos:0,folhas:40,recortes:10},{bichos:12,bando:1,tropas:26,efeitos:14,folhas:84,recortes:16},{bichos:26,bando:2,tropas:46,efeitos:34,folhas:140,recortes:32}]
 let animaCorte=0,animaLento=0,animaVolta=0
 function animaNivel(){
   if(low||graphicMode==='eco')return 0
@@ -25,7 +25,7 @@ function animaFolha(id){
     const img=typeof textures!=='undefined'?textures.get(id):null;if(!img){if(typeof artePrimeiro==='function')artePrimeiro(id);return null}if(!img.complete||!img.naturalWidth)return null
     f={bmp:null,uso:0,mb:img.naturalWidth*img.naturalHeight*4/1048576};animaFolhas.set(id,f)
     const pronto=b=>{if(animaFolhas.get(id)!==f){b.close?.();return}f.bmp=b;realmOverlayDirty=true}
-    if(typeof createImageBitmap==='function')createImageBitmap(img).then(pronto,()=>pronto(img))
+    if(typeof createImageBitmap==='function')createImageBitmap(img.folha||img).then(pronto,()=>pronto(img))
     else img.decode?img.decode().then(()=>pronto(img),()=>pronto(img)):pronto(img)
   }
   f.uso=performance.now();return f.bmp
@@ -37,6 +37,7 @@ function animaLimpa(agora=performance.now(),tudo=false){
   let mb=0;for(const f of animaFolhas.values())mb+=f.mb
   const teto=ANIMA_NIVEIS[animaNivel()].folhas
   for(const [id,f] of [...animaFolhas].sort((a,b)=>a[1].uso-b[1].uso)){if(!tudo&&(mb<=teto&&agora-f.uso<45000||agora-f.uso<4000))continue;f.bmp?.close?.();animaFolhas.delete(id);mb-=f.mb}
+  if(typeof tintasLimpa==='function')tintasLimpa(agora,tudo)
   animaConta.folhas=animaFolhas.size;animaConta.mb=Math.round(mb)
 }
 if(typeof document!=='undefined')document.addEventListener?.('visibilitychange',()=>{if(document.hidden)animaLimpa(performance.now(),true)})

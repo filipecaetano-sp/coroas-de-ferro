@@ -46,15 +46,17 @@ def urna(u,v,z,e=1,planta='terrain_flores_vermelhas'):
 def solo(nome,d,cor,folga=.05,pas=.2):
     a,b=d['du']/2-folga,d['dv']/2-folga;chapa(nome,[(d['u']-a,d['v']-b),(d['u']+a,d['v']-b),(d['u']+a,d['v']+b),(d['u']-a,d['v']+b)],Z(d['h'])+.012,MC,cor,pas)
 # ---------- jardins do rei e da rainha ----------
-for nome,eixo in(('Jardim da Rainha','v'),('Jardim do Rei','u')):
-    d=DD[nome];u,v,h=d['u'],d['v'],d['h'];z=Z(h);a,b=d['du']/2-.12,d['dv']/2-.12;solo('jd'+eixo,d,lambda p,q:(-.2,0,0))
+def jardim(nome,eixo,d):
+    u,v,h=d['u'],d['v'],d['h'];z=Z(h);a,b=d['du']/2-.12,d['dv']/2-.12;solo('jd'+eixo,d,lambda p,q:(-.2,0,0))
     for q in((-a,-b,a,-b),(a,-b,a,b),(a,b,-a,b),(-a,b,-a,-b)):sebe3(u+q[0],v+q[1],u+q[2],v+q[3],z,.26,.26)
     anel(g('borda',m_borda,.02),v,u,z-.02,z+.10,.30,.46,16);urna(u,v,z+.05,1.15,'terrain_flores_brancas')
     for k in(-.62,-.36,.36,.62):
-        p,q=(u,v+k*2*b*.78) if eixo=='v' else (u+k*2*a*.78,v)
-        for s in(-.24,.24):pintura(FL[int(abs(k*10))%5],p+(s if eixo=='v' else 0),q+(0 if eixo=='v' else s),h,24*R.uniform(.9,1.2),R.random()<.5,.2,z=z+.03)
+        p,q=(u,v+k*2*b*.78) if eixo!='u' else (u+k*2*a*.78,v)
+        for s in(-.24,.24):pintura(FL[int(abs(k*10))%5],p+(s if eixo!='u' else 0),q+(0 if eixo!='u' else s),h,24*R.uniform(.9,1.2),R.random()<.5,.2,z=z+.03)
     with decor(d['id']):
-        for s in(-1,1):topiaria(*((u,v+s*(b-.30)) if eixo=='v' else (u+s*(a-.30),v)),z,.30,1.25)
+        for s in(-1,1):topiaria(*((u,v+s*(b-.30)) if eixo!='u' else (u+s*(a-.30),v)),z,.30,1.25)
+jardim('Jardim da Rainha','v',DD['Jardim da Rainha']);gasta(lambda:jardim('Jardim do Rei','u',dict(id=2,u=-11.6,v=-17.3,du=3.4,dv=1.7,h=A['rei'])))
+with novo(703):jardim('Jardim do Rei','r',DD['Jardim do Rei'])
 canteiro(-10.25,-14.6,.7,2.3,A['rei'],FL,28);canteiro(-16.4,-8.75,2.6,.7,A['rei'],FL,28)
 # ---------- fonte real ----------
 d=DD['Fonte Real'];z=Z(d['h'])

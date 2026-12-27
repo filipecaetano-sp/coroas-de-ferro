@@ -79,7 +79,7 @@ for nome,poly in PAT.items():
         r=rua_dist(u,v,h);t=terreiro(u,v,h);d=deco_em(u,v,h,.05)
         if d:return (min(.28,ge[0]+.2*ruido(u,v,.4,4)),0,0)
         cal=(.90-r*.78+.16*ruido(u,v,.6,12)) if nome in('sul','encosta','leste','oeste') else 0
-        return (max(ge[0]+.28*ruido(u,v,.4,4),.85-r*.5 if nome not in('rei','praca') else .2,t),0,max(0,cal))
+        return (max(ge[0]+.28*ruido(u,v,.4,4),.85-r*.5 if nome not in('rei','praca') or ETAPA in(0,1) else .2,t),0,max(0,cal))
     chapa('chao_'+nome,poly,Z(h)-.035,MC,cr,.3)
     for u,v,du,dv,l in arestas(poly):
         meio=(u+du*.4,v+dv*.4)
@@ -160,7 +160,7 @@ for nome,poly in PAT.items():
         elif not(nome=='rei' and perto_esc):cil(bm,x,y,Z(h)+.74,Z(h)+1.12,.26,.03,4)
 for e in ESC:escada(e)
 # ---------- pisos ----------
-fu,fv,fr=P['fonte']['u'],P['fonte']['v'],P['fonte']['r'];cu0,cv0=P['castelo']['u'],P['castelo']['v']
+fu,fv,fr=P['fonte']['u'],P['fonte']['v'],P['fonte']['r'];cu0,cv0=P['estrado'];CV=(-15.0,-13.5)   # CV: centro do estrado até a 0.69, só para gastar o mesmo sorteio
 # eixo cerimonial: da escadaria real à avenida, em pedra mais clara e fiada contínua
 _vr=[(-8.6,-7.1),(-6.4,-4.2),(-4.3,-1.2),(-2.2,-.45),(4.3,-.25)]
 def via_regia(u,v,larg=.95):
@@ -177,8 +177,40 @@ for (a,b),(c,d) in zip(_vr,_vr[1:]):
             bm=g(ma,m_borda if ma=='borda' else m_via,.018);zt=Z(A['praca'])+.035+R.uniform(0,.012)
             P4=[(cu_+al[0]*x+pe[0]*y,cv_+al[1]*x+pe[1]*y) for x,y in((-h2,m0),(h2,m0),(h2,m1),(-h2,m1))];A4=[bm.verts.new((q_[1],q_[0],zt-.2)) for q_ in P4];B4=[bm.verts.new((q_[1],q_[0],zt)) for q_ in P4];bm.faces.new(B4);[bm.faces.new((A4[e],A4[(e+1)%4],B4[(e+1)%4],B4[e])) for e in range(4)]
 for a,b in _vr[1:-1]:anel(g('borda',m_borda,.02),b,a,Z(A['praca'])-.1,Z(A['praca'])+.058,.02,.98,12)
-lajes('laje',PAT['rei'],A['rei'],m_clara,(.8,1.0),(.9,1.5),falta=lambda u,v:deco_em(u,v,A['rei'],.12) or max(abs(u-cu0),abs(v-cv0))<ESTRADO['r']-.5)
+def eixo_real(u,v):
+    """Posição em relação à escadaria real: (à frente do primeiro degrau, para o lado)."""
+    e=ESC[0];return (u-e['u'])*e['du']+(v-e['v'])*e['dv'],(v-e['v'])*e['du']-(u-e['u'])*e['dv']
+def no_adro(u,v,folga=0):
+    f,l=eixo_real(u,v);return ADRO['ini']-.4<f<.1 and abs(l)<ADRO['meia']+folga or math.hypot(f-ADRO['centro'],l)<ADRO['r']+folga
+JV=(-11.6,-17.3,3.4,1.7)   # Jardim do Rei até a 0.69
+gasta(lambda:lajes('laje',PAT['rei'],A['rei'],m_clara,(.8,1.0),(.9,1.5),falta=lambda u,v:deco_em(u,v,A['rei'],.12) and u<-13.4 or abs(u-JV[0])<JV[2]/2+.12 and abs(v-JV[1])<JV[3]/2+.12 or max(abs(u-CV[0]),abs(v-CV[1]))<ESTRADO['r']-.5))
+with novo(701):
+    lajes('laje',PAT['rei'],A['rei'],m_clara,(.8,1.0),(.9,1.5),falta=lambda u,v:deco_em(u,v,A['rei'],.12) or max(abs(u-cu0),abs(v-cv0))<ESTRADO['r']-.5 or no_adro(u,v,.05))
+    # adro: a escadinha pintada do salão chega a um caminho calçado e a um medalhão redondo, no eixo da escadaria
+    e=ESC[0];pe=(-e['dv'],e['du']);z=Z(A['rei']);m_adro=lambda:mat('adro',(1.62,1.52,1.33),'plaza_stone',.16,liso=.55,varia=.10,musgo=.05,sat=.6,sujo=.5,relevo=.2);m_guia=lambda:mat('adro_guia',(1.72,1.64,1.47),'plaza_stone',.25,varia=.12,musgo=.12,sat=.5,sujo=.55)
+    f=ADRO['ini']
+    while f<-.36:
+        c=min(-.34-f,R.uniform(.50,.64));me_=R.uniform(-.25,.25)
+        for m0,m1,ma in((-ADRO['meia'],-ADRO['meia']+.2,'adro_guia'),(-ADRO['meia']+.22,me_-.01,'adro'),(me_+.01,ADRO['meia']-.22,'adro'),(ADRO['meia']-.2,ADRO['meia'],'adro_guia')):
+            q=[(f+a,b) for a,b in((.01,m0),(c-.01,m0),(c-.01,m1),(.01,m1))]
+            if math.hypot(f+c/2-ADRO['centro'],(m0+m1)/2)<ADRO['r']-(.1 if ma=='adro' else -.1):continue
+            bm=g(ma,m_guia if ma=='adro_guia' else m_adro,.018);zt=z+.03+R.uniform(0,.012);P4=[(e['u']+e['du']*a+pe[0]*b,e['v']+e['dv']*a+pe[1]*b) for a,b in q]
+            A4=[bm.verts.new((v_,u_,zt-.2)) for u_,v_ in P4];B4=[bm.verts.new((v_,u_,zt)) for u_,v_ in P4];n_=(B4[1].co-B4[0].co).cross(B4[2].co-B4[1].co).z>0;bm.faces.new(B4 if n_ else B4[::-1]);[bm.faces.new((A4[i],A4[(i+1)%4],B4[(i+1)%4],B4[i])) for i in range(4)]
+        f+=c
+    mu_,mv_=e['u']+e['du']*ADRO['centro'],e['v']+e['dv']*ADRO['centro'];r_=ADRO['r'];cil(g('adro_guia',m_guia,.018),mv_,mu_,z-.1,z+.05,.24,.24,16)
+    for r0,r1,n_,ma in((.26,.62,8,'adro'),(.64,1.10,15,'adro'),(1.12,r_,22,'adro_guia')):anel(g(ma,m_guia if ma=='adro_guia' else m_adro,.018),mv_,mu_,z-.1,z+(.04 if ma=='adro' else .055),r0,r1,n_,ang0=r0,ang1=r0+2*math.pi,jit=.004)
+def no_patio(u,v,folga=0):return dentro(P['patio'],u,v) or folga and borda(P['patio'],u,v)<folga
+_bm=g('laje',m_clara,.022);_n=len(_bm.verts)
 lajes('laje',PAT['praca'],A['praca'],m_clara,(.8,1.1),(.9,1.6),falta=lambda u,v:math.hypot(u-fu,v-fv)<fr+1.15 or via_regia(u,v)<.0 or lote_em(u,v,A['praca'],.0) or deco_em(u,v,A['praca'],-.1) or (borda(PAT['praca'],u,v)<1.1 and ruido(u,v,.6,2)>.24))
+with novo(702):
+    z=Z(A['praca']);q_=P['patio'];chapa('patio',[(-10.35,-4.1),(-5.35,-4.1),(-5.35,.0),(-10.35,.0)],lambda u,v:z+(.012+.014*ruido(u,v,1.1,3) if no_patio(u,v,.26) else -.3),MC,lambda u,v:(.86+.22*ruido(u,v,.6,41),0,max(0,.95-borda(P['patio'],u,v)*2.0+.30*ruido(u,v,.8,46))),.13)
+    for (a,b),(c,d) in zip(q_,q_[1:]+q_[:1]):
+        l=math.hypot(c-a,d-b);k=max(1,round(l/.62));dx,dy=(c-a)/l,(d-b)/l
+        for i in range(k):
+            t0,t1=l*i/k+.008,l*(i+1)/k-.008;zt=z+.045+R.uniform(0,.014);P4=[(a+dx*s_-dy*w,b+dy*s_+dx*w) for s_,w in((t0,-.11),(t1,-.11),(t1,.11),(t0,.11))];bm=g('patio_guia',m_borda,.018)
+            A4=[bm.verts.new((v_,u_,zt-.2)) for u_,v_ in P4];B4=[bm.verts.new((v_,u_,zt)) for u_,v_ in P4];n_=(B4[1].co-B4[0].co).cross(B4[2].co-B4[1].co).z>0;bm.faces.new(B4 if n_ else B4[::-1]);[bm.faces.new((A4[e_],A4[(e_+1)%4],B4[(e_+1)%4],B4[e_])) for e_ in range(4)]
+    for a,b in q_:
+        bm=g('patio_marco',m_borda,.018);caixa(bm,b-.17,b+.17,a-.17,a+.17,z-.05,z+.12,.005);caixa(bm,b-.12,b+.12,a-.12,a+.12,z+.12,z+.30,.005,.12)
 chapa('uniao',[(-10.2,-5.2),(-8.8,-5.2),(-8.8,4.4),(-10.2,4.4)],Z(A['praca'])-.05,MC,lambda u,v:(.5,0),.3)
 lajes('laje',[(-10.0,-5.0),(-9.0,-5.0),(-9.0,4.2),(-10.0,4.2)],A['praca'],m_clara,(.9,1.0),(.8,1.4),margem=0,z=.006)
 lajes('laje2',PAT['oeste'],A['oeste'],m_media,(.7,1.0),(.8,1.4),falta=lambda u,v:lote_em(u,v,A['oeste'],-.1) or deco_em(u,v,A['oeste']) or (rua_dist(u,v,A['oeste'])>.95 and ruido(u,v,.45,6)>-.02) or rua_dist(u,v,A['oeste'])<.62 or borda(PAT['oeste'],u,v)<.9 and ruido(u,v,.9,2)>-.1)
@@ -186,6 +218,11 @@ for n_,t in(('sul',.02),('encosta',-.05),('leste',.02)):
     lajes('laje3',PAT[n_],A[n_],m_rust,(.55,.85),(.6,1.1),falta=lambda u,v,n_=n_,t=t:lote_em(u,v,A[n_],-.05) or deco_em(u,v,A[n_]) or rua_dist(u,v,A[n_])<.7 or ruido(u,v,.5,7)>t-.22)
 # patamar de chegada da escadaria real e soleira entre o fosso e a lagoa
 lajes('laje',[(-9.6,-6.2),(-7.6,-8.2),(-6.2,-7.0),(-6.4,-5.0),(-8.4,-4.8)],A['praca'],m_clara,(.7,.9),(.8,1.2),margem=0,z=.012)
+# pátio militar: as lajes que caíam ali saem; entram saibro batido, moldura de pedra e marcos baixos nos cantos
+_bm.verts.ensure_lookup_table();_vs=list(_bm.verts)[_n:]
+for i in range(0,len(_vs),8):
+    q=_vs[i:i+8]
+    if no_patio(sum(a.co.y for a in q)/8,sum(a.co.x for a in q)/8,.30):[_bm.verts.remove(a) for a in q]
 me=bpy.data.meshes.new('pat');me.from_pydata([(v,u,Z(A['praca'])-.07) for u,v in((-10.3,-6.0),(-7.6,-8.7),(-6.0,-7.0),(-8.4,-4.6))]+[(v,u,Z(40)) for u,v in((-10.3,-6.0),(-7.6,-8.7),(-6.0,-7.0),(-8.4,-4.6))],[],[(0,1,2,3),(0,1,5,4)]);o=bpy.data.objects.new('pat',me);me.materials.append(m_muro());sc.collection.objects.link(o)
 with local(g('muro',m_muro,.022),-7.9,-18.35,0,1) as bm:bloco_muro(bm,'x',0,-2.2,2.2,Z(A['fosso'])-.5,Z(A['praca']-8),fiada=.26,comp=.6)
 with local(g('borda',m_borda,.02),-7.9,-18.35,0,1) as bm:coroa(bm,-2.2,2.2,Z(A['praca']-8),.5,.14)
@@ -495,6 +532,7 @@ for _ in range(9000):
     if h in(A['rei'],A['praca']) and not(s[1]<1.3):continue
     if h==A['oeste'] and rd<1.0 or math.hypot(u-fu,v-fv)<4 and h==A['praca']:continue
     if any(math.hypot(u-a,v-b)<.6 for a,b,_c in postos[-160:]):continue
-    postos.append((u,v,.3));pintura(RA.choice(SOLTOS),u,v,h,RA.uniform(24,46)*(1.25 if h==0 else 1),RA.random()<.5,.22);k+=1
+    postos.append((u,v,.3));o=pintura(RA.choice(SOLTOS),u,v,h,RA.uniform(24,46)*(1.25 if h==0 else 1),RA.random()<.5,.22);k+=1
+    if h==A['praca'] and no_patio(u,v,.4):bpy.data.objects.remove(o)      # sai depois de sorteada: as outras continuam onde estavam
 if ETAPA is not None:exec(open(os.path.join(DIR,'etapas.py')).read())   # estágios da reconstrução
 fechar()

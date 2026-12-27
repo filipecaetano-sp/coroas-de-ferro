@@ -236,19 +236,20 @@ def retorno(pl):
     ok('balão não cobre a cidade ao toque',j.ev('document.elementFromPoint(innerWidth-30,innerHeight*.45).tagName')=='CANVAS')
     p.locator('.al-x').click();ok('fecha',j.ate("!document.querySelector('.al-balao')",3000));p.wait_for_timeout(2500);ok('não insiste em seguida',p.locator('.al-balao').count()==0)
     j.ev('aldricUI()');p.wait_for_timeout(250);ok('lista de conselhos',p.locator('aside .al-lista>*').count()>0 or 'Aldric' in p.locator('aside').inner_text());ok('layout: lista',not (r:=p.evaluate(LAYOUT,'aside')),r)
-    p.locator('aside .chave').first.click();ok('conselhos desligam',j.ate('!storyView(s).dicas',4000));j.ev('closeAll()');p.wait_for_timeout(1500);ok('calado',p.locator('.al-balao').count()==0)
+    p.locator('aside select[aria-label="Conselhos espontâneos"]').select_option('1');ok('só os essenciais',j.ate('storyView(s).conselhos===1',4000));p.locator('aside select[aria-label="Conselhos espontâneos"]').select_option('0');ok('conselhos desligam',j.ate('!storyView(s).dicas',4000));j.ev('closeAll()');p.wait_for_timeout(1500);ok('calado',p.locator('.al-balao').count()==0)
     ok('sem erro de console',not j.erros,j.erros);j.b.close()
 
 PARTES={f.__name__:f for f in [registro,tutorial,interrompido,pular,telas,retorno]}
-alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
-if alvo=='todos':
-    # Três por vez: cada parte abre o próprio Chromium.
-    fila=['tutorial','interrompido','telas','pular','registro','retorno'];vivos=[];erro=0;saida={}
-    while fila or vivos:
-        while fila and len(vivos)<3:
-            n=fila.pop(0);vivos.append((n,subprocess.Popen([sys.executable,__file__,n],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)))
-        n,pr=vivos.pop(0);o,_=pr.communicate();print(f'== {n}: '+('ok' if not pr.returncode else 'FALHA'));erro|=pr.returncode
-        print('\n'.join(l for l in o.splitlines() if not l.startswith('ok ')))
-    sys.exit(1 if erro else 0)
-with sync_playwright() as pl:PARTES[alvo](pl)
-print('FALHAS' if falhas else 'OK',alvo,falhas);sys.exit(1 if falhas else 0)
+if __name__=='__main__':
+    alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
+    if alvo=='todos':
+        # Três por vez: cada parte abre o próprio Chromium.
+        fila=['tutorial','interrompido','telas','pular','registro','retorno'];vivos=[];erro=0;saida={}
+        while fila or vivos:
+            while fila and len(vivos)<3:
+                n=fila.pop(0);vivos.append((n,subprocess.Popen([sys.executable,__file__,n],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)))
+            n,pr=vivos.pop(0);o,_=pr.communicate();print(f'== {n}: '+('ok' if not pr.returncode else 'FALHA'));erro|=pr.returncode
+            print('\n'.join(l for l in o.splitlines() if not l.startswith('ok ')))
+        sys.exit(1 if erro else 0)
+    with sync_playwright() as pl:PARTES[alvo](pl)
+    print('FALHAS' if falhas else 'OK',alvo,falhas);sys.exit(1 if falhas else 0)

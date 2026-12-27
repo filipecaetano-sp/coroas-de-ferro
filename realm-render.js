@@ -50,6 +50,70 @@ function realmCacheFits(c,cx,cy,scale,w,h){
   const rw=w*c.scale/scale/2,rh=h*c.scale/scale/2
   return x-rw>=-.01&&y-rh>=-.01&&x+rw<=c.w+.01&&y+rh<=c.h+.01
 }
+// ---------- profundidade ----------
+// O mapa parado é uma pintura só; tropas e criaturas andam numa camada por cima. Para quem está atrás de um acampamento, castelo,
+// árvore ou monte não aparecer por cima dele, cada objeto de pé fica anotado na pintura, com a linha em que toca o chão. Vale o pé:
+// acima dessa linha a figura está atrás e perde o que o objeto cobre; abaixo dela, está na frente. Nada disso muda rota nem tempo.
+let mapaSolidos=[],mapaRecortes=0
+const SOLIDO_CHAO=/^(terrain_(?!road_(cart|sign))|covilp_|fx_|works?_?ground)/,SOLIDO_AGUA=/^lake_/
+function mapaSolido(id,img,x,y,w,h,mirror){
+  if(SOLIDO_CHAO.test(id)||w<9)return
+  const agua=SOLIDO_AGUA.test(id);mapaSolidos.push({id,img,x,y,w,h,mirror,agua,pe:agua?-1e9:y-w*.14})
+}
+// Base no chão: meia largura e a faixa de altura que o objeto ocupa. O desenho é alto; o que barra o passo é só a base.
+const solidoBase=o=>o.agua?[o.w*.46,o.y-o.h*.94,o.y-o.h*.04]:[o.w*.36,o.y-o.w*.32,o.y+2]
+const solidoSeu=(o,c)=>Math.abs(o.x-c.cx)<1&&Math.abs(o.y-c.cy)<1||Math.abs(o.x-c.x)<1&&Math.abs(o.y-c.y)<1
+function mapaPisa(x,y,meia,c,l){return l.some(o=>{if(solidoSeu(o,c))return false;const [a,b,d]=solidoBase(o);return y>b&&y<d&&Math.abs(o.x-x)<a+meia})}
+// Até onde dá para andar para os lados a partir de um ponto sem entrar na base de ninguém.
+function mapaFolga(x,y,meia,quer,c,l){
+  let f=quer;for(const o of l){if(solidoSeu(o,c))continue;const [a,b,d]=solidoBase(o);if(y+quer*.35<b||y-quer*.35>d)continue;f=Math.min(f,Math.abs(o.x-x)-a-meia)}
+  return f<14?0:Math.round(f)
+}
+// Conta feita uma vez por pintura: passeio da criatura, lugar dos companheiros e da ronda do covil.
+function mapaFolgas(c,l){
+  if(c.resto)return
+  if(c.m&&!c.covil){
+    c.folga=mapaFolga(c.x,c.y,c.w*.26,c.chefe?26:46,c,l)
+    c.bando=(BANDO[c.m.e]||[]).map(([dx,dy,e])=>{for(const lado of [dx,-dx]){const X=c.x+lado*c.w,Y=c.y+dy;if(!mapaPisa(X,Y,c.w*e*.24,c,l))return {dx:lado,folga:mapaFolga(X,Y,c.w*e*.24,30,c,l)}}return null})
+  }
+  const v=c.lar&&(c.covil||c.acampa)&&COVIL_VIDA[c.lar]?.ronda
+  if(v)c.ronda=v.map(([,x,y,alc])=>{const X=c.cx+x*c.cw,Y=c.cy+y*c.cw/126,w=c.cw*.12;return mapaPisa(X,Y,w,c,l)?null:mapaFolga(X,Y,w,alc*c.cw/126,c,l)})
+}
+// Contorno grosseiro de um desenho (24 por 24 casas): diz, sem recortar nada, se há tinta dele sobre um pedaço da tela.
+const solidoTinta=new WeakMap();let tintaG=null
+function solidoContorno(im){
+  let m=solidoTinta.get(im);if(m)return m
+  if(!tintaG){const c=document.createElement('canvas');c.width=c.height=24;tintaG=c.getContext('2d',{willReadFrequently:true});tintaG.imageSmoothingQuality='medium'}
+  tintaG.clearRect(0,0,24,24);tintaG.drawImage(im,0,0,24,24);const d=tintaG.getImageData(0,0,24,24).data;m=new Uint8Array(576);for(let i=0;i<576;i++)m[i]=d[i*4+3]>6?1:0
+  solidoTinta.set(im,m);return m
+}
+function solidoCobre(o,im,a,c,b,d){
+  const x0=o.x-o.w/2,y0=o.y-o.h,casa=(v,t)=>Math.max(0,Math.min(23,Math.floor(v/t*24)));let i0=casa(a-x0,o.w),i1=casa(b-x0,o.w);const j0=casa(c-y0,o.h),j1=casa(d-y0,o.h),m=solidoContorno(im)
+  if(o.mirror)[i0,i1]=[23-i1,23-i0]
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(m[j*24+i])return true
+  return false
+}
+// Folhas de recorte em quatro tamanhos: a figura pequena não paga pela tela de um chefe.
+const atrasTelas=new Map()
+function atrasFolha(lado){
+  const n=[128,256,512,902].find(v=>v>=lado)||902;let q=atrasTelas.get(n);if(!q){const c=document.createElement('canvas');c.width=c.height=n;q=c.getContext('2d');atrasTelas.set(n,q)}return q
+}
+function mapaAtras(x,y,w,h,pinta){
+  const l=z>=.24&&realmCache?.solidos;if(!l||typeof document==='undefined'||mapaRecortes>=ANIMA_NIVEIS[animaNivel()].recortes)return pinta()
+  const a=x-w/2,b=x+w/2,c=y-h,k=z*dpr;let frente=null
+  for(const o of l)if(o.pe>y+1&&o.x-o.w/2<b&&o.x+o.w/2>a&&o.y-o.h<y&&o.y>c){const im=o.img||casteloVivoTela(o.castelo.l,0,0,o.w*k);if(im&&solidoCobre(o,im,x-w*.42,y-h*.9,x+w*.42,y+2))(frente||=[]).push(o,im)}
+  if(!frente)return pinta()
+  mapaRecortes++
+  const cw=Math.min(900,Math.ceil(w*k)+2),ch=Math.min(900,Math.ceil((h+8)*k)+2)
+  const main=g,q=atrasFolha(Math.max(cw,ch));q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,cw,ch);q.save();q.beginPath();q.rect(0,0,cw,ch);q.clip();q.setTransform(k,0,0,k,-a*k,-c*k)
+  g=q;let r;try{r=pinta()}finally{g=main}
+  q.globalCompositeOperation='destination-out'
+  for(let i=0;i<frente.length;i+=2){
+    const o=frente[i];if(o.mirror){q.save();q.translate(2*o.x,0);q.scale(-1,1)}
+    q.drawImage(frente[i+1],o.x-o.w/2,o.y-o.h,o.w,o.h);if(o.mirror)q.restore()
+  }
+  q.restore();g.drawImage(q.canvas,0,0,cw,ch,a,c,cw/k,ch/k);return r
+}
 function realmBake(cx,cy,scale,content,rascunho=false){
   ;[cx,cy]=camAlinhada([cx,cy,scale],scale,scale)
   const start=performance.now(),oldW=W,oldH=H,oldZ=z,oldG=g,oldCam=cams[1]
@@ -68,10 +132,13 @@ function realmBake(cx,cy,scale,content,rascunho=false){
     g.setTransform(rx,0,0,ry,0,0);g.translate(w/2,h/2);g.scale(scale,scale);g.translate(-cx,-cy)
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low'
     hitSprites=[];overlay=[];realmBakedMarkers=[];realmBaking=true
-    casteloPintados=[]
+    casteloPintados=[];mapaSolidos=[]
     kingdom()
+    const criaturas=typeof cacaPintadas==='object'?cacaPintadas:[],solidos=mapaSolidos
+    for(const c of casteloPintados)solidos.push({castelo:c,x:c.x,y:c.y,w:c.w,h:c.h,pe:c.y-c.w*.14})
+    for(const c of criaturas)mapaFolgas(c,solidos)
     realmCache={canvas,cx,cy,scale,w,h,rx,ry,content,rascunho,detail:realmDetail(scale),lod:realmLOD(scale),
-      criaturas:typeof cacaPintadas==='object'?cacaPintadas:[],castelos:casteloPintados,hits:hitSprites.slice(),markers:realmBakedMarkers.slice(),nature:visibleNature.slice()}
+      criaturas,solidos,castelos:casteloPintados,hits:hitSprites.slice(),markers:realmBakedMarkers.slice(),nature:visibleNature.slice()}
     realmMetrics.bakes++;realmMetrics.cachePixels=pw*ph
   }finally{
     realmBaking=false;W=oldW;H=oldH;z=oldZ;cams[1]=oldCam;g=oldG
@@ -180,7 +247,7 @@ function realmQuadro(t,start,bakesAntes,switched){
   if(realmOverlayDirty||(animated&&t-realmDynamicAt>=interval)||realmOverlayVisible&&!animated){
     time=t;g=sceneContext;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height)
     g.setTransform(dpr,0,0,dpr,0,0);g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-cx,-cy)
-    const inicio=performance.now();animaConta.figuras=animaConta.efeitos=0
+    const inicio=performance.now();animaConta.figuras=animaConta.efeitos=mapaRecortes=0
     if(natureza)kingdomNatureMotion()
     const nivel=ANIMA_NIVEIS[animaNivel()]
     if(hasConvoys)marchasLinhas()

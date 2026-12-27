@@ -22,7 +22,7 @@ function irPara(destino){
   if(tipo==='caca')return resto?cacaVer(resto.split(',').map(Number)):buscaUI({categoria:'monstros'})
   if(tipo==='vigor')return vigorUI()
   const telas={missao:()=>missionList('desenvolvimento'),cronica:()=>missionList('historia'),missoes:()=>missionList(),mochila:bag,socorro:socorroUI,registro:()=>registroPreciso()?registroAbrir():identidadeUI(),cerimonia:cerimoniaAbrir,perfil:()=>s.perfil?.registrado?perfilUI():identidadeUI(),
-    correio:mail,vip:vipTela,pesquisa:()=>irLote(slotsOf(8).find(i=>s.levels[i]>0)??8),alianca:alliance,forja:()=>buildingUI(FERRARIA),escudo:protecaoUI,protecao:protecaoUI,recursos:resources,construir:construction,eventos:activityUI,marchas:marchasUI,busca:()=>buscaUI(),academia:()=>academiaUI()}
+    correio:mail,vip:vipTela,hospital:()=>irLote(slotsOf(3).find(i=>s.levels[i]>0)??3),patio:patioUI,pesquisa:()=>irLote(slotsOf(8).find(i=>s.levels[i]>0)??8),alianca:alliance,forja:()=>buildingUI(FERRARIA),escudo:protecaoUI,protecao:protecaoUI,recursos:resources,construir:construction,eventos:activityUI,marchas:marchasUI,busca:()=>buscaUI(),academia:()=>academiaUI()}
   return telas[tipo]?telas[tipo]():toast('Destino indisponível agora.')
 }
 // Toque numa fila: leva a câmera ao que está acontecendo.
@@ -163,8 +163,9 @@ function retornoMostrar(){
   if(r.cartas)por('medal_mail',r.cartas>1?r.cartas+' cartas novas':'Uma carta nova','correio')
   if(!linhas.length)return
   const el=document.createElement('div');el.id='retorno';el.className='sobretela folha';el.setAttribute('role','dialog');el.setAttribute('aria-label','Retorno ao reino')
-  el.innerHTML='<div class="quadro"><div class="aj-fala">'+aldricImg(r.ataques?'preocupada':STORY.retorno.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,STORY.retorno.texto))+'</p><small>Ausência de '+secs(r.ausencia)+'</small></div></div><ul class="rt-lista">'+linhas.join('')+'</ul><button type="button" class="go">Continuar</button></div>'
+  el.innerHTML='<div class="quadro"><div class="aj-fala">'+aldricImg(r.ataques?'preocupada':STORY.retorno.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,retornoFala(r)))+'</p><small>Ausência de '+secs(r.ausencia)+'</small></div></div><ul class="rt-lista">'+linhas.join('')+'</ul><button type="button" class="go">Continuar</button></div>'
   el.querySelector('.go').onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()}
   document.body.appendChild(el)
 }
+function retornoFala(r){const l=r.ataques?STORY.retorno.ataque:r.ausencia>172800000?STORY.retorno.longa:STORY.retorno.curta;return l[Math.floor(s.t/86400000)%l.length]}
 function retornoIr(destino){document.querySelector('#retorno')?.remove();irPara(destino)}

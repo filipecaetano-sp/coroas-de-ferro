@@ -1198,7 +1198,15 @@ aside .catalog-filters .active .icon-caption{color:#ffe7ae}
 .al-balao .al-x{width:44px;height:44px;min-height:0;margin:-7px;padding:0;border:0;background:none;box-shadow:none;color:#d8c08e;font:700 18px/1 var(--texto)}
 .al-balao .al-ir{position:relative;justify-self:start;min-height:36px;margin-top:6px;padding:4px 14px;border:1px solid #c9a45e;border-radius:7px;background:#4a3820;box-shadow:none;color:#ffe2a4;font:700 13px/1.2 var(--texto)}
 .al-lista{display:grid;gap:8px}.al-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:10px 12px;border:1px solid #6d5330;border-radius:9px;background:linear-gradient(160deg,#2b1f14f0,#17100af0)}
-.al-item small{color:#d8b878;font-weight:700}.al-item p{margin:0;grid-column:1/-1;line-height:1.42}.al-item.alerta{border-color:#e2674a}
+.al-item small{color:#d8b878;font-weight:700}.al-item p{margin:0;grid-column:1/-1;line-height:1.42}.al-item.alerta{border-color:#e2674a}.al-fase{display:block;margin-top:4px;color:#d8b878}.al-recentes .al-item{padding:8px 12px;background:#1a120bd9}
+/* Sir Aldric vivo: respira de leve e troca de expressão com um esmaecer curto. Só transform e opacidade. */
+.aldric{transform-origin:50% 100%;animation:aldricRespira 5.2s ease-in-out infinite}.aldric.muda{animation:aldricMuda .32s ease-out,aldricRespira 5.2s ease-in-out .32s infinite}
+@keyframes aldricRespira{0%,100%{transform:none}45%,55%{transform:translateY(-.4%) scale(1.014)}}@keyframes aldricMuda{from{opacity:.35}to{opacity:1}}
+body.reduced-motion .aldric,body.fx-reduzido .aldric{animation:none}
+.row label small{display:block;color:#cdb890;font-weight:400}
+/* Pátio das armas */
+.stat-strip.quatro{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-fala{margin:0 0 10px;line-height:1.45}.pt-armas{display:grid;gap:8px}.pt-arma{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid #6d5330;border-radius:9px;background:linear-gradient(160deg,#2b1f14f0,#17100af0)}.pt-arma b{display:block}.pt-arma small{color:#d8c8a4}.pt-arma.vazia{opacity:.55}
+.pt-arte{flex:none;width:52px;height:52px;object-fit:contain}.pt-nada{margin:0 0 10px;color:#cdb890}
 .al-balao .al-ir:before{content:"";position:absolute;inset:-5px 0}
 @media(max-height:560px){.al-balao p{font-size:13px}}
 body.reduced-motion .al-balao{animation:none}
@@ -1347,3 +1355,12 @@ aside .bs-abas .ativa,aside .bs-cats .ativa,aside .bs-especies .ativa,aside .bs-
 .bs-coord{display:grid;grid-template-columns:1fr 1fr 90px;gap:7px}.bs-coord input{min-height:46px;text-align:center}.bs-coord button{margin:0!important}.bs-atalhos{display:grid;grid-template-columns:1fr 1fr;gap:6px}aside .bs-atalhos button{margin:0}
 .cc-poder{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.cc-poder>div{padding:6px 8px;border:1px solid #6b532c;border-radius:var(--raio);background:var(--couro-2);text-align:center}.cc-poder small{display:block;margin:0}.cc-poder b{font:700 17px/1.15 var(--serifa)}.cc-poder .ok{color:var(--sucesso)}.cc-poder .falta{color:var(--erro)}
 .cc-requisitos{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;padding:0;list-style:none}.cc-requisitos li{padding:3px 9px;border:1px solid #5d7a48;border-radius:11px;background:#1c2414;font-size:12.5px;color:#cfe6b9}.cc-requisitos .falta{border-color:#9a5a3c;background:#2b160f;color:var(--erro)}
+/* VIP 0.70: linhas com ícone, trilha de níveis e comparação */
+.vip-pontos strong{font:800 17px/1 var(--serifa);color:#ffe9b4}
+.vip-lista li .vip-icone{width:26px;height:26px;object-fit:contain;flex:none;margin:0}.vip-lista li>span{flex:1;min-width:0}
+.vip-lista li.novo{background:linear-gradient(90deg,#6f9d5033,transparent);border-radius:6px}.vip-lista li em{margin-left:6px;padding:1px 7px;border-radius:9px;background:#4d7a35;color:#efffdc;font:700 11px/1.4 var(--serifa);font-style:normal}
+.vip-trilha{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.vip-trilha button{flex:0 0 58px;display:grid;justify-items:center;gap:2px;padding:6px 2px 5px;border:1px solid #7c5f3388;border-radius:var(--raio);background:#0f0c0777;color:var(--muted)}
+.vip-trilha button small{font-size:12px;margin:0;color:inherit}.vip-trilha .feito{border-color:#6f9d5088}.vip-trilha .atual{border-color:#f3d49a;color:#ffe9b4}.vip-trilha .olhando{background:linear-gradient(#4a371c,#241a0f);box-shadow:inset 0 0 0 1px #f3d49a}
+.vip-compara{width:100%;border-collapse:collapse;margin:4px 0 6px;font-size:14px}.vip-compara th,.vip-compara td{padding:8px 6px;border-bottom:1px solid #7c5f3344;text-align:center}.vip-compara th[scope=row]{text-align:left;font-weight:500}.vip-compara thead th{color:var(--ouro);font:700 14.5px/1.2 var(--serifa)}.vip-compara .sobe{color:#a6e39a;font-weight:700}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

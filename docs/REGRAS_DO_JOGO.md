@@ -70,6 +70,8 @@ Recompensas únicas; períodos diários e semanais contados pelo tempo do mundo 
 - **Agrupamento automático (0.64.0):** a construção nova recebe o lote produtivo de menor nota (`clusterScore`): perto das irmãs, no mesmo
   patamar, sem rua ou lago no meio e perto do trono; a primeira de um tipo procura um canto onde o grupo possa crescer. Só lê plano e
   ocupação: mesmo estado, mesma resposta, para jogador, rivais e servidor.
+- **Construção automática (0.70.0):** construir pelo menu, por missão ou pelo tutorial não pede terreno: a obra começa no lote de menor nota e o aviso diz por quê. Terreno tocado antes tem preferência; "Escolher outro local" e o
+  toque longo continuam. O comando `build` sem lote usa a mesma escolha. Sem terreno, a tela diz o motivo e oferece melhorar outra do mesmo tipo ou evoluir o castelo.
 - Nada já construído muda de lugar sozinho. O jogador escolhe outro lote ao construir ou depois, em Mover, sem custo; castelo e muralha são fixos.
 
 ## Alianças (0.57.0)
@@ -150,14 +152,15 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 - Saque e ataque conjunto encerram escudo e trégua e suspendem a proteção de iniciante por 24 h. A regra exige `confirm`; a tela lista o que se perde.
 
 ## Conclusão grátis (`RULES.gratis`, `freeFinish` em `catalog.ts`)
-- Vale para obra e pesquisa quando o tempo restante cabe na faixa do nível VIP (5 min no VIP 1, até 20 min no VIP 10). Treino, cura e marcha não têm.
+- Vale para obra, pesquisa, treino e cura quando o tempo restante cabe na faixa do nível VIP: 2, 3, 4, 5, 7, 9, 11, 14, 17 e 20 min, do VIP 1 ao 10. Treino e cura exigem a ativação VIP em vigor. Marcha não tem.
 - Regra única: selo GRÁTIS na cidade, botão da tela e comando `finish` consultam a mesma função. O selo só aparece quando o comando seria aceito.
 
-## VIP (0.64.0, regras 2026-12-25.4)
+## VIP (0.64.0; níveis, pontos e tempos refeitos na 0.70.0)
 - **Nível** sai dos pontos e nunca cai. **Ativação** é tempo: todo reino começa no VIP 1, com 0 ponto e 30 dias ativos.
 - Do nível, para sempre: conclusão grátis mais longa. Só com o VIP ativo: produção maior e itens da presença do dia. Nada militar e nada pago.
-- **Pontos**, uma vez por ciclo cada: presença do dia 10, dia completo 10, semana completa 40, capítulos 20 a 60. Missões comuns, monstros e metas não dão pontos;
-  o tutorial não alcança o VIP 2 (500 pontos).
+- **Pontos para o nível:** 0, 400, 1.000, 1.900, 3.300, 5.400, 8.500, 13.200, 20.200 e 30.800. Nenhum limiar subiu em relação às versões antigas: ninguém perde nível e os pontos guardados valem como estão.
+- **Fontes**, uma vez por ciclo cada: presença do dia 10, dia completo 10, semana completa 40, semana de caça 10, invasão repelida 15 por semana, cada conquista do reino 15, capítulos 20 a 60, primeira queda de cada chefe
+  20 e 30. Missões comuns, monstros e metas não dão pontos; o tutorial não alcança o VIP 2.
 - **Renovar sem pagar (0.66.0):** o terceiro baú do dia soma 12 h de ativação e 10 pontos; o terceiro baú da semana, 48 h e 40 pontos (`RULES.vip.fontes`). O tempo acumula.
 - Vencida a ativação, o nível, os pontos e o histórico ficam.
 - Rivais não têm VIP nem correio.
@@ -199,9 +202,12 @@ se revezam. Os níveis 17 a 19 (mina, muralha e embaixada) coincidem com o que a
 - Castelo já conquistado nunca é rebaixado nem travado: a exigência vale só para o próximo nível.
 - A tela do castelo mostra a exigência, o nível atual e o próximo passo de cada uma; "Ver o plano dos próximos níveis" antecipa custo, tempo e o que cada nível libera.
 
-## Conclusão grátis por fila (0.65.0; `RULES.gratis.filas`, `freeState`)
-Construção e pesquisa usam o tempo do nível VIP, que não vence. **Treinamento** usa o mesmo tempo, mas só com a **ativação VIP em vigor**. Vale por fila: conclui aquela fila, uma vez.
-Fora do direito, a tela diz por quê (`freeMotivo`): falta tempo, ou o VIP não está ativo.
+## Conclusão grátis por fila (0.65.0; treino e cura na 0.70.0; `RULES.gratis.filas`, `freeState`)
+Construção e pesquisa usam o tempo do nível VIP, que não vence. **Treinamento e cura** usam o mesmo tempo, mas só com a **ativação VIP em vigor**. Vale por fila: conclui aquela fila, uma vez, sem gastar item, moeda ou recurso.
+O custo de começar é cobrado sempre. No instante exato do limite já vale. O que conta é o VIP de agora: subir de nível ou ativar com fila em curso vale na hora; vencer a ativação tira treino e cura.
+- **Fôlego de treino e cura:** esses lotes podem ser partidos à vontade. O tempo que uma conclusão grátis poupou desconta do limite do lote seguinte da mesma fila e volta sozinho, um segundo por segundo (`vip.folego`).
+  Assim, picar o lote não zera o relógio (`ferramentas/medir-lotes.js`). Obra e estudo não se dividem e não têm fôlego.
+Fora do direito, a tela diz por quê (`freeMotivo`): falta tempo, o VIP não está ativo ou a fila toma fôlego.
 
 ## Sir Aldric depois do tutorial (0.65.0; `conselheiro.ts`)
 Ícone no canto inferior esquerdo e balões de até 16 s, que podem ser fechados, ignorados ou desligados. Os conselhos saem do estado real do reino e só do que o jogador pode
@@ -273,6 +279,12 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - Troféus viram materiais, poções e recursos no pavilhão, com limite por semana em cada troca.
 - VIP: o desafio da semana completo e a primeira vitória contra cada chefe dão pontos (`RULES.vip.fontes`). Uma vez cada.
 - Rivais caçam e assaltam chefes com as mesmas funções, custos e prêmios.
+
+## Acampamentos e fortes no mapa (0.70.0, regras 2026-12-30.1; `RULES.reino.acampamentos`, `acampamentoSobra` e `forteSobra` em `catalog.ts`)
+- Acampamento hostil fixo guarda pelo menos 3 passos de outro e de cidade fundadora, e não encosta em forte. Entre vizinhos fica o de menor número sorteado pelo mapa: conta local, igual para todos, sem estado novo.
+- 4.715 → 3.151 no reino (−33%), entre 25% e 40% a menos em cada província. O do tutorial nunca sai. Recursos, criaturas e chefes não mudam.
+- Dois fortes não se desenham um sobre o outro: 4.792 → 4.376. Quem possuía o que saiu recebe o forte livre mais próximo do mesmo nível, com a mesma guarda e o mesmo tempo de posse (`fortesSepara`, `war.ts`).
+- Marcha que já ia para um acampamento retirado luta como combinado e volta; ordem nova é recusada.
 
 ## Mapa, províncias e marchas (0.69.0, regras 2026-12-28.1; `provincias.ts`, `catalog.ts`, `RULES.reino`, `RULES.rota`)
 - O reino tem **384×384 casas** (147.456). As dimensões ficam só em `RULES.reino`. Assets mantêm o tamanho; mudou a distância entre as coisas.

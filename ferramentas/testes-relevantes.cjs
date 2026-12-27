@@ -18,9 +18,9 @@ if (HOOK) {
 const BASE = ['invariants', 'lotes', 'economy', 'war', 'gameplay']
 const EXTRAS = {
   vigor: ['cacadas'], cacadas: ['conselheiro', 'time', 'inventory', 'busca'], relevo: ['cacadas'],
-  rules: ['balance', 'progression', 'requisitos', 'coleta', 'cacadas'], catalog: ['units', 'unlock'], economy: ['bonus', 'balance', 'requisitos'], lotes: ['unlock'],
-  war: ['military', 'march-stock', 'marchas-concorrencia', 'protection', 'spy', 'marcha'], alliances: ['alliance', 'ally', 'pact'],
-  capital: ['capital-dominio', 'imperial'], inventory: ['items', 'item-revision'], strategy: ['study', 'tree', 'academia'], academia: ['study', 'tree', 'bonus', 'balance'], modifiers: ['academia', 'bonus'],
+  rules: ['balance', 'progression', 'requisitos', 'coleta', 'cacadas', 'vip', 'acampamentos'], catalog: ['units', 'unlock', 'vip', 'acampamentos'], economy: ['bonus', 'balance', 'requisitos'], lotes: ['unlock'],
+  war: ['acampamentos', 'military', 'march-stock', 'marchas-concorrencia', 'protection', 'spy', 'marcha'], alliances: ['alliance', 'ally', 'pact'],
+  capital: ['capital-dominio', 'imperial'], inventory: ['vip', 'items', 'item-revision'], strategy: ['study', 'tree', 'academia'], academia: ['study', 'tree', 'bonus', 'balance'], modifiers: ['academia', 'bonus'],
   marcha: ['marchas-concorrencia', 'march-stock', 'spy', 'coleta'], busca: ['cacadas'], provincias: ['busca', 'cacadas'],
   military: ['units'], combat: ['military', 'units'], 'realm-ai': ['ai', 'rivals', 'world-sim'], owner: ['admin'],
   admin: ['admin-time'], agenda: ['correcoes66', 'economy', 'recovery'], structures: ['agenda', 'estruturas', 'building', 'demolition', 'torres', 'traps'], equipment: ['equipamento', 'maestria', 'correcoes66'],

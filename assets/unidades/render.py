@@ -6,6 +6,7 @@ from mathutils import Vector,Matrix
 AQUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,AQUI)
 import modelos as md
 from cenas import FOLHAS
+import patio                      # figuras da cidade: mesma gente, folha maior
 
 S=36.4            # px da folha por metro (humano de 1,84 m = 58 px do pé ao topo do elmo)
 SUPER=3
@@ -39,14 +40,19 @@ def cena():
     return sc
 
 def render(nome,saida):
+    # `escala`: folha da cidade, onde a câmera chega mais perto; a janela vem em pixels da escala 1.
+    global S;f=FOLHAS[nome];esc=f.get('escala',1);S0=S;S=S0*esc
+    try:return _render(nome,saida,esc)
+    finally:S=S0
+def _render(nome,saida,esc):
     """Folhas grandes são renderizadas em partes (uma ou mais direções por vez) para caber na memória."""
-    f=FOLHAS[nome];cw,ch,ax,ay=f['janela']
+    f=dict(FOLHAS[nome]);f['janela']=[round(v*esc) for v in f['janela']];cw,ch,ax,ay=f['janela']
     dirs=f.get('dirs',list(range(8)));nq=f['quadros']
-    sup=2 if cw>=170 else SUPER          # peças grandes: 2x basta e rende o dobro
+    sup=2 if cw>=170 or esc>1 else SUPER          # peças grandes: 2x basta e rende o dobro
     por=max(1,int(6.5e6//(cw*nq*ch*sup*sup)))
     partes=[dirs[i:i+por] for i in range(0,len(dirs),por)]
     for i,p in enumerate(partes):parte(f,p,os.path.join(saida,'%s.p%d.png'%(nome,i)),sup)
-    json.dump(dict(cw=cw,ch=ch,ax=ax,ay=ay,dirs=dirs,quadros=nq,sup=sup,ms=f['ms'],passo=round(f.get('passo',0)*S,1),partes=len(partes)),
+    json.dump(dict(cw=cw,ch=ch,ax=ax,ay=ay,dirs=dirs,quadros=nq,sup=sup,ms=f['ms'],passo=round(f.get('passo',0)*S,1),escala=esc,partes=len(partes)),
               open(os.path.join(saida,nome+'.json'),'w'))
 
 def parte(f,dirs,arquivo,sup):

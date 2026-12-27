@@ -218,7 +218,7 @@ for(const id of ['motion_hammer','motion_pickcarry','motion_dust']){
 fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
 
 // Five original population atlases with four rows of registered poses.
-for(const id of ['pop_cidadao','pop_camponesa','pop_mercador','pop_artesao','pop_guarda']){
+for(const id of ['pop_cidadao','pop_camponesa','pop_mercador','pop_artesao']){
  const src='assets/populacao/'+id+'.png',dst='out/textures/'+id+'.webp'
  if(!fs.existsSync(dst)||fs.statSync(src).mtimeMs>fs.statSync(dst).mtimeMs)
    execFileSync('convert',[src,'-strip','-quality','90','-define','webp:alpha-quality=100',dst])

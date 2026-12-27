@@ -27,12 +27,11 @@ with sync_playwright() as pl:
   nm=p.evaluate(f'names[{t}]')
   print(nm,p.evaluate('()=>JSON.stringify([s.levels.slice(0,17),s.jobs.map(j=>[j.i,j.end-s.t])])'),len(fail),flush=True)
   if t==16:print(fail)
-  p.evaluate(f'()=>buildAction({t})');p.wait_for_timeout(250)
-  ok=p.evaluate('!!placement')
+  # 0.70: construir pelo menu escolhe sozinho o melhor lote; nada de pedir terreno.
+  lote=p.evaluate(f'suggestParcel(s,{t})');p.evaluate(f'()=>buildAction({t})');until(f's.jobs.some(j=>j.i==={t})')
+  ok=p.evaluate(f's.jobs.some(j=>j.i==={t})')
   if not ok:print('NAO ENTROU',nm,p.evaluate(f'()=>JSON.stringify([s.levels.slice(0,17),s.r,s.jobs.map(j=>[j.i,j.end-s.t]),plan(s,{t}).req,plan(s,{t}).cost,!!parcelPoint,suggestParcel(s,{t}),document.querySelector("#toast")?.textContent])'));raise SystemExit
-  p.tap('#cancelPlace');check(nm+': cancelar',p.evaluate('!placement&&!document.body.classList.contains("placing")&&!s.jobs.length'))
-  p.evaluate(f'()=>buildAction({t})');p.wait_for_timeout(250);p.tap('#confirmPlace');until(f'!placement&&s.jobs.some(j=>j.i==={t})')
-  check(nm+': confirmar',p.evaluate(f'!placement&&s.jobs.some(j=>j.i==={t})'))
+  check(nm+': constrói sem pedir terreno, no lote sugerido',p.evaluate(f'!placement&&s.layout[{t}]==={lote}&&s.jobs.length===1'))
   finish();check(nm+': concluir e persistir',p.evaluate(f's.levels[{t}]===1'))
   p.evaluate(f'()=>cmd("build",{{i:{t}}})');until(f's.jobs.some(j=>j.i==={t})');check(nm+': melhorar',p.evaluate(f's.jobs.some(j=>j.i==={t})'))
   finish();check(nm+': nível 2',p.evaluate(f's.levels[{t}]===2'))

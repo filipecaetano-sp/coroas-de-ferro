@@ -39,6 +39,10 @@
   torre, coroa, árvore, lis e sol. Catálogo em `PERFIL` (`perfil.ts`); ids nunca mudam.
 - **Recompensa:** grade com no mínimo 78 px por cartão, ícone pintado, quantidade e nome; botão curto ("Receber"), nunca a lista no texto.
 - **Tutorial:** um destaque fino, uma seta pequena e o cartão no rodapé; o cartão recolhe quando cobriria o alvo.
+- **Castelo e escadaria (0.70.0):** a porta dos 40 castelos fica no eixo da escadaria (`CASTELO_EIXO`, `ESCADARIA_X`, `castelo-arte.js`): a arte só desliza, nunca gira nem deforma. O terraço tem um largo redondo entre a porta e o topo da
+  escada, na pintura (`assets/cidade/plano.py`). `trecho.py` refaz só os ladrilhos tocados; `castelo-eixo-test.cjs` mede os 40.
+- **Pátio e comandante (0.70.0):** soldados, oficiais, estandartes e os retratos de corpo inteiro saem de `assets/unidades/patio.py`. O comandante é sempre o personagem do catálogo; foto enviada pelo jogador nunca vira modelo.
+- **Sir Aldric vivo (0.70.0):** respiração leve e piscar com pálpebra pintada (`ferramentas/arte-piscar.py`); com movimento reduzido fica parado.
 - **Movimento:** fases próprias por elemento; chama 16 quadros, panos 12, quedas 16, fonte e espuma 12.
 - **Origem:** arte própria do projeto. Seis pinturas ficam congeladas em `assets/imagens-fixas` (Vale, Pioneiro e quatro aldeões).
 - **Formato:** WebP em `sources`; arte sem uso no jogo entra em `arte-fora.cjs`. `assets-audit.py` acusa referência quebrada.

@@ -62,7 +62,7 @@ async def indicadores(b):
     x=await p.locator('.obra-btn.pronto').bounding_box();await p.touchscreen.tap(x['x']+x['width']/2,x['y']+x['height']/2)
     await p.wait_for_function(f"s.levels[1]==={g['nivel']+1}",timeout=6000);await p.wait_for_timeout(700)
     ok('um toque conclui e o indicador sai',await p.evaluate("!s.jobs.some(j=>j.i===1)&&!document.querySelector('.obra-btn[data-lote=\"1\"]')"))
-    ok('sem direito, sem GRÁTIS',await p.evaluate("(()=>{const treino={id:1,kind:'train',i:0,start:s.t,end:s.t+5000},cura={id:2,kind:'heal',i:0,start:s.t,end:s.t+5000},semVip={...s,vip:{...s.vip,ativoAte:s.t-1}};return freeFinish(s,treino)===vipAtivo(s)&&!freeFinish(semVip,treino)&&!freeFinish(s,cura)&&!freeFinish(semVip,cura)})()"))
+    ok('sem direito, sem GRÁTIS',await p.evaluate("(()=>{const treino={id:1,kind:'train',i:0,start:s.t,end:s.t+5000},cura={id:2,kind:'heal',i:0,start:s.t,end:s.t+5000},semVip={...s,vip:{...s.vip,ativoAte:s.t-1}};return [treino,cura].every(j=>freeFinish(s,j)===vipAtivo(s)&&!freeFinish(semVip,j))})()"))
     ok('indicadores sem erro',not p.erros,p.erros)
 
 async def quadro(b):

@@ -283,7 +283,7 @@ def _humano(ob,p,r):
         o=j['ombro'+k];cot=j['cot'+k];mao=j['mao'+k]
         ob.bola(manga,o,(.088,.088,.085),n=10,m=7)
         ob.tubo(manga,[o,o.lerp(cot,.5),cot],[.078,.068,.056],n=10)
-        ob.tubo(manga if r.get('manga_longa',True) else 'pele',[cot,cot.lerp(mao,.55)],[.058,.052],n=10)
+        ob.tubo(manga if r.get('manga_longa',True) else r.get('pele','pele'),[cot,cot.lerp(mao,.55)],[.058,.052],n=10)
         d=(mao-cot).normalized()
         ob.tubo('couro' if not r.get('bracal') else r['bracal'],[cot.lerp(mao,.42),mao-d*.04],[.060,.047],n=10)
         ob.bola(r.get('luva','couro2'),mao,.050,n=8,m=6)
@@ -314,9 +314,9 @@ def _humano(ob,p,r):
         anel_torso(ob,r['gola'],MT,[(.43,.150,.205,0),(.50,.115,.170,-.005),(.565,.072,.080,-.005)],tampa=False)
     if r.get('emblema'):
         ob.estrela('ouro',MT@V(.152,0,.30),MT.to_3x3()@V(1,0,.05),MT.to_3x3()@V(0,0,1),.075)
-    # pescoço e cabeça
-    ob.tubo('pele',[j['pescoco']+V(0,0,-.02),MH@V(0,0,-.05)],[.056,.052],n=8)
-    cabeca(ob,MH,r)
+    # pescoço e cabeça (quem tem rosto próprio traz pele e cabeça na roupa: ver patio.py)
+    ob.tubo(r.get('pele','pele'),[j['pescoco']+V(0,0,-.02),MH@V(0,0,-.05)],[.056,.052],n=8)
+    r.get('cabeca',cabeca)(ob,MH,r)
     if r.get('capa'):capa(ob,MT,p,r['capa'],r.get('capa_comp',.86))
     return j
 

@@ -1,4 +1,4 @@
-# Arquitetura atual (0.69.0)
+# Arquitetura atual (0.70.0)
 
 ```
 index.html + menu.css
@@ -20,7 +20,8 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 
 - **Coleta e disputa** (`coleta.ts`): `coletaPrevia` (antes de enviar), `coletaEstado` (em curso), `disputaPonto` (chegada de ataque ou batedor) e `botPonto` (rivais).
   Tudo é função do estado e do tempo do mundo, resolvido uma vez em `simulate`; as telas (`coleta-ui.js`) só leem.
-- **Conselheiro** (`conselheiro.ts`): `conselhosAgora(s)` devolve o que vale dizer agora, com tema, alvo e descanso. `story-ui.js` mostra o ícone e o balão.
+- **Conselheiro** (`conselheiro.ts`): `conselhosAgora(s)` devolve o que vale dizer agora, com tema, alvo e descanso. `story-ui.js` mostra o ícone e o balão. Desde a 0.70.0: cinco fases do reinado (`REINADO_FASES`), orientações por fase
+  no máximo a cada 50 min, conselhos por acontecimento (`conselhoMarco`), histórico dos últimos oito e a escolha Todos, Só os essenciais ou Nenhum (`CONSELHO_RITMO`).
 - **Vigor** (`vigor.ts`): `vigorAgora`, `vigorGasta`, `vigorBebe`; o valor nasce de um ponto e um horário, sem relógio correndo.
 - **Caçadas** (`cacadas.ts`): `monstroEm`/`monstrosEntre` calculam as criaturas de cada quadro a partir do período; `cacadaPrevia` é a mesma conta usada na chegada; `chefesAtualiza` abre, muda de fase e
   encerra encontros; `invasaoInfo` diz quando há invasão. `relevo.ts` é gerado por `ferramentas/relevo.cjs` e diz onde uma criatura cabe.
@@ -63,6 +64,13 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 - **Câmera única (0.69.0):** cada quadro usa uma câmera só, presa ao pixel da tela enquanto a escala é a da pintura (`camAlinhada`); a camada viva acompanha o chão por `camVivaPosa`, com a mesma origem na cidade e no reino.
 - **Memória por mundo (0.69.0):** `mundoMemoria` (`cidade.js`) solta, 25 s depois de sair da cidade ou do mapa, o que só aquele lado usa. As fitas das estradas juntam trechos retos (`roadCorda`).
 - **Retrato (0.69.0):** `retratoMoldura` (`heraldica.js`) é o único desenho de foto com moldura: cabeçalho, perfil, chat, amigos e classificações.
+- **Gente armada da cidade** (`patio.js`, 0.70.0): pátio militar, comandante, guardas, rondas, carroças, serviço de obra, macas e conversas. Só lê tropa, marchas, obras e feridos; nada decide. `patioConta` transforma soldados na
+  cidade em figuras (faixas 4–8, 9–16, 17–28, 29–40 e até 58) e `patioFiguras` reparte por arma. Desenha na mesma lista de profundidade dos moradores (`gentePinta`), pelo contato dos pés.
+- **Profundidade no mapa** (`realm-render.js`, 0.70.0): a pintura do mapa anota a base de tudo que é sólido (`mapaSolido`). `mapaPisa`/`mapaFolgas` calculam uma vez, por pintura, onde criatura e guarda podem andar; `mapaAtras` recorta
+  quem passa por trás, com teto de recortes por quadro (`ANIMA_NIVEIS.recortes`). Marchas continuam na reta: só o desenho é coberto.
+- **Passo das tropas** (`tropas-mapa.js`): a cadência sai da velocidade no chão e da passada medida de cada folha (`tropaRitmo`); a cavalaria vai a passo até 54 px/s e galopa acima (`tropaAndar`). A cor do reino é aplicada só na tira do rumo que aparece (`tropaTira`, teto de 28 MB) e a folha é decodificada fora do quadro (`animaFolha`).
+- **Som** (`sons.js`, 0.70.0): um barramento por canal e um compressor no fim; vozes com peso e teto (12, ou 7 em qualidade baixa); `somLugar` dá volume e lado pela câmera; `ambienteTick` cuida dos laços e `ambienteCena` sorteia cenas
+  sem repetir as últimas; `somReceber` junta resgates do mesmo instante. Som aberto tem teto de 14 MB; em segundo plano o relógio de áudio para.
 - **Mapa em camadas:** cena parada em cache → marcas da natureza → retas das marchas → castelos → criaturas → colunas. As retas nunca desviam; quem está na frente cobre.
 - **Unidades e criaturas:** `assets/unidades/*.py` (Blender) e `assets/criaturas/montar.py` (esqueleto sobre a pintura original) refazem as folhas.
 - Profundidade: `cidade_prof` (exportada do Blender) + silhueta das obras escondem pessoas e efeitos ponto a ponto.

@@ -201,7 +201,9 @@ const anda=(w,ms)=>{const t=w.t+ms;for(const b of w.bots)b.next=t+D;simulate(w,t
   assert.equal(cacaProntas(w),3);faz(w,'caca',{op:'tudo'});assert.equal(cacaProntas(w),0);assert.deepEqual(w.caca.dia.pagos.slice().sort(),[0,1,2,3]);assert.equal(erro(w,'caca',{op:'contrato',i:3}),'REQUIREMENT')
   // Subir o castelo no meio do dia não muda a meta de hoje.
   const meta=cacaContratos(w)[0].meta;w.levels[0]=12;assert.equal(cacaContratos(w)[0].meta,meta);anda(w,D);assert.ok(cacaContratos(w)[0].meta>meta);assert.ok(cacaContratos(w).every(x=>!x.pago))
-  const s=cacaAbre(w).semana;s.vigor=300;s.vitorias=20;s.especies={lobo:1,batedor:1,guerreiro:1,arqueiro:1};const vip=w.vip.pontos;faz(w,'caca',{op:'tudo'});assert.equal(w.vip.pontos,vip+VIP.fontes.cacada.pontos)
+  const s=cacaAbre(w).semana;s.vigor=300;s.vitorias=20;s.especies={lobo:1,batedor:1,guerreiro:1,arqueiro:1};const vip=w.vip.pontos,marcos=()=>Object.keys(w.vip.concessoes).filter(k=>k.startsWith('conquista:')).length,antes=marcos();faz(w,'caca',{op:'tudo'})
+  // O castelo 12 do cenário também abre uma conquista do reino, que tem os seus próprios pontos VIP desde a 0.70.
+  assert.equal(w.vip.pontos,vip+VIP.fontes.cacada.pontos+(marcos()-antes)*VIP.fontes.conquista.pontos)
   assert.equal(erro(w,'caca',{op:'semana',i:3}),'REQUIREMENT')
   w.inventory.presa=100;w.inventory.insignia=100;for(let i=0;i<4;i++)faz(w,'caca',{op:'troca',id:'mat2'});assert.equal(erro(w,'caca',{op:'troca',id:'mat2'}),'LIMIT');assert.equal(w.inventory.presa,60)
   assert.equal(erro(w,'caca',{op:'troca',id:'mat5'}),'ITEM_EMPTY');assert.equal(erro(w,'caca',{op:'troca',id:'toString'}),'INVALID');assert.equal(erro(w,'caca',{op:'nada'}),'INVALID')

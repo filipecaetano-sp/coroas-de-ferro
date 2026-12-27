@@ -349,3 +349,53 @@ Caçada imperial, nível 1, 44,5 mil/40 mil e 4 h; nível 10, 919 mil/826 mil e 
 - **Sem curva exponencial:** o castelo do dia 90 muda no máximo um nível e o poder entre −4% e +14%. Os estudos novos somam teto por efeito, então o ganho para de crescer quando a árvore fecha.
 - O intensivo perde mais gente nas duas sementes (42→57 mil e 36→53 mil). Quase tudo vem de atacar mais cidades (49→60 lutas na segunda semente); caçada comum continua sem mortos, só com feridos, que
   dobraram porque os bandos por perto agora são do tamanho do exército.
+
+## VIP refeito, cura grátis e acampamentos (0.70.0, regras 2026-12-30.1; estimativas próprias)
+
+| VIP | Pontos | Degrau | GRÁTIS (0.69.0) | GRÁTIS (0.70.0) | Produção | Itens da presença |
+|---|---|---|---|---|---|---|
+| 1 | 0 | — | 5 min | **2 min** | +2% | 1 |
+| 2 | 400 (era 500) | 400 | 6 min | **3 min** | +3% | 2 |
+| 3 | 1.000 (1.500) | 600 | 7 min | **4 min** | +4% | 3 |
+| 4 | 1.900 (3.500) | 900 | 8 min | **5 min** | +5% | 6 |
+| 5 | 3.300 (7.500) | 1.400 | 10 min | **7 min** | +6% | 4, maiores |
+| 6 | 5.400 (13.000) | 2.100 | 12 min | **9 min** | +7% | 5 |
+| 7 | 8.500 (21.000) | 3.100 | 14 min | **11 min** | +8% | 8 |
+| 8 | 13.200 (32.000) | 4.700 | 16 min | **14 min** | +9% | 9 |
+| 9 | 20.200 (46.000) | 7.000 | 18 min | **17 min** | +10% | 10 |
+| 10 | 30.800 (65.000) | 10.600 | 20 min | **20 min** | +12% | 9, os maiores |
+
+Cada degrau custa perto de uma vez e meia o anterior. O GRÁTIS de obra e estudo é do nível; o de treino e cura, e a produção, pedem ativação.
+Pontos só com fontes gratuitas (`cat core.js ferramentas/simular-vip.js | node`; hábitos de jogo estimados):
+
+| Perfil | 7 dias | 30 dias | 60 dias | 90 dias | 180 dias | 1 ano | Dias do ano com VIP ativo |
+|---|---|---|---|---|---|---|---|
+| Assíduo, todo dia | 205, VIP 1 | 940, VIP 2 | 1.775, VIP 3 | 2.660, VIP 4 | 5.285, VIP 5 | 10.490, VIP 7 | 96% |
+| Regular, 4 dias por semana | 95, VIP 1 | 435, VIP 2 | 890, VIP 2 | 1.285, VIP 3 | 2.515, VIP 4 | 5.035, VIP 5 | 43% |
+| Casual, fim de semana | 50, VIP 1 | 155, VIP 1 | 345, VIP 1 | 490, VIP 2 | 975, VIP 2 | 1.965, VIP 4 | 22% |
+
+Nesse ritmo o VIP 10 leva cerca de 3 anos para o assíduo e 6 anos e meio para o regular.
+
+**Progressão simulada** (`ferramentas/progressao.js`, mesma rotina nas duas versões; 0.69.0 → 0.70.0, semente 1)
+
+| Perfil e dia | Castelo | Poder | VIP (pontos) | Horas poupadas no GRÁTIS | Só na cura | Treinados | Curados | Mortos | Caçadas | Acampamentos |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Casual, 7 | 13→12 | 43.160→39.130 | 1 (170)→1 (310) | 3,9→2,4 | 0,5 | 2.180→1.977 | 2.880→2.762 | 0→0 | 38→35 | 0→0 |
+| Casual, 30 | 19→19 | 86.450→82.650 | 2 (730)→2 (905) | 7,6→4,2 | 1 | 7.365→8.460 | 38.045→36.494 | 3.759→4.904 | 147→116 | 15→17 |
+| Casual, 60 | 22→22 | 128.920→137.280 | 2 (1.410)→3 (1.650) | 11,9→8,4 | 1,3 | 20.838→19.476 | 102.774→94.313 | 16.652→14.214 | 175→140 | 35→41 |
+| Casual, 90 | 25→25 | 162.150→173.080 | 3 (2.050)→4 (2.270) | 15,0→10,6 | 1,3 | 40.168→42.108 | 201.969→202.305 | 34.863→35.643 | 196→158 | 49→57 |
+| Ativo, 7 | 15→15 | 84.870→84.740 | 1 (210)→2 (405) | 8,2→4,9 | 1 | 4.513→4.559 | 36.954→33.285 | 135→204 | 178→153 | 21→12 |
+| Ativo, 30 | 22→21 | 155.210→144.770 | 2 (840)→3 (1.080) | 14,8→12,3 | 4,7 | 17.614→15.414 | 185.557→159.851 | 10.283→8.561 | 373→311 | 84→72 |
+| Ativo, 60 | 26→26 | 208.460→207.730 | 3 (1.640)→4 (1.910) | 23,5→25,9 | 10 | 39.040→37.963 | 426.024→396.342 | 29.350→28.273 | 472→397 | 170→161 |
+| Ativo, 90 | 29→29 | 249.510→248.340 | 3 (2.370)→4 (2.655) | 31,6→35,3 | 12,3 | 66.004→58.611 | 732.351→697.638 | 54.599→47.273 | 547→484 | 251→242 |
+| Intensivo, 7 | 16→16 | 98.480→93.930 | 1 (210)→2 (435) | 13,7→9,1 | 3 | 5.426→5.551 | 83.790→75.871 | 60→228 | 296→283 | 48→48 |
+| Intensivo, 30 | 23→23 | 174.650→176.540 | 2 (890)→3 (1.160) | 27,1→28,0 | 13,1 | 23.694→21.905 | 395.552→395.974 | 14.743→12.725 | 753→658 | 186→186 |
+| Intensivo, 60 | 27→27 | 232.810→232.140 | 3 (1.690)→4 (1.960) | 41,3→51,2 | 26 | 45.144→47.429 | 884.353→881.386 | 33.566→35.851 | 1161→1019 | 366→366 |
+| Intensivo, 90 | 30→30 | 275.420→275.150 | 3 (2.490)→4 (2.790) | 52,7→71,6 | 36,2 | 70.640→84.072 | 1.470.640→1.502.761 | 56.953→70.385 | 1548→1395 | 546→546 |
+
+- **Castelo e poder não mudam de curva:** no máximo um nível de castelo e entre −9% e +7% de poder em qualquer marco; no dia 90, −0,5% a +7%. A segunda semente (casual e ativo) dá o mesmo desenho.
+- **A cura grátis não apaga a perda:** o custo de curar continua, os mortos continuam mortos e o tempo poupado na cura vai de 1 h (casual) a 36 h (intensivo) em noventa dias.
+- **Caçadas:** 9% a 20% a menos. A oferta de criaturas por perto é a mesma (43 contra 44 a até 30 casas) e jogar com o mapa antigo não muda o resultado; com o GRÁTIS antigo a diferença some em uma semente e cai pouco na outra.
+  A causa principal é o GRÁTIS menor do VIP 1, que faz render menos cada visita curta.
+- **Acampamentos:** vencidos no mesmo ritmo com 33% menos deles no mapa: quem joga nunca ficou sem alvo.
+- **Lotes picados:** sem o fôlego, treinar e curar em lotes mínimos zeraria a espera. Com ele, partir o lote nunca rende mais que o tempo que correu no relógio (`ferramentas/medir-lotes.js`).

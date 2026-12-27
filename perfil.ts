@@ -245,6 +245,8 @@ function perfilMarcos(s:any){
   const p=s.perfil;if(!p)return
   const antigo=!p.marcos;if(antigo)p.marcos={}
   for(const c of PERFIL.conquistas)if(p.marcos[c.id]===undefined&&perfilLiberado(s,'conquistas',c))p.marcos[c.id]=antigo?marcosProvados(s,c.id):s.t
+  // Cada conquista vale pontos VIP uma única vez; a marca da concessão impede repetir, inclusive nas partidas antigas.
+  if(s.vip?.concessoes)for(const id in p.marcos)if(s.vip.concessoes['conquista:'+id]===undefined)vipPontos(s,'conquista',id)
 }
 function validPerfil(p:any){
   const textos=a=>Array.isArray(a)&&a.every(v=>typeof v==='string')&&new Set(a).size===a.length

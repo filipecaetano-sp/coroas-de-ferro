@@ -15,7 +15,12 @@ PATAMARES={
  'leste':[(4.5,-18.5),(12,-18.5),(12,-9.4),(10.2,-7.6),(4.5,-7.6)],
  'sul':[(-9.3,4.5),(4.5,4.5),(4.5,12.5),(2.5,14.5),(-9.3,14.5)],
 }
-CASTELO=dict(u=-15.0,v=-13.5,n=5,h=ALT['rei'])
+# O castelo pintado olha para +v; a escadaria real desce na diagonal. O que se encontra é a porta: u e v daqui põem o pé da escadinha do
+# salão sobre o eixo da escadaria (u-v=-1,5), e a pequena diferença entre as nove portas fica em CASTELO_EIXO (castelo-arte.js).
+CASTELO=dict(u=-13.65,v=-13.95,n=5,h=ALT['rei'])
+ESTRADO=(-14.6,-14.9)                          # centro da base de pedra, debaixo do edifício
+# Pátio militar: chão livre ao pé da escadaria, entre a via régia e os lotes militares. Só formação; nunca vira lote.
+PATIO=[(-10.0,-3.75),(-7.25,-3.75),(-5.7,-1.55),(-6.3,-.35),(-10.0,-.35)]
 FONTE=dict(u=-1.6,v=-9.9,r=1.75,h=ALT['praca'])
 MURO=dict(u=21.6,v=21.6,esp=1.25,parapeito=44)     # duas alas que se encontram na torre da frente
 PORTAO=dict(u=21.6,v=-.25,larg=3)
@@ -53,7 +58,7 @@ for u,v,pat,niv in [(-7.7,10.2,SUL,2),(-4.9,10.2,SUL,1),(-7.7,13.1,SUL,1),(-4.9,
 assert len(L)==48 and sum(l['uso']=='principal' for l in L)==14,len(L)
 # Espaços decorativos permanentes: (nome, u, v, largura em u, largura em v, patamar). Nunca viram lote, não têm cadeado nem bônus.
 DECOR=[dict(id=k+1,nome=n,u=u,v=v,du=a,dv=b,h=ALT[p]) for k,(n,u,v,a,b,p) in enumerate([
- ('Jardim da Rainha',-18.9,-10.2,1.7,3.4,'rei'),('Jardim do Rei',-11.6,-17.3,3.4,1.7,'rei'),
+ ('Jardim da Rainha',-18.9,-10.2,1.7,3.4,'rei'),('Jardim do Rei',-10.75,-17.0,1.7,2.6,'rei'),
  ('Fonte Real',-1.6,-9.9,5.2,5.6,'praca'),('Mirante da Cachoeira',-1.2,-17.0,3.0,2.6,'praca'),('Praça do Rei Fundador',-1.9,-3.9,4.3,4.3,'praca'),
  ('Pátio de Treino',-13.7,5.0,5.6,4.6,'oeste'),('Grande Carvalho',1.1,11.2,4.4,4.3,'sul'),('Memorial dos Guerreiros',8.3,-15.9,5.4,3.6,'leste'),
  ('Largo do Cavaleiro',15.4,-.25,5.2,5.2,'baixo'),('Jardim do Espelho',17.2,-6.1,2.7,5.2,'baixo'),('Colunata dos Heróis',13.6,10.85,2.7,5.0,'baixo'),
@@ -62,7 +67,7 @@ DECOR=[dict(id=k+1,nome=n,u=u,v=v,du=a,dv=b,h=ALT[p]) for k,(n,u,v,a,b,p) in enu
 N={}
 def no(k,u,v,h):N[k]=(u,v,h)
 A=ALT
-no('trono',-12.4,-10.9,A['rei']);no('er1',-11.25,-9.75,A['rei']);no('er2',-8.75,-7.25,A['praca'])
+no('trono',-13.15,-11.65,A['rei']);no('er1',-11.25,-9.75,A['rei']);no('er2',-8.75,-7.25,A['praca'])
 no('p0',-6.4,-4.2,A['praca']);no('p1',-4.3,-1.2,A['praca']);no('p2',.75,-.55,A['praca']);no('av1',4.5,-.25,A['praca']);no('av2',7.8,-.25,0)
 no('av3',12.6,-.25,0);no('cr',15.4,-2.35,0);no('cr2',15.4,1.85,0);no('av4',18.2,-.25,0);no('portao',21.4,-.25,0);no('fora',26,-.25,-10)
 no('f1',-4.75,-7.4,A['praca']);no('f2',-4.75,-12.6,A['praca']);no('f3',-1.4,-13.75,A['praca']);no('f4',.55,-7.35,A['praca']);no('le1',4.5,-13.3,A['praca']);no('le2',5.65,-13.3,A['leste'])
@@ -135,9 +140,16 @@ for i,a in enumerate(L):
   for t in range(31):
    x,y=N[p][0]+(N[q][0]-N[p][0])*t/30,N[p][1]+(N[q][1]-N[p][1])*t/30
    assert not(abs(x-a['u'])<r and abs(y-a['v'])<r and N[p][2]==a['h']),('rua sobre lote',p,q,a)
-plano=dict(alturas=ALT,quadro=QUADRO,patamares=PATAMARES,castelo=CASTELO,fonte=FONTE,muro=MURO,portao=PORTAO,lagos=LAGOS,escadas=ESCADAS,lotes=L,decor=DECOR,nos=[list(N[k]) for k in nomes],ruas=[[idx[a],idx[b]] for a,b in E],portas=PORTAS,trono=idx['trono'],saida=idx['portao'])
+for a,b in E:
+ for t in range(31):
+  x,y=N[a][0]+(N[b][0]-N[a][0])*t/30,N[a][1]+(N[b][1]-N[a][1])*t/30
+  assert N[a][2]!=ALT['praca'] or not dentro(PATIO,x,y),('rua dentro do pátio militar',a,b)
+for l in L:
+ for u,v in PATIO:assert l['h']!=ALT['praca'] or abs(u-l['u'])>l['n']/2 or abs(v-l['v'])>l['n']/2,('pátio sobre lote',l)
+assert all(altura(u,v)==ALT['praca'] for u,v in PATIO)
+plano=dict(alturas=ALT,quadro=QUADRO,patamares=PATAMARES,castelo=CASTELO,estrado=ESTRADO,patio=PATIO,fonte=FONTE,muro=MURO,portao=PORTAO,lagos=LAGOS,escadas=ESCADAS,lotes=L,decor=DECOR,nos=[list(N[k]) for k in nomes],ruas=[[idx[a],idx[b]] for a,b in E],portas=PORTAS,trono=idx['trono'],saida=idx['portao'])
 json.dump(plano,open(os.path.join(AQUI,'plano.json'),'w'),indent=0)
-jogo={k:plano[k] for k in ('quadro','castelo','fonte','portao','muro','lagos','escadas','nos','ruas','portas','trono','saida')};jogo['lotes']=[[l['u'],l['v'],l['n'],l['h'],l['nivel'],l['uso'],l['bairro']] for l in L];jogo['decor']=[[d['nome'],d['u'],d['v'],d['du'],d['dv'],d['h']] for d in DECOR]
+jogo={k:plano[k] for k in ('quadro','castelo','patio','fonte','portao','muro','lagos','escadas','nos','ruas','portas','trono','saida')};jogo['lotes']=[[l['u'],l['v'],l['n'],l['h'],l['nivel'],l['uso'],l['bairro']] for l in L];jogo['decor']=[[d['nome'],d['u'],d['v'],d['du'],d['dv'],d['h']] for d in DECOR]
 open(os.path.join(AQUI,'..','..','plano.ts'),'w').write('// Gerado por assets/cidade/plano.py; não edite à mão.\nconst CITY_PLAN='+json.dumps(jogo,separators=(',',':'))+'\n')
 if __name__=='__main__':
  from PIL import Image,ImageDraw

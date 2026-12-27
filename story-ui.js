@@ -5,6 +5,31 @@ let guia=null,asideToques=0,ringAntes=false
 for(const e of ['touchmove','wheel'])aside.addEventListener(e,()=>asideToques++,{passive:true})
 const aldricImg=(rosto,cls='')=>'<img class="aldric '+cls+'" draggable="false" alt="'+esc(STORY.conselheiro.nome)+'" src="'+(textures.get('aldric_'+(STORY.conselheiro.rostos.includes(rosto)?rosto:'neutra'))?.src||'')+'">'
 
+// Sir Aldric respira (CSS) e pisca. O piscar troca o retrato inteiro por uma versão com as pálpebras pintadas, montada uma vez por
+// expressão, sem deformar o rosto e sem elemento a mais na tela. Um relógio só para todos os retratos visíveis.
+const ALDRIC_PISCA={x:250,y:104,w:148,h:56},aldricFechados=new Map()
+function aldricFechado(rosto){
+  if(aldricFechados.has(rosto))return aldricFechados.get(rosto)
+  const base=textures.get('aldric_'+rosto),olho=textures.get('aldric_pisca'),i=STORY.conselheiro.rostos.indexOf(rosto),p=ALDRIC_PISCA;if(!base?.width||!olho?.width||i<0)return null
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.drawImage(base,0,0,512,512);x.drawImage(olho,0,i*p.h,p.w,p.h,p.x,p.y,p.w,p.h)
+  aldricFechados.set(rosto,null)
+  c.toBlob(b=>{if(!b)return;const im=new Image;im.src=URL.createObjectURL(b);im.decode().then(()=>aldricFechados.set(rosto,im.src)).catch(()=>{})},'image/webp',.9)
+  return null
+}
+function aldricPisca(){
+  const calmo=document.hidden||document.body.matches('.reduced-motion,.fx-reduzido')
+  setTimeout(aldricPisca,calmo?4000:2600+Math.random()*3800);if(calmo)return
+  for(const im of document.querySelectorAll('img.aldric')){
+    if(im.dataset.pisca||!im.getClientRects().length)continue
+    const rosto=STORY.conselheiro.rostos.find(r=>textures.get('aldric_'+r)?.src===im.src),fechado=rosto&&aldricFechado(rosto);if(!fechado)continue
+    const aberto=im.src,fecha=ms=>{im.src=fechado;setTimeout(()=>{if(im.src===fechado)im.src=aberto},ms)}
+    im.dataset.pisca=1;fecha(130);const duas=Math.random()<.22;if(duas)setTimeout(()=>fecha(100),290);setTimeout(()=>delete im.dataset.pisca,duas?500:220)
+  }
+}
+setTimeout(aldricPisca,3000)
+// Conselhos espontâneos: todos, só os essenciais (ataque, defesa, hospital lotado) ou nenhum. Consultar Sir Aldric sempre funciona.
+const conselhosAjuste=()=>'<div class="row"><label>Conselhos espontâneos<small>Balões curtos de Sir Aldric enquanto você joga</small></label><select aria-label="Conselhos espontâneos" onchange="cmd(\'story\',{op:\'dicas\',n:Number(this.value)})">'+[[2,'Todos'],[1,'Só os essenciais'],[0,'Nenhum']].map(([k,v])=>'<option value="'+k+'" '+(storyView(s).conselhos===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'
+
 // ---------- onde está o alvo ----------
 function guiaVisivel(seletor,raiz=document){
   for(const el of raiz.querySelectorAll(seletor)){const r=el.getClientRects()[0];if(r&&r.width&&!el.disabled&&!el.hidden)return el}
@@ -226,7 +251,7 @@ function aldricEscolher(v){
 }
 function aldricFalar(f,fixa=false){
   aldric.fala=f;aldric.aberta=true;aldric.fixa=fixa;aldric.ate=performance.now()+(f.urgente?26000:ALDRIC_BALAO_MS)
-  aldric.icone.querySelector('.aldric').src=textures.get('aldric_'+f.rosto)?.src||''
+  const rosto=aldric.icone.querySelector('.aldric'),novo=textures.get('aldric_'+f.rosto)?.src||'';if(rosto.src!==novo){rosto.src=novo;rosto.classList.remove('muda');void rosto.offsetWidth;rosto.classList.add('muda')}
   aldric.icone.classList.toggle('alerta',!!f.urgente);aldric.icone.querySelector('i').hidden=true
   aldric.vaga.innerHTML='<div class="al-balao'+(f.urgente?' alerta':'')+'"><div><small>'+esc(f.tema)+'</small><p>'+esc(f.texto)+'</p>'+(f.acao?'<button type="button" class="al-ir" data-al="ir">'+esc(f.acao)+'</button>':'')+'</div><button type="button" class="al-x" data-al="fechar" aria-label="Fechar o conselho">×</button></div>'
 }
@@ -265,16 +290,20 @@ function aldricTick(v){
   if(ring||agora<dicaAte||sending||points.size||agora-camMovedAt<1500)return
   const f=aldricEscolher(v);if(!f)return
   aldricFalar(f);if(f.id==='invasao'||f.id==='chefe')tocar('berrante');else if(f.urgente)tocar('nega')
-  dicaAte=agora+ALDRIC_BALAO_MS+20000;aldricVisto(f)
+  // Orientações de mecânica nova chegam uma a uma, com folga para o jogador usar a que acabou de ler.
+  dicaAte=agora+ALDRIC_BALAO_MS+(f.dica?74000:20000);aldricVisto(f)
 }
 // Conversa completa: o que vale agora, lembranças já ouvidas e os atalhos de ajuda.
 function aldricUI(){
   show(()=>{
-    const lista=conselhosAgora(s),v=storyView(s),lidas=LENDAS.filter(l=>s.story?.conselhos?.[l.id]!==undefined)
-    return ['Sir Aldric','<div class="aj-fala">'+aldricImg(lista.some(c=>c.urgente)?'preocupada':'neutra')+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,lista.length?'Isto é o que eu faria agora, {meu senhor|minha senhora}.':'Nada pede pressa neste momento. O reino está em ordem.'))+'</p></div></div>'+
+    const lista=conselhosAgora(s),v=storyView(s),lidas=LENDAS.filter(l=>s.story?.conselhos?.[l.id]!==undefined),fase=REINADO_FASES.find(f=>s.levels[0]>=f.de&&s.levels[0]<=f.ate)
+    const ensino=ORIENTACOES.filter(o=>s.levels[0]>=o.de&&s.levels[0]<=o.ate&&(!o.se||o.se(s))).slice(0,5),recentes=(s.story?.historico||[]).filter(h=>!lidas.some(l=>l.id===h.id))
+    return ['Sir Aldric','<div class="aj-fala">'+aldricImg(lista.some(c=>c.urgente)?'preocupada':'neutra')+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,lista.length?'Isto é o que eu faria agora, {meu senhor|minha senhora}.':'Nada pede pressa neste momento. O reino está em ordem.'))+'</p><small class="al-fase">Fase do reinado: '+esc(fase?.nome||'')+' · castelo '+fase?.de+' a '+fase?.ate+'</small></div></div>'+
       '<div class="al-lista">'+lista.slice(0,6).map(c=>'<div class="al-item'+(c.urgente?' alerta':'')+'"><small>'+esc(c.tema)+'</small><button type="button" onclick="irPara(\''+c.alvo+'\')">'+esc(c.acao)+'</button><p>'+esc(c.texto)+'</p></div>').join('')+'</div>'+
+      (ensino.length?'<h3 class="subheading">Para esta fase</h3><div class="al-lista">'+ensino.map(o=>'<div class="al-item"><small>'+esc(o.tema)+'</small><button type="button" onclick="irPara(\''+o.alvo+'\')">'+esc(o.acao)+'</button><p>'+esc(tratar(s,o.texto))+'</p></div>').join('')+'</div>':'')+
+      (recentes.length?'<h3 class="subheading">Últimos conselhos</h3><div class="al-lista al-recentes">'+recentes.map(h=>'<div class="al-item"><small>Há '+(s.t-h.t<60000?'instantes':secs(s.t-h.t))+'</small><p>'+esc(h.x)+'</p></div>').join('')+'</div>':'')+
       (lidas.length?'<h3 class="subheading">Lembranças da reconstrução</h3><div class="al-lista">'+lidas.map(l=>'<div class="al-item"><p>'+esc(tratar(s,l.texto))+'</p></div>').join('')+'</div>':'')+
-      '<div class="settings-group">'+chave('Conselhos espontâneos','Balões curtos enquanto você joga',v.dicas,"cmd('story',{op:'dicas'})")+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+'</div>']
+      '<div class="settings-group">'+conselhosAjuste()+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+'</div>']
   })
 }
 setInterval(()=>{if(s&&!guia&&s.story&&!window.introAtiva&&!semIntro&&!document.querySelector('#loading'))aldricTick(storyView(s))},900)
@@ -290,7 +319,7 @@ function storyConclusion(i){
 function storySettings(){
   if(typeof STORY==='undefined'||!s.story)return ''
   const v=storyView(s),t=v.tutorial
-  return '<div class="settings-group"><h3>Sir Aldric</h3>'+chave('Conselhos espontâneos','Balões curtos de Aldric enquanto você joga',v.dicas,"cmd('story',{op:'dicas'})")+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+
+  return '<div class="settings-group"><h3>Sir Aldric</h3>'+conselhosAjuste()+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+
     (t==='pulado'?btn('Retomar tutorial','storyResume()'):t==='ativo'?btn('Pular tutorial','storySkip()'):'')+'</div>'
 }
 

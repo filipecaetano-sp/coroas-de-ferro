@@ -83,9 +83,25 @@ function loteMotivo(i,lot){
 function buildAction(i){
   if(s.levels[i])return cmd('build',{i})
   if(i===12)return cmd('build',{i,lot:FIXED_LOT})
-  // Lote já tocado na cidade: a obra começa direto nele.
-  if(chosenLot&&placeFit(s,i,chosenLot)&&!plan(s,i).req.length){const lot=chosenLot;chosenLot=null;lotPick=null;return cmd('build',{i,lot}).then(ok=>{if(ok){closeAll();const [x,y]=lotCenter(lot);glideTo(x,y)}return ok})}
-  startPlacement(i,false)
+  // Lote já tocado na cidade: a obra começa direto nele. Sem escolha, vai para o melhor terreno livre (suggestParcel); quem quiser
+  // outro usa "Escolher outro local" ou segura o prédio pronto para movê-lo.
+  const tocado=chosenLot&&placeFit(s,i,chosenLot)?chosenLot:null,lot=tocado??suggestParcel(s,i)
+  if(lot===null)return semLote(i)
+  if(plan(s,i).req.length)return cmd('build',{i,lot})
+  chosenLot=null;lotPick=null
+  return cmd('build',{i,lot}).then(ok=>{if(ok){world=0;closeAll();const [x,y]=lotCenter(lot);glideTo(x,y);if(!tocado)toast(names[i]+': obra iniciada '+loteVizinhanca(i,lot))}return ok})
+}
+// Por que o terreno foi esse, em poucas palavras.
+function loteVizinhanca(i,lot){
+  const perto=lotUse(i)==='produtivo'&&slotsOf(typeOf(i)).some(k=>k!==i&&s.layout[k]>0&&parcelActive(s,k)&&lotGeo().viz[lot-1].includes(s.layout[k]))
+  return perto?'junto de outra do mesmo tipo':'no '+lotName(lot).replace(' · ',', ')
+}
+// Não há terreno: diz por quê e oferece o que dá para fazer agora.
+function semLote(i){
+  const irma=slotsOf(typeOf(i)).filter(k=>s.levels[k]>0&&s.levels[k]<MAX_LEVEL&&!s.jobs.some(j=>j.kind==='build'&&j.i===k)).sort((a,b)=>s.levels[a]-s.levels[b])[0]
+  show(()=>[names[i],'<p>'+(lotMessage(i)||'Não há terreno livre para esta construção.')+'</p>'+
+    (irma===undefined?'':go('Melhorar '+names[irma]+' · nível '+(s.levels[irma]+1),'buildingUI('+irma+')'))+
+    (s.levels[0]<MAX_LEVEL?btn('Evoluir o castelo','buildingUI(0)'):'')+btn('Ver construções','construction()')])
 }
 function startPlacement(i,move=false,segurando=false){
   if(placementBusy)return

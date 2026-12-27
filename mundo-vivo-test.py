@@ -69,6 +69,39 @@ def marchas(pl):
     j.ev("()=>{switchMap(0);fxChegada({id:4,kind:'back',action:'attack',a:[200,80,0,0],original:[400,200,0,0],loot:[4000,0,0,0],wounds:[30,0,0,0],battle:{win:true},p:home,start:0,end:1},false)}")
     ok('chegada mostra a coluna, a carga e o hospital',j.ate("document.querySelector('.anuncio canvas.desfile')&&/madeira/.test(document.querySelector('.anuncio').textContent)&&/hospital/.test(document.querySelector('.anuncio').textContent)",6000));j.dorme(500);j.foto('chegada');j.fim()
 
+def profundidade(pl):
+    # Quem está atrás de uma parede some; quem está na frente aparece inteiro; ninguém pisa na base de uma construção.
+    j=Jogo(pl);j.estado(FORTE);j.ev('()=>switchMap(1)');j.dorme(700)
+    r=j.ev('''async()=>{const d=n=>new Promise(r=>setTimeout(r,n)),alvos=realmCache.solidos.length;let base=0,cri=0,ronda=0,ruins=[],vistas=0
+      const pontos=[];for(let r=6;r<150&&pontos.length<5;r+=2)for(let a=-r;a<=r&&pontos.length<5;a+=2)for(const p of [[s.base[0]+a,s.base[1]+r],[s.base[0]+r,s.base[1]+a]])if(inRealm(p)&&tile(p).k===4&&!pontos.some(q=>distance(q,p)<20))pontos.push(p)
+      for(const p of pontos){const [x,y]=project(p);cams[1]=[x,y,.7];await d(900);vistas++;base+=realmCache.solidos.filter(o=>!o.agua).length
+        for(const c of realmCache.criaturas){if(c.resto)continue
+          if(c.m&&!c.covil&&c.folga>0){cri++;for(const q of [-1,-.5,0,.5,1])if(mapaPisa(c.x+q*c.folga,c.y,c.w*.25,c,realmCache.solidos)){ruins.push([c.m.e,c.m.n,c.folga]);break}}
+          const v=c.lar&&(c.covil||c.acampa)&&COVIL_VIDA[c.lar]?.ronda;if(v)v.forEach(([,a,b],k)=>{if(c.ronda[k]===null)return;ronda++;if(mapaPisa(c.cx+a*c.cw,c.cy+b*c.cw/126,c.cw*.12,c,realmCache.solidos))ruins.push([c.lar,k])})}}
+      return {vistas,base,cri,ronda,ruins}}''')
+    ok('criaturas e guardas fora da base das construções',r['vistas']==5 and r['base']>8 and r['cri']+r['ronda']>4 and not r['ruins'],r)
+    r=j.ev('''()=>{const o=realmCache.solidos.filter(o=>!o.agua&&o.img&&o.h>50).sort((a,b)=>b.w-a.w)[0];if(!o)return null
+      const g0=g,z0=z,tela=(y)=>{const c=document.createElement('canvas');c.width=c.height=400;g=c.getContext('2d');z=1;mapaRecortes=0;g.translate(200-o.x,300-o.y);mapaAtras(o.x,y,40,50,()=>{g.fillStyle='#f00';g.fillRect(o.x-20,y-50,40,50)});const d=g.getImageData(0,0,400,400).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200)n++;return n}
+      try{return {id:o.id,atras:tela(o.y-o.h*.35),frente:tela(o.y+6)}}finally{g=g0;z=z0}}''')
+    ok('atrás da construção some, na frente aparece inteiro',r and r['atras']<1500 and r['frente']>=1950,r)
+    # Mapa afastado: há mais criaturas do que o limite do quadro, e nenhuma pode virar só uma placa de nível.
+    r=j.ev('''async()=>{setGraphicMode('medium');const o={};for(const k of [.2,.3]){const [x,y]=project(s.base);cams[1]=[x,y,k];await new Promise(r=>setTimeout(r,1500));const f=bichoCena,l=[];bichoCena=(a,c,X,Y,w)=>{l.push([a,X,Y]);return f(a,c,X,Y,w)};try{await new Promise(r=>setTimeout(r,500))}finally{bichoCena=f}
+      const q=realmCache.criaturas.filter(c=>c.m&&!c.resto&&!c.covil&&!c.chefe&&Math.abs(c.x-x)<W/2/k&&Math.abs(c.y-y)<H/2/k);o[k]=[q.length,q.filter(c=>l.some(([a,X,Y])=>a===c.arte&&Math.abs(X-c.x)<=60&&Math.abs(Y-c.y)<30)).length]}setGraphicMode('auto');return o}''')
+    ok('de longe toda criatura aparece, não só a placa',r['0.2'][0]>12 and all(a==b for a,b in r.values()),r)
+    j.fim()
+
+def passos(pl):
+    # O pé acompanha o chão: na velocidade real das marchas, a diferença entre o passo desenhado e o caminho andado é pequena.
+    j=Jogo(pl);j.estado(FORTE)
+    r=j.ev('''()=>{const l=[];for(const [nome,a] of [['infantaria',[200,0,0,0]],['arqueiro',[0,200,0,0]],['cavalaria',[0,0,200,0]],['mista',[900,700,300,0]],['cerco',[300,200,0,40]]])
+      for(const [dx,dy] of [[12,0],[0,12],[9,9],[9,-9]]){const p=[s.base[0]+dx,s.base[1]+dy],[u,v]=project(s.base),[x,y]=project(p),vel=Math.hypot(x-u,(y-v)*2)/travel(p,a,s.base)
+        for(const f of new Set(marchaFiguras({id:1,kind:'out',action:'attack',p,a}).l.map(f=>f.folha))){const q=tropaAndar(f,TROPA_ACOES[f]||'andar',vel),d=tropaDados(q.folha,q.acao),natural=d.passo*q.k*TROPA_K/(d.quadros*d.ms/1000),anda=natural*tropaRitmo(q.folha,q.acao,vel,q.k);l.push([nome,f,q.acao,+vel.toFixed(1),+(anda/vel).toFixed(2)])}}
+      return l}''')
+    ruins=[x for x in r if not .8<=x[4]<=1.25];ok('passo sem escorregar em todas as composições e direções',len(r)>20 and not ruins,(len(r),ruins[:8]))
+    ok('cavalaria vai a passo na marcha comum e galopa na rápida',j.ev("()=>[tropaAndar('cavalaria','galope',45).acao,tropaAndar('cavalaria','galope',90).acao,tropaAndar('infantaria','andar',20).folha].join()")=='andar,galope,infantaria')
+    ok('oito rumos: a figura olha para onde anda',j.ev("()=>[[1,0],[1,.5],[0,1],[-1,.5],[-1,0],[-1,-.5],[0,-1],[1,-.5]].every(([x,y],k)=>tropaDir(x,y)===k)"))
+    j.fim()
+
 def provincias(pl):
     j=Jogo(pl);j.estado(FORTE);j.ev('()=>switchMap(1)');j.dorme(700)
     r=j.ev('''()=>PROVINCIAS.map((p,i)=>{provinciasUI(i);return [p.nome,aside.textContent.includes(p.nome),!!aside.querySelector('.pv-mapa img')]})''');ok('dez províncias com ficha e mapa',len(r)==10 and all(x[1] and x[2] for x in r),r)
@@ -94,7 +127,7 @@ def prestigio(pl):
     j.fim()
 
 if __name__=='__main__':
-    PARTES=dict(folhas=folhas,marchas=marchas,provincias=provincias,prestigio=prestigio);alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
+    PARTES=dict(folhas=folhas,marchas=marchas,profundidade=profundidade,passos=passos,provincias=provincias,prestigio=prestigio);alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
     if alvo=='todos':
         ps=[(n,subprocess.Popen([sys.executable,__file__,n],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)) for n in PARTES];ruim=0
         for n,p in ps:out=p.communicate()[0];print('==',n);print(out,end='');ruim|=p.returncode

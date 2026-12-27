@@ -53,7 +53,8 @@ def montar(nome,dirr):
     out.save(os.path.join(FR,arq),quality=70 if grande else 82,alpha_quality=60 if grande else 85,method=6)
     info=dict(arquivo='frames/'+arq,celula=[w,h],ancora=[int(m['ax']-x0),int(m['ay']-y0)],
               direcoes=['d%d'%d for d in m['dirs']],quadros=nq,ms=m['ms'])
-    if acao in ('andar','galope','carregar') and m['passo']:info['passo']=m['passo']
+    if m.get('escala',1)!=1:info['escala']=m['escala']
+    if acao in ('andar','galope','carregar','passo') and m['passo']:info['passo']=m['passo']
     print(nome,info['celula'],info['ancora'],os.path.getsize(os.path.join(FR,arq))//1024,'KB','ESTOURO DA JANELA' if estouro else '')
     return folha,acao,info
 

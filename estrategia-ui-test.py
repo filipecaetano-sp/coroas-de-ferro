@@ -72,7 +72,7 @@ def marchas(pl):
     a=j.ev("(()=>{const j=s.jobs[0],t=marchaAgora();return {p:marchaPonto(s,j,t),tropa:sum(j.a)+sum(s.army),d:distance(marchaPonto(s,j,t),s.base)}})()");tocar(j,'#cartaoMapa .ma-ordem','Recuar');ok('pede confirmação',j.ate("document.querySelector('.pergunta')"));j.foto('marcha-recuar');sim(j)
     ok('a tropa dá meia-volta',j.ate("s.jobs[0]?.kind==='back'"));j.dorme(400);d=j.ev("(()=>{const j=s.jobs[0],t=marchaAgora();return {p:marchaPonto(s,j,t),tropa:sum(j.a)+sum(s.army)}})()");ok('volta de onde estava, com todos',((a['p'][0]-d['p'][0])**2+(a['p'][1]-d['p'][1])**2)**.5<1.2 and a['tropa']==d['tropa'],[a,d])
     # Reabre no meio da volta e espera chegar: oferece repetir.
-    j.estado("w=>{const j=w.jobs[0];j.start-=j.end-w.t-2500;j.end=w.t+2500}");mapa(j);ok('missão termina com a tropa em casa',j.ate('!s.jobs.length',9000) and j.ev('sum(s.army)')==a['tropa'],j.ev('[s.jobs.length,sum(s.army)]'))
+    j.estado("w=>{const j=w.jobs[0];j.start-=j.end-w.t-6000;j.end=w.t+6000}");mapa(j);ok('missão termina com a tropa em casa',j.ate('!s.jobs.length',15000) and j.ev('sum(s.army)')==a['tropa'],j.ev('[s.jobs.length,sum(s.army)]'))
     tocar(j,'#tasks .marchas-medal') if j.ev("!!document.querySelector('#tasks .marchas-medal')") else j.ev('marchasUI()')
     ok('missão concluída pode ser repetida',j.ate("document.querySelector('.ma-feita')"),j.ev('localStorage[marchaMemoria()]'));j.dorme(300);j.foto('marchas-lista');tocar(j,'.ma-feita button','Repetir');j.dorme(900)
     if j.ev("!!document.querySelector('.pergunta')"):sim(j);j.dorme(700)

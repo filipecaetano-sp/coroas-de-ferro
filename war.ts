@@ -101,6 +101,7 @@ function migrate(w) {
     if(w.mapRevision===2)ampliarReino(w)
     if(w.mapRevision===3)reduzirReino(w)
   }
+  fortesSepara(w)
   for(const b of [w,...w.bots])if(b.economyRevision===undefined){
     // Preserve every tribute already accrued at the saved timestamp. New accrual is bounded.
     b.estates.tributes=taxes(b,b.t,true);for(const f of b.estates.lands)f.since=b.t
@@ -127,6 +128,28 @@ function fichaPessoal(s){
   vipMigrar(s)
   if(s.vip===undefined&&s.story)vipIniciar(s)
   if(s.vip&&!s.vip.pacote&&s.story&&(s.story.tutorial!=='ativo'||s.story.premio))vipConceder(s)
+}
+// 0.70: fortes colados foram separados no mapa. Quem possuía o que saiu fica com o forte livre mais próximo do mesmo nível, com a mesma
+// guarda e o mesmo tempo de posse. Repetir não muda nada: depois da primeira vez todo território já está sobre um forte.
+function fortesSepara(w){
+  const todos=governors(w).filter(b=>Array.isArray(b.estates?.lands)),valido=p=>Array.isArray(p)&&p.length===2&&inRealm(p)
+  if(!todos.some(b=>b.estates.lands.some(d=>valido(d?.p)&&tile(d.p).k!==5)))return
+  const ocupado=new Set(todos.flatMap(b=>b.estates.lands.map(d=>String(d?.p))))
+  for(const b of todos)for(const d of b.estates.lands){
+    if(!valido(d?.p)||tile(d.p).k===5)continue
+    const [x,y]=d.p,h=terrainHash(x,y);if(h%31!==5||capitalDistrict(d.p))continue
+    const nivel=1+h%5;let melhor=null
+    for(let r=1;r<=60&&!melhor;r++){
+      const l=[];for(let a=x-r;a<=x+r;a++)for(let c=y-r;c<=y+r;c++){
+        if(Math.max(Math.abs(a-x),Math.abs(c-y))!==r)continue
+        const t=tile([a,c]);if(t.k===5&&t.l===nivel&&!ocupado.has(a+','+c))l.push([a,c])
+      }
+      l.sort((p,q)=>distance(p,d.p)-distance(q,d.p)||p[0]-q[0]||p[1]-q[1]);melhor=l[0]||null
+    }
+    if(!melhor)continue
+    ocupado.add(String(melhor));if(Array.isArray(b.fav))b.fav=b.fav.map(p=>same(p,d.p)?melhor.slice():p).filter((p,i,l)=>l.findIndex(q=>same(q,p))===i)
+    d.p=melhor;if(Array.isArray(b.estates.notices))inform(b,b.t,'Fortaleza realocada: duas muralhas ocupavam a mesma colina',melhor)
+  }
 }
 // Save migration: keep old terrain identity, including occupied forts. Forts
 // eclipsed by the new district are moved to the nearest free same-level fort.

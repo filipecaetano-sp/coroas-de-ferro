@@ -1,5 +1,5 @@
 {
- "verificadoEm": "2026-12-26",
+ "verificadoEm": "2026-12-27",
  "licencaCC0": "https://creativecommons.org/publicdomain/zero/1.0/",
  "fontes": [
   {
@@ -86,44 +86,8 @@
     "fogo próprio",
     "pedrisco próprio"
    ],
-   "uso": "Ambiente da cidade e do reino, fogueiras e canteiros",
+   "uso": "Ambiente da cidade e do reino, chuva, cachoeira, fogueiras e canteiros",
    "verificacao": "Sintetizado por assets/sons/montar.py",
-   "atribuicaoObrigatoria": false
-  },
-  {
-   "titulo": "Soft Rain Loop",
-   "autor": "_lynks (Freesound)",
-   "licenca": "CC0 1.0 (declarada)",
-   "link": "https://freesound.org/people/_lynks/sounds/595717/",
-   "arquivos": [
-    "ambiente_chuva.ogg"
-   ],
-   "uso": "Chuva na cidade e no mapa",
-   "verificacao": "Origem e licença como declaradas no LEIA-ME do pacote de arte recebido em 2026-12-26. A página do Freesound não abriu neste ambiente; falta conferir",
-   "atribuicaoObrigatoria": false
-  },
-  {
-   "titulo": "Morning Birdsong and Distant Dog Bark in the Park",
-   "autor": "WhisperingEarth (Freesound)",
-   "licenca": "CC0 1.0 (declarada)",
-   "link": "https://freesound.org/people/WhisperingEarth/sounds/799143/",
-   "arquivos": [
-    "ambiente_aves.ogg"
-   ],
-   "uso": "Aves de dia, perto das árvores",
-   "verificacao": "Origem e licença como declaradas no LEIA-ME do pacote de arte recebido em 2026-12-26. A página do Freesound não abriu neste ambiente; falta conferir",
-   "atribuicaoObrigatoria": false
-  },
-  {
-   "titulo": "Indoor Market crowd",
-   "autor": "mrrap4food (Freesound)",
-   "licenca": "CC0 1.0 (declarada)",
-   "link": "https://freesound.org/people/mrrap4food/sounds/619072/",
-   "arquivos": [
-    "ambiente_feira.ogg"
-   ],
-   "uso": "Movimento da praça da cidade reconstruída",
-   "verificacao": "Origem e licença como declaradas no LEIA-ME do pacote de arte recebido em 2026-12-26. A página do Freesound não abriu neste ambiente; falta conferir",
    "atribuicaoObrigatoria": false
   },
   {
@@ -135,6 +99,42 @@
     "criaturas próprias"
    ],
    "uso": "Caçadas, chefes e itens de vigor",
+   "verificacao": "Síntese em montar.py; nenhuma gravação de terceiros",
+   "atribuicaoObrigatoria": false
+  },
+  {
+   "titulo": "Madeira, pedra, ferro, palha e pano",
+   "autor": "Coroas de Ferro",
+   "licenca": "Obra própria",
+   "link": "",
+   "arquivos": [
+    "matéria própria"
+   ],
+   "uso": "Coleta, obras, recebimento de recursos, equipamentos e estudos",
+   "verificacao": "Síntese em montar.py; nenhuma gravação de terceiros",
+   "atribuicaoObrigatoria": false
+  },
+  {
+   "titulo": "Passos, vozes, cavalos e carros",
+   "autor": "Coroas de Ferro",
+   "licenca": "Obra própria",
+   "link": "",
+   "arquivos": [
+    "gente própria"
+   ],
+   "uso": "Marchas por tamanho e por tropa, feira, conversas e rondas",
+   "verificacao": "Síntese em montar.py; nenhuma gravação de terceiros",
+   "atribuicaoObrigatoria": false
+  },
+  {
+   "titulo": "Pássaros, corvos, corujas, grilos e relinchos",
+   "autor": "Coroas de Ferro",
+   "licenca": "Obra própria",
+   "link": "",
+   "arquivos": [
+    "bichos próprios"
+   ],
+   "uso": "Natureza da cidade e do reino",
    "verificacao": "Síntese em montar.py; nenhuma gravação de terceiros",
    "atribuicaoObrigatoria": false
   }

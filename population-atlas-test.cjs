@@ -4,7 +4,7 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas')
 const m=JSON.parse(fs.readFileSync('assets/populacao/manifest.json','utf8')),sources=vm.runInNewContext(fs.readFileSync('out/textures.js','utf8')+'\nsources')
 assert.equal(Object.keys(m).length,80)
 const seen=new Set()
-for(const id of ['pop_cidadao','pop_camponesa','pop_mercador','pop_artesao','pop_guarda']){
+for(const id of ['pop_cidadao','pop_camponesa','pop_mercador','pop_artesao']){
  const im=await loadImage(Buffer.from(sources[id].split(',')[1],'base64'));assert.equal(im.width,768);assert.equal(im.height,768)
  for(let i=0;i<16;i++){
    const cell=m[id+'_'+String(i).padStart(2,'0')];assert.deepEqual(cell.rect,[i%4*192,Math.floor(i/4)*192,192,192])

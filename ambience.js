@@ -6,7 +6,7 @@ let villageRoutes = new Map(),
   visualBursts = []
 let cinematicLight = localStorage.light !== '0',
   weatherEnabled = localStorage.weather !== '0'
-const motionStats = { workers: 0, smoke: 0, water: 0, birds: 0, build: 0, carts: 0, bursts: 0, rain: 0, workDust: 0, population: 0, pedestrians: 0, crowdCandidates: 0 }
+const motionStats = { workers: 0, smoke: 0, water: 0, birds: 0, build: 0, carts: 0, bursts: 0, rain: 0, workDust: 0, population: 0, pedestrians: 0, crowdCandidates: 0, gente: 0 }
 const sat = (x) => Math.max(0, Math.min(1, x))
 function onCamera(x, y, margin = 90) {
   const [cx, cy] = cams[world]
@@ -92,21 +92,6 @@ function paintActor(id, x, y, w, mirror, k, frame) {
   g.restore()
   if (id === 'carroca'||id.startsWith('workfx_cart')) motionStats.carts++
   else motionStats.workers++
-}
-function walkPath(points, phase) {
-  if (points.length === 1) return [points[0][0], points[0][1], false, points[0][2]]
-  let lens = points.slice(1).map(([x, y], i) => Math.hypot(x - points[i][0], y - points[i][1]))
-  let total = lens.reduce((a, b) => a + b, 0) || 1,
-    cycle = (((phase / total) % 2) + 2) % 2,
-    going = cycle < 1,
-    dist = (going ? cycle : 2 - cycle) * total,
-    i = 0
-  while (i < lens.length - 1 && dist > lens[i]) dist -= lens[i++]
-  const [ax, ay] = points[i],
-    [bx, by] = points[i + 1],
-    f = dist / Math.max(1, lens[i])
-  const da=points[i][2],db=points[i+1][2]
-  return [ax + (bx - ax) * f, ay + (by - ay) * f, bx > ax === going, da+(db-da)*f]
 }
 // Original hand-authored sprite sequences. Frame weights encode anticipation,
 // fast impact, follow-through and recovery. All clocks are milliseconds.
@@ -254,7 +239,8 @@ function animateConstruction(j,x,y,w,actors){
 // A deterministic, analytical crowd. Every resident has a unique route,
 // identity, pace and phase, including residents not drawn this frame.
 // Bounded visible sampling avoids running thousands of pathfinders each frame.
-const populationArt=['pop_cidadao','pop_camponesa','pop_mercador','pop_artesao','pop_guarda']
+// Só moradores: quem carrega lança na cidade é soldado de verdade, com posto ou ronda (patio.js).
+const populationArt=['pop_cidadao','pop_camponesa','pop_mercador','pop_artesao']
 function compileCrowdRoute(points){
   const pts=points.filter((p,i)=>!i||p[0]!==points[i-1][0]||p[1]!==points[i-1][1])
   let length=0
@@ -291,7 +277,7 @@ function crowdPose(route,index,person,clock,eco){
   const lane=(crowdHash(seed+13)*2-1)*9,dx=seg.dx*(away?-1:1),dy=seg.dy*(away?-1:1)
   const x=seg.x+seg.dx*local-seg.dy*lane,y=seg.y+seg.dy*local+seg.dx*lane
   const depth=seg.d+seg.dd*local+(dx*lane)/cellY
-  const variety=crowdHash(seed+23),role=variety<.34?0:variety<.63?1:variety<.79?2:variety<.94||s.levels[0]<3?3:4
+  const variety=crowdHash(seed+23),role=variety<.34?0:variety<.63?1:variety<.79?2:3
   const id=populationArt[role],stride=11.5+crowdHash(seed+37)*3
   const gait=mod1((away?route.length-d:d)/stride)
   const rear=dy<-.06
@@ -341,16 +327,9 @@ function villageMotion(atores=[]) {
     motionStats.build =
       0
   const actorList = []
-  function person(id, points, offset, width, speed = 16) {
-    const [x, y, mirror, d] = walkPath(points, (low ? 0 : (time / 1000) * speed) + offset)
-    actorList.push({ id, x, y, d, mirror, width, offset })
-  }
   populateVillage(actorList)
-  if(!low)cartRoutes.slice(0,5).forEach((points,k)=>person('carroca',points,65*k,34,21))
-  // Sentinelas nos postos: respiram, olham em volta e trocam o peso, cada uma no seu tempo.
-  CITY_GUARDS.forEach(([u,v,h],n)=>{if(!etapaTem('guardas',n))return;const [x,y]=parcelPoint(u,v,h),q=mod1(time/(6400+2600*fase(n))+fase(n+5)),pose=low||q<.52?0:q<.66?1:q<.80?2:q<.92?3:1;actorList.push({id:'pop_guarda',x,y,d:u+v,width:35,mirror:n%2===1,offset:n,frame:12+pose})})
-  // Rondas curtas: as da muralha existem desde o começo; as duplas e o treino aparecem com o exército.
-  const tropa=sum(s.army),duplas=tropa>=30;PATROL_ROUTES.forEach((rota,n)=>{if(n>5&&!duplas||!etapaTem('rondas',n))return;for(let k=0;k<(n>5&&n<8?2:1);k++){const [x,y,mirror,d]=walkPath(rota,(low?0:time/1000*(12+3*fase(n)))+400*fase(n+k*.02)-24*k+4000),L=k?6:0;actorList.push({id:'pop_guarda',x:x+L,y:y+L*.5,d:d+L*.025,width:35,mirror,offset:n+k,frame:low?0:Math.floor(mod1(time/(860+120*fase(n))+k*.5)*8)})}})
+  // Guardas, rondas, carroças, colunas, pátio e serviço: patio.js.
+  cidadeGente(atores)
   for(const id of workPhaseMotion.keys())if(!s.jobs.some(j=>j.id===id&&j.kind==='build'))workPhaseMotion.delete(id)
   for (const j of s.jobs) {
     if(j.kind!=='build'||(placement?.move&&placement.i===j.i))continue
@@ -401,7 +380,7 @@ function newVisualEvent(old, next) {
         ? names[completed[0]] + ' · obra concluída'
         : completed.length + ' obras concluídas',
     )
-    tocar('pronta')
+    if(!obraFechando.size)tocar('pronta',{em:world?null:buildingSpot(next,completed[0]),alcance:2})
   }
 }
 function collectVisual(amounts) {

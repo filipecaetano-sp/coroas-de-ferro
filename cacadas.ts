@@ -513,6 +513,7 @@ function cacaOrder(s:any,{op,i,id}:any){
     check(x&&x.pronto,'REQUIREMENT')
     cacaPaga(s,x.premio,()=>(lista==='contrato'?c.dia.pagos:lista==='semana'?c.semana.pagos:c.semana.invasao).push(i))
     if(lista==='semana'&&i===3&&s.vip)vipPontos(s,'cacada')
+    if(lista==='invasao'&&i===CACA.invasao.metas.length-1&&s.vip)vipPontos(s,'evento')
   }
   if(op==='contrato'||op==='semana'||op==='invasao'){check(Number.isInteger(i)&&i>=0&&i<=3,'INVALID');um(op,i)}
   else if(op==='tudo'){

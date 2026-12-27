@@ -37,7 +37,7 @@ vm.runInContext(
  between(sprites,'const constructionKeys','function portrait(')+
  between(sprites,'const worldMipCache','function banner(')+
  between(art,'function poly(','function at(')+
- between(ambience,'function spriteActor(','function walkPath(')+
+ between(ambience,'function spriteActor(','// Original hand-authored sprite sequences.')+
  between(ambience,'const hammerEnds=','function villageMotion(')+
  `
  function drawWork(i,l,p,clock,eco,w=225,demolition=false){

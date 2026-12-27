@@ -54,7 +54,10 @@ def limite(u,v):
     return None
 def falha(u,v,z,f=.5,s=0):return noise.fractal(Vector((u*f+s,v*f-s,z*f*1.6+s)),1,2,4)
 # corte: quanto do ruído cai (menor = cai mais). None = não mexe.
-CORTE={'muralha':(.36,.62),'borda':(-.04,.42),'guarda':(-.16,.24),'muro':(.38,.62),'laje':(-.02,.36),'laje2':(-.02,.36),'laje3':(.06,.40),'via':(.06,.46),'via2':(.04,.46),'fund':(.04,.40),'degrau':(.24,.60),'corda':(-.9,.3),'miolo':(None,None)}
+# Caminhos: a pedra resiste mais onde se anda, então as ruas continuam ligadas mesmo na ruína (nada de placas soltas no meio do mato).
+def pisado(u,v,z):
+    h=min(A.values(),key=lambda h:abs(Z(h)-z));d=rua_dist(u,v,h);return .34*max(0,1-max(0,d-.75)/.75) if ETAPA==0 else .26*max(0,1-max(0,d-.8)/.7)
+CORTE={'adro':(.30,.62),'adro_guia':(.22,.58),'patio_guia':(.06,.44),'patio_marco':(.05,.5),'muralha':(.36,.62),'borda':(-.04,.42),'guarda':(-.16,.24),'muro':(.38,.62),'laje':(-.02,.36),'laje2':(-.02,.36),'laje3':(.06,.40),'via':(.06,.46),'via2':(.04,.46),'fund':(.04,.40),'degrau':(.24,.60),'corda':(-.9,.3),'miolo':(None,None)}
 def luxo(nome):return any(k in nome for k in('ouro','brasa'))
 if ETAPA<2:
     fora_dec={1,2,3,5,6,8,9,10,11,4} if ETAPA==0 else {1,2,3,5,8,9,10}
@@ -113,7 +116,8 @@ if ETAPA<2:
                 if falha(u,v,z,1.3,3)>co+.16:afunda(il)
                 elif ETAPA==0 and RT.random()<.5:torce(il,.06)
                 continue
-            n=falha(u,v,z,.62 if nome in('laje','laje2','laje3','via','via2') else .8,2)
+            n=falha(u,v,z,.62 if nome in('laje','laje2','laje3','via','via2','adro','adro_guia') else .8,2)
+            if nome in('laje','laje2','laje3','via','borda') and al<.6:n-=pisado(u,v,z)
             if n>co:afunda(il)
             elif ETAPA==0 and n>co-.22:torce(il,.085 if nome in('muro','guarda','borda') else .05,.05)
             elif ETAPA==0 and RT.random()<.35:torce(il,.03,.02)
@@ -248,7 +252,8 @@ def livre_chao(u,v,folga=.35,rua=.95):
     h=s[0]
     if lote_em(u,v,h,folga) or rua_dist(u,v,h)<rua:return None
     if any(-.4<(u-e['u'])*e['du']+(v-e['v'])*e['dv']<e['corr']+.5 and abs((v-e['v'])*e['du']-(u-e['u'])*e['dv'])<e['larg']/2+.3 for e in ESC):return None
-    if max(abs(u-cu0),abs(v-cv0))<3.4 and h==A['rei'] or math.hypot(u-fu,v-fv)<2.4 and h==A['praca']:return None
+    if h==A['rei'] and no_adro(u,v,.35) or h==A['praca'] and no_patio(u,v,.45):return None
+    if max(abs(u-cu0),abs(v-cv0))<3.2 and h==A['rei'] or math.hypot(u-fu,v-fv)<2.4 and h==A['praca']:return None
     return Z(h)
 if ETAPA<2:
     # miolo exposto das muralhas: terra e pedra miúda até a altura que sobrou
@@ -312,7 +317,7 @@ if ETAPA<2:
         poe(-2.9,-5.0,lambda z:lona(-2.9,-5.0,z,.7,.7));poe(-.9,-5.1,lambda z:lona(-.9,-5.1,z,-.1,1,1.2,1.4,.88));poe(-3.1,-3.0,lambda z:lona(-3.1,-3.0,z,1,.1,1.15,1.35,.85))
         poe(-1.5,-3.4,lambda z:[caixa(bm_t(),-3.4+.26*math.cos(a)-.05,-3.4+.26*math.cos(a)+.05,-1.5+.26*math.sin(a)-.05,-1.5+.26*math.sin(a)+.05,z-.02,z+.09,.02) for a in(0,.9,1.8,2.7,3.6,4.5,5.4)]+[viga(bm_t(),(-1.5+.2*math.cos(a),-3.4+.2*math.sin(a),z),(-1.5,-3.4,z+.24),.03) for a in(.3,1.6,2.9,4.2,5.4)],.2,.6)
         poe(-.4,-3.2,lambda z:(barril(-.4,-3.2,z),barril(-.15,-3.45,z,.9),caixote(-.35,-2.85,z)),.2,.6);poe(-1.9,-2.2,lambda z:carrinho(-1.9,-2.2,z),.2,.6)
-        for u,v in((-12.4,4.4),(-15.2,5.9),(15.6,-.4),(14.7,.7),(13.6,10.2),(13.4,11.9),(17.4,-5.4),(17.2,-7.0),(8.2,-16.2),(9.6,-15.2),(6.8,-15.4),(-11.6,-17.3),(-18.8,-10.4),(1.6,-2.0),(-7.0,3.2),(-8.0,-15.0),(-1.2,-17.1),(-3.9,17.5),(3.4,1.5),(-19.6,-5.0),(-10.4,2.8),(-10.6,6.5),(-14.2,-9.4),(-10.6,-14.9)):
+        for u,v in((-12.4,4.4),(-15.2,5.9),(15.6,-.4),(14.7,.7),(13.6,10.2),(13.4,11.9),(17.4,-5.4),(17.2,-7.0),(8.2,-16.2),(9.6,-15.2),(6.8,-15.4),(-10.8,-17.0),(-18.8,-10.4),(1.6,-2.0),(-7.0,3.2),(-8.0,-15.0),(-1.2,-17.1),(-3.9,17.5),(3.4,1.5),(-19.6,-5.0),(-10.4,2.8),(-10.6,6.5),(-14.2,-9.4),(-10.6,-14.9)):
             poe(u,v,lambda z:entulho(u,v,z,RT.uniform(.5,.95),RT.randrange(14,26),RT.uniform(.22,.42)),.25,.85)
         for u,v,ei in((-13.6,3.6,'u'),(14.4,-1.6,'v'),(3.2,3.2,'u')):poe(u,v,lambda z:toras(u,v,z,2,1.0,ei),.2,.8)
         # colunas caídas onde ficarão os espaços nobres
@@ -325,7 +330,7 @@ if ETAPA<2:
         # fonte seca: limo no fundo, taça tombada ao lado
         cil(g('et_limo',lambda:mat('et_limo',(.10,.115,.05),None,varia=.2,relevo=.8,sujo=.4),0),fv,fu,Z(A['praca'])+.05,Z(A['praca'])+.16,fr-.24,fr-.24,40);entulho(fu+1.25,fv+1.0,Z(A['praca'])+.05,.55,14,.24)
     else:
-        for u,v,f in((-1.9,-3.9,'b'),(-.6,-3.0,'t'),(-3.1,-4.9,'c'),(-12.6,4.4,'t'),(15.4,-.3,'b'),(14.2,.9,'c'),(17.2,-6.4,'t'),(8.3,-15.9,'b'),(9.7,-15.0,'t'),(-11.6,-17.3,'b'),(-18.8,-10.4,'t'),(-7.0,3.2,'b'),(1.7,-2.0,'b'),(3.3,1.5,'t')):
+        for u,v,f in((-1.9,-3.9,'b'),(-.6,-3.0,'t'),(-3.1,-4.9,'c'),(-12.6,4.4,'t'),(15.4,-.3,'b'),(14.2,.9,'c'),(17.2,-6.4,'t'),(8.3,-15.9,'b'),(9.7,-15.0,'t'),(-10.8,-17.0,'b'),(-18.8,-10.4,'t'),(-7.0,3.2,'b'),(1.7,-2.0,'b'),(3.3,1.5,'t')):
             poe(u,v,lambda z:(blocos(u,v,z,(3,2,3)),blocos(u+.62,v+.30,z,(2,1,1))) if f=='b' else toras(u,v,z,3,1.15,'v') if f=='t' else (carrinho(u,v,z),caixote(u+.6,v-.2,z)),.2,.75)
         poe(-2.6,-2.7,lambda z:lona(-2.6,-2.7,z,.7,.7,1.3,1.5),.2,.6)
     # mato: denso no abandono, resto de beira na reconstrução

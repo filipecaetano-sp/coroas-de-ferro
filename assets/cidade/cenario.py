@@ -92,6 +92,15 @@ def g(chave,mt=None,ch=.02):
         return GR[k][1]
     if chave not in GR:GR[chave]=(*malha(chave,mt() if callable(mt) else mt),ch)
     return GR[chave][1]
+def gasta(fn):
+    """Roda a versão antiga de um trecho e joga o desenho fora: o sorteio anda igual e cada pedra do resto da cidade continua a mesma."""
+    velho=dict(GR);GR.clear();antes=set(bpy.data.objects);fn();[bm.free() for _,bm,_c in GR.values()];GR.clear();GR.update(velho)
+    for o in set(bpy.data.objects)-antes:bpy.data.objects.remove(o)
+class novo:
+    """Trecho refeito com sorteio próprio, para não mexer no do resto da cidade."""
+    def __init__(s,k):s.k=k
+    def __enter__(s):s.e=(R.getstate(),random.getstate());R.seed(s.k);random.seed(s.k)
+    def __exit__(s,*e):R.setstate(s.e[0]);random.setstate(s.e[1])
 def fechar():
     for o,bm,ch in GR.values():fim(o,bm,ch)
     GR.clear()
@@ -251,12 +260,12 @@ def m_tapete():
     x=n.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs[0].default_value=1;L.new(t.outputs[0],x.inputs[6]);L.new(cb.outputs[0],x.inputs[7]);L.new(x.outputs[2],b.inputs['Base Color'])
     q=n.new('ShaderNodeTexNoise');q.inputs['Scale'].default_value=5;q.inputs['Detail'].default_value=4;tc=n.new('ShaderNodeTexCoord');L.new(tc.outputs['Object'],q.inputs[0]);bp=n.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.35;bp.inputs['Distance'].default_value=.05;L.new(q.outputs[0],bp.inputs['Height']);L.new(bp.outputs[0],b.inputs['Normal']);return m
 ESTRADO=dict(r=3.0,c=1.25,passo=.32,alt=.13)
+ADRO=dict(ini=-3.05,centro=-1.42,r=1.34,meia=1.16)   # sobre o eixo da escadaria real, em células a partir do primeiro degrau
 def tapete(e,larg=.86,folga=.03,esp=.05):
-    """Uma só peça de tecido: sai da porta do castelo, desce o estrado, cobre cada degrau e termina na praça."""
+    """Uma só peça de tecido: sai da porta do castelo, atravessa o adro, cobre cada degrau e termina na praça."""
     u,v,du,dv,C=e['u'],e['v'],e['du'],e['dv'],e['corr'];z1,z0=Z(e['de']),Z(e['ate']);n=max(3,round((z1-z0)/.142));cs=P['castelo'];D=ESTRADO
-    # frente do estrado, na mesma direção da escada
-    fr=((cs['u']+cs['v'])-(u+v))/math.sqrt(2)+(2*D['r']-D['c'])/math.sqrt(2);pf=[]
-    topo=z1+2*D['alt'];pf+=[(fr-1.5,topo),(fr-D['passo'],topo),(fr-D['passo'],topo-D['alt']),(fr,topo-D['alt']),(fr,z1+.02)]
+    # começa debaixo da escadinha do salão e corre pelo adro até a escadaria
+    pf=[(ADRO['ini'],z1+.02)]
     pf.append((0,z1+.02));hs=(z1-z0)/n
     for k in range(n):
         y=C*(k+1)/n+.02;pf+=[(y,z1-hs*k),(y,z1-hs*(k+1))]

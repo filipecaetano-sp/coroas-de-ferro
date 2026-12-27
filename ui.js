@@ -238,7 +238,7 @@ async function cmd(type, payload = {}) {
   }
   sending = true
   try {
-    let r = await sendCommand(type, payload)
+    const antes=s,r = await sendCommand(type, payload)
     medirComando(type,payload,r.error)
     if (r.error) {
       if (panel && !$('#estimate')) render()
@@ -246,7 +246,7 @@ async function cmd(type, payload = {}) {
       toast((errosTela[type]||{})[r.error] || errors[r.error] || 'Não foi possível concluir esta ação. Tente novamente.')
       return false
     }
-    somOrdem(type,payload)
+    somOrdem(type,payload,antes)
     if ((['agenda','agendaCancelar','troca','fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
     else if(panel||!['finish','vip','post','story','perfil'].includes(type)) closeAll()
     if (type === 'tax' || type === 'pact' || type === 'supply' || type === 'fortify')
@@ -269,7 +269,7 @@ async function cmd(type, payload = {}) {
     if(type==='claimDaily'||type==='claimWeekly'||type==='claimLord')toast('Recompensas adicionadas ao inventário')
     if (type === 'collect' || type === 'collectUnit') {
       toast('Recolhido · ' + fmt(r.changes[0].d))
-      collectVisual(r.changes[0].d);fxRecolher(r.changes[0].d);vibrar(15)
+      collectVisual(r.changes[0].d);fxRecolher(r.changes[0].d);somReceber({recursos:r.changes[0].d});vibrar(15)
     }
     return true
   } catch {
@@ -317,7 +317,7 @@ function jobName(j) {
     build: j.demolition?'Demolição · '+names[j.i]:names[j.i],
     tech: research[j.i],
     train: units[j.i],
-    heal: 'Tratamento',
+    heal: 'Cura dos feridos',
     trap: 'Armadilhas',
     forge: 'Forja',
   }[j.kind]
@@ -597,6 +597,16 @@ function demolishUI(i){
 // Cadeado medieval de ferro e bronze, desenhado em vetor.
 function padlock(){return '<svg class="padlock" viewBox="0 0 48 56" aria-hidden="true"><path class="arco" d="M13 27V17a11 11 0 0 1 22 0v10" fill="none" stroke="#8d918c" stroke-width="6"/><rect x="5" y="24" width="38" height="29" rx="7" fill="#9a7436" stroke="#2c210f" stroke-width="3"/><path d="M5 32h38M5 45h38" stroke="#5d4520" stroke-width="3"/><circle cx="24" cy="36" r="4.5" fill="#1d160b"/><path d="M22 38h4l2 9h-8z" fill="#1d160b"/></svg>'}
 function lockedUI(i){show(()=>[names[i],'<div class="unlock-info">'+portrait(site(i,1),'catalogArt')+padlock()+'<p>'+UNLOCKS[i].funcao+'</p><b>Libera no Castelo nível '+UNLOCKS[i].nivel+'</b><small>Seu castelo está no nível '+s.levels[0]+'.</small></div>'+btn('Evoluir castelo','buildingUI(0)','go')+btn('Construções','construction()')])}
+// Hospital: cura em andamento, ou os lotes possíveis com custo e tempo. O lote que cabe no limite grátis do VIP aparece à parte.
+function hospitalCura(){
+  const j=s.jobs.find(j=>j.kind==='heal'),total=sum(s.hurt)
+  if(j)return '<div class="job-hero cura"><div><small>Curandeiros tratam '+sum(j.a)+' feridos</small><b class="job-clock" data-job-time="'+j.id+'">'+secs(j.end-s.t)+'</b></div></div>'+gratisPainel(j)+btn('Ver a cura','job('+j.id+')')
+  if(!total)return '<small>Nenhum ferido à espera de cura.</small>'
+  const n=healMax(s);if(!n)return '<small>Faltam recursos para tratar os feridos.</small>'+btn('Obter recursos','resources()')
+  const lim=vipAtivo(s)?vipGratis(s)*RULES.gratis.filas.heal.fator:0;let g=0;if(lim&&healPlan(n,s).sec>lim){let a=0,b=n;while(a<b){const m=Math.ceil((a+b)/2);if(healPlan(m,s).sec<=lim)a=m;else b=m-1}g=a}
+  const linha=(q,rotulo)=>{const p=healPlan(q,s);return rotulo+' · '+(p.cost.some(Boolean)?fmt(p.cost)+' · ':'')+secs(p.sec*1000).replace(/ min 0 s$/,' min')}
+  return go(linha(n,'Curar '+n),"cmd('heal',{n:"+n+'})')+(g?btn(linha(g,'Curar '+g+', que já cabe no GRÁTIS'),"cmd('heal',{n:"+g+'})'):'')+(n<total?'<small>Os recursos cobrem '+n+' de '+total+' feridos.</small>'+btn('Obter recursos','resources()'):'')
+}
 function buildingUI(i) {
   if(castleLock(s,i))return lockedUI(i)
   show(() => {
@@ -625,11 +635,9 @@ function buildingUI(i) {
         '<p>' +
         sum(s.hurt) +
         ' feridos · ' +
-        beds(s) +
+        fmtNumero(beds(s)) +
         ' leitos</p>' +
-        (l && sum(s.hurt)
-          ? (healMax(s)>0?go('Curar '+healMax(s)+' · '+fmt(healPlan(healMax(s)).cost), "cmd('heal',{n:"+healMax(s)+'})'):'<small>Comida insuficiente para tratar feridos.</small>')+(healMax(s)<sum(s.hurt)?btn('Obter recursos','resources()'):'')
-          : '')
+        (l?hospitalCura():'')
     if (!i)
       extra = '<small>' + shieldText(s) + '</small>'
     if (i === 14)
@@ -692,15 +700,15 @@ function buildingUI(i) {
               : '') +
             requisitosDe(i, d) +
             (!l && i && i!==12 && !d.req.length && lotMessage(i)
-              ? '<p class="parcel-details">' + lotMessage(i) + '</p>' + btn('Ver construções','construction()')
+              ? '<p class="parcel-details">' + lotMessage(i) + '</p>' + btn('Ver alternativas','semLote('+i+')')
               : j
               ? btn('Obra em curso · ' + jobName(j), 'job(' + j.id + ')') + agendaCartao(i)
               : d.req.length
                 ? ''
                 : go(
-                    l ? 'Melhorar' : s.layout && !(chosenLot && placeFit(s,i,chosenLot)) ? 'Escolher local' : 'Construir',
+                    l ? 'Melhorar' : 'Construir',
                     'buildAction(' + i + ')',
-                  ))) +
+                  ) + (!l && s.layout && i && i!==12 && !storyGuiding() ? btn('Escolher outro local','startPlacement(' + i + ')') : ''))) +
         '<hr>' + (i===0 ? extra : '') +
         // Ações menos frequentes ficam por último, longe do botão de melhorar.
         (s.layout

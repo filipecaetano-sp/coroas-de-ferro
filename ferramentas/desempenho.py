@@ -2,6 +2,7 @@
 # Parado, observa por temporizador: um laço de requestAnimationFrame obrigaria o navegador a compor 60 vezes por segundo.
 # Uso: python3 ferramentas/desempenho.py <freio da CPU, ex. 4> <pagina.html> [outra.html ...]
 # MAPA=1 mede o mapa do reino perto de casa (parado, arraste, zoom, memória e vazamento em idas e voltas); sem ela, a cidade.
+# QUALIDADE=medium (ou high, eco) fixa a qualidade gráfica: na automática a resolução e os efeitos se ajustam em cada rodada e a comparação mistura as duas coisas.
 # Uma medida por vez, sem outro processo pesado, e as versões alternadas: python3 ferramentas/desempenho.py 4 a.html b.html a.html b.html
 import asyncio,sys,json,os,subprocess
 from playwright.async_api import async_playwright
@@ -28,7 +29,7 @@ def soma():  # memória de todos os processos da página, inclusive o da placa
     return sum(int(l.split()[0]) for l in subprocess.run(['ps','-eo','rss,args'],capture_output=True,text=True).stdout.split('\n') if 'headless' in l and '--type=' in l)//1024
 async def mapa(p,u,thr):
     b=await p.chromium.launch();c=await b.new_context(viewport={'width':393,'height':850},device_scale_factor=2.75,has_touch=True);pg=await c.new_page();nome=u;u='file://'+os.path.abspath(u)+'?sem-intro';R='typeof artReady!="undefined"&&artReady&&!!s'
-    await pg.goto(u);await pg.wait_for_function(R,timeout=90000);await pg.evaluate(MUNDO);await pg.goto(u);await pg.wait_for_function(R+'&&sceneFrames>0',timeout=90000);await pg.wait_for_timeout(3000)
+    await pg.goto(u);await pg.wait_for_function(R,timeout=90000);await pg.evaluate("q=>{if(q)localStorage.graphics=q}",os.environ.get('QUALIDADE',''));await pg.evaluate(MUNDO);await pg.goto(u);await pg.wait_for_function(R+'&&sceneFrames>0',timeout=90000);await pg.wait_for_timeout(3000)
     cdp=await c.new_cdp_session(pg);await cdp.send('Emulation.setCPUThrottlingRate',{'rate':thr});r=await pg.evaluate(MAPA,0);await cdp.send('Emulation.setCPUThrottlingRate',{'rate':1})
     async def limpa():
         await cdp.send('HeapProfiler.collectGarbage');await pg.wait_for_timeout(1200);h=await cdp.send('Runtime.getHeapUsage');return [round(h['usedSize']/1048576),rss(),soma()]
@@ -42,7 +43,7 @@ async def main():
             if os.environ.get('MAPA'):
                 await mapa(p,u,thr);continue
             b=await p.chromium.launch();c=await b.new_context(viewport={'width':393,'height':850},device_scale_factor=2.75,has_touch=True);pg=await c.new_page();nome=u;u='file://'+os.path.abspath(u)+'?sem-intro';R='typeof artReady!="undefined"&&artReady&&!!s'
-            await pg.goto(u);await pg.wait_for_function(R,timeout=90000);await pg.evaluate(MUNDO)
+            await pg.goto(u);await pg.wait_for_function(R,timeout=90000);await pg.evaluate("q=>{if(q)localStorage.graphics=q}",os.environ.get('QUALIDADE',''));await pg.evaluate(MUNDO)
             t0=asyncio.get_event_loop().time();await pg.goto(u);await pg.wait_for_function(R+'&&sceneFrames>0',timeout=90000);ab=asyncio.get_event_loop().time()-t0
             await pg.evaluate("()=>{cams[0]=defaultCamera()[0]}");await pg.wait_for_timeout(5000)
             cdp=await c.new_cdp_session(pg);await cdp.send('Emulation.setCPUThrottlingRate',{'rate':thr});await pg.wait_for_timeout(1500)

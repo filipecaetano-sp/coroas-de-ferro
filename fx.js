@@ -69,7 +69,7 @@ function fxResumo(premio,titulo,nota='Guardado na sua mochila'){
   el.innerHTML='<div class="quadro"><header><h2>'+esc(titulo)+'</h2><small>'+esc(nota)+'</small></header><div class="rolagem">'+premioGrade(lista)+'</div><button type="button" class="go">Continuar</button></div>'
   el.aoVoltar=()=>{el.remove();fxVoar(lista.map(p=>p.art),fxMochila())}
   el.querySelector('.go').onclick=el.aoVoltar
-  document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true});tocar('premio');revelaPremio(el)
+  document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true});somReceber({recursos:premio.recursos,itens:premio.itens,vip:premio.vip||0,moedas:premio.aceleradores||0});revelaPremio(el)
 }
 // ---------- anúncios de progresso ----------
 // Faixa única no alto, uma de cada vez e sem capturar toque: nada espera por ela. A mesma chave substitui o anúncio que
@@ -120,23 +120,24 @@ function fxMudanca(antes,depois){
   }
   // Marcha de coleta que acabou de chegar ao ponto.
   for(const j of depois.jobs)if(j.kind==='hold'&&j.action==='gather'&&antes.jobs.some(n=>n.id===j.id&&n.kind==='out')){
-    const k=tile(j.p).k;tocar('coleta'+Math.max(0,Math.min(3,k)));toast('Tropas no ponto · '+goods[k]+' por '+secs(j.end-depois.t))}
+    const k=tile(j.p).k;somChegada(j.a,{em:project(j.p),vol:.7});somColeta(k,project(j.p),true);toast('Tropas no ponto · '+goods[k]+' por '+secs(j.end-depois.t))}
   // Quem voltou para casa: o que trouxe, quem veio ferido e, depois de batalha, a coluna cruzando o portão.
   for(const j of antes.jobs)if(j.kind==='back'&&j.end<=depois.t&&!depois.jobs.some(n=>n.id===j.id))fxChegada(j,guiado)
   // Tropas e pesquisa que terminaram sozinhas.
   for(const j of antes.jobs){
     if(j.end>depois.t||depois.jobs.some(n=>n.id===j.id))continue
     if(j.kind==='train'&&depois.army[j.i]>antes.army[j.i]){const i=schools[j.i];visualBursts.push({kind:'tropa',i,art:soldiers[j.i],value:compactNumber(depois.army[j.i]-antes.army[j.i]),t:performance.now()});const n=depois.army[j.i]-antes.army[j.i];if(guiado||fxReduzido())toast(units[j.i]+' · '+fmtNumero(n)+' em prontidão');else fxAnunciar({chave:'tropa'+j.i,titulo:units[j.i]+' em prontidão',nota:'+'+fmtNumero(n)+' na praça de armas',tropa:[j.i,n]});tocar('tropa')}
-    else if(j.kind==='tech'){if(guiado)toast('Pesquisa concluída');else fxAnunciar({chave:'pesquisa',grande:true,art:RESEARCH_ART[j.i],titulo:research[j.i],nota:'Pesquisa concluída · nível '+depois.tech[j.i]});tocar('nivel');visualBursts.push({kind:'saber',i:jobHome(j)?.[0]??8,art:'medal_book',value:'',t:performance.now()})}
+    else if(j.kind==='heal'){const n=sum(j.a||zero());if(n){if(guiado)toast('Hospital · '+fmtNumero(n)+(n>1?' soldados de pé':' soldado de pé'));else fxAnunciar({chave:'cura',art:site(3,depois.levels[3]),titulo:'Tratamento concluído',nota:'+'+fmtNumero(n)+(n>1?' soldados de volta à prontidão':' soldado de volta à prontidão')});tocar(SOM_FILA.heal)}}
+    else if(j.kind==='tech'){if(guiado)toast('Pesquisa concluída');else fxAnunciar({chave:'pesquisa',grande:true,art:RESEARCH_ART[j.i],titulo:research[j.i],nota:'Pesquisa concluída · nível '+depois.tech[j.i]});tocar(SOM_FILA.tech);visualBursts.push({kind:'saber',i:jobHome(j)?.[0]??8,art:'medal_book',value:'',t:performance.now()})}
   }
 }
 function fxChegada(j,guiado){
   const carga=j.loot||zero(),total=sum(carga),feridos=sum(j.wounds||zero()),volta=sum(j.a||zero())
   const trouxe=carga.map((v,k)=>[v,k]).filter(([v])=>v>0).sort((a,b)=>b[0]-a[0]).slice(0,2).map(([v,k])=>'+'+compactNumber(v)+' '+goods[k].toLowerCase()).join(' · ')
   if(total>0&&!panel&&!fxReduzido())fxRecolher(carga)
-  if(!j.battle||guiado){if(total>0){tocar('receber');toast('Carroças de volta · '+trouxe)}return}
+  if(!j.battle||guiado){somChegada(j.a,{vol:.55});if(total>0){somReceber({recursos:carga});toast('Carroças de volta · '+trouxe)}return}
   const est=marchaEstado(j),venceu=est==='vitoria'||est==='custosa'||est==='volta'
-  fxAnunciar({chave:'chegada'+j.id,som:venceu?'tropa':'derrota',marcha:j,titulo:est==='aniquilada'?'Só o cavalo voltou':est==='destrocada'?'Voltaram os que puderam':venceu?est==='vitoria'?'Tropas de volta com despojos':'Tropas de volta':'Tropas de volta, derrotadas',
+  fxAnunciar({chave:'chegada'+j.id,som:venceu?'retorno':'derrota',marcha:j,titulo:est==='aniquilada'?'Só o cavalo voltou':est==='destrocada'?'Voltaram os que puderam':venceu?est==='vitoria'?'Tropas de volta com despojos':'Tropas de volta':'Tropas de volta, derrotadas',
     nota:[trouxe,volta?fmtNumero(volta)+' de pé':'',feridos?fmtNumero(feridos)+' no hospital':''].filter(Boolean).join(' · ')||'Ninguém mais resta na estrada'})
 }
 const fmtNumero=n=>n.toLocaleString('pt-BR')

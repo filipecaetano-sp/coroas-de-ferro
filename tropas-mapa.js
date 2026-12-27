@@ -4,34 +4,39 @@ const TROPA_ACOES={cavalaria:'galope'},TROPA_K=.62
 const tropaDados=(folha,acao)=>animaDados.unidades[folha]?.[acao]
 // Direção de um deslocamento na tela (oito, a partir do leste, no sentido do relógio), desfazendo o achatamento da vista.
 const tropaDir=(dx,dy)=>Math.round(Math.atan2(dy*2,dx)/(Math.PI/4))&7
-// Cores do reino: o vermelho puro da folha vira a cor do brasão. Cada folha recolorida é feita uma vez e solta com as demais.
-const tropaTintas=new Map()
-function tropaFolha(folha,acao,cor){
-  const id='uni_'+folha+'_'+acao,base=animaFolha(id);if(!base||!cor)return base
-  const chave=id+cor;let t=tropaTintas.get(chave);if(t){t.uso=performance.now();return t.c}
-  const c=document.createElement('canvas');c.width=base.width;c.height=base.height
-  const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(base,0,0)
-  const im=q.getImageData(0,0,c.width,c.height),d=im.data,R=parseInt(cor.slice(1,3),16),G=parseInt(cor.slice(3,5),16),B=parseInt(cor.slice(5,7),16),forte=255/Math.max(120,R,G,B)
-  for(let i=0;i<d.length;i+=4){
-    if(!d[i+3])continue
-    const r=d[i],m=Math.max(d[i+1],d[i+2]),s=r-m;if(s<46||r<m*1.9)continue
-    const v=Math.min(1.25,r/190),k=Math.min(1,(s-46)/60),l=m*.75
-    d[i]=r*(1-k)+Math.min(255,R*forte*.74*v+l)*k;d[i+1]=d[i+1]*(1-k)+Math.min(255,G*forte*.74*v+l)*k;d[i+2]=d[i+2]*(1-k)+Math.min(255,B*forte*.74*v+l)*k
+// Cores do reino: o vermelho puro da folha vira a cor do brasão. Só a tira do rumo pedido é recolorida, uma vez: a folha inteira de
+// um cavaleiro prendia o quadro e guardava sete rumos que ninguém via. A folha original pode então sair da memória.
+const tropaTintas=new Map(),TINTAS_MB=28
+function tropaTira(folha,acao,cor,l,d){
+  const id='uni_'+folha+'_'+acao,chave=id+cor+l,t=tropaTintas.get(chave);if(t){t.uso=performance.now();return t.c}
+  const base=animaFolha(id);if(!base)return null
+  const c=document.createElement('canvas'),alto=d.celula[1];c.width=d.celula[0]*d.quadros;c.height=alto
+  const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(base,0,l*alto,c.width,alto,0,0,c.width,alto)
+  const im=q.getImageData(0,0,c.width,alto),p=im.data,R=parseInt(cor.slice(1,3),16),G=parseInt(cor.slice(3,5),16),B=parseInt(cor.slice(5,7),16),forte=255/Math.max(120,R,G,B)
+  for(let i=0;i<p.length;i+=4){
+    if(!p[i+3])continue
+    const r=p[i],m=Math.max(p[i+1],p[i+2]),s=r-m;if(s<46||r<m*1.9)continue
+    const v=Math.min(1.25,r/190),k=Math.min(1,(s-46)/60),n=m*.75
+    p[i]=r*(1-k)+Math.min(255,R*forte*.74*v+n)*k;p[i+1]=p[i+1]*(1-k)+Math.min(255,G*forte*.74*v+n)*k;p[i+2]=p[i+2]*(1-k)+Math.min(255,B*forte*.74*v+n)*k
   }
-  q.putImageData(im,0,0)
-  if(tropaTintas.size>=36){const v=[...tropaTintas].sort((a,b)=>a[1].uso-b[1].uso)[0];tropaTintas.delete(v[0])}
-  tropaTintas.set(chave,{c,uso:performance.now()});return c
+  q.putImageData(im,0,0);tropaTintas.set(chave,{c,uso:performance.now(),mb:c.width*alto*4/1048576});tintasLimpa();return c
+}
+// Tiras: sai a que ninguém usa há 45 s e, acima do teto, a mais antiga que não esteja em uso agora.
+function tintasLimpa(agora=performance.now(),tudo=false){
+  let mb=0;for(const t of tropaTintas.values())mb+=t.mb
+  for(const [k,t] of [...tropaTintas].sort((a,b)=>a[1].uso-b[1].uso)){if(!tudo&&(mb<=TINTAS_MB&&agora-t.uso<45000||agora-t.uso<4000))break;tropaTintas.delete(k);mb-=t.mb}
 }
 const tropaCor=b=>{const c=perfilItem('cores',brasaoDe(s,b).cor1);return c?.hex||'#8c1f22'}
 // Uma figura com os pés em (x,y). ms é o relógio dela; devolve a altura desenhada.
 function tropaPinta(folha,acao,dir,ms,x,y,k=1,cor='',repete=true,alfa=1){
   const d=tropaDados(folha,acao);if(!d)return 0
-  const n=d.direcoes.length,l=n===8?dir:n===1?0:[...d.direcoes.keys()].sort((a,b)=>{const p=q=>{const e=Math.abs(+d.direcoes[q].slice(1)-dir);return Math.min(e,8-e)};return p(a)-p(b)})[0]
-  const b=tropaFolha(folha,acao,cor);if(!b)return 0
+  // Folha sem as oito direções: vale a mais próxima. A conta é feita uma vez por folha.
+  const l=(d.linhas||=Array.from({length:8},(_,r)=>[...d.direcoes.keys()].sort((a,b)=>{const p=q=>{const e=Math.abs(+d.direcoes[q].slice(1)-r);return Math.min(e,8-e)};return p(a)-p(b)})[0]))[dir&7]
+  const b=cor?tropaTira(folha,acao,cor,l,d):animaFolha('uni_'+folha+'_'+acao);if(!b)return 0
   let f=Math.floor(ms/d.ms);f=repete?((f%d.quadros)+d.quadros)%d.quadros:Math.min(d.quadros-1,Math.max(0,f))
   const [w,h]=d.celula,e=k*TROPA_K,a=g.globalAlpha
   if(alfa<1)g.globalAlpha=a*alfa
-  g.drawImage(b,f*w,l*h,w,h,x-d.ancora[0]*e,y-d.ancora[1]*e,w*e,h*e)
+  g.drawImage(b,f*w,cor?0:l*h,w,h,x-d.ancora[0]*e,y-d.ancora[1]*e,w*e,h*e)
   if(alfa<1)g.globalAlpha=a
   animaConta.figuras++;return d.ancora[1]*e
 }
@@ -115,11 +120,14 @@ function marchaFiguras(j){
   }
   m={chave,l,comprimento:lon,est,rasgado:est==='derrota'||est==='destrocada'||est==='aniquilada'};marchaMemo.set(j,m);return m
 }
-// Tropas têm passo próprio: a cadência acompanha a velocidade, mas as pernas nunca param enquanto a coluna anda.
+// Tropas têm passo próprio: a cadência acompanha a velocidade no chão, para o pé não escorregar, mas nunca chega à câmera lenta.
 function tropaRitmo(folha,acao,vel,k){
   const d=tropaDados(folha,acao);if(!d?.passo)return 1
-  return Math.max(.62,Math.min(1.5,vel/(d.passo*k*TROPA_K/(d.quadros*d.ms/1000))))
+  return Math.max(.45,Math.min(1.6,vel/(d.passo*k*TROPA_K/(d.quadros*d.ms/1000))))
 }
+// A cavalaria vai a passo na velocidade comum e só galopa quando a marcha é rápida de fato (acelerada ou com estudos altos).
+const CAVALO_GALOPE=54,CAVALO_PASSO={folha:'pcav',acao:'andar',k:1/1.3}
+const tropaAndar=(folha,acao,vel)=>folha==='cavalaria'&&acao==='galope'&&vel<CAVALO_GALOPE?CAVALO_PASSO:{folha,acao,k:1}
 function marchaColuna(b,j,x,y,dx,dy,vel,vista,casa){
   const m=marchaFiguras(j),dir=tropaDir(dx,dy),cor=tropaCor(b),q=Math.hypot(dx,dy*2)||1,ux=dx/q,uy=dy/q,px=-uy*2,py=ux/2,t=low?0:time,ordem=[]
   // Quem sai pelos fundos só aparece depois de passar por trás das torres.
@@ -135,8 +143,11 @@ function marchaColuna(b,j,x,y,dx,dy,vel,vista,casa){
     if(alfa<1)g.globalAlpha=alfa
     vista.n--
     const acao=f.acao||TROPA_ACOES[f.folha]||'andar',grande=f.folha.startsWith('carroca')||f.folha==='catapulta',cav=f.folha==='cavalaria'||f.folha==='cavalo_cansado'
-    tropaSombra(fx,fy+1,grande?34:cav?26:f.folha==='maca'?28:14)
-    if(!tropaPinta(f.folha,acao,dir,t*tropaRitmo(f.folha,acao,vel,1)*(.94+.12*s_)+s_*900,fx,fy,1,cor)){const id=marchArt(j);if(!i)stamp(id,x,y+4,45,dx>0)}
+    const larga=grande?132:cav?96:f.folha==='maca'?70:44
+    mapaAtras(fx,fy,larga,grande?98:cav?92:60,()=>{
+      tropaSombra(fx,fy+1,grande?34:cav?26:f.folha==='maca'?28:14)
+      const q=tropaAndar(f.folha,acao,vel);if(!tropaPinta(q.folha,q.acao,dir,t*tropaRitmo(q.folha,q.acao,vel,q.k)*(.97+.06*s_)+s_*900,fx,fy,q.k,cor)){const id=marchArt(j);if(!i)stamp(id,x,y+4,45,dx>0)}
+    })
     // Poeira miúda sob rodas e cascos.
     if((grande||cav)&&vista.fx>0&&z>=.34&&!low){const e=((t+s_*900)%900);if(e<620){fxPinta('poeira',e,fx-ux*16,fy+3,grande?.17:.14,.5);vista.fx--}}
     if(alfa<1)g.globalAlpha=1
@@ -223,7 +234,7 @@ function convoys(){
     else if(!volta&&!['gather','assist','send'].includes(j.action)){const longe=Math.hypot(m.x-ate[0],(m.y-ate[1])*2),larga=Math.hypot(ate[0]-de[0],(ate[1]-de[1])*2)||1,folga=Math.min(larga*.45,96);if(longe<folga){m.x=ate[0]+(de[0]-ate[0])/larga*folga;m.y=ate[1]+(de[1]-ate[1])/larga*folga}}
     const [cx,cy]=cams[1];if(Math.abs(m.x-cx)>W/2/z+180||Math.abs(m.y-cy)>H/2/z+140)continue
     if(typeof marchaEscolhida==='function'&&marchaEscolhida(b,j))marchaAro(m.x,m.y+10)
-    const col=marchaColuna(b,j,m.x,m.y,dx,dy,dist/Math.max(1,(j.end-j.start)/1000),vista,de)
+    const col=marchaColuna(b,j,m.x,m.y,dx,dy,Math.hypot(dx,dy*2)/Math.max(1,(j.end-j.start)/1000),vista,de)
     if(b===s&&col.a>=.5)marchaAndamento(j,m.x,m.y-46,marchProgress(j,agora),m.cor,Math.max(0,j.end-agora))
   }
 }

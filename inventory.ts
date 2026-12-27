@@ -284,7 +284,7 @@ function vipConcessao(s:any,{chave,periodo=1,pontos=0,ms=0,origem}:any){
   if(ms)s.vip.ativoAte=Math.max(s.t,s.vip.ativoAte)+ms
   s.vip.hist=[{t:s.t,pontos,origem,...(ms?{ms}:{})},...s.vip.hist].slice(0,VIP.historico)
   for(let l=antes+1;l<=vipNivel(s);l++)postAdd(s,{id:'vip-'+l,cat:'sistema',titulo:'VIP '+l+' alcançado',
-    texto:'Conclusão grátis até '+VIP.niveis[l-1].gratisSeg/60+' minutos, para sempre. Com o VIP ativo, produção '+Math.round(VIP.niveis[l-1].producao*100)+'% maior.'})
+    texto:'Conclusão grátis de obra e pesquisa até '+VIP.niveis[l-1].gratisSeg/60+' minutos, para sempre. Com o VIP ativo, o mesmo vale para treino e cura, e a produção é '+Math.round(VIP.niveis[l-1].producao*100)+'% maior.'})
   return true
 }
 function vipPontos(s:any,fonte:string,id='',indice=0){
@@ -341,7 +341,7 @@ function vipAviso(s:any){
   if(!fim||fim>s.t||(s.vip.concessoes.aviso??-1)>=fim)return
   s.vip.concessoes.aviso=fim
   postAdd(s,{id:'vip-fim-'+fim,cat:'sistema',de:'Sir Aldric',titulo:'A ativação VIP terminou',t:fim,
-    texto:'O nível VIP '+vipNivel(s)+', os pontos e a conclusão grátis continuam seus. A produção extra e os itens do dia voltam quando o VIP for reativado.'})
+    texto:'O nível VIP '+vipNivel(s)+', os pontos e a conclusão grátis de obra e pesquisa continuam seus. A de treino e cura, a produção extra e os itens do dia voltam quando o VIP for reativado.'})
 }
 // Aviso único por proteção ativada: vale pelo instante em que ela termina, não pelo ritmo da simulação.
 function postAviso(s:any){
@@ -382,7 +382,7 @@ function postOrder(s:any,d:any){
   else if(op==='apagar'){check(!postPendente(m),'REQUIREMENT');s.post=lista.filter(x=>x!==m)}
   else check(false,'INVALID')
 }
-const validVip=(v:any)=>!!v&&v.versao===VIP_VERSAO&&Number.isSafeInteger(v.pontos)&&v.pontos>=0&&Number.isSafeInteger(v.ativoAte)&&v.ativoAte>=0&&typeof v.pacote==='boolean'&&
+const validVip=(v:any)=>!!v&&v.versao===VIP_VERSAO&&Number.isSafeInteger(v.pontos)&&v.pontos>=0&&Number.isSafeInteger(v.ativoAte)&&v.ativoAte>=0&&typeof v.pacote==='boolean'&&(v.folego===undefined||!!v.folego&&typeof v.folego==='object'&&!Array.isArray(v.folego)&&Object.entries(v.folego).every(([k,n])=>/^(train[0-3]|heal)$/.test(k)&&Number.isSafeInteger(n)&&(n as number)>=0))&&
   !!v.concessoes&&typeof v.concessoes==='object'&&!Array.isArray(v.concessoes)&&Object.values(v.concessoes).every(n=>Number.isSafeInteger(n))&&
   Array.isArray(v.hist)&&v.hist.every((h:any)=>h&&Number.isSafeInteger(h.t)&&Number.isSafeInteger(h.pontos)&&typeof h.origem==='string'&&(h.ms===undefined||Number.isSafeInteger(h.ms)))
 const validMensagem=(m:any)=>!!m&&['id','de','titulo','texto'].every(k=>typeof m[k]==='string')&&['sistema','presentes','militar'].includes(m.cat)&&

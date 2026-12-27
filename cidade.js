@@ -26,6 +26,8 @@ function artBox(id,i,lote=s.layout?.[i]){
   const m=typeof ARQ!=='undefined'&&ARQ[id],l=cityLot(lote)
   if(m&&l){const [cx,cy]=lotCenter(lote),k=l.n/2;return [cx+(m[2]+m[0]/2)*k,cy-2*cellY*k+(m[3]+m[1])*k,m[0]*k]}
   const [x,y]=l?parcelPoint(l.u+l.n*.30,l.v+l.n*.30,l.h):buildingPosition(s,i),skin=i===0?castleSkin(Math.max(1,s.levels[0])):null
+  // O castelo se apoia pelo eixo da entrada, não pelo meio da imagem.
+  if(i===0)return [casteloApoioX(Number(/^castelo_(\d+)$/.exec(id)?.[1])||Math.max(1,s.levels[0])),y+(skin?.id===id?skin.pe:0),parcelWidth(0)]
   return [x,y+(skin&&skin.id===id?skin.pe:0),parcelWidth(i)]
 }
 const artHeight=(id,w)=>{const t=textures.get(id);return t?w*t.height/t.width:0}
@@ -110,7 +112,7 @@ function buildCityItems(){
         else if(!ARQ[art]&&[1,4,5].includes(typeOf(i))&&l>=2)stamp('prop_crates',x+w*.34,y+3,w*.18)
       }})
     // Placa em item próprio, desenhada ao pintar a cidade (cityPlates).
-    if(l&&!job&&!movendo){const [a,b]=i?[px+n*cellX*.44,py+n*cellY*.50]:[x+53,y+1],ax=annexesOf(s,i).length;itens.push({placa:i,nivel:l,anexos:ax,x:a,y:b,w:0,h:0,ordem:1e4+b,caixa:[0,0,0,0],chave:'n'+l+'/'+ax+Math.round(a),pinta(){}})}
+    if(l&&!job&&!movendo){const [a,b]=i?[px+n*cellX*.44,py+n*cellY*.50]:[ESCADARIA_X+182,y-52],ax=annexesOf(s,i).length;itens.push({placa:i,nivel:l,anexos:ax,x:a,y:b,w:0,h:0,ordem:1e4+b,caixa:[0,0,0,0],chave:'n'+l+'/'+ax+Math.round(a),pinta(){}})}
   }
   if(dono.has(0))poe(0,0)
   for(const l of CITY_LOTS){
@@ -377,13 +379,6 @@ function cityWater(){
   const f=CITY_PLAN.fonte,[x,y]=parcelPoint(f.u,f.v,f.h);if(ETAPAS_CIDADE[cityStage()].fonte&&onCamera(x,y,110)){for(let i=0;i<(cenaAgil?0:2);i++){const q=mod1(time/2300+i*.5);g.globalAlpha=.32*Math.sin(q*Math.PI);const r=52+q*58;fxDraw('anel',0,x-r/2,y-12-r*.30,r,r*.60)}g.globalAlpha=.88;fxDraw('fonte',Math.floor(time/80),x-80,y-85,160,130)}
   g.restore()
 }
-// Tropas saem do castelo pela avenida até o portão, acompanhando os degraus.
-const marchLine=(()=>{let len=0;const pts=[...gatePath(),STREET_NODES[STREET_NODES.findIndex(n=>n[0]===26)]].map(pathPoint);for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return {pts,len}})()
-function marchStreet(f){
-  const {pts,len}=marchLine;let d=Math.min(1,f)*len
-  for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(d<=l||i===pts.length-1){const q=Math.min(1,d/Math.max(1,l));return [0,1,2].map(k=>pts[i-1][k]+(pts[i][k]-pts[i-1][k])*q)}d-=l}
-  return pts[0]
-}
 // Postos e rondas (células do plano e altura): conferidos por cidade-test.py contra o mapa de profundidade e o piso.
 const CITY_GUARDS=[[-10.93,-11.35,232],[-12.85,-9.43,232],[-7.0,-7.55,112],[-9.05,-5.5,112],[3.3,-1.95,112],[2.4,1.4,112],[11.4,-1.5,0],[11.4,.78,0],[23.7,-1.05,-3],[23.7,.55,-3],[-16.0,-.95,112],[21.35,22.60,76],[21.95,10.55,76],[-7.85,21.95,76]]
 // Sentinelas no caminho da muralha, duplas na praça e na avenida, e o treino no pátio das armas: trajetos curtos.
@@ -396,7 +391,6 @@ function activity(){
   const etapa=ETAPAS_CIDADE[cityStage()];if(etapa.fogueira){const [u,v,h,e]=etapa.fogueira,[x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,3,night(),u+v)})}
   CITY_LIVE.fogos.forEach(([u,v,h,e],n)=>{if(!etapaTem('fogos',n))return;const [x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,n,night(),u+v)})})
   CITY_LIVE.panos.forEach((p,n)=>etapaTem('panos',n)&&atores.push({s:p[0]+p[1],pinta:()=>cloth(p,n)}))
-  for(const j of s.jobs)if(j.p&&j.start<=s.t){let f=workFraction(j);if(j.kind==='back')f=1-f;const [a,b,d]=marchStreet(f);atores.push({s:d,pinta:()=>spriteActor(marchArt(j),a,b,44,j.kind==='back',j.id,0,d)})}
   villageMotion(atores)
 }
 // ---------- câmera ----------

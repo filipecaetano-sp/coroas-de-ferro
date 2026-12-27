@@ -1,7 +1,7 @@
 // Elementos presos à cidade: estado de cada obra e redoma do escudo no castelo.
 // Só posiciona com transform, no mesmo quadro em que a câmera anda (draw() chama ancorasQuadro); a cidade nunca é
 // repintada por causa deles. Quem decide se a conclusão é gratuita é o motor (RULES.gratis, freeState/freeFinish).
-// Treino com VIP ativo usa o mesmo medalhão, sobre o quartel dele; enquanto não é grátis, não aparece nada ali.
+// Treino e cura com VIP ativo usam o mesmo medalhão, sobre o quartel ou o hospital; enquanto não é grátis, não aparece nada ali.
 // Estados da obra: medalhão GRÁTIS (conclui sem custo) · barra de tempo (toque acelera com item da mochila) ·
 // selo verde Concluída. Obra na fila ou em demolição não ganha botão. Não existe conclusão paga no jogo.
 const ancoras=document.createElement('div');ancoras.id='ancoras';document.body.appendChild(ancoras)
@@ -21,7 +21,7 @@ async function obraConcluir(id){
 }
 function obraConferir(){
   for(const [id,ponto] of obraFechando)if(!s.jobs.some(j=>j.id===id)){
-    obraFechando.delete(id);obraGiro(ponto);fxParticulas(ponto[0],ponto[1],16);tocar(ponto.kind==='train'?'tropa':'pronta');vibrar(35);obraSelo(ponto,ponto.kind)}
+    obraFechando.delete(id);obraGiro(ponto);fxParticulas(ponto[0],ponto[1],16);tocar(SOM_FILA[ponto.kind]||'pronta');vibrar(35);obraSelo(ponto,ponto.kind)}
 }
 // O medalhão gira e some no lugar em que foi tocado.
 function obraGiro([x,y]){
@@ -30,7 +30,7 @@ function obraGiro([x,y]){
   const base='translate('+(x-26)+'px,'+(y-26)+'px) '
   el.animate([{transform:base+'scale(1)',opacity:1},{transform:base+'scale(1.22) rotateY(180deg)',opacity:1,offset:.45},{transform:base+'scale(.5) rotateY(360deg)',opacity:0}],{duration:560,easing:'ease-out'}).onfinish=()=>el.remove()
 }
-const FILA_FEITA={train:'Treino concluído',tech:'Pesquisa concluída'}
+const FILA_FEITA={train:'Treino concluído',tech:'Pesquisa concluída',heal:'Feridos curados'}
 function obraSelo([x,y],tipo){
   const el=document.createElement('div');el.className='obra-feita';el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>'+(FILA_FEITA[tipo]||'Obra concluída');document.body.appendChild(el)
   const px=Math.max(78,Math.min(innerWidth-78,x))-74
@@ -57,7 +57,7 @@ function obrasAncorar(visivel){
   const vivos=new Set(),postos=[],guiaTopo=guia&&!guia.livre&&!guia.cartao.classList.contains('alto')?guia.cartao.getBoundingClientRect().top:H-104-rodape
   if(visivel)for(const j of s.jobs){
     const lote=obraLote(j)
-    if(j.kind!=='build'&&(j.kind!=='train'||!freeFinish(s,j))||lote===undefined||j.demolition||j.start>s.t||j.end<=s.t||obraFechando.has(j.id)||postos.length>=6)continue
+    if(j.kind!=='build'&&(!['train','heal'].includes(j.kind)||!freeFinish(s,j))||lote===undefined||j.demolition||j.start>s.t||j.end<=s.t||obraFechando.has(j.id)||postos.length>=6)continue
     if(ring&&ring.i===lote)continue
     const [wx,wy]=topoDaObra(lote),[sx,sy]=screen(wx,wy),[,pe]=screen(...buildingPosition(s,lote))
     if(sx<14||sx>W-14||pe<104||sy>H-110)continue

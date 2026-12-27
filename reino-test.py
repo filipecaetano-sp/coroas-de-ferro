@@ -121,6 +121,32 @@ def sons(pl):
     j.p.get_by_role('switch',name='Silenciar tudo').click();j.dorme(200);ok('silenciar zera tudo e guarda os volumes',j.ev('Object.keys(SOM_VOLUMES).reduce((n,k)=>n+audioVolume(k),0)')==0 and abs(j.ev('volumeSalvo(`fx`)')-.2)<.02);j.abrir();ok('escolha volta depois de reabrir',j.ev('localStorage.mudo')=='1' and abs(j.ev('volumeSalvo(`fx`)')-.2)<.02)
     j.ev('creditosUI()');j.dorme(250);t=j.p.locator('aside').inner_text();ok('créditos com autor, licença e origem',all(x in t for x in('Kenney','CC0','Frank Wen','MIT','https://')),t[:300]);j.foto('sons-creditos');j.fim()
 
+def mesa(pl):
+    # Mistura: limite de vozes, repetição, distância, segundo plano, laços sem duplicar, memória e coleta que só soa quando a tropa chega.
+    j=Jogo(pl);j.estado(BASE);j.p.touchscreen.tap(200,430);ok('mesa: áudio ligado',j.ate('!!ac&&ac.state==="running"'));j.ev('closeAll();closeRing()')
+    r=j.ev('''async()=>{const d=n=>new Promise(r=>setTimeout(r,n)),o={};await d(500);let n=0;for(let i=0;i<20;i++)n+=tocar('rec0')?1:0;o.repetido=n
+      let pico=0;for(const id of Object.keys(SONS_DADOS).slice(0,60)){tocar(id,{peso:2});pico=Math.max(pico,somVivas.size)}o.pico=pico;o.teto=SOM_VOZES;await d(300)
+      const [cx,cy]=cams[0];o.dist=[0,.6,1.2,3].map(k=>+somLugar(cx+k*W*.5/z,cy).vol.toFixed(2));o.lado=[somLugar(cx-W*.4/z,cy).lado,somLugar(cx+W*.4/z,cy).lado]
+      const antes=[];const f=tocar;let lista=antes;tocar=(id,q)=>{lista.push(id);return f(id,q)};for(let i=0;i<6;i++)somReceber({recursos:[100,50,20,0],itens:{speed30:1}});await d(400);tocar=f;o.recompensas=antes;return o}''')
+    ok('mesmo som repetido no mesmo instante toca uma vez',r['repetido']==1,r);ok('vozes simultâneas têm teto',0<r['pico']<=r['teto'],r)
+    ok('distância abaixa até calar e separa os lados',r['dist'][0]>r['dist'][1]>r['dist'][2]>=r['dist'][3]==0 and r['lado'][0]<0<r['lado'][1],r);ok('seis resgates juntos viram uma assinatura só',1<=len(r['recompensas'])<=3 and not any(x in('vitoria','nivel','tropa') for x in r['recompensas']),r['recompensas'])
+    # Ida e volta entre cidade e mapa: cada laço existe uma vez, e o volume vai aos poucos.
+    r=j.ev('''async()=>{const d=n=>new Promise(r=>setTimeout(r,n)),cria=ac.createBufferSource.bind(ac);let lacos=0;ac.createBufferSource=()=>{const o=cria();const l=Object.getOwnPropertyDescriptor(AudioBufferSourceNode.prototype,'loop');Object.defineProperty(o,'loop',{set(v){if(v)lacos++;l.set.call(o,v)},get(){return l.get.call(o)}});return o}
+      const ligados=Object.values(SOM_LACOS).filter(Boolean).length;for(let i=0;i<6;i++){switchMap(1-world);await d(900)}const agora=Object.values(SOM_LACOS).filter(Boolean).length;return {ligados,agora,lacos}}''')
+    ok('alternar cidade e mapa não duplica laço de ambiente',r['agora']<=r['ligados']+r['lacos'] and r['lacos']==r['agora']-r['ligados'] and r['agora']>=2,r)
+    r=j.ev('''async()=>{const d=n=>new Promise(r=>setTimeout(r,n)),o={},l=()=>Object.values(SOM_LACOS).filter(Boolean).length,esconde=v=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>v});document.dispatchEvent(new Event('visibilitychange'))}
+      o.antes=l();tocar('sino');tocar('vitoria');esconde(true);await d(400);o.parado=ac.state;o.vozes=somVivas.size;o.recusa=tocar('sino');esconde(false);await d(900);o.volta=ac.state;o.depois=l();return o}''')
+    ok('segundo plano cala tudo e a volta não duplica',r['parado']=='suspended' and r['vozes']==0 and not r['recusa'] and r['volta']=='running' and r['depois']==r['antes'],r)
+    r=j.ev('''async()=>{const d=n=>new Promise(r=>setTimeout(r,n));for(const id of Object.keys(SONS_DADOS))await somLer(id);const cheio=somMb();await d(4200);somFaxina();return [+cheio.toFixed(1),+somMb().toFixed(1),SOM_CACHE_MB]}''');ok('som aberto não passa do teto de memória',r[1]<=r[2],r)
+    # Os quatro recursos, um por vez: nada antes de a tropa chegar; na chegada, o som do recurso certo.
+    for k,nome in enumerate(['madeira','comida','pedra','ferro']):
+        j.estado("w=>{let p=null;for(let r=3;r<40&&!p;r++)for(let a=-r;a<=r&&!p;a++)for(const q of [[w.base[0]+a,w.base[1]+r],[w.base[0]+r,w.base[1]+a],[w.base[0]+a,w.base[1]-r]])if(inRealm(q)&&tile(q).k===%d)p=q;w.jobs=[];w.army=[60,0,0,0];act(w,'march',{p,a:[40,0,0,0],action:'gather',formation:0,officer:officers[0]});const x=w.jobs.find(x=>x.kind==='out'),d=x.end-w.t-5200;x.start-=d;x.end-=d}"%k)
+        j.p.touchscreen.tap(200,430);j.ate('!!ac&&ac.state==="running"');j.ev('closeAll();closeRing()')
+        r=j.ev('''async()=>{const d=n=>new Promise(r=>setTimeout(r,n)),l=[],f=tocar,g=s.jobs.find(x=>x.action==='gather');if(!g)return null;tocar=(id,q)=>{l.push([id,s.jobs[0]?.kind]);return f(id,q)};if(!world)switchMap(1);const [x,y]=project(g.p);cams[1]=[x,y,.8]
+          for(let i=0;i<60&&s.jobs[0]?.kind!=='hold';i++)await d(200);await d(700);tocar=f;const c=l.filter(q=>q[0].startsWith('coleta'));return {fase:s.jobs[0]?.kind,sons:c,cena:!!s.jobs[0]&&tile(s.jobs[0].p).k}}''')
+        ok('coleta de '+nome+' soa quando a tropa começa a colher',r and r['fase']=='hold' and r['sons'] and r['sons'][0]==['coleta%d'%k,'hold'],r)
+    j.fim()
+
 def etapas(pl):
     j=Jogo(pl);vistas=[]
     for l,e in [(1,0),(3,0),(4,1),(7,1),(8,2),(10,2),(11,3),(25,3)]:
@@ -171,7 +197,7 @@ def agenda(pl):
     j.ev('()=>{closeAll();storyConclusion(0)}');ok('cartão de capítulo concluído aparece com o prêmio VIP',j.ate("/VIP/.test(document.querySelector('#conclusao')?.innerText||'')"),j.ev("document.querySelector('#conclusao')?.innerText"));j.foto('capitulo')
     j.fim()
 
-PARTES={f.__name__:f for f in [mover,coleta,requisitos,sons,etapas,gratis,agenda]};alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
+PARTES={f.__name__:f for f in [mover,coleta,requisitos,sons,mesa,etapas,gratis,agenda]};alvo=sys.argv[1] if len(sys.argv)>1 else 'todos'
 if alvo=='todos':
     fila=list(PARTES);vivos=[];erro=0
     while fila or vivos:

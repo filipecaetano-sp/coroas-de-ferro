@@ -1,4 +1,4 @@
-# Problemas conhecidos e pendências (0.69.0)
+# Problemas conhecidos e pendências (0.70.0)
 
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
@@ -22,12 +22,11 @@
 - 60 quadros/s não foram demonstrados: no Chromium sem placa de vídeo e com freio de 4× o arraste fica perto de 40. Falta medir no aparelho.
 - Cena parada: 25 a 29 quadros/s nessa mesma condição, contra 28 a 30 na 0.63.0, por causa dos efeitos novos. O modo automático recua sozinho.
 - Vibração, sons e áreas seguras (recorte da câmera) só foram exercitados em navegador.
-- Níveis VIP 6 a 10 pedem anos de tarefas completas; eventos especiais que deem mais pontos ainda não existem.
 - Pessoas que passam podem cobrir por instantes a placa de nível, como até a 0.62.0.
 - Arte antiga das construções segue no repositório, fora do pacote (`ARQUIVOS.md`).
 
 **Reconstrução do reino (0.65.0)**
-- Os sons foram conferidos por medida e por decodificação no navegador; ninguém os ouviu num aparelho. Chuva, aves e feira entraram na 0.67.0.
+- Os sons foram conferidos por medida e por decodificação no navegador; ninguém os ouviu num aparelho.
 - A disputa de pontos é contra os rivais do jogo. No servidor local a chegada, a ocupação e a volta passam pelas mesmas funções, mas não há serviço online nem jogadores reais.
 - As etapas da cidade mudam em quatro aparências, não a cada nível; entre elas mudam as construções, o salão e a decoração. No mapa do reino muda o castelo, não o terreno em volta.
 - O toque longo, a vibração e o áudio só foram exercitados em Chromium.
@@ -40,7 +39,6 @@
 - Conselhos com identificador desconhecido no save invalidam a narrativa, que então é recuperada da cópia; não acontece com saves feitos pelo jogo.
 
 **Caçadas, vigor e castelos (0.67.0)**
-- **Licença dos sons de chuva, aves e feira:** o pacote de arte os declara CC0 (Freesound), mas as páginas de origem não abriram neste ambiente. Conferir antes de publicar em loja; `CREDITOS.md` traz os endereços.
 - O ícone novo do aplicativo foi conferido só pelas ferramentas do Android; ninguém o viu num aparelho.
 - O HTML cresceu 18% (36,1 para 42,7 MB), quase tudo arte e som novos. A memória medida subiu de 3% a 5%.
 
@@ -62,6 +60,14 @@
 - Marcha contra outro reino não muda de destino, por decisão de regra: a Torre de vigia do alvo perderia o aviso.
 - Em partida antiga, conquista comprovada pelo estado aparece sem data quando o registro não a guardava.
 - A memória do jogo no mapa segue perto da 0.68.0; caiu a que ficava presa ao voltar para a cidade.
+
+**Imersão, cidade viva, som e VIP (0.70.0)**
+- **Som:** conferido por medida (pico, repetição, vozes, laços, memória, segundo plano), não de ouvido: este ambiente não tem saída de áudio. Timbre, volume relativo e cansaço pedem uma pessoa com o aparelho.
+- **Aparelho real:** pátio, comandante, profundidade no mapa e gestos foram vistos e medidos só em Chromium.
+- Muita gente atrás de construções ao mesmo tempo passa do teto de recortes do mapa (10, 16 ou 32 por quadro, conforme a qualidade); a partir daí a figura excedente aparece por cima, como antes.
+- Coluna de cerco é lenta: abaixo de 45% da cadência natural o pé escorrega até 20%, para o passo não virar câmera lenta.
+- O pátio mostra no máximo 58 figuras e um engenho; acima de 27 mil soldados o número fica igual e o painel diz a conta.
+- O GRÁTIS menor do VIP 1 (de 5 para 2 min, como pedido) rende menos ações por visita: jogadores simulados vencem de 9% a 20% menos caçadas. Castelo e poder não atrasam (`BALANCEAMENTO.md`).
 
 **Multiplayer** (detalhes em `ARQUITETURA_MMO.md`)
 - O servidor copia o mundo inteiro por comando e atende num processo só; satura perto de 350 pedidos/s. Falta processar por entidade.

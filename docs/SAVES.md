@@ -96,3 +96,10 @@ O diário compara o dia de `s.t`, que não recua; sem servidor, adiantar o reló
 - `job.parte` (de onde saiu o trecho em curso) e `job.voltaMs` são opcionais; marchas antigas não os têm e seguem as contas de antes.
 - `cacadas.retratos` guarda a força lida das cidades; sem ele, o primeiro é feito na abertura. `perfil.marcos` (opcional) guarda a data de cada conquista; zero quer dizer "antes de o reino anotar datas".
 - Fixtures: `save-068` (tutorial), `save-068-cheia` (marchas, coleta, pesquisa e território) e `save-068-longe` (cidade perto da borda antiga), gravadas pelo motor da 0.68.0.
+
+## 0.70.0: VIP refeito, fortes separados e Sir Aldric com memória
+- `schema` 3, `cityLayoutRevision` 12 e `mapRevision` 4 continuam. Nenhum lote muda.
+- VIP: pontos iguais e nível relido pela tabela nova, que não tem limiar acima da antiga. Os 30 dias iniciais não são dados de novo. `vip.folego` (opcional) guarda até quando cada fila de treino e cura descansa.
+- `estates.lands` sobre forte que saiu do mapa vai para o forte livre mais próximo do mesmo nível (`fortesSepara`), com `since` e `rank` iguais; favorito acompanha e um aviso explica. Repetir não muda nada.
+- `story.marcos`, `story.historico` e `story.soEssencial` (opcionais): acontecimentos recentes, últimos conselhos e a escolha de reduzir dicas. `semDicas` de partidas antigas vale como "Nenhum".
+- Fixtures: `save-069` (tutorial com obra em curso) e `save-069-cheia` (castelo 22, VIP antigo com 3.600 pontos, cura, treino, estudo e obra em curso, forte colado a outro e marcha para acampamento que saiu), do motor da 0.69.0.

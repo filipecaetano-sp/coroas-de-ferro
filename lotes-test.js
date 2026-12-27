@@ -3,11 +3,19 @@ const assert=require('node:assert/strict')
 let s=pioneerWorld(1000);ensureLayout(s);assert.ok(valid(s));assert.equal(s.layout[0],0)
 const start=[...s.r],lot=suggestParcel(s,1)
 const outroUso=CITY_LOTS.find(l=>l.uso==='principal'&&l.nivel===1&&lotOwner(s,l.id)<0).id
-for(const ruim of [0,-1,-13,49,999,1.5,'3',null,undefined,[2,3],s.layout[13],outroUso,CITY_LOTS.find(l=>l.uso==='produtivo'&&l.nivel>1).id])assert.throws(()=>act(s,'build',{i:1,lot:ruim}),/PARCEL/,String(ruim))
+for(const ruim of [0,-1,-13,49,999,1.5,'3',null,[2,3],s.layout[13],outroUso,CITY_LOTS.find(l=>l.uso==='produtivo'&&l.nivel>1).id])assert.throws(()=>act(s,'build',{i:1,lot:ruim}),/PARCEL/,String(ruim))
 assert.deepEqual(s.r,start)
 act(s,'build',{i:1,lot});assert.ok(valid(s));assert.equal(s.layout[1],lot)
 act(s,'cancel',{i:s.jobs[0].id});assert.equal(s.layout[1],null)
 act(s,'build',{i:1,lot});simulate(s,s.jobs[0].end);assert.ok(valid(s))
+// Sem lote na ordem (menu, missão, tutorial, servidor): o motor usa o sugerido. Lote pedido e válido é sempre respeitado.
+{
+  const a=pioneerWorld(1000);ensureLayout(a);const l=suggestParcel(a,1);act(a,'build',{i:1});assert.equal(a.layout[1],l);assert.ok(valid(a))
+  const b=pioneerWorld(1000);ensureLayout(b);const outro=CITY_LOTS.find(x=>x.id!==l&&placeFit(b,1,x.id)).id;act(b,'build',{i:1,lot:outro});assert.equal(b.layout[1],outro)
+  // O segundo hospital encosta no primeiro sempre que há terreno livre ao lado.
+  const h=pioneerWorld(1000);ensureLayout(h);h.levels[0]=20;const hs=slotsOf(3);h.levels[3]=1;h.layout[3]=22
+  const viz=suggestParcel(h,hs[1]);assert.ok(lotGeo().viz[21].includes(viz),'hospital junto de hospital: '+viz)
+}
 s.levels[0]=2;const other=suggestParcel(s,3);assert.notEqual(other,lot)
 assert.throws(()=>act(s,'relocate',{i:1,lot:s.layout[13]}),/PARCEL/);assert.throws(()=>act(s,'relocate',{i:0,lot:other}),/REQUIREMENT/)
 act(s,'relocate',{i:1,lot:other});assert.equal(s.layout[1],other)

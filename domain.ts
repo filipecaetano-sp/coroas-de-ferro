@@ -409,9 +409,9 @@ function concluir(s, j, w) {
     if (!rebuilt && i === 1 && !s.levels[1]) s.stock[0] += 60 * 3600000
     if (!rebuilt && s.pioneer && !s.levels[i] && i===5) s.stock[1] += RULES.historia.comidaPrimeiraFazenda * 3600000
     s.levels[i]++
-    if(!rebuilt){addLordXP(s,buildXP(i,s.levels[i]));recordActivity(s,1,1);bump(s,'obras',1)}
+    if(!rebuilt){addLordXP(s,buildXP(i,s.levels[i]));recordActivity(s,1,1);bump(s,'obras',1);if(!i)conselhoMarco(s,'castelo',0)}
   }
-  if (kind === 'tech') {s.tech[i]++;addLordXP(s,researchXP(s.tech[i]));recordActivity(s,3,1);bump(s,'pesquisa',1)}
+  if (kind === 'tech') {s.tech[i]++;addLordXP(s,researchXP(s.tech[i]));recordActivity(s,3,1);bump(s,'pesquisa',1);conselhoMarco(s,'estudo',i)}
   if (kind === 'trap') s.traps += j.n
   if (kind === 'forge') { finishForge(s, j); return }
   if (kind === 'train' || kind === 'heal') {
@@ -623,9 +623,11 @@ function act(s: State, type: string, payload: any, w = s) {
       const q=freeBuildQueue(s)
       check(q&&!s.jobs.some(j=>j.kind==='build'&&j.i===i),'QUEUE_BUSY')
       // Quem administra sem planta desenhada (rivais) segue a mesma conta de lotes.
-      if (!s.levels[i]) check(s.layout ? placeFit(s, i, lot) : i === 0 || i === 12 || lotRoom(s, i).cabe, 'PARCEL')
+      // Sem lote na ordem, vale o sugerido: menu, missão, tutorial e servidor escolhem do mesmo jeito.
+      const onde = s.layout && !s.levels[i] ? lot === undefined ? suggestParcel(s, i) : lot : lot
+      if (!s.levels[i]) check(s.layout ? placeFit(s, i, onde) : i === 0 || i === 12 || lotRoom(s, i).cabe, 'PARCEL')
       add(type, q, d)
-      if (s.layout && !s.levels[i]) s.layout[i] = lot
+      if (s.layout && !s.levels[i]) s.layout[i] = onde
       break
     }
     case 'relocate': {
@@ -673,6 +675,7 @@ function act(s: State, type: string, payload: any, w = s) {
     case 'finish': {
       const j=s.jobs.find(m=>m.id===i)
       check(freeFinish(s,j),'REQUIREMENT')
+      freeGasta(s,j)
       j.end=s.t
       break
     }

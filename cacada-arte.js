@@ -57,7 +57,8 @@ function covisVencidos(x0,y0,x1,y1){
   const l=[],v=s.cacadas?.vagas||{}
   for(const chave in v){
     const r=v[chave];if(!(r.ate>s.t)||!(r.g>0))continue
-    const [cx,cy,vaga]=chave.split('.').map(Number),b=cacaNasce(cx,cy,vaga,r.e,r.g-1);if(!b||!COVIL_ARTE[b.e]||b.p[0]<x0||b.p[0]>x1||b.p[1]<y0||b.p[1]>y1)continue
+    // Mesma conta do motor: a espécie depende de quando a criatura nasceu (começo do ciclo, ou a reabertura da vaga).
+    const [cx,cy,vaga]=chave.split('.').map(Number),nasce=r.g>1?r.ate-CACA.renasceMs:vaga===CACA.vagas?invasaoInfo(s.t).inicio+(r.e%100)*CACA.invasao.cicloMs:r.e*CACA.cicloMs-cacaDesloc(cx,cy),b=cacaNasce(s,cx,cy,vaga,r.e,r.g-1,nasce);if(!b||!COVIL_ARTE[b.e]||b.p[0]<x0||b.p[0]>x1||b.p[1]<y0||b.p[1]>y1)continue
     l.push({p:b.p,e:b.e,n:b.n,ate:r.ate,falta:(r.ate-s.t)/CACA.renasceMs})
   }
   return l
@@ -105,9 +106,10 @@ function covilRonda(c,t,alerta,vista){
   const v=COVIL_VIDA[c.lar]?.ronda;if(!v||z<.3)return
   const n=ANIMA_NIVEIS[animaNivel()].bando>1?v.length:1
   v.slice(0,n).forEach(([arte,x,y,alc],i)=>{
-    if(vista.n--<=0)return
-    const w=c.cw*(arte==='orc_ogro'?.40:arte==='fera_lobo'?.36:c.acampa?.34:.29),cena=alerta?{nome:'especial',quadro:animaQuadro(animaDados.criaturas[arte].anima.especial,t*1.25+i*300),idade:999,vira:alerta>0,dx:0,dy:0}:bichoVida(c.sem+i*61,arte,t,w,alc*c.cw/126)
-    const X=c.cx+x*c.cw+cena.dx,Y=c.cy+y*c.cw/126+cena.dy;tropaSombra(X,Y,w*.62);bichoCena(arte,cena,X,Y,w)
+    // Vaga tomada por outro objeto do mapa: esse guarda não sai para a ronda.
+    const folga=c.ronda?c.ronda[i]:alc*c.cw/126;if(folga===null||vista.n--<=0)return
+    const w=c.cw*(arte==='orc_ogro'?.40:arte==='fera_lobo'?.36:c.acampa?.34:.29),cena=alerta?{nome:'especial',quadro:animaQuadro(animaDados.criaturas[arte].anima.especial,t*1.25+i*300),idade:999,vira:alerta>0,dx:0,dy:0}:bichoVida(c.sem+i*61,arte,t,w,folga)
+    const X=c.cx+x*c.cw+cena.dx,Y=c.cy+y*c.cw/126+cena.dy;mapaAtras(X,Y,w*1.7,w*1.5,()=>{tropaSombra(X,Y,w*.62);bichoCena(arte,cena,X,Y,w)})
   })
 }
 // Quem anda em bando: companheiros menores em volta do principal.
@@ -122,6 +124,8 @@ function criaturasVivas(t,lista,vista){
   if(!lista?.length)return
   const [cx,cy]=cams[1],rx=W/2/z+110,ry=H/2/z+70,perto=lista.filter(c=>Math.abs(c.x-cx)<rx+c.cw*.4&&c.y>cy-ry&&c.y<cy+ry+c.h+60).sort((a,b)=>a.y-b.y)
   if(!perto.length)return
+  // A criatura principal sempre aparece (a placa do nível também está lá); o limite do quadro corta só companheiros e guardas.
+  vista.n=Math.max(0,vista.n-perto.filter(c=>c.m&&!c.resto&&!c.covil).length)
   cacaVigia();const lutando=new Set(cacaLutas(cacaAgora()).map(([,j])=>j.alvo.id)),bando=ANIMA_NIVEIS[animaNivel()].bando
   for(const c of perto){
     if(c.resto){if(z>=.24&&vista.fx>0){const f=c.falta;if(f>.35){fxFumaca(t,c.sem%17,c.x-c.w*.14,c.y-c.h*.62,.62*c.w/126,1,.75*f+.2,5);fxLuz(c.x,c.y-c.h*.3,c.w*.34,'255,96,30',.30*fxTreme(t,c.sem));vista.fx-=2}if(f>.7)fxPinta('chama',t+c.sem*97,c.x+c.w*.17,c.y-c.h*.42,.34*c.w/126)
@@ -131,15 +135,14 @@ function criaturasVivas(t,lista,vista){
     if(morto)continue
     if(c.acampa){if(z>=.5)covilRonda(c,t,0,vista);continue}
     if(c.covil){covilRonda(c,t,alerta,vista);continue}
-    const cena=alerta?{nome:'especial',quadro:animaQuadro(animaDados.criaturas[c.arte].anima.especial,t),idade:999,vira:alerta>0,dx:0,dy:0}:bichoVida(c.sem,c.arte,t,w,c.chefe?26:46)
-    const amigos=(z>=.34&&bando?BANDO[m.e]||[]:[]).slice(0,bando).map(([dx,dy,e,arte],i)=>({dx:dx*w,dy,w:w*e*(arte?INIMIGO_LARGURA.guerreiro/INIMIGO_LARGURA[m.e]:1),arte:arte||c.arte,i}))
-    const amigo=a=>{if(vista.n--<=0)return;const v=alerta?{nome:'especial',quadro:animaQuadro(animaDados.criaturas[a.arte].anima.especial,t+a.i*420),idade:999,vira:alerta>0,dx:0,dy:0}:bichoVida(c.sem+a.i*37+11,a.arte,t,a.w,30),X=x+a.dx+v.dx,Y=y+a.dy+v.dy;tropaSombra(X,Y,a.w*.62);bichoCena(a.arte,v,X,Y,a.w)}
+    const cena=alerta?{nome:'especial',quadro:animaQuadro(animaDados.criaturas[c.arte].anima.especial,t),idade:999,vira:alerta>0,dx:0,dy:0}:bichoVida(c.sem,c.arte,t,w,c.folga??(c.chefe?26:46))
+    const amigos=(z>=.34&&bando?BANDO[m.e]||[]:[]).slice(0,bando).map(([dx,dy,e,arte],i)=>c.bando&&!c.bando[i]?null:({dx:(c.bando?c.bando[i].dx:dx)*w,folga:c.bando?.[i].folga??30,dy,w:w*e*(arte?INIMIGO_LARGURA.guerreiro/INIMIGO_LARGURA[m.e]:1),arte:arte||c.arte,i})).filter(Boolean)
+    const amigo=a=>{if(vista.n--<=0)return;const v=alerta?{nome:'especial',quadro:animaQuadro(animaDados.criaturas[a.arte].anima.especial,t+a.i*420),idade:999,vira:alerta>0,dx:0,dy:0}:bichoVida(c.sem+a.i*37+11,a.arte,t,a.w,a.folga),X=x+a.dx+v.dx,Y=y+a.dy+v.dy;mapaAtras(X,Y,a.w*1.7,a.w*1.5,()=>{tropaSombra(X,Y,a.w*.62);bichoCena(a.arte,v,X,Y,a.w)})}
     amigos.filter(a=>a.dy<0).forEach(amigo)
-    if(vista.n-->0||c.chefe){
+    {
       const X=x+cena.dx,Y=y+cena.dy
       if(m.e==='rei')reiAura(c,X,Y,t,0,vista)
-      tropaSombra(X,Y,w*(c.chefe?.78:.66))
-      if(!bichoCena(c.arte,cena,X,Y,w))cacaPose(m.e,0,x,y,w,c.vira)
+      mapaAtras(X,Y,w*1.7,w*1.5,()=>{tropaSombra(X,Y,w*(c.chefe?.78:.66));if(!bichoCena(c.arte,cena,X,Y,w))cacaPose(m.e,0,x,y,w,c.vira)})
       if(m.e==='rei')reiAura(c,X,Y,t,1,vista)
       bichoPisada(c.arte,cena,X,Y,w,vista)
     }
@@ -285,15 +288,17 @@ function cenaCombate(b,j,agora){
   }
 }
 // Sons da luta: cada marca toca uma vez, e só na luta do jogador que está à vista.
-const CENA_VOZ={lobo:'uivo',toca:'uivo',gigante:'pedra'};let cenaOuvida='',cenaMarcas=new Set()
+let cenaOuvida='',cenaMarcas=new Set()
 function cenaSom(j,t,i,u,classes,fechando,cai,abre){
   const id=j.id+'/'+j.end;if(cenaOuvida!==id){cenaOuvida=id;cenaMarcas=new Set()}
-  const uma=(k,som,o)=>{if(!cenaMarcas.has(k)){cenaMarcas.add(k);tocar(som,o)}},f=cacaEspecie(j.alvo.e),grande=!!f.encontro||j.alvo.e==='ogro'
-  if(t<abre)return uma('voz',CENA_VOZ[j.alvo.e]||'rugido',{vol:grande?1:.7})
-  if(fechando){if(cai>.25)uma('queda','tombo',{vol:grande||f.covil?1:.7});return}
-  if(classes.includes(1)&&u>.10)uma('f'+i,'flechas',{vol:.8})
-  if(u>.30)uma('g'+i,'golpe',{vol:.8})
-  if(!f.covil&&u>.76)uma('r'+i,grande?'pancada':j.alvo.e==='lobo'?'rosnado':'golpe',{vol:.8})
+  const em=project(j.p),e=j.alvo.e,uma=(k,f)=>{if(!cenaMarcas.has(k)){cenaMarcas.add(k);f()}},porte=tropaPorte(sum(j.original||j.a)),forca=porte==='g'?1:porte==='m'?.85:.7
+  if(t<abre)return uma('voz',()=>criaturaSom(e,'ameaca',{em}))
+  if(fechando){if(cai>.25)uma('queda',()=>j.battle?.win?criaturaSom(e,'derrota',{em}):criaturaSom(e,'perseguicao',{em}));return}
+  if(classes.includes(1)&&u>.10)uma('f'+i,()=>tocar('flechas',{vol:forca,em}))
+  if(classes.includes(3)&&u>.30)uma('c'+i,()=>tocar('pedra2',{vol:forca,em}))
+  if(u>.30)uma('g'+i,()=>somCombate(porte==='g'&&i%2?SOM_PORTE[1]:sum(j.original||j.a),{vol:forca,em}))
+  if(u>.46&&i%2===0)uma('d'+i,()=>criaturaSom(e,'ferido',{em,vol:.8}))
+  if(u>.76)uma('r'+i,()=>criaturaSom(e,'ataque',{em}))
 }
 // O jogador está com a luta deste relatório na tela?
 const cacaVista=m=>world&&!panel&&z>=.24&&!!m.p&&cacaNaTela(m)

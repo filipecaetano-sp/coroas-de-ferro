@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pl:
    assert p.evaluate('!s.bots.some(b=>b.r||b.army||b.mail||b.ledger)')
   a,bp=clients
   assert a.evaluate('home')==[156,188] and bp.evaluate('home')==[152,189]
-  a.click('#mission');a.locator('aside .go').click();a.click('#confirmPlace')  # escolhe o lote sugerido
+  a.click('#mission');a.locator('aside .go').click()  # o lote é escolhido sozinho
   a.wait_for_function('s.jobs.length===1')
   assert bp.evaluate('s.jobs.length===0 && s.r[1]===1500')
   for p in clients:

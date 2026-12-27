@@ -25,13 +25,12 @@ function maskOf(id){
   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,64,64)
   m=x.getImageData(0,0,64,64).data;masks.set(id,m);return m
 }
-function arteImagem(src){
-  const img = new Image()
-  img.src = URL.createObjectURL(
-    new Blob([typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(src.slice(src.indexOf(',')+1)):decodeTextureBytes(src)], {
+function arteImagem(src,folha=false){
+  const img = new Image(),blob=new Blob([typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(src.slice(src.indexOf(',')+1)):decodeTextureBytes(src)], {
       type: 'image/webp',
-    }),
-  )
+    })
+  img.src = URL.createObjectURL(blob)
+  if(folha)img.folha=blob                       // folha de animação: abrir pelo arquivo decodifica fora do quadro (animaFolha)
   return img
 }
 const artAdiada=Object.keys(sources).filter(id=>ARTE_ADIADA.test(id))
@@ -42,7 +41,7 @@ const arteFolga=f=>typeof requestIdleCallback==='function'?setTimeout(()=>reques
 function artePrimeiro(id){const n=artAdiada.indexOf(id);if(n>0){artAdiada.splice(n,1);artAdiada.unshift(id)}}
 function arteResto(){
   const id=artAdiada.shift();if(!id){artCompleta=true;return}
-  textures.set(id,arteImagem(sources[id]));sources[id]=''
+  textures.set(id,arteImagem(sources[id],true));sources[id]=''
   arteFolga(arteResto)
 }
 artTotal = Object.keys(sources).length - artAdiada.length
@@ -244,6 +243,8 @@ function stamp(id, x, y, w, mirror = false, stretch = 1) {
   g.drawImage(worldMip(id,img,w), x - w / 2, y - h, w, h)
   if (mirror) g.restore()
   renderedArt.add(id)
+  // O que o mapa pinta de pé vira obstáculo para a camada viva (profundidade em realm-render.js).
+  if(typeof realmBaking!=='undefined'&&realmBaking&&typeof mapaSolido==='function')mapaSolido(id,img,x,y,w,h,mirror)
   return h
 }
 function ground(x, y, w) {
@@ -282,7 +283,8 @@ function pickSprite(x, y) {
     let [a, b, w, open] = hitLabels[k]
     if (Math.abs(a - x) <= w / 2 && Math.abs(y - b) < 13) return open
   }
-  if(!world){const alvo=pickCity(x,y);if(alvo)return alvo;return nearLabel(x,y)}
+  // Prédio e lote têm a vez; o pátio só responde no chão livre dele ou no comandante.
+  if(!world){const alvo=pickCity(x,y)||patioToque(x,y);if(alvo)return alvo;return nearLabel(x,y)}
   for (let k = hitSprites.length - 1; k >= 0; k--) {
     const [, , , , , alvo, teste] = hitSprites[k]
     if (teste) { if (teste(x, y)) return alvo; continue }

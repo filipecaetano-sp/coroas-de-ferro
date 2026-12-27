@@ -1,5 +1,20 @@
 # Progresso do plano mestre
 
+## Imersão, cidade viva, som, VIP e refinamento (2026-12-27, 0.70.0, versionCode 73)
+- **VIP:** GRÁTIS de 2, 3, 4, 5, 7, 9, 11, 14, 17 e 20 min; vale para obra, estudo, treino e agora cura (treino e cura pedem ativação). Curva de pontos nova, sem rebaixar ninguém, com duas fontes gratuitas a mais. Partir lotes não
+  burla o tempo. Tela com barra, situação do que é permanente e do que pede ativação, comparação com o próximo nível e prévia dos demais.
+- **Construção automática:** menu, missão e tutorial escolhem o melhor terreno sozinhos, junto das irmãs. Terreno tocado antes tem preferência; mover por toque longo continua.
+- **Tutorial:** refeito de ponta a ponta pela tela, sem pedir terreno e sem depender dos 5 min antigos. Orientações de hospital, pátio, coleta, VIP, proteção e Academia chegam uma a uma, quando fazem sentido.
+- **Sir Aldric:** cinco fases do reinado, do castelo 1 ao 40; conselhos por acontecimento real, orientação por fase, lembranças, histórico, três graus de conversa nos ajustes e retrato que respira e pisca.
+- **Som:** motor de mistura novo (prioridade, distância, lado, teto de vozes, segundo plano) e 105 sons: coleta e recebimento próprios de cada recurso, equipamentos, estudo, obra e cura, oito espécies e chefes, tropas em três
+  tamanhos, ambiente sorteado da cidade e do mapa. A fanfarra saiu das recompensas comuns. Chuva, aves e feira de licença não confirmada foram trocadas por síntese própria.
+- **Acampamentos:** 33% a menos, com pelo menos 3 passos entre eles e longe de cidades fundadoras; 9% dos fortes, os desenhados um sobre o outro, também saíram, com troca automática para quem os possuía.
+- **Mapa:** criaturas e guardas não pisam em construções, castelos, árvores, rochas e lagos; quem passa por trás fica escondido. Passo das colunas pela velocidade real; cavalaria a passo na marcha comum.
+- **Pátio militar e comandante:** até 58 figuras pela tropa que está na cidade, na composição real; o personagem escolhido no início, de corpo inteiro, inspeciona, conversa e saúda. Toque abre o painel do exército.
+- **Cidade viva:** guardas e rondas em 3D com oito direções, colunas que saem e voltam, carroças, material das obras, macas até o hospital e conversas. **Castelo** com a porta no eixo da escadaria nos 40 níveis.
+- Regras `2026-12-30.1`. Save: `schema` 3, lotes e mapa iguais, campos novos opcionais (`SAVES.md`).
+- Testes e medições em `TESTES_0.70.0.md`. Não testado: aparelho real, áudio ouvido por alguém, multiplayer online. APK não gerado.
+
 ## Refinamento do mundo, estratégia, Academia e social (2026-12-27, 0.69.0, versionCode 72)
 - **Reino de 384×384** com as dez províncias, sedes, marcos e estradas refeitos na nova medida; pontos de coleta 12,9% mais raros por casa, sem tocar nos de nível 1. Partidas antigas migram uma vez, cada cidade para um
   lugar equivalente da mesma província.

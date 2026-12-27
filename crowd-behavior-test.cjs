@@ -38,12 +38,12 @@ for(let t=0;t<40000;t+=120){
   seen.add(a.frame);ids.add(a.id);actions.add(a.rest?'idle':a.rear?'walk_back':'walk_front')
  }
 }
-assert.equal(seen.size,16);assert.equal(ids.size,5);assert.equal(actions.size,3)
+assert.equal(seen.size,16);assert.equal(ids.size,4);assert.equal(actions.size,3)
 run('cams[0]=[99999,99999,1]')
 assert.equal(run('collect(700,false).stats.crowdCandidates'),0)
 assert.equal(run('collect(700,false).actors.length'),0)
 // Every virtual resident is addressable, including all non-rendered residents.
 run('cams[0]=[0,0,1]')
 assert.equal(run('crowdAllocation(populationRoutes,3200).flatMap(r=>Array.from({length:r.count},(_,i)=>crowdPose(r.route,r.index,i,1200,false))).length'),3200)
-console.log('Crowd: all 40 levels, 6→3200 residents, free-cell routes, all 16 pose indices & 5 roles, complete cull, render caps, frozen reduced motion OK')
+console.log('Crowd: all 40 levels, 6→3200 residents, free-cell routes, all 16 pose indices & 4 roles (guards live in patio.js), complete cull, render caps, frozen reduced motion OK')
 console.log([1,2,5,10,20,30,40].map(l=>[l,values[l-1]]))

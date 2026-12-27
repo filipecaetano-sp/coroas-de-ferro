@@ -95,6 +95,19 @@ function capitalDistrict(p){
   return u>=imperialBounds.left&&u<=imperialBounds.right&&v>=imperialBounds.top&&v<=imperialBounds.bottom
 }
 function inRealm(p){return Array.isArray(p)&&p.length===2&&p.every(n=>Number.isInteger(n)&&n>=0&&n<size)}
+// Dois acampamentos nunca ficam colados: entre vizinhos fica o de menor número sorteado pelo mapa, conta local e igual para todos.
+// Forte encostado e cidade fundadora por perto também tomam o lugar. O primeiro acampamento, do tutorial, nunca sai.
+const ACAMPA_VIZINHOS=Array.from({length:25},(_,i)=>[(i/5|0)-2,i%5-2]).filter(([a,b])=>(a||b)&&Math.abs(a)+Math.abs(b)<REINO.acampamentos.folga)
+const FORTE_VIZINHOS=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,-1]]
+function acampamentoSobra(x:number,y:number,h:number){
+  const c=REINO.acampamentos,perto=(p:number[],n:number)=>Math.abs(p[0]-x)+Math.abs(p[1]-y)<n
+  if(perto(first,c.folga)||perto(home,c.castelo)||seats.some(q=>perto(q,c.castelo)))return true
+  for(const [a,b] of ACAMPA_VIZINHOS){const v=terrainHash(x+a,y+b);if(v%31===4&&(v>>>5)<(h>>>5))return true}
+  return FORTE_VIZINHOS.some(([a,b])=>terrainHash(x+a,y+b)%31===5)
+}
+// Dois fortes na mesma casa ou na casa ao lado se desenhavam um por cima do outro: entre eles fica o de menor número. Quem já tinha
+// conquistado o que saiu recebe o forte livre mais próximo do mesmo nível (fortesSepara, em war.ts).
+const forteSobra=(x:number,y:number,h:number)=>FORTE_VIZINHOS.some(([a,b])=>{const v=terrainHash(x+a,y+b);return v%31===5&&(v>>>5)<(h>>>5)})
 function tile([x, y]: number[]) {
   if(!inRealm([x,y]))return {name:"Fronteira do reino",k:9,l:0}
   if(capitalDistrict([x,y]))return {name:same([x,y],capital)?"Capital Imperial":"Campo protetor imperial",k:6,l:5}
@@ -108,6 +121,7 @@ function tile([x, y]: number[]) {
   if (same([x,y],starterWood)) k = 0
   // Pontos de coleta mais raros que na 0.68. A conta usa outra parte do mesmo número: nada muda de lugar, alguns só deixam de existir.
   else if(k<4&&l>1&&(h>>>12)%1000<1000/REINO.pontosRareiam)k=30
+  if(k===4&&acampamentoSobra(x,y,h)||k===5&&forteSobra(x,y,h))k=30
   const marco=marcoEm(x,y)
   if(marco)return {name:marco.nome,k:7,l:1,marco}
   // Atrás de um grande marco não nasce ponto: ele ficaria escondido.
@@ -192,18 +206,28 @@ costs.forEach((c,i)=>{c[5]=UNLOCKS[i].nivel})
 // Fila com pouco tempo restante é concluída sem custo. Quais filas, quanto tempo e se o VIP precisa estar ativo: RULES.gratis.
 const FREE_SECONDS=RULES.gratis.segundosBase
 // Situação da aceleração gratuita de uma fila: pronta agora (faltam 0), quanto falta para ficar, ou não elegível. A tela e o comando usam a mesma resposta.
+// descanso: quanto do limite desta fila ainda está gasto pela conclusão grátis anterior (só treino e cura; ver RULES.gratis).
 function freeState(s,j){
   const r=j&&RULES.gratis.filas[j.kind],limite=Math.round(vipGratis(s)*(r?r.fator:1))*1000
-  const elegivel=!!r&&j.start<=s.t&&j.end>s.t&&(r.vip!=='ativo'||vipAtivo(s))
-  return {elegivel,limite,faltam:elegivel?Math.max(0,j.end-s.t-limite):null}
+  const elegivel=!!r&&j.start<=s.t&&j.end>s.t&&(r.vip!=='ativo'||vipAtivo(s)),descanso=r?.folego?Math.max(0,(s.vip?.folego?.[j.q]||0)-s.t):0
+  // O descanso diminui junto com o relógio da fila: enquanto ele dura, cada segundo de espera aproxima dois.
+  const passa=elegivel?j.end-s.t-limite:0,faltam=passa>=descanso?Math.max(0,passa):Math.max(0,Math.ceil((passa+descanso)/2))
+  return {elegivel,limite,descanso,faltam:elegivel?faltam:null}
 }
+// Registra o tempo poupado: é o que o próximo lote da mesma fila encontra já gasto.
+function freeGasta(s,j){
+  if(!RULES.gratis.filas[j.kind]?.folego||!s.vip)return
+  s.vip.folego={...(s.vip.folego||{}),[j.q]:Math.max(s.t,s.vip.folego?.[j.q]||0)+j.end-s.t}
+}
+const FREE_NOME={build:'esta obra',tech:'este estudo',train:'este treino',heal:'esta cura'}
 // Por que a conclusão grátis está ou não disponível, em palavras para o jogador.
 function freeMotivo(s,j){
   const r=j&&RULES.gratis.filas[j.kind],e=freeState(s,j),min=n=>{const m=Math.floor(n/60000),g=Math.ceil(n%60000/1000);return m?m+' min'+(g?' '+g+' s':''):g+' s'}
   if(!r)return 'Esta fila não tem conclusão grátis.'
-  if(r.vip==='ativo'&&!vipAtivo(s))return 'Com o VIP ativo, este treino termina de graça quando faltarem '+min(e.limite)+'.'
+  if(r.vip==='ativo'&&!vipAtivo(s))return 'Com o VIP ativo, '+FREE_NOME[j.kind]+' termina de graça quando faltarem '+min(e.limite)+'.'
   if(!e.elegivel)return ''
   const base=r.vip==='ativo'?'benefício do VIP ativo':vipNivel(s)?'seu nível VIP':'regra do reino'
+  if(e.faltam&&e.descanso>0)return 'Grátis em '+min(e.faltam)+': '+(j.kind==='heal'?'os curandeiros':'os instrutores')+' tomam fôlego depois da última conclusão grátis.'
   return e.faltam?'Grátis em '+min(e.faltam)+': vale quando faltarem '+min(e.limite)+' ('+base+').':'Pronto para concluir de graça ('+base+').'
 }
 function freeFinish(s,j){return freeState(s,j).faltam===0}

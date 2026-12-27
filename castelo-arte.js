@@ -8,6 +8,10 @@ const CASTELO_NOMES=[[3,'Solar abandonado'],[7,'Casa da guarda'],[10,'Mansão fo
 // Edifício principal: até que nível vale e onde o desenho começa em relação ao centro (canto superior esquerdo).
 const CASTELO_BASES=[[3,1,-182,-292],[7,4,-186,-320],[10,8,-189,-338],[15,11,-192,-387],[20,16,-195,-420],[25,21,-199,-424],[30,26,-201,-424],[35,31,-205,-414],[40,36,-199,-424]]
 // Lugares das peças: [x, y do pé, na frente do edifício?]. A ordem de pintura é a do y.
+// Eixo da entrada de cada base (portão, escada e pé da escada), medido no desenho a partir do centro. A cidade apoia o castelo de
+// modo que esse eixo caia no meio da escadaria monumental; não é o centro da imagem, que inclui as torres. O mapa não usa isto.
+const CASTELO_EIXO=[-51,-73,-78,-53,-46,-61,-57,-78,-50],ESCADARIA_X=-48
+const casteloApoioX=l=>ESCADARIA_X-CASTELO_EIXO[casteloFaixa(l)]*CASTELO_MUNDO
 const CASTELO_LUGAR={
   fundoE:[-112,-150,0],fundoD:[98,-160,0],            // atrás do salão
   torreE:[-172,-88,0],torreD:[168,-98,0],             // os dois flancos

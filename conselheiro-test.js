@@ -24,7 +24,7 @@ const ids=w=>conselhosAgora(w).map(c=>c.id)
   const w=reino(6);w.hurt=[10,0,0,0];A.ok(ids(w).includes('feridos'));w.hurt=zero();A.ok(!ids(w).includes('feridos'))
   w.r=w.r.map(()=>cap(w));A.ok(ids(w).includes('armazem'));w.r=[0,0,0,0];A.ok(!ids(w).includes('armazem')&&!ids(w).includes('obra'))
   for(let c=1;c<=MAX_LEVEL;c++){const x=reino(c);x.r=x.r.map(()=>cap(x));x.army=[200,0,0,0];x.hurt=[9,0,0,0]
-    for(const k of conselhosAgora(x)){A.ok(k.texto.length<=150,k.texto.length+': '+k.texto);A.ok(!/[{}]|undefined|NaN/.test(k.texto),k.texto);A.match(k.alvo,/^(protecao|marchas|pesquisa|mapa|treinar|lote:\d+|recolher:\d|marcha:\d+,\d+|caca:\d+,\d+|vigor|pavilhao:(invasao|chefes))$/);if(k.alvo.startsWith('lote:')){const i=+k.alvo.slice(5);A.ok(names[i]&&(x.levels[i]>0||UNLOCKS[i].nivel<=c),'conselho sobre algo bloqueado: '+names[i])}}}
+    for(const k of conselhosAgora(x)){A.ok(k.texto.length<=150,k.texto.length+': '+k.texto);A.ok(!/[{}]|undefined|NaN/.test(k.texto),k.texto);A.match(k.alvo,/^(protecao|marchas|pesquisa|mapa|treinar|lote:\d+|recolher:\d|marcha:\d+,\d+|caca:\d+,\d+|vigor|hospital|correio|perfil|alianca|busca|recursos|construcao:\d+|pavilhao:(invasao|chefes))$/);if(/^(lote|construcao):/.test(k.alvo)){const i=+k.alvo.split(':')[1];A.ok(names[i]&&(x.levels[i]>0||UNLOCKS[i].nivel<=c),'conselho sobre algo bloqueado: '+names[i])}}}
 }
 { // caçadas: só depois que abrem, com criatura vencível de verdade; a apresentação some na primeira vitória
   const w=reino(3);w.army=[400,100,60,0];A.ok(!ids(w).some(i=>['caca_estreia','vigor','chefe','invasao'].includes(i)),'caçada antes da hora')
@@ -41,4 +41,38 @@ const ids=w=>conselhosAgora(w).map(c=>c.id)
   const w=reino(6);w.story.semDicas=true;w.hurt=[9,0,0,0];A.equal(conselhoProximo(w),null);A.ok(conselhosAgora(w).length>0)
   conselhoMarcar(w,'obra');A.ok(validStory(w.story));A.ok(!validStory({...w.story,conselhos:{xyz:1}}));A.throws(()=>conselhoMarcar(w,'xyz'),/INVALID/)
 }
-console.log('Conselheiro OK: '+CONSELHOS.length+' conselhos e '+LENDAS.length+' lembranças')
+{ // acontecimentos: comenta uma vez o que já está no correio, e só isso
+  const w=reino(12);w.army=[300,200,0,0];const carta=(titulo,m)=>{w.t+=60000;w.mail.unshift({title:titulo,t:w.t,original:[100,0,0,0],a:[90,0,0,0],guard:[80,0,0,0],...m})}
+  carta('Cidade vencida',{battle:{win:true}});A.ok(ids(w).includes('vitoria'));w.t+=1000;conselhoMarcar(w,'vitoria');A.ok(!ids(w).includes('vitoria'),'a mesma vitória não volta')
+  carta('Ataque repelido',{a:[40,0,0,0]});A.ok(ids(w).includes('derrota')&&!ids(w).includes('vitoria'));A.match(conselhosAgora(w).find(k=>k.id==='derrota').alvo,/^correio$/)
+  carta('Ataque repelido',{a:[95,0,0,0]});w.t+=1000;conselhoMarcar(w,'derrota');A.ok(!ids(w).includes('derrota'),'baixa pequena não é derrota significativa')
+  carta('Cidade saqueada',{defending:true});let k=conselhosAgora(w).find(k=>k.id==='atacados');A.equal(k.rosto,'preocupada')
+  carta('Defesa vitoriosa',{defending:true});k=conselhosAgora(w).find(k=>k.id==='atacados');A.equal(k.rosto,'satisfeita')
+  w.t+=CONSELHO_RITMO.eventoMs+1;A.ok(!ids(w).some(i=>['atacados','vitoria','derrota'].includes(i)),'notícia velha')
+}
+{ // hospital perto do limite, estudo e castelo marcantes
+  const w=reino(10),cama=beds(w);w.hurt=[Math.ceil(cama*.8),0,0,0];A.ok(ids(w).includes('leitos'));w.hurt=[Math.floor(cama*.5),0,0,0];A.ok(!ids(w).includes('leitos'))
+  w.t+=1000;w.tech[3]=1;conselhoMarco(w,'estudo',3);A.ok(ids(w).includes('estudo_feito'));A.match(conselhosAgora(w).find(k=>k.id==='estudo_feito').texto,/nível 1|terminaram/)
+  w.t+=1000;conselhoMarcar(w,'estudo_feito');A.ok(!ids(w).includes('estudo_feito'));w.tech[3]=2;conselhoMarco(w,'estudo',3);A.ok(!ids(w).includes('estudo_feito'),'só estudos marcantes')
+  for(const n of Object.keys(CONSELHO_CASTELO).map(Number)){const x=reino(n);x.t+=1000;conselhoMarco(x,'castelo',0);const f=conselhosAgora(x).find(k=>k.id==='castelo_novo');A.ok(f&&f.texto.length<=150,n+': '+f?.texto.length);A.ok(!/[{}]/.test(f.texto));A.ok(validStory(x.story))}
+  const y=reino(12);conselhoMarco(y,'castelo',0);A.equal(y.story.marcos,undefined,'nível comum não vira marco')
+}
+{ // recurso em falta: diz qual e quanto, e aponta a produção quando a espera é longa
+  const w=reino(9);w.r=[0,0,0,0];A.ok(ids(w).includes('falta')||ids(w).includes('producao'));w.r=w.r.map(()=>cap(w));A.ok(!ids(w).includes('falta')&&!ids(w).includes('producao'))
+}
+{ // cinco fases cobrindo 1 a 40, com o que dizer em todas e sem fala longa
+  A.deepEqual([REINADO_FASES[0].de,REINADO_FASES.at(-1).ate],[1,MAX_LEVEL]);REINADO_FASES.forEach((f,i)=>{if(i)A.equal(f.de,REINADO_FASES[i-1].ate+1);A.ok(ORIENTACOES.filter(o=>o.de<=f.ate&&o.ate>=f.de).length>=5,f.nome)})
+  A.ok(ORIENTACOES.every(o=>o.texto.length<=150),ORIENTACOES.filter(o=>o.texto.length>150).map(o=>o.id+':'+o.texto.length).join());A.equal(new Set([...CONSELHOS,...ORIENTACOES,...LENDAS].map(x=>x.id)).size,CONSELHOS.length+ORIENTACOES.length+LENDAS.length)
+  const w=reino(34);w.levels=w.levels.map(()=>34);const v=[];for(let d=0;d<4*24*6;d++){const c=conselhoProximo(w);if(c){v.push(c.id);conselhoMarcar(w,c.id)}w.t+=600000}
+  A.ok(v.filter(i=>i.startsWith('o_')).length>=4,'ensina na fase imperial: '+v);A.ok(v.some(i=>i.startsWith('l_')));A.equal(new Set(v.filter(i=>/^[ol]_/.test(i))).size,v.filter(i=>/^[ol]_/.test(i)).length)
+}
+{ // reduzir: só o essencial; histórico recente escrito pelo motor, curto e válido
+  const w=reino(12);w.r=w.r.map(()=>cap(w));w.army=[200,0,0,0];storyOrder(w,{op:'dicas',n:1});A.ok(validStory(w.story));let c=conselhoProximo(w);A.equal(c,null,'nada essencial agora')
+  w.hurt=[beds(w),0,0,0];c=conselhoProximo(w);A.equal(c.id,'leitos');storyOrder(w,{op:'dicas',n:0});A.equal(conselhoProximo(w),null);storyOrder(w,{op:'dicas',n:2});A.ok(!w.story.semDicas&&!w.story.soEssencial);A.throws(()=>storyOrder(w,{op:'dicas',n:7}),/INVALID/)
+  for(const x of [...ORIENTACOES,...LENDAS].slice(0,12)){w.t+=1000;conselhoMarcar(w,x.id)}
+  A.equal(w.story.historico.length,CONSELHO_RITMO.historico);A.ok(validStory(w.story)&&w.story.historico.every((h,i,a)=>!i||h.t<=a[i-1].t));A.ok(!validStory({...w.story,historico:[{id:'xyz',t:1,x:''}]})&&!validStory({...w.story,marcos:{outro:[1,1]}}))
+}
+{ // a fala muda de um dia para o outro para o mesmo assunto
+  const w=reino(8);w.hurt=[9,0,0,0];w.army=[300,0,0,0];const t=new Set();for(let d=0;d<3;d++){t.add(conselhosAgora(w).find(k=>k.id==='feridos').texto);w.t+=86400000}A.equal(t.size,3)
+}
+console.log('Conselheiro OK: '+CONSELHOS.length+' conselhos, '+ORIENTACOES.length+' orientações por fase e '+LENDAS.length+' lembranças')

@@ -13,6 +13,7 @@ Nada foi excluído. "Obsoleto" é indicação para uma limpeza futura, com aprov
 
 ## Fontes de arte e som (não entram no jogo; guardar)
 - `assets/unidades/*.py` e `assets/criaturas/{rig,esqueletos,montar}.py` geram as folhas de `frames/` (0.68.0); exigem `requirements-arte.txt`. `ferramentas/arte-vip.py` e `ferramentas/icone-chat.py`: emblemas e medalhão do chat. `ferramentas/arte-academia.py` (0.69.0): os 33 emblemas novos da Academia. `assets/covis/fogueiras.py` (0.69.0) tirou a chama solta
+- `assets/cidade/trecho.py` (0.70.0): refaz só um trecho da pintura da cidade e os ladrilhos tocados; `ferramentas/arte-piscar.py`: pálpebras de Sir Aldric; `ferramentas/medir-lotes.js`: mede se picar treino e cura burla o GRÁTIS.
   da pintura dos acampamentos; já foi aplicado, não rodar de novo sobre as imagens prontas.
 - `assets/cacadas/frames` e `assets/castelo/frames` entram no pacote. `ferramentas/arte-cacadas.py` e `ferramentas/icones-cacadas.py` refazem os primeiros a partir do pacote de arte recebido na 0.67.0 (fora do
   repositório); as peças do castelo foram separadas à mão a partir das 40 pinturas e não têm roteiro de refação versionado.

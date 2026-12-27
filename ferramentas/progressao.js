@@ -66,7 +66,9 @@ const acelera=(j,tipos)=>{for(const id of tipos){
   const v=itemsById[id].amount*1000
   while(j.end-w.t>freeState(w,j).limite&&itemCount(w,id)&&(j.end-w.t)>=v*.8){const antes=j.end;if(!faz(id==='speed30'?'boost':'useItem',id==='speed30'?{i:j.id}:{item:id,n:1,i:j.id}))break;conta.acelerado+=antes-Math.max(w.t,j.end);if(!w.jobs.includes(j))return}
 }}
-const conclui=()=>{for(const j of w.jobs.slice())if(freeFinish(w,j)&&faz('finish',{i:j.id}))conta.gratis++}
+// Tempo poupado pelo GRÁTIS, por tipo de fila, em milissegundos.
+const poupado={build:0,tech:0,train:0,heal:0}
+const conclui=()=>{for(const j of w.jobs.slice()){const resta=j.end-w.t;if(freeFinish(w,j)&&faz('finish',{i:j.id})){conta.gratis++;if(j.kind in poupado)poupado[j.kind]+=Math.max(0,resta)}}}
 // ---------- decisões ----------
 const rota=()=>nextInvestment(w,0)
 const cabe=(c,reserva=zero())=>c.every((v,k)=>!v||v<=w.r[k]-reserva[k])
@@ -225,7 +227,7 @@ const pontos=[],ficha=d=>{
   const prod=[0,1,2,3].map(k=>Math.round(rate(w,k))),cp=w.bots.map(b=>b.levels[0]).sort((a,b)=>a-b)
   return {dia:d,gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
     vip:vipNivel(w)+(vipAtivo(w)?'':' (parado)'),luta:structuredClone(luta),mortos:sum(w.dead),mochilaRecursos:itemCatalog.filter(i=>i.kind==='resource').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0),aceleradorHoras:+(itemCatalog.filter(i=>i.kind==='speed').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0)/3600).toFixed(1),
-    caca:cc?{vitorias:cacaTotal(w),abates:cc.abates,vigor:conta.pocoes||0,troféus:Object.fromEntries(CACA_TROFEUS.map(k=>[k,itemCount(w,k)])),mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos}:{mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos},...structuredClone(conta),mortos:sum(w.dead),acelerado:+(conta.acelerado/H).toFixed(1),ocioso:Math.round(100-conta.obrando/Math.max(1,conta.filas)*100),rivais:cp[0]+'/'+cp[6]+'/'+cp[11],fluxo:structuredClone(fluxo)}
+    caca:cc?{vitorias:cacaTotal(w),abates:cc.abates,vigor:conta.pocoes||0,troféus:Object.fromEntries(CACA_TROFEUS.map(k=>[k,itemCount(w,k)])),mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos}:{mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos},poupadoHoras:Object.fromEntries(Object.entries(poupado).map(([k,v])=>[k,+(v/H).toFixed(1)])),feridosAgora:sum(w.hurt),...structuredClone(conta),mortos:sum(w.dead),acelerado:+(conta.acelerado/H).toFixed(1),ocioso:Math.round(100-conta.obrando/Math.max(1,conta.filas)*100),rivais:cp[0]+'/'+cp[6]+'/'+cp[11],fluxo:structuredClone(fluxo)}
 }
 // Marca exata: o reino é medido 24 h x dia depois do início, sem esperar a visita seguinte.
 let m=0

@@ -15,7 +15,11 @@ const STORY={
     {rosto:'determinada',plano:'castelo',texto:'Hoje começa o seu reinado, {meu senhor|minha senhora}. {reino} espera por {nome}.'},
   ],
   cerimonia:{rosto:'comemorativa',texto:'Quando chegamos aqui havia cinza e silêncio. Hoje há pão, muro e guarda. {Meu senhor|Minha senhora}, o vale já sabe de quem é esta casa.'},
-  retorno:{rosto:'satisfeita',texto:'Que bom ver {o senhor|a senhora} de volta. Enquanto esteve fora:'},
+  // Saudação na volta: conforme o que houve e o tempo longe. Dentro de cada grupo, muda de um dia para o outro.
+  retorno:{rosto:'satisfeita',texto:'Que bom ver {o senhor|a senhora} de volta. Enquanto esteve fora:',
+    ataque:['Ainda bem que voltou, {meu senhor|minha senhora}. Tivemos visita armada. Isto é o que apurei:','Segurei o que pude na sua ausência. Houve combate às nossas portas:'],
+    curta:['Que bom ver {o senhor|a senhora} de volta. Enquanto esteve fora:','Mantive as contas em dia. Eis o que aconteceu:','O reino não dormiu. Veja o que avançou:'],
+    longa:['Faz dias que a sua cadeira está vazia, {meu senhor|minha senhora}. Guardei tudo anotado:','Acendemos o fogo do salão todas as noites, à sua espera. Eis o que houve:']},
   // "História da Coroa": opcional, aberta pelo Livro do reinado.
   prologo:[
     {arte:'prologo_1',titulo:'A noite em que a Coroa se partiu',texto:'Eu estava de guarda quando o velho rei morreu sem herdeiro. A Coroa de Ferro rachou sobre o peito dele, e ninguém ousou recolher os pedaços.'},
@@ -85,10 +89,14 @@ const STORY={
     {id:'dica_correio',rosto:'satisfeita',texto:'Chegaram cartas com presentes. O que vier por elas só é seu depois de receber.',alvo:'correio',acao:'Abrir correio',ajuda:'inventario'},
     {id:'dica_cronica',rosto:'comemorativa',texto:'Mais um capítulo do seu reinado está completo. Há prêmio à sua espera.',alvo:'cronica',acao:'Ver capítulo',ajuda:'missoes'},
     {id:'dica_hospital',rosto:'preocupada',texto:'Temos feridos e nenhum leito. Com um hospital, eles voltam à tropa em vez de definhar.',alvo:'lote:3',acao:'Ver hospital',ajuda:'tropas'},
-    {id:'dica_curar',rosto:'preocupada',texto:'Há feridos no hospital. A cura custa pouco e devolve soldados já treinados.',alvo:'lote:3',acao:'Curar',ajuda:'tropas'},
+    {id:'dica_curar',rosto:'preocupada',texto:'Há feridos no hospital. A cura custa pouco e devolve soldados já treinados.',alvo:'hospital',acao:'Curar',ajuda:'tropas'},
     {id:'dica_mochila',rosto:'neutra',texto:'O que você recebe fica na mochila até ser usado. Guarde as acelerações longas para obras longas.',alvo:'mochila',acao:'Abrir mochila',ajuda:'inventario'},
     {id:'dica_acelerar',rosto:'neutra',texto:'Esta obra vai demorar. Uma aceleração da mochila encurta a espera.',alvo:'acelerar',acao:'Ver obra',ajuda:'aceleracao'},
     {id:'dica_vip',rosto:'satisfeita',texto:'O seu prestígio abre portas: há um presente VIP por dia, sem custo.',alvo:'vip',acao:'Ver VIP',ajuda:'aceleracao'},
+    {id:'dica_patio',rosto:'solene',texto:'A tropa que fica na cidade entra em forma no pátio das armas. Toque nela para ver quem está pronto, quem marcha e quem se cura.',alvo:'patio',acao:'Ver pátio',ajuda:'tropas'},
+    {id:'dica_coleta',rosto:'neutra',texto:'O que falta no armazém costuma sobrar no mapa. Mande uma coluna a um ponto de coleta; ela colhe e volta sozinha.',alvo:'mapa',acao:'Abrir mapa',ajuda:'recursos'},
+    {id:'dica_vip_filas',rosto:'satisfeita',texto:'Com o VIP ativo, treino e cura que faltem pouco também terminam sem custo, como as obras. Quanto maior o nível, maior esse tempo.',alvo:'vip',acao:'Ver VIP',ajuda:'aceleracao'},
+    {id:'dica_protecao',rosto:'determinada',texto:'Reino novo não pode ser saqueado antes do castelo '+RULES.protecao.casteloMinimo+'. Use esse tempo para erguer muro, hospital e tropa.',alvo:'protecao',acao:'Ver proteção',ajuda:'protecao'},
     {id:'dica_pesquisa',rosto:'determinada',texto:'A Academia está de portas abertas. Um estudo por vez, e cada um vale para sempre.',alvo:'pesquisa',acao:'Pesquisar',ajuda:'pesquisa'},
     {id:'dica_arvore',rosto:'satisfeita',texto:'Os estudos se ramificam em seis árvores. Quem escolhe um caminho chega mais longe do que quem prova de tudo.',alvo:'academia',acao:'Ver as árvores',ajuda:'pesquisa'},
     {id:'dica_marcha',rosto:'neutra',texto:'Nossa tropa está na estrada. No mapa, toque nela: dá para apressar, reforçar ou mandar voltar de onde estiver.',alvo:'marchas',acao:'Ver marchas',ajuda:'marchas'},
@@ -169,6 +177,10 @@ const STORY_DICA:Record<string,(s:any)=>any>={
   dica_mochila:s=>Object.keys(s.inventory||{}).length>0,
   dica_acelerar:s=>storyPrecisaAcelerar(s)&&itemCatalog.some((d:any)=>d.kind==='speed'&&itemCount(s,d.id)>0),
   dica_vip:s=>s.vip&&vipView(s).diarioDisponivel,
+  dica_patio:s=>s.levels[0]>=2&&sum(s.army)>=20,
+  dica_coleta:s=>s.levels[0]>=3&&sum(s.army)>=20&&s.region.dispatches<3&&!s.jobs.some((j:any)=>j.p),
+  dica_vip_filas:s=>s.vip&&vipAtivo(s)&&s.levels[0]>=2&&s.jobs.some((j:any)=>j.kind==='train'||j.kind==='heal'),
+  dica_protecao:s=>s.levels[0]>=3&&s.levels[0]<PVP.casteloMinimo,
   dica_pesquisa:s=>s.levels[8]>0&&!sum(s.tech)&&!s.jobs.some((j:any)=>j.kind==='tech'),
   dica_arvore:s=>s.levels[8]>=3&&sum(s.tech)>=3,
   dica_marcha:s=>s.levels[0]>=3&&s.region.dispatches>=2&&s.jobs.some((j:any)=>j.p&&j.kind==='out'&&j.end-s.t>20000),
@@ -199,7 +211,8 @@ function storyMigrate(s:any){
 function validStory(x:any){
   const textos=(a:any)=>Array.isArray(a)&&a.every(v=>typeof v==='string')&&new Set(a).size===a.length
   return !!x&&x.versao===STORY_VERSAO&&typeof x.prologo==='boolean'&&STORY_ESTADOS.includes(x.tutorial)&&typeof x.premio==='boolean'&&textos(x.feitos)&&textos(x.capitulos)&&
-    (x.pacote===undefined||typeof x.pacote==='boolean')&&(x.semDicas===undefined||typeof x.semDicas==='boolean')&&(x.conselhos===undefined||validConselhos(x.conselhos))
+    (x.pacote===undefined||typeof x.pacote==='boolean')&&(x.semDicas===undefined||typeof x.semDicas==='boolean')&&(x.soEssencial===undefined||typeof x.soEssencial==='boolean')&&
+    (x.conselhos===undefined||validConselhos(x.conselhos))&&(x.marcos===undefined||validConselhoMarcos(x.marcos))&&(x.historico===undefined||validHistorico(x.historico))
 }
 const storyDone=(s:any,feitos:string[],id:string)=>feitos.includes(id)||!!STORY_FEITO[id]?.(s)
 function storyMark(s:any,id:string){if(s.story&&!s.story.feitos.includes(id))s.story.feitos.push(id)}
@@ -293,9 +306,9 @@ function storyLivro(s:any){
 function storyView(s:any){
   const x=s.story||storyFrom(s)
   const passo=storyIndice(s,x)
-  const dica=x.tutorial==='ativo'||x.semDicas?null:STORY.dicas.find(d=>!x.feitos.includes(d.id)&&STORY_DICA[d.id](s))?.id||null
+  const dica=x.tutorial==='ativo'||x.semDicas||x.soEssencial?null:STORY.dicas.find(d=>!x.feitos.includes(d.id)&&STORY_DICA[d.id](s))?.id||null
   return {
-    dica,dicas:!x.semDicas,
+    dica,dicas:!x.semDicas,conselhos:x.semDicas?0:x.soEssencial?1:2,
     prologo:x.prologo,tutorial:x.tutorial,passo,
     premioDisponivel:passo<0&&!x.premio,
     premio:{itens:{...RULES.boasVindas} as Record<string,number>},
@@ -317,7 +330,7 @@ function storyGrant(s:any,premio:any,causa:string){
   s.boost=Math.min(itemLimit,s.boost+premio.acelerador)
   credit(s,premio.recursos.slice(),causa)
 }
-function storyOrder(s:any,{op,id}:any){
+function storyOrder(s:any,{op,id,n}:any){
   const x=s.story
   check(x,'REQUIREMENT')
   if(op==='prologo')x.prologo=true
@@ -326,7 +339,8 @@ function storyOrder(s:any,{op,id}:any){
     storyMark(s,id)
   }
   else if(op==='conselho')conselhoMarcar(s,id)
-  else if(op==='dicas'){if(x.semDicas)delete x.semDicas;else x.semDicas=true}
+  // Conselhos espontâneos: 2 todos, 1 só os essenciais, 0 nenhum.
+  else if(op==='dicas'){if(n===undefined)n=x.semDicas?2:0;check([0,1,2].includes(n),'INVALID');delete x.semDicas;delete x.soEssencial;if(n===0)x.semDicas=true;if(n===1)x.soEssencial=true}
   else if(op==='pular'){if(x.tutorial==='ativo'){x.tutorial='pulado';x.premio=true;vipConceder(s)}}
   else if(op==='retomar'){if(x.tutorial==='pulado')x.tutorial='ativo'}
   else if(op==='premio'){
