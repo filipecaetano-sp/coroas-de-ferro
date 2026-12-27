@@ -55,7 +55,9 @@ A.equal(tratar(pioneerWorld(T0),'{senhor|senhora|soberania}'),'soberania')
 const numeros=x=>JSON.stringify([x.r,x.army,x.levels,[0,1,2,3].map(k=>rate(x,k)),power(x),marchSize(x),plan(x,1),x.boost,x.inventory])
 const n0=numeros(w)
 for(const e of PERFIL.estilos){ok(w,{op:'editar',estilo:e.id});A.ok(jornadaView(w).find(c=>c.id==='opcionais').itens.some(i=>i.detalhe.includes(e.nome)))}
-for(const r of PERFIL.retratos)ok(w,{op:'editar',retrato:r.id})
+for(const r of PERFIL.retratos.filter(r=>!r.req))ok(w,{op:'editar',retrato:r.id})
+// 0.71: os quatro elmos vêm da Loja Real e continuam trancados para quem não tem
+A.equal(PERFIL.retratos.filter(r=>r.req).length,4);for(const r of PERFIL.retratos.filter(r=>r.req))erro(w,{op:'editar',retrato:r.id},'LOCKED_ITEM')
 for(const s of PERFIL.simbolos.filter(x=>!x.req))ok(w,{op:'editar',brasao:{simbolo:s.id}})
 for(const [k,g] of Object.entries({forma:'formas',divisao:'divisoes',estandarte:'estandartes'}))for(const x of PERFIL[g])ok(w,{op:'editar',brasao:{[k]:x.id}})
 A.equal(numeros(w),n0,'aparência não altera números')

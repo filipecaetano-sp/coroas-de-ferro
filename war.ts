@@ -127,6 +127,8 @@ function fichaPessoal(s){
   // VIP: registro novo para quem não tem, conversão do antigo (0.64.0) e pacote único de quem já passou do tutorial.
   vipMigrar(s)
   if(s.vip===undefined&&s.story)vipIniciar(s)
+  // Carteira da Moeda Real (0.71.0): abre vazia; conquistas já alcançadas podem ser resgatadas, eventos contam daqui em diante.
+  if(s.carteira===undefined&&s.perfil&&s.region&&Array.isArray(s.tech))carteiraIniciar(s)
   if(s.vip&&!s.vip.pacote&&s.story&&(s.story.tutorial!=='ativo'||s.story.premio))vipConceder(s)
 }
 // 0.70: fortes colados foram separados no mapa. Quem possuía o que saiu fica com o forte livre mais próximo do mesmo nível, com a mesma

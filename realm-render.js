@@ -235,7 +235,8 @@ function realmQuadro(t,start,bakesAntes,switched){
   // Criaturas, covis e castelos continuam vivos durante o arraste; água e copas esperam o gesto acabar.
   const natureza=!low&&settled&&z>=.18&&visibleNature.length>0,vivos=!!realmCache?.criaturas.length,castelos=!!realmCache?.castelos.length
   const foco=typeof buscaFoco!=='undefined'&&!!buscaFoco;if(!hasConvoys)marchasDoQuadro=[]
-  const animated=natureza||hasConvoys||vivos||castelos||foco
+  const prova=visualAtivo()   // prévia da loja, ou chegada ainda tocando depois que a marcha acabou
+  const animated=natureza||hasConvoys||vivos||castelos||foco||prova
   // Com a câmera em movimento a camada viva sai em todo quadro quando o aparelho dá conta; senão, mais espaçada, e entre um
   // desenho e outro ela acompanha o gesto pela mesma câmera do chão.
   const interval=settled?realmParado():realmVivoMs<4?0:Math.min(110,Math.max(34,realmVivoMs*4))
@@ -250,11 +251,11 @@ function realmQuadro(t,start,bakesAntes,switched){
     const inicio=performance.now();animaConta.figuras=animaConta.efeitos=mapaRecortes=0
     if(natureza)kingdomNatureMotion()
     const nivel=ANIMA_NIVEIS[animaNivel()]
-    if(hasConvoys)marchasLinhas()
+    if(hasConvoys||prova)marchasLinhas()
     if(foco)buscaDestaque()
     if(castelos)castelosVivos(t,realmCache.castelos,{n:nivel.tropas,fx:nivel.efeitos})
     if(vivos)criaturasVivas(t,realmCache.criaturas,{n:nivel.bichos,fx:nivel.efeitos})
-    if(hasConvoys)convoys()
+    if(hasConvoys||prova)convoys()
     const gasto=performance.now()-inicio;realmVivoMs+=(gasto-realmVivoMs)*.1;animaRitmo(t,gasto);animaLimpa()
     realmVivoCam=[cx,cy,z];if(cv.style.transform)cv.style.transform=''
     g.restore();realmDynamicAt=t;realmOverlayDirty=false;realmOverlayVisible=animated;realmMetrics.overlayFrames++

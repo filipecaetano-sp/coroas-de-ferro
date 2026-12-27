@@ -46,7 +46,7 @@ function brilhoLuz(g,x,y,r,cor,a){
 // Aura por trás: luz quente e raios lentos.
 function brilhoAura(g,id,t,x,y,w,h,forca=1){
   const n=BRILHO_ARTE[id],G=BRILHO_GRAU[n],cx=x+w/2,cy=y+h*.52;if(!G.aura||w<=30)return
-  g.save();brilhoLuz(g,cx,cy,w*.92,n>5?'255,198,92':'255,212,130',(.34+.08*Math.sin(t/1400))*G.aura*forca)
+  g.save();brilhoLuz(g,cx,cy,w*.92,BRILHO_TEMA[id]?.[1]||(n>5?'255,198,92':'255,212,130'),(.34+.08*Math.sin(t/1400))*G.aura*forca)
   g.translate(cx,cy);g.rotate(t/16000)
   const raios=n>5?16:12,R=w*.86
   for(let i=0;i<raios;i++){
@@ -58,9 +58,9 @@ function brilhoAura(g,id,t,x,y,w,h,forca=1){
 // Desenha o brilho de uma arte na caixa (x,y,w,h) da tela. t em ms; forca reduz tudo (cerimônia, entrada).
 function brilhoPinta(g,id,t,x,y,w,h,sem=0,forca=1,cena=false){
   const n=BRILHO_ARTE[id];if(n===undefined||w<8)return
-  const G=BRILHO_GRAU[n],im=textures.get(id),pedras=BRILHO_PEDRAS[id]||[],vip=id.startsWith('vip_'),cx=x+w/2,cy=y+h*.52
+  const G=BRILHO_GRAU[n],T=BRILHO_TEMA[id],im=textures.get(id),pedras=BRILHO_PEDRAS[id]||[],vip=id.startsWith('vip_'),cx=x+w/2,cy=y+h*.52
   // A aura fica atrás: o próprio desenho recorta a frente.
-  if(G.aura&&w>30&&!cena){brilhoAura(g,id,t,x,y,w,h,forca);g.save();g.globalCompositeOperation='destination-out';g.drawImage(im,x,y,w,h);g.restore()}
+  if(G.aura&&w>30&&!cena){brilhoAura(g,id,t,x,y,w,h,forca);g.save();g.globalCompositeOperation='destination-out';g.drawImage(im,x,y,w,h);if(id.startsWith('moldura_'))g.fillRect(x+w*.17,y+h*.17,w*.66,h*.66);g.restore()}
   // Coroa viva: respira presa ao aro, sem abrir fresta.
   if(G.coroa&&w>40){const c=.285,e=1+.022*(1+Math.sin(t/1100))*forca,W=im.naturalWidth,H=im.naturalHeight;g.drawImage(im,0,0,W,H*c,cx-w*e/2,y+h*c-h*c*e,w*e,h*c*e)}
   // Reflexo que corre pelo metal, inclinado; os graus altos têm um segundo fio de luz logo atrás.
@@ -80,7 +80,7 @@ function brilhoPinta(g,id,t,x,y,w,h,sem=0,forca=1,cena=false){
   // Louros: a luz sobe folha a folha, dos dois lados.
   if(G.louro&&vip&&w>34){const f=((t+sem*900)%2600)/1700;if(f<1)for(const l of [-1,1])for(let i=0;i<3;i++){const u=f-i*.07;if(u<0)continue;const a=2.62-u*1.72,X=cx+l*Math.sin(a)*w*.44,Y=y+h*.60-Math.cos(a)*h*.30;brilhoLuz(g,X,Y,w*.10,'255,238,170',(.62-i*.17)*Math.sin(u*Math.PI)*forca)}}
   // Partículas nobres que sobem em volta.
-  if(G.ouro&&w>44)for(let i=0;i<G.ouro;i++){const per=3200+i*370,f=((t+i*811+sem*300)%per)/per,a=i*2.399,X=cx+(i%2?1:-1)*w*(.45+.13*Math.abs(Math.sin(i*5))+.03*Math.sin(f*7+a)),Y=y+h*(1.02-f*1.0);brilhoEstrela(g,X,Y,w*(.018+.012*(i%3))*Math.sin(f*3.1416)*1.6,'255,228,150',Math.sin(f*3.1416)*.95*forca)}
+  if(G.ouro&&w>44)for(let i=0;i<G.ouro;i++){const per=3200+i*370,f=((t+i*811+sem*300)%per)/per,a=i*2.399,X=cx+(i%2?1:-1)*w*(.45+.13*Math.abs(Math.sin(i*5))+.03*Math.sin(f*7+a)),Y=y+h*(T?.[2]?.02+f*1.0:1.02-f*1.0);brilhoEstrela(g,X,Y,w*(.018+.012*(i%3))*Math.sin(f*3.1416)*1.6,T?.[0]||'255,228,150',Math.sin(f*3.1416)*.95*forca)}
   g.restore()
 }
 // ---------- quem está na tela ----------

@@ -4,7 +4,7 @@ let adminView=null,adminTarget=0,adminOperation='resource',adminExpiryTimer,admi
 const adminOps=[
   ['resource','Recursos'],['item','Itens do inventário'],['troops','Tropas'],
   ['building','Construções · nível'],['research','Pesquisas · nível'],['xp','Experiência de comandante'],
-  ['shield','Proteção · horas'],['complete','Concluir filas internas'],['repair','Reparar muro'],['heal','Recuperar feridos']
+  ['shield','Proteção · horas'],['complete','Concluir filas internas'],['repair','Reparar muro'],['heal','Recuperar feridos'],['moedas','Moedas Reais de teste']
 ]
 async function ownerAccess(){
   if(window.testServer&&!gateway.ownerEligible)return toast('Acesso indisponível')
@@ -55,7 +55,7 @@ function adminPanel(){
     adminOperation==='building'?names.map((v,i)=>[i,v+' · Nv. '+p.levels[i]]):
     adminOperation==='research'?research.map((v,i)=>[i,v+' · Nv. '+p.tech[i]]):
     adminOperation==='xp'?officers.map((v,i)=>[i,v+' · '+p.xp[i]+' XP']):[]
-  const isDelta=['resource','item','troops','xp'].includes(adminOperation)
+  const isDelta=['resource','item','troops','xp','moedas'].includes(adminOperation)
   const withValue=isDelta||['shield','building','research'].includes(adminOperation)
   let min=isDelta?-100000:adminOperation==='building'?1:0,max=isDelta?100000:adminOperation==='shield'?72:MAX_LEVEL
   if(['xp','item'].includes(adminOperation)){min=-10000;max=10000}
@@ -84,10 +84,11 @@ function adminPanel(){
     '<p class="adminNotice">As construções e pesquisas respeitam o nível máximo e lotes válidos. Tropas concedidas para testes podem exceder o limite normal.</p>'+
     go('Aplicar alteração','adminSubmit()')
   if(adminTab==='map')body=window.testServer?'<p>O teste visual de novos castelos está disponível no modo offline.</p>':adminMapPanel()
+  if(adminTab==='loja')body=adminLojaPainel()
   if(adminTab==='audit')body='<h3>Histórico recente</h3><div class="adminAudit">'+(adminView.audit.length?adminView.audit.map(x=>'<p><small>'+new Date(x.t).toLocaleString('pt-BR')+' · '+esc(adminView.players.find(p=>p.id===x.target)?.name||x.target)+'</small><b>'+esc(x.detail)+'</b></p>').join(''):'<small>Nenhuma ação registrada.</small>')+'</div>'
   return ['Área do desenvolvedor',
     '<div class="adminTop"><div>'+portrait('item_royal','adminCrown')+'<b>Filipe</b><small>'+(window.testServer?'Servidor de teste · sessão privada':'Desenvolvimento offline · acesso direto')+'</small></div>'+(window.testServer?btn('Bloquear','ownerLock()'):btn('Atualizar','refreshAdmin()'))+'</div>'+
-    '<div class="invTabs adminTabs">'+tab('overview','Visão geral')+tab('edit','Editar')+tab('map','Mapa')+tab('audit','Histórico')+'</div>'+
+    '<div class="invTabs adminTabs">'+tab('overview','Visão geral')+tab('edit','Editar')+tab('map','Mapa')+(window.testServer?btn('Loja','adminLojaAbrir()',adminTab==='loja'?'invTab active':'invTab'):'')+tab('audit','Histórico')+'</div>'+
     '<div id="adminForm">'+body+'</div>' 
   ]
 }
@@ -171,3 +172,28 @@ function devCastleInfo(p){
   const c=previewCastles()[i],road=syncCastleRoads().find(f=>same(f.castle,p))
   show(()=>['Castelo de teste',portrait(castle(c.level),'loot')+'<p>Castelo nível '+c.level+' · '+p.join(' · ')+'</p><p>'+(road?'Rua conectada à rede do reino.':'Não há conexão disponível para este terreno.')+'</p><small>Este castelo é apenas um teste visual, sem jogador ou combate.</small>'+go('Área do desenvolvedor',"adminTab='map';ownerAccess()")+btn('Remover castelo','adminRemoveCastle('+i+');closeAll()')])
 }
+// ---------- pedidos e livro da Loja Real (só no servidor) ----------
+let adminLoja=null,adminLivro=null
+async function adminLojaAbrir(){
+  if(!gateway.adminAllowed())return ownerLock(true)
+  adminTab='loja';adminLivro=null;try{adminLoja=await gateway.pedir('/admin/loja')}catch{adminLoja={error:'OFFLINE'}}
+  render()
+}
+const adminConta=i=>esc(adminView.players.find(p=>p.id===i)?.name||'conta '+i)
+function adminLojaPainel(){
+  const a=adminLoja;if(!a)return '<p>Carregando…</p>';if(a.error)return '<p class="erro">Não foi possível ler os pedidos.</p>'
+  const c=a.conciliacao,q=o=>new Date(o).toLocaleString('pt-BR')
+  return '<h3>Pedidos de Pacotes Reais</h3><p class="adminNotice">Ambiente: '+esc(a.ambiente)+' · vendas '+(a.ligado?'ligadas, com provedor simulado':'desligadas')+'. Nenhuma cobrança real existe neste servidor.</p>'+
+    '<div class="adminStats">'+['entregue','pago','estornado'].map(e=>'<div><small>'+e[0].toUpperCase()+e.slice(1)+'</small><b>'+a.totais[e].n+'</b><small>'+lojaReais(a.totais[e].centavos)+'</small></div>').join('')+'</div>'+
+    '<h3>Conciliação</h3>'+(c.problemas.length?'<ul class="lj-regras">'+c.problemas.map(p=>'<li class="erro">'+esc(p.tipo)+(p.pedido?' · '+esc(p.pedido):'')+' · '+adminConta(p.conta)+'</li>').join('')+'</ul>':'<p>Pedidos, livro e saldos conferem.</p>')+btn('Conciliar agora','adminLojaConciliar()')+
+    '<h3>Últimos pedidos</h3>'+(a.pedidos.length?'<ul class="lj-livro">'+a.pedidos.slice(0,20).map(o=>'<li><span><b>'+esc(lojaPacote(o.pacote)?.nome||o.pacote)+' · '+adminConta(o.actor)+'</b><small>'+q(o.criado)+' · '+esc(o.estado)+'</small><small>'+esc(o.id)+'</small></span><strong>'+lojaReais(o.centavos)+(['entregue','pago'].includes(o.estado)?'<button type="button" class="peca lj-devolve" onclick="adminLojaReembolsar(\''+esc(o.id)+'\')">Reembolsar</button>':'')+'</strong></li>').join('')+'</ul>':'<p>Nenhum pedido.</p>')+
+    '<h3>Livro de Moedas Reais</h3>'+btn('Ver livro de '+adminConta(adminTarget),'adminLojaLivro()')+
+    (adminLivro?(adminLivro.length?'<ul class="lj-livro">'+adminLivro.slice(0,40).map(l=>'<li><span><b>'+esc(l.origem)+' para '+esc(l.destino)+'</b><small>'+q(l.t)+' · '+esc(l.tipo)+' · '+esc(l.ambiente)+'</small><small>'+esc(l.id)+(l.ref?' · '+esc(l.ref):'')+'</small></span><strong class="'+(l.q>0?'mais':'menos')+'">'+(l.q>0?'+':'−')+Math.abs(l.q)+'<small>saldo '+l.saldo+'</small></strong></li>').join('')+'</ul>':'<p>Livro vazio.</p>'):'')+
+    '<h3>Eventos</h3><div class="adminAudit">'+a.eventos.slice(0,20).map(e=>'<p><small>'+q(e.t)+' · '+adminConta(e.actor)+'</small>'+esc(e.tipo)+' · '+esc(String(e.detalhe||'').slice(0,90))+'</p>').join('')+'</div>'
+}
+async function adminLojaConciliar(){const r=await gateway.pedir('/admin/loja/conciliar',{corpo:{}});toast(r.error?'Não foi possível conciliar':r.corrigidos.length?r.corrigidos.length+' entrega concluída':'Tudo conferido');adminLojaAbrir()}
+async function adminLojaReembolsar(id){
+  if(!await perguntar({titulo:'Reembolsar pedido?',texto:'As moedas voltam para o provedor de ensaio. O que já foi gasto vira valor a devolver, e a carteira nunca fica negativa.',itens:[id],ok:'Reembolsar',perigo:true}))return
+  const r=await gateway.pedir('/admin/loja/reembolsar',{corpo:{pedido:id}});toast(r.error?'Não foi possível reembolsar':'Pedido estornado');adminLojaAbrir()
+}
+async function adminLojaLivro(){const r=await gateway.pedir('/admin/loja/livro?conta='+adminTarget);adminLivro=r.error?null:r.livro;render()}

@@ -205,7 +205,7 @@ function animateConstruction(j,x,y,w,actors){
     const px=x+w*[-.29,.29,.015][k],py=y+5+k*5
     // Constant scale throughout each action; the artwork provides articulation.
     const width=Math.min(59,Math.max(35,w*.33))
-    actors.push({id:clip.id,frame:clip.frame,x:px,y:py,width,mirror:k===1,offset:k+j.i})
+    actors.push({id:clip.id,frame:clip.frame,x:px,y:py,width,mirror:k===1,offset:k+j.i});vozAlguem('b'+j.id+'_'+k,'construtor',px,py,{parado:true,grupo:n>1?'obra'+j.id:'',alto:width*.85})
     if(!low&&z>=.65&&phase<3&&workDustWindow(j,phase).active){
       const q=(clip.phase-clip.impact)/.27
       if(q>=0&&q<1){
@@ -241,6 +241,12 @@ function animateConstruction(j,x,y,w,actors){
 // Bounded visible sampling avoids running thousands of pathfinders each frame.
 // Só moradores: quem carrega lança na cidade é soldado de verdade, com posto ou ronda (patio.js).
 const populationArt=['pop_cidadao','pop_camponesa','pop_mercador','pop_artesao']
+// Ofício de cada figura civil para as vozes da cidade: a roupa decide; o resto vem da semente, sempre igual para a mesma pessoa.
+function moradorOficio(arte,semente){
+  if(arte==='pop_mercador')return 'mercador'
+  if(arte==='pop_artesao')return 'artesao'
+  const q=crowdHash(semente+59);return arte==='pop_camponesa'?q<.5?'morador':q<.8?'agricultor':'servo':q<.5?'morador':q<.78?'trabalhador':'servo'
+}
 function compileCrowdRoute(points){
   const pts=points.filter((p,i)=>!i||p[0]!==points[i-1][0]||p[1]!==points[i-1][1])
   let length=0
@@ -312,7 +318,7 @@ function populateVillage(actors,clock=time){
     for(let person=0;person<n;person++){
       const a=crowdPose(route,index,person,clock,low)
       motionStats.crowdCandidates++
-      if(onCamera(a.x,a.y,32))actors.push(a)
+      if(onCamera(a.x,a.y,32)){actors.push(a);vozAlguem('c'+index+'_'+person,moradorOficio(a.id,a.offset),a.x,a.y,{sexo:a.id==='pop_camponesa'?'f':'m',parado:a.rest,alto:a.width*.95})}
     }
   }
 }

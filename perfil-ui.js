@@ -21,8 +21,8 @@ async function pedirCmd(titulo,texto,ok,tipo,p={},perigo=true){if(await pergunta
 // ---------- cartão de identidade (o mesmo em perfil, registro, cidade alheia e cerimônia) ----------
 function perfilCores(b){return '--c1:'+corHex(b.cor1)+';--c2:'+corHex(b.cor2)}
 function perfilCartao(p,arte,extra=''){
-  return '<section class="pf-cartao" style="'+perfilCores(p.brasao)+'">'+estandarteImg(p.brasao,'pf-pano')+avatarHtml({c:p.codigo,foto:p.foto,retrato:arte,moldura:p.moldura},'pf-retrato')+
-    '<div class="pf-nomes">'+(p.titulo?'<small class="pf-titulo">'+esc(p.titulo)+'</small>':'')+'<h3>'+esc(p.nome)+'</h3><span>'+esc(p.reino)+'</span>'+extra+'</div>'+brasaoImg(p.brasao,'pf-brasao')+'</section>'
+  return '<section class="pf-cartao'+(fundoUrl(p.visual)?' com-fundo':'')+'" style="'+perfilCores(p.brasao)+fundoEstilo(p.visual)+'">'+estandarteVivoHtml(p.brasao,p.visual?.estandarte,'pf-pano')+avatarHtml({c:p.codigo,foto:p.foto,retrato:arte,moldura:p.moldura},'pf-retrato')+
+    '<div class="pf-nomes">'+tituloHtml(p.titulo,p.visual,'small','pf-titulo')+'<h3>'+esc(p.nome)+'</h3><span>'+esc(p.reino)+'</span>'+extra+'</div>'+brasaoImg(p.brasao,'pf-brasao')+'</section>'
 }
 function perfilEstiloLinha(id,acao=''){
   const e=perfilItem('estilos',id)
@@ -144,6 +144,7 @@ function perfilPainel(tela){
     h+='<div class="visual-menu-grid pf-atalhos">'+(s.perfil?listAction('hero_governor','Nome, rosto e reino','Trocar quando quiser','identidadeUI()')+
       listAction('estandarte_cauda_aro','Brasão e estandarte',perfilItem('simbolos',p.brasao.simbolo).nome+', '+perfilItem('cores',p.brasao.cor1).nome.toLowerCase()+' e '+perfilItem('cores',p.brasao.cor2).nome.toLowerCase(),'brasaoUI()')+
       listAction('moldura_ouro','Moldura, título e vitrine','Aparência do perfil','aparenciaUI()'):'')+
+      (s.carteira?listAction('moeda_real','Guarda-roupa','Molduras, títulos, marchas e aparências da cidade','guardaRoupaUI()'):'')+
       listAction('medal_crown','Evolução do governante','Nível, experiência e prêmios','progressionUI()')+
       (s.story?listAction('medal_book','Livro do reinado','Capítulos e história','livroUI()'):'')+
       listAction('medal_search','Central de ajuda','Consulte quando precisar','ajudaUI()')+'</div>'
@@ -465,7 +466,7 @@ const aparenciaOpcao=(ativa,x,conteudo,acao,nome=x.nome)=>'<button type="button"
 function aparenciaUI(){
   show(()=>{
     const p=s.perfil
-    return ['Aparência do perfil','<h3 class="subheading">Moldura</h3><div class="br-grade">'+perfilCatalogo(s,'molduras').map(x=>aparenciaOpcao(p.moldura===x.id,x,avatarHtml({...avatarDe(s),moldura:x.id}),"perfilSalvar({moldura:'"+x.id+"'},'Moldura trocada')")).join('')+'</div>'+
+    return ['Aparência do perfil','<h3 class="subheading">Moldura</h3><div class="br-grade">'+perfilCatalogo(s,'molduras').filter(x=>x.liberado||!LOJA_POR_ID['molduras:'+x.id]).map(x=>aparenciaOpcao(p.moldura===x.id,x,avatarHtml({...avatarDe(s),moldura:x.id}),"perfilSalvar({moldura:'"+x.id+"'},'Moldura trocada')")).join('')+'</div>'+(s.carteira?btn('Mais aparências no guarda-roupa','guardaRoupaUI()'):'')+
       '<h3 class="subheading">Título honorífico</h3><div class="ti-lista">'+perfilCatalogo(s,'titulos').map(x=>aparenciaOpcao(p.titulo===x.id,x,x.arte?portrait(x.arte,''):'<i></i>',"perfilSalvar({titulo:'"+x.id+"'},'Título trocado')",tratar(s,x.nome))).join('')+'</div>'+
       '<h3 class="subheading">Conquistas em destaque <small>'+p.destaques.length+' de '+PERFIL_LIMITES.destaques+'</small></h3><div class="br-grade">'+perfilCatalogo(s,'conquistas').map(x=>aparenciaOpcao(p.destaques.includes(x.id),x,portrait(x.arte,''),"destaqueAlternar('"+x.id+"')")).join('')+'</div>'+
       btn('Restaurar aparência inicial',"perfilPadrao('aparencia')")]

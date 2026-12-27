@@ -8441,6 +8441,7 @@ function fichaPessoal(s) {
     if (s.perfil && !s.perfil.marcos && Array.isArray(s.levels) && Array.isArray(s.tech) && s.region) perfilMarcos(s);
     vipMigrar(s);
     if (s.vip === undefined && s.story) vipIniciar(s);
+    if (s.carteira === undefined && s.perfil && s.region && Array.isArray(s.tech)) carteiraIniciar(s);
     if (s.vip && !s.vip.pacote && s.story && (s.story.tutorial !== 'ativo' || s.story.premio)) vipConceder(s);
 }
 function fortesSepara(w) {
@@ -10543,6 +10544,73 @@ const itemCatalog = [
         rarity: 'uncommon'
     },
     {
+        id: 'build3600',
+        name: 'Aceleração de construção · 1 h',
+        category: 'Aceleradores',
+        description: 'Reduz em 1 hora o tempo restante de uma construção.',
+        kind: 'speed',
+        amount: 3600,
+        job: 'build',
+        rarity: 'rare'
+    },
+    {
+        id: 'research3600',
+        name: 'Aceleração de pesquisa · 1 h',
+        category: 'Aceleradores',
+        description: 'Reduz em 1 hora o tempo restante de uma pesquisa.',
+        kind: 'speed',
+        amount: 3600,
+        job: 'tech',
+        rarity: 'rare'
+    },
+    {
+        id: 'train3600',
+        name: 'Aceleração de treinamento · 1 h',
+        category: 'Aceleradores',
+        description: 'Reduz em 1 hora o tempo restante do treinamento de tropas.',
+        kind: 'speed',
+        amount: 3600,
+        job: 'train',
+        rarity: 'rare'
+    },
+    {
+        id: 'heal3600',
+        name: 'Aceleração de cura · 1 h',
+        category: 'Aceleradores',
+        description: 'Reduz em 1 hora o tempo restante da cura no hospital.',
+        kind: 'speed',
+        amount: 3600,
+        job: 'heal',
+        rarity: 'rare'
+    },
+    {
+        id: 'carga1',
+        name: 'Carregamento real · 1 h',
+        category: 'Recursos',
+        description: 'Entrega o que as suas próprias produções rendem em 1 hora, nos quatro recursos.',
+        kind: 'carga',
+        amount: 1,
+        rarity: 'uncommon'
+    },
+    {
+        id: 'carga4',
+        name: 'Carregamento real · 4 h',
+        category: 'Recursos',
+        description: 'Entrega o que as suas próprias produções rendem em 4 horas, nos quatro recursos.',
+        kind: 'carga',
+        amount: 4,
+        rarity: 'rare'
+    },
+    {
+        id: 'carga12',
+        name: 'Carregamento real · 12 h',
+        category: 'Recursos',
+        description: 'Entrega o que as suas próprias produções rendem em 12 horas, nos quatro recursos.',
+        kind: 'carga',
+        amount: 12,
+        rarity: 'epic'
+    },
+    {
         id: 'supplies',
         name: 'Baú de recursos',
         category: 'Baús',
@@ -10654,6 +10722,20 @@ const itemCatalog = [
             xp100: 1
         },
         rarity: 'rare'
+    },
+    {
+        id: 'bauTesouro',
+        name: 'Baú do tesouro real',
+        category: 'Baús',
+        description: 'Contém um carregamento de 4 horas, uma aceleração de construção e uma de pesquisa de 1 hora cada, e um tônico de 25 de vigor.',
+        kind: 'chest',
+        contents: {
+            carga4: 1,
+            build3600: 1,
+            research3600: 1,
+            vigor25: 1
+        },
+        rarity: 'epic'
     },
     {
         id: 'mat1',
@@ -10854,6 +10936,8 @@ function itemOrigins(id) {
     if (id === 'speed30') o.push('recompensas de capítulo');
     if (/^mat/.test(id)) o.push('poço dos desejos', 'contratos da taverna');
     if (id === 'speed300' || id === 'speed3600' || id === 'xp100') o.push('contratos da taverna');
+    if (LOJA.cesta.itens[id]) o.push('cesta do intendente, toda semana');
+    if (LOJA_VALOR[id]) o.push('Loja Real');
     for (const c of itemCatalog)if (c.contents?.[id]) o.push('baú: ' + c.name);
     return o;
 }
@@ -10905,6 +10989,12 @@ function itemAvailability(s, d, i) {
     if (d.kind === 'resource') {
         const k = d.target, remaining = Number.MAX_SAFE_INTEGER - s.pending[k] + Math.max(0, cap(s) - s.r[k]);
         max = Math.min(max, Math.floor(remaining / d.amount));
+        reason = 'A reserva de recursos está no limite.';
+    }
+    if (d.kind === 'carga') {
+        const rende = cargaRende(s, d.amount);
+        if (!sum(rende)) return no('Construa uma produção primeiro.');
+        max = Math.min(max, ...rende.map((v, k)=>v ? Math.floor((Number.MAX_SAFE_INTEGER - s.pending[k]) / v) : 1000));
         reason = 'A reserva de recursos está no limite.';
     }
     if (d.kind === 'speed' || d.kind === 'march') {
@@ -10979,6 +11069,14 @@ const TELEPORT_WHY = {
     REQUIREMENT: 'Só vale até o castelo 5.',
     NOT_ALLY: 'Entre em uma aliança para usar.'
 };
+function cargaRende(s, horas) {
+    return [
+        0,
+        1,
+        2,
+        3
+    ].map((k)=>Math.floor(producers(s, k).reduce((n, i)=>n + unitRate(typeOf(i), s.levels[i]), 0) * horas));
+}
 function applyItem(s, id, n = 1, i, w = s, p) {
     check(typeof id === 'string' && Object.hasOwn(itemsById, id), 'INVALID');
     const item = itemsById[id], k = item.target, amount = item.amount || 0;
@@ -10996,6 +11094,9 @@ function applyItem(s, id, n = 1, i, w = s, p) {
                 credit(s, d, 'Inventário: ' + item.name);
                 break;
             }
+        case 'carga':
+            credit(s, cargaRende(s, amount).map((v)=>v * n), 'Inventário: ' + item.name);
+            break;
         case 'speed':
         case 'march':
             {
@@ -13049,6 +13150,20 @@ function adminOrder(w, payload) {
             b.tech[i] = n;
             detail = research[i] + ' → ' + n;
             break;
+        case 'moedas':
+            check(integer(n, -1000000, 1000000) && n !== 0, 'INVALID');
+            carteiraIniciar(b);
+            check(b.carteira.ambiente !== 'producao', 'WALLET_ENV');
+            if (b.carteira.ambiente === 'local') carteiraAmbiente(b, 'ensaio');
+            carteiraLanca(b, {
+                q: n,
+                tipo: 'ajuste',
+                origem: n > 0 ? 'administração' : 'carteira',
+                destino: n > 0 ? 'carteira' : 'administração',
+                ref: 'teste'
+            });
+            detail = 'Moedas Reais de teste ' + (n > 0 ? '+' : '') + n;
+            break;
         default:
             throw Error('INVALID');
     }
@@ -13130,6 +13245,13 @@ function rollDaily(s) {
     };
     return s.daily;
 }
+function diaGovernado(w, s) {
+    const d = gameDay(s.t);
+    if ((s.stats?.diaVisto ?? -1) >= d) return;
+    bump(s, 'dias', 1);
+    s.stats.diaVisto = d;
+    if (s.region.clan >= 0 && allianceOf(w, s.region.clan)?.leader === governors(w).indexOf(s)) bump(s, 'lideranca', 1);
+}
 function bump(s, k, n) {
     if (!Number.isFinite(n) || n <= 0) return;
     rollDaily(s);
@@ -13194,6 +13316,7 @@ function trocar(s, de, para, n) {
         swap: p.limite - p.restante + p.valor
     };
     credit(s, ganha, 'Mercado · troca');
+    bump(s, 'trocado', p.valor);
 }
 function receiveLimit(s) {
     const d = gameDay(s.t), r = s.region.market, limite = RULES.mercado.recebimentoPorCastelo * s.levels[0] ** 2;
@@ -16002,27 +16125,27 @@ const BUSCA_CATEGORIAS = [
     {
         id: 'monstros',
         nome: 'Monstros',
-        arte: 'medal_caca'
+        arte: 'busca_monstros'
     },
     {
         id: 'chefes',
         nome: 'Chefes',
-        arte: 'conquista_vitoria'
+        arte: 'busca_chefes'
     },
     {
         id: 'covis',
         nome: 'Covis',
-        arte: 'medal_trombeta'
+        arte: 'busca_covis'
     },
     {
         id: 'acampamentos',
         nome: 'Acampamentos',
-        arte: 'medal_army'
+        arte: 'busca_acampamentos'
     },
     {
         id: 'fortes',
         nome: 'Fortes',
-        arte: 'medal_target'
+        arte: 'busca_fortes'
     },
     {
         id: 'madeira',
@@ -16051,13 +16174,69 @@ const BUSCA_CATEGORIAS = [
     {
         id: 'castelos',
         nome: 'Castelos',
-        arte: 'medal_city'
+        arte: 'busca_reinos'
     },
     {
         id: 'marcos',
         nome: 'Marcos',
-        arte: 'medal_map'
+        arte: 'busca_marcos'
     }
+];
+const BUSCA_GRUPOS = [
+    {
+        id: 'criaturas',
+        nome: 'Criaturas',
+        arte: 'busca_monstros',
+        cats: [
+            'monstros',
+            'covis',
+            'chefes'
+        ]
+    },
+    {
+        id: 'postos',
+        nome: 'Postos',
+        arte: 'busca_acampamentos',
+        cats: [
+            'acampamentos',
+            'fortes'
+        ]
+    },
+    {
+        id: 'recursos',
+        nome: 'Recursos',
+        arte: 'busca_recursos',
+        cats: [
+            'madeira',
+            'comida',
+            'pedra',
+            'ferro'
+        ]
+    },
+    {
+        id: 'reinos',
+        nome: 'Reinos',
+        arte: 'busca_reinos',
+        cats: [
+            'castelos'
+        ]
+    },
+    {
+        id: 'marcos',
+        nome: 'Marcos',
+        arte: 'busca_marcos',
+        cats: [
+            'marcos'
+        ]
+    }
+];
+const buscaGrupo = (c)=>BUSCA_GRUPOS.find((g)=>g.cats.includes(c));
+const BUSCA_PERIGO = [
+    'Fácil',
+    'Equilibrado',
+    'Difícil',
+    'Perigo extremo',
+    'Fora de alcance'
 ];
 const buscaCat = (id)=>BUSCA_CATEGORIAS.find((c)=>c.id === id);
 const buscaIndice = new Map();
@@ -16099,7 +16278,8 @@ const BUSCA_PADRAO = {
     livres: true,
     recomendado: false,
     ordem: 'proximidade',
-    limite: 12
+    limite: 12,
+    nome: ''
 };
 const BUSCA_ORDENS = [
     [
@@ -16135,8 +16315,12 @@ function buscaFiltro(f = {}) {
     b.livres = f.livres !== false;
     b.recomendado = f.recomendado === true;
     if (BUSCA_ORDENS.some((o)=>o[0] === f.ordem)) b.ordem = f.ordem;
+    if (typeof f.nome === 'string') b.nome = [
+        ...f.nome
+    ].slice(0, 24).join('');
     return b;
 }
+const buscaSimples = (t)=>String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 function buscaTropa(s) {
     const teto = Math.min(sum(s.army), marchSize(s)), t = sum(s.army);
     return t ? s.army.map((v)=>Math.min(v, Math.floor(teto * v / t))) : zero();
@@ -16253,7 +16437,8 @@ function buscaReino(w, s, filtro = {}) {
         if (c.vida > 0 && s.t < c.vai) criatura(chefeAlvo(c));
     }
     else if (f.categoria === 'castelos') {
-        for (const b of governors(w))if (b !== s && noNivel(b.levels[0])) poe({
+        const pede = buscaSimples(f.nome);
+        for (const b of governors(w))if (b !== s && noNivel(b.levels[0]) && (!pede || buscaSimples(lordOf(b) + ' ' + (b.cityName || '')).includes(pede))) poe({
             cat: 'castelos',
             n: b.levels[0],
             p: b.base.slice(),
@@ -16315,6 +16500,8 @@ function buscaReino(w, s, filtro = {}) {
     }
     r = r.slice(0, f.limite);
     if (!pesa) r.forEach(avalia);
+    const melhor = r.reduce((m, x)=>x.livre && (x.nota || 0) > 0 && (x.dificuldade === undefined || x.dificuldade <= 1) && (!m || x.nota > m.nota) ? x : m, null);
+    if (melhor) melhor.melhor = true;
     return {
         filtro: f,
         total,
@@ -16339,6 +16526,1426 @@ function buscaParecido(w, s, x) {
     }).lista.filter((y)=>!same(y.p, x.p)).sort((a, b)=>Math.abs(a.n - x.n) - Math.abs(b.n - x.n) || a.d - b.d);
     return l[0] || null;
 }
+const LOJA_VERSAO = 1;
+const LOJA_RARIDADES = {
+    comum: 'Comum',
+    rara: 'Rara',
+    epica: 'Épica',
+    lendaria: 'Lendária',
+    imperial: 'Imperial'
+};
+const LOJA_CATEGORIAS = [
+    {
+        id: 'pacotes',
+        nome: 'Pacotes Reais',
+        arte: 'pacote_ouro'
+    },
+    {
+        id: 'ofertas',
+        nome: 'Ofertas',
+        arte: 'oferta_obra'
+    },
+    {
+        id: 'recompensas',
+        nome: 'Recompensas especiais',
+        arte: 'loja_cesta'
+    },
+    {
+        id: 'molduras',
+        nome: 'Molduras de perfil',
+        arte: 'moldura_rubis'
+    },
+    {
+        id: 'governante',
+        nome: 'Governante',
+        arte: 'portrait_elmo_coroado'
+    },
+    {
+        id: 'cosmeticos',
+        nome: 'Cosméticos de marcha',
+        arte: 'marcha_ouro'
+    },
+    {
+        id: 'castelo',
+        nome: 'Estética do castelo',
+        arte: 'portao_vis_real'
+    },
+    {
+        id: 'estandartes',
+        nome: 'Estandartes',
+        arte: 'estandarte_vis_real'
+    },
+    {
+        id: 'aceleradores',
+        nome: 'Aceleradores',
+        arte: 'item_build3600'
+    },
+    {
+        id: 'suprimentos',
+        nome: 'Suprimentos',
+        arte: 'item_carga4'
+    },
+    {
+        id: 'teletransportes',
+        nome: 'Teletransportes',
+        arte: 'item_tpTarget'
+    },
+    {
+        id: 'protecoes',
+        nome: 'Proteções',
+        arte: 'item_shield24'
+    }
+];
+const LOJA_VALOR = {
+    speed3600: 18,
+    speed28800: 135,
+    build3600: 15,
+    research3600: 15,
+    train3600: 12,
+    heal3600: 8,
+    march25: 12,
+    carga1: 10,
+    carga4: 38,
+    carga12: 108,
+    buffProd8: 30,
+    vigor25: 18,
+    vigor50: 34,
+    vigor100: 64,
+    shield8: 40,
+    shield24: 105,
+    repair: 6,
+    tpRandom: 40,
+    tpAlliance: 80,
+    tpTarget: 180,
+    bauTesouro: 86
+};
+const LOJA_HORAS = {
+    speed3600: 1,
+    speed28800: 8,
+    build3600: 1,
+    research3600: 1,
+    train3600: 1,
+    heal3600: 1,
+    bauTesouro: 2
+};
+const LOJA_COSMETICOS = [
+    [
+        'molduras',
+        'carvalho',
+        'Carvalho antigo',
+        'comum',
+        30,
+        'Tábuas de carvalho presas por cantoneiras de ferro.'
+    ],
+    [
+        'molduras',
+        'freixo',
+        'Freixo claro',
+        'comum',
+        30,
+        'Madeira clara com roseta de bronze em cada canto.'
+    ],
+    [
+        'molduras',
+        'palicada',
+        'Paliçada',
+        'comum',
+        45,
+        'Estacas apontadas e amarradas, como a primeira cerca do vale.'
+    ],
+    [
+        'molduras',
+        'rebites',
+        'Ferro rebitado',
+        'comum',
+        40,
+        'Chapa escura fechada por quarenta rebites.'
+    ],
+    [
+        'molduras',
+        'bronzeantigo',
+        'Bronze antigo',
+        'comum',
+        55,
+        'Bronze coberto pelo azinhavre dos séculos.'
+    ],
+    [
+        'molduras',
+        'estanho',
+        'Estanho polido',
+        'comum',
+        35,
+        'Cantos largos e frisos gêmeos de estanho.'
+    ],
+    [
+        'molduras',
+        'cobre',
+        'Cobre martelado',
+        'comum',
+        45,
+        'Marcas de martelo do mestre caldeireiro.'
+    ],
+    [
+        'molduras',
+        'couro',
+        'Couro de sela',
+        'comum',
+        50,
+        'Couro costurado à mão, com quatro fivelas.'
+    ],
+    [
+        'molduras',
+        'corda',
+        'Cordame',
+        'comum',
+        40,
+        'Três cabos torcidos e presos por grampos de ferro.'
+    ],
+    [
+        'molduras',
+        'pedra',
+        'Pedra de cantaria',
+        'comum',
+        60,
+        'Blocos assentados sem argamassa.'
+    ],
+    [
+        'molduras',
+        'tijolo',
+        'Olaria do vale',
+        'comum',
+        50,
+        'Tijolo cozido com cantos de pedra.'
+    ],
+    [
+        'molduras',
+        'vime',
+        'Colheita trançada',
+        'comum',
+        80,
+        'Vime trançado com quatro feixes de trigo.'
+    ],
+    [
+        'molduras',
+        'nobre',
+        'Prata nobre',
+        'rara',
+        140,
+        'Prata lavrada com flor-de-lis no alto.'
+    ],
+    [
+        'molduras',
+        'cavaleiro',
+        'Cavaleiro',
+        'rara',
+        180,
+        'Aço de armadura, espadas cruzadas e escudo rubro.'
+    ],
+    [
+        'molduras',
+        'fortaleza',
+        'Fortaleza',
+        'rara',
+        160,
+        'Muralha com ameias e quatro torreões.'
+    ],
+    [
+        'molduras',
+        'floresta',
+        'Floresta',
+        'rara',
+        120,
+        'Galhos vivos, folhas de carvalho e frutos vermelhos.'
+    ],
+    [
+        'molduras',
+        'inverno',
+        'Inverno',
+        'rara',
+        150,
+        'Prata fria, flocos nos cantos e pingentes de gelo.'
+    ],
+    [
+        'molduras',
+        'mercador',
+        'Mercador',
+        'rara',
+        170,
+        'Nogueira escura forrada de moedas.'
+    ],
+    [
+        'molduras',
+        'explorador',
+        'Explorador',
+        'rara',
+        130,
+        'Rosa dos ventos e escala de navegação.'
+    ],
+    [
+        'molduras',
+        'guardiao',
+        'Guardião',
+        'rara',
+        160,
+        'Quatro escudos azuis e uma torre de ouro.'
+    ],
+    [
+        'molduras',
+        'galhada',
+        'Galhada',
+        'rara',
+        110,
+        'Nogueira com galhadas e âmbar.'
+    ],
+    [
+        'molduras',
+        'vinhedo',
+        'Vinhedo',
+        'rara',
+        100,
+        'Ramos de videira carregados de uva.'
+    ],
+    [
+        'molduras',
+        'esmeraldas',
+        'Esmeraldas',
+        'epica',
+        340,
+        'Ouro cravejado de verde. Um brilho percorre as pedras.'
+    ],
+    [
+        'molduras',
+        'rubis',
+        'Rubis',
+        'epica',
+        360,
+        'Ouro cravejado de vermelho, com luz pulsando nas pedras.'
+    ],
+    [
+        'molduras',
+        'safiras',
+        'Safiras',
+        'epica',
+        350,
+        'Prata cravejada de azul, com cintilação lenta.'
+    ],
+    [
+        'molduras',
+        'gloria',
+        'Glória militar',
+        'epica',
+        420,
+        'Louros, espadas e a águia no escudo. Faíscas sobem do metal.'
+    ],
+    [
+        'molduras',
+        'trigal',
+        'Trigal dourado',
+        'epica',
+        300,
+        'Espigas de ouro e sol da colheita. Folhas ao vento.'
+    ],
+    [
+        'molduras',
+        'falcao',
+        'Asas do falcão',
+        'epica',
+        400,
+        'Asas abertas de prata. Penas caem de leve.'
+    ],
+    [
+        'molduras',
+        'vitral',
+        'Vitral',
+        'epica',
+        280,
+        'Vidro de catedral, com luz que atravessa as cores.'
+    ],
+    [
+        'molduras',
+        'mare',
+        'Maré',
+        'epica',
+        320,
+        'Ondas de prata e pérolas, com reflexo de água.'
+    ],
+    [
+        'molduras',
+        'chamas',
+        'Chamas',
+        'lendaria',
+        900,
+        'Ferro negro em fogo vivo.'
+    ],
+    [
+        'molduras',
+        'gelo',
+        'Gelo eterno',
+        'lendaria',
+        850,
+        'Cristais que nunca derretem, sob neve fina.'
+    ],
+    [
+        'molduras',
+        'obsidiana',
+        'Obsidiana',
+        'lendaria',
+        800,
+        'Vidro de vulcão com lava correndo por dentro.'
+    ],
+    [
+        'molduras',
+        'tempestade',
+        'Tempestade',
+        'lendaria',
+        1000,
+        'Nuvem carregada e relâmpagos nos cantos.'
+    ],
+    [
+        'molduras',
+        'dragao',
+        'Dragão',
+        'lendaria',
+        1200,
+        'Duas cabeças de escama verde e olhos em brasa.'
+    ],
+    [
+        'molduras',
+        'ouroimperial',
+        'Ouro imperial',
+        'lendaria',
+        700,
+        'Ouro de lei, coroa, águia e louros, com brilho corrido.'
+    ],
+    [
+        'molduras',
+        'coroareal',
+        'Coroa Real',
+        'imperial',
+        2400,
+        'A coroa sobre veludo, safiras e raios de luz.'
+    ],
+    [
+        'molduras',
+        'diamantes',
+        'Diamantes',
+        'imperial',
+        2800,
+        'Trinta e oito diamantes e luz de prisma.'
+    ],
+    [
+        'molduras',
+        'solimperial',
+        'Sol da Coroa de Ferro',
+        'imperial',
+        2000,
+        'O sol do reino atrás da coroa de ferro.'
+    ],
+    [
+        'molduras',
+        'eclipse',
+        'Eclipse',
+        'imperial',
+        1600,
+        'As fases da lua em platina, com halo violeta.'
+    ],
+    [
+        'retratos',
+        'elmocoroado',
+        'Elmo coroado',
+        'rara',
+        180,
+        'Aço polido sob uma coroa de rubis.',
+        'portrait_elmo_coroado'
+    ],
+    [
+        'retratos',
+        'elmogelo',
+        'Vigia do inverno',
+        'epica',
+        320,
+        'Elmo de aço azul e olhos de gelo.',
+        'portrait_elmo_gelo'
+    ],
+    [
+        'retratos',
+        'elmoobsidiana',
+        'Cavaleiro das cinzas',
+        'epica',
+        360,
+        'Elmo negro com brasa no olhar.',
+        'portrait_elmo_obsidiana'
+    ],
+    [
+        'retratos',
+        'elmosolar',
+        'Rosto do sol',
+        'lendaria',
+        0,
+        'Elmo de ouro com coroa de raios.',
+        'portrait_elmo_solar'
+    ],
+    [
+        'simbolos',
+        'estrela',
+        'Estrela',
+        'comum',
+        40,
+        'Símbolo de oito pontas para o brasão.',
+        'simbolo_estrela'
+    ],
+    [
+        'simbolos',
+        'chave',
+        'Chave',
+        'comum',
+        50,
+        'A chave da cidade, para o brasão.',
+        'simbolo_chave'
+    ],
+    [
+        'simbolos',
+        'machados',
+        'Machados',
+        'comum',
+        60,
+        'Machados cruzados, para o brasão.',
+        'simbolo_machados'
+    ],
+    [
+        'simbolos',
+        'chama',
+        'Chama',
+        'rara',
+        100,
+        'A chama do altar, para o brasão.',
+        'simbolo_chama'
+    ],
+    [
+        'cores_titulo',
+        'prata',
+        'Título em prata',
+        'comum',
+        60,
+        'O título honorífico escrito em prata.',
+        'titulo_cor_prata'
+    ],
+    [
+        'cores_titulo',
+        'esmeralda',
+        'Título em esmeralda',
+        'rara',
+        120,
+        'O título honorífico em verde vivo.',
+        'titulo_cor_esmeralda'
+    ],
+    [
+        'cores_titulo',
+        'safira',
+        'Título em safira',
+        'rara',
+        120,
+        'O título honorífico em azul vivo.',
+        'titulo_cor_safira'
+    ],
+    [
+        'cores_titulo',
+        'rubi',
+        'Título em rubi',
+        'rara',
+        120,
+        'O título honorífico em vermelho vivo.',
+        'titulo_cor_rubi'
+    ],
+    [
+        'cores_titulo',
+        'ouro',
+        'Título em ouro',
+        'epica',
+        280,
+        'O título honorífico em ouro, com brilho.',
+        'titulo_cor_ouro'
+    ],
+    [
+        'cores_titulo',
+        'bronze',
+        'Título em bronze',
+        'rara',
+        0,
+        'O título honorífico em bronze velho.',
+        'titulo_cor_bronze'
+    ],
+    [
+        'cores_titulo',
+        'aurora',
+        'Título da aurora',
+        'lendaria',
+        620,
+        'As cores da aurora correm pelo título.',
+        'titulo_cor_aurora'
+    ],
+    [
+        'fundos',
+        'alvorada',
+        'Alvorada no vale',
+        'rara',
+        140,
+        'O sol nasce atrás do castelo.',
+        'fundo_alvorada'
+    ],
+    [
+        'fundos',
+        'poente',
+        'Último sol',
+        'rara',
+        150,
+        'Céu de brasa sobre as serras.',
+        'fundo_poente'
+    ],
+    [
+        'fundos',
+        'tempestade',
+        'Noite de tempestade',
+        'epica',
+        280,
+        'Um raio cai atrás das torres.',
+        'fundo_tempestade'
+    ],
+    [
+        'fundos',
+        'aurora',
+        'Aurora do norte',
+        'epica',
+        340,
+        'Véus de luz sobre a neve.',
+        'fundo_aurora'
+    ],
+    [
+        'fundos',
+        'luar',
+        'Luar sobre o castelo',
+        'epica',
+        0,
+        'Lua cheia, estrelas e janelas acesas.',
+        'fundo_luar'
+    ],
+    [
+        'marchas',
+        'folhas',
+        'Outono em marcha',
+        'rara',
+        150,
+        'Folhas de outono seguem as suas marchas.',
+        'marcha_folhas'
+    ],
+    [
+        'marchas',
+        'brasas',
+        'Rastro de brasas',
+        'epica',
+        320,
+        'Brasas sobem do chão por onde a tropa passa.',
+        'marcha_brasas'
+    ],
+    [
+        'marchas',
+        'neve',
+        'Ventos do norte',
+        'epica',
+        320,
+        'Flocos de neve acompanham a coluna.',
+        'marcha_neve'
+    ],
+    [
+        'marchas',
+        'ouro',
+        'Cortejo dourado',
+        'lendaria',
+        650,
+        'Pó de ouro cai atrás do estandarte.',
+        'marcha_ouro'
+    ],
+    [
+        'chegadas',
+        'clarins',
+        'Toque de clarins',
+        'rara',
+        160,
+        'Raios de luz abrem quando a tropa chega.',
+        'chegada_clarins'
+    ],
+    [
+        'chegadas',
+        'petalas',
+        'Chuva de pétalas',
+        'rara',
+        180,
+        'O reino recebe os seus com flores.',
+        'chegada_petalas'
+    ],
+    [
+        'chegadas',
+        'relampago',
+        'Relâmpago',
+        'epica',
+        380,
+        'Um raio cai no ponto de chegada.',
+        'chegada_relampago'
+    ],
+    [
+        'chegadas',
+        'coroa',
+        'Coroação',
+        'lendaria',
+        700,
+        'A coroa surge sobre a tropa vitoriosa.',
+        'chegada_coroa'
+    ],
+    [
+        'luzes',
+        'azul',
+        'Fogo azul',
+        'rara',
+        140,
+        'Braseiros e tochas da cidade em azul.',
+        'luz_azul'
+    ],
+    [
+        'luzes',
+        'verde',
+        'Fogo esmeralda',
+        'rara',
+        140,
+        'Braseiros e tochas da cidade em verde.',
+        'luz_verde'
+    ],
+    [
+        'luzes',
+        'rubra',
+        'Fogo rubro',
+        'rara',
+        150,
+        'Braseiros e tochas da cidade em vermelho.',
+        'luz_rubra'
+    ],
+    [
+        'luzes',
+        'violeta',
+        'Fogo violeta',
+        'epica',
+        290,
+        'Braseiros e tochas da cidade em violeta.',
+        'luz_violeta'
+    ],
+    [
+        'luzes',
+        'diamante',
+        'Fogo de diamante',
+        'lendaria',
+        0,
+        'Chama branca, quase prata.',
+        'luz_diamante'
+    ],
+    [
+        'portoes',
+        'panos',
+        'Portão em festa',
+        'rara',
+        180,
+        'Dois panos com o seu brasão no portão.',
+        'portao_vis_panos'
+    ],
+    [
+        'portoes',
+        'lanternas',
+        'Portão das lanternas',
+        'rara',
+        160,
+        'Um cordão de lanternas acesas sobre a entrada.',
+        'portao_vis_lanternas'
+    ],
+    [
+        'portoes',
+        'real',
+        'Portão real',
+        'lendaria',
+        750,
+        'Panos com o brasão, lanternas e coroa de luz.',
+        'portao_vis_real'
+    ],
+    [
+        'pracas',
+        'estatua',
+        'Estátua do fundador',
+        'epica',
+        300,
+        'Bronze antigo com coroa de ouro, na praça.',
+        'praca_estatua'
+    ],
+    [
+        'pracas',
+        'fonte',
+        'Fonte dos lírios',
+        'epica',
+        340,
+        'Água corrente e flor-de-lis de ouro, na praça.',
+        'praca_fonte'
+    ],
+    [
+        'pracas',
+        'obelisco',
+        'Obelisco da vitória',
+        'lendaria',
+        680,
+        'Pedra negra, ouro e rubis, na praça.',
+        'praca_obelisco'
+    ],
+    [
+        'estandartes_vivos',
+        'franja',
+        'Franja dourada',
+        'rara',
+        120,
+        'Borda e franja de ouro no estandarte.',
+        'estandarte_vis_franja'
+    ],
+    [
+        'estandartes_vivos',
+        'geada',
+        'Estandarte da geada',
+        'epica',
+        300,
+        'Flocos em volta do estandarte.',
+        'estandarte_vis_geada'
+    ],
+    [
+        'estandartes_vivos',
+        'brasas',
+        'Estandarte em brasas',
+        'epica',
+        300,
+        'Fagulhas em volta do estandarte.',
+        'estandarte_vis_brasas'
+    ],
+    [
+        'estandartes_vivos',
+        'real',
+        'Estandarte real',
+        'lendaria',
+        0,
+        'Franja de ouro e estrelas que cintilam.',
+        'estandarte_vis_real'
+    ]
+].map(([grupo, id, nome, raridade, preco, descricao, arte])=>({
+        grupo,
+        id,
+        nome,
+        raridade,
+        preco,
+        descricao,
+        arte: arte || 'moldura_' + id
+    }));
+const LOJA_GRUPOS = {
+    molduras: [
+        'molduras',
+        'Moldura'
+    ],
+    retratos: [
+        'governante',
+        'Retrato'
+    ],
+    cores_titulo: [
+        'governante',
+        'Cor do título'
+    ],
+    fundos: [
+        'governante',
+        'Fundo do perfil'
+    ],
+    marchas: [
+        'cosmeticos',
+        'Aparência de marcha'
+    ],
+    chegadas: [
+        'cosmeticos',
+        'Chegada da tropa'
+    ],
+    luzes: [
+        'castelo',
+        'Iluminação'
+    ],
+    portoes: [
+        'castelo',
+        'Portão'
+    ],
+    pracas: [
+        'castelo',
+        'Monumento'
+    ],
+    simbolos: [
+        'estandartes',
+        'Símbolo do brasão'
+    ],
+    estandartes_vivos: [
+        'estandartes',
+        'Estandarte vivo'
+    ]
+};
+const LOJA = {
+    versao: LOJA_VERSAO,
+    moeda: {
+        nome: 'Moeda Real',
+        plural: 'Moedas Reais',
+        arte: 'moeda_real',
+        artePequena: 'moeda_real_p',
+        livro: 200,
+        historico: 120
+    },
+    feitos: [
+        [
+            'c10',
+            'Castelo 10',
+            'castelo',
+            10,
+            20
+        ],
+        [
+            'c15',
+            'Castelo 15',
+            'castelo',
+            15,
+            30
+        ],
+        [
+            'c20',
+            'Castelo 20',
+            'castelo',
+            20,
+            50
+        ],
+        [
+            'c25',
+            'Castelo 25',
+            'castelo',
+            25,
+            80
+        ],
+        [
+            'c30',
+            'Castelo 30',
+            'castelo',
+            30,
+            120
+        ],
+        [
+            'c35',
+            'Castelo 35',
+            'castelo',
+            35,
+            160
+        ],
+        [
+            'c40',
+            'Castelo 40',
+            'castelo',
+            40,
+            300
+        ],
+        [
+            'gigante',
+            'Gigante de granito derrubado',
+            'gigante',
+            1,
+            30
+        ],
+        [
+            'rei',
+            'Rei das Cinzas derrubado',
+            'reicinzas',
+            1,
+            60
+        ],
+        [
+            'trono',
+            'Primeira coroa da capital',
+            'capital',
+            1,
+            100
+        ],
+        [
+            'sabio',
+            'Cem níveis de pesquisa',
+            'estudos',
+            100,
+            40
+        ],
+        [
+            'mestre',
+            'Duzentos níveis de pesquisa',
+            'estudos',
+            200,
+            80
+        ],
+        [
+            'cacador',
+            'Cem caçadas vencidas',
+            'cacadas',
+            100,
+            20
+        ],
+        [
+            'lenda',
+            'Quinhentas caçadas vencidas',
+            'cacadas',
+            500,
+            60
+        ],
+        [
+            'guerra',
+            'Cinquenta batalhas vencidas',
+            'batalhas',
+            50,
+            40
+        ],
+        [
+            'baluarte',
+            'Vinte e cinco ataques repelidos',
+            'defesas',
+            25,
+            30
+        ],
+        [
+            'celeiro',
+            'Dez milhões trazidos do mapa',
+            'colheita',
+            10000000,
+            50
+        ]
+    ].map(([id, nome, tipo, n, moedas])=>({
+            id,
+            nome,
+            tipo,
+            n,
+            moedas
+        })),
+    eventos: [
+        {
+            id: 'ev_rei',
+            nome: 'Queda do Rei das Cinzas',
+            tipo: 'reicinzas',
+            moedas: 15,
+            porMes: 2,
+            arte: 'busca_chefes'
+        },
+        {
+            id: 'ev_capital',
+            nome: 'Vitória na disputa da capital',
+            tipo: 'capital',
+            moedas: 40,
+            porMes: 2,
+            arte: 'imperial_capital'
+        }
+    ],
+    tetoEventosLocal: 600,
+    cesta: {
+        id: 'cesta',
+        nome: 'Cesta do intendente',
+        arte: 'loja_cesta',
+        itens: {
+            carga1: 1,
+            build900: 2,
+            research900: 2,
+            heal900: 2,
+            vigor10: 1
+        }
+    },
+    cotas: {
+        aceleracao: {
+            nome: 'aceleração',
+            unidade: 'h',
+            semana: 20,
+            mes: 60
+        },
+        suprimento: {
+            nome: 'carregamentos',
+            unidade: 'h de produção',
+            semana: 36
+        },
+        vigor: {
+            nome: 'vigor',
+            unidade: 'pontos',
+            semana: 300
+        },
+        protecao: {
+            nome: 'proteção',
+            unidade: 'h',
+            semana: 48
+        }
+    },
+    pacotes: [
+        {
+            id: 'madeira',
+            nome: 'Pacote Madeira',
+            arte: 'pacote_madeira',
+            raridade: 'comum',
+            centavos: 260,
+            moedas: 100,
+            exige: 3,
+            mes: 4,
+            itens: {
+                speed3600: 1,
+                build3600: 1,
+                carga1: 2
+            },
+            descricao: 'Um baú rústico para começar.'
+        },
+        {
+            id: 'ferro',
+            nome: 'Pacote Ferro',
+            arte: 'pacote_ferro',
+            raridade: 'comum',
+            centavos: 790,
+            moedas: 320,
+            exige: 5,
+            mes: 3,
+            itens: {
+                speed3600: 2,
+                build3600: 2,
+                train3600: 2,
+                heal3600: 2,
+                carga4: 1,
+                vigor25: 2
+            },
+            descricao: 'Cofre reforçado com placas de ferro.'
+        },
+        {
+            id: 'bronze',
+            nome: 'Pacote Bronze',
+            arte: 'pacote_bronze',
+            raridade: 'rara',
+            centavos: 1490,
+            moedas: 650,
+            exige: 8,
+            mes: 2,
+            itens: {
+                bauTesouro: 1,
+                speed3600: 4,
+                build3600: 3,
+                research3600: 3,
+                train3600: 3,
+                heal3600: 3,
+                vigor50: 1,
+                tpAlliance: 1
+            },
+            cosmetico: [
+                'cores_titulo',
+                'bronze'
+            ],
+            descricao: 'Baú entalhado, com cor de título exclusiva.'
+        },
+        {
+            id: 'prata',
+            nome: 'Pacote Prata',
+            arte: 'pacote_prata',
+            raridade: 'epica',
+            centavos: 2990,
+            moedas: 1400,
+            exige: 10,
+            mes: 2,
+            itens: {
+                bauTesouro: 3,
+                speed3600: 8,
+                build3600: 6,
+                research3600: 6,
+                train3600: 5,
+                heal3600: 5,
+                carga12: 1,
+                vigor50: 2,
+                shield8: 1,
+                tpAlliance: 1
+            },
+            cosmetico: [
+                'fundos',
+                'luar'
+            ],
+            descricao: 'Cofre nobre prateado, com fundo de perfil exclusivo.'
+        },
+        {
+            id: 'ouro',
+            nome: 'Pacote Ouro',
+            arte: 'pacote_ouro',
+            raridade: 'lendaria',
+            centavos: 5990,
+            moedas: 3000,
+            exige: 12,
+            mes: 1,
+            itens: {
+                bauTesouro: 6,
+                speed28800: 3,
+                speed3600: 6,
+                build3600: 12,
+                research3600: 12,
+                train3600: 10,
+                heal3600: 10,
+                carga12: 2,
+                vigor100: 2,
+                shield24: 1,
+                tpTarget: 1
+            },
+            cosmetico: [
+                'estandartes_vivos',
+                'real'
+            ],
+            descricao: 'Tesouro real, com estandarte vivo exclusivo.'
+        },
+        {
+            id: 'diamante',
+            nome: 'Pacote Diamante',
+            arte: 'pacote_diamante',
+            raridade: 'imperial',
+            centavos: 11990,
+            moedas: 6400,
+            exige: 15,
+            mes: 1,
+            itens: {
+                bauTesouro: 12,
+                speed28800: 8,
+                speed3600: 12,
+                build3600: 24,
+                research3600: 24,
+                train3600: 20,
+                heal3600: 20,
+                carga12: 6,
+                vigor100: 4,
+                shield24: 2,
+                tpTarget: 2
+            },
+            cosmetico: [
+                'retratos',
+                'elmosolar'
+            ],
+            extra: [
+                'luzes',
+                'diamante'
+            ],
+            descricao: 'Tesouro imperial, com retrato e iluminação exclusivos.'
+        }
+    ],
+    cosmeticoRepetido: {
+        bauTesouro: 1
+    },
+    avulsos: [
+        [
+            'aceleradores',
+            'speed3600',
+            10,
+            'aceleracao',
+            1
+        ],
+        [
+            'aceleradores',
+            'speed28800',
+            2,
+            'aceleracao',
+            8
+        ],
+        [
+            'aceleradores',
+            'build3600',
+            10,
+            'aceleracao',
+            1
+        ],
+        [
+            'aceleradores',
+            'research3600',
+            10,
+            'aceleracao',
+            1
+        ],
+        [
+            'aceleradores',
+            'train3600',
+            10,
+            'aceleracao',
+            1
+        ],
+        [
+            'aceleradores',
+            'heal3600',
+            10,
+            'aceleracao',
+            1
+        ],
+        [
+            'aceleradores',
+            'march25',
+            10
+        ],
+        [
+            'suprimentos',
+            'carga1',
+            10,
+            'suprimento',
+            1
+        ],
+        [
+            'suprimentos',
+            'carga4',
+            6,
+            'suprimento',
+            4
+        ],
+        [
+            'suprimentos',
+            'carga12',
+            3,
+            'suprimento',
+            12
+        ],
+        [
+            'suprimentos',
+            'vigor25',
+            6,
+            'vigor',
+            25
+        ],
+        [
+            'suprimentos',
+            'vigor50',
+            4,
+            'vigor',
+            50
+        ],
+        [
+            'suprimentos',
+            'vigor100',
+            2,
+            'vigor',
+            100
+        ],
+        [
+            'suprimentos',
+            'buffProd8',
+            3
+        ],
+        [
+            'teletransportes',
+            'tpRandom',
+            2
+        ],
+        [
+            'teletransportes',
+            'tpAlliance',
+            2
+        ],
+        [
+            'teletransportes',
+            'tpTarget',
+            1
+        ],
+        [
+            'protecoes',
+            'shield8',
+            4,
+            'protecao',
+            8
+        ],
+        [
+            'protecoes',
+            'shield24',
+            2,
+            'protecao',
+            24
+        ],
+        [
+            'protecoes',
+            'repair',
+            20
+        ]
+    ],
+    ofertas: [
+        {
+            id: 'of_obra',
+            nome: 'Canteiro completo',
+            arte: 'oferta_obra',
+            raridade: 'comum',
+            desconto: 15,
+            semana: 2,
+            itens: {
+                build3600: 4,
+                carga4: 1
+            },
+            descricao: 'Para uma obra que não pode esperar.'
+        },
+        {
+            id: 'of_estudo',
+            nome: 'Mesa dos sábios',
+            arte: 'oferta_estudo',
+            raridade: 'comum',
+            desconto: 15,
+            semana: 2,
+            itens: {
+                research3600: 4,
+                buffProd8: 1
+            },
+            descricao: 'Quatro horas de pesquisa e uma bênção da colheita.'
+        },
+        {
+            id: 'of_campanha',
+            nome: 'Mochila de campanha',
+            arte: 'oferta_campanha',
+            raridade: 'rara',
+            desconto: 15,
+            semana: 2,
+            itens: {
+                vigor50: 2,
+                march25: 2,
+                heal3600: 2
+            },
+            descricao: 'Vigor, passo rápido e cura para uma semana de caça.'
+        },
+        {
+            id: 'of_mudanca',
+            nome: 'Mudança segura',
+            arte: 'oferta_mudanca',
+            raridade: 'rara',
+            desconto: 12,
+            semana: 1,
+            itens: {
+                tpTarget: 1,
+                shield8: 1
+            },
+            descricao: 'Muda a cidade e protege a chegada.'
+        },
+        {
+            id: 'of_cavaleiro',
+            nome: 'Conjunto do cavaleiro',
+            arte: 'oferta_cavaleiro',
+            raridade: 'epica',
+            desconto: 20,
+            cosmeticos: [
+                [
+                    'molduras',
+                    'cavaleiro'
+                ],
+                [
+                    'retratos',
+                    'elmocoroado'
+                ],
+                [
+                    'chegadas',
+                    'clarins'
+                ],
+                [
+                    'simbolos',
+                    'machados'
+                ]
+            ],
+            descricao: 'Moldura, retrato, chegada e símbolo. O que já é seu sai da conta.'
+        }
+    ]
+};
 const cityGap = (a, b)=>Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
 const seatOf = (b)=>Number.isInteger(b.seat) ? b.seat : seats.findIndex((x)=>same(x, b.base));
 function lordOf(b) {
@@ -18156,6 +19763,10 @@ function act(s, type, payload, w = s) {
             check(s === w || s.human, 'FORBIDDEN');
             vipOrder(s, payload);
             break;
+        case 'loja':
+            check(s === w || s.human, 'FORBIDDEN');
+            lojaOrder(s, payload);
+            break;
         case 'post':
             check(s === w || s.human, 'FORBIDDEN');
             postOrder(s, payload);
@@ -18173,6 +19784,7 @@ function act(s, type, payload, w = s) {
     }
     if (type === 'boost' || type === 'finish' || type === 'useItem' && itemsById[item].kind === 'speed') storyMark(s, 'acelerar');
     if (type === 'finish') storyMark(s, 'gratis');
+    if (s.perfil) diaGovernado(w, s);
     storySync(s);
     s.v++;
 }
@@ -19202,6 +20814,31 @@ function repairGovernor(w, b, notes, bk = null) {
         delete b.buffs;
         note('bônus temporários');
     }
+    const contas = (o)=>o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([, v])=>count(v))) : {};
+    if (b.stats !== undefined && !validStructures({
+        region: {},
+        stats: b.stats
+    })) {
+        b.stats = {
+            ...contas(bk?.stats),
+            ...contas(b.stats)
+        };
+        note('contadores');
+    }
+    if (b.daily !== undefined && (!b.daily || !validStructures({
+        region: {},
+        daily: b.daily
+    }))) {
+        delete b.daily;
+        note('contratos do dia');
+    }
+    if (b.well !== undefined && (!b.well || !validStructures({
+        region: {},
+        well: b.well
+    }))) {
+        delete b.well;
+        note('poço');
+    }
     if (!count(b.start) || b.start > b.t) {
         b.start = Math.min(whole(b.start, bk?.start ?? b.t), b.t);
         note('start');
@@ -19287,6 +20924,27 @@ function repairGovernor(w, b, notes, bk = null) {
         'queda',
         'reparo'
     ])if (region[k] !== undefined && !count(region[k])) delete region[k];
+    const troca = (r)=>{
+        try {
+            return validStructures({
+                region: r
+            });
+        } catch  {
+            return false;
+        }
+    };
+    if (region.trade !== undefined && !troca({
+        trade: region.trade
+    })) {
+        delete region.trade;
+        note('comércio');
+    }
+    if (region.market !== undefined && !troca({
+        market: region.market
+    })) {
+        delete region.market;
+        note('mercado');
+    }
     region.talents = region.talents.map((v)=>Math.min(v, talentLimit(b)));
     region.breach = Math.min(region.breach, wallMax(b));
     b.region = region;
@@ -19673,6 +21331,10 @@ function repairSave(original, backup = null) {
             w.vip.concessoes.presenca = Math.max(w.vip.concessoes.presenca ?? -1, periodDay(w.t));
             notes.push('vip');
         }
+        if (w.carteira !== undefined && !validCarteira(w.carteira)) {
+            w.carteira = validCarteira(spare?.carteira) && spare.carteira.seq >= (w.carteira?.seq || 0) ? structuredClone(spare.carteira) : carteiraRepara(w, w.carteira);
+            notes.push('carteira');
+        }
         if (w.post !== undefined && !validPost(w.post)) {
             const antiga = Array.isArray(w.post) ? null : spare?.post;
             w.post = (Array.isArray(w.post) ? w.post : Array.isArray(antiga) ? antiga.map((m)=>({
@@ -19687,6 +21349,7 @@ function repairSave(original, backup = null) {
             delete b.perfil;
             delete b.vip;
             delete b.post;
+            delete b.carteira;
             delete b.avisoEscudo;
         }
         return valid(w) ? {
@@ -19786,6 +21449,43 @@ const PERFIL_REQ = {
         valor: (s)=>s.caca?.abates?.rei || 0,
         texto: ()=>'Ajudar a derrubar o Rei das Cinzas'
     },
+    loja: {
+        valor: ()=>0,
+        texto: ()=>'À venda na Loja Real'
+    },
+    pacote: {
+        valor: ()=>0,
+        texto: (n)=>'Exclusivo do ' + (LOJA.pacotes[n - 1]?.nome || 'pacote')
+    },
+    territorios: {
+        valor: (s)=>s.stats?.conquistas || 0,
+        texto: (n)=>'Tomar ' + n + ' fortes'
+    },
+    dias: {
+        valor: (s)=>s.stats?.dias || 0,
+        texto: (n)=>'Governar em ' + n + ' dias diferentes'
+    },
+    lideranca: {
+        valor: (s)=>s.stats?.lideranca || 0,
+        texto: (n)=>'Liderar uma aliança por ' + n + ' dias'
+    },
+    comercio: {
+        valor: (s)=>(s.stats?.comercio || 0) + (s.stats?.trocado || 0),
+        texto: (n)=>'Negociar ' + n.toLocaleString('pt-BR') + ' recursos no Mercado'
+    },
+    producao: {
+        valor: (s)=>[
+                0,
+                1,
+                2,
+                3
+            ].reduce((n, k)=>n + producers(s, k).reduce((m, i)=>m + unitRate(typeOf(i), s.levels[i]), 0), 0),
+        texto: (n)=>'Produzir ' + n.toLocaleString('pt-BR') + ' recursos por hora'
+    },
+    eventos: {
+        valor: (s)=>Math.max(s.stats?.copas || 0, (s.imperialHistory || []).filter((h)=>h.entries.includes(0)).length) + (s.caca?.abates?.gigante || 0) + (s.caca?.abates?.rei || 0),
+        texto: (n)=>'Participar de ' + n + ' disputas da capital ou quedas de chefe'
+    },
     evento: {
         valor: ()=>0,
         texto: ()=>'Recompensa de evento'
@@ -19795,6 +21495,26 @@ const PERFIL_REQ = {
         texto: ()=>'Recompensa de temporada'
     }
 };
+const perfilDaLoja = (grupo)=>LOJA_COSMETICOS.filter((c)=>c.grupo === grupo).map((c)=>{
+        const k = LOJA.pacotes.findIndex((p)=>[
+                p.cosmetico,
+                p.extra
+            ].some((x)=>x && x[0] === grupo && x[1] === c.id));
+        return PERFIL_ITEM(c.id, c.nome, {
+            raridade: c.raridade,
+            arte: c.arte,
+            texto: c.descricao,
+            ...grupo === 'retratos' ? {
+                personagem: 'x'
+            } : {}
+        }, k < 0 ? {
+            tipo: 'loja',
+            n: 1
+        } : {
+            tipo: 'pacote',
+            n: k + 1
+        });
+    });
 const PERFIL_ITEM = (id, nome, extra = {}, req = null)=>({
         id,
         nome,
@@ -19898,7 +21618,8 @@ const PERFIL = {
         PERFIL_ITEM('campeao', 'Campeão do torneio', {
             personagem: 'm',
             arte: 'governante_m6'
-        })
+        }),
+        ...perfilDaLoja('retratos')
     ],
     formas: [
         PERFIL_ITEM('gotico', 'Gótico'),
@@ -19930,7 +21651,8 @@ const PERFIL = {
         PERFIL_ITEM('sol', 'Sol', {}, {
             tipo: 'estudos',
             n: 10
-        })
+        }),
+        ...perfilDaLoja('simbolos')
     ],
     cores: [
         PERFIL_ITEM('goles', 'Vermelho', {
@@ -20033,8 +21755,87 @@ const PERFIL = {
         PERFIL_ITEM('cacador', 'Lobo de bronze', {}, {
             tipo: 'cacadas',
             n: 50
-        })
+        }),
+        PERFIL_ITEM('cidadela', 'Senhor da cidadela', {
+            raridade: 'lendaria',
+            merito: true
+        }, {
+            tipo: 'castelo',
+            n: 30
+        }),
+        PERFIL_ITEM('campeao', 'Campeão das batalhas', {
+            raridade: 'epica',
+            merito: true
+        }, {
+            tipo: 'batalhas',
+            n: 100
+        }),
+        PERFIL_ITEM('marcos', 'Marcos conquistados', {
+            raridade: 'epica',
+            merito: true
+        }, {
+            tipo: 'territorios',
+            n: 20
+        }),
+        PERFIL_ITEM('auroras', 'Cem auroras', {
+            raridade: 'epica',
+            merito: true
+        }, {
+            tipo: 'dias',
+            n: 100
+        }),
+        PERFIL_ITEM('arena', 'Veterano dos eventos', {
+            raridade: 'epica',
+            merito: true
+        }, {
+            tipo: 'eventos',
+            n: 25
+        }),
+        PERFIL_ITEM('lider', 'Voz da aliança', {
+            raridade: 'epica',
+            merito: true
+        }, {
+            tipo: 'lideranca',
+            n: 30
+        }),
+        PERFIL_ITEM('presas', 'Mestre das presas', {
+            raridade: 'epica',
+            merito: true
+        }, {
+            tipo: 'cacadas',
+            n: 500
+        }),
+        PERFIL_ITEM('caravana', 'Roda de ouro', {
+            raridade: 'epica',
+            merito: true
+        }, {
+            tipo: 'comercio',
+            n: 5000000
+        }),
+        PERFIL_ITEM('prosperidade', 'Terra farta', {
+            raridade: 'epica',
+            merito: true
+        }, {
+            tipo: 'producao',
+            n: 150000
+        }),
+        PERFIL_ITEM('trono', 'Trono de ferro', {
+            raridade: 'imperial',
+            merito: true
+        }, {
+            tipo: 'capital',
+            n: 3
+        }),
+        ...perfilDaLoja('molduras')
     ],
+    cores_titulo: perfilDaLoja('cores_titulo'),
+    fundos: perfilDaLoja('fundos'),
+    marchas: perfilDaLoja('marchas'),
+    chegadas: perfilDaLoja('chegadas'),
+    luzes: perfilDaLoja('luzes'),
+    portoes: perfilDaLoja('portoes'),
+    pracas: perfilDaLoja('pracas'),
+    estandartes_vivos: perfilDaLoja('estandartes_vivos'),
     titulos: [
         PERFIL_ITEM('nenhum', 'Sem título'),
         PERFIL_ITEM('restaurador', '{Restaurador|Restauradora} do vale', {
@@ -20463,6 +22264,18 @@ const BRASAO_CAMPOS = {
     ornamento: 'ornamentos',
     estandarte: 'estandartes'
 };
+const VISUAL_CAMPOS = {
+    marcha: 'marchas',
+    chegada: 'chegadas',
+    luz: 'luzes',
+    portao: 'portoes',
+    praca: 'pracas',
+    corTitulo: 'cores_titulo',
+    fundo: 'fundos',
+    estandarte: 'estandartes_vivos'
+};
+const validVisual = (v)=>!!v && typeof v === 'object' && !Array.isArray(v) && Object.entries(v).every(([k, id])=>Object.hasOwn(VISUAL_CAMPOS, k) && !!perfilItem(VISUAL_CAMPOS[k], id));
+const visualDe = (b)=>b?.perfil?.visual || b?.publico?.visual || {};
 const PERFIL_FAIXAS = [
     'nd',
     'menor13',
@@ -20803,7 +22616,7 @@ function validPerfil(p) {
         'm'
     ].includes(p.tratamento) && !!perfilItem('retratos', p.retrato) && !!p.brasao && Object.keys(p.brasao).length === Object.keys(BRASAO_CAMPOS).length && Object.entries(BRASAO_CAMPOS).every(([k, g])=>!!perfilItem(g, p.brasao[k])) && !!perfilItem('molduras', p.moldura) && !!perfilItem('titulos', p.titulo) && (p.estilo === '' || !!perfilItem('estilos', p.estilo)) && typeof p.descricao === 'string' && [
         ...p.descricao
-    ].length <= PERFIL_LIMITES.descricao && textos(p.destaques) && p.destaques.length <= PERFIL_LIMITES.destaques && p.destaques.every((id)=>!!perfilItem('conquistas', id)) && (p.marcos === undefined || validMarcos(p.marcos)) && textos(p.desbloqueios) && !!p.privado && PERFIL_FAIXAS.includes(p.privado.faixa) && Object.keys(p.privado).length === 1 && (p.social === undefined || validPerfilSocial(p.social));
+    ].length <= PERFIL_LIMITES.descricao && textos(p.destaques) && p.destaques.length <= PERFIL_LIMITES.destaques && p.destaques.every((id)=>!!perfilItem('conquistas', id)) && (p.marcos === undefined || validMarcos(p.marcos)) && textos(p.desbloqueios) && !!p.privado && PERFIL_FAIXAS.includes(p.privado.faixa) && Object.keys(p.privado).length === 1 && (p.social === undefined || validPerfilSocial(p.social)) && (p.visual === undefined || validVisual(p.visual));
 }
 function perfilRepair(p, spare) {
     if (validPerfil(spare) && (!p || typeof p !== 'object')) return structuredClone(spare);
@@ -20819,6 +22632,12 @@ function perfilRepair(p, spare) {
         if (validPerfil(t)) b[k] = x[k];
     }
     b.registrado = x.registrado === true && !!b.nome;
+    if (x.visual && typeof x.visual === 'object') {
+        const v = Object.fromEntries(Object.entries(x.visual).filter(([k, id])=>validVisual({
+                [k]: id
+            })));
+        if (Object.keys(v).length) b.visual = v;
+    }
     if (x.social && typeof x.social === 'object') {
         const social = {};
         if (x.social.foto === true) social.foto = true;
@@ -20858,6 +22677,28 @@ function perfilConceder(s, grupo, id) {
     const k = perfilChave(grupo, id);
     if (!s.perfil.desbloqueios.includes(k)) s.perfil.desbloqueios.push(k);
 }
+function perfilRevogar(s, grupo, id) {
+    const p = s.perfil, k = perfilChave(grupo, id);
+    if (!p || !p.desbloqueios.includes(k)) return;
+    p.desbloqueios = p.desbloqueios.filter((x)=>x !== k);
+    const x = perfilItem(grupo, id);
+    if (perfilLiberado(s, grupo, x)) return;
+    if (grupo === 'molduras' && p.moldura === id) p.moldura = 'ferro';
+    if (grupo === 'retratos' && p.retrato === id) p.retrato = p.personagem === 'f' ? 'alda' : 'governador';
+    if (grupo === 'simbolos' && p.brasao.simbolo === id) p.brasao = {
+        ...BRASAO_PADRAO
+    };
+    for (const [campo, g] of Object.entries(VISUAL_CAMPOS))if (g === grupo && p.visual?.[campo] === id) visualTroca(p, campo, '');
+}
+function visualTroca(p, campo, id) {
+    const v = {
+        ...p.visual
+    };
+    if (id) v[campo] = id;
+    else delete v[campo];
+    if (Object.keys(v).length) p.visual = v;
+    else delete p.visual;
+}
 const corLuz = (hex)=>{
     const v = [
         1,
@@ -20893,7 +22734,8 @@ function perfilAplicar(s, d) {
             'estilo',
             'descricao',
             'destaques',
-            'foto'
+            'foto',
+            'visual'
         ].includes(k)), 'INVALID');
     if ('nome' in d) {
         check(!nomeRecusado(d.nome, 'nome'), 'NAME');
@@ -20937,6 +22779,10 @@ function perfilAplicar(s, d) {
     if ('destaques' in d) {
         check(Array.isArray(d.destaques) && d.destaques.length <= PERFIL_LIMITES.destaques && new Set(d.destaques).size === d.destaques.length, 'INVALID');
         p.destaques = d.destaques.map((id)=>usar('conquistas', id));
+    }
+    if ('visual' in d) {
+        check(d.visual && typeof d.visual === 'object' && Object.keys(d.visual).length > 0 && Object.keys(d.visual).every((k)=>Object.hasOwn(VISUAL_CAMPOS, k)), 'INVALID');
+        for (const [k, id] of Object.entries(d.visual))visualTroca(p, k, id === '' ? '' : usar(VISUAL_CAMPOS[k], id));
     }
     if ('foto' in d) {
         check(typeof d.foto === 'boolean', 'INVALID');
@@ -20992,6 +22838,7 @@ function perfilOrder(s, { op, faixa, grupo, ...d }) {
             p.titulo = base.titulo;
             p.estilo = '';
             p.destaques = [];
+            delete p.visual;
         } else check(false, 'INVALID');
     } else if (op === 'convite') p.convite = false;
     else if (op === 'privacidade') {
@@ -21215,6 +23062,9 @@ function perfilPublico(w, b, ver = {}) {
         retrato: perfilItem('retratos', p?.retrato || 'governador').arte,
         moldura: p?.moldura || 'ferro',
         titulo: perfilTitulo(b),
+        visual: {
+            ...p?.visual
+        },
         estilo: p?.estilo || '',
         descricao: p && social && ve('descricao') ? p.descricao : '',
         destaques: ve('conquistas') ? (p?.destaques || []).slice() : [],
@@ -21264,6 +23114,502 @@ function perfilPublico(w, b, ver = {}) {
         } : null
     };
 }
+const CARTEIRA_VERSAO = 1;
+const CARTEIRA_AMBIENTES = [
+    'local',
+    'ensaio',
+    'producao'
+];
+const CARTEIRA_TIPOS = [
+    'ganho',
+    'compra',
+    'gasto',
+    'estorno',
+    'ajuste'
+];
+const periodMes = (t)=>Math.floor(t / (30 * day));
+const lojaPeriodo = (t, tipo)=>tipo === 'semana' ? periodWeek(t) : tipo === 'mes' ? periodMes(t) : tipo === 'dia' ? periodDay(t) : 0;
+function carteiraNova(s, ambiente = 'local') {
+    return {
+        versao: CARTEIRA_VERSAO,
+        ambiente,
+        saldo: 0,
+        fechado: 0,
+        divida: 0,
+        seq: 0,
+        livro: [],
+        chaves: {},
+        limites: {},
+        eventos: Object.fromEntries(LOJA.eventos.map((e)=>[
+                e.id,
+                {
+                    base: PERFIL_REQ[e.tipo].valor(s),
+                    pagos: 0
+                }
+            ])),
+        hist: [],
+        pedidos: {}
+    };
+}
+function carteiraIniciar(s, ambiente = 'local') {
+    if (!s.carteira) s.carteira = carteiraNova(s, ambiente);
+}
+function carteiraAmbiente(s, novo) {
+    const c = s.carteira;
+    check(c && CARTEIRA_AMBIENTES.includes(novo), 'INVALID');
+    if (c.ambiente === novo) return;
+    check(c.ambiente !== 'producao', 'WALLET_ENV');
+    check(novo !== 'producao' || c.seq === 0, 'WALLET_ENV');
+    c.ambiente = novo;
+}
+const carteiraId = (s, n)=>'MR-' + (s.start || 0).toString(36).toUpperCase() + '-' + String(n).padStart(5, '0');
+function carteiraLanca(s, { q, tipo, origem, destino, ref = '' }) {
+    const c = s.carteira;
+    check(c && Number.isSafeInteger(q) && q !== 0 && CARTEIRA_TIPOS.includes(tipo), 'INVALID');
+    check(c.saldo + q >= 0, 'NO_COINS');
+    check(Number.isSafeInteger(c.saldo + q), 'INVALID');
+    c.saldo += q;
+    c.seq++;
+    const l = {
+        n: c.seq,
+        id: carteiraId(s, c.seq),
+        t: s.t,
+        tipo,
+        origem: String(origem).slice(0, 60),
+        destino: String(destino).slice(0, 60),
+        ref: String(ref).slice(0, 80),
+        q,
+        saldo: c.saldo
+    };
+    c.livro.push(l);
+    while(c.livro.length > LOJA.moeda.livro)c.fechado += c.livro.shift().q;
+    if (q > 0 && c.divida > 0) {
+        const paga = Math.min(c.divida, q);
+        c.divida -= paga;
+        carteiraLanca(s, {
+            q: -paga,
+            tipo: 'ajuste',
+            origem: 'carteira',
+            destino: 'dívida de estorno',
+            ref
+        });
+    }
+    return l;
+}
+function validCarteira(c) {
+    const nat = (n)=>Number.isSafeInteger(n) && n >= 0, obj = (o)=>!!o && typeof o === 'object' && !Array.isArray(o);
+    if (!obj(c) || c.versao !== CARTEIRA_VERSAO || !CARTEIRA_AMBIENTES.includes(c.ambiente) || ![
+        c.saldo,
+        c.divida,
+        c.seq
+    ].every(nat) || !Number.isSafeInteger(c.fechado) || !Array.isArray(c.livro) || c.livro.length > LOJA.moeda.livro) return false;
+    let soma = c.fechado, n = c.seq - c.livro.length;
+    if (n < 0 || soma < 0) return false;
+    for (const l of c.livro){
+        if (!obj(l) || l.n !== ++n || !Number.isSafeInteger(l.q) || l.q === 0 || !nat(l.t) || !CARTEIRA_TIPOS.includes(l.tipo) || [
+            l.id,
+            l.origem,
+            l.destino,
+            l.ref
+        ].some((v)=>typeof v !== 'string')) return false;
+        soma += l.q;
+        if (l.saldo !== soma || soma < 0) return false;
+    }
+    return soma === c.saldo && obj(c.chaves) && Object.values(c.chaves).every(nat) && obj(c.limites) && Object.values(c.limites).every((v)=>Array.isArray(v) && v.length === 2 && v.every(nat)) && obj(c.eventos) && Object.values(c.eventos).every((e)=>obj(e) && nat(e.base) && nat(e.pagos)) && Array.isArray(c.hist) && c.hist.length <= LOJA.moeda.historico && c.hist.every((h)=>obj(h) && nat(h.t) && typeof h.produto === 'string' && nat(h.n) && nat(h.q)) && obj(c.pedidos) && Object.keys(c.pedidos).length <= LOJA.moeda.historico && Object.values(c.pedidos).every((p)=>obj(p) && nat(p.t) && nat(p.moedas) && [
+            'entregue',
+            'estornado'
+        ].includes(p.estado));
+}
+function carteiraRepara(s, x) {
+    const b = carteiraNova(s, CARTEIRA_AMBIENTES.includes(x?.ambiente) ? x.ambiente : 'local');
+    if (!x || typeof x !== 'object') return b;
+    for (const k of [
+        'chaves',
+        'limites',
+        'eventos',
+        'hist',
+        'pedidos',
+        'divida'
+    ]){
+        const antes = b[k];
+        b[k] = x[k];
+        if (!validCarteira(b)) b[k] = antes;
+    }
+    const t = structuredClone(b);
+    t.livro = x.livro;
+    t.fechado = x.fechado;
+    t.seq = x.seq;
+    if (Array.isArray(t.livro)) {
+        t.saldo = (Number.isSafeInteger(t.fechado) ? t.fechado : 0) + t.livro.reduce((n, l)=>n + (l?.q || 0), 0);
+        if (validCarteira(t)) return t;
+    }
+    return b;
+}
+const LOJA_PRODUTOS = [
+    ...LOJA.avulsos.map(([cat, item, semana, cota, gasta])=>({
+            id: 'item:' + item,
+            cat,
+            item,
+            itens: {
+                [item]: 1
+            },
+            preco: LOJA_VALOR[item],
+            semana,
+            cota,
+            gasta: gasta || 0,
+            lote: Math.min(10, semana)
+        })),
+    ...LOJA.ofertas.map((o)=>({
+            ...o,
+            cat: 'ofertas',
+            oferta: true,
+            lote: 1
+        })),
+    ...LOJA_COSMETICOS.filter((c)=>c.preco > 0).map((c)=>({
+            ...c,
+            id: c.grupo + ':' + c.id,
+            cat: LOJA_GRUPOS[c.grupo][0],
+            cosmeticos: [
+                [
+                    c.grupo,
+                    c.id
+                ]
+            ],
+            unico: true,
+            lote: 1
+        }))
+];
+const LOJA_POR_ID = Object.fromEntries(LOJA_PRODUTOS.map((p)=>[
+        p.id,
+        p
+    ]));
+const lojaPacote = (id)=>LOJA.pacotes.find((p)=>p.id === id);
+const lojaCosmetico = (grupo, id)=>LOJA_COSMETICOS.find((c)=>c.grupo === grupo && c.id === id);
+const lojaTem = (s, [grupo, id])=>(s.perfil?.desbloqueios || []).includes(perfilChave(grupo, id));
+const lojaSoma = (itens)=>Object.entries(itens || {}).reduce((n, [id, q])=>n + LOJA_VALOR[id] * q, 0);
+const lojaHoras = (itens)=>Object.entries(itens || {}).reduce((n, [id, q])=>n + (LOJA_HORAS[id] || 0) * q, 0);
+function lojaPreco(s, p) {
+    if (!p.oferta) return {
+        preco: p.preco,
+        cheio: p.preco
+    };
+    const cheio = lojaSoma(p.itens) + (p.cosmeticos || []).filter((c)=>!lojaTem(s, c)).reduce((n, [g, id])=>n + lojaCosmetico(g, id).preco, 0);
+    return {
+        preco: Math.round(cheio * (100 - p.desconto) / 100),
+        cheio
+    };
+}
+const lojaUso = (s, chave, tipo)=>{
+    const v = s.carteira?.limites[chave + ':' + tipo], p = lojaPeriodo(s.t, tipo);
+    return v && v[0] >= p ? v[1] : 0;
+};
+function lojaGastaLimite(s, chave, tipo, n) {
+    const p = lojaPeriodo(s.t, tipo), v = s.carteira.limites[chave + ':' + tipo];
+    s.carteira.limites[chave + ':' + tipo] = v && v[0] >= p ? [
+        v[0],
+        v[1] + n
+    ] : [
+        p,
+        n
+    ];
+}
+function lojaCotas(p) {
+    const r = {};
+    if (p.cota) r[p.cota] = p.gasta;
+    if (p.oferta) {
+        const h = lojaHoras(p.itens);
+        if (h) r.aceleracao = h;
+    }
+    return r;
+}
+function lojaCabe(s, p) {
+    const nao = (code, motivo)=>({
+            max: 0,
+            code,
+            motivo
+        });
+    if (!s.carteira || !s.perfil) return nao('REQUIREMENT', 'A carteira ainda não foi aberta.');
+    if (p.exige && s.levels[0] < p.exige) return nao('REQUIREMENT', 'Disponível a partir do castelo ' + p.exige + '.');
+    if (p.cosmeticos && !p.itens && p.cosmeticos.every((c)=>lojaTem(s, c))) return nao('OWNED', 'Você já tem.');
+    let max = p.lote || 1, motivo = '';
+    for (const tipo of [
+        'semana',
+        'mes'
+    ])if (p[tipo]) {
+        const r = p[tipo] - lojaUso(s, 'p:' + p.id, tipo);
+        if (r < max) {
+            max = r;
+            motivo = 'Limite ' + (tipo === 'semana' ? 'da semana' : 'do mês') + ' alcançado.';
+        }
+    }
+    for (const [id, gasta] of Object.entries(lojaCotas(p))){
+        const c = LOJA.cotas[id];
+        for (const tipo of [
+            'semana',
+            'mes'
+        ])if (c[tipo]) {
+            const r = Math.floor((c[tipo] - lojaUso(s, 'c:' + id, tipo)) / gasta);
+            if (r < max) {
+                max = r;
+                motivo = 'Limite de ' + c.nome + ' ' + (tipo === 'semana' ? 'da semana' : 'do mês') + ': ' + c[tipo] + ' ' + c.unidade + '.';
+            }
+        }
+    }
+    if (max < 1) return nao('SHOP_LIMIT', motivo);
+    for (const [id, q] of Object.entries(p.itens || {}))max = Math.min(max, Math.floor((itemLimit - itemCount(s, id)) / q));
+    if (max < 1) return nao('ITEM_LIMIT', 'A mochila está cheia para este item.');
+    return {
+        max,
+        code: '',
+        motivo: ''
+    };
+}
+function lojaHistoria(s, h) {
+    s.carteira.hist = [
+        {
+            t: s.t,
+            ...h
+        },
+        ...s.carteira.hist
+    ].slice(0, LOJA.moeda.historico);
+}
+function lojaCompra(s, { produto, n = 1, preco }, ref = '') {
+    const p = typeof produto === 'string' && Object.hasOwn(LOJA_POR_ID, produto) ? LOJA_POR_ID[produto] : null;
+    check(p && Number.isSafeInteger(n) && n > 0, 'INVALID');
+    const cabe = lojaCabe(s, p);
+    check(n <= cabe.max, cabe.code || 'SHOP_LIMIT');
+    const total = lojaPreco(s, p).preco * n;
+    check(preco === total, 'PRICE');
+    check(total > 0 && s.carteira.saldo >= total, 'NO_COINS');
+    carteiraLanca(s, {
+        q: -total,
+        tipo: 'gasto',
+        origem: 'carteira',
+        destino: 'loja:' + p.id + (n > 1 ? ' x' + n : ''),
+        ref
+    });
+    for (const tipo of [
+        'semana',
+        'mes'
+    ])if (p[tipo]) lojaGastaLimite(s, 'p:' + p.id, tipo, n);
+    for (const [id, gasta] of Object.entries(lojaCotas(p)))for (const tipo of [
+        'semana',
+        'mes'
+    ])if (LOJA.cotas[id][tipo]) lojaGastaLimite(s, 'c:' + id, tipo, gasta * n);
+    for (const [id, q] of Object.entries(p.itens || {}))modifyItem(s, id, q * n);
+    for (const c of p.cosmeticos || [])if (!lojaTem(s, c)) perfilConceder(s, c[0], c[1]);
+    lojaHistoria(s, {
+        produto: p.id,
+        n,
+        q: total,
+        ref: carteiraId(s, s.carteira.seq)
+    });
+}
+function lojaGanhos(s) {
+    const c = s.carteira;
+    if (!c) return [];
+    const feitos = LOJA.feitos.map((f)=>{
+        const v = PERFIL_REQ[f.tipo].valor(s), pago = c.chaves['feito:' + f.id] !== undefined;
+        return {
+            ...f,
+            valor: Math.min(v, f.n),
+            pago,
+            pronto: !pago && v >= f.n,
+            texto: PERFIL_REQ[f.tipo].texto(f.n)
+        };
+    });
+    const eventos = LOJA.eventos.map((e)=>{
+        const r = c.eventos[e.id] || {
+            base: 0,
+            pagos: 0
+        }, feitas = Math.max(0, PERFIL_REQ[e.tipo].valor(s) - r.base - r.pagos), noMes = Math.max(0, e.porMes - lojaUso(s, 'e:' + e.id, 'mes'));
+        const teto = c.ambiente === 'local' ? Math.max(0, Math.floor((LOJA.tetoEventosLocal - (c.chaves.eventosLocal || 0)) / e.moedas)) : Infinity;
+        return {
+            ...e,
+            evento: true,
+            feitas,
+            noMes,
+            pronto: Math.min(feitas, noMes, teto) > 0,
+            esgotado: teto < 1
+        };
+    });
+    const semana = periodWeek(s.t);
+    return [
+        ...feitos,
+        ...eventos,
+        {
+            ...LOJA.cesta,
+            cesta: true,
+            pronto: (c.chaves.cesta ?? -1) < semana,
+            volta: ((semana + 1) * 7 - 3) * day
+        }
+    ];
+}
+const lojaAvisos = (s)=>lojaGanhos(s).filter((g)=>g.pronto).length;
+function lojaResgata(s, id) {
+    const g = lojaGanhos(s).find((g)=>g.id === id);
+    check(g, 'INVALID');
+    check(g.pronto, 'CLAIMED');
+    const c = s.carteira;
+    if (g.cesta) {
+        c.chaves.cesta = periodWeek(s.t);
+        for (const [i, q] of Object.entries(g.itens))modifyItem(s, i, q);
+        lojaHistoria(s, {
+            produto: 'cesta',
+            n: 1,
+            q: 0,
+            ref: ''
+        });
+        return;
+    }
+    if (g.evento) {
+        c.eventos[id].pagos++;
+        lojaGastaLimite(s, 'e:' + id, 'mes', 1);
+        if (c.ambiente === 'local') c.chaves.eventosLocal = (c.chaves.eventosLocal || 0) + g.moedas;
+        carteiraLanca(s, {
+            q: g.moedas,
+            tipo: 'ganho',
+            origem: 'evento:' + id,
+            destino: 'carteira',
+            ref: id + '#' + c.eventos[id].pagos
+        });
+        return;
+    }
+    c.chaves['feito:' + id] = s.t;
+    carteiraLanca(s, {
+        q: g.moedas,
+        tipo: 'ganho',
+        origem: 'feito:' + id,
+        destino: 'carteira',
+        ref: g.nome
+    });
+}
+function lojaOrder(s, payload) {
+    const op = payload?.op;
+    carteiraIniciar(s);
+    if (op === 'comprar') return lojaCompra(s, payload);
+    if (op === 'resgatar') return lojaResgata(s, payload.id);
+    throw Error('INVALID');
+}
+function lojaConteudo(s, p) {
+    const itens = {
+        ...p.itens
+    }, novos = [], repetidos = [];
+    for (const c of [
+        p.cosmetico,
+        p.extra
+    ])if (c) (lojaTem(s, c) ? repetidos : novos).push(c);
+    if (repetidos.length) for (const [id, q] of Object.entries(LOJA.cosmeticoRepetido))itens[id] = (itens[id] || 0) + q * repetidos.length;
+    return {
+        moedas: p.moedas,
+        itens,
+        cosmeticos: novos,
+        repetidos
+    };
+}
+function lojaPacoteCabe(s, p) {
+    if (!s.carteira || !s.perfil) return {
+        ok: false,
+        code: 'REQUIREMENT',
+        motivo: 'A carteira ainda não foi aberta.'
+    };
+    if ([
+        'menor13',
+        '13a17'
+    ].includes(s.perfil.privado.faixa)) return {
+        ok: false,
+        code: 'AGE',
+        motivo: 'Compras em dinheiro só são oferecidas a maiores de 18 anos.'
+    };
+    if (s.levels[0] < p.exige) return {
+        ok: false,
+        code: 'REQUIREMENT',
+        motivo: 'Disponível a partir do castelo ' + p.exige + '.'
+    };
+    const resta = p.mes - lojaUso(s, 'k:' + p.id, 'mes');
+    return resta > 0 ? {
+        ok: true,
+        code: '',
+        motivo: '',
+        resta
+    } : {
+        ok: false,
+        code: 'SHOP_LIMIT',
+        motivo: 'Limite do mês alcançado: ' + p.mes + (p.mes > 1 ? ' compras.' : ' compra.'),
+        resta: 0
+    };
+}
+function lojaEntregaPacote(s, { pedido, pacote, ambiente }) {
+    const p = lojaPacote(pacote), c = s.carteira;
+    check(p && c && typeof pedido === 'string' && pedido.length > 5 && pedido.length <= 60, 'INVALID');
+    if (Object.hasOwn(c.pedidos, pedido)) return false;
+    check(ambiente !== 'local' && c.ambiente === ambiente, 'WALLET_ENV');
+    const e = lojaConteudo(s, p);
+    carteiraLanca(s, {
+        q: p.moedas,
+        tipo: 'compra',
+        origem: (ambiente === 'producao' ? 'provedor' : 'ensaio') + ':' + p.id,
+        destino: 'carteira',
+        ref: pedido
+    });
+    for (const [id, q] of Object.entries(e.itens))modifyItem(s, id, Math.min(q, itemLimit - itemCount(s, id)));
+    for (const [g, id] of e.cosmeticos)perfilConceder(s, g, id);
+    lojaGastaLimite(s, 'k:' + p.id, 'mes', 1);
+    c.pedidos[pedido] = {
+        t: s.t,
+        pacote: p.id,
+        centavos: p.centavos,
+        moedas: p.moedas,
+        itens: e.itens,
+        cosmeticos: e.cosmeticos,
+        estado: 'entregue'
+    };
+    const ids = Object.keys(c.pedidos);
+    if (ids.length > LOJA.moeda.historico) delete c.pedidos[ids[0]];
+    lojaHistoria(s, {
+        produto: 'pacote:' + p.id,
+        n: 1,
+        q: p.moedas,
+        ref: pedido
+    });
+    s.v++;
+    return true;
+}
+function lojaEstornaPacote(s, pedido) {
+    const c = s.carteira, p = c?.pedidos[pedido];
+    check(p, 'INVALID');
+    if (p.estado === 'estornado') return null;
+    const tira = Math.min(c.saldo, p.moedas), faltou = {};
+    if (tira) carteiraLanca(s, {
+        q: -tira,
+        tipo: 'estorno',
+        origem: 'carteira',
+        destino: 'reembolso:' + p.pacote,
+        ref: pedido
+    });
+    c.divida += p.moedas - tira;
+    for (const [id, q] of Object.entries(p.itens)){
+        const n = Math.min(q, itemCount(s, id));
+        if (n) modifyItem(s, id, -n);
+        if (n < q) faltou[id] = q - n;
+    }
+    for (const [g, id] of p.cosmeticos)perfilRevogar(s, g, id);
+    p.estado = 'estornado';
+    lojaHistoria(s, {
+        produto: 'estorno:' + p.pacote,
+        n: 1,
+        q: p.moedas,
+        ref: pedido
+    });
+    s.v++;
+    return {
+        moedas: tira,
+        divida: p.moedas - tira,
+        faltou
+    };
+}
+const lojaReais = (centavos)=>'R$ ' + (centavos / 100).toFixed(2).replace('.', ',');
+const lojaMoedas = (n)=>n.toLocaleString('pt-BR') + ' ' + (n === 1 ? LOJA.moeda.nome : LOJA.moeda.plural);
 const CODIGO_LETRAS = '23456789ABCDEFGHJKMNPQRSTVWXYZ', CODIGO_TOTAL = CODIGO_LETRAS.length ** 6;
 function codigoGovernador(semente, i) {
     let n = (perfilResumo('reino:' + semente) % Math.floor(CODIGO_TOTAL / 13) * 13 + i) % CODIGO_TOTAL;
@@ -21363,7 +23709,10 @@ function cartaoPerfil(w, s, codigo) {
         castelo: p.castelo,
         poder: p.poder,
         retrato: p.retrato,
-        moldura: p.moldura
+        moldura: p.moldura,
+        ...Object.keys(p.visual || {}).length ? {
+            visual: p.visual
+        } : {}
     };
 }
 function cartaoReuniao(s) {
@@ -24657,6 +27006,7 @@ function valid(s, bot = false) {
     if (s.perfil !== undefined && (rival || !validPerfil(s.perfil))) return false;
     if (s.cityName !== undefined && typeof s.cityName !== 'string') return false;
     if (s.vip !== undefined && (rival || !validVip(s.vip))) return false;
+    if (s.carteira !== undefined && (rival || !validCarteira(s.carteira))) return false;
     if (s.post !== undefined && (rival || !validPost(s.post))) return false;
     if (s.avisoEscudo !== undefined && !Number.isSafeInteger(s.avisoEscudo)) return false;
     if (!Array.isArray(s.jobs) || !validVigor(s) || !validCaca(s) || !bot && !validCacadas(s)) return false;
@@ -24890,7 +27240,7 @@ class LocalGateway {
                                 entry
                             ].slice(-20), 'recoveryLog');
                     }
-                    if (recovered || !raw || raw.branch === undefined || raw.traps === undefined || raw.tier === undefined || raw.held === undefined || raw.stockCarry === undefined || t - raw.t >= 60000 || layoutAdded || raw.vip?.versao !== s.vip?.versao || !!raw.perfil !== !!s.perfil || raw.story?.versao !== s.story?.versao || raw.cityLayoutRevision !== CITY_LAYOUT_REVISION || raw.economyRevision !== ECONOMY.revision || raw.lordXP === undefined || raw.activity?.dayLevel === undefined || raw.schema !== 3 || raw.mapRevision !== mapRevision || raw.inventory === undefined || raw.audit === undefined || raw.dailyNext === undefined || raw.dailyStep === undefined || raw.activity === undefined || raw.strategy === undefined || raw.court === undefined || raw.royalRole === undefined || raw.imperialHistory === undefined || raw.cup?.lastDispatch === undefined || raw.cup?.events === undefined || v !== s.v || replace || raw.bots.some((b, i)=>b.next !== s.bots[i].next || b.v !== s.bots[i].v)) {
+                    if (recovered || !raw || raw.branch === undefined || raw.traps === undefined || raw.tier === undefined || raw.held === undefined || raw.stockCarry === undefined || t - raw.t >= 60000 || layoutAdded || raw.vip?.versao !== s.vip?.versao || !!raw.perfil !== !!s.perfil || !!raw.carteira !== !!s.carteira || raw.story?.versao !== s.story?.versao || raw.cityLayoutRevision !== CITY_LAYOUT_REVISION || raw.economyRevision !== ECONOMY.revision || raw.lordXP === undefined || raw.activity?.dayLevel === undefined || raw.schema !== 3 || raw.mapRevision !== mapRevision || raw.inventory === undefined || raw.audit === undefined || raw.dailyNext === undefined || raw.dailyStep === undefined || raw.activity === undefined || raw.strategy === undefined || raw.court === undefined || raw.royalRole === undefined || raw.imperialHistory === undefined || raw.cup?.lastDispatch === undefined || raw.cup?.events === undefined || v !== s.v || replace || raw.bots.some((b, i)=>b.next !== s.bots[i].next || b.v !== s.bots[i].v)) {
                         if (raw) {
                             try {
                                 if (valid(migrate(structuredClone(raw)))) o.put(raw, 'backup');

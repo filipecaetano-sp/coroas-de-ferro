@@ -199,7 +199,7 @@ function chatTextoHtml(texto){
 function chatCartaoHtml(c,autor){
   if(!c)return ''
   if(c.tipo==='perfil')return '<button type="button" class="cg-cartao perfil" data-a="perfilCartao" data-c="'+esc(c.c)+'">'+avatarHtml(autor?.c===c.c?autor:{c:c.c,retrato:c.retrato,moldura:c.moldura},'pf-mini')+
-    '<span><b>'+esc(c.nome)+'</b><small>'+(c.titulo?esc(c.titulo)+' · ':'')+'Castelo '+Number(c.castelo)+' · '+compactNumber(Number(c.poder))+' de poder</small><small>Ver perfil</small></span></button>'
+    '<span><b>'+esc(c.nome)+'</b><small>'+(c.titulo?tituloHtml(c.titulo,c.visual,'span')+' · ':'')+'Castelo '+Number(c.castelo)+' · '+compactNumber(Number(c.poder))+' de poder</small><small>Ver perfil</small></span></button>'
   const reuniao=c.tipo==='reuniao'
   return '<button type="button" class="cg-cartao" data-a="'+(reuniao?'reuniao':'ir')+'" data-x="'+Number(c.p[0])+'" data-y="'+Number(c.p[1])+'">'+portrait(reuniao?'medal_alliance':'medal_mail','')+
     '<span><b>'+(reuniao?'Ataque conjunto':esc(c.titulo))+'</b><small>'+(reuniao?'Alvo em ('+c.p.join(', ')+') · abrir a reunião':'Relatório · ('+c.p.join(', ')+') · '+chatHora(c.t))+'</small></span></button>'
@@ -216,7 +216,7 @@ function chatMensagemHtml(m){
       if(socialTransporte.moderador()){acoes.push(['apagar','Apagar']);if(!a.eu)acoes.push(['calar1','Calar 1 h'],['calar24','Calar 24 h'])}
     }else if(a.personagem)acoes.push(['perfil','Ver perfil'])
   }
-  return '<article class="'+classes+'" data-msg="'+m.id+'">'+rosto+'<div class="cg-corpo"><div class="cg-nome"><b>'+esc(a.nome)+'</b>'+(a.sigla?'<em>['+esc(a.sigla)+']</em>':'')+(a.titulo?'<small>'+esc(a.titulo)+'</small>':'')+
+  return '<article class="'+classes+'" data-msg="'+m.id+'">'+rosto+'<div class="cg-corpo"><div class="cg-nome"><b>'+esc(a.nome)+'</b>'+(a.sigla?'<em>['+esc(a.sigla)+']</em>':'')+tituloHtml(a.titulo,a.visual)+
     (a.personagem?'<i class="cg-selo">Personagem do jogo</i>':'')+'<time>'+chatHora(m.t)+'</time></div>'+
     (m.resposta?'<blockquote>'+(m.resposta.nome?'<b>'+esc(m.resposta.nome)+'</b> ':'')+esc(m.resposta.texto)+'</blockquote>':'')+
     (m.texto?'<p>'+chatTextoHtml(m.texto)+'</p>':'')+chatCartaoHtml(m.cartao,m.autor)+

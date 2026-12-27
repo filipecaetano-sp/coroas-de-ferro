@@ -1,5 +1,19 @@
 # Progresso do plano mestre
 
+## Busca, vozes da cidade, Moeda Real e Loja Real (2026-12-27, 0.71.0, versionCode 74)
+- **Busca do reino:** refeita para o celular: cinco grupos com medalhões próprios, faixa de nível, "Recomendados" pela força real, dificuldade em palavra e traços, filtros recolhidos e lista curta com "Mostrar mais". Tocar localiza;
+  alvo que sumiu é conferido na hora e trocado com aviso. Favoritos, compartilhar e navegação continuam.
+- **Vozes da cidade:** quatorze ofícios falam e pensam conforme o que acontece na cidade, mais de 3.500 falas possíveis cada, escritas para o jogo e sem inteligência artificial. Até dois balões, sem sobreposição nem repetição,
+  com ajuste para reduzir ou desligar. Sir Aldric segue como único narrador.
+- **Moeda Real:** livro-razão com origem, destino e número único em cada movimento; saldo sempre igual à soma do livro; ganhos gratuitos por feito e evento; ambientes local, ensaio e produção que não se misturam.
+- **Loja Real:** doze categorias, 103 produtos e seis pacotes, com prévia, requisitos, confirmação, limite, histórico e proteção contra compra repetida. Itens novos com efeito real: acelerações de 1 h por fila e carregamentos.
+- **Aparências:** 50 molduras novas (40 à venda, 10 só por mérito), retratos, símbolos, cores de título, fundos, marchas, chegadas, luzes, portões, monumentos e estandartes vivos, com prévia na própria cidade ou no mapa e guarda-roupa.
+  Aparecem no perfil, chat, aliança, classificações, mapa e cidade. Nenhuma dá poder.
+- **Pagamentos:** fluxo completo só em ensaio, no servidor local: pedido, comprovante assinado, confirmação, entrega, reembolso, conciliação e livro permanente. **Nenhuma cobrança real; no aparelho não há botão de compra.**
+- **Corrigido:** partida com um contador, contrato do dia, poço ou mercado estragado ficava irrecuperável; busto do Rei Fundador parecia flutuar; teste aleatório de comandos terminava sem falhar mesmo quando achava erro.
+- Regras `2026-12-30.1` (os números de `rules.ts` não mudaram; os da loja têm versão própria em `LOJA_VERSAO`). Save: `schema` 3, campos novos opcionais (`SAVES.md`).
+- Preços, conteúdos e o que falta para cobrar: `LOJA_REAL.md`. Simulações: `BALANCEAMENTO.md`. Testes: `TESTES_0.71.0.md`. Não testado: aparelho real, pagamento verdadeiro, multiplayer online. APK não gerado.
+
 ## Imersão, cidade viva, som, VIP e refinamento (2026-12-27, 0.70.0, versionCode 73)
 - **VIP:** GRÁTIS de 2, 3, 4, 5, 7, 9, 11, 14, 17 e 20 min; vale para obra, estudo, treino e agora cura (treino e cura pedem ativação). Curva de pontos nova, sem rebaixar ninguém, com duas fontes gratuitas a mais. Partir lotes não
   burla o tempo. Tela com barra, situação do que é permanente e do que pede ativação, comparação com o próximo nível e prévia dos demais.

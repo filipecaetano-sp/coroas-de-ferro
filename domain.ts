@@ -905,6 +905,10 @@ function act(s: State, type: string, payload: any, w = s) {
       check(s===w||s.human,'FORBIDDEN')
       vipOrder(s,payload)
       break
+    case 'loja':
+      check(s===w||s.human,'FORBIDDEN')
+      lojaOrder(s,payload)
+      break
     case 'post':
       check(s===w||s.human,'FORBIDDEN')
       postOrder(s,payload)
@@ -922,6 +926,7 @@ function act(s: State, type: string, payload: any, w = s) {
   }
   if(type==='boost'||type==='finish'||type==='useItem'&&itemsById[item].kind==='speed')storyMark(s,'acelerar')
   if(type==='finish')storyMark(s,'gratis')
+  if(s.perfil)diaGovernado(w,s)
   storySync(s)
   s.v++
 }

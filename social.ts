@@ -75,7 +75,7 @@ function cartaoRelatorio(s:any,ref:any){
 // Convite para ver o próprio perfil: só o que o cartão público já mostra. Quem abre recebe a ficha com a privacidade de sempre.
 function cartaoPerfil(w:any,s:any,codigo:string){
   const p=perfilPublico(w,s,{codigo,relacao:'outro'})
-  return {tipo:'perfil',c:codigo,nome:p.nome,titulo:p.titulo,castelo:p.castelo,poder:p.poder,retrato:p.retrato,moldura:p.moldura}
+  return {tipo:'perfil',c:codigo,nome:p.nome,titulo:p.titulo,castelo:p.castelo,poder:p.poder,retrato:p.retrato,moldura:p.moldura,...(Object.keys(p.visual||{}).length?{visual:p.visual}:{})}
 }
 function cartaoReuniao(s:any){
   const j=rallyOf(s)

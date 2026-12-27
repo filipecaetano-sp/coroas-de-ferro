@@ -135,3 +135,10 @@ nem jogadores simulados.
 - **Uma vez só:** vigor, prêmio e partilha são gravados na mesma transação da luta. Repetir o comando ou reiniciar o servidor não cobra nem paga de novo.
 - **O que sai para cada conta:** criaturas feridas e chefes, com dano por governador trocado para a numeração de quem olha. Vigor, registro de caçador e tropa em marcha dos outros não saem.
 - **Falta:** o mesmo das outras seções. Chefe do reino foi exercitado com contas locais e rivais simulados, nunca com jogadores pela internet.
+
+## Pagamentos em ensaio no servidor local (0.71.0; `lab/pagamentos.cjs`, regras em `LOJA_REAL.md`)
+- **Cinco etapas separadas:** abrir pedido, pagar no provedor simulado, confirmar, entregar e registrar. O cliente só diz qual pacote quer; preço e conteúdo são do servidor.
+- **Uma vez só:** o pedido entregue, as moedas e os itens entram na mesma transação do banco. Confirmação repetida, resposta perdida e aviso duplicado do provedor devolvem o mesmo resultado.
+- **Ambiente gravado no banco:** ensaio e produção não se misturam; `producao` recusa iniciar enquanto não houver provedor.
+- **Administração:** pedidos, livro permanente, eventos, conciliação e reembolso, só para a conta de administrador. A carteira de cada um não sai para as outras contas; as aparências saem.
+- **Falta para cobrar:** servidor publicado, provedor oficial, conta verificada, consentimento de responsável e revisão jurídica.

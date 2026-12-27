@@ -23,12 +23,23 @@ def arrasta(j,de=(200,300),ate=(270,390),passos=12):
 def busca(pl):
     j=Jogo(pl);j.estado(ITENS);mapa(j)
     b=j.ev("(()=>{const r=document.querySelector('#region .busca-medal').getBoundingClientRect();return [r.width,r.height,r.right<=W,r.top>0]})()");ok('botão de busca no mapa cabe no dedo',b[0]>=40 and b[1]>=40 and b[2] and b[3],b)
-    antes=j.ev('s.jobs.length');tocar(j,'#region .busca-medal');ok('abre a central',j.ate("document.querySelectorAll('.bs-cats button').length===11"));j.dorme(400);j.foto('busca-lista')
-    tocar(j,'.bs-cats button','Monstros');tocar(j,'.bs-modo button','Exato');j.dorme(300);n0=j.ev('buscaFiltros().de')
-    tocar(j,'.bs-passo button[aria-label="Nível acima"]');tocar(j,'.bs-passo button[aria-label="Nível acima"]');tocar(j,'.bs-passo button[aria-label="Nível abaixo"]');j.dorme(300)
-    n=j.ev('buscaFiltros().de');ok('nível exato sobe e desce de um em um',n==n0+1,[n0,n]);ok('só vem o nível pedido',j.ev('n=>buscaRes.lista.length>0&&buscaRes.lista.every(x=>x.n===n)',n),j.ev('buscaRes.lista.map(x=>x.n)'))
+    antes=j.ev('s.jobs.length');tocar(j,'#region .busca-medal');ok('abre a central',j.ate("document.querySelectorAll('.bs-cats button').length===5"));j.dorme(400);j.foto('busca-lista')
+    # Todas as categorias estão a no máximo dois toques, sem rolagem lateral nem texto cortado.
+    vistas=[]
+    for g in ('Criaturas','Postos','Recursos','Reinos','Marcos'):
+        tocar(j,'.bs-cats button',g);j.dorme(120);subs=j.ev("[...document.querySelectorAll('.bs-sub button')].map(b=>b.innerText.trim())")
+        for c in subs or [None]:
+            if c:tocar(j,'.bs-sub button',c);j.dorme(120)
+            vistas.append(j.ev('buscaFiltros().categoria'));q=j.ev("(()=>{const a=document.querySelector('.bs-tela');return [document.querySelector('aside').scrollWidth-document.querySelector('aside').clientWidth,[...a.querySelectorAll('button,span,small,b')].filter(e=>e.offsetParent&&e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.className+' '+e.innerText.slice(0,20)),[...a.querySelectorAll('button')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<40).map(e=>e.innerText.slice(0,20)),document.querySelectorAll('.bs-item').length]})()");ok('cabe na largura, nada cortado, bom de tocar: '+(c or g),q[0]<=0 and not q[1] and not q[2] and q[3]<=12,q)
+    ok('todas as categorias alcançadas',sorted(vistas)==sorted(j.ev('BUSCA_CATEGORIAS.map(c=>c.id)')),vistas)
+    tocar(j,'.bs-cats button','Reinos');nome=j.ev("buscaRes.lista[2].nome.split(' ')[0]");j.p.locator('.bs-nome').tap();j.p.keyboard.type(nome.lower()[:4]);j.dorme(500);ok('procura pelo nome sem perder o campo',j.ev("n=>document.activeElement.className==='bs-nome'&&buscaRes.lista.length>0&&buscaRes.lista.every(x=>buscaSimples(x.nome+x.cidade.senhor).includes(n))",nome.lower()[:4]),j.ev('buscaRes.lista.map(x=>x.nome)'));j.foto('busca-nome')
+    tocar(j,'.bs-cats button','Criaturas');j.dorme(200)
+    # Polegar do controle de nível: arrastar muda só o número; soltar busca.
+    r=j.ev("(()=>{const e=document.querySelector('.bs-trilho').getBoundingClientRect();return [e.left,e.right,e.top+e.height/2]})()");arrasta(j,(r[0],r[2]),(r[0]+(r[1]-r[0])*.25,r[2]));j.dorme(300);f=j.ev('[buscaFiltros().de,buscaFiltros().ate]');ok('arrastar o polegar muda o nível mínimo',8<=f[0]<=13 and f[1]==40,f);j.foto('busca-faixa')
+    n0=f[0];tocar(j,'.bs-passo button[aria-label="Nível mínimo: mais um"]');tocar(j,'.bs-passo button[aria-label="Nível mínimo: mais um"]');tocar(j,'.bs-passo button[aria-label="Nível mínimo: menos um"]');j.dorme(300)
+    n=j.ev('buscaFiltros().de');ok('nível sobe e desce de um em um',n==n0+1,[n0,n]);j.ev("n=>{buscaFaixa('ate',n,true)}",n);j.dorme(300);ok('os polegares não se cruzam',j.ev("(()=>{buscaFaixa('de',39,true);const f=buscaFiltros();return f.de===f.ate})()"));ok('só vem o nível pedido',j.ev('n=>buscaRes.lista.length>0&&buscaRes.lista.every(x=>x.n===n)',n),j.ev('buscaRes.lista.map(x=>x.n)'))
     t=j.p.locator('.bs-item').first.inner_text();ok('resultado mostra nível, coordenada, distância e tempo',all(x in t for x in (f'nv. {n}','casas')) and any(u in t for u in (' s',' min')),t);j.foto('busca-nivel')
-    alvo=j.ev('buscaRes.lista[0].p');tocar(j,'.bs-item .go','Localizar');ok('localizar abre o mapa com o cartão do alvo',j.ate(CARTAO+"&&!panel"));j.dorme(900)
+    alvo=j.ev('buscaRes.lista[0].p');tocar(j,'.bs-item');ok('localizar abre o mapa com o cartão do alvo',j.ate(CARTAO+"&&!panel"));j.dorme(900)
     c=j.ev('p=>{const [x,y]=screen(...project(p));return [x/W,y/H]}',alvo);ok('câmera centraliza o alvo',abs(c[0]-.5)<.06 and abs(c[1]-.5)<.12,c);j.foto('busca-localizada')
     tocar(j,'#cartaoMapa button[aria-label="Próximo alvo"]');j.dorme(800);ok('próximo passa ao segundo da lista',j.ev('buscaFoco.i')==1);tocar(j,'#cartaoMapa button[aria-label="Alvo anterior"]');j.dorme(800);ok('anterior volta ao primeiro',j.ev('buscaFoco.i')==0)
     tocar(j,'#cartaoMapa button','Favoritar');ok('favorito guardado na partida',j.ate('s.fav.length===1'));ok('nenhuma marcha saiu sozinha',j.ev('s.jobs.length')==antes)
@@ -36,17 +47,21 @@ def busca(pl):
     # Fecha e reabre: filtros e favorito continuam.
     j.ev('()=>gateway.save?.()');j.dorme(500);j.abrir();mapa(j);tocar(j,'#region .busca-medal');j.dorme(400);ok('últimos filtros voltam depois de reabrir',j.ev('[buscaFiltros().categoria,buscaFiltros().de]')==['monstros',n],j.ev('buscaFiltros()'))
     tocar(j,'.bs-abas button','Lugares');j.dorme(300);ok('favorito aparece em lugares',', '.join(map(str,alvo)) in j.ev("document.querySelector('aside').innerText"));j.foto('busca-lugares')
+    # Ponto ocupado enquanto a lista está aberta: sai sozinho, sem o jogador mexer.
+    tocar(j,'.bs-abas button','Alvos');j.dorme(200);tocar(j,'.bs-cats button','Recursos');j.ev("()=>{buscaFaixa('de',1);buscaFaixa('ate',40,true)}");j.dorme(3000);x=j.ev("(()=>{const x=buscaRes.lista[1],real=pontoOcupado;pontoOcupado=(w,p)=>same(p,x.p)?{b:w.bots[0],j:{}}:real(w,p);return x.p})()");ok('alvo ocupado sai da lista sozinho',j.ate('!buscaRes.lista.some(x=>same(x.p,%s))'%json.dumps(x),7000),j.ev('[dedoNoPainel,panel===buscaPainel,buscaAba,s.bots[0].jobs.filter(j=>j.id===9e5).length,buscaRes.lista.length,buscaFiltros()]'))
+    tocar(j,'.bs-cats button','Criaturas');j.dorme(200)
+    tocar(j,'.bs-abas button','Lugares');j.dorme(200)
     # O alvo mudou de lugar: oferece um parecido.
-    tocar(j,'.bs-abas button','Alvos');j.dorme(300);tocar(j,'.bs-item .go','Localizar');j.dorme(700);j.ev("()=>{const x=buscaFoco.x;s.cacadas.vagas=s.cacadas.vagas||{};buscaFoco.x={...x,id:'sumiu',alvo:{...x.alvo,id:'sumiu'}};marchaChave='';marchaFaixa()}")
+    tocar(j,'.bs-abas button','Alvos');j.dorme(300);tocar(j,'.bs-item');j.dorme(700);j.ev("()=>{const x=buscaFoco.x;s.cacadas.vagas=s.cacadas.vagas||{};buscaFoco.x={...x,id:'sumiu',alvo:{...x.alvo,id:'sumiu'}};marchaChave='';marchaFaixa()}")
     ok('alvo sumido é avisado',j.ate(CARTAO+"&&/já não está aqui/.test("+CARTAO+")"));tocar(j,'#cartaoMapa .go','Procurar parecido');ok('oferece um equivalente',j.ate("document.querySelector('.pergunta')"));sim(j);j.dorme(700);ok('equivalente localizado, mesma espécie',j.ev("buscaFoco&&buscaFoco.x.id!=='sumiu'"))
     tocar(j,'#cartaoMapa button[aria-label="Fechar"]');j.dorme(300);arrasta(j);j.dorme(60);tocar(j,'#region button[title="Voltar ao meu castelo"]');j.dorme(900);c=j.ev('(()=>{const [x,y]=screen(...project(s.base));return [x/W,y/H]})()');ok('um toque logo depois do arrasto volta ao castelo',abs(c[0]-.5)<.06 and abs(c[1]-.5)<.12,c)
     j.fim()
 
 def marchas(pl):
-    j=Jogo(pl);j.estado(ITENS);mapa(j);tocar(j,'#region .busca-medal');j.dorme(300);tocar(j,'.bs-cats button','Monstros');j.dorme(200)
-    if j.ev('!buscaFiltros().recomendado'):tocar(j,'.bs-chaves button','ecomendad')
+    j=Jogo(pl);j.estado(ITENS);mapa(j);tocar(j,'#region .busca-medal');j.dorme(300);tocar(j,'.bs-cats button','Criaturas');j.dorme(200)
+    if j.ev('!buscaFiltros().recomendado'):tocar(j,'.bs-barra .bs-chave','ecomendad')
     j.dorme(300);i=j.ev('buscaRes.lista.findIndex(x=>x.seg>45&&x.dificuldade<2&&x.alvo.fim-s.t>3600000)');i=max(i,0);alvo=j.ev('i=>buscaRes.lista[i]',i)
-    j.p.locator('.bs-item').nth(i).locator('button',has_text='Caçar').tap();ok('caçar abre a ficha, sem enviar',j.ate("document.querySelector('.cc-poder')") and j.ev('s.jobs.length')==0);j.dorme(300);j.foto('ficha-combate')
+    j.p.locator('.bs-item').nth(i).tap();j.dorme(700);tocar(j,'#cartaoMapa .go','Caçar');ok('caçar abre a ficha, sem enviar',j.ate("document.querySelector('.cc-poder')") and j.ev('s.jobs.length')==0);j.dorme(300);j.foto('ficha-combate')
     f=j.ev("document.querySelector('aside').innerText");ok('ficha diz dificuldade, poder, requisitos, risco e prêmio',all(x in f for x in ('Poder recomendado','Castelo','vigor','baixas','Recompensas')),f[:500])
     tocar(j,'aside [data-cacar]');ok('marcha partiu',j.ate("s.jobs.some(j=>j.alvo&&j.kind==='out')"));j.ev('closeAll()');j.dorme(2500)
     # Toca na tropa em movimento.
@@ -82,7 +97,7 @@ def marchas(pl):
 def desvio(pl):
     j=Jogo(pl);j.estado(ITENS);mapa(j)
     # Coleta pela busca, com outra tropa por cima para testar a escolha entre marchas sobrepostas.
-    tocar(j,'#region .busca-medal');j.dorme(300);tocar(j,'.bs-cats button','Madeira');j.dorme(300);i=max(0,j.ev('buscaRes.lista.findIndex(x=>x.seg>40)'));e=j.p.locator('.bs-item').nth(i);ok('recurso mostra o que resta','restantes' in e.inner_text(),e.inner_text());e.locator('button',has_text='Coletar').tap();j.dorme(600);j.foto('coleta-ponto')
+    tocar(j,'#region .busca-medal');j.dorme(300);tocar(j,'.bs-cats button','Recursos');j.dorme(200);tocar(j,'.bs-sub button','Madeira');j.dorme(300);i=max(0,j.ev('buscaRes.lista.findIndex(x=>x.seg>40)'));e=j.p.locator('.bs-item').nth(i);ok('recurso mostra o que resta','restantes' in e.inner_text(),e.inner_text());e.tap();j.dorme(700);tocar(j,'#cartaoMapa .go','Coletar');j.dorme(600);j.foto('coleta-ponto')
     ok('abre a preparação da coleta',j.ev("!!panel&&!s.jobs.length"));k=0
     while j.ev('!s.jobs.length') and k<4:
         k+=1;j.ev("()=>{const b=[...document.querySelectorAll('aside button')].filter(b=>b.offsetParent&&/^(Coletar|Preparar coleta|Enviar|Iniciar|Marchar|Partir|Confirmar)/.test(b.innerText.trim())&&!b.disabled)[0];b?.click()}");j.dorme(500)

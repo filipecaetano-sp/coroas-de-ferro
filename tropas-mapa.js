@@ -235,6 +235,9 @@ function convoys(){
     const [cx,cy]=cams[1];if(Math.abs(m.x-cx)>W/2/z+180||Math.abs(m.y-cy)>H/2/z+140)continue
     if(typeof marchaEscolhida==='function'&&marchaEscolhida(b,j))marchaAro(m.x,m.y+10)
     const col=marchaColuna(b,j,m.x,m.y,dx,dy,Math.hypot(dx,dy*2)/Math.max(1,(j.end-j.start)/1000),vista,de)
+    if(col.a>=.5)visualRastro(b,j,m.x,m.y,dx,dy)
+    visualChegada(b,j,[m.x,m.y],j.end-agora)
     if(b===s&&col.a>=.5)marchaAndamento(j,m.x,m.y-46,marchProgress(j,agora),m.cor,Math.max(0,j.end-agora))
   }
+  visualChegadas()
 }

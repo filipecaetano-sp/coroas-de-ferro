@@ -8,7 +8,7 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 ```
 
 ## Motor (`*.ts` → `core.js`)
-- `compile-core.cjs` concatena 43 arquivos e remove os tipos (Node 22.13+). Escopo único, sem módulos; a ordem importa.
+- `compile-core.cjs` concatena 45 arquivos e remove os tipos (Node 22.13+). Escopo único, sem módulos; a ordem importa.
 - Estado: um objeto por partida (jogador na raiz, 12 rivais em `bots`), com `t` como tempo do mundo.
 - `simulate(mundo, t)` processa eventos em ordem; ausência longa usa passos maiores (`RULES.mundo.recuperacao`).
 - Toda ação passa por `decide(estado, comando, respostaAnterior, privilegiado)`: idempotente por `commandId`, versão esperada e
@@ -36,6 +36,9 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 - **Rotas** (`route` em `war.ts`): a reta entre dois pontos. Não existe mais busca de caminho.
 - **Cerco** (`cercoGrau`, `marcaCerco`, `muroPronto` em `war.ts`): o grau de estrago é função do dano da muralha e do horário da queda.
 - **Social** (`social.ts`): canais, acesso, recusas, amizades, bloqueios e denúncias como funções puras, iguais no aparelho e no servidor.
+- **Loja** (`loja-catalogo.ts`, `loja.ts`, 0.71.0): catálogo só com dados; `carteiraLanca` é a porta única do livro-razão; `lojaCabe` e `lojaPreco` são as mesmas contas na tela e no comando; `lojaEntregaPacote` e
+  `lojaEstornaPacote` só são chamadas pelo servidor. Detalhes em `LOJA_REAL.md`.
+- **Aparências** (`perfil.ts`): `VISUAL_CAMPOS` liga cada campo de `perfil.visual` ao grupo do catálogo; `visualDe(b)` responde para qualquer reino.
 - **Requisitos do castelo:** tabela em `RULES.castelo.requisitos`, lida só por `castleNeeds` (`economy.ts`); tela em `requisitos-ui.js`.
 - **Conclusão grátis:** `freeState` e `freeMotivo` (`catalog.ts`) decidem por fila a partir de `RULES.gratis.filas`.
 
@@ -71,6 +74,9 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 - **Passo das tropas** (`tropas-mapa.js`): a cadência sai da velocidade no chão e da passada medida de cada folha (`tropaRitmo`); a cavalaria vai a passo até 54 px/s e galopa acima (`tropaAndar`). A cor do reino é aplicada só na tira do rumo que aparece (`tropaTira`, teto de 28 MB) e a folha é decodificada fora do quadro (`animaFolha`).
 - **Som** (`sons.js`, 0.70.0): um barramento por canal e um compressor no fim; vozes com peso e teto (12, ou 7 em qualidade baixa); `somLugar` dá volume e lado pela câmera; `ambienteTick` cuida dos laços e `ambienteCena` sorteia cenas
   sem repetir as últimas; `somReceber` junta resgates do mesmo instante. Som aberto tem teto de 14 MB; em segundo plano o relógio de áudio para.
+- **Aparências em cena** (`visuais.js`, 0.71.0): rastro de marcha, chegada, luz da cidade, portão, monumento da praça e estandarte vivo. `visualVe(b)` devolve a prévia em curso ou a escolha gravada; `visualAtivo()` mantém o
+  mapa desenhando enquanto há prévia ou chegada.
+- **Vozes** (`vozes.js`, `vozes-ui.js`, 0.71.0): bancos de frases por ofício, com lacunas; `vozes-ui.js` escolhe quem fala entre as figuras já desenhadas, guarda as últimas falas e pinta os balões na camada viva.
 - **Mapa em camadas:** cena parada em cache → marcas da natureza → retas das marchas → castelos → criaturas → colunas. As retas nunca desviam; quem está na frente cobre.
 - **Unidades e criaturas:** `assets/unidades/*.py` (Blender) e `assets/criaturas/montar.py` (esqueleto sobre a pintura original) refazem as folhas.
 - Profundidade: `cidade_prof` (exportada do Blender) + silhueta das obras escondem pessoas e efeitos ponto a ponto.

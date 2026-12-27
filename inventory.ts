@@ -31,6 +31,13 @@ const itemCatalog:Item[] = [
   {id:'recruit1',name:'Carta de recrutamento · Arqueiros',category:'Recrutamento',description:'Recruta 10 arqueiros instantaneamente. Requer o Campo de arqueiros.',kind:'recruit',target:1,amount:10},
   {id:'recruit2',name:'Carta de recrutamento · Cavalaria',category:'Recrutamento',description:'Recruta 10 cavaleiros instantaneamente. Requer o Estábulo.',kind:'recruit',target:2,amount:10,rarity:'uncommon'},
   {id:'recruit3',name:'Carta de recrutamento · Cerco',category:'Recrutamento',description:'Recruta 5 máquinas de cerco instantaneamente. Requer a Oficina de cerco.',kind:'recruit',target:3,amount:5,rarity:'uncommon'},
+  {id:'build3600',name:'Aceleração de construção · 1 h',category:'Aceleradores',description:'Reduz em 1 hora o tempo restante de uma construção.',kind:'speed',amount:3600,job:'build',rarity:'rare'},
+  {id:'research3600',name:'Aceleração de pesquisa · 1 h',category:'Aceleradores',description:'Reduz em 1 hora o tempo restante de uma pesquisa.',kind:'speed',amount:3600,job:'tech',rarity:'rare'},
+  {id:'train3600',name:'Aceleração de treinamento · 1 h',category:'Aceleradores',description:'Reduz em 1 hora o tempo restante do treinamento de tropas.',kind:'speed',amount:3600,job:'train',rarity:'rare'},
+  {id:'heal3600',name:'Aceleração de cura · 1 h',category:'Aceleradores',description:'Reduz em 1 hora o tempo restante da cura no hospital.',kind:'speed',amount:3600,job:'heal',rarity:'rare'},
+  {id:'carga1',name:'Carregamento real · 1 h',category:'Recursos',description:'Entrega o que as suas próprias produções rendem em 1 hora, nos quatro recursos.',kind:'carga',amount:1,rarity:'uncommon'},
+  {id:'carga4',name:'Carregamento real · 4 h',category:'Recursos',description:'Entrega o que as suas próprias produções rendem em 4 horas, nos quatro recursos.',kind:'carga',amount:4,rarity:'rare'},
+  {id:'carga12',name:'Carregamento real · 12 h',category:'Recursos',description:'Entrega o que as suas próprias produções rendem em 12 horas, nos quatro recursos.',kind:'carga',amount:12,rarity:'epic'},
   {id:'supplies',name:'Baú de recursos',category:'Baús',description:'Contém pacotes de 100 madeira, 100 comida e 50 pedra. Os pacotes ficam no inventário.',kind:'chest',contents:{wood100:1,food100:1,stone50:1}},
   {id:'military',name:'Baú militar',category:'Baús',description:'Contém uma carta de recrutamento de infantaria (10), um kit de cura e uma aceleração de 5 minutos.',kind:'chest',contents:{recruit0:1,medkit:1,speed300:1},rarity:'uncommon'},
   {id:'royal',name:'Baú imperial',category:'Baús',description:'Contém pacotes de 500 madeira e 500 comida, um Escudo da Paz de 8 horas e 100 pontos de experiência de comandante.',kind:'chest',contents:{wood500:1,food500:1,shield8:1,xp100:1},rarity:'rare'},
@@ -41,6 +48,7 @@ const itemCatalog:Item[] = [
   {id:'speed28800',name:'Aceleração · 8 h',category:'Aceleradores',description:'Reduz em 8 horas o tempo restante de uma fila interna.',kind:'speed',amount:28800,rarity:'rare'},
   {id:'shield24',name:'Escudo da Paz · 24 h',category:'Proteção',description:'Adiciona 24 horas de proteção até o limite de 72 horas.',kind:'shield',amount:86400,rarity:'rare'},
   {id:'campaignChest',name:'Baú de campanha',category:'Baús',description:'Pacotes de 2.500 madeira, 2.500 comida, 1.250 pedra, 625 ferro, aceleração de 1 hora e 100 XP.',kind:'chest',contents:{wood2500:1,food2500:1,stone1250:1,iron625:1,speed3600:1,xp100:1},rarity:'rare'}
+  ,{id:'bauTesouro',name:'Baú do tesouro real',category:'Baús',description:'Contém um carregamento de 4 horas, uma aceleração de construção e uma de pesquisa de 1 hora cada, e um tônico de 25 de vigor.',kind:'chest',contents:{carga4:1,build3600:1,research3600:1,vigor25:1},rarity:'epic'}
   ,{id:'mat1',name:'Couro curtido',category:'Materiais',description:'Material comum de forja.',kind:'material'},
   {id:'mat2',name:'Ferro temperado',category:'Materiais',description:'Material incomum de forja.',kind:'material',rarity:'uncommon'},
   {id:'mat3',name:'Aço de guerra',category:'Materiais',description:'Material raro de forja.',kind:'material',rarity:'rare'},
@@ -80,6 +88,8 @@ function itemOrigins(id:string){
   if(id==='speed30')o.push('recompensas de capítulo')
   if(/^mat/.test(id))o.push('poço dos desejos','contratos da taverna')
   if(id==='speed300'||id==='speed3600'||id==='xp100')o.push('contratos da taverna')
+  if(LOJA.cesta.itens[id])o.push('cesta do intendente, toda semana')
+  if(LOJA_VALOR[id])o.push('Loja Real')
   for(const c of itemCatalog)if(c.contents?.[id])o.push('baú: '+c.name)
   return o
 }
@@ -113,6 +123,10 @@ function itemAvailability(s,d:Item,i?:number){
   if(d.kind==='resource'){
     const k=d.target,remaining=Number.MAX_SAFE_INTEGER-s.pending[k]+Math.max(0,cap(s)-s.r[k])
     max=Math.min(max,Math.floor(remaining/d.amount));reason='A reserva de recursos está no limite.'
+  }
+  if(d.kind==='carga'){
+    const rende=cargaRende(s,d.amount);if(!sum(rende))return no('Construa uma produção primeiro.')
+    max=Math.min(max,...rende.map((v,k)=>v?Math.floor((Number.MAX_SAFE_INTEGER-s.pending[k])/v):1000));reason='A reserva de recursos está no limite.'
   }
   if(d.kind==='speed'||d.kind==='march'){
     const j=itemJobs(s,d).find(j=>j.id===i)
@@ -173,6 +187,9 @@ function marchProgress(j,t){
 }
 function travelDuration(j){return j.travelDuration??Math.max(1,j.end-j.start)}
 const TELEPORT_WHY={MARCHES:'Recolha todas as marchas, coletas, reforços e caravanas antes de mudar.',COOLDOWN:'Espere 30 minutos entre duas mudanças.',REQUIREMENT:'Só vale até o castelo 5.',NOT_ALLY:'Entre em uma aliança para usar.'}
+// Carregamento real: horas da produção de base das próprias construções, sem VIP, bênção nem outro bônus passageiro.
+// Assim vale o mesmo, em tempo, no castelo 5 e no 35, e ligar um bônus antes de abrir não rende nada.
+function cargaRende(s,horas){return [0,1,2,3].map(k=>Math.floor(producers(s,k).reduce((n,i)=>n+unitRate(typeOf(i),s.levels[i]),0)*horas))}
 function applyItem(s,id,n=1,i?,w=s,p?) {
   check(typeof id==='string'&&Object.hasOwn(itemsById,id),'INVALID')
   const item=itemsById[id],k=item.target,amount=item.amount||0
@@ -187,6 +204,7 @@ function applyItem(s,id,n=1,i?,w=s,p?) {
       credit(s,d,'Inventário: '+item.name)
       break
     }
+    case 'carga':credit(s,cargaRende(s,amount).map(v=>v*n),'Inventário: '+item.name);break
     case 'speed':
     case 'march':{
       let j=itemJobs(s,item).find(j=>j.id===i)

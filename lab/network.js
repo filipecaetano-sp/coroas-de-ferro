@@ -88,6 +88,7 @@ class RemoteGateway {
     if (data.seq < this.seq || (data.seq === this.seq && data.s.t < this.last)) return
     let next = data.s
     this.ownerEligible=data.ownerEligible===true
+    if(data.pagamentos)this.pagamentos=data.pagamentos
     if (this.seq < 0) {
       if (next.cityName === 'Altamar') {
         seats[0] = home.slice()

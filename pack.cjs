@@ -269,7 +269,7 @@ for(const f of fs.readdirSync('assets/identidade/frames').sort()){
 // Castelo por peças (castelo-arte.js monta os 40 níveis) e ilustrações das caçadas, itens, equipamentos, pesquisas e tropas
 // (ferramentas/arte-cacadas.py). Já vêm prontas; as de mesmo nome substituem as antigas.
 // Folhas de animação da 0.68: criaturas (assets/criaturas), unidades em 3D (assets/unidades), marcos das províncias e efeitos.
-for(const pasta of ['assets/castelo/frames/','assets/cacadas/frames/','assets/criaturas/frames/','assets/unidades/frames/','assets/marcos/frames/','assets/efeitos/frames/','assets/covis/frames/'].filter(fs.existsSync))for(const f of fs.readdirSync(pasta).sort()){
+for(const pasta of ['assets/castelo/frames/','assets/cacadas/frames/','assets/criaturas/frames/','assets/unidades/frames/','assets/marcos/frames/','assets/efeitos/frames/','assets/covis/frames/','assets/loja/frames/'].filter(fs.existsSync))for(const f of fs.readdirSync(pasta).sort()){
  const id=f.slice(0,-5);fs.copyFileSync(pasta+f,'out/textures/'+f)
  frames[id]='data:image/webp;base64,'+fs.readFileSync(pasta+f).toString('base64')
 }

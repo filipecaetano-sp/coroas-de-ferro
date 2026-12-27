@@ -24,9 +24,24 @@ const PERFIL_REQ:Record<string,{valor:(s:any)=>number,texto:(n:number)=>string}>
   bestiario:{valor:s=>Object.keys(s.caca?.abates||{}).length,texto:n=>'Vencer '+n+' espécies do bestiário'},
   gigante:{valor:s=>s.caca?.abates?.gigante||0,texto:n=>'Ajudar a derrubar o Gigante de granito'+(n>1?' '+n+' vezes':'')},
   reicinzas:{valor:s=>s.caca?.abates?.rei||0,texto:()=>'Ajudar a derrubar o Rei das Cinzas'},
+  // Só pela Loja Real: nenhum contador libera, só o registro da compra.
+  loja:{valor:()=>0,texto:()=>'À venda na Loja Real'},
+  pacote:{valor:()=>0,texto:n=>'Exclusivo do '+(LOJA.pacotes[n-1]?.nome||'pacote')},
+  // Mérito: contadores que o motor guarda. Dias só contam quando há ordem dada no dia.
+  territorios:{valor:s=>s.stats?.conquistas||0,texto:n=>'Tomar '+n+' fortes'},
+  dias:{valor:s=>s.stats?.dias||0,texto:n=>'Governar em '+n+' dias diferentes'},
+  lideranca:{valor:s=>s.stats?.lideranca||0,texto:n=>'Liderar uma aliança por '+n+' dias'},
+  comercio:{valor:s=>(s.stats?.comercio||0)+(s.stats?.trocado||0),texto:n=>'Negociar '+n.toLocaleString('pt-BR')+' recursos no Mercado'},
+  producao:{valor:s=>[0,1,2,3].reduce((n,k)=>n+producers(s,k).reduce((m,i)=>m+unitRate(typeOf(i),s.levels[i]),0),0),texto:n=>'Produzir '+n.toLocaleString('pt-BR')+' recursos por hora'},
+  eventos:{valor:s=>Math.max(s.stats?.copas||0,(s.imperialHistory||[]).filter(h=>h.entries.includes(0)).length)+(s.caca?.abates?.gigante||0)+(s.caca?.abates?.rei||0),texto:n=>'Participar de '+n+' disputas da capital ou quedas de chefe'},
   evento:{valor:()=>0,texto:()=>'Recompensa de evento'},
   temporada:{valor:()=>0,texto:()=>'Recompensa de temporada'},
 }
+// Cosméticos do catálogo da loja viram itens do perfil: nome, raridade e arte têm uma fonte só.
+const perfilDaLoja=(grupo:string)=>LOJA_COSMETICOS.filter(c=>c.grupo===grupo).map(c=>{
+  const k=LOJA.pacotes.findIndex(p=>[p.cosmetico,p.extra].some(x=>x&&x[0]===grupo&&x[1]===c.id))
+  return PERFIL_ITEM(c.id,c.nome,{raridade:c.raridade,arte:c.arte,texto:c.descricao,...(grupo==='retratos'?{personagem:'x'}:{})},k<0?{tipo:'loja',n:1}:{tipo:'pacote',n:k+1})
+})
 const PERFIL_ITEM=(id:string,nome:string,extra:any={},req:any=null)=>({id,nome,req,...extra})
 const PERFIL={
   retratos:[
@@ -54,6 +69,7 @@ const PERFIL={
     PERFIL_ITEM('emir','Emir do turbante rubro',{personagem:'m',arte:'governante_m4'}),
     PERFIL_ITEM('jarl','Jarl das neves',{personagem:'m',arte:'governante_m5'}),
     PERFIL_ITEM('campeao','Campeão do torneio',{personagem:'m',arte:'governante_m6'}),
+    ...perfilDaLoja('retratos'),
   ],
   formas:[PERFIL_ITEM('gotico','Gótico'),PERFIL_ITEM('iberico','Ibérico'),PERFIL_ITEM('torneio','Torneio'),PERFIL_ITEM('redondo','Broquel')],
   divisoes:[PERFIL_ITEM('pleno','Pleno'),PERFIL_ITEM('partido','Partido'),PERFIL_ITEM('cortado','Cortado'),PERFIL_ITEM('esquartelado','Esquartelado'),PERFIL_ITEM('banda','Banda'),PERFIL_ITEM('chevron','Asna')],
@@ -61,6 +77,7 @@ const PERFIL={
     PERFIL_ITEM('leao','Leão'),PERFIL_ITEM('aguia','Águia'),PERFIL_ITEM('lobo','Lobo'),PERFIL_ITEM('cervo','Cervo'),
     PERFIL_ITEM('espada','Espada'),PERFIL_ITEM('torre','Torre'),PERFIL_ITEM('coroa','Coroa'),PERFIL_ITEM('arvore','Árvore'),
     PERFIL_ITEM('lis','Flor-de-lis',{},{tipo:'castelo',n:6}),PERFIL_ITEM('sol','Sol',{},{tipo:'estudos',n:10}),
+    ...perfilDaLoja('simbolos'),
   ],
   // hex = tom do campo; claro = metal heráldico (pede símbolo escuro ou cor por cima).
   cores:[
@@ -79,7 +96,17 @@ const PERFIL={
     PERFIL_ITEM('ouro','Ouro senhorial',{},{tipo:'senhor',n:10}),PERFIL_ITEM('imperial','Imperial',{},{tipo:'capital',n:1}),
     PERFIL_ITEM('muralha','Pedra e torre',{},{tipo:'muralha',n:15}),PERFIL_ITEM('colheita','Sol da colheita',{},{tipo:'colheita',n:500000}),
     PERFIL_ITEM('erudito','Lápis-lazúli',{},{tipo:'estudos',n:100}),PERFIL_ITEM('cacador','Lobo de bronze',{},{tipo:'cacadas',n:50}),
+    // Mérito: nunca à venda.
+    PERFIL_ITEM('cidadela','Senhor da cidadela',{raridade:'lendaria',merito:true},{tipo:'castelo',n:30}),PERFIL_ITEM('campeao','Campeão das batalhas',{raridade:'epica',merito:true},{tipo:'batalhas',n:100}),
+    PERFIL_ITEM('marcos','Marcos conquistados',{raridade:'epica',merito:true},{tipo:'territorios',n:20}),PERFIL_ITEM('auroras','Cem auroras',{raridade:'epica',merito:true},{tipo:'dias',n:100}),
+    PERFIL_ITEM('arena','Veterano dos eventos',{raridade:'epica',merito:true},{tipo:'eventos',n:25}),PERFIL_ITEM('lider','Voz da aliança',{raridade:'epica',merito:true},{tipo:'lideranca',n:30}),
+    PERFIL_ITEM('presas','Mestre das presas',{raridade:'epica',merito:true},{tipo:'cacadas',n:500}),PERFIL_ITEM('caravana','Roda de ouro',{raridade:'epica',merito:true},{tipo:'comercio',n:5000000}),
+    PERFIL_ITEM('prosperidade','Terra farta',{raridade:'epica',merito:true},{tipo:'producao',n:150000}),PERFIL_ITEM('trono','Trono de ferro',{raridade:'imperial',merito:true},{tipo:'capital',n:3}),
+    ...perfilDaLoja('molduras'),
   ],
+  // Espaços visuais: vazios por padrão. Só aparência, em `perfil.visual`.
+  cores_titulo:perfilDaLoja('cores_titulo'),fundos:perfilDaLoja('fundos'),marchas:perfilDaLoja('marchas'),chegadas:perfilDaLoja('chegadas'),
+  luzes:perfilDaLoja('luzes'),portoes:perfilDaLoja('portoes'),pracas:perfilDaLoja('pracas'),estandartes_vivos:perfilDaLoja('estandartes_vivos'),
   // Título honorífico: aparência. Não é cargo da corte nem nível de governante.
   titulos:[
     PERFIL_ITEM('nenhum','Sem título'),
@@ -147,6 +174,11 @@ const PERFIL={
 // O padrão é o que os panos da cidade sempre mostraram: coroa dourada em campo vermelho.
 const BRASAO_PADRAO={forma:'gotico',divisao:'pleno',simbolo:'coroa',cor1:'goles',cor2:'ouro',ornamento:'nenhum',estandarte:'cauda'}
 const BRASAO_CAMPOS:Record<string,string>={forma:'formas',divisao:'divisoes',simbolo:'simbolos',cor1:'cores',cor2:'cores',ornamento:'ornamentos',estandarte:'estandartes'}
+// Campo de `perfil.visual` e o grupo do catálogo que ele aceita.
+const VISUAL_CAMPOS:Record<string,string>={marcha:'marchas',chegada:'chegadas',luz:'luzes',portao:'portoes',praca:'pracas',corTitulo:'cores_titulo',fundo:'fundos',estandarte:'estandartes_vivos'}
+const validVisual=(v:any)=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([k,id])=>Object.hasOwn(VISUAL_CAMPOS,k)&&!!perfilItem(VISUAL_CAMPOS[k],id))
+// O que este reino está usando. Rival do jogo não tem cosmético; outra pessoa chega pelo registro público do servidor.
+const visualDe=(b:any):any=>b?.perfil?.visual||b?.publico?.visual||{}
 const PERFIL_FAIXAS=['nd','menor13','13a17','adulto']
 const perfilItem=(grupo:string,id:any)=>(PERFIL as any)[grupo].find(x=>x.id===id)
 const perfilChave=(grupo:string,id:string)=>grupo+':'+id
@@ -258,7 +290,7 @@ function validPerfil(p:any){
     typeof p.descricao==='string'&&[...p.descricao].length<=PERFIL_LIMITES.descricao&&
     textos(p.destaques)&&p.destaques.length<=PERFIL_LIMITES.destaques&&p.destaques.every(id=>!!perfilItem('conquistas',id))&&
     (p.marcos===undefined||validMarcos(p.marcos))&&textos(p.desbloqueios)&&!!p.privado&&PERFIL_FAIXAS.includes(p.privado.faixa)&&Object.keys(p.privado).length===1&&
-    (p.social===undefined||validPerfilSocial(p.social))
+    (p.social===undefined||validPerfilSocial(p.social))&&(p.visual===undefined||validVisual(p.visual))
 }
 // Registro ilegível: aproveita campo a campo o que ainda faz sentido; o resto volta ao padrão.
 function perfilRepair(p:any,spare:any){
@@ -271,6 +303,7 @@ function perfilRepair(p:any,spare:any){
     t[k]=x[k];if(validPerfil(t))b[k]=x[k]
   }
   b.registrado=x.registrado===true&&!!b.nome
+  if(x.visual&&typeof x.visual==='object'){const v=Object.fromEntries(Object.entries(x.visual).filter(([k,id])=>validVisual({[k]:id})));if(Object.keys(v).length)b.visual=v}
   // Escolha de privacidade sobrevive ao reparo item a item; o ilegível volta ao padrão.
   if(x.social&&typeof x.social==='object'){
     const social:any={}
@@ -295,11 +328,25 @@ const perfilSocial=(p:any)=>['13a17','adulto'].includes(p?.privado?.faixa)
 function perfilCatalogo(s:any,grupo:string){
   return (PERFIL as any)[grupo].map(x=>({...x,liberado:perfilLiberado(s,grupo,x),requisito:perfilTextoReq(x)}))
 }
-// Entrega de cosmético por evento ou temporada. Idempotente pela chave; ainda sem emissor no jogo.
+// Entrega de cosmético: loja, pacote, evento ou temporada. Idempotente pela chave.
 function perfilConceder(s:any,grupo:string,id:string){
   check(s.perfil&&perfilItem(grupo,id),'INVALID')
   const k=perfilChave(grupo,id)
   if(!s.perfil.desbloqueios.includes(k))s.perfil.desbloqueios.push(k)
+}
+// Estorno: o cosmético sai do guarda-roupa e, se estava em uso, o espaço volta ao padrão.
+function perfilRevogar(s:any,grupo:string,id:string){
+  const p=s.perfil,k=perfilChave(grupo,id);if(!p||!p.desbloqueios.includes(k))return
+  p.desbloqueios=p.desbloqueios.filter((x:string)=>x!==k)
+  const x=perfilItem(grupo,id);if(perfilLiberado(s,grupo,x))return
+  if(grupo==='molduras'&&p.moldura===id)p.moldura='ferro'
+  if(grupo==='retratos'&&p.retrato===id)p.retrato=p.personagem==='f'?'alda':'governador'
+  if(grupo==='simbolos'&&p.brasao.simbolo===id)p.brasao={...BRASAO_PADRAO}
+  for(const [campo,g] of Object.entries(VISUAL_CAMPOS))if(g===grupo&&p.visual?.[campo]===id)visualTroca(p,campo,'')
+}
+function visualTroca(p:any,campo:string,id:string){
+  const v={...p.visual};if(id)v[campo]=id;else delete v[campo]
+  if(Object.keys(v).length)p.visual=v;else delete p.visual
 }
 // Legibilidade: metal sobre metal ou cor sobre cor some de longe. Devolve a cor do símbolo que contrasta com o campo.
 const corLuz=(hex:string)=>{const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]}
@@ -312,7 +359,7 @@ function brasaoLeitura(b:any){
 // ---------- comandos ----------
 function perfilAplicar(s:any,d:any){
   const p=s.perfil,campos=Object.keys(d)
-  check(campos.length>0&&campos.every(k=>['nome','reino','personagem','retrato','brasao','moldura','titulo','estilo','descricao','destaques','foto'].includes(k)),'INVALID')
+  check(campos.length>0&&campos.every(k=>['nome','reino','personagem','retrato','brasao','moldura','titulo','estilo','descricao','destaques','foto','visual'].includes(k)),'INVALID')
   if('nome' in d){check(!nomeRecusado(d.nome,'nome'),'NAME');p.nome=nomeLimpo(d.nome)}
   if('reino' in d){check(!nomeRecusado(d.reino,'reino'),'NAME');s.cityName=nomeLimpo(d.reino)}
   // O tratamento segue o personagem: não é uma escolha à parte. Perfil antigo com tratamento diferente só muda quando a identidade é salva de novo.
@@ -333,6 +380,11 @@ function perfilAplicar(s:any,d:any){
   if('destaques' in d){
     check(Array.isArray(d.destaques)&&d.destaques.length<=PERFIL_LIMITES.destaques&&new Set(d.destaques).size===d.destaques.length,'INVALID')
     p.destaques=d.destaques.map(id=>usar('conquistas',id))
+  }
+  // Vazio desequipa.
+  if('visual' in d){
+    check(d.visual&&typeof d.visual==='object'&&Object.keys(d.visual).length>0&&Object.keys(d.visual).every(k=>Object.hasOwn(VISUAL_CAMPOS,k)),'INVALID')
+    for(const [k,id] of Object.entries(d.visual) as any)visualTroca(p,k,id===''?'':usar(VISUAL_CAMPOS[k],id))
   }
   // Aqui só a escolha de usar a foto; a imagem fica fora da partida (IndexedDB e rota própria do servidor).
   if('foto' in d){
@@ -364,7 +416,7 @@ function perfilOrder(s:any,{op,faixa,grupo,...d}:any){
   else if(op==='padrao'){
     const base:any=perfilNew()
     if(grupo==='brasao')p.brasao=base.brasao
-    else if(grupo==='aparencia'){p.brasao=base.brasao;p.moldura=base.moldura;p.titulo=base.titulo;p.estilo='';p.destaques=[]}
+    else if(grupo==='aparencia'){p.brasao=base.brasao;p.moldura=base.moldura;p.titulo=base.titulo;p.estilo='';p.destaques=[];delete p.visual}
     else check(false,'INVALID')
   }
   else if(op==='convite')p.convite=false
@@ -430,7 +482,7 @@ function perfilPublico(w:any,b:any,ver:any={}){
   const clan=b.region.clan,alianca=clan>=0?{nome:allianceName(w,clan),sigla:allianceOf(w,clan)?.tag||''}:null
   const abates=b.caca?.abates||{},chefes=(abates.gigante||0)+(abates.rei||0),temporadas=b.imperialHistory&&eu?b.imperialHistory:w.imperialHistory
   return {...base,nome:p?.nome||ver.nomeReserva||'Governante',reino:b.cityName||ver.reinoReserva||'Valedouro',
-    retrato:perfilItem('retratos',p?.retrato||'governador').arte,moldura:p?.moldura||'ferro',titulo:perfilTitulo(b),
+    retrato:perfilItem('retratos',p?.retrato||'governador').arte,moldura:p?.moldura||'ferro',titulo:perfilTitulo(b),visual:{...p?.visual},
     estilo:p?.estilo||'',descricao:p&&social&&ve('descricao')?p.descricao:'',destaques:ve('conquistas')?(p?.destaques||[]).slice():[],humano:true,
     codigo:ver.codigo||codigoGovernador(w.start,indice),
     // Versão da foto que pode ser mostrada; 0 = retrato pintado.

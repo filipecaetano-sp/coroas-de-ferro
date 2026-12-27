@@ -1,4 +1,4 @@
-# Problemas conhecidos e pendências (0.70.0)
+# Problemas conhecidos e pendências (0.71.0)
 
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
@@ -7,7 +7,7 @@
 
 **Problemas conhecidos**
 - Memória cerca de 50–80 MB acima da 0.59.0 (arte e efeitos novos).
-- A estátua do Rei Fundador é um busto feito do retrato do governador.
+- A estátua do Rei Fundador é um busto feito do retrato do governador (assentado no pedestal na 0.71.0).
 - Madeira e comida ainda sobram no fim de jogo; a troca do Mercado (0.66.0) dá destino a uma parte, com limite por dia. Pedra e ferro seguem sendo o freio do castelo 24 em diante.
 - Rivais simulados não cobrem capital, diplomacia e ataque conjunto nas simulações longas.
 - Relógio e partida são do aparelho: no modo local o jogador pode alterá-los.
@@ -15,7 +15,7 @@
 **Identidade e início (0.63.0)**
 - Perfil é local: não há conta, autenticação nem verificação de idade. A faixa de idade é declarada e só limita a descrição pública.
 - Denúncia, bloqueio, silêncio e retirada de mensagem existem no servidor local (0.68.0). Falta gente para moderar e um serviço publicado; no aparelho sozinho os outros reinos são do jogo e não conversam.
-- Não existe moeda premium no jogo; o pacote de boas-vindas não a inclui.
+- O pacote de boas-vindas não inclui Moeda Real.
 - `time-test.js` ("salto lento") exige 4 s por salto e oscila nesta máquina: o salto de dez anos leva de 3,6 a 4,7 s. A 0.67.0 também oscilou. Um mês fora custa de 1,1 a 1,7 s de cálculo na volta; reduzir isso pede mudar o passo da simulação.
 
 **Polimento visual e VIP (0.64.0)**
@@ -79,3 +79,14 @@
 - O repositório é público: código e arte ficam visíveis a qualquer pessoa.
 - As melhorias visuais da linha 0.32.1–0.32.4 não foram fundidas: a cidade foi refeita na 0.59.0 e elas perderam o alvo. Os arquivos
   dessa linha estão no histórico do Git e, os que só existiam nela, em `legado/0.32`.
+
+**Busca, vozes, Moeda Real e Loja Real (0.71.0)**
+- **Pagamentos reais desligados.** Faltam servidor publicado, provedor oficial, credenciais, contas verificadas, consentimento de responsável, termos, nota fiscal e revisão jurídica (`LOJA_REAL.md`). O fluxo só rodou em ensaio, no
+  servidor local, sem cobrança.
+- **Preço mínimo da plataforma e texto da lei não foram conferidos na fonte:** as páginas da Google e do Planalto não abrem neste ambiente. Confirmar antes de publicar preço, sobretudo os R$ 2,60 do Pacote Madeira.
+- **Partida só do aparelho:** relógio e arquivo são do jogador; quem os altera altera o próprio saldo. Por isso carteira local nunca vale como produção.
+- Idade é declarada, não verificada; quem não a informou consegue seguir no ensaio.
+- **Moeda sobrando:** quem compra todo o limite todo mês junta mais moeda do que há para gastar em cerca de três meses, porque as cotas seguram o que dá avanço. A tela avisa antes da compra.
+- Preços, cotas e ganhos são estimativas próprias, conferidas com jogadores simulados, não com pessoas.
+- Os balões dos moradores foram lidos por amostra; ninguém leu as mais de 28 mil falas distintas uma a uma.
+- As aparências foram vistas e medidas só em Chromium.

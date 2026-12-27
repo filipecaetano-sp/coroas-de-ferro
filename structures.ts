@@ -11,6 +11,12 @@ function rollDaily(s){
   if(!s.daily||s.daily.day!==d)s.daily={day:d,castle:s.levels[0],base:{...s.stats},claimed:[]}
   return s.daily
 }
+// Dia governado: conta uma vez por dia do jogo em que houve ordem. Só para pessoas (molduras de mérito).
+function diaGovernado(w,s){
+  const d=gameDay(s.t);if((s.stats?.diaVisto??-1)>=d)return
+  bump(s,'dias',1);s.stats.diaVisto=d
+  if(s.region.clan>=0&&allianceOf(w,s.region.clan)?.leader===governors(w).indexOf(s))bump(s,'lideranca',1)
+}
 function bump(s,k:string,n:number){
   if(!Number.isFinite(n)||n<=0)return
   rollDaily(s);s.stats[k]=Math.min(Number.MAX_SAFE_INTEGER,(s.stats[k]||0)+Math.floor(n))
@@ -53,7 +59,7 @@ function trocar(s,de,para,n){
   const paga=zero(),ganha=zero();paga[de]=-n;ganha[para]=p.recebe
   book(s,paga,'Mercado · troca')
   s.region.market={...(s.region.market||{}),swapDay:gameDay(s.t),swap:p.limite-p.restante+p.valor}
-  credit(s,ganha,'Mercado · troca')
+  credit(s,ganha,'Mercado · troca');bump(s,'trocado',p.valor)
 }
 function receiveLimit(s){
   const d=gameDay(s.t),r=s.region.market,limite=RULES.mercado.recebimentoPorCastelo*s.levels[0]**2

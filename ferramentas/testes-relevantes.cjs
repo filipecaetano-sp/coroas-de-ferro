@@ -25,9 +25,10 @@ const EXTRAS = {
   military: ['units'], combat: ['military', 'units'], 'realm-ai': ['ai', 'rivals', 'world-sim'], owner: ['admin'],
   admin: ['admin-time'], agenda: ['correcoes66', 'economy', 'recovery'], structures: ['agenda', 'estruturas', 'building', 'demolition', 'torres', 'traps'], equipment: ['equipamento', 'maestria', 'correcoes66'],
   mapa: ['map'], relocation: ['teleporte'], domain: ['agenda', 'correcoes66', 'fluxo', 'time', 'fuzz'], recovery: ['recovery-fuzz'],
+  'loja-catalogo': ['loja', 'inventory', 'perfil'], loja: ['inventory', 'perfil', 'recovery', 'recovery-fuzz', 'fuzz'],
   commands: ['audit', 'fuzz', 'assist'], perfil: ['story'], jornada: ['story', 'perfil'], story: ['perfil', 'conselheiro'], coleta: ['march-stock', 'marchas-concorrencia', 'spy'], conselheiro: ['story'], gateway: ['recovery', 'recovery-fuzz'], frontier: ['realm'],
 }
-const SALVAMENTO = ['vigor', 'cacadas', 'agenda', 'catalog', 'economy', 'lotes', 'domain', 'recovery', 'gateway', 'structures', 'inventory', 'entities', 'story', 'perfil', 'war', 'academia', 'marcha', 'coleta']
+const SALVAMENTO = ['vigor', 'cacadas', 'agenda', 'catalog', 'economy', 'lotes', 'domain', 'recovery', 'gateway', 'structures', 'inventory', 'entities', 'story', 'perfil', 'war', 'academia', 'marcha', 'coleta', 'loja', 'loja-catalogo']
 
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'))
 const alterados = (args.length ? args : execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=all'], { encoding: 'utf8' })

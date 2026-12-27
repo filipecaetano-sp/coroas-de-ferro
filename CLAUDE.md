@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.70.0**, versionCode **73**.
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.71.0**, versionCode **74**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -59,7 +59,11 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Vigor (stamina) | `vigor.ts` (regras em `RULES.vigor`), indicador e painel em `cacada-ui.js` |
 | Academia: 49 estudos em seis árvores | `academia.ts` (dados, efeitos, tetos e `academiaErros`), `academia-ui.js`; emblemas por `ferramentas/arte-academia.py` |
 | Marcha em andamento: posição, recuo, novo destino | `marcha.ts`, `marcha-ui.js` (toque, cartão, acelerar, estandarte, painel geral) |
-| Busca do reino | `busca.ts`, `busca-ui.js` |
+| Busca do reino | `busca.ts` (cinco grupos em `BUSCA_GRUPOS`), `busca-ui.js`, ícones `busca_*` |
+| Moeda Real, Loja Real, pacotes e cotas | `loja-catalogo.ts` (fonte única de preço e conteúdo), `loja.ts` (livro-razão: todo movimento passa por `carteiraLanca`), `loja-ui.js`; arte por `ferramentas/arte-loja.py` |
+| Pagamentos (só ensaio, sem cobrança real) | `lab/pagamentos.cjs`; pacote só entra por `lojaEntregaPacote`, chamada pelo servidor |
+| Aparências em cena e prévias | `visuais.js` (marcha, chegada, luz, portão, monumento, estandarte, título, fundo); escolhas em `perfil.visual` |
+| Falas e pensamentos dos moradores | `vozes.js` (bancos por ofício), `vozes-ui.js` (balões, ritmo, memória); contagem em `vozes-test.cjs` |
 | Caçadas, chefes, invasão, contratos | `cacadas.ts` (regras em `RULES.cacadas`; nível por perto em `RULES.cacadas.local`; `cacaDestino`: leves, feridos e mortos), luta em `cacada-arte.js`, telas em `cacada-ui.js`, `relevo.ts` gerado por `ferramentas/relevo.cjs` (onde criatura cabe) |
 | Requisitos do castelo | `RULES.castelo.requisitos` → `castleNeeds` (`economy.ts`), `requisitos-ui.js` |
 | Agenda de obras (melhorias pagas que começam sozinhas) | `agenda.ts` (regras em `RULES.obras`), cartão e lista em `operations-ui.js` |
@@ -106,9 +110,10 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 - Combate determinístico, sem sorte. Proteção de iniciante até o castelo 8.
 - Desempenho: nada de filtro, sombra com desfoque ou repintura da cidade por quadro; em movimento a camada viva redesenha quadro sim,
   quadro não. Medir com `ferramentas/desempenho.py` antes e depois de mexer no desenho.
+- Moeda Real nunca compra tropa, combate, nível, VIP ou sorteio. Cobrança real desligada até haver servidor publicado, provedor oficial e credenciais fora do repositório (`docs/LOJA_REAL.md`).
 - Administração sem senha só no modo local de desenvolvimento (`DEV_TOOLS`, `COROAS_DEV_ADMIN=1`).
 
 ## Documentos
 Consultar só o do assunto. `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.70.0.md` · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.71.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

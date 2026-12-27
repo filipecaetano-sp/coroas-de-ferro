@@ -49,6 +49,10 @@ for(const base of [w,(()=>{const v=structuredClone(w);v.army=zero();return v})()
   const c=lista({categoria:'acampamentos'})[0];assert.ok(postoRecomendado(base,base,c.p,4)>0)
 }
 {const m=lista({categoria:'monstros',de:30,limite:1})[0]||lista({categoria:'monstros'})[0],t=performance.now();for(let i=0;i<20;i++)cacaRecomendado(w,w,m.alvo);assert.ok((performance.now()-t)/20<25,'recomendação lenta')}
+// Grupos da tela cobrem toda categoria uma vez só; nome acha sem acento; o melhor é possível, fácil e único.
+assert.deepEqual(BUSCA_GRUPOS.flatMap(g=>g.cats).sort(),BUSCA_CATEGORIAS.map(c=>c.id).sort());assert.equal(BUSCA_PERIGO.length,CACA_DIFICULDADE.length)
+{const n=lordOf(w.bots[3]),l=lista({categoria:'castelos',nome:' '+n.slice(0,3).toUpperCase()});assert.ok(l.some(x=>x.cidade.senhor===n));assert.equal(lista({categoria:'castelos',nome:'zzzz'}).length,0);assert.equal([...buscaFiltro({nome:'x'.repeat(90)}).nome].length,24)}
+for(const c of ['monstros','madeira','acampamentos']){const m=lista({categoria:c}).filter(x=>x.melhor);assert.ok(m.length<=1);for(const x of m)assert.ok(x.livre&&(x.dificuldade??0)<=1&&x.nota===Math.max(...lista({categoria:c}).filter(y=>(y.dificuldade??0)<=1).map(y=>y.nota)))}
 // Rapidez: a busca mais larga cabe folgada entre dois toques.
 {const t=performance.now();for(let i=0;i<20;i++)buscaReino(w,w,{categoria:'monstros',de:40});const ms=(performance.now()-t)/20;assert.ok(ms<120,'busca lenta: '+ms)}
 console.log('Busca do reino: '+BUSCA_CATEGORIAS.length+' categorias, filtros, ordens, índice por células e privacidade OK')

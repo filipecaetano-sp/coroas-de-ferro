@@ -46,6 +46,7 @@ function valid(s, bot = false) {
   if(s.perfil!==undefined&&(rival||!validPerfil(s.perfil)))return false
   if(s.cityName!==undefined&&typeof s.cityName!=='string')return false
   if(s.vip!==undefined&&(rival||!validVip(s.vip)))return false
+  if(s.carteira!==undefined&&(rival||!validCarteira(s.carteira)))return false
   if(s.post!==undefined&&(rival||!validPost(s.post)))return false
   if(s.avisoEscudo!==undefined&&!Number.isSafeInteger(s.avisoEscudo))return false
   if(!Array.isArray(s.jobs)||!validVigor(s)||!validCaca(s)||!bot&&!validCacadas(s))return false

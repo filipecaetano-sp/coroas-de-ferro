@@ -25,10 +25,10 @@ mapStatic.style={display:'none'};mapLabels.style={display:'none'};cv.style={};co
 const kingdomWaterMotion=()=>{},kingdomNatureMotion=()=>{},convoys=()=>{},tropaCor=()=>'#a33';
 const exactRender=()=>{g=sceneContext;z=cams[1][2];g.setTransform(dpr,0,0,dpr,0,0);g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-cams[1][0],-cams[1][1]);hitSprites=[];hitLabels=[];overlay=[];kingdom();g.restore();for(const f of overlay)f();g.getImageData(0,0,1,1)}
 `
- const ctx=(legacy)=>vm.createContext({console,structuredClone,performance,atob,localStorage:{iconLabels:'0'},textures:legacy?oldTextures:textures,createCanvas,assert,sources:legacy?prior:src})
+ const ctx=(legacy)=>vm.createContext({console,structuredClone,requestAnimationFrame:()=>0,performance,atob,localStorage:{iconLabels:'0'},textures:legacy?oldTextures:textures,createCanvas,assert,sources:legacy?prior:src})
  function initialize(legacy){
   const c=ctx(legacy),aa=legacy?oldArt:art,sp=legacy?oldSprites:sprites
-  vm.runInContext(core+'\n'+features+'\n'+shared+'\n'+helpers(sp)+'\n'+artSegment(aa)+'\n'+(legacy?'':fs.readFileSync('heraldica.js','utf8')+'\n'+fs.readFileSync('realm-render.js','utf8')+'\n'+['setores.js','provincias-ui.js','animacao.js','castelo-vida.js','cacada-arte.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')),c)
+  vm.runInContext(core+'\n'+features+'\n'+shared+'\n'+helpers(sp)+'\n'+artSegment(aa)+'\n'+(legacy?'':fs.readFileSync('heraldica.js','utf8')+'\n'+fs.readFileSync('realm-render.js','utf8')+'\n'+['setores.js','provincias-ui.js','animacao.js','castelo-vida.js','cacada-arte.js','prestigio.js','visuais.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')),c)
   return c
  }
  const old=baseline?initialize(true):null,cur=initialize(false)

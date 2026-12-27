@@ -2,13 +2,24 @@
 // Pontos fixos (recursos, acampamentos e fortes) vêm de um índice por células de 12×12 montado sob demanda; criaturas vêm do mesmo
 // cálculo por célula que o mapa usa. A busca anda em anéis a partir da cidade e para quando os próximos anéis já não podem ganhar.
 const BUSCA_CELULA=RULES.cacadas.celula
-type Achado={cat:string,p:number[],n:number,d:number,nome:string,id?:string,e?:string,k?:number,estoque?:number,ocupado?:any,livre:boolean,motivo:string,seg:number,dificuldade?:number,poder?:number,nota?:number,alvo?:any,marco?:any,cidade?:any}
+type Achado={cat:string,p:number[],n:number,d:number,nome:string,id?:string,e?:string,k?:number,estoque?:number,ocupado?:any,livre:boolean,motivo:string,seg:number,dificuldade?:number,poder?:number,nota?:number,melhor?:boolean,alvo?:any,marco?:any,cidade?:any}
 const BUSCA_CATEGORIAS=[
-  {id:'monstros',nome:'Monstros',arte:'medal_caca'},{id:'chefes',nome:'Chefes',arte:'conquista_vitoria'},{id:'covis',nome:'Covis',arte:'medal_trombeta'},
-  {id:'acampamentos',nome:'Acampamentos',arte:'medal_army'},{id:'fortes',nome:'Fortes',arte:'medal_target'},
+  {id:'monstros',nome:'Monstros',arte:'busca_monstros'},{id:'chefes',nome:'Chefes',arte:'busca_chefes'},{id:'covis',nome:'Covis',arte:'busca_covis'},
+  {id:'acampamentos',nome:'Acampamentos',arte:'busca_acampamentos'},{id:'fortes',nome:'Fortes',arte:'busca_fortes'},
   {id:'madeira',nome:'Madeira',arte:'hud_wood',k:0},{id:'comida',nome:'Comida',arte:'hud_food',k:1},{id:'pedra',nome:'Pedra',arte:'hud_stone',k:2},{id:'ferro',nome:'Ferro',arte:'hud_iron',k:3},
-  {id:'castelos',nome:'Castelos',arte:'medal_city'},{id:'marcos',nome:'Marcos',arte:'medal_map'},
+  {id:'castelos',nome:'Castelos',arte:'busca_reinos'},{id:'marcos',nome:'Marcos',arte:'busca_marcos'},
 ]
+// Grupos da tela: cinco portas, cada uma com as suas categorias. Toda categoria está em exatamente um grupo.
+const BUSCA_GRUPOS=[
+  {id:'criaturas',nome:'Criaturas',arte:'busca_monstros',cats:['monstros','covis','chefes']},
+  {id:'postos',nome:'Postos',arte:'busca_acampamentos',cats:['acampamentos','fortes']},
+  {id:'recursos',nome:'Recursos',arte:'busca_recursos',cats:['madeira','comida','pedra','ferro']},
+  {id:'reinos',nome:'Reinos',arte:'busca_reinos',cats:['castelos']},
+  {id:'marcos',nome:'Marcos',arte:'busca_marcos',cats:['marcos']},
+]
+const buscaGrupo=(c:string)=>BUSCA_GRUPOS.find(g=>g.cats.includes(c))!
+// Dito para o alvo, não para a caçada. As faixas são as mesmas de CACA_DIFICULDADE.
+const BUSCA_PERIGO=['Fácil','Equilibrado','Difícil','Perigo extremo','Fora de alcance']
 const buscaCat=(id:string)=>BUSCA_CATEGORIAS.find(c=>c.id===id)
 // O terreno não muda durante a partida: cada célula é lida uma vez.
 const buscaIndice=new Map<number,{p:number[],k:number,l:number}[]>()
@@ -23,7 +34,7 @@ function pontosEntre(x0:number,y0:number,x1:number,y1:number){
     for(const q of pontosDaCelula(cx,cy))if(q.p[0]>=x0&&q.p[0]<=x1&&q.p[1]>=y0&&q.p[1]<=y1)out.push(q)
   return out
 }
-const BUSCA_PADRAO={categoria:'monstros',especie:'',de:1,ate:MAX_LEVEL,dificuldade:-1,provincia:-1,raio:0,livres:true,recomendado:false,ordem:'proximidade',limite:12}
+const BUSCA_PADRAO={categoria:'monstros',especie:'',de:1,ate:MAX_LEVEL,dificuldade:-1,provincia:-1,raio:0,livres:true,recomendado:false,ordem:'proximidade',limite:12,nome:''}
 const BUSCA_ORDENS=[['proximidade','Mais perto'],['nivel','Maior nível'],['dificuldade','Mais fácil'],['recomendacao','Recomendação']]
 // Quem está com o filtro inválido (partida antiga, versão nova) volta ao padrão em vez de quebrar a tela.
 function buscaFiltro(f:any={}){
@@ -33,8 +44,10 @@ function buscaFiltro(f:any={}){
   if(cacaEspecie(f.especie||''))b.especie=f.especie
   b.de=num(f.de,1,MAX_LEVEL,1);b.ate=Math.max(b.de,num(f.ate,1,MAX_LEVEL,MAX_LEVEL));b.dificuldade=num(f.dificuldade,-1,3,-1);b.provincia=num(f.provincia,-1,PROVINCIAS.length-1,-1);b.raio=num(f.raio,0,size,0);b.limite=num(f.limite,1,60,12)
   b.livres=f.livres!==false;b.recomendado=f.recomendado===true;if(BUSCA_ORDENS.some(o=>o[0]===f.ordem))b.ordem=f.ordem
+  if(typeof f.nome==='string')b.nome=[...f.nome].slice(0,24).join('')
   return b
 }
+const buscaSimples=(t:any)=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
 // Risco de um acampamento ou forte com a melhor tropa que cabe na marcha: a mesma luta do envio, com as mesmas faixas das caçadas.
 function buscaTropa(s:any){const teto=Math.min(sum(s.army),marchSize(s)),t=sum(s.army);return t?s.army.map((v:number)=>Math.min(v,Math.floor(teto*v/t))):zero()}
 const postoLuta=(w:any,s:any,p:number[],k:number,a:number[])=>fight(a,k===5?fortGuard(w,p):guard(p),attackSkill(s),k===5?5:0,0,activeFormation(a,s.strategy?.formation||0),0,combatKit(s))
@@ -80,7 +93,8 @@ function buscaReino(w:any,s:any,filtro:any={}){
     }
   }else if(f.categoria==='chefes')for(const c of w.cacadas?.chefes||[]){if(c.vida>0&&s.t<c.vai)criatura(chefeAlvo(c))}
   else if(f.categoria==='castelos'){
-    for(const b of governors(w))if(b!==s&&noNivel(b.levels[0]))poe({cat:'castelos',n:b.levels[0],p:b.base.slice(),nome:b.cityName||lordOf(b),cidade:{senhor:lordOf(b),aliado:allied(s,b),clan:b.region?.clan},livre:true,motivo:allied(s,b)?'Aliado':safeUntil(b)>s.t?'Sob proteção':newcomer(b,s.t)?'Reino iniciante':''})
+    const pede=buscaSimples(f.nome)
+    for(const b of governors(w))if(b!==s&&noNivel(b.levels[0])&&(!pede||buscaSimples(lordOf(b)+' '+(b.cityName||'')).includes(pede)))poe({cat:'castelos',n:b.levels[0],p:b.base.slice(),nome:b.cityName||lordOf(b),cidade:{senhor:lordOf(b),aliado:allied(s,b),clan:b.region?.clan},livre:true,motivo:allied(s,b)?'Aliado':safeUntil(b)>s.t?'Sob proteção':newcomer(b,s.t)?'Reino iniciante':''})
   }else for(const m of [...MARCOS,{nome:'Capital Imperial',p:capital,provincia:9,sede:true,arte:'marco_9'}])poe({cat:'marcos',n:0,p:m.p,nome:m.nome,marco:m,livre:true,motivo:''})
   const perto=(x:Achado,y:Achado)=>x.d-y.d||x.p[0]-y.p[0]||x.p[1]-y.p[1]
   l.sort(perto)
@@ -105,6 +119,9 @@ function buscaReino(w:any,s:any,filtro:any={}){
   }
   r=r.slice(0,f.limite)
   if(!pesa)r.forEach(avalia)
+  // O melhor da lista para a tropa de agora: vence com folga e rende mais por tempo de estrada.
+  const melhor=r.reduce((m:any,x)=>x.livre&&(x.nota||0)>0&&(x.dificuldade===undefined||x.dificuldade<=1)&&(!m||x.nota!>m.nota)?x:m,null)
+  if(melhor)melhor.melhor=true
   return {filtro:f,total,lista:r}
 }
 // O alvo escolhido ainda está lá? Criatura muda de lugar, ponto esgota ou é ocupado.

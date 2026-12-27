@@ -210,6 +210,13 @@ const errors = {
   CONTRAST:'As duas cores do brasão são parecidas demais. Escolha um tom mais claro ou mais escuro.',
   LOCKED_ITEM:'Esse item ainda não foi conquistado.',
   SOCIAL:'A descrição pública exige informar 13 anos ou mais.',
+  NO_COINS:'Moedas Reais insuficientes. Nada foi gasto.',
+  PRICE:'O preço mudou desde que a tela abriu. Confira e tente de novo: nada foi gasto.',
+  OWNED:'Você já tem este item.',
+  SHOP_LIMIT:'O limite de compras deste produto foi alcançado.',
+  WALLET_ENV:'Esta carteira é de outro ambiente e não aceita esta operação.',
+  CLAIMED:'Esta recompensa já foi recebida ou ainda não foi conquistada.',
+  AGE:'Compras em dinheiro não são oferecidas a menores de 13 anos.',
   STORE_LIMIT:'Créditos, estoque diário ou requisito de nível insuficientes.',
 }
 let confirmedAt = 0
@@ -521,6 +528,7 @@ function hud(){
     :iconControl('Eventos','medal_event','activityUI()',navCount(ready,true),'eventsMenu')+
       (stock>=20?iconControl('Recolher '+stock.toLocaleString('pt-BR')+' recursos','medal_collect',"cmd('collect')",'<span class="medal-clock ok">'+compactNumber(stock)+'</span>','collect-medal'):'')+
       iconControl('Metas do reino','medal_crown','goalsUI()',(n=>n?navCount(n):'')(GOALS.filter((_,i)=>goalState(s,i).pronta).length))+
+      (s.carteira?iconControl('Loja Real','moeda_real','lojaUI()',navCount(lojaAvisos(s),true),'loja-medal'):'')+
       (s.layout?'<div class="town-tools">'+iconControl('Centralizar salão do trono','medal_target','recenterTown()','','maptool')+'</div><div class="maptools town-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>':'')
   $('#region').classList.toggle('realm-tools',!!world)
   setHud($('#region'),right)
@@ -950,7 +958,7 @@ function settings() {
     '<div class="row"><label>Qualidade gráfica</label><select aria-label="Qualidade gráfica" onchange="setGraphicMode(this.value)">'+[['auto','Automática'],['high','Alta'],['medium','Média'],['eco','Baixa']].map(([k,v])=>'<option value="'+k+'" '+(graphicMode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><small class="nota-ajuste">Automática mede o aparelho e ajusta sozinha. Alta mostra todos os efeitos a 60 quadros. Média reduz fumaça e partículas. Baixa deixa só o essencial e poupa bateria.</small>'+
     chave('Ciclo de luz','Manhã, tarde e noite sobre a cidade',cinematicLight,'cinematicLight=!cinematicLight;localStorage.light=+cinematicLight;sceneBirth=performance.now();render()')+
     chave('Clima animado','Chuva e folhas ao vento',weatherEnabled,'weatherEnabled=!weatherEnabled;localStorage.weather=+weatherEnabled;render()')+
-    chave('Vibração','Resposta ao concluir, receber e confirmar',+localStorage.vib,'localStorage.vib=+!Number(localStorage.vib);vibrar(20);render()')+'</div>'+
+    chave('Vibração','Resposta ao concluir, receber e confirmar',+localStorage.vib,'localStorage.vib=+!Number(localStorage.vib);vibrar(20);render()')+vozAjuste()+'</div>'+
     (typeof storySettings==='function'?storySettings():'')+
     '<div class="settings-group"><h3>Partida</h3>'+
     btn(localStorage.classic==='1'?'Voltar ao Vale de Madeira':'Abrir campanha anterior','swapCampaign()')+

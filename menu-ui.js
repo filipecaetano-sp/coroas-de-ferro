@@ -7,6 +7,7 @@ function menuTheme(title,html) {
   const base=title.split(' · ')[0],obra=base==='Salão do trono'?0:names.indexOf(base)
   if(obra>=0&&!html.includes('class="constructionGrid"'))return [obra===0?'gold':'nature',site(obra,s.levels[obra]||1)]
   if (html.includes('class="constructionGrid"') || html.includes('class="parcel-details"')) return ['gold','medal_city']
+  if (/class="lj-/.test(html)||/^(Loja Real|Extrato da carteira|Guarda-roupa)$/.test(title)) return ['gold','moeda_real']
   if (/Inventário|Acesso do proprietário|Administração|Área do desenvolvedor/.test(title)) return [title==='Inventário'?'arcane':'gold',title==='Inventário'?'item_supplies':'item_royal']
   if (html.includes('class="itemDetail ')) return ['arcane','item_supplies']
   if (/Capital Imperial/.test(title)) return ['gold','imperial_capital']

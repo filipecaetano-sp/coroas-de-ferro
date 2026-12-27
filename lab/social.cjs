@@ -62,12 +62,12 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
   // O que aparece ao lado de um nome: apresentação, sem estatísticas.
   function cartaoDe(eu, alvo) {
     const p = perfil(eu, alvo), barrado = eu !== alvo && core.socialBarrados(e, eu, alvo)
-    return { c: codigo(alvo), nome: p.nome, titulo: p.titulo, sigla: p.alianca?.sigla || '', retrato: p.retrato, moldura: p.moldura,
+    return { c: codigo(alvo), nome: p.nome, titulo: p.titulo, sigla: p.alianca?.sigla || '', retrato: p.retrato, moldura: p.moldura, visual: p.visual,
       brasao: p.brasao, foto: barrado ? 0 : p.foto || 0, eu: eu === alvo, pos: viewOrder(eu).indexOf(alvo) }
   }
   function apresentacao(eu, alvo) {
     const p = perfil(eu, alvo), barrado = eu !== alvo && core.socialBarrados(e, eu, alvo)
-    return { foto: barrado ? 0 : p.foto || 0, nome: p.nome, reino: p.reino, retrato: p.retrato, moldura: p.moldura, titulo: p.titulo, brasao: p.brasao, estilo: p.estilo, codigo: codigo(alvo) }
+    return { foto: barrado ? 0 : p.foto || 0, nome: p.nome, reino: p.reino, retrato: p.retrato, moldura: p.moldura, titulo: p.titulo, visual: p.visual, brasao: p.brasao, estilo: p.estilo, codigo: codigo(alvo) }
   }
 
   // ---------- canais ----------

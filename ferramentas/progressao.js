@@ -5,6 +5,10 @@
 //   ativo:  7 visitas por dia, 12 min cada, falta 1 dia em cada 30; primeira visita de 75 min.
 //   intensivo: 12 visitas por dia, 25 min cada, não falta; primeira visita de 150 min.
 // Os dois recolhem, constroem, pesquisam, treinam, coletam no mapa, vencem acampamentos, usam itens e recebem prêmios.
+// Loja Real: LOJA=gratis|casual|moderado|intensivo|elevado liga a carteira. Sem a variável, a loja não é usada (compara com versões antigas).
+//   gratis: só cesta, feitos e eventos. casual: Madeira e Ferro por mês (R$ 10,50). moderado: Ferro, Bronze e Prata (R$ 52,70).
+//   intensivo: um de cada até o Ouro (R$ 115,20). elevado: todos os pacotes até o limite do mês (R$ 303,50).
+//   As moedas vão inteiras para aceleração e recursos, nunca para aparência: é o pior caso para o equilíbrio.
 // Limites: decide por roteiro (joga melhor que um distraído e pior que um especialista), não ataca cidades nem disputa a
 // capital, e cada passada por todas as telas custa 20 s de relógio. Rivais, saques e disputa de pontos são os do jogo.
 {
@@ -31,6 +35,20 @@ const _r=report;report=function(s,j,titulo){if(s===w&&j.p&&j.battle&&j.action===
 let recusa='';const tenta=(tipo,dados={})=>{try{act(w,tipo,dados,w);return true}catch(e){recusa=e.message;return false}}
 const conta={agendadas:0,trocas:0,diasCompletos:0,semanasCompletas:0,sessoes:0,comandos:0,obras:0,estudos:0,treinados:0,acelerado:0,gratis:0,filas:0,obrando:0,relogio:0,saques:0,defesas:0,pontosPerdidos:0,coletas:0,ataques:0,paradas:{},recusas:{}}
 const faz=(tipo,dados)=>{const r=tenta(tipo,dados);if(r)conta.comandos++;return r}
+// ---------- Loja Real ----------
+const GASTO={gratis:{},casual:{madeira:1,ferro:1},moderado:{ferro:1,bronze:1,prata:1},intensivo:{madeira:1,ferro:1,bronze:1,prata:1,ouro:1},elevado:typeof LOJA==='undefined'?{}:Object.fromEntries(LOJA.pacotes.map(p=>[p.id,p.mes]))}
+// Tropa inteira do jogador, por arma: em casa, em marcha e no hospital. É o que se compara entre quem paga e quem não paga.
+const tropaInteira=()=>w.army.map((v,k)=>v+w.hurt[k]+w.jobs.reduce((n,j)=>n+(j.p?(j.a?.[k]||0)+(j.wounds?.[k]||0):0),0))
+const PAGA=process.env.LOJA?GASTO[process.env.LOJA]:null,loja={centavos:0,pacotes:0,moedas:0,gratis:0,gasto:{},horas:0};if(PAGA){carteiraIniciar(w);carteiraAmbiente(w,'ensaio')}
+function lojaReal(){
+  if(!PAGA)return
+  for(const g of lojaGanhos(w))if(g.pronto&&faz('loja',{op:'resgatar',id:g.id}))loja.gratis+=g.moedas||0
+  // Do maior para o menor: quem paga leva primeiro o de melhor valor que o castelo já libera.
+  for(const p of [...LOJA.pacotes].reverse())while(lojaUso(w,'k:'+p.id,'mes')<(PAGA[p.id]||0)&&lojaPacoteCabe(w,p).ok){
+    lojaEntregaPacote(w,{pedido:'SIMULADO-'+(++loja.pacotes),pacote:p.id,ambiente:'ensaio'});loja.centavos+=p.centavos;loja.moedas+=p.moedas}
+  const r=rota(),falta=r&&!r.inProgress&&r.d.cost.some((v,k)=>v>w.r[k]),ordem=falta?['item:carga12','item:carga4','of_obra']:['of_obra','item:speed28800','item:speed3600','item:build3600','of_estudo','item:research3600','item:train3600','item:buffProd8','item:vigor100']
+  for(const k of ordem){const p=LOJA_POR_ID[k];while(p&&lojaPreco(w,p).preco<=w.carteira.saldo&&lojaCabe(w,p).max>0){const preco=lojaPreco(w,p).preco;if(!faz('loja',{op:'comprar',produto:k,n:1,preco}))break;loja.gasto[k]=(loja.gasto[k]||0)+preco}}
+}
 // ---------- prêmios e itens ----------
 function recebe(){
   if(w.story){
@@ -51,7 +69,7 @@ function recebe(){
   if(typeof cacaProntas==='function'&&cacaProntas(w))faz('caca',{op:'tudo'})
 }
 function usaItens(){
-  for(const id of ['supplies','military','royal','campaignChest'])while(itemCount(w,id)&&faz('useItem',{item:id,n:1}));
+  for(const id of ['supplies','military','royal','campaignChest',...(PAGA?['bauTesouro']:[])])while(itemCount(w,id)&&faz('useItem',{item:id,n:1}));
   for(let u=0;u<4;u++)while(itemCount(w,'recruit'+u)&&faz('useItem',{item:'recruit'+u,n:1}));
   if(sum(w.hurt)&&itemCount(w,'medkit'))faz('useItem',{item:'medkit',n:1})
   for(const id of ['xp20','xp100'])if(itemCount(w,id))faz('useItem',{item:id,n:itemCount(w,id),i:1})
@@ -61,6 +79,7 @@ function usaItens(){
 function abrePacotes(custo){
   for(const [k,ids] of [[0,['wood2500','wood500','wood100']],[1,['food2500','food500','food100']],[2,['stone1250','stone250','stone50']],[3,['iron625','iron125','iron25']]])
     for(const id of ids){const falta=custo[k]-w.r[k],v=itemsById[id].amount,n=Math.min(1000,itemCount(w,id),Math.ceil(falta/v));if(falta>0&&n>0)faz('useItem',{item:id,n})}
+  if(PAGA)for(const id of ['carga12','carga4','carga1'])while(!cabe(custo)&&itemCount(w,id)&&faz('useItem',{item:id,n:1}));
 }
 const acelera=(j,tipos)=>{for(const id of tipos){
   const v=itemsById[id].amount*1000
@@ -150,7 +169,7 @@ function cacada(){
   if(!CACADOR||w.levels[0]<CACA.castelo||!w.levels[3]||sum(w.army)<30||livres<1||livres<2&&marchLimit(w)>1&&w.jobs.some(j=>j.action==='cacar'))return false
   // Troca de troféus: o que o reino usa de fato.
   for(const x of cacaLoja(w))if(['mat2','mat3','speed3600','mat4','mat5'].includes(x.id)&&x.restam&&!x.falta.length)faz('caca',{op:'troca',id:x.id})
-  if(vigorLivre(w)<20)for(const v of ['vigor50','vigor25','vigor10'])if(itemCount(w,v)&&faz('useItem',{item:v,n:1})){conta.pocoes=(conta.pocoes||0)+itemsById[v].amount;break}
+  if(vigorLivre(w)<20)for(const v of [...(PAGA?['vigor100']:[]),'vigor50','vigor25','vigor10'])if(itemCount(w,v)&&faz('useItem',{item:v,n:1})){conta.pocoes=(conta.pocoes||0)+itemsById[v].amount;break}
   const officer=officers.find(o=>!w.jobs.some(j=>j.q===o)),chefe=(w.cacadas?.chefes||[]).find(c=>!cacaBloqueio(w,chefeAlvo(c))&&vigorLivre(w)>=cacaEspecie(c.e).vigor)
   if(chefe){const e=cacaEscala(w,w,chefeAlvo(chefe));if(e&&e.parte>=.5&&e.perdas<=.45&&faz('march',{p:chefe.p,a:e.a,action:'cacar',formation:e.formation,officer})){conta.assaltos=(conta.assaltos||0)+1;return true}}
   const l=monstrosPerto(w,w.base,id==='casual'?30:45).filter(m=>!cacaEspecie(m.e).encontro&&!cacaBloqueio(w,m)&&cacaEspecie(m.e).vigor<=vigorLivre(w)&&m.n>=w.levels[0]-8)
@@ -186,11 +205,12 @@ function alianca(){
   if(w.region.clan>=0&&w.t>=w.region.gift&&w.strategy.donations<(id==='casual'?2:6)&&donationCost(w).every((v,k)=>v*5<=w.r[k]))faz('give',{i:0})
 }
 function passada(){
-  if(w.stock.some(v=>v>=3600000))faz('collect');recebe();usaItens();conclui();mercado();constroi();conclui();if(typeof agendaPlano==='function')agenda();pesquisa();alianca();marchas();treina()
+  if(w.stock.some(v=>v>=3600000))faz('collect');recebe();lojaReal();usaItens();conclui();mercado();constroi();conclui();if(typeof agendaPlano==='function')agenda();pesquisa();alianca();marchas();treina()
   if(w.levels[POCO]){const i=wellInfo(w),r=rota();for(let n=0;n<i.restamGratis;n++)faz('wish',{i:r?[0,1,2,3].sort((x,y)=>(w.r[x]-r.d.cost[x])/(1+r.d.cost[x])-(w.r[y]-r.d.cost[y])/(1+r.d.cost[y]))[0]:0})}
   const r=rota(),j=r?.inProgress&&w.jobs.find(j=>j.kind==='build'&&j.i===r.i)
-  if(j)acelera(j,w.levels[0]<5?['speed30','speed300']:['speed28800','speed3600','build900','speed300','speed30'])
-  const e=w.jobs.find(j=>j.kind==='tech');if(e)acelera(e,['research900']);const t=w.jobs.find(j=>j.kind==='train');if(t)acelera(t,['train900'])
+  if(j)acelera(j,w.levels[0]<5?['speed30','speed300']:[...(PAGA?['build3600']:[]),'speed28800','speed3600','build900','speed300','speed30'])
+  const e=w.jobs.find(j=>j.kind==='tech');if(e)acelera(e,[...(PAGA?['research3600']:[]),'research900']);const t=w.jobs.find(j=>j.kind==='train');if(t)acelera(t,[...(PAGA?['train3600']:[]),'train900']);const h=PAGA&&w.jobs.find(j=>j.q==='heal');if(h)acelera(h,['heal3600','heal900'])
+  if(PAGA&&itemCount(w,'buffProd8'))tenta('useItem',{item:'buffProd8',n:1})
   conclui()
 }
 function anda(t){
@@ -227,7 +247,7 @@ const pontos=[],ficha=d=>{
   const prod=[0,1,2,3].map(k=>Math.round(rate(w,k))),cp=w.bots.map(b=>b.levels[0]).sort((a,b)=>a-b)
   return {dia:d,gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
     vip:vipNivel(w)+(vipAtivo(w)?'':' (parado)'),luta:structuredClone(luta),mortos:sum(w.dead),mochilaRecursos:itemCatalog.filter(i=>i.kind==='resource').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0),aceleradorHoras:+(itemCatalog.filter(i=>i.kind==='speed').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0)/3600).toFixed(1),
-    caca:cc?{vitorias:cacaTotal(w),abates:cc.abates,vigor:conta.pocoes||0,troféus:Object.fromEntries(CACA_TROFEUS.map(k=>[k,itemCount(w,k)])),mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos}:{mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos},poupadoHoras:Object.fromEntries(Object.entries(poupado).map(([k,v])=>[k,+(v/H).toFixed(1)])),feridosAgora:sum(w.hurt),...structuredClone(conta),mortos:sum(w.dead),acelerado:+(conta.acelerado/H).toFixed(1),ocioso:Math.round(100-conta.obrando/Math.max(1,conta.filas)*100),rivais:cp[0]+'/'+cp[6]+'/'+cp[11],fluxo:structuredClone(fluxo)}
+    caca:cc?{vitorias:cacaTotal(w),abates:cc.abates,vigor:conta.pocoes||0,troféus:Object.fromEntries(CACA_TROFEUS.map(k=>[k,itemCount(w,k)])),mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos}:{mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos},poupadoHoras:Object.fromEntries(Object.entries(poupado).map(([k,v])=>[k,+(v/H).toFixed(1)])),feridosAgora:sum(w.hurt),combate:{a:tropaInteira(),forca:attackSkill(w),kit:combatKit(w)},...(PAGA?{loja:{...structuredClone(loja),reais:loja.centavos/100,saldo:w.carteira.saldo}}:{}),...structuredClone(conta),mortos:sum(w.dead),acelerado:+(conta.acelerado/H).toFixed(1),ocioso:Math.round(100-conta.obrando/Math.max(1,conta.filas)*100),rivais:cp[0]+'/'+cp[6]+'/'+cp[11],fluxo:structuredClone(fluxo)}
 }
 // Marca exata: o reino é medido 24 h x dia depois do início, sem esperar a visita seguinte.
 let m=0

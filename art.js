@@ -112,6 +112,7 @@ function mapaEstandarte(b,x,y,w){
   const im=estandarteTela(brasaoDe(s,b),z*w>90?128:72),h=w*.62
   if(!im)return
   rect('#4a3018',x-1.1,y-h*1.02,2.2,h*1.02);g.drawImage(im,x-h*.5,y-h*1.16,h,h)
+  const vivo=visualVe(b).estandarte;if(vivo&&z>=.24)visualEstandarte(vivo,x-h*.5,y-h*1.16,h,time,b.seat||0)
 }
 const mapaBrasao=b=>b&&brasaoTela(brasaoDe(s,b),72)||'medal_city'
 // Aerial meadow material with a seamless fine-scale texture plus distant relief.

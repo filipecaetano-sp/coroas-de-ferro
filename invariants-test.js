@@ -9,7 +9,9 @@ let extra=new WeakMap();const soma=(s,n)=>extra.set(s.base.join(),(extra.get(s.b
 let ganhos=new Map();const ganhar=(s,n)=>ganhos.set(String(s.base),(ganhos.get(String(s.base))||0)+n)
 const _fin=finish;finish=function(s,j,w){_fin(s,j,w);if(j.kind==='train')ganhar(s,sum(j.a))}
 const _act=act;act=function(s,type,d,w){const t0=sum(s.army);const r=_act(s,type,d,w);if(type==='aid')ganhar(s,sum(s.army)-t0);return r}
-const _item=applyItem;applyItem=function(s,id,n,i,w){const d=itemsById[id];_item(s,id,n,i,w);if(d.kind==='recruit')ganhar(s,d.amount*(n??1))}
+const _item=applyItem;applyItem=function(s,id,n,i,w){const d=itemsById[id];const de=String(s.base);_item(s,id,n,i,w);if(d.kind==='recruit')ganhar(s,d.amount*(n??1))
+  // Teleporte troca a base, que é a chave desta conta: as tropas treinadas acompanham a cidade (0.71).
+  const para=String(s.base);if(para!==de){ganhos.set(para,ganhos.get(de)||0);ganhos.delete(de)}}
 const tropas=s=>sum(s.army)+sum(s.hurt)+sum(s.dead)+s.region.loan+sum(s.jobs.filter(j=>j.p||j.kind==='heal').flatMap(j=>[...(j.a||[]),...(j.wounds||[])]))
 const cobertura={}
 function partida(jogo){

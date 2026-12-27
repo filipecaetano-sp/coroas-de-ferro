@@ -1,11 +1,11 @@
 # Compatibilidade de partidas salvas
 
-| Item | Valor na 0.64.0 | Onde |
+| Item | Valor na 0.71.0 | Onde |
 |---|---|---|
 | Banco | IndexedDB `CoroasVale` v1, coleção `data` (campanha clássica: `Valedouro1`) | `gateway.ts` |
 | Chaves | `world`, `backup`, `quarantine`, `recoveryLog`, `receiptOrder`, `cmd<id>` (até 512 recibos) | `gateway.ts` |
 | `schema` | 3 | `domain.ts` |
-| `mapRevision` | 2 | `catalog.ts` |
+| `mapRevision` | 4 | `catalog.ts` |
 | `economyRevision` | 2 | `catalog.ts` (`ECONOMY.revision`) |
 | `cityLayoutRevision` | 12 | `lotes.ts` |
 | Entidades (servidor) | 1 | `entities.ts` |
@@ -103,3 +103,13 @@ O diário compara o dia de `s.t`, que não recua; sem servidor, adiantar o reló
 - `estates.lands` sobre forte que saiu do mapa vai para o forte livre mais próximo do mesmo nível (`fortesSepara`), com `since` e `rank` iguais; favorito acompanha e um aviso explica. Repetir não muda nada.
 - `story.marcos`, `story.historico` e `story.soEssencial` (opcionais): acontecimentos recentes, últimos conselhos e a escolha de reduzir dicas. `semDicas` de partidas antigas vale como "Nenhum".
 - Fixtures: `save-069` (tutorial com obra em curso) e `save-069-cheia` (castelo 22, VIP antigo com 3.600 pontos, cura, treino, estudo e obra em curso, forte colado a outro e marcha para acampamento que saiu), do motor da 0.69.0.
+
+## 0.71.0: carteira da Moeda Real e aparências
+- `schema` 3, `cityLayoutRevision` 12 e `mapRevision` 4 continuam. Nenhum lote, recurso ou tropa muda.
+- `carteira` (nova, só na cidade do jogador): abre com saldo zero, uma vez; abrir de novo dá o mesmo resultado. Feitos já alcançados ficam para resgatar; eventos passados não pagam. Guarda saldo, livro (200), fechamento, limites,
+  histórico (120), pedidos entregues, dívida de reembolso e ambiente. `validCarteira` recusa a partida se o saldo não for a soma do livro.
+- `perfil.visual` (opcional): aparências em uso. Compras ficam em `perfil.desbloqueios`, que já existia. Item que não é do jogador não pode ser vestido.
+- `stats.dias`, `stats.lideranca`, `stats.trocado`, `stats.diaVisto` (opcionais): contadores das molduras de mérito.
+- **Reparo:** carteira estragada volta pela cópia ou pelo que o livro prova, sem criar moeda. Contadores, contratos do dia, poço, comércio e mercado com número estragado agora são refeitos; até a 0.70.0 um deles tornava a
+  partida irrecuperável.
+- Fixtures: `save-070` (casual, 2 dias) e `save-070-cheia` (ativo, 14 dias), do motor da 0.70.0.

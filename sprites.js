@@ -14,7 +14,7 @@ const ARTE_ESSENCIAL=/^(hud_|ui_|cidade_geral)/
 // Folhas de animação não seguram a abertura: entram uma a uma depois da primeira tela. Até lá, a camada viva simplesmente
 // não as desenha (animaFolha devolve nulo) e o mapa mostra a figura parada.
 const ARTE_ADIADA=/^(uni_|bicho_|castp_|covilp_|fx_reino$)/
-const SEM_MASCARA=/^(ui_|gear_|arq_(?:estandarte|obra_)|realm_|terrain_|hud_|item_|hero_|crest_|portrait_|aldric_|simbolo_|escudo_|estandarte_|ornamento_|estilo_|moldura_|bau_|seta$|elmo_|motion_|pop_|medal_|plaza_|cidade_|decor_|portao_|ward_nature_|cast_)/
+const SEM_MASCARA=/^(ui_|gear_|arq_(?:estandarte|obra_)|realm_|terrain_|hud_|item_|hero_|crest_|portrait_|aldric_|simbolo_|escudo_|estandarte_|ornamento_|estilo_|moldura_|bau_|seta$|elmo_|motion_|pop_|medal_|plaza_|moeda_|pacote_|busca_|luz_|marcha_|chegada_|praca_|titulo_cor_|fundo_|oferta_|loja_|cidade_|decor_|portao_|ward_nature_|cast_)/
 // Máscara de toque 64×64, calculada na primeira vez que o desenho é consultado.
 function maskOf(id){
   let m=masks.get(id)

@@ -27,5 +27,10 @@ for(let n=0;n<+(process.env.N||400);n++){
   simulate(f.world,f.world.t+900000);ok(valid(f.world),'quebra ao simular: '+caso)
 }
 ok(reparados>50,'poucos casos '+reparados)
+// Contadores, contratos do dia, poço e comércio estragados não derrubam a partida, e o que estava certo fica (0.71)
+for(const [nome,estraga] of Object.entries({contador:w=>{w.stats={coleta:500,treino:NaN,dias:-3}},contadores:w=>{w.stats='x'},dia:w=>{w.daily={day:-1}},diaNulo:w=>{w.daily=null},poco:w=>{w.well=null},comercio:w=>{w.region.trade=[{t:'x'}]},mercado:w=>{w.region.market={a:-1}},rival:w=>{w.bots[2].stats={vitorias:1.5}}})){
+  const w=structuredClone(base);estraga(w);let certo=true;try{certo=valid(w)}catch{certo=false}ok(!certo,'caso inofensivo: '+nome)
+  const f=repairSave(w,base);ok(f&&valid(f.world),'sem reparo: '+nome);ok(f.world.levels[0]===12,nome);if(nome==='contador')ok(f.world.stats.coleta===500,'contador certo perdido')
+}
 console.log('Danos aleatórios OK',reparados)
 }

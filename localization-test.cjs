@@ -11,8 +11,8 @@ const show=fn=>{[title,html]=fn()},render=()=>{},animateCards=()=>{},prev=()=>{}
 const run=s=>vm.runInContext(s,context)
 const items=JSON.parse(run('JSON.stringify(itemCatalog)'))
 // 0.67.0: 51 itens e mais oito das caçadas (quatro troféus e quatro poções de vigor).
-assert.equal(items.length,59)
-assert.equal(new Set(items.map(x=>x.name)).size,59)
+assert.equal(items.length,67)
+assert.equal(new Set(items.map(x=>x.name)).size,67)
 assert.deepEqual(JSON.parse(run('JSON.stringify(goods)')),['Madeira','Comida','Pedra','Ferro'])
 assert.equal(run('names[4]'),'Armazém')
 assert.equal(run('names[9]'),'Campo de arqueiros')

@@ -6,7 +6,7 @@ const corte=(f,a,b)=>{const t=read(f),i=t.indexOf(a),j=t.indexOf(b,i);assert(i>=
 vm.runInContext(read('core.js')+`
 let s=pioneerWorld(1e12),world=0,z=1.1,dpr=2,time=0,low=false,W=390,H=840,cams=[[-120,-300,1],[0,0,1]],graphicMode='high',nivel=2,desenhos=[],depthKey='a',confirmedAt=0
 const animaDados=ANIMA_DADOS,TROPA_K=.62,motionStats={},perfTempo={t:1e12},cityStage=()=>3,etapaTem=()=>true,realTime=()=>s.t,mod1=n=>((n%1)+1)%1,fase=n=>mod1(n*.61803398875+.13)
-const onCamera=()=>true,hiddenPart=()=>0,drawBehind=(x,y,w,h,d,p)=>p(),oval=()=>{},animaNivel=()=>nivel,animaLimpa=()=>{},pathPoint=p=>[...parcelPoint(p[0],p[1],p[2]),p[0]+p[1]]
+const falantes=[],vozAlguem=(k,p,x,y,o)=>{assert(Number.isFinite(x)&&Number.isFinite(y),k);falantes.push(k)};const onCamera=()=>true,hiddenPart=()=>0,drawBehind=(x,y,w,h,d,p)=>p(),oval=()=>{},animaNivel=()=>nivel,animaLimpa=()=>{},pathPoint=p=>[...parcelPoint(p[0],p[1],p[2]),p[0]+p[1]]
 const tropaDados=(f,a)=>animaDados.unidades[f]?.[a],tropaCor=()=>'#123456',tropaPorte=n=>n<=0?'':n<=300?'p':n<=2500?'m':'g',spriteActor=()=>{},populationArt=['a','b','c','d'],cartRoutes=[]
 const tropaPinta=(folha,acao,dir,ms,x,y)=>{const f=animaDados.unidades[folha][acao];assert(Number.isFinite(ms)&&Number.isFinite(x)&&Number.isFinite(y),folha+' sem lugar');assert(dir>=0&&dir<8);desenhos.push({folha,acao,dir,q:((Math.floor(ms/f.ms)%f.quadros)+f.quadros)%f.quadros,x,y})}
 `+corte('ambience.js','function crowdHash(','function crowdAllocation(')+corte('cidade.js','const CITY_GUARDS=','function activity()')+corte('tropas-mapa.js','const tropaDir=','// Cores do reino')+corte('tropas-mapa.js','const tropaContagem=','const marchaMemo=')+read('patio.js'),c)
@@ -42,7 +42,10 @@ assert(inspecao&&treino&&ordens&&viradas,'cena que não aconteceu '+[inspecao,tr
 s.army=[0,0,0,0];t=roda(t,40);assert.equal(desenhos.length,1);assert(desenhos[0].folha.startsWith('com_'))
 s.army=[4000,2000,800,20];low=true;t=roda(t+5000,.1);const parado=JSON.stringify(desenhos);t=roda(t,2);assert.equal(JSON.stringify(desenhos),parado);assert(desenhos.length>=10&&desenhos.length<=20,'representantes '+desenhos.length);low=false
 // 5. O corpo é o do personagem escolhido, com ou sem foto; toda figura do cadastro tem as três folhas.
-for(const r of PERFIL.retratos){s.perfil.retrato=r.id;assert.equal(comandanteFolha(),'com_'+r.id,'sem corpo: '+r.id);for(const a of ['parado','andar','ordem'])assert(tropaDados('com_'+r.id,a),r.id+' '+a)}
+// Retrato de elmo da loja (0.71) não tem corpo próprio: vale o do personagem escolhido, homem ou mulher.
+for(const r of PERFIL.retratos.filter(r=>r.personagem==='x'))for(const [q,corpo] of [['m','com_governador'],['f','com_alda']]){s.perfil.personagem=q;s.perfil.retrato=r.id;assert.equal(comandanteFolha(),corpo)}
+assert.equal(PERFIL.retratos.filter(r=>r.personagem==='x').length,4)
+for(const r of PERFIL.retratos.filter(r=>r.personagem!=='x')){s.perfil.retrato=r.id;assert.equal(comandanteFolha(),'com_'+r.id,'sem corpo: '+r.id);for(const a of ['parado','andar','ordem'])assert(tropaDados('com_'+r.id,a),r.id+' '+a)}
 s.perfil.retrato='velhorei';s.perfil.foto={arte:'data:image/webp;base64,AAAA'};assert.equal(comandanteFolha(),'com_velhorei')
 // 6. Rondas e ruas: o rumo desenhado é o do deslocamento, na ida e na volta, e as pernas acompanham o chão.
 let passos=0

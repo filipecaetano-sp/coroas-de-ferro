@@ -123,6 +123,11 @@ function repairGovernor(w,b,notes,bk:any=null){
   if(!count(b.dailyNext)){b.dailyNext=whole(b.dailyNext,b.t+day);note('dailyNext')}
   if(b.fame!==undefined&&!validFame(b.fame)){delete b.fame;note('fama')}
   if(!validBuffs(b)){delete b.buffs;note('bônus temporários')}
+  // Contadores de feitos, contratos do dia e poço: até a 0.70, um número estragado aqui tornava a partida inteira irrecuperável.
+  const contas=(o:any)=>o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>count(v))):{}
+  if(b.stats!==undefined&&!validStructures({region:{},stats:b.stats})){b.stats={...contas(bk?.stats),...contas(b.stats)};note('contadores')}
+  if(b.daily!==undefined&&(!b.daily||!validStructures({region:{},daily:b.daily}))){delete b.daily;note('contratos do dia')}
+  if(b.well!==undefined&&(!b.well||!validStructures({region:{},well:b.well}))){delete b.well;note('poço')}
   if(!count(b.start)||b.start>b.t){b.start=Math.min(whole(b.start,bk?.start??b.t),b.t);note('start')}
   if(!isWholeList(b.levels,names.length)||b.levels[0]<1||b.levels.some(v=>v>b.levels[0]||v>MAX_LEVEL)){repairLevels(b,bk);note('levels')}
   if(b.demolitionPeaks!==undefined&&!(isWholeList(b.demolitionPeaks,names.length)&&b.demolitionPeaks.every(v=>v<=MAX_LEVEL)))
@@ -151,6 +156,9 @@ function repairGovernor(w,b,notes,bk:any=null){
   }
   if(region.given!==undefined&&!count(region.given))region.given=whole(region.given)
   for(const k of ['golpe','queda','reparo'])if(region[k]!==undefined&&!count(region[k]))delete region[k]
+  const troca=(r:any)=>{try{return validStructures({region:r})}catch{return false}}
+  if(region.trade!==undefined&&!troca({trade:region.trade})){delete region.trade;note('comércio')}
+  if(region.market!==undefined&&!troca({market:region.market})){delete region.market;note('mercado')}
   region.talents=region.talents.map(v=>Math.min(v,talentLimit(b)))
   region.breach=Math.min(region.breach,wallMax(b));b.region=region
   if(!Array.isArray(b.mail)){b.mail=[];note('mail')}
@@ -289,6 +297,7 @@ function repairSave(original,backup:any=null){
     if(w.cityName!==undefined&&typeof w.cityName!=='string'){delete w.cityName;notes.push('nome do reino')}
     // VIP e correio ilegíveis: nada volta a ficar disponível (presente vindo da cópia anterior já conta como resgatado).
     if(w.vip!==undefined&&!validVip(w.vip)){const c:any={t:w.t,story:spare?.story,vip:structuredClone(spare?.vip)};vipMigrar(c);w.vip=validVip(c.vip)?c.vip:{versao:VIP_VERSAO,pontos:0,ativoAte:0,hist:[],concessoes:{inicial:1},pacote:true};w.vip.concessoes.presenca=Math.max(w.vip.concessoes.presenca??-1,periodDay(w.t));notes.push('vip')}
+    if(w.carteira!==undefined&&!validCarteira(w.carteira)){w.carteira=validCarteira(spare?.carteira)&&(spare.carteira.seq>=(w.carteira?.seq||0))?structuredClone(spare.carteira):carteiraRepara(w,w.carteira);notes.push('carteira')}
     if(w.post!==undefined&&!validPost(w.post)){
       const antiga=Array.isArray(w.post)?null:spare?.post
       w.post=(Array.isArray(w.post)?w.post:Array.isArray(antiga)?antiga.map(m=>({...m,resgatado:true})):[])
@@ -296,7 +305,7 @@ function repairSave(original,backup:any=null){
       notes.push('correio')
     }
     if(w.avisoEscudo!==undefined&&!Number.isSafeInteger(w.avisoEscudo))delete w.avisoEscudo
-    for(const b of w.bots)if(!b.human){delete b.story;delete b.perfil;delete b.vip;delete b.post;delete b.avisoEscudo}
+    for(const b of w.bots)if(!b.human){delete b.story;delete b.perfil;delete b.vip;delete b.post;delete b.carteira;delete b.avisoEscudo}
     return valid(w)?{world:w,notes}:null
   }catch{return null}
 }

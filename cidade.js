@@ -97,7 +97,7 @@ function lotAccess(id){
 // Peças altas dos espaços decorativos: entram na mesma ordem de profundidade das construções. Sem lote, sem toque, sem bônus.
 const DECOR_ITEMS=CITY_DECOR.filter(d=>CITY_DECOR_ART[d.id]).map(d=>{const [x,y,w,h]=CITY_DECOR_ART[d.id],id='decor_'+d.id,[,py]=parcelPoint(d.u,d.v,d.h);return {decor:d.id,art:id,x:x+w/2,y:y+h,w,h,prof:d.u+d.v+.2,ordem:py,caixa:[x,y,x+w,y+h],chave:id,pinta(){g.drawImage(textures.get(id),x,y,w,h)}}})
 function buildCityItems(){
-  const itens=DECOR_ITEMS.filter(d=>etapaTem('decor',d.decor)),obra=new Map(s.jobs.filter(j=>j.kind==='build').map(j=>[j.i,j])),dono=new Map()
+  const praca=pracaItem(),itens=[...DECOR_ITEMS.filter(d=>etapaTem('decor',d.decor)),...(praca?[praca]:[])],obra=new Map(s.jobs.filter(j=>j.kind==='build').map(j=>[j.i,j])),dono=new Map()
   for(let i=0;i<names.length;i++)if(i!==12&&parcelActive(s,i)&&s.layout[i]!==null&&s.layout[i]>=0)dono.set(i?s.layout[i]:0,i)
   const poe=(i,lote)=>{
     const l=s.levels[i],job=obra.get(i),muda=!i&&!!casteloObra,art=job?constructionStage(job,l):cityBuildingArt(i,l||1),[x,y,w]=artBox(art,i),h=artHeight(art,w),movendo=placement?.move&&placement.i===i,dano=i||job||muda?0:casteloGrau(casteloEstado(s))
@@ -340,6 +340,7 @@ function fxDraw(id,quadro,x,y,w,h,espelho=false){
   let [sx,sy,fw,fh,n,c]=CITY_FX[id],q=((quadro%n)+n)%n,im=liveArt('cidade_fx');if(!im)return
   // Panos nas cores do brasão do jogador: mesma grade de quadros, em folha própria.
   if(PANO_MARCA[id]){const p=panosDaCidade();if(p){im=p[id];sx=sy=0}}
+  else if(id==='chama'||id==='chama2'){const p=luzFolha(id);if(p){im=p;sx=sy=0}}
   if(espelho){g.save();g.translate(2*x+w,0);g.scale(-1,1)}
   g.drawImage(im,sx+(q%c)*fw,sy+Math.floor(q/c)*fh,fw,fh,x,y,w,h);if(espelho)g.restore()
 }
@@ -351,7 +352,7 @@ function flame(x,y,e,k,night,d){
   if(!onCamera(x,y,50))return
   const w=25*e,h=37.5*e,t=low?4:Math.floor(time/72+k*5.3),luz=.15+night*.34+(low?0:.03*Math.sin(time/210+k*2.1)+.02*Math.sin(time/83+k)),q=fixedHidden('f'+k,x-w*.25,y-h*.55,w*.5,h*.5,d)
   if(q>.5)return
-  if(z>.34)glow(x,y-h*.28,34*e,'255,150,56',luz)
+  if(z>.34)glow(x,y-h*.28,34*e,luzDaCidade()||'255,150,56',luz)
   if(z>.5&&!cenaAgil){const n=vidaNivel().brasas;if(n)brasas(x,y,e,k,n)}
   drawBehind(x-w/2,y-h*.94,w,h,d,()=>fxDraw(k%2?'chama':'chama2',t,x-w/2,y-h*.94,w,h,k%4>1),null,q)
 }
@@ -390,6 +391,7 @@ function activity(){
   vidaStats.fumaca=vidaStats.brasas=vidaStats.oficios=0;vidaPaisagem(vidaNivel())
   const etapa=ETAPAS_CIDADE[cityStage()];if(etapa.fogueira){const [u,v,h,e]=etapa.fogueira,[x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,3,night(),u+v)})}
   CITY_LIVE.fogos.forEach(([u,v,h,e],n)=>{if(!etapaTem('fogos',n))return;const [x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,n,night(),u+v)})})
+  portaoVeste(atores)
   CITY_LIVE.panos.forEach((p,n)=>etapaTem('panos',n)&&atores.push({s:p[0]+p[1],pinta:()=>cloth(p,n)}))
   villageMotion(atores)
 }
@@ -543,6 +545,7 @@ function cidadeQuadro(t,agil,inicio){
   if(typeof ring==='undefined'||!ring)cityLabels()
   for(const f of overlay)f()
   if(typeof placeRing==='function')placeRing()
+  if(!placement&&sceneFrames>1)vozesQuadro(t)
   sceneFrames++;scenePaintMs+=performance.now()-inicio;townAdapt(t,agil)
 }
 requestAnimationFrame(draw)

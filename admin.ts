@@ -78,6 +78,11 @@ function adminOrder(w,payload) {
     case 'research':
       check(index(i,3)&&integer(n,0,researchLimit(b,i))&&!b.jobs.some(j=>j.kind==='tech'&&j.i===i),'REQUIREMENT')
       b.tech[i]=n;detail=research[i]+' → '+n;break
+    // Moeda de teste: a carteira vira 'ensaio' e nunca mais serve para produção. Em produção o motor recusa.
+    case 'moedas':
+      check(integer(n,-1000000,1000000)&&n!==0,'INVALID');carteiraIniciar(b);check(b.carteira.ambiente!=='producao','WALLET_ENV')
+      if(b.carteira.ambiente==='local')carteiraAmbiente(b,'ensaio')
+      carteiraLanca(b,{q:n,tipo:'ajuste',origem:n>0?'administração':'carteira',destino:n>0?'carteira':'administração',ref:'teste'});detail='Moedas Reais de teste '+(n>0?'+':'')+n;break
     default: throw Error('INVALID')
   }
   b.v++

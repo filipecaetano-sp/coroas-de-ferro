@@ -5,11 +5,11 @@ const { DatabaseSync } = require('node:sqlite'),
   crypto = require('node:crypto'),
   path = require('node:path')
 const { WebSocketServer } = require('./ws')
-const criarSocial = require('./social.cjs')
+const criarSocial = require('./social.cjs'), criarPagamentos = require('./pagamentos.cjs')
 const asset = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8')
 const core = Function(
   asset('../core.js') + ';return {cercoGrau,simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,watchFlows,ownerSessionMs,valid,compactHistory,beaconIntel,sum,exitAlliance,ensureLayout,suggestParcel,fichaPessoal,same,newcomer,toEntities,fromEntities,diffEntities,ensureAlliances,syncAlliance,allied,'+
-    'RULES,perfilPublico,perfilSocial,podeVer,privacidadeDe,codigoGovernador,socialNovo,socialValido,socialAplicar,socialModerar,socialRelacao,socialCurtidas,socialCurtiu,socialBloqueou,socialBarrados,socialAmigos,socialPedidos,chatChave,chatContexto,chatTemAcesso,chatRecusa,textoSocial,cartaoRelatorio,cartaoPerfil,cartaoReuniao,fotoLimpar,DENUNCIA_MOTIVOS}',
+    'RULES,perfilPublico,perfilSocial,podeVer,privacidadeDe,codigoGovernador,socialNovo,socialValido,socialAplicar,socialModerar,socialRelacao,socialCurtidas,socialCurtiu,socialBloqueou,socialBarrados,socialAmigos,socialPedidos,chatChave,chatContexto,chatTemAcesso,chatRecusa,textoSocial,cartaoRelatorio,cartaoPerfil,cartaoReuniao,fotoLimpar,DENUNCIA_MOTIVOS,LOJA_VERSAO,lojaPacote,lojaPacoteCabe,lojaEntregaPacote,lojaEstornaPacote,carteiraAmbiente}',
 )()
 const { cercoGrau, simulate, newWorld, act, governors, power, frontierOrder, migrate, adminOrder, adminOverview, watchFlows, ownerSessionMs, valid, compactHistory, beaconIntel, sum, exitAlliance, ensureLayout, suggestParcel, fichaPessoal, same, newcomer, toEntities, fromEntities, diffEntities, ensureAlliances, syncAlliance, allied } = core
 const html = asset('../Coroas-de-Ferro.html').replace(
@@ -85,6 +85,9 @@ const social = criarSocial({
   core, arquivo: process.env.SOCIAL_DB || (process.env.REALM_DB || path.join(__dirname, 'test.sqlite')) + '.social.sqlite',
   mundo: () => w, jogadores: PLAYERS, sockets, nomePadrao: (i) => playerName(i), viewOrder: (i) => viewOrder(i),
 })
+// Pacotes Reais: COROAS_PAGAMENTOS=ensaio liga o fluxo de teste, sem cobrança. Sem a variável, a loja mostra os pacotes e não vende.
+const pagamentos = criarPagamentos({ core, db, modo: process.env.COROAS_PAGAMENTOS || '', mundo: () => w, jogadores: PLAYERS, interno: (fn) => transact(undefined, undefined, false, fn) })
+pagamentos.preparar(w)
 // Cada cliente se vê como o governador 0. `order` traduz a posição do cliente para a do servidor.
 const viewOrder = (id) => [id, ...governors(w).map((_, i) => i).filter((i) => i !== id)]
 function snapshot(id) {
@@ -174,6 +177,7 @@ function snapshot(id) {
       used: w.used,
     },
     seq,
+    pagamentos: { ambiente: pagamentos.ambiente, ligado: pagamentos.ligado },
     ownerEligible:DEV_ADMIN&&id===0,
   }
 }
@@ -210,7 +214,7 @@ const allowed = new Set(
   ('build relocate demolish train tech heal trap collect collectUnit cancel boost recall redirect march fav skip reward pending aid finish goal promote specialize ' +
     'signup join support give help tax fortify supply pact offer talent repair useItem dailyItem claimDaily claimWeekly claimLord royalAppoint capitalWithdraw ' +
     'formation allianceBuy send rallyStart rallyJoin rallyCancel rallyLeave contract wish wishPaid equip unequip forge enhance salvage combine ' +
-    'allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy agenda agendaCancelar troca caca vip post story perfil admin').split(' '),
+    'allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy agenda agendaCancelar troca caca vip post story perfil loja admin').split(' '),
 )
 // Nestes comandos `i` é a posição de um jogador na visão do cliente.
 const targetsMember = new Set('allyAccept allyReject allyInvite allyKick allyRole allyTransfer'.split(' '))
@@ -244,7 +248,8 @@ function podar(id) {
   db.prepare('DELETE FROM receipts WHERE actor=? AND rowid NOT IN (SELECT rowid FROM receipts WHERE actor=? ORDER BY rowid DESC LIMIT ?)').run(id, id, RECIBOS)
   db.prepare('DELETE FROM oplog WHERE n<=(SELECT MAX(n) FROM oplog)-?').run(OPERACOES)
 }
-function transact(id, c, privileged=false) {
+// `interno` é uma operação do próprio servidor (entrega ou estorno de pacote): roda sobre uma cópia e na mesma transação de banco.
+function transact(id, c, privileged=false, interno=null) {
   const before = w,
     oldSeq = seq
   let r
@@ -304,6 +309,7 @@ function transact(id, c, privileged=false) {
         podar(id)
       }
     }
+    if (interno) { const candidate = clone(w); interno(candidate); if (!valid(candidate)) throw Error('SAVE'); w = candidate }
     for(const b of governors(w))compactHistory(b)
     if(!valid(w))throw Error('SAVE')
     // A produção contínua é recalculada pelo motor; grava-se quando há evento ou comando.
@@ -311,7 +317,7 @@ function transact(id, c, privileged=false) {
     if (changed) seq++
     const commit = changed || c ? persist(w, seq) : null
     // O que ainda não foi gravado em disco fica acumulado até a próxima gravação.
-    if (commit) gravarFluxo(w.t)
+    if (commit) { gravarFluxo(w.t); pagamentos.registrar(w) }
     db.exec('COMMIT')
     commit?.()
     if (commit) fluxo = []
@@ -363,6 +369,7 @@ const server = http.createServer(async (req, res) => {
     return send(403, {})
   if (req.url === '/' && req.method === 'GET') return send(200, html, 'text/html')
   if (req.url === '/favicon.ico') return send(204, '')
+  if (req.url === '/loja/aviso' && req.method === 'POST') return pagamentos.aviso(req, send, reqJson)
   let id = sessions.get(req.headers.authorization?.startsWith('Bearer ')?req.headers.authorization.slice(7):'')
   if (id === undefined) return send(401, {})
   let times = (hits.get(id) || []).filter((t) => Date.now() - t < 1000)
@@ -373,6 +380,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const privileged=DEV_ADMIN&&hasOwner(id,req.headers['x-owner-session'])
     if(/^\/(social|chat|foto|admin\/social)(\/|\?|$)/.test(req.url))return await social.rota(req,res,{id,privileged,send})
+    if(/^\/(loja|admin\/loja)(\/|\?|$)/.test(req.url))return await pagamentos.rota(req,res,{id,privileged,send,json:reqJson})
     if(req.url==='/admin/login' && req.method==='POST'){
       if(!DEV_ADMIN||id!==0)return send(403,{error:'FORBIDDEN'})
       await reqJson(req)
@@ -433,6 +441,8 @@ server.on('upgrade', (req, socket, head) => {
   })
 })
 transact()
+// Compra paga que ficou sem entrega numa queda anterior: entrega agora, uma vez.
+if (pagamentos.ligado) pagamentos.conciliar(true)
 const tick=setInterval(()=>{try{transact()}catch(e){console.error('SAVE',e.message)}},1000)
 server.listen(port, '127.0.0.1', () => {
   for (let [token, id] of sessions)

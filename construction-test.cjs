@@ -26,7 +26,7 @@ for(const id of Object.keys(source).filter(id=>/^(arq_|cast_|work_|works_|workfx
 assert.equal(hashes.size,Object.keys(manifest).filter(id=>!require('./arte-fora.cjs').test(id)).length);assert.ok(hashes.size>=24)
 // Etapas de obra e de desmontagem: castelo, muralha e farol têm ilustração própria; os demais saem do catálogo.
 const catalogo=JSON.parse(vm.runInNewContext(fs.readFileSync('catalogo-arte.js','utf8')+'\nJSON.stringify(CATALOGO_ARTE)')),obraId=(i,k)=>catalogo[i]?catalogo[i].obra+k:'work_'+keys[i]+'_'+k,demoId=(i,k)=>catalogo[i]?catalogo[i].obra+(k===1?2:1):'demo_'+keys[i]+'_'+k
-const c=vm.createContext({console,structuredClone,textures,createCanvas,assert,URL:{revokeObjectURL(){}}})
+const c=vm.createContext({vozAlguem(){},console,structuredClone,textures,createCanvas,assert,URL:{revokeObjectURL(){}}})
 vm.runInContext(
  fs.readFileSync('core.js','utf8')+'\n'+
  'const document={createElement:()=>createCanvas(8,8)};let s=pioneerWorld(0),progress=0,time=0,low=false,z=1,dpr=1,world=0,g,renderedArt=new Set(),cityItems=[],hitSprites=[],masks=new Map(),motionStats={workers:0,carts:0};const sat=x=>Math.max(0,Math.min(1,x));const workFraction=()=>progress;const screen=(x,y)=>[x,y];const onCamera=()=>true;\n'+

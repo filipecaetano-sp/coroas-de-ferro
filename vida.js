@@ -5,7 +5,9 @@ const VIDA={
   // fumaça: baforadas por chaminé · chamines: limite na tela · copas, folhas, luzes: limite na tela · brasas: por tocha
   niveis:[{fumaca:0,chamines:0,copas:0,folhas:0,luzes:0,brasas:0,oficios:0},{fumaca:4,chamines:6,copas:5,folhas:5,luzes:6,brasas:1,oficios:3},{fumaca:6,chamines:10,copas:11,folhas:9,luzes:12,brasas:1,oficios:6}],
   // Quem trabalha à vista em cada ofício: figura, ponto do lote (células) e lado.
-  oficios:{1:['hammer',1.98,1.02],4:['pick',1.05,1.98],11:['hammer',1.30,1.96],7:['pick',1.30,1.98],5:['pop_camponesa',1.98,1.25],6:['pick',1.25,1.98]}
+  oficios:{1:['hammer',1.98,1.02],4:['pick',1.05,1.98],11:['hammer',1.30,1.96],7:['pick',1.30,1.98],5:['pop_camponesa',1.98,1.25],6:['pick',1.25,1.98]},
+  // Ofício de cada um para as vozes da cidade.
+  vozes:{1:'lenhador',4:'trabalhador',11:'ferreiro',7:'mineiro',5:'agricultor',6:'mineiro'}
 }
 // Modo automático com a cidade parada: se mais de um quarto dos quadros sai do ritmo por alguns segundos, tira um nível de efeitos.
 // Depois de dois minutos tenta de novo; cada recaída espera quatro vezes mais.
@@ -50,7 +52,7 @@ function fumaca(x,y,e,n,puffs){
 }
 // Faíscas que sobem da chama e se apagam.
 function brasas(x,y,e,n,quantas){
-  const t=radialTexture('255,190,96')
+  const t=radialTexture(luzDaCidade()||'255,190,96')
   for(let k=0;k<quantas;k++){
     const f=mod1(time/(1500+500*fase(n+k*7))+fase(n*3+k)),a=Math.sin(f*Math.PI)*.9,r=1.9*e*(1-f*.5)
     g.globalAlpha=a;g.drawImage(t,x+Math.sin(f*7+n+k*2)*5*e+f*7*vento()*e-r,y-14*e-f*40*e-r,r*2,r*2);vidaStats.brasas++
@@ -75,6 +77,7 @@ function vidaPredios(atores,q){
     const o=VIDA.oficios[typeOf(k.i)]
     if(o&&z>=.7&&!cenaAgil&&oficios<q.oficios&&s.levels[k.i]&&!s.jobs.some(j=>j.kind==='build'&&j.i===k.i)){
       oficios++;const [papel,u,v]=o,x=cx+(v-u)*32*m,y=oy+(u+v)*20*m,d=l.u+l.v+l.n*.95
+      vozAlguem('o'+k.i,VIDA.vozes[typeOf(k.i)],x,y,{sexo:papel==='pop_camponesa'?'f':'m',parado:true})
       atores.push({s:d,pinta(){
         if(papel==='hammer'||papel==='pick'){const p=workerClip(papel,time,fase(k.i),false);spriteActor(p.id,x,y,40,u<v,k.i,p.frame,d)}
         else spriteActor(papel,x,y,34,u<v,k.i,Math.floor(mod1(time/1100+fase(k.i))*8),d)

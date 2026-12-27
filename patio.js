@@ -124,7 +124,8 @@ function patioRefaz(animado){
   patio.gente=novos;const pe=lugares.filter(l=>l.tipo!=='engenho');patio.centro=pe.length?Math.max(-9,Math.min(-6.6,(Math.min(...pe.map(l=>l.u))+Math.max(...pe.map(l=>l.u)))/2)):-7.9
 }
 // O comandante é o personagem do perfil. A foto do jogador, se houver, não entra aqui: o corpo é sempre o do personagem do jogo.
-function comandanteFolha(){const r=perfilItem('retratos',s.perfil?.retrato)?s.perfil.retrato:'governador',f='com_'+r;return tropaDados(f,'parado')?f:'com_governador'}
+// Retrato de elmo da Loja Real é só retrato: no pátio aparece o corpo do personagem escolhido.
+function comandanteFolha(){const r=perfilItem('retratos',s.perfil?.retrato)?s.perfil.retrato:'governador',f='com_'+r;return tropaDados(f,'parado')?f:s.perfil?.personagem==='f'?'com_alda':'com_governador'}
 function comandantePasso(dt,c){
   const m=patio.com||(patio.com={u:patio.centro,v:COM_LANE,dir:7,frente:7,caminho:[],dist:0,ordem:'',gesto:null})
   const vai=(u,v,frente,chave)=>{if(m.ordem===chave)return;m.ordem=chave;m.frente=frente;m.caminho=Math.hypot(m.u-u,m.v-v)>.05?[[u,v]]:[]},faz=(tipo,chave)=>{if(m.gestoChave!==chave){m.gestoChave=chave;m.gesto={tipo,em:0}}}
@@ -164,6 +165,7 @@ function patioCenaVive(atores,t){
   const soldado=(p,i)=>{
     if(p.espera>0&&p.caminho.length>3||longe&&i%2&&p.tipo!=='estandarte')return
     const [x,y]=patioXY(p.u,p.v),d=p.u+p.v,folha=PATIO_FOLHA[p.tipo],sem=p.sem*4000,o={cor,livre:!p.anda&&patioLivre(x,y,d),sombra:p.tipo==='cavalaria'?22:9}
+    if(i<30&&!p.anda&&p.tipo!=='engenho')vozAlguem('t'+p.tipo+p.ord,'soldado',x,y,{parado:true,grupo:c.nome==='descanso'?'patio':'',alto:p.tipo==='cavalaria'?42:30})
     if(p.tipo==='engenho')return gentePinta(atores,'catapulta','andar',1,0,x,y,d,{cor,k:.86,sombra:26})
     if(p.anda){const f=tropaDados(folha,'andar');return f&&gentePinta(atores,folha,'andar',p.dir,passoMs(f,p.dist)+p.sem*400,x,y,d,o)}
     if(low)return gentePinta(atores,folha,'parado',p.dir,0,x,y,d,o)
@@ -233,7 +235,7 @@ function colunasVivas(atores){
 const POSTO_RUMO=[1,3,1,3,1,1,1,1,1,1,3,1,1,3]
 function guardasVivos(atores,t){
   const cor=tropaCor(s)
-  CITY_GUARDS.forEach(([u,v,h],n)=>{if(!etapaTem('guardas',n))return;const [x,y]=parcelPoint(u,v,h);gentePinta(atores,'gua','parado',POSTO_RUMO[n]??1,low?0:t*(.75+.3*fase(n))+fase(n+5)*2500,x,y,u+v,{cor})})
+  CITY_GUARDS.forEach(([u,v,h],n)=>{if(!etapaTem('guardas',n))return;const [x,y]=parcelPoint(u,v,h);if(gentePinta(atores,'gua','parado',POSTO_RUMO[n]??1,low?0:t*(.75+.3*fase(n))+fase(n+5)*2500,x,y,u+v,{cor}))vozAlguem('g'+n,'guarda',x,y,{parado:true,grupo:'posto'+(n>>1)})})
   // Rondas da muralha desde o começo; duplas na praça e na avenida quando há tropa para isso.
   const duplas=sum(s.army)>=30
   PATROL_ROUTES.forEach((rota,n)=>{
@@ -241,7 +243,7 @@ function guardasVivos(atores,t){
     const tr=trilhaDe('ronda'+n,rota),d=tropaDados('gua','andar');if(!d)return
     for(let k=0;k<(n>5&&n<8?2:1);k++){
       const vel=16+4*fase(n),p=rondaPose(tr,(low?0:t/1000)+400*fase(n)-k*.05,vel,4),x=p.x+(k?7:0),y=p.y+(k?3.5:0)
-      gentePinta(atores,'gua',p.anda?'andar':'parado',p.dir,p.anda?passoMs(d,p.dist)+k*420:t+k*900,x,y,p.d+(k?.18:0),{cor})
+      gentePinta(atores,'gua',p.anda?'andar':'parado',p.dir,p.anda?passoMs(d,p.dist)+k*420:t+k*900,x,y,p.d+(k?.18:0),{cor});vozAlguem('r'+n+'_'+k,n<6?'sentinela':'guarda',x,y,{parado:!p.anda,grupo:n>5?'ronda'+n:''})
     }
   })
 }
@@ -250,7 +252,7 @@ function carrocasVivas(atores,t){
   cartRoutes.slice(0,animaNivel()>1?4:2).forEach((pontos,k)=>{
     const tr=trilhaDe('carro'+k+pontos.length+pontos.at(-1)[0],pontos),p=rondaPose(tr,t/1000+37*k,21,7),d=tropaDados('carroca_vazia','andar');if(!d)return
     // Vai vazia ao campo e volta carregada: só uma carga à vista por vez, para não abrir uma folha por recurso.
-    gentePinta(atores,p.volta?'carroca_comida':'carroca_vazia','andar',p.dir,p.anda?passoMs(d,p.dist,.72):0,p.x,p.y,p.d,{k:.72,sombra:30});motionStats.carts++
+    gentePinta(atores,p.volta?'carroca_comida':'carroca_vazia','andar',p.dir,p.anda?passoMs(d,p.dist,.72):0,p.x,p.y,p.d,{k:.72,sombra:30});vozAlguem('v'+k,'carroceiro',p.x,p.y,{parado:!p.anda,alto:26});motionStats.carts++
   })
 }
 const ruaAte=i=>{const id=s.layout?.[i];if(!(id>0))return null;const l=lotPath(id),k=l.findIndex(p=>p[2]<CITY_PLAN.castelo.h);return k>=0&&l.length-k>2?l.slice(k+1):null}
@@ -262,7 +264,7 @@ function servicoVivo(atores,t){
     if(j.kind!=='build'||j.i===0||n>=(animaNivel()>1?3:1))continue
     const rua=ruaAte(j.i);if(!rua)continue
     const pedra=n%2,quem=pedra?'minerador':'lenhador',tr=trilhaDe('obra'+s.layout[j.i],rua.map(pathPoint)),p=rondaPose(tr,t/1000+11*n+(j.id%97),20,3),acao=p.volta?'andar':'carregar',d=tropaDados(quem,acao);n++;if(!d)continue
-    gentePinta(atores,quem,acao,p.dir,p.anda?passoMs(d,p.dist):0,p.x,p.y,p.d,{cor:tropaCor(s)})
+    gentePinta(atores,quem,acao,p.dir,p.anda?passoMs(d,p.dist):0,p.x,p.y,p.d,{cor:tropaCor(s)});vozAlguem('s'+j.id,pedra?'mineiro':'lenhador',p.x,p.y,{parado:!p.anda})
   }
   // Feridos reais: enquanto houver quem tratar, macas sobem até um hospital.
   const feridos=sum(s.hurt),casa=feridos?slotsOf(3).find(i=>s.levels[i]>0&&s.layout?.[i]>0):undefined,rua=casa===undefined?null:ruaAte(casa)
@@ -279,14 +281,14 @@ function conversasVivas(atores,t){
   CONVERSAS.slice(0,CONVERSA_ETAPA[cityStage()]).forEach(([u,v,h,n],g_)=>{for(let k=0;k<n;k++){
     const [a,b]=CONVERSA_LUGAR[k],[x,y]=parcelPoint(u+a,v+b,h);if(!onCamera(x,y,32))continue
     const fala=Math.floor(t/2600+g_*1.7)%n===k,quadro=low?12:fala?13+Math.floor(t/520+k)%3:12,d=u+a+v+b
-    atores.push({s:d,pinta:()=>spriteActor(populationArt[(g_*2+k*3)%4],x,y,32,k>0,k,quadro,d)});motionStats.gente++
+    const arte=populationArt[(g_*2+k*3)%4];atores.push({s:d,pinta:()=>spriteActor(arte,x,y,32,k>0,k,quadro,d)});motionStats.gente++;vozAlguem('p'+g_+'_'+k,moradorOficio(arte,g_*37+k*11),x,y,{sexo:arte==='pop_camponesa'?'f':'m',parado:true,grupo:'praca'+g_})
   }})
   // Soldados de folga junto aos quartéis que têm gente da arma.
   let n=0
   schools.forEach((i,u)=>{
     if(u>2||n>=(low?1:3)||!s.levels[i]||!s.army[u]||s.jobs.some(j=>j.kind==='build'&&j.i===i))return
     const id=s.layout?.[i],l=cityLot(id);if(!l)return
-    n++;const m=l.n/2,[cx,cy]=lotCenter(id);[[1.93,1.18,7],[1.93,.84,3]].forEach(([a,b,dir],k)=>{const x=cx+(a-b)*cellX*m,y=cy-2*cellY*m+(a+b)*cellY*m,f=['pinf','parq','pinf'][u];gentePinta(atores,f,'parado',dir,low?0:t*.8+k*1700,x,y,l.u+l.v+l.n*.95+k*.02,{cor:tropaCor(s)})})
+    n++;const m=l.n/2,[cx,cy]=lotCenter(id);[[1.93,1.18,7],[1.93,.84,3]].forEach(([a,b,dir],k)=>{const x=cx+(a-b)*cellX*m,y=cy-2*cellY*m+(a+b)*cellY*m,f=['pinf','parq','pinf'][u];gentePinta(atores,f,'parado',dir,low?0:t*.8+k*1700,x,y,l.u+l.v+l.n*.95+k*.02,{cor:tropaCor(s)});vozAlguem('q'+i+'_'+k,'soldado',x,y,{parado:true,grupo:'folga'+i})})
   })
 }
 function cidadeGente(atores){

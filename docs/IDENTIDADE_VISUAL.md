@@ -46,3 +46,9 @@
 - **Movimento:** fases próprias por elemento; chama 16 quadros, panos 12, quedas 16, fonte e espuma 12.
 - **Origem:** arte própria do projeto. Seis pinturas ficam congeladas em `assets/imagens-fixas` (Vale, Pioneiro e quatro aldeões).
 - **Formato:** WebP em `sources`; arte sem uso no jogo entra em `arte-fora.cjs`. `assets-audit.py` acusa referência quebrada.
+- **Moeda Real (0.71.0):** ouro velho com coroa em relevo e serrilha, sempre a mesma arte (`moeda_real`, e `moeda_real_p` ao lado de número). Não usar o ícone de ouro de outros lugares para ela.
+- **Pacotes (0.71.0):** seis baús que sobem de material: madeira, ferro, bronze, prata, ouro e diamante. A cor da borda do cartão é a raridade (cinza, azul, violeta, âmbar e vermelho).
+- **Molduras da loja (0.71.0):** o material conta a raridade antes do brilho. Comuns não brilham; raras têm reflexo; épicas, pedra; lendárias, partícula; imperiais, coroa e aura. Mérito tem insígnia própria e não aparece na loja.
+- **Aparências em cena (0.71.0):** só tingem ou acompanham o que existe (fogo, coluna, portão, praça); nenhuma cobre placa, relógio de obra ou linha de marcha. Com movimento reduzido ficam paradas.
+- **Balões dos moradores (0.71.0):** pergaminho claro, letra de texto, até duas linhas; pensamento em nuvem e fala com ponta. Menores que o balão de Sir Aldric e sem retrato, para não parecer narração.
+- **Busca (0.71.0):** medalhões próprios (garra, tenda, ferramenta, castelo e marco); quatro traços de dificuldade ao lado da palavra, nunca só a cor.

@@ -307,7 +307,9 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
   tem direito ao aviso inteiro.
 - Só o dono comanda; o motor recusa ordem sobre tropa alheia e pedido repetido.
 
-## Busca do reino (0.69.0; `busca.ts`)
+## Busca do reino (0.69.0, refeita na 0.71.0; `busca.ts`)
+- **Desde a 0.71.0:** cinco grupos (Criaturas, Postos, Recursos, Reinos e Marcos) com as categorias de cada um; nível mínimo e máximo; "Recomendados" usa a mesma conta de combate da marcha, com a tropa que está na cidade;
+  o resto fica em "Filtros", recolhido. Tocar localiza no mapa. Alvo derrotado, ocupado ou esgotado é conferido na hora do toque e trocado, com aviso, pelo mais parecido.
 - Onze categorias (monstros, espécies, chefes, covis, acampamentos, fortalezas, quatro recursos, castelos conhecidos e marcos), com nível exato ou faixa, espécie, dificuldade, província, distância, disponibilidade e
   "recomendado para meu exército"; ordena por proximidade, nível, dificuldade ou recomendação.
 - Só lê o que já é visível no mapa. Nunca envia tropa. Alvo que sumiu leva a um equivalente.
@@ -326,3 +328,18 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - **Chat:** Global, Local (mesma província), Aliança e Privado. 240 caracteres, 1 mensagem a cada 1,2 s, 15 por minuto, sem repetir em 1 min; 200 mensagens guardadas por canal. Bloqueio por palavra ofensiva,
   denúncia, silêncio e retirada pela administração. Foto e chat só para quem informa 13 anos ou mais.
 - Sem conexão, o chat mostra apenas o sistema e personagens do jogo, com esse aviso na tela, e não aceita envio.
+
+## Moeda Real e Loja Real (0.71.0; `loja-catalogo.ts`, `loja.ts`; preços e conteúdos em `LOJA_REAL.md`)
+- **Moeda Real** não é produzida, transferida nem trocada por recurso. De graça: 17 feitos únicos (1.270 ao todo), dois eventos com teto por mês e, sem moeda, a Cesta do intendente semanal.
+- **Compra** por comando comum de `decide()`: confere preço, saldo, castelo e limite, cobra, entrega e registra de uma vez. Repetir o mesmo comando não cobra de novo.
+- **Cotas** somam avulsos e ofertas: 20 h de aceleração por semana e 60 h por 30 dias, 36 h de carregamento, 300 de vigor e 48 h de proteção por semana. Itens dos pacotes têm limite próprio por 30 dias.
+- **Carregamento real** entrega horas da produção de base das próprias construções, sem VIP nem bônus: vale o mesmo, em tempo, em qualquer castelo, e ligar um bônus antes de abrir não rende nada.
+- **Nunca à venda:** tropa, combate, nível, estudo, pontos VIP, moeda por moeda e conteúdo sorteado.
+- **Pacotes em dinheiro:** cobrança real desligada. Conta que declarou menos de 18 anos não consegue comprar, e a tela diz por quê.
+- **Aparências** (50 molduras novas, das quais 10 de mérito, e outros dez tipos) não mudam poder. Molduras de mérito: castelo 30, 100 batalhas, 20 fortes tomados, 100 dias governados, 25 eventos, 30 dias liderando aliança,
+  500 caçadas, 5 milhões negociados, 150 mil de produção por hora e 3 coroas da capital.
+
+## Vozes da cidade (0.71.0; `vozes.js`, `vozes-ui.js`)
+- Quatorze ofícios falam e pensam conforme a própria cidade: obras, feridos, hora, tempo, vitória e derrota recentes. Pensamento é balão de nuvem; fala, balão com ponta.
+- Só citam o que o jogador já vê na sua cidade. Nunca falam de tropa, recurso ou plano de outro reino, nem dão instrução de jogo: isso é de Sir Aldric.
+- No máximo dois balões por vez, sem sobreposição; calam com painel aberto, no mapa e durante o tutorial. Ajustes: Normal, Poucas ou Desligadas.
