@@ -7,10 +7,11 @@ const nivela=(b,n)=>{for(const i in n)b.levels[i]=n[i];if(b.story){delete b.layo
 // Reino do nível pedido, com tropa, hospital e praça. Só o que a caçada usa; o resto fica como nasce.
 function reino(c=8,tropa=[600,0,0,0],t=T0){
   const w=pioneerWorld(t);w.army=tropa.slice();w.tech[0]=c>=8?2:0;w.story.tutorial='pulado'
-  return nivela(quieto(w),{0:c,2:c,3:c,8:c>=8?c:0})
+  nivela(quieto(w),{0:c,2:c,3:c,8:c>=8?c:0});w.cacadas={};retratoReino(w);return w
 }
 const erro=(w,tipo,dados={})=>{const c=structuredClone(w);try{act(c,tipo,dados,c);return ''}catch(e){return e.message}}
 const faz=(w,tipo,dados={},s=w)=>{act(s,tipo,dados,w);assert.ok(valid(w),tipo+' deixou a partida inválida')}
+// 0.69: a força da cidade é lida em retratos; quem monta um reino de teste lê de novo depois de mudar castelo e tropa.
 const perto=(w,f=()=>true)=>monstrosPerto(w,w.base,60).filter(m=>!cacaEspecie(m.e).encontro&&!cacaEspecie(m.e).covil&&f(m)).sort((a,b)=>distance(a.p,w.base)-distance(b.p,w.base))
 const anda=(w,ms)=>{const t=w.t+ms;for(const b of w.bots)b.next=t+D;simulate(w,t);assert.ok(valid(w),'partida inválida depois do tempo')}
 
@@ -43,15 +44,42 @@ const anda=(w,ms)=>{const t=w.t+ms;for(const b of w.bots)b.next=t+D;simulate(w,t
     assert.ok(governors(w).every(b=>Math.max(Math.abs(b.base[0]-m.p[0]),Math.abs(b.base[1]-m.p[1]))>CACA.folgaCidade),'longe das cidades')
   }
   assert.deepEqual(new Set(todos.map(m=>m.e)),new Set(CACA_COMUNS),'todas as espécies comuns, e nenhum covil fora da invasão')
-  const media=k=>{const l=todos.filter(m=>regionInfo(m.p).nome===RULES.mapa.regioes[k].nome);return l.reduce((n,m)=>n+m.n,0)/l.length}
-  assert.ok(media(0)<media(1)&&media(1)<media(2),'dificuldade cresce com a distância')
-  assert.ok(perto(w,m=>m.n<=6).length>=4&&perto(w,m=>m.n>=6&&m.n<=12).length>=10,'há alvo para quem começa')
+  // 0.69: o nível segue a força das cidades, não a distância da capital. As dez províncias usam a mesma regra e a mesma densidade.
+  const terra=PROVINCIAS.map((_,i)=>todos.filter(m=>provinciaDe(m.p)===i)),fora=terra.slice(1),dens=fora.map(l=>l.length).sort((a,b)=>a-b);assert.ok(dens[0]>dens.at(-1)*.8,'criaturas espalhadas por igual: '+dens)
+  const longeDeTodos=todos.filter(m=>governors(w).every(b=>distance(b.base,m.p)>LOCAL.raio[1])),media=l=>l.reduce((n,m)=>n+m.n,0)/l.length
+  assert.ok(longeDeTodos.length>1000);const medias=fora.map(l=>l.filter(m=>longeDeTodos.includes(m))).filter(l=>l.length>60).map(media);assert.ok(Math.max(...medias)-Math.min(...medias)<5,'nenhuma província é mais dura por regra: '+medias.map(n=>n.toFixed(1)))
+  assert.ok(perto(w,m=>{const e=cacaEscala(w,w,m);return e?.r.win}).length>=12,'há alvo para quem começa')
   // O mesmo instante dá as mesmas criaturas em qualquer máquina.
   cacaMemo.clear();assert.deepEqual(monstrosEntre(w,0,0,size-1,size-1),todos)
   // Uma cidade que se muda para cima de um bando o espanta.
   const m=perto(w)[0],antes=w.bots[0].base;w.bots[0].base=m.p.slice();assert.equal(monstroEm(w,m.p),null);w.bots[0].base=antes
-  assert.ok(cacaBusca(w,w,{especie:'lobo',limite:5}).every(m=>m.e==='lobo'));assert.ok(cacaBusca(w,w,{de:8,ate:9}).every(m=>m.n>=8&&m.n<=9))
-  assert.ok(cacaBusca(w,w,{dificuldade:0}).every(m=>m.dificuldade===0))
+  assert.ok(buscaReino(w,w,{especie:'lobo',limite:5}).lista.every(m=>m.e==='lobo'));assert.ok(buscaReino(w,w,{de:8,ate:9}).lista.every(m=>m.n>=8&&m.n<=9))
+  assert.ok(buscaReino(w,w,{dificuldade:0}).lista.every(m=>m.dificuldade===0))
+}
+// ---------- 0.69: nível pela força militar local ----------
+{
+  // Quem cresce não muda o que já está no mapa: só os próximos nascimentos.
+  const w=reino(8,[250,70,0,0]),nivel=l=>{l=l.map(m=>m.n).sort((a,b)=>a-b);return l[l.length>>1]},volta=()=>perto(w,m=>distance(m.p,w.base)<=20),antes=new Map(perto(w).map(m=>[m.id,m])),base=nivel(volta())
+  nivela(w,{0:16,2:16,3:16,15:16});w.army=[2500,1400,600,0];assert.ok(patamarDe(w)>w.cacadas.retratos[0].l[0][2]*2)
+  anda(w,LOCAL.retratoMs);assert.ok(w.cacadas.retratos.length>=2);let iguais=0
+  for(const m of perto(w)){const v=antes.get(m.id);if(v){iguais++;assert.deepEqual([m.n,m.e,m.p],[v.n,v.e,v.p],'criatura viva não muda de nível')}}
+  assert.ok(iguais>40,'a maioria ainda está lá: '+iguais)
+  anda(w,CACA.cicloMs+LOCAL.retratoMs);assert.ok(nivel(volta())>=base+8,'os novos acompanham a força: '+base+' → '+nivel(volta()))
+  assert.ok(w.cacadas.retratos.length<=Math.ceil(CACA.cicloMs/LOCAL.retratoMs)+2,'retratos velhos saem')
+  // Esconder ou perder tropa baixa um patamar a cada 12 h, nunca de uma vez.
+  const cheio=w.cacadas.retratos.at(-1).l[0][2];w.army=[0,0,0,0];w.hurt=[0,0,0,0];w.jobs=[];anda(w,LOCAL.retratoMs);assert.equal(w.cacadas.retratos.at(-1).l[0][2],cheio-(w.cacadas.retratos.at(-1).l[0][4]===w.cacadas.retratos.at(-1).t?1:0))
+  anda(w,2*D);const agora=w.cacadas.retratos.at(-1).l[0][2];assert.ok(agora<cheio&&agora>=cheio-6,'desce devagar: '+cheio+' → '+agora);assert.ok(agora>=16*LOCAL.pisoCastelo)
+  // Tropa em marcha ou no hospital conta: mandar o exército embora não facilita o vizinho.
+  const x=reino(12,[1000,500,0,0]),p=patamarDe(x);faz(x,'march',{p:findTargets(x,0,0,1)[0].p,a:[200,100,0,0],action:'gather'});assert.equal(patamarDe(x),p);x.hurt=x.army;x.army=[0,0,0,0];assert.equal(patamarDe(x),p)
+}
+{
+  // Em volta da cidade: perto de 25/45/20/10, medido com a mesma prévia que a tela mostra, somando seis reinos.
+  const d=[0,0,0,0,0];for(let k=0;k<6;k++){const w=reino(22,[3000,1500,900,200],T0+k*3*D);for(const m of perto(w))if(distance(m.p,w.base)<=LOCAL.raio[0]){const e=cacaBloqueio(w,m)?null:cacaEscala(w,w,m);d[e?e.dificuldade:4]++}}
+  const t=sum(d),pct=d.map(n=>n/t*100);assert.ok(pct[0]>=15&&pct[0]<=38&&pct[1]>=33&&pct[1]<=55&&pct[2]>=10&&pct[2]<=32&&pct[3]+pct[4]>=4&&pct[3]+pct[4]<=18,'partes em volta da cidade: '+pct.map(n=>n.toFixed(0)))
+  // Quem começa sempre acha o que vencer, em qualquer data e com a menor tropa.
+  for(let k=0;k<6;k++){const w=reino(4,[45,0,0,0],T0+k*5*D+k*H);w.levels[3]=2;const l=perto(w,m=>distance(m.p,w.base)<=20&&!cacaBloqueio(w,m)).filter(m=>{const e=cacaEscala(w,w,m);return e?.r.win});assert.ok(l.length>=5,'iniciante: '+l.length)}
+  // Todos veem a mesma criatura: nada do que se calcula depende de quem olha.
+  const w=reino(15,[2000,800,0,0]),a=monstrosEntre(w,100,120,220,240);cacaMemo.clear();assert.deepEqual(monstrosEntre(structuredClone(w),100,120,220,240),a)
 }
 // ---------- caçada completa ----------
 {
@@ -99,7 +127,7 @@ const anda=(w,ms)=>{const t=w.t+ms;for(const b of w.bots)b.next=t+D;simulate(w,t
   const w=reino(12,[900,0,0,0]),m=perto(w,m=>m.n>=12&&m.n<=16&&cacaEspecie(m.e).castelo<=12)[0],r=w.r.slice(),inv=JSON.stringify(w.inventory),xp=w.lordXP
   faz(w,'march',{p:m.p,a:[120,0,0,0],action:'cacar'});anda(w,w.jobs.find(j=>j.action==='cacar').end-w.t)
   assert.equal(w.mail[0].title,'Caçada malsucedida');assert.equal(sum(w.jobs.find(j=>j.alvo).loot),0);assert.equal(JSON.stringify(w.inventory),inv);assert.equal(w.lordXP,xp)
-  const x=monstroEm(w,m.p),v=cacaVida(w,x);assert.equal(x.id,m.id);assert.ok(v.vida<v.total&&v.vida>0,'a criatura guarda as feridas')
+  anda(w,LOCAL.retratoMs);const x=monstroEm(w,m.p),v=cacaVida(w,x);assert.equal(x.id,m.id);assert.equal(x.n,m.n);assert.equal(x.e,m.e);assert.ok(v.vida<v.total&&v.vida>0,'a criatura guarda as feridas')
   const tropa=[2000,0,0,0],ferida=cacaPrevia(w,w,x,tropa),inteira=cacaPrevia(w,w,m.v?m:{...m,v:undefined},tropa);assert.ok(ferida.r.win&&inteira.r.win&&ferida.perdas<inteira.perdas,'ferida, é mais fácil')
 }
 // ---------- encontro com chefe ----------

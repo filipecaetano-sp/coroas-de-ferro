@@ -216,7 +216,7 @@ function bakeTile(q,res){
   q.res=res;q.chave=q.sig;cityBakes++;cityMoved=true
   return performance.now()-inicio
 }
-const tileVisible=(q,m=0)=>{const [x,y]=cams[0],a=W/2/z+m,b=H/2/z+m;return q.x<x+a&&q.x+TILE_W>x-a&&q.y<y+b&&q.y+TILE_H>y-b}
+const tileVisible=(q,m=0,k=z)=>{const [x,y]=cams[0],a=W/2/k+m,b=H/2/k+m;return q.x<x+a&&q.x+TILE_W>x-a&&q.y<y+b&&q.y+TILE_H>y-b}
 // Poucos ladrilhos por quadro: primeiro os que estão à vista, depois os vizinhos, por fim os demais.
 function bakeCity(t){
   const base=cityBaseRes(),parado=t-camMovedAt>160,fino=parado?Math.min(2.5,Math.max(base,z*dpr)):base
@@ -241,7 +241,7 @@ function cityAjusta(){
 }
 // Posição da pintura para a câmera atual, em pixels da tela: escala e deslocamento.
 function cityLugar(){
-  const p=cityPintura,k=z*dpr,f=k/p.k;return [f,Math.round((W/2-cams[0][0]*z)*dpr)-p.ox*f,Math.round((H/2-cams[0][1]*z)*dpr)-p.oy*f]
+  const p=cityPintura,k=z*dpr,f=k/p.k;return [f,(W/2-cams[0][0]*z)*dpr-p.ox*f,(H/2-cams[0][1]*z)*dpr-p.oy*f]
 }
 function cityCobre(folga=0){
   if(!cityPintura)return false
@@ -416,11 +416,34 @@ let camGlide=null,camInertia=null
 function glideTo(x,y,zoomTo=cams[0][2],ms=380){
   camInertia=null
   if(low||typeof performance==='undefined'){cams[0]=[x,y,zoomTo];clampTownCamera();return}
-  camGlide={from:cams[0].slice(),to:[x,y,zoomTo],at:performance.now(),ms};acordaQuadro()
+  camGlide={mundo:0,from:cams[0].slice(),to:[x,y,zoomTo],at:performance.now(),ms};acordaQuadro()
 }
-function stopCamera(){camGlide=null;camInertia=null}
+// Deslize da câmera do lado em que se está (cidade ou reino). Longe demais, salta para perto e desliza só o trecho final:
+// atravessar o reino inteiro em movimento obrigaria a repintar o chão a cada quadro.
+function camDesliza(to,ms=420,manter=false){
+  if(!world)return glideTo(to[0],to[1],to[2],ms)
+  camInertia=null;if(!manter)camSegue=null
+  if(low){cams[1]=camLimita(to.slice());queueRealmCoordinates();saveCam();acordaQuadro();return}
+  const k=Math.min(cams[1][2],to[2]),dx=to[0]-cams[1][0],dy=to[1]-cams[1][1],n=Math.hypot(dx/W,dy/H)*k,limite=1.15
+  const from=n>limite?[to[0]-dx*.55/n,to[1]-dy*.55/n,to[2]]:cams[1].slice()
+  cams[1]=from.slice();camGlide={mundo:1,from,to:to.slice(),at:performance.now(),ms};acordaQuadro()
+}
+// Câmera presa a uma marcha: { dono, id }. Qualquer toque no mapa solta (stopCamera).
+let camSegue=null
+function stopCamera(){camGlide=null;camInertia=null;if(camSegue){camSegue=null;if(typeof marchaFaixa==='function')marchaFaixa()}}
+function stepRealmCamera(){
+  if(camGlide?.mundo===1){
+    const n=performance.now(),f=Math.min(1,(n-camGlide.at)/camGlide.ms),e=1-Math.pow(1-f,3),{from,to}=camGlide
+    cams[1]=camLimita([from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e,from[2]*Math.pow(to[2]/from[2],e)]);queueRealmCoordinates();if(f>=1){camGlide=null;saveCam()}
+  }else if(camSegue&&!points.size){
+    const p=typeof marchaVistaPonto==='function'&&marchaVistaPonto(camSegue)
+    if(!p){camSegue=null;if(typeof marchaFaixa==='function')marchaFaixa();return}
+    const [x,y]=project(p);if(Math.abs(x-cams[1][0])+Math.abs(y-cams[1][1])>.05){cams[1]=camLimita([x,y,cams[1][2]]);queueRealmCoordinates()}
+  }
+}
 function stepTownCamera(){
   const n=performance.now()
+  if(camGlide?.mundo===1)camGlide=null
   if(camGlide){const f=Math.min(1,(n-camGlide.at)/camGlide.ms),e=1-Math.pow(1-f,3),{from,to}=camGlide
     cams[0]=[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e,from[2]*Math.pow(to[2]/from[2],e)];if(f>=1){camGlide=null;saveCam()}}
   else if(camInertia){const d=Math.min(48,n-camInertia.at);camInertia.at=n;const k=scaleNow();cams[0][0]-=camInertia.vx*d/k;cams[0][1]-=camInertia.vy*d/k
@@ -459,14 +482,33 @@ function proximoQuadro(t){
     const espera=(t+.65<cityFrameDue?cityFrameDue:cityFrameDue+cityFrameInterval)-t-9
     if(espera>8){quadroTimer=setTimeout(()=>{quadroTimer=0;requestAnimationFrame(draw)},espera);return}
   }
+  else if(world&&!quadroTimer){const espera=realmDescanso(t);if(espera>8){quadroTimer=setTimeout(()=>{quadroTimer=0;requestAnimationFrame(draw)},espera);return}}
   requestAnimationFrame(draw)
 }
 function acordaQuadro(){if(quadroTimer){clearTimeout(quadroTimer);quadroTimer=0;requestAnimationFrame(draw)}}
 if(typeof addEventListener==='function')addEventListener('pointerdown',acordaQuadro,{capture:true,passive:true})
+// Memória por mundo: 25 s depois de sair de um lado, o jogo solta o que só ele usa. Ida e volta rápida não refaz nada.
+// No mapa saem os ladrilhos da cidade fora da última vista (a vista volta pronta); na cidade, as telas do reino e as folhas de animação.
+let mundoDe=0,mundoDesde=0,mundoSolto=true
+function mundoMemoria(t){
+  if(world!==mundoDe){mundoDe=world;mundoDesde=t;mundoSolto=false}
+  if(mundoSolto||t-mundoDesde<25000)return
+  mundoSolto=true
+  if(world)for(const q of cityTiles){if(q.cv&&!tileVisible(q,160,cams[0][2])){q.cv.width=q.cv.height=0;q.cv=null;q.chave=null;q.res=0}}
+  else{animaLimpa(t,true);if(realmCache)realmCache.canvas.width=realmCache.canvas.height=0;realmCache=null;mapStatic.width=mapStatic.height=0}
+}
 function draw(t){
   proximoQuadro(t)
   if(!s||!artReady||document.hidden)return
-  if(world){if(typeof ancorasQuadro==='function')ancorasQuadro(t);sceneCam=null;if(cv.style.transform)cv.style.transform='';if(cityCanvas.style.display!=='none')cityCanvas.style.display='none';drawRealmFrame(t);return}
+  mundoMemoria(t)
+  if(world){
+    if(typeof ancorasQuadro==='function')ancorasQuadro(t)
+    // A transformação da camada viva só é desfeita ao chegar da cidade ou quando ela é redesenhada: apagá-la em todo quadro
+    // devolvia castelos, criaturas e fogo ao enquadramento antigo sempre que o dedo ficava um quadro sem andar.
+    if(sceneCam){sceneCam=null;camRepinta();if(cv.style.transform)cv.style.transform=''}
+    if(cityCanvas.style.display!=='none')cityCanvas.style.display='none'
+    stepRealmCamera();drawRealmFrame(t);return
+  }
   if(cityCanvas.style.display==='none'){cityCanvas.style.display='';lastCam=''}
   if(mapStatic.style.display!=='none'){mapStatic.style.display='none';mapLabels.style.display='none'}
   const agil=points.size>0||!!camGlide||!!camInertia||t-camMovedAt<200;cenaAgil=agil;if(agil||placement)acordaQuadro()
@@ -477,6 +519,11 @@ function draw(t){
   if(camFresh){camFresh=false;cams[0]=townHome()}
   stepTownCamera();clampTownCamera();z=scaleNow()
   cityAjusta()
+  // Todas as camadas deste quadro usam a mesma câmera, já presa ao pixel da tela.
+  const livre=cams[0];cams[0]=camAlinhada(livre,z,cityPintura?cityPintura.k/dpr:z)
+  try{cidadeQuadro(t,agil,inicio)}finally{cams[0]=livre}
+}
+function cidadeQuadro(t,agil,inicio){
   const cam=cams[0][0]+','+cams[0][1]+','+z;let moveu=false
   if(cam!==lastCam){if(lastCam){camMovedAt=t;const [x,y]=lastCam.split(',').map(Number);cityRumo=[(cams[0][0]-x)*z*dpr,(cams[0][1]-y)*z*dpr]}lastCam=cam;moveu=true}
   if(typeof ancorasQuadro==='function')ancorasQuadro(t)
@@ -486,9 +533,9 @@ function draw(t){
   const repinta=cityMoved||!cityCobre();if(repinta){paintCity();cityMoved=false}
   if(repinta||moveu)cityPosa()
   // Em movimento, a camada viva é redesenhada um quadro sim, outro não (um em três se o aparelho atrasa) e nunca no mesmo quadro
-  // em que a cidade foi repintada; no intervalo ela só acompanha a câmera (transformação).
-  if(agil&&!placement&&sceneCam&&((sceneSkip=(sceneSkip+1)%(townSlow>8?3:2))||repinta&&performance.now()-sceneLive<60)){
-    const f=z/sceneCam[2];cv.style.transformOrigin='0 0';cv.style.transform='translate('+(W/2-cams[0][0]*z-(W/2-sceneCam[0]*sceneCam[2])*f).toFixed(2)+'px,'+(H/2-cams[0][1]*z-(H/2-sceneCam[1]*sceneCam[2])*f).toFixed(2)+'px) scale('+f.toFixed(5)+')'
+  // em que a cidade foi repintada; no intervalo ela só acompanha a câmera (transformação). Zoom largo redesenha já, para a borda não ficar vazia.
+  if(agil&&!placement&&sceneCam&&Math.abs(z/sceneCam[2]-1.03)<.08&&((sceneSkip=(sceneSkip+1)%(townSlow>8?3:2))||repinta&&performance.now()-sceneLive<60)){
+    camVivaPosa(sceneCam,cams[0][0],cams[0][1],z)
     sceneFrames++;scenePaintMs+=performance.now()-inicio;townAdapt(t,agil);return
   }
   if(cv.style.transform)cv.style.transform='';sceneCam=[cams[0][0],cams[0][1],z];sceneLive=performance.now()

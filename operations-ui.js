@@ -7,7 +7,7 @@ function queueCenter(){
     menuBanner('item_build900','Atividades do reino',s.jobs.length+' atividades em andamento')+
     statStrip([['Obras',s.jobs.filter(j=>j.kind==='build').length+' / '+buildLimit(s)],['Treino',s.jobs.filter(j=>j.kind==='train').length],['Marchas',s.jobs.filter(j=>j.p).length]])+
     (s.jobs.length?s.jobs.slice().sort((a,b)=>a.end-b.end).map(j=>btn(
-      portrait(jobArt(j),'queue-art')+'<span class="queue-info"><b>'+esc(jobName(j))+'</b><small data-job-time="'+j.id+'">'+secs(j.end-s.t)+'</small>'+jobMeter(j)+'</span><span class="list-chevron">›</span>',
+      portrait(j.p?marchaArte(j):jobArt(j),'queue-art')+'<span class="queue-info"><b>'+esc(jobName(j))+'</b><small data-job-time="'+j.id+'">'+secs(j.end-s.t)+'</small>'+jobMeter(j)+'</span><span class="list-chevron">›</span>',
       'job('+j.id+')','queue-entry')).join(''):'<div class="invEmpty"><b>Nenhuma atividade em andamento</b><p>Construa, pesquise ou envie uma expedição para começar.</p></div>')+
     agendaLista()+
     go('Construções','construction()')+btn('Exército','army()')

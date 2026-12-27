@@ -26,7 +26,9 @@ const allianceStore=[
   {id:'buffAtk1',price:35,limit:1,level:8},
   {id:'tpRandom',price:40,limit:1,level:4},
   {id:'tpAlliance',price:45,limit:1,level:5},
-  {id:'tpTarget',price:120,limit:1,level:10}
+  {id:'tpTarget',price:120,limit:1,level:10},
+  // A lista de compras do dia é guardada por posição: oferta nova entra sempre no fim.
+  {id:'march25',price:20,limit:3,level:3}
 ]
 const maxMerit=5000
 function strategyState(t){return {formation:0,merit:0,day:periodDay(t),donations:0,campaignRewards:0,bought:allianceStore.map(()=>0),victories:0,best:0}}
@@ -113,10 +115,10 @@ const TARGET_TYPES=['Madeira','Comida','Pedra','Ferro','Acampamento','Fortaleza'
 function findTargets(s,type,level=0,limit=6){
   const [x,y]=s.base,out=[]
   if(type===6)return s.bots.filter(b=>!level||b.levels[0]===level).map(b=>({p:b.base.slice(),level:b.levels[0],d:distance(b.base,s.base)})).sort((a,b)=>a.d-b.d).slice(0,limit)
-  for(let dx=-40;dx<=40;dx++)for(let dy=-40;dy<=40;dy++){
-    const p=[x+dx,y+dy],{k,l}=tile(p)
+  // Índice por células (busca.ts); empate de distância segue a ordem das colunas.
+  for(const {p,k,l} of pontosEntre(x-40,y-40,x+40,y+40)){
     if(k!==type||(level&&l!==level)||same(p,first)||s.used[String(p)]>s.t||type<4&&nodeStock(s,p,s.t)<1)continue
-    out.push({p,level:l,d:Math.hypot(dx,dy),stock:type<4?nodeStock(s,p,s.t):undefined})
+    out.push({p:p.slice(),level:l,d:Math.hypot(p[0]-x,p[1]-y),stock:type<4?nodeStock(s,p,s.t):undefined})
   }
-  return out.sort((a,b)=>a.d-b.d).slice(0,limit)
+  return out.sort((a,b)=>a.d-b.d||a.p[0]-b.p[0]||a.p[1]-b.p[1]).slice(0,limit)
 }

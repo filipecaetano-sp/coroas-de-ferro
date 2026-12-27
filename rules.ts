@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-27.5'
+const RULES_VERSION='2026-12-28.1'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -54,9 +54,23 @@ const RULES=deepFreeze({
   rota:{pesoPorCasa:4},
   // Marcas do cerco que todos veem: a cena do choque, quanto o incêndio dura numa cidade vencida e quanto a obra do reparo aparece.
   cerco:{cenaMs:7000,fogoMs:2700000,obraMs:900000},
+  // Território: ÚNICA fonte das dimensões do reino. Para ampliar ou reduzir, mudar aqui, subir `mapRevision` (catalog.ts), escrever a
+  // migração (war.ts) e rodar ferramentas/provincias.cjs, geography-plan.cjs, ferramentas/relevo.cjs e roads-plan.cjs, nesta ordem.
+  reino:{
+    lado:384,                    // casas por lado: 147.456 no total
+    raioImperial:58,             // Domínio Imperial em volta da capital
+    porta:[42,2,30,30],          // vale dos reinos fundadores, que entra no anel imperial: centro (oeste, sul) e raios
+    divisa:{torcao:14,larga:46,fina:17,capital:40}, // quanto e em que escala a divisa das províncias entorta; perto da capital ela fica reta
+    // Um em cada tantos pontos de coleta de nível 2 a 5 dá lugar a campo aberto. Os de nível 1 ficam todos: são os do começo.
+    // Medido no reino inteiro: 12,5% menos pontos por casa do que na 0.68.
+    pontosRareiam:6.4,
+    // Premissas da estimativa de lotação (ferramentas/reino-medidas.js): casas livres em volta de cada cidade, pontos de coleta e criaturas
+    // por cidade e quanto do espaço possível pode virar cidade sem fechar o campo. São estimativas, não limites do jogo.
+    cidade:{folga:4,pontos:30,criaturas:8,campo:.5},
+  },
   mapa:{
     // Raio em casas a partir da capital e a partir da sede de cada província (vale a faixa mais mansa). As cidades fundadoras ficam na primeira.
-    regioes:[{nome:'Terras do Reino',raio:75,sede:42,guarda:1,material:1},{nome:'Marcas',raio:170,sede:96,guarda:1.3,material:2},{nome:'Ermos',raio:2000,sede:2000,guarda:1.7,material:3}],
+    regioes:[{nome:'Terras do Reino',raio:62,sede:24,guarda:1,material:1},{nome:'Marcas',raio:104,sede:50,guarda:1.3,material:2},{nome:'Ermos',raio:2000,sede:2000,guarda:1.7,material:3}],
     quedasPorDia:6,ruinaUmaEm:41,ruinaCastelo:8,ruinasPorDia:3,raioTerritorio:12,bonusColeta:.15
   },
   capital:{pontosTorre:.25,bonusTorre:.1,fadigaPorCoroa:.15,fadigaMinima:.55},
@@ -77,26 +91,43 @@ const RULES=deepFreeze({
     cicloMs:43200000,                // de tempos em tempos o quadro inteiro muda de moradores
     renasceMs:5400000,               // uma criatura vencida deixa a vaga aberta por 1 h 30 min
     folgaCidade:3,                   // nada nasce a menos disto de uma cidade
-    raioBusca:80, nivelAcima:4,      // até quatro níveis acima do castelo dá para tentar
+    raioBusca:80, nivelAcima:14,     // níveis acima do castelo que ainda se pode atacar; a prévia avisa do risco
     combateMs:7000,                  // a tropa fica em combate no local antes de voltar
     // Quem cai numa caçada: parte tem ferimento leve e volta andando com a coluna; o resto vai para o hospital. Contra
     // criaturas ninguém morre enquanto houver leito; contra chefe, três em cem morrem. Sem leito, o excedente morre.
     leves:.35, ferir:{comum:1,encontro:.97},
-    // Nível das criaturas por distância da capital (as mesmas três regiões do mapa).
-    regioes:[[4,20],[14,36],[26,40]],
-    tendencia:1.9,                   // acima de 1, os níveis baixos da faixa são mais comuns
+    // Nível das criaturas: segue a força de marcha das cidades por perto, lida em retratos periódicos do reino. A criatura guarda o nível
+    // com que nasceu; só as próximas acompanham quem cresceu. Longe de todos vale uma mistura única, igual nas dez províncias.
+    local:{
+      retratoMs:10800000,            // de quanto em quanto tempo a força das cidades é lida
+      memoriaMs:43200000,            // quem perde ou esconde tropa só baixa um patamar a cada 12 h
+      pisoCastelo:.8,                // patamar mínimo: castelo x isto, mesmo sem tropa em casa
+      patamarMaximo:99,
+      raio:[14,36],                  // casas: em volta da cidade e até onde a influência dela chega
+      parteIA:12,                    // de cada cem bandos ao alcance de uma pessoa, quantos seguem uma cidade da IA vizinha
+      soltas:.6,                     // parte das criaturas alheias a qualquer cidade na borda do raio (cai com o quadrado da distância)
+      // Força do bando ÷ força da marcha: fácil, adequada, desafiadora e perigosa. Medido no combate real: até .30 perde-se menos de
+      // 8% da tropa; até .60, menos de 20%; até .92 vence-se com perda alta; acima de 1 perde-se.
+      dificuldade:[[.07,.27],[.38,.62],[.68,.94],[1.05,1.4]],
+      // Partes de cada dificuldade por vaga do quadro. A primeira, perto da cidade, nunca é perigosa: sempre há o que atacar.
+      // Somadas às criaturas soltas e às que seguem rivais, dão perto de 25% fáceis, 45% adequadas, 20% desafiadoras e 10% perigosas,
+      // que é o medido em volta da cidade por ferramentas/reino-medidas.js.
+      partes:{garantida:[30,70,0,0],comum:[10,42,32,16]},
+      livre:[1,40,1.6],              // terras sem dono: nível de 1 a 40, com os baixos mais comuns
+    },
     // Efetivo de referência: base x nível ^ expoente, em soldados de infantaria.
-    forca:[.62,2.6], pesoClasse:[1,1.15,1.6,2],
+    // Bando pequeno tem ao menos 3 + 2 x nível; acima do nível `cauda`, o efetivo cresce mais depressa, como o exército de quem chega lá.
+    forca:[.62,2.6], cauda:[28,.25], pesoClasse:[1,1.15,1.6,2],
     especies:{
-      lobo:{faccao:'feras',castelo:4,vigor:5,niveis:[4,32],peso:3,vulto:.8,tropa:[0,0,1,0],ataque:0,trofeu:'presa',arte:'fera_lobo'},
-      batedor:{faccao:'orcs',castelo:4,vigor:5,niveis:[4,28],peso:3,vulto:.85,tropa:[.55,.15,.3,0],ataque:0,trofeu:'insignia',arte:'orc_batedor'},
+      lobo:{faccao:'feras',castelo:4,vigor:5,niveis:[1,32],peso:3,vulto:.8,tropa:[0,0,1,0],ataque:0,trofeu:'presa',arte:'fera_lobo'},
+      batedor:{faccao:'orcs',castelo:4,vigor:5,niveis:[1,28],peso:3,vulto:.85,tropa:[.55,.15,.3,0],ataque:0,trofeu:'insignia',arte:'orc_batedor'},
       guerreiro:{faccao:'orcs',castelo:8,vigor:8,niveis:[8,40],peso:3,vulto:1.05,tropa:[.85,.15,0,0],ataque:.04,trofeu:'insignia',arte:'orc_guerreiro'},
       arqueiro:{faccao:'orcs',castelo:8,vigor:8,niveis:[8,40],peso:3,vulto:1,tropa:[.25,.75,0,0],ataque:.04,trofeu:'insignia',arte:'orc_arqueiro'},
       ogro:{faccao:'orcs',castelo:15,vigor:12,niveis:[15,40],peso:2,vulto:1.3,tropa:[.45,.1,0,.45],ataque:.06,trofeu:'insignia',arte:'orc_ogro'},
       chefe:{faccao:'orcs',castelo:15,vigor:14,niveis:[15,40],peso:1,vulto:1.5,tropa:[.4,.25,.25,.1],ataque:.1,trofeu:'insignia',arte:'orc_chefe'},
       // Covis só aparecem durante a invasão.
-      posto:{faccao:'orcs',covil:true,castelo:4,vigor:7,niveis:[4,16],peso:3,vulto:1.1,tropa:[.6,.2,.2,0],ataque:0,trofeu:'insignia',arte:'covil_posto'},
-      toca:{faccao:'feras',covil:true,castelo:4,vigor:7,niveis:[4,16],peso:2,vulto:1.1,tropa:[0,0,1,0],ataque:0,trofeu:'presa',arte:'covil_toca'},
+      posto:{faccao:'orcs',covil:true,castelo:4,vigor:7,niveis:[1,16],peso:3,vulto:1.1,tropa:[.6,.2,.2,0],ataque:0,trofeu:'insignia',arte:'covil_posto'},
+      toca:{faccao:'feras',covil:true,castelo:4,vigor:7,niveis:[1,16],peso:2,vulto:1.1,tropa:[0,0,1,0],ataque:0,trofeu:'presa',arte:'covil_toca'},
       acampamento:{faccao:'orcs',covil:true,castelo:8,vigor:11,niveis:[8,34],peso:3,vulto:1.4,tropa:[.6,.35,.05,0],ataque:.05,trofeu:'insignia',arte:'covil_acampamento'},
       fortaleza:{faccao:'orcs',covil:true,castelo:15,vigor:16,niveis:[15,40],peso:2,vulto:1.75,tropa:[.5,.25,.1,.15],ataque:.1,trofeu:'insignia',arte:'covil_fortaleza'},
       // Encontros: vida que não volta entre um assalto e outro, fases e prazo para ir embora.
@@ -135,7 +166,7 @@ const RULES=deepFreeze({
     invasao:{dia:4,duracaoMs:259200000,cicloMs:21600000,metas:[6,20,45],recompensas:[{vigor10:1,insignia:4},{speed3600:1,insignia:8,mat2:1},{vigor25:1,mat3:1,insignia:15}]},
     // Troca de troféus: limites por semana, para que troféu não vire moeda infinita.
     loja:[{id:'mat2',n:1,custo:{presa:10,insignia:5},semana:4},{id:'vigor25',n:1,custo:{presa:20},semana:2},{id:'speed3600',n:1,custo:{insignia:24},semana:1},
-      {id:'mat3',n:1,custo:{insignia:36,presa:12},semana:2},{id:'buffAtk1',n:1,custo:{presa:24},semana:2},{id:'mat4',n:1,custo:{insignia:30,runa:4},semana:1},{id:'mat5',n:1,custo:{runa:8,cinza:6},semana:1},
+      {id:'mat3',n:1,custo:{insignia:36,presa:12},semana:2},{id:'buffAtk1',n:1,custo:{presa:24},semana:2},{id:'march25',n:1,custo:{presa:8},semana:4},{id:'mat4',n:1,custo:{insignia:30,runa:4},semana:1},{id:'mat5',n:1,custo:{runa:8,cinza:6},semana:1},
       {id:'stone1250',n:1,custo:{insignia:6},semana:8},{id:'iron625',n:1,custo:{insignia:8},semana:8}],
     historico:24,
   },

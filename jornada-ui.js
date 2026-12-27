@@ -19,10 +19,10 @@ function irPara(destino){
   if(tipo==='mapa'){closeAll();return world||switchMap(1)}
   if(tipo==='campanha')return mission(true)
   if(tipo==='pavilhao')return pavilhaoUI(resto||'contratos')
-  if(tipo==='caca')return resto?cacaVer(resto.split(',').map(Number)):cacaBuscaUI()
+  if(tipo==='caca')return resto?cacaVer(resto.split(',').map(Number)):buscaUI({categoria:'monstros'})
   if(tipo==='vigor')return vigorUI()
   const telas={missao:()=>missionList('desenvolvimento'),cronica:()=>missionList('historia'),missoes:()=>missionList(),mochila:bag,socorro:socorroUI,registro:()=>registroPreciso()?registroAbrir():identidadeUI(),cerimonia:cerimoniaAbrir,perfil:()=>s.perfil?.registrado?perfilUI():identidadeUI(),
-    correio:mail,vip:vipTela,pesquisa:()=>irLote(slotsOf(8).find(i=>s.levels[i]>0)??8),alianca:alliance,forja:()=>buildingUI(FERRARIA),escudo:protecaoUI,protecao:protecaoUI,recursos:resources,construir:construction,eventos:activityUI,marchas:queueCenter}
+    correio:mail,vip:vipTela,pesquisa:()=>irLote(slotsOf(8).find(i=>s.levels[i]>0)??8),alianca:alliance,forja:()=>buildingUI(FERRARIA),escudo:protecaoUI,protecao:protecaoUI,recursos:resources,construir:construction,eventos:activityUI,marchas:marchasUI,busca:()=>buscaUI(),academia:()=>academiaUI()}
   return telas[tipo]?telas[tipo]():toast('Destino indisponível agora.')
 }
 // Toque numa fila: leva a câmera ao que está acontecendo.

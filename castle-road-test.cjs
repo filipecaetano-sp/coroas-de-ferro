@@ -6,7 +6,7 @@ const run=x=>vm.runInContext(x,c)
 run('assert.ok(addDevCastle(capital,5).error);assert.ok(addDevCastle('+JSON.stringify(require('./assets/geografia/locais.json').features.find(f=>/^mountain_/.test(f[2])).slice(0,2))+',5).error);assert.ok(addDevCastle(home,5).error)')
 const result=run(`(()=>{
  const chosen=[]
- for(const [u,v] of [[404,403],[384,398],[333,406],[100,100],[660,640]]){
+ for(const [u,v] of [[212,211],[192,206],[141,214],[40,60],[330,320]]){
   let selected=null
   for(let radius=1;radius<=5&&!selected;radius++)for(let a=-radius;a<=radius&&!selected;a++)for(let b=-radius;b<=radius&&!selected;b++){
    if(Math.max(Math.abs(a),Math.abs(b))!==radius)continue

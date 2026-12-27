@@ -13,7 +13,7 @@ for(let i=0;i<4;i++){const m=[0,1,2,3].map(k=>k===i?10:0);let v=0,n=0
   for(const o of comps)if(String(o)!==String(m)){n++;v+=(fight(puro(i),exercito(o)).win?1:0)+(fight(exercito(o),puro(i)).win?0:1)}
   ok(v/(2*n)<.75,'composição pura dominante: classe '+i+' '+Math.round(50*v/n)+'%')}
 // Acampamento de nível 5 ainda cai com a mesma ordem de grandeza de infantaria.
-let p=null;for(let x=0;x<512&&!p;x++)for(let y=0;y<512&&!p;y++){const t=tile([x,y]);if(t.k===4&&t.l===5&&!same([x,y],first))p=[x,y]}
+let p=null;for(let x=0;x<size&&!p;x++)for(let y=0;y<size&&!p;y++){const t=tile([x,y]);if(t.k===4&&t.l===5&&!same([x,y],first))p=[x,y]}
 ok(fight([82,0,0,0],guard(p)).win,'acampamento ficou mais difícil')
 console.log('Equilíbrio das classes OK')
 }

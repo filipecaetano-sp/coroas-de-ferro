@@ -117,7 +117,7 @@ def registro(pl):
     ok('perfil gravado',r['n']=="José d'Ávila" and r['c']=='Monte Alto' and r['p']=='m' and r['t']=='m' and r['e']=='construtor' and r['b']=='lobo',r)
     tudo=j.ev('''async()=>{const d=await gateway.db,l=n=>new Promise(r=>{const q=d.transaction(n).objectStore(n).getAll();q.onsuccess=()=>r(JSON.stringify(q.result))});let t='';for(const n of d.objectStoreNames)t+=await l(n);return t+JSON.stringify({...localStorage})}''')
     ok('data de nascimento não fica gravada em lugar nenhum','"2000"' not in tudo and '29/02' not in tudo and '2000-02-29' not in tudo)
-    ok('perfil público sem faixa de idade',j.ev('!/faixa|idade|privado|nascimento/.test(JSON.stringify(perfilPublico(s,s)))'))
+    ok('perfil público sem faixa de idade',j.ev('!/faixa|(?<![a-zç])idade|privado|nascimento/.test(JSON.stringify(perfilPublico(s,s)))'))
     ok('introdução curta',p.wait_for_selector('#cinema',timeout=4000) is not None);p.wait_for_timeout(500);j.foto('05-introducao')
     t=time.time();p.locator('.cn-pular').click();ok('introdução pulada na hora',j.ate('!document.querySelector("#cinema")&&!!guia',4000) and time.time()-t<3)
     p.reload();ok('recarregar não repete registro nem introdução',j.ate('typeof guia!=="undefined"&&!!guia',40000) and not p.locator('#registro,#cinema').count())

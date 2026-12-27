@@ -32,12 +32,12 @@ function marketInfo(s){
   const m=RULES.mercado,l=s.levels[MERCADO]||0,d=gameDay(s.t),r=s.region.market
   const capacidade=m.capacidade*l*l, limite=capacidade*m.enviosPorDia
   const enviado=r&&r.sentDay===d?r.sent:0
-  return {nivel:l,capacidade,taxa:Math.max(m.taxaMinima,m.taxaInicial-m.taxaPorNivel*l),limiteDia:limite,enviadoHoje:enviado,restante:Math.max(0,limite-enviado)}
+  return {nivel:l,capacidade,taxa:Math.max(0,Math.max(m.taxaMinima,m.taxaInicial-m.taxaPorNivel*l)-estudo(s,'taxa')),limiteDia:limite,enviadoHoje:enviado,restante:Math.max(0,limite-enviado)}
 }
 // Troca de recursos: quanto rende, com que taxa e quanto ainda cabe hoje. A tela e o comando usam a mesma conta.
 function trocaInfo(s){
   const m=RULES.mercado.troca,l=s.levels[MERCADO]||0,d=gameDay(s.t),r=s.region.market,limite=m.limitePorNivel*l*l
-  return {nivel:l,taxa:Math.max(m.taxaMinima,m.taxaInicial-m.taxaPorNivel*l),limite,restante:Math.max(0,limite-(r&&r.swapDay===d?r.swap:0))}
+  return {nivel:l,taxa:Math.max(0,Math.max(m.taxaMinima,m.taxaInicial-m.taxaPorNivel*l)-estudo(s,'taxa')),limite,restante:Math.max(0,limite-(r&&r.swapDay===d?r.swap:0))}
 }
 function trocaPlano(s,de,para,n){
   const m=RULES.mercado.troca,i=trocaInfo(s),valor=n*m.valor[de]
@@ -99,7 +99,7 @@ function deliverTrade(w,s,j){
 }
 
 // ---------- Salão de Guerra: ataque conjunto ----------
-const rallyCapacity=s=>Math.floor(marchSize(s)*(1+RULES.salao.capacidadePorNivel*(s.levels[SALAO]||0)))
+const rallyCapacity=s=>Math.floor(marchSize(s)*(1+RULES.salao.capacidadePorNivel*(s.levels[SALAO]||0)+estudo(s,'convocacao')))
 function rallyMembers(w,host,id){
   return governors(w).filter(b=>b!==host).flatMap(b=>b.jobs.filter(j=>j.rally===id&&j.action==='rally'&&j.kind==='hold'&&same(j.host,host.base)).map(j=>({b,j})))
 }
@@ -214,7 +214,7 @@ function shareLosses(armies:number[][],left:number[]){
 function rallyKit(all){
   const lead=combatKit(all[0].b)
   const avg=(f,u)=>{const n=all.reduce((t,x)=>t+x.j.a[u],0);return n?all.reduce((t,x)=>t+f(combatKit(x.b),u)*x.j.a[u],0)/n:f(lead,u)}
-  return {tier:[0,1,2,3].map(u=>avg((k,i)=>k.tier[i],u)),branch:lead.branch,mast:[0,1,2,3].map(u=>avg((k,i)=>k.mast?.[i]||0,u))}
+  return {tier:[0,1,2,3].map(u=>avg((k,i)=>k.tier[i],u)),branch:lead.branch,mast:[0,1,2,3].map(u=>avg((k,i)=>k.mast?.[i]||0,u)),est:[0,1,2,3].map(u=>[0,1].map(n=>avg((k,i)=>k.est?.[i]?.[n]||0,u)))}
 }
 function resolveRally(w,s,j){
   const b=town(w,j.p),ms=travelDuration(j),members=rallyMembers(w,s,j.rally),all=[{b:s,j},...members]
@@ -225,8 +225,8 @@ function resolveRally(w,s,j){
   const defenders=[b.army.slice(),...aux.map(x=>x.j.a.slice())]
   const guard=[0,1,2,3].map(u=>defenders.reduce((n,a)=>n+a[u],0))
   const total=[0,1,2,3].map(u=>all.reduce((n,x)=>n+x.j.a[u],0))
-  const wall=wallBonus(b),bonus=attackSkill(s,j),defense=defenseSkill(b,s.t)
-  const result=fight(total,guard,bonus,wall,defense,j.formation||0,b.strategy.formation,rallyKit(all),combatKit(b),b.traps)
+  const wall=wallBonus(b),bonus=attackSkill(s,j),defense=defenseSkill(b,s.t,true)
+  const result=fight(total,guard,bonus,wall,defense,j.formation||0,b.strategy.formation,rallyKit(all),combatKit(b),b.traps,1+estudo(b,'armadilhas'))
   b.traps-=result.trapped
   const mine=shareLosses(all.map(x=>x.j.a),result.left),theirs=shareLosses(defenders,result.enemy)
   const enemyLost=sum(guard)-sum(result.enemy),sent=sum(total)
@@ -238,6 +238,7 @@ function resolveRally(w,s,j){
     x.j.battle={...result,bonus,wall,defense,rules:2,versao:RULES_VERSION}
     bump(x.b,'abates',enemyLost*share);honrar(w,x.b,b,Math.floor(enemyLost*share));honrar(w,b,x.b,sum(x.j.loss)+sum(x.j.wounds));bump(x.b,'guerra',sum(x.j.original));if(result.win)bump(x.b,'vitorias',1)
   })
+  if(!result.win)bump(b,'defesas',1)
   const antes=sum(defenders[0])
   const def=harm(b,defenders[0],theirs[0]);b.army=theirs[0];def.w.forEach((v,k)=>b.hurt[k]+=v)
   aux.forEach((x,i)=>{const d=harm(x.b,x.j.a,theirs[i+1]);x.j.a=theirs[i+1];d.w.forEach((v,k)=>x.j.wounds[k]+=v);d.loss.forEach((v,k)=>x.j.loss[k]+=v)})

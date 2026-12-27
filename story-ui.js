@@ -59,6 +59,8 @@ function alvoNaTela(destino,acao){
     if(!z)return null
     const [x,y]=screen(...project(resto.split(',').map(Number)));return {x:x-40,y:y-46,w:80,h:68,forma:'predio'}
   }
+  if(tipo==='busca')return botao(world?'#region .busca-medal':'#switch','medalha')
+  if(tipo==='marchas')return botao('#tasks .marchas-medal','medalha')
   if(world)return botao('#switch','medalha')
   // Com o menu do prédio aberto o medalhão some: o destaque passa para "Concluir" no próprio menu.
   if(tipo==='gratis'&&ring&&s.jobs.some(j=>j.id===n&&j.i===ring.i)){const b=botao('.ring-act[aria-label^="Concluir"]','medalha');if(b)return b}

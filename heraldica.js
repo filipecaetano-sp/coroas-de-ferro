@@ -84,8 +84,8 @@ function brasaoImg(b,cls='',t=160,mudo=false){return '<img class="brasao-img '+c
 function estandarteImg(b,cls=''){return '<img class="estandarte-img '+cls+'" draggable="false" alt="" src="'+heraldicaUrl('e',b,200)+'">'}
 const estiloImg=(id,cls='')=>id&&perfilItem('estilos',id)?'<img class="estilo-img '+cls+'" draggable="false" alt="Estilo '+esc(perfilItem('estilos',id).nome)+'" src="'+(textures.get('estilo_'+id)?.src||'')+'">':''
 // Retrato dentro da moldura: a mesma peça em perfil, cabeçalho, ranking e cerimônia.
-function retratoMoldura(arte,moldura='ferro',cls=''){
-  return '<span class="retrato '+cls+'">'+portrait(arte,'retrato-rosto')+'<img class="retrato-moldura" draggable="false" alt="" src="'+(textures.get('moldura_'+moldura)?.src||'')+'"></span>'
+function retratoMoldura(arte,moldura='ferro',cls='',foto=''){
+  return '<span class="retrato aro-'+moldura+' '+cls+'">'+(foto?'<img class="retrato-rosto pf-foto" alt="" draggable="false" src="'+foto+'">':portrait(arte,'retrato-rosto'))+'<img class="retrato-moldura" draggable="false" alt="" src="'+(textures.get('moldura_'+moldura)?.src||'')+'"></span>'
 }
 
 // ---------- panos da cidade nas cores do jogador ----------

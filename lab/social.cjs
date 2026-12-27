@@ -66,8 +66,8 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
       brasao: p.brasao, foto: barrado ? 0 : p.foto || 0, eu: eu === alvo, pos: viewOrder(eu).indexOf(alvo) }
   }
   function apresentacao(eu, alvo) {
-    const p = perfil(eu, alvo)
-    return { nome: p.nome, reino: p.reino, retrato: p.retrato, moldura: p.moldura, titulo: p.titulo, brasao: p.brasao, estilo: p.estilo, codigo: codigo(alvo) }
+    const p = perfil(eu, alvo), barrado = eu !== alvo && core.socialBarrados(e, eu, alvo)
+    return { foto: barrado ? 0 : p.foto || 0, nome: p.nome, reino: p.reino, retrato: p.retrato, moldura: p.moldura, titulo: p.titulo, brasao: p.brasao, estilo: p.estilo, codigo: codigo(alvo) }
   }
 
   // ---------- canais ----------
@@ -121,9 +121,9 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
     const cursor = linhas.length ? linhas.at(-1).id : desde
     return { canal: nome, chave: c.chave, msgs: montar(eu, linhas.filter((m) => visivel(eu, m)), c.chave),
       removidas: sql('SELECT id FROM mensagens WHERE canal=? AND apagada=1').all(c.chave).map((m) => m.id),
-      // As mensagens já guardadas no aparelho precisam saber da foto trocada, escondida ou restrita depois.
+      // As mensagens já guardadas no aparelho precisam saber da foto, da moldura e do retrato trocados, escondidos ou restritos depois.
       autores: Object.fromEntries(sql('SELECT DISTINCT autor FROM mensagens WHERE canal=? AND apagada=0').all(c.chave)
-        .map((m) => cartaoDe(eu, m.autor)).map((a) => [a.c, a.foto])),
+        .map((m) => cartaoDe(eu, m.autor)).map((a) => [a.c, [a.foto, a.moldura, a.retrato]])),
       cursor, mais: desde > 0 && cursor < (teto.b || 0), min: teto.a || 0, lido: lidoDe(eu, c.chave),
       silenciado: !!e.silenciados[eu]?.[c.chave], naoPode: impedimento(eu, c) }
   }
@@ -158,6 +158,7 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
     if (d.cartao) {
       if (d.cartao.tipo === 'relatorio') cartao = core.cartaoRelatorio(governante(eu), d.cartao)
       else if (d.cartao.tipo === 'reuniao' && d.canal === 'alianca') cartao = core.cartaoReuniao(governante(eu))
+      else if (d.cartao.tipo === 'perfil') cartao = core.cartaoPerfil(mundo(), governante(eu), codigo(eu))
       if (!cartao) return { error: 'CARTAO' }
     }
     const texto = core.textoSocial((d.texto || '').slice(0, 2000)), agora = Date.now()

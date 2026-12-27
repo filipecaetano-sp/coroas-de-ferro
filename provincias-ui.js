@@ -43,14 +43,39 @@ const provinciaRotulada=escala=>temContornos()&&escala<=.2&&(size*160+400)*escal
 function provinciaCaixas(cx,cy,escala){
   if(!provinciaRotulada(escala))return []
   const px=provinciaLetra(escala)
-  return PROVINCIAS.map((p,i)=>{const [x,y]=project(provinciaMeio(i)),l=provinciaPartes(p.nome,escala);return [W/2+(x-cx)*escala,H/2+(y-cy)*escala,Math.max(...l.map(t=>t.length))*px*.62,l.length*px*1.12]})
+  let r=PROVINCIAS.map((p,i)=>{const [x,y]=project(provinciaMeio(i)),l=provinciaPartes(p.nome,escala);return provinciaDesvia([W/2+(x-cx)*escala,H/2+(y-cy)*escala,Math.max(...l.map(t=>t.length))*px*.68,l.length*px*1.12])})
+  // Botões empurram para dentro e vizinhos empurram de volta: algumas voltas bastam para os dois se acertarem.
+  for(let v=0;v<7;v++)r=provinciaAfasta(r).map(provinciaDesvia)
+  return r
+}
+// Nomes que se encontram depois do desvio se afastam um do outro, mais no sentido em que falta menos. Peso contínuo: nunca salta.
+function provinciaAfasta(l){
+  for(let i=1;i<l.length;i++)for(let k=0;k<i;k++){
+    const a=l[k],b=l[i],x=(a[2]+b[2])/2+4-Math.abs(a[0]-b[0]),y=(a[3]+b[3])/2+3-Math.abs(a[1]-b[1]);if(x<=0||y<=0)continue
+    const w=y*y/(x*x+y*y),dx=x*w*(b[0]<a[0]?-1:1),dy=y*(1-w)*(b[1]<a[1]?-1:1)
+    a[0]-=dx/2;b[0]+=dx/2;a[1]-=dy/2;b[1]+=dy/2
+  }
+  return l
+}
+// Nome sob botão, minimapa ou borda desliza de lado até caber. O empurrão cresce aos poucos com a sobreposição, sem salto ao arrastar.
+function provinciaDesvia([u,v,w,h]){
+  if(u<-w||u>W+w||v<0||v>H)return [u,v,w,h]
+  let esq=0,dir=0
+  for(const r of typeof realmBlockers==='undefined'?[]:realmBlockers){
+    if(r.width>W*.6||r.height>H*.6)continue
+    const k=Math.max(0,Math.min(1,(Math.min(v+h/2,r.bottom+5)-Math.max(v-h/2,r.top-5))/(h*.55)));if(!k)continue
+    if((r.left+r.right)/2>W/2)esq=Math.max(esq,(u+w/2-r.left+7)*k);else dir=Math.max(dir,(r.right+7-u+w/2)*k)
+  }
+  if(esq>0&&u-esq-w/2>4)u-=esq;else if(dir>0&&u+dir+w/2<W-4)u+=dir
+  const meio=w/2+6;if(u<meio)u+=(meio-u)*Math.max(0,Math.min(1,u*2/w));else if(u>W-meio)u-=(u-W+meio)*Math.max(0,Math.min(1,(W-u)*2/w))
+  return [u,v,w,h]
 }
 function provinciaRotulos(cx,cy,escala){
   if(!provinciaRotulada(escala))return
-  const k=Math.min(1,(.2-escala)/.05),px=provinciaLetra(escala),perto=provinciaDe(inverse(cx,cy).map(v=>Math.max(0,Math.min(size-1,v))))
+  const k=Math.min(1,(.2-escala)/.05),px=provinciaLetra(escala),perto=provinciaDe(inverse(cx,cy).map(v=>Math.max(0,Math.min(size-1,v)))),lugares=provinciaCaixas(cx,cy,escala)
   g.save();g.textAlign='center';g.textBaseline='middle';g.lineJoin='round'
   PROVINCIAS.forEach((p,i)=>{
-    const [x,y]=project(provinciaMeio(i)),u=W/2+(x-cx)*escala,v=H/2+(y-cy)*escala
+    const [u,v]=lugares[i]
     if(u<-90||u>W+90||v<40||v>H-60)return
     const partes=provinciaPartes(p.nome,escala)
     g.font='700 '+px+'px "Coroas Serifa",Georgia,serif';if('letterSpacing' in g)g.letterSpacing=(px*.08).toFixed(1)+'px'
@@ -127,7 +152,7 @@ function provinciasUI(i=provinciaDe(world?inverse(cams[1][0],cams[1][1]).map(v=>
       '<small>'+n.casas.toLocaleString('pt-BR')+' casas · '+n.acampamentos.toLocaleString('pt-BR')+' acampamentos · '+n.fortes.toLocaleString('pt-BR')+' fortes · recursos em '+por(n.pontos.reduce((a,b)=>a+b,0))+' de cada mil casas · cidades: '+(gente.length?gente.map(b=>esc(b===s?reinoNome(s):b.cityName||lordOf(b))).slice(0,6).join(', ')+(gente.length>6?' e mais '+(gente.length-6):''):'nenhuma ainda, há espaço para fundar')+'</small></section>'+
       (chefes.length?chefes.map(c=>btn(cacaNome(c.e)+' · nível '+c.n+'<small>Desperto em '+esc(p.nome)+' · '+Math.ceil(distance(c.p,s.base))+' casas da sua cidade</small>','center(['+c.p+'])')).join(''):'')+
       '<div class="pv-lugares">'+(i?'':btn('Capital Imperial<small>Centro do reino, protegido fora da disputa</small>','focusCapital()'))+lugares.map(m=>btn(esc(m.nome)+'<small>'+(m.sede?'Marco da província':'Paragem')+' · '+m.p.join(', ')+' · '+Math.ceil(distance(m.p,s.base))+' casas</small>','center(['+m.p+'])')).join('')+'</div>'+
-      row(go('Ver a província','provinciaIr('+i+')'),btn('Reino inteiro','focusRealm()'))+'<details class="pv-busca"><summary>Buscar por coordenadas e alvos</summary>'+buscaMapa()+'</details>']
+      row(go('Ver a província','provinciaIr('+i+')'),btn('Reino inteiro','focusRealm()'))+btn('Buscar alvos nesta província','buscaUI({provincia:'+i+'})')+btn('Coordenadas e favoritos',"buscaAba='lugares';show(buscaPainel)")]
   })
 }
 function provinciaToque(e){
@@ -141,7 +166,7 @@ function provinciaIr(i){
 function marcoUI(m){
   const p=PROVINCIAS[m.provincia],arte=typeof textures!=='undefined'&&textures.has?.(m.arte)?m.arte:'map_ruins'
   show(()=>[m.nome,'<section class="pv-ficha" style="--pv:'+p.cor+'"><div class="pv-marco">'+portrait(arte,'pv-marco-arte')+'</div><h3>'+esc(p.nome)+'</h3><p class="pv-lema">'+esc(p.lema)+'</p><p>'+(m.sede?'Marco da província. ':'Paragem conhecida dos viajantes. ')+esc(p.terra[0].toUpperCase()+p.terra.slice(1))+'.</p><small>'+m.p.join(', ')+' · '+Math.ceil(distance(m.p,s.base))+' casas da sua cidade · terreno preservado: não recebe cidade nem forte</small></section>'+
-    row(go('Conhecer a província','provinciasUI('+m.provincia+')'),btn('Centralizar aqui','center(['+m.p+'])'))+(cacaLiberada()?btn('Procurar criaturas','cacaBuscaUI()'):'')])
+    row(go('Conhecer a província','provinciasUI('+m.provincia+')'),btn('Centralizar aqui','center(['+m.p+'])'))+(cacaLiberada()?btn('Procurar criaturas perto daqui',"buscaUI({categoria:'monstros',provincia:"+m.provincia+"})"):'')])
 }
 // Aviso de travessia: quando a câmera passa para outra terra, o nome dela aparece por um instante.
 let provinciaAtual=-1,provinciaAvisoEm=0

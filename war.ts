@@ -97,7 +97,10 @@ function migrate(w) {
   }
   if(w.region){ensureAlliances(w);syncAlliance(w)}
   if(w.mapRevision===undefined)migrateRealmCoordinates(w)
-  else if(w.mapRevision===2)ampliarReino(w)
+  else{
+    if(w.mapRevision===2)ampliarReino(w)
+    if(w.mapRevision===3)reduzirReino(w)
+  }
   for(const b of [w,...w.bots])if(b.economyRevision===undefined){
     // Preserve every tribute already accrued at the saved timestamp. New accrual is bounded.
     b.estates.tributes=taxes(b,b.t,true);for(const f of b.estates.lands)f.since=b.t
@@ -117,7 +120,9 @@ function fichaPessoal(s){
   if(s.story===undefined&&Array.isArray(s.levels)&&Array.isArray(s.jobs)&&Array.isArray(s.ledger))s.story=storyFrom(s)
   // Identidade e roteiro novo (0.63.0): só acrescenta campos; nenhum progresso, nome ou prêmio é refeito.
   storyMigrate(s)
-  if(s.perfil===undefined&&s.story)s.perfil=perfilNew()
+  // Partida de antes do perfil: os feitos já alcançados entram sem data, porque ninguém a anotou.
+  if(s.perfil===undefined&&s.story){s.perfil=perfilNew();delete s.perfil.marcos}
+  if(s.perfil&&!s.perfil.marcos&&Array.isArray(s.levels)&&Array.isArray(s.tech)&&s.region)perfilMarcos(s)
   // VIP: registro novo para quem não tem, conversão do antigo (0.64.0) e pacote único de quem já passou do tutorial.
   vipMigrar(s)
   if(s.vip===undefined&&s.story)vipIniciar(s)
@@ -175,36 +180,110 @@ function migrateRealmCoordinates(w){
     b.mapRevision=mapRevision;b.v++
   }
 }
-// Do reino de 512 casas (revisão 2) para o de 768 com dez províncias (revisão 3). O mapa antigo inteiro anda `mapaDesloca` casas nos
-// dois eixos: recursos, fortes, cidades, marchas e lembranças continuam nos mesmos lugares, uns em relação aos outros.
-function ampliarReino(w){
-  const chaves=new Set(['p','base','partner','host']),listas=new Set(['stops','fav']),par=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isInteger(n)&&n>=0&&n<512)
-  const anda=v=>[v[0]+mapaDesloca,v[1]+mapaDesloca],texto=v=>typeof v==='string'&&/^\d+,\d+$/.test(v)?String(anda(v.split(',').map(Number))):v
+// Percorre a partida trocando toda coordenada gravada. `ponto` recebe um par válido no mapa antigo e devolve o novo; `chave` faz o mesmo com
+// lembranças presas a uma casa (jazidas, esperas, ruínas) e pode devolver null quando a casa deixou de existir.
+function trocaCoordenadas(raiz,lado,ponto,chave=ponto){
+  const nomes=new Set(['p','base','partner','host','from']),listas=new Set(['stops','fav']),par=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isInteger(n)&&n>=0&&n<lado)
+  const texto=(v,f)=>{if(typeof v!=='string'||!/^\d+,\d+$/.test(v))return v;const q=f(v.split(',').map(Number));return q&&String(q)}
   const passa=o=>{
     if(!o||typeof o!=='object')return
     for(const k of Object.keys(o)){
       const v=o[k]
-      if(chaves.has(k)&&par(v))o[k]=anda(v)
-      else if(listas.has(k)&&Array.isArray(v))o[k]=v.map(q=>par(q)?anda(q):q)
-      else if(k==='previous')o[k]=texto(v)
-      else if(k==='ruins'&&Array.isArray(v))o[k]=v.map(texto)
-      else if((k==='used'||k==='veins')&&v&&typeof v==='object')o[k]=Object.fromEntries(Object.entries(v).map(([q,n])=>[texto(q),n]))
+      if(nomes.has(k)&&par(v))o[k]=ponto(v)
+      else if(listas.has(k)&&Array.isArray(v))o[k]=v.map(q=>par(q)?ponto(q):q)
+      else if(k==='previous')o[k]=texto(v,ponto)
+      else if(k==='ruins'&&Array.isArray(v))o[k]=v.map(q=>texto(q,chave)).filter(Boolean)
+      else if((k==='used'||k==='veins')&&v&&typeof v==='object')o[k]=Object.fromEntries(Object.entries(v).map(([q,n])=>[texto(q,chave),n]).filter(([q])=>q))
       else passa(v)
     }
   }
+  passa(raiz)
+}
+// Do reino de 512 casas (revisão 2) para o de 768 (revisão 3): o mapa antigo inteiro anda `mapaDesloca` casas nos dois eixos.
+function ampliarReino(w){
+  const par=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isInteger(n)&&n>=0&&n<512)
   if(!governors(w).every(b=>b.mapRevision===2&&par(b.base)))throw Error('SAVE')
-  passa(w)
-  // A paisagem ao redor mudou: as vagas de criaturas recomeçam e um chefe que ficaria dentro da pedra muda de casa (com quem marcha até ele).
-  if(w.cacadas){
-    w.cacadas.vagas={}
-    for(const c of w.cacadas.chefes||[])if(!cacaTerreno(c.p)){
-      const p=chefeLugar(w,c.e,chefeCiclo(c.e,w.t),c.prov||0);if(!p)continue
-      c.p=p;for(const b of governors(w))for(const j of b.jobs)if(j.alvo?.id===c.id)j.p=p.slice()
+  trocaCoordenadas(w,512,v=>[v[0]+mapaDesloca,v[1]+mapaDesloca])
+  for(const b of governors(w)){b.mapRevision=3;b.v++}
+}
+// Do reino de 768 casas (revisão 3) para o de 384 (revisão 4). O miolo do reino, onde ficam a capital e os reinos fundadores, continua
+// igual: só perde 192 casas em cada eixo. Quem estava fora dele é trazido na mesma direção a partir da capital (portanto para a mesma
+// província) e para o lugar livre mais próximo do mesmo tipo. Cada casa antiga tem um destino só: quem marchava até uma cidade, um forte
+// ou um ponto continua marchando até ele. Partida e chegada já marcadas não mudam. A conta não usa sorteio nem relógio.
+function reduzirReino(w){
+  const antes=768,corte=(antes-384)/2,todos=governors(w),meio=[size/2,size/2]
+  const par=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isInteger(n)&&n>=0&&n<antes)
+  if(!todos.every(b=>b.mapRevision===3&&par(b.base)))throw Error('SAVE')
+  const novo=new Map<string,number[]>(),tomado=new Set<string>()
+  const dentro=q=>q.every(n=>n>=0&&n<size)
+  // Traz para dentro: o que passava da borda fica na faixa externa do reino novo, na mesma direção.
+  const leva=p=>{
+    const q=[p[0]-corte,p[1]-corte];if(dentro(q))return q
+    const v=[p[0]-antes/2,p[1]-antes/2],m=Math.max(Math.abs(v[0]),Math.abs(v[1])),raio=size/2,novoM=raio*.76+(m-raio)*(raio*.2)/(antes/2-raio)
+    return v.map((n,k)=>Math.max(2,Math.min(size-3,Math.round(meio[k]+n*novoM/m))))
+  }
+  // Casa mais próxima que serve, em anéis cada vez maiores; empate resolvido pela distância e pela coordenada.
+  const perto=(q,serve,raio=size)=>{
+    if(inRealm(q)&&serve(q))return q
+    for(let r=1;r<raio;r++){
+      const l:number[][]=[]
+      for(let x=q[0]-r;x<=q[0]+r;x++)for(let y=q[1]-r;y<=q[1]+r;y+=Math.abs(x-q[0])===r?1:2*r){const p=[x,y];if(inRealm(p)&&serve(p))l.push(p)}
+      if(l.length)return l.sort((a,b)=>distance(a,q)-distance(b,q)||a[0]-b[0]||a[1]-b[1])[0]
+    }
+    return null
+  }
+  const fixa=(p,q)=>{novo.set(String(p),q);tomado.add(String(q));return q}
+  const acha=(p,serve,raio?)=>{const q=perto(leva(p),v=>!tomado.has(String(v))&&serve(v),raio);if(!q)throw Error('SAVE');return fixa(p,q)}
+  // O que havia na casa antiga: a semente do vale é a mesma, então o tipo e o nível saem da mesma conta.
+  const velho=p=>{const h=terrainHash(p[0]-corte,p[1]-corte);return {k:h%31,l:1+h%5}}
+  novo.set(String([antes/2,antes/2]),capital.slice())
+  // 1. Cidades, na ordem dos governantes. As que ficam onde estavam têm preferência.
+  const cidade=(q,b)=>landForCity(q)&&!todos.some(g=>g!==b&&novo.has(String(g.base))&&cityGap(novo.get(String(g.base)),q)<RULES.teleporte.distanciaMinima)
+  for(const fica of [true,false])for(const b of todos){
+    const q=[b.base[0]-corte,b.base[1]-corte],igual=dentro(q)&&cidade(q,b)
+    if(igual===fica&&!novo.has(String(b.base)))fica?fixa(b.base,q):acha(b.base,v=>cidade(v,b))
+  }
+  // 2. Fortes ocupados: o mesmo, ou o forte livre mais próximo do mesmo nível.
+  const terras=todos.flatMap(b=>b.estates.lands)
+  const forte=(q,l)=>{const t=tile(q);return t.k===5&&(!l||t.l===l)}
+  for(const fica of [true,false])for(const d of terras){
+    const q=[d.p[0]-corte,d.p[1]-corte],igual=dentro(q)&&forte(q,0)
+    if(igual===fica&&!novo.has(String(d.p))){
+      if(fica)fixa(d.p,q)
+      else{const l=velho(d.p).l,melhor=perto(leva(d.p),v=>!tomado.has(String(v))&&forte(v,l),70);melhor?fixa(d.p,melhor):acha(d.p,v=>forte(v,0))}
     }
   }
-  // Toda rota gravada vira a linha reta entre os mesmos dois pontos. Partida e chegada já marcadas não mudam.
-  for(const b of governors(w)){
-    for(const j of [...b.jobs,...b.mail])if(j.route&&Array.isArray(j.p))j.route=route(j.p,j.route.stops?.[0]||b.base)
+  // 3. Alvos de quem está na estrada ou colhendo: mesmo recurso, acampamento ou forte. Criatura e chefe são tratados adiante.
+  for(const b of todos)for(const j of b.jobs)if(par(j.p)&&!novo.has(String(j.p))&&!j.alvo){
+    const o=velho(j.p),q=[j.p[0]-corte,j.p[1]-corte]
+    if(dentro(q)&&tile(q).k===o.k&&o.k<6)fixa(j.p,q)
+    else if(o.k<6){const l=perto(leva(j.p),v=>!tomado.has(String(v))&&tile(v).k===o.k&&tile(v).l===o.l,40);l?fixa(j.p,l):acha(j.p,v=>tile(v).k===o.k)}
+  }
+  // Lembranças presas a uma casa só valem se a casa continua a mesma.
+  const chave=p=>{const q=novo.get(String(p));if(q)return q;const v=[p[0]-corte,p[1]-corte];return dentro(v)&&tile(v).k===velho(p).k?v:null}
+  trocaCoordenadas(w,antes,p=>(novo.get(String(p))||leva(p)).slice(),chave)
+  for(const b of todos)b.fav=b.fav.filter((p,i,a)=>a.findIndex(o=>same(o,p))===i)
+  // 4. Criaturas: os quadros são outros e as vagas recomeçam. Os chefes continuam, com a vida e o dano que tinham.
+  if(w.cacadas){
+    w.cacadas.vagas={}
+    const postos:number[][]=[]
+    for(const c of w.cacadas.chefes||[]){
+      const vago=v=>cacaTerreno(v)&&!cacaPertoDeCidade(w,v,4)&&!postos.some(o=>distance(o,v)<8)&&(!c.prov||provinciaDe(v)===c.prov)
+      c.p=(perto(c.p,vago)||perto(c.p,cacaTerreno)||c.p).slice();postos.push(c.p)
+      for(const b of todos)for(const j of b.jobs)if(j.alvo?.id===c.id)j.p=c.p.slice()
+    }
+  }
+  retratoReino(w)
+  // Caçada a caminho: o bando da mesma espécie e de nível mais parecido perto dali. Sem nenhum, a tropa volta e o vigor é devolvido.
+  for(const b of todos)for(const j of b.jobs)if(j.alvo&&j.kind==='out'&&!cacaEspecie(j.alvo.e).encontro){
+    const l=monstrosPerto(w,j.p,24,b.t).filter(m=>!cacaEspecie(m.e).encontro&&!cacaBloqueio(b,m)&&m.n<=j.alvo.n+1&&(!m.fim||m.fim>j.end))
+      .sort((x,y)=>Number(y.e===j.alvo.e)-Number(x.e===j.alvo.e)||Math.abs(x.n-j.alvo.n)-Math.abs(y.n-j.alvo.n)||distance(x.p,j.p)-distance(y.p,j.p))
+    if(l[0]){j.p=l[0].p.slice();j.alvo={id:l[0].id,e:l[0].e,n:l[0].n}}
+  }
+  for(const b of todos){
+    // Toda rota gravada vira a reta entre a cidade e o destino. Relatórios antigos guardam só os pontos.
+    for(const j of [...b.jobs,...b.mail])if(j.route&&Array.isArray(j.p))j.route=route(j.p,j.kind?b.base:j.route.stops?.[0]||b.base)
+    for(const j of b.jobs)if(j.kind==='hold'&&j.action==='gather')w.used[String(j.p)]=j.end
     b.mapRevision=mapRevision;b.v++
   }
 }
@@ -266,8 +345,10 @@ function safeUntil(b) {
 function reserve(b) {
   return Math.round(protectedAt(b.levels[4]) * (1 + 0.05 * (b.tech?.[8] || 0)))
 }
+// Integridade da muralha inteira: 100 por nível, mais o estudo de Muralhas reforçadas.
+const wallMax=b=>Math.floor(100*b.levels[12]*(1+estudo(b,'muralha')))
 function hpWall(b) {
-  return Math.max(0, 100 * b.levels[12] - b.region.breach)
+  return Math.max(0, wallMax(b) - b.region.breach)
 }
 // O reino vê o cerco: hora do último choque e, se a cidade caiu, hora da queda. São só registros; muralha e custo do reparo não mudam.
 function marcaCerco(b,caiu) {
@@ -277,7 +358,7 @@ function marcaCerco(b,caiu) {
 // Estrago visível da muralha, em quatro degraus. É o que qualquer um enxerga de fora; o número exato continua sendo assunto de espião.
 const cercoGrau=b=>{
   if(b.region.marca!==undefined)return b.region.marca
-  const teto=100*b.levels[12],d=teto?b.region.breach/teto:0,arde=b.region.queda&&b.t-b.region.queda<RULES.cerco.fogoMs
+  const teto=wallMax(b),d=teto?b.region.breach/teto:0,arde=b.region.queda&&b.t-b.region.queda<RULES.cerco.fogoMs
   return d>=.62?3:d>=.28||arde&&d>0?2:d>=.08||arde?1:0
 }
 function muroPronto(b) {
@@ -318,7 +399,7 @@ function spend(b, d, cause) {
 }
 function repairCost(b) {
   let n = b.region.breach
-  return [Math.ceil(n / 2), 0, Math.ceil(n / 3), 0]
+  return estudoReduz(b,'reparo',[Math.ceil(n / 2), 0, Math.ceil(n / 3), 0])
 }
 function clanLevel(w, c) {
   return c < 0 ? 0 : Math.min(5, Math.floor(allyPoints(w,c,0) / 4))
@@ -442,12 +523,12 @@ function cityArrival(w, s, j) {
   }
   let wall = wallBonus(b),
     bonus = attackSkill(s, j),
-    defense = defenseSkill(b,s.t)
-  let result = fight(j.a, j.guard, bonus, wall, defense,j.formation||0,b.strategy.formation,combatKit(s),combatKit(b),b.traps)
+    defense = defenseSkill(b,s.t,true)
+  let result = fight(j.a, j.guard, bonus, wall, defense,j.formation||0,b.strategy.formation,combatKit(s),combatKit(b),b.traps,1+estudo(b,'armadilhas'))
   b.traps-=result.trapped
   j.battle = { ...result, bonus, wall, defense, rules: 2, versao: RULES_VERSION }
   bump(s, 'abates', sum(j.guard) - sum(result.enemy)); bump(s, 'guerra', sum(j.a)); if (result.win) bump(s, 'vitorias', 1)
-  bump(b, 'abates', sum(j.a) - sum(result.left))
+  bump(b, 'abates', sum(j.a) - sum(result.left)); if (!result.win) bump(b, 'defesas', 1)
   honrar(w, s, b, sum(j.guard) - sum(result.enemy)); honrar(w, b, s, sum(j.a) - sum(result.left))
   let dmg = harm(s, j.a, result.left)
   j.loss = dmg.loss
@@ -541,16 +622,16 @@ function incomingRaids(state){
 // Espionagem (regra Coroas): a Torre de vigia do espião é comparada à do alvo.
 // Igual ou maior: relatório completo (3). Até 4 níveis abaixo: parcial (2). Mais que isso: básico (1).
 // Com a torre inicial dos dois lados o relatório continua completo.
-function spyLevel(spy,target){const d=(spy.levels[13]||1)-(target.levels[13]||1);return d>=0?3:d>=-4?2:1}
+function spyLevel(spy,target){const d=(spy.levels[13]||1)+estudo(spy,'espionagem')-(target.levels[13]||1)-estudo(target,'contraespionagem');return d>=0?3:d>=-4?2:1}
 function spyReport(w,spy,b){
  const nivel=spyLevel(spy,b),r:any={nivel,castle:b.levels[0],formation:b.strategy.formation,loot:b.r.map(v=>Math.max(0,v-reserve(b)))}
  // O que o nível não alcança não é gravado no relatório: a tela e a prévia não têm como lê-lo.
  if(nivel>=2){r.traps=b.traps;r.perfil=personalityOf(w,b)?.nome||''}
- if(nivel>=3){r.tiers=combatKit(b);r.defense=Math.round(defenseSkill(b)*1000)/1000}
+ if(nivel>=3){r.tiers=combatKit(b);r.defense=Math.round(defenseSkill(b,undefined,true)*1000)/1000;r.armadilha=1+estudo(b,'armadilhas')}
  return r
 }
 function beaconIntel(defender,b,j){
- const l=defender.levels[13]||1,amount=sum(j.a||zero()),result:any={eta:j.end,level:l}
+ const l=Math.min(MAX_LEVEL,(defender.levels[13]||1)+estudo(defender,'vigia')),amount=sum(j.a||zero()),result:any={eta:j.end,level:l}
  // Only facts known to this level are materialized. Server snapshots call
  // this function before serializing any military data to the player.
  if(l>=2)result.name=b.cityName||lordOf(b)
@@ -567,7 +648,7 @@ function beaconIntel(defender,b,j){
  if(l>=36)result.clan=b.region.clan
  if(l>=40&&b.tech&&b.region?.talents){
   result.offense=Math.round((j.a||zero()).reduce((n,v,i)=>n+v*stats[i][0]*kitPower(combatKit(b),i,0),0)*(1+attackSkill(b,j)))
-  const defense=defender.army.reduce((n,v,i)=>n+v*stats[i][1]*kitPower(combatKit(defender),i,1),0)*(1+defenseSkill(defender))+hpWall(defender)
+  const defense=defender.army.reduce((n,v,i)=>n+v*stats[i][1]*kitPower(combatKit(defender),i,1),0)*(1+defenseSkill(defender,undefined,true))+hpWall(defender)
   result.risk=result.offense>defense*1.5?'Alto':result.offense>defense*.8?'Moderado':'Baixo'
  }
  return result
@@ -632,8 +713,8 @@ const officers = ['Lia', 'Breno', 'Íris'],
 function skill(b, index) {
   return 0.05 + 0.025 * Math.min(4,b.region.talents[index])+0.0125*Math.max(0,b.region.talents[index]-4)
 }
-function defenseSkill(b,at?) {
-  return modifierSum(b,'defesa',{at})
+function defenseSkill(b,at?,cidade=false) {
+  return modifierSum(b,'defesa',{at,cidade})
 }
 function attackSkill(b, j) {
   return modifierSum(b,'ataque',j)

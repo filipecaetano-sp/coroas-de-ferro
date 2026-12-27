@@ -27,13 +27,17 @@ function cacaPose(e,pose,x,y,w,vira=false,alto=1){
   const [larg,pe]=INIMIGO_POSES[cacaEspecie(e).arte]?.[pose]||[1,.5],l=w*larg
   return stamp(cacaArte(e,pose),x+(vira?-1:1)*(.5-pe)*l,y,l,vira,alto)
 }
+// Tamanho pelo nível, suave entre os marcos. Só o corpo cresce: coordenada, toque e chão são os mesmos. Chefes e covis têm porte próprio.
+const PORTE_NIVEL=[[1,1],[5,1],[10,1.06],[20,1.15],[30,1.25],[40,1.35]]
+function porteNivel(n){let k=1;while(k<PORTE_NIVEL.length-1&&n>PORTE_NIVEL[k][0])k++;const [a,x]=PORTE_NIVEL[k-1],[b,y]=PORTE_NIVEL[k];return x+(y-x)*Math.max(0,Math.min(1,(n-a)/(b-a)))}
+const criaturaLargura=(e,n)=>INIMIGO_LARGURA[e]*(COVIL_ARTE[e]?1:porteNivel(n||1))
 const cacaPe=m=>{const [x,y]=project(m.p);return [x,y+17]}
 // Com efeitos ligados, a pintura do mapa guarda só o chão e o covil: quem respira fica na camada viva.
 const cacaViva=()=>animaNivel()>0&&!!animaDados.criaturas.fera_lobo
 const ACAMPA_ARTE={acampamento:'tenda',map_bandit:'bandoleiros',fortaleza_inimiga:'baluarte'}
 const COVIL_ARTE={posto:'posto',toca:'toca',acampamento:'acampamento',fortaleza:'fortaleza',gigante:'pico',rei:'trono'}
 function cacaPinta(m,x,y){
-  const w=INIMIGO_LARGURA[m.e],f=cacaEspecie(m.e),fundo=COVIL_FUNDO[m.e],vira=!f.covil&&!f.encontro&&(terrainHash(...m.p)&1)===1,viva=cacaViva(),lar=COVIL_ARTE[m.e]
+  const w=criaturaLargura(m.e,m.n),f=cacaEspecie(m.e),fundo=COVIL_FUNDO[m.e],vira=!f.covil&&!f.encontro&&(terrainHash(...m.p)&1)===1,viva=cacaViva(),lar=COVIL_ARTE[m.e]
   let h=0
   if(fundo)stamp(viva?'covilv_'+lar:fundo[0],x+w*.3,y-26,fundo[1])
   if(viva&&f.covil){ground(x,y,w);h=stamp('covilv_'+lar,x,y,w)}
@@ -69,8 +73,8 @@ function covilVencidoPinta(c,x,y){
 const COVIL_VIDA={
   posto:{fogo:[[5.3,7.65,.30]],brasa:[[6.1,6.3,26]],fumaca:[[5.35,.9,.55]],ronda:[['orc_guerreiro',-.50,16,34],['orc_batedor',.56,20,30]]},
   toca:{brasa:[],olhos:[[5.0,5.9],[6.1,6.2]],ronda:[['fera_lobo',-.46,18,44],['fera_lobo',.44,24,38]]},
-  acampamento:{brasa:[[5.3,4.4,24]],fumaca:[[5.4,1.6,.5]],fogo:[[8.0,8.9,.26]],ronda:[['orc_guerreiro',-.54,12,34],['orc_arqueiro',.50,24,34],['orc_batedor',-.12,30,40]]},
-  fortaleza:{chama:[[3.7,6.6,.30],[6.4,6.6,.30]],fumaca:[[6.0,1.3,.7],[2.0,3.0,.45]],ronda:[['orc_guerreiro',-.34,26,46],['orc_arqueiro',.42,24,34],['orc_ogro',.06,40,40]]},
+  acampamento:{brasa:[[5.3,4.4,24]],fumaca:[[5.4,1.6,.5]],fogo:[[3.72,8.86,.20]],ronda:[['orc_guerreiro',-.54,12,34],['orc_arqueiro',.50,24,34],['orc_batedor',.12,32,40]]},
+  fortaleza:{chama:[[3.42,6.5,.20],[6.86,6.37,.20]],fumaca:[[6.0,1.3,.7],[2.0,3.0,.45]],ronda:[['orc_guerreiro',-.34,26,46],['orc_arqueiro',.42,24,34],['orc_ogro',.06,40,40]]},
   pico:{runas:[[5.05,1.6],[3.7,1.9],[6.85,1.7],[3.45,4.6],[6.4,4.7],[5.05,4.0]],nevoa:[[1.2,7.4],[8.4,7.0],[6.0,8.6]]},
   tenda:{fogo:[[5.4,7.7,.20]],brasa:[[5.6,5.6,20]],fumaca:[[5.35,2.2,.36]],ronda:[['orc_guerreiro',-.56,10,26]]},
   bandoleiros:{fogo:[[5.35,7.2,.22]],fumaca:[[5.35,5.6,.36]],ronda:[['orc_batedor',.50,12,28]]},
@@ -126,7 +130,7 @@ function criaturasVivas(t,lista,vista){
     if(c.lar)covilVida(c,t,vista)
     if(morto)continue
     if(c.acampa){if(z>=.5)covilRonda(c,t,0,vista);continue}
-    if(c.covil){covilRonda(c,t,alerta,vista);if(z>=.2)cacaPlaca(m,x,y,c.h);continue}
+    if(c.covil){covilRonda(c,t,alerta,vista);continue}
     const cena=alerta?{nome:'especial',quadro:animaQuadro(animaDados.criaturas[c.arte].anima.especial,t),idade:999,vira:alerta>0,dx:0,dy:0}:bichoVida(c.sem,c.arte,t,w,c.chefe?26:46)
     const amigos=(z>=.34&&bando?BANDO[m.e]||[]:[]).slice(0,bando).map(([dx,dy,e,arte],i)=>({dx:dx*w,dy,w:w*e*(arte?INIMIGO_LARGURA.guerreiro/INIMIGO_LARGURA[m.e]:1),arte:arte||c.arte,i}))
     const amigo=a=>{if(vista.n--<=0)return;const v=alerta?{nome:'especial',quadro:animaQuadro(animaDados.criaturas[a.arte].anima.especial,t+a.i*420),idade:999,vira:alerta>0,dx:0,dy:0}:bichoVida(c.sem+a.i*37+11,a.arte,t,a.w,30),X=x+a.dx+v.dx,Y=y+a.dy+v.dy;tropaSombra(X,Y,a.w*.62);bichoCena(a.arte,v,X,Y,a.w)}
@@ -140,8 +144,14 @@ function criaturasVivas(t,lista,vista){
       bichoPisada(c.arte,cena,X,Y,w,vista)
     }
     amigos.filter(a=>a.dy>=0).forEach(amigo)
-    if(z>=.2)cacaPlaca(m,x,y,c.h)
   }
+}
+// Nível e vida das criaturas ficam na camada dos rótulos: seguem a câmera em todo quadro e não são repintados com a cena parada.
+function criaturasPlacas(lista,cx,cy,k){
+  if(!lista?.length||k<.2)return
+  const rx=W/2/k+60,ry=H/2/k+90,lutando=new Set(cacaLutas(cacaAgora()).map(([,j])=>j.alvo.id));g.save();g.translate(W/2-cx*k,H/2-cy*k);g.scale(k,k)
+  for(const c of lista)if(c.m&&!c.resto&&!c.acampa&&!lutando.has(c.m.id)&&Math.abs(c.x-cx)<rx&&Math.abs(c.y-cy)<ry+c.h)cacaPlaca(c.m,c.x,c.y,c.h)
+  g.restore()
 }
 // Peso no chão: o gesto do ogro e do gigante levanta pó e pedra no quadro em que o corpo desce.
 function bichoPisada(arte,cena,x,y,w,vista){
@@ -162,7 +172,7 @@ function reiAura(c,x,y,t,frente,vista,fase=reiFase(c.m?.id)){
 // Fim da luta: até a pintura do mapa se refazer, quem continua de pé é desenhado aqui, na mesma pose e no mesmo lugar.
 function cacaEspera(j){
   const f=cacaEspecie(j.alvo.e);if(cacaViva()||j.battle.win&&!f.encontro||f.encontro&&!chefeDe(s,j.alvo.id))return
-  const [x,y]=cacaPe({p:j.p}),w=INIMIGO_LARGURA[j.alvo.e],fundo=COVIL_FUNDO[j.alvo.e];if(fundo)stamp(fundo[0],x+w*.3,y-26,fundo[1])
+  const [x,y]=cacaPe({p:j.p}),w=criaturaLargura(j.alvo.e,j.alvo.n),fundo=COVIL_FUNDO[j.alvo.e];if(fundo)stamp(fundo[0],x+w*.3,y-26,fundo[1])
   ground(x,y,w*(f.covil?1:.86));cacaPose(j.alvo.e,0,x,y,w,!f.covil&&!f.encontro&&(terrainHash(...j.p)&1)===1)
 }
 // Nível no pé e vida sobre a cabeça (só quando ferida ou chefe).
@@ -201,7 +211,7 @@ function cenaDados(j){
 }
 function cenaCombate(b,j,agora){
   const fim=j.kind==='back'?j.start:j.end,t=Math.max(0,agora-(fim-CACA.combateMs)),e=j.alvo.e,f=cacaEspecie(e),[x,y]=cacaPe({p:j.p})
-  const {golpes,gu,or}=cenaDados(j),w=INIMIGO_LARGURA[e],meu=b===s,venceu=j.battle.win,chefe=!!f.encontro
+  const {golpes,gu,or}=cenaDados(j),w=criaturaLargura(e,j.alvo.n),meu=b===s,venceu=j.battle.win,chefe=!!f.encontro
   // A tropa fica do lado de onde veio; a criatura olha para ela.
   const rota=(j.route?.stops||[b.base,j.p]).map(p=>project(p)),antes=rota.at(-2)||rota[0],lado=antes[0]<=x?-1:1,dist=w*.5+(chefe?50:36)
   const abre=500,fecha=1900,passo=(CACA.combateMs-abre-fecha)/golpes.length,k=Math.floor((t-abre)/passo),i=Math.max(0,Math.min(golpes.length-1,k)),u=t<abre?0:Math.min(1,(t-abre-i*passo)/passo),fechando=t>CACA.combateMs-fecha,p=fechando?Math.min(1,(t-(CACA.combateMs-fecha))/fecha):0,gp=golpes[i]

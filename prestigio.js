@@ -17,7 +17,7 @@ const BRILHO_PEDRAS={
 }
 // Por grau: intervalo do reflexo (ms), força do metal, brilho das pedras, partículas, aura, louros e coroa viva.
 const BRILHO_GRAU=[{per:9000,metal:.34},{per:7000,metal:.42},{per:5600,metal:.62},{per:4600,metal:.74,pedra:.8},{per:4000,metal:.85,pedra:1,ouro:5},{per:3600,metal:.95,pedra:1,ouro:7,aura:.55,louro:1},{per:3000,metal:1,pedra:1,ouro:11,aura:1,louro:1,coroa:1}]
-const BRILHO_ARTE={vip_1:0,vip_2:1,vip_3:2,vip_4:2,vip_5:3,vip_6:3,vip_7:4,vip_8:4,vip_9:5,vip_10:6,moldura_ferro:0,moldura_bronze:1,moldura_prata:3,moldura_ouro:3,moldura_louros:4,moldura_imperial:5,
+const BRILHO_ARTE={vip_1:0,vip_2:1,vip_3:2,vip_4:2,vip_5:3,vip_6:3,vip_7:4,vip_8:4,vip_9:5,vip_10:6,moldura_ferro:0,moldura_bronze:1,moldura_prata:3,moldura_ouro:3,moldura_louros:4,moldura_imperial:5,moldura_muralha:1,moldura_cacador:2,moldura_colheita:3,moldura_erudito:3,
   titulo_restaurador:1,titulo_castelao:1,titulo_desbravador:1,titulo_patrono:1,titulo_marechal:2,titulo_conde:2,titulo_duque:3,titulo_coroado:4}
 const BRILHO_COR={s:'150,196,255',r:'255,132,120',o:'255,232,164'}
 let brilhoFonte=null,brilhoVivos=[],brilhoBusca=0,brilhoTmp=null
@@ -90,17 +90,17 @@ function brilhoId(img){
 }
 function brilhoVeste(){
   brilhoVivos=brilhoVivos.filter(b=>b.c.isConnected&&b.el.isConnected&&(b.el.dataset.brilho===b.id||(b.c.remove(),false)))
-  for(const el of document.querySelectorAll('.vip-arte:not(.zero):not(.apagado)>img,img.retrato-moldura,.governor-frame,.pf-titulo img,img[data-titulo-arte]')){
-    const id=el.tagName==='IMG'?brilhoId(el):'moldura_'+(el.className.match(/moldura-([a-z]+)/)?.[1]||'ferro')
+  for(const el of document.querySelectorAll('.vip-arte:not(.zero):not(.apagado)>img,img.retrato-moldura,.pf-titulo img,img[data-titulo-arte]')){
+    const id=brilhoId(el)
     if(BRILHO_ARTE[id]===undefined||el.dataset.brilho===id&&brilhoVivos.some(b=>b.el===el))continue
     if(el.closest('.inativo,.parado-vip'))continue
     const c=document.createElement('canvas');c.className='brilho';c.setAttribute('aria-hidden','true');el.dataset.brilho=id;el.after(c)
-    brilhoVivos.push({c,el,id,sem:brilhoVivos.length*1.7%7,w:0,vis:false})
+    brilhoVivos.push({c,el,id,hud:!!el.closest('.governor-avatar'),sem:brilhoVivos.length*1.7%7,w:0,vis:false})
   }
   for(const b of brilhoVivos){
     const r=b.el.getBoundingClientRect(),w=b.el.offsetWidth,h=b.el.offsetHeight;b.vis=w>0&&r.bottom>-20&&r.top<innerHeight+20&&r.right>0&&r.left<innerWidth
     if(b.vis&&(w!==b.w||h!==b.h||b.x!==b.el.offsetLeft||b.y!==b.el.offsetTop)){
-      const M=Math.max(w,h)*.30,k=Math.min(2.4,devicePixelRatio||1),im=b.el.tagName==='IMG'?textures.get(b.id):null
+      const M=Math.max(w,h)*.30,k=Math.min(2.4,devicePixelRatio||1),im=textures.get(b.id)
       b.w=w;b.h=h;b.x=b.el.offsetLeft;b.y=b.el.offsetTop;b.m=M;b.k=k
       // Desenho encaixado (contain) dentro da caixa.
       if(im?.naturalWidth){const e=Math.min(w/im.naturalWidth,h/im.naturalHeight);b.iw=im.naturalWidth*e;b.ih=im.naturalHeight*e}else{b.iw=w;b.ih=h}
@@ -119,13 +119,13 @@ function brilhoQuadro(t){
   for(const b of brilhoVivos){
     if(!b.vis||!b.w||n++>=teto)continue
     const g=b.c.getContext('2d');g.setTransform(b.k,0,0,b.k,0,0);g.clearRect(0,0,b.w+b.m*2,b.h+b.m*2)
-    if(b.el.tagName!=='IMG'){brilhoAro(g,b,t);continue}
     brilhoPinta(g,b.id,t,b.m+(b.w-b.iw)/2,b.m+(b.h-b.ih)/2,b.iw,b.ih,b.sem)
+    if(b.hud)brilhoAro(g,b,t)
   }
 }
-// Moldura do retrato no alto da tela: o desenho do aro é da interface, então a luz corre pelo contorno.
+// Retrato do alto da tela: além do brilho próprio da moldura, uma luz corre pelo contorno.
 function brilhoAro(g,b,t){
-  const n=BRILHO_ARTE[b.id],cor=n<1?'205,214,222':n<2?'240,190,130':b.id==='moldura_prata'?'232,242,252':'255,226,140',w=b.w,h=b.h-14,x=b.m+4,y=b.m+4,P=2*(w-8+h-8),f=((t%(5200-n*420))/(5200-n*420))*1.35
+  const n=BRILHO_ARTE[b.id],cor=n<1?'205,214,222':n<2?'240,190,130':b.id==='moldura_prata'?'232,242,252':'255,226,140',w=b.w,h=b.h,x=b.m+4,y=b.m+4,P=2*(w-8+h-8),f=((t%(5200-n*420))/(5200-n*420))*1.35
   const ponto=q=>{q=((q%1)+1)%1*P;const a=w-8,c=h-8;return q<a?[x+q,y]:q<a+c?[x+a,y+q-a]:q<a*2+c?[x+a-(q-a-c),y+c]:[x,y+c-(q-a*2-c)]}
   g.save();g.globalCompositeOperation='lighter'
   if(f<1)for(const o of n>3?[0,.5]:[0])for(let i=0;i<9;i++){const [X,Y]=ponto(f+o-i*.012);brilhoLuz(g,X,Y,7-i*.5,cor,(.5+n*.07)*(1-i/9)*Math.sin(Math.min(1,f)*Math.PI))}

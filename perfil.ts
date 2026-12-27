@@ -14,10 +14,15 @@ const PERFIL_REQ:Record<string,{valor:(s:any)=>number,texto:(n:number)=>string}>
   marchas:{valor:s=>s.region.dispatches,texto:n=>n>1?'Enviar '+n+' marchas':'Enviar a primeira marcha'},
   muralha:{valor:s=>s.levels[12],texto:n=>'Muralha no nível '+n},
   alianca:{valor:s=>+(s.region.clan>=0),texto:()=>'Participar de uma aliança'},
-  capital:{valor:s=>(s.imperialHistory||[]).filter(h=>h.winner===0).length,texto:()=>'Vencer a disputa da capital'},
+  // No servidor o histórico das disputas é do reino, não da conta: o contador próprio (`stats.coroas`) cobre os dois casos.
+  capital:{valor:s=>Math.max(s.stats?.coroas||0,(s.imperialHistory||[]).filter(h=>h.winner===0).length),texto:()=>'Vencer a disputa da capital'},
+  disputas:{valor:s=>Math.max(s.stats?.copas||0,(s.imperialHistory||[]).filter(h=>h.entries.includes(0)).length),texto:n=>'Participar de '+n+' disputas da capital'},
+  colheita:{valor:s=>s.stats?.coleta||0,texto:n=>'Trazer '+n.toLocaleString('pt-BR')+' recursos do mapa'},
+  batalhas:{valor:s=>s.stats?.vitorias||0,texto:n=>'Vencer '+n+' batalhas contra outros reinos'},
+  defesas:{valor:s=>s.stats?.defesas||0,texto:n=>'Repelir '+n+' ataques à sua cidade'},
   cacadas:{valor:s=>cacaTotal(s),texto:n=>n>1?'Vencer '+n+' caçadas':'Vencer a primeira caçada'},
   bestiario:{valor:s=>Object.keys(s.caca?.abates||{}).length,texto:n=>'Vencer '+n+' espécies do bestiário'},
-  gigante:{valor:s=>s.caca?.abates?.gigante||0,texto:()=>'Ajudar a derrubar o Gigante de granito'},
+  gigante:{valor:s=>s.caca?.abates?.gigante||0,texto:n=>'Ajudar a derrubar o Gigante de granito'+(n>1?' '+n+' vezes':'')},
   reicinzas:{valor:s=>s.caca?.abates?.rei||0,texto:()=>'Ajudar a derrubar o Rei das Cinzas'},
   evento:{valor:()=>0,texto:()=>'Recompensa de evento'},
   temporada:{valor:()=>0,texto:()=>'Recompensa de temporada'},
@@ -72,6 +77,8 @@ const PERFIL={
     PERFIL_ITEM('ferro','Ferro forjado'),PERFIL_ITEM('bronze','Bronze'),
     PERFIL_ITEM('prata','Prata lavrada',{},{tipo:'castelo',n:5}),PERFIL_ITEM('louros','Louros da vitória',{},{tipo:'vitoria',n:1}),
     PERFIL_ITEM('ouro','Ouro senhorial',{},{tipo:'senhor',n:10}),PERFIL_ITEM('imperial','Imperial',{},{tipo:'capital',n:1}),
+    PERFIL_ITEM('muralha','Pedra e torre',{},{tipo:'muralha',n:15}),PERFIL_ITEM('colheita','Sol da colheita',{},{tipo:'colheita',n:500000}),
+    PERFIL_ITEM('erudito','Lápis-lazúli',{},{tipo:'estudos',n:100}),PERFIL_ITEM('cacador','Lobo de bronze',{},{tipo:'cacadas',n:50}),
   ],
   // Título honorífico: aparência. Não é cargo da corte nem nível de governante.
   titulos:[
@@ -85,6 +92,12 @@ const PERFIL={
     PERFIL_ITEM('duque','{Duque|Duquesa} da fronteira',{arte:'titulo_duque'},{tipo:'castelo',n:20}),
     PERFIL_ITEM('cacador','{Caçador|Caçadora} dos ermos',{arte:'medal_caca'},{tipo:'cacadas',n:100}),
     PERFIL_ITEM('quebramontanhas','{Quebrador|Quebradora} de montanhas',{arte:'gigante'},{tipo:'gigante',n:1}),
+    PERFIL_ITEM('muralhas','{Mestre|Mestra} das Muralhas',{arte:'conquista_baluarte'},{tipo:'muralha',n:20}),
+    PERFIL_ITEM('colheitas','{Senhor|Senhora} das Colheitas',{arte:'item_food2500'},{tipo:'colheita',n:1000000}),
+    PERFIL_ITEM('gigantes','{Caçador|Caçadora} de Gigantes',{arte:'item_runa'},{tipo:'gigante',n:5}),
+    PERFIL_ITEM('estrategista','Estrategista do Reino',{arte:'pesquisa_2'},{tipo:'batalhas',n:50}),
+    PERFIL_ITEM('guardiaocoroa','{Guardião|Guardiã} da Coroa',{arte:'gear_defensiva_5'},{tipo:'disputas',n:5}),
+    PERFIL_ITEM('erudito','{Erudito|Erudita} Imperial',{arte:'pesquisa_6'},{tipo:'estudos',n:150}),
     PERFIL_ITEM('coroado','{Portador|Portadora} da Coroa de Ferro',{arte:'titulo_coroado'},{tipo:'capital',n:1}),
   ],
   // Conquistas: comprovadas pelo estado real; o jogador escolhe até três para exibir.
@@ -104,6 +117,14 @@ const PERFIL={
     PERFIL_ITEM('granito','Pele de granito',{arte:'gigante'},{tipo:'gigante',n:1}),
     PERFIL_ITEM('cinzas','Queda do Rei das Cinzas',{arte:'rei_orc'},{tipo:'reicinzas',n:1}),
     PERFIL_ITEM('capital','A Coroa de Ferro',{arte:'conquista_capital'},{tipo:'capital',n:1}),
+    PERFIL_ITEM('celeiro','Celeiro do vale',{arte:'item_food2500'},{tipo:'colheita',n:100000}),
+    PERFIL_ITEM('escudo','Portão que não cede',{arte:'medal_defesa'},{tipo:'defesas',n:10}),
+    PERFIL_ITEM('campeao','Dez campos vencidos',{arte:'pesquisa_10'},{tipo:'batalhas',n:10}),
+    PERFIL_ITEM('biblioteca','Cinquenta estudos',{arte:'pesquisa_6'},{tipo:'estudos',n:50}),
+    PERFIL_ITEM('sabedoria','Cem estudos',{arte:'pesquisa_26'},{tipo:'estudos',n:100}),
+    PERFIL_ITEM('cidadela','Era da cidadela',{arte:'capitulo_8'},{tipo:'castelo',n:20}),
+    PERFIL_ITEM('sede','Sede da coroa',{arte:'capitulo_9'},{tipo:'castelo',n:30}),
+    PERFIL_ITEM('grandecacada','Duzentos rastros',{arte:'medal_caca'},{tipo:'cacadas',n:200}),
   ],
   // Estilo de governo: apresentação e sugestões. Não dá bônus, não bloqueia nada e pode ser trocado quando quiser.
   estilos:[
@@ -187,7 +208,7 @@ function idadeFaixa(dia:any,mes:any,ano:any,hoje:{dia:number,mes:number,ano:numb
 const PRIVACIDADE:{id:string,nome:string,padrao:string,niveis?:string[]}[]=[
   {id:'descricao',nome:'Biografia',padrao:'todos'},{id:'foto',nome:'Foto própria',padrao:'todos'},
   {id:'militar',nome:'Vitórias, derrotas, caçadas e chefes',padrao:'todos'},{id:'trofeus',nome:'Troféus de caçada',padrao:'todos'},
-  {id:'conquistas',nome:'Conquistas e vitrine',padrao:'todos'},{id:'eventos',nome:'Participação em eventos',padrao:'todos'},
+  {id:'conquistas',nome:'Conquistas e vitrine',padrao:'todos'},{id:'numeros',nome:'Estatísticas e recordes',padrao:'todos'},{id:'marcos',nome:'Histórico de marcos',padrao:'todos'},{id:'eventos',nome:'Participação em eventos',padrao:'todos'},
   {id:'ingresso',nome:'Data de ingresso',padrao:'todos'},{id:'provincia',nome:'Província',padrao:'todos'},
   {id:'atividade',nome:'Estado de atividade',padrao:'amigos'},{id:'mensagens',nome:'Quem pode mandar mensagem privada',padrao:'amigos'},
   {id:'pedidos',nome:'Quem pode pedir amizade',padrao:'todos',niveis:['todos','ninguem']},
@@ -207,7 +228,23 @@ function validPerfilSocial(x:any){
 // ---------- estado ----------
 function perfilNew(){
   return {versao:PERFIL_VERSAO,registrado:false,convite:true,nome:'',personagem:'m',tratamento:'',retrato:'governador',brasao:{...BRASAO_PADRAO},
-    moldura:'ferro',titulo:'nenhum',estilo:'',descricao:'',destaques:[] as string[],desbloqueios:[] as string[],privado:{faixa:'nd'}}
+    moldura:'ferro',titulo:'nenhum',estilo:'',descricao:'',destaques:[] as string[],desbloqueios:[] as string[],privado:{faixa:'nd'},marcos:{} as Record<string,number>}
+}
+// Marcos: quando cada conquista foi alcançada. Zero quer dizer "antes de o reino passar a anotar datas": numa partida antiga o feito é
+// comprovado pelo estado, mas o dia só aparece quando o próprio registro do jogo o guarda (primeiras caçadas e disputas da capital).
+const validMarcos=(m:any)=>!!m&&typeof m==='object'&&!Array.isArray(m)&&Object.entries(m).every(([k,t])=>!!perfilItem('conquistas',k)&&Number.isSafeInteger(t)&&(t as number)>=0)
+function marcosProvados(s:any,id:string){
+  const c=s.caca?.primeiras||{},datas=Object.values(c).filter((t:any)=>t>0) as number[]
+  if(id==='granito')return c.gigante||0
+  if(id==='cinzas')return c.rei||0
+  if(id==='rastro')return datas.length?Math.min(...datas):0
+  if(id==='capital'){const h=(s.imperialHistory||[]).filter((h:any)=>h.winner===0).map((h:any)=>h.start);return h.length?Math.min(...h):0}
+  return 0
+}
+function perfilMarcos(s:any){
+  const p=s.perfil;if(!p)return
+  const antigo=!p.marcos;if(antigo)p.marcos={}
+  for(const c of PERFIL.conquistas)if(p.marcos[c.id]===undefined&&perfilLiberado(s,'conquistas',c))p.marcos[c.id]=antigo?marcosProvados(s,c.id):s.t
 }
 function validPerfil(p:any){
   const textos=a=>Array.isArray(a)&&a.every(v=>typeof v==='string')&&new Set(a).size===a.length
@@ -218,7 +255,7 @@ function validPerfil(p:any){
     !!perfilItem('molduras',p.moldura)&&!!perfilItem('titulos',p.titulo)&&(p.estilo===''||!!perfilItem('estilos',p.estilo))&&
     typeof p.descricao==='string'&&[...p.descricao].length<=PERFIL_LIMITES.descricao&&
     textos(p.destaques)&&p.destaques.length<=PERFIL_LIMITES.destaques&&p.destaques.every(id=>!!perfilItem('conquistas',id))&&
-    textos(p.desbloqueios)&&!!p.privado&&PERFIL_FAIXAS.includes(p.privado.faixa)&&Object.keys(p.privado).length===1&&
+    (p.marcos===undefined||validMarcos(p.marcos))&&textos(p.desbloqueios)&&!!p.privado&&PERFIL_FAIXAS.includes(p.privado.faixa)&&Object.keys(p.privado).length===1&&
     (p.social===undefined||validPerfilSocial(p.social))
 }
 // Registro ilegível: aproveita campo a campo o que ainda faz sentido; o resto volta ao padrão.
@@ -228,7 +265,7 @@ function perfilRepair(p:any,spare:any){
   for(const k of Object.keys(b)){
     const t:any=structuredClone(b)
     if(k==='brasao'){for(const c of Object.keys(BRASAO_CAMPOS))if(perfilItem(BRASAO_CAMPOS[c],x.brasao?.[c]))b.brasao[c]=x.brasao[c];continue}
-    if(k==='registrado')continue
+    if(k==='registrado'||k==='marcos'&&x.marcos===undefined)continue
     t[k]=x[k];if(validPerfil(t))b[k]=x[k]
   }
   b.registrado=x.registrado===true&&!!b.nome
@@ -358,6 +395,22 @@ const influenciaDe=(curtidas:number,capitulos:number,conquistas:number,titulos:n
   const r=RULES.social.influencia
   return curtidas*r.curtida+capitulos*r.capitulo+conquistas*r.conquista+titulos*r.titulo
 }
+// As parcelas somam exatamente o poder do governador.
+function perfilPoder(b:any){const cidade=sum(b.levels)*100,saber=sum(b.tech)*70;return {militar:Math.max(0,power(b)-cidade-saber),tecnologico:saber,cidade}}
+function perfilRecordes(b:any){
+  const l:any[]=[],m=Object.entries(b.caca?.melhor||{}).filter(([e]:any)=>cacaEspecie(e)&&!cacaEspecie(e).encontro).sort((x:any,y:any)=>y[1]-x[1])[0]
+  if(m)l.push({texto:'Maior criatura vencida',valor:cacaNome(m[0])+' nível '+m[1]})
+  const chefe=Object.entries(b.caca?.dano||{}).sort((x:any,y:any)=>y[1]-x[1])[0]
+  if(chefe&&(chefe[1] as number)>0&&cacaEspecie(chefe[0]))l.push({texto:'Dano somado a um chefe',valor:cacaNome(chefe[0])+' · '+(chefe[1] as number).toLocaleString('pt-BR')})
+  if(b.strategy?.best)l.push({texto:'Maior desafio de campanha',valor:'Nível '+b.strategy.best})
+  return l
+}
+// Árvore da Academia em que o reino mais investiu, na proporção do que cada uma comporta. Só aparece com estudo de verdade.
+function perfilEspecializacao(b:any){
+  if(sum(b.tech)<10)return null
+  const l=RESEARCH_BRANCHES.map(([nome,ids],i)=>({i,nome,parte:ids.reduce((n,k)=>n+b.tech[k],0)/ids.reduce((n,k)=>n+ACADEMIA[k].maximo,0)})).sort((x,y)=>y.parte-x.parte)
+  return l[0].parte-l[1].parte<.04?{nome:'Equilibrada',arvore:-1}:{nome:l[0].nome,arvore:l[0].i}
+}
 // Relatórios de derrota do próprio correio (só os recentes ficam guardados).
 const RELATOS_DERROTA=['Derrota','Ataque repelido','Ataque conjunto repelido','Ataque ao ponto repelido','Investida repelida','Cidade saqueada','Cidade vencida']
 const derrotasDe=(b:any)=>b.mail.filter((m:any)=>RELATOS_DERROTA.includes(m.title)&&(m.title!=='Cidade vencida'||m.defending)).length
@@ -383,10 +436,14 @@ function perfilPublico(w:any,b:any,ver:any={}){
     poder:power(b),posicao:rankTable(w,'poder').findIndex((r:any)=>r.i===indice)+1,curtidas,
     influencia:influenciaDe(curtidas,b.story?.capitulos.length||0,conquistas.length,titulos),
     vip:b.vip?vipView(b).nivel:0,alianca,
+    especializacao:p?perfilEspecializacao(b):null,
     provincia:ve('provincia')?PROVINCIAS[provinciaDe(b.base)].nome:null,
     ingresso:ve('ingresso')?ver.ingresso||w.start:null,
     presenca:ve('atividade')?ver.atividade||null:null,
     conquistas:ve('conquistas')?conquistas:null,
+    // Só contadores e recordes que o motor guarda de verdade; o que nunca foi contado não aparece como zero inventado.
+    numeros:ve('numeros')?{...perfilPoder(b),pesquisas:sum(b.tech),coletado:b.stats?.coleta||0,treinados:b.stats?.treino||0,curados:b.stats?.cura||0,obras:b.stats?.obras||0,batalhas:b.stats?.vitorias||0,defesas:b.stats?.defesas||0,recordes:perfilRecordes(b)}:null,
+    marcos:ve('marcos')&&p?Object.entries(p.marcos||{}).map(([id,t]:any)=>({id,t})).sort((x,y)=>y.t-x.t).slice(0,12):null,
     militar:ve('militar')?{vitorias:b.region.wins,derrotas:derrotasDe(b),cacadas:cacaTotal(b),chefes}:null,
     trofeus:ve('trofeus')?Object.entries(abates).filter(([e,n]:any)=>n>0&&cacaEspecie(e)).map(([e,n]:any)=>({e,n,nivel:b.caca.melhor?.[e]||0})):null,
     eventos:ve('eventos')?{coroas:temporadas.filter((h:any)=>h.winner===indice).length,participacoes:temporadas.filter((h:any)=>h.entries.includes(indice)).length}:null}

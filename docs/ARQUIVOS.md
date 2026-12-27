@@ -12,7 +12,8 @@ Nada foi excluído. "Obsoleto" é indicação para uma limpeza futura, com aprov
 | Testes | `*-test.{js,cjs,py}` (exceto os da lista abaixo), `e2e.py`, `inicio-test.py` (início do jogo por toques reais), `polimento-test.py` (agrupamento, indicadores, arraste, saves e interrupção), `cacadas-ui-test.py` (vigor, caçada, chefe e os 40 castelos), `reino-test.py` (mover, coleta e disputa, requisitos, sons, etapas, treino grátis, agenda e troca), `referencias-test.cjs` (nenhuma tela lê número de regra que não existe), `ui-audit.py`, `assets-audit.py`, `ferramentas/`, `lab/` |
 
 ## Fontes de arte e som (não entram no jogo; guardar)
-- `assets/unidades/*.py` e `assets/criaturas/{rig,esqueletos,montar}.py` geram as folhas de `frames/` (0.68.0); exigem `requirements-arte.txt`. `ferramentas/arte-vip.py` e `ferramentas/icone-chat.py`: emblemas e medalhão do chat.
+- `assets/unidades/*.py` e `assets/criaturas/{rig,esqueletos,montar}.py` geram as folhas de `frames/` (0.68.0); exigem `requirements-arte.txt`. `ferramentas/arte-vip.py` e `ferramentas/icone-chat.py`: emblemas e medalhão do chat. `ferramentas/arte-academia.py` (0.69.0): os 33 emblemas novos da Academia. `assets/covis/fogueiras.py` (0.69.0) tirou a chama solta
+  da pintura dos acampamentos; já foi aplicado, não rodar de novo sobre as imagens prontas.
 - `assets/cacadas/frames` e `assets/castelo/frames` entram no pacote. `ferramentas/arte-cacadas.py` e `ferramentas/icones-cacadas.py` refazem os primeiros a partir do pacote de arte recebido na 0.67.0 (fora do
   repositório); as peças do castelo foram separadas à mão a partir das 40 pinturas e não têm roteiro de refação versionado.
 - `assets/sons/{montar.py,catalogo.json,fontes}`: originais com licença conferida e a mistura. `assets/cidade/etapas*.py` e `assets/fortaleza/ruina.py`: etapas da reconstrução.

@@ -1,8 +1,8 @@
 // Offline scenery planner. Uses the exact existing logical tile map and its
 // projected geometry. Nothing in this plan changes a saved target or route.
 const fs=require('node:fs'),{execFileSync}=require('node:child_process')
-const c=Function(fs.readFileSync('core.js','utf8')+'\nreturn {size,tile,project,inverse,capital,imperialBounds,capitalDistrict,terrainHash,home,first,seats,hash,provinciaDe,PROVINCIAS,MARCOS,mapaDesloca}')()
-const {size,tile,project,inverse,capital,imperialBounds,capitalDistrict,terrainHash,home,seats,hash,provinciaDe,PROVINCIAS,MARCOS,mapaDesloca}=c
+const c=Function(fs.readFileSync('core.js','utf8')+'\nreturn {size,tile,project,inverse,capital,imperialBounds,capitalDistrict,terrainHash,home,first,seats,hash,provinciaDe,PROVINCIAS,MARCOS}')()
+const {size,tile,project,inverse,capital,imperialBounds,capitalDistrict,terrainHash,home,seats,hash,provinciaDe,PROVINCIAS,MARCOS}=c
 const meta=JSON.parse(fs.readFileSync('assets/geografia/01-Paisagens.json'))
 const specs={
  hill_rock:[215,.58,1],hill_double:[228,.48,1],
@@ -72,8 +72,9 @@ function noise(x,y,s,salt){
  const h=(x,y)=>hash(x,y,salt)/4294967295
  return (h(i,j)*(1-t)+h(i+1,j)*t)*(1-r)+(h(i,j+1)*(1-t)+h(i+1,j+1)*t)*r
 }
-// O ruído usa a origem do mapa antigo (a paisagem conhecida anda junto com as cidades) e cada província inclina relevo e mata a seu favor.
-const D=mapaDesloca,daqui=(x,y)=>PROVINCIAS[provinciaDe([Math.max(0,Math.min(size-1,x)),Math.max(0,Math.min(size-1,y))])]
+// O ruído é contado a partir da capital, que ficava na casa 256 quando a paisagem foi desenhada: mudar o lado do reino não muda o que se vê
+// em volta das cidades. Cada província inclina relevo e mata a seu favor.
+const D=capital[0]-256,D18=(D%18+18)%18-18,daqui=(x,y)=>PROVINCIAS[provinciaDe([Math.max(0,Math.min(size-1,x)),Math.max(0,Math.min(size-1,y))])]
 const height=(x,y)=>noise(x-D,y-D,85,511)*.57+noise(x-D,y-D,26,1103)*.28+noise(x-D,y-D,9,883)*.15+daqui(x,y).relevo
 const wet=(x,y)=>noise(x-D,y-D,64,811)*.65+noise(x-D,y-D,17,1401)*.35+daqui(x,y).mata
 // Search a whole region deterministically for large ranges; prefer mountains
@@ -105,7 +106,7 @@ landmark(capital,-1700,-600,[['lake_alpine',1],['wetland_stream',1],['forest_gro
 landmark(capital,1700,200,[['forest_grove',1.2],['hill_rock',1]],10)
 landmark(home,-650,-550,[['mountain_middle',1],['mountain_middle',.8],['hill_rock',1]],9)
 landmark(home,650,450,[['lake_alpine',1],['forest_grove',1]],9)
-for(let x=D%18-18;x<size;x+=18)for(let y=D%18-18;y<size;y+=18){
+for(let x=D18;x<size;x+=18)for(let y=D18;y<size;y+=18){
  const h=height(x+9,y+9),hsh=terrainHash(x,y)
  if(h>.35||hsh%4===0){
    const al=h>.52?'mountain_alpine':'mountain_massif'

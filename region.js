@@ -64,7 +64,7 @@ function defense(){
   ([...invasionList(),...ataquesAosPontos(s)].map(({b,j,ponto})=>beaconThreatCard(b,j,ponto)).join('')||'<p>Nenhuma ameaça detectada neste momento.</p>')+
   '<p>Tropas de defesa · '+fmt(s.army,units)+'</p>'+supportText()+
   '<p>Proteção · '+reserve(s).toLocaleString('pt-BR')+' de cada recurso</p>'+
-  btn('Muro · '+hpWall(s)+' / '+100*s.levels[12],'buildingUI(12)')+
+  btn('Muro · '+hpWall(s)+' / '+wallMax(s),'buildingUI(12)')+
   btn('Evoluir Farol · '+s.levels[13],'buildingUI(13)')+
   btn('Pedir reforços','alliance()')+btn('Escudos da Paz',"bag();setInventoryTab('Proteção')")
  ])
@@ -230,7 +230,7 @@ function dispatchUI(action,p=selected) {
         raid && intel ? intel.guard : tile(p).k === 5 ? fortGuard(s, p) : challengeGuard(p,challenge),
         attackSkill(s, { q: officer }),
         raid && intel ? Math.ceil((intel.fort || 0) / 40) : tile(p).k === 5 ? 5 : 0,
-        raid&&intel?.intel?intel.intel.defense||0:0,formation,raid&&intel?.intel?intel.intel.formation:0,combatKit(s),raid&&intel?.intel?.tiers||BASE_TIERS,raid&&intel?.intel?.traps||0
+        raid&&intel?.intel?intel.intel.defense||0:0,formation,raid&&intel?.intel?intel.intel.formation:0,combatKit(s),raid&&intel?.intel?.tiers||BASE_TIERS,raid&&intel?.intel?.traps||0,raid&&intel?.intel?.armadilha||1
       ),
       risk =
         action === 'capital'
@@ -359,7 +359,7 @@ function ranks(mode = 'poder') {
       (aliancas?'Soma do poder dos membros.':info.desc)+'</small></div>'
     const rows=aliancas
       ?allianceRanking(s,power).map((a,j)=>'<div class="court-rank"><b>'+(j+1)+'</b><span>'+esc(a.name)+' ['+esc(a.tag)+'] · '+a.members+' membros</span><strong>'+a.power.toLocaleString('pt-BR')+'</strong></div>').join('')
-      :rankTable(s,mode).map(({b,value},j)=>btn('<span class="rank-position">'+(j+1)+'</span>'+portrait(governorArt(b),'governor-thumb')+brasaoImg(brasaoDe(s,b),'rank-brasao',72,true)+'<span class="list-text"><span class="list-title">'+esc(lordOf(b))+'</span><small>'+esc(b.region.clan<0?'Independente':allianceName(s,b.region.clan))+' · Nv. '+lordLevel(b)+' · Castelo '+b.levels[0]+'</small></span><b class="rank-score">'+value.toLocaleString('pt-BR')+'</b>','target(['+b.base+'])','menu-list ranking-entry')).join('')
+      :rankTable(s,mode).map(({b,value},j)=>btn('<span class="rank-position">'+(j+1)+'</span>'+avatarHtml(avatarDe(b),'governor-thumb')+brasaoImg(brasaoDe(s,b),'rank-brasao',72,true)+'<span class="list-text"><span class="list-title">'+esc(lordOf(b))+'</span><small>'+esc(b.region.clan<0?'Independente':allianceName(s,b.region.clan))+' · Nv. '+lordLevel(b)+' · Castelo '+b.levels[0]+'</small></span><b class="rank-score">'+value.toLocaleString('pt-BR')+'</b>','target(['+b.base+'])','menu-list ranking-entry')).join('')
     return ['Classificação',picker+(aliancas?'':'<small>Toque em uma cidade para abrir as ações.</small>')+rows]
   })
 }
@@ -388,13 +388,13 @@ function relatorioPartes(m,defendendo){
 function combatInfo(m) {
   if (m.alvo) return cacaRelatorio(m)
   if (m.ponto) return pontoRelatorio(m)
-  if (m.sighted) return ['Espião avistado', menuBanner(governorArt(m.p), (m.who||lord(m.p,s)), 'Coordenadas · ' + m.p) + '<small>' + clock(m.t) + '</small><p>Sua Torre de vigia percebeu um batedor deste reino. Um ataque pode vir em seguida.</p>']
+  if (m.sighted) return ['Espião avistado', menuBanner(avatarDe(m.p), (m.who||lord(m.p,s)), 'Coordenadas · ' + m.p) + '<small>' + clock(m.t) + '</small><p>Sua Torre de vigia percebeu um batedor deste reino. Um ataque pode vir em seguida.</p>']
   let side = m.defending,
     scout = m.action === 'scout',
     b = m.battle
   return [
     m.title,
-    relatorioPartes(m,side)+menuBanner(side?governorArt(m.p):marchArt(m),side?'Invasor · '+(m.who||lord(m.p,s)):esc(m.q)+' · '+tile(m.p).name,'Coordenadas · '+m.p)+'<small>' +
+    relatorioPartes(m,side)+menuBanner(side?avatarDe(m.p):marchArt(m),side?'Invasor · '+(m.who||lord(m.p,s)):esc(m.q)+' · '+tile(m.p).name,'Coordenadas · '+m.p)+'<small>' +
       clock(m.t) +
       (side ? '' : m.kind === 'hold' ? (m.action==='rally'?' · Reunião até ':' · Defesa até ') + clock(m.end) : ' · Retorno ' + clock(m.end)) +
       '</small>' +
@@ -483,7 +483,7 @@ function cupBoard(){
   const max=Math.max(1,...scores.map(o=>o.ms)),rank=scores.findIndex(o=>o.i===0)
   return '<h3>Classificação da disputa · '+scores.length+'</h3>'+
     (rank>=0?'<small>Você: '+(rank+1)+'º de '+scores.length+'</small>':'')+
-    (scores.length?scores.map((o,i)=>'<div class="court-rank imperial-ranking"><b>'+(i+1)+'</b>'+portrait(governorArt(governors(s)[o.i]),'court-mini')+
+    (scores.length?scores.map((o,i)=>'<div class="court-rank imperial-ranking"><b>'+(i+1)+'</b>'+avatarHtml(avatarDe(governors(s)[o.i]),'court-mini')+
       '<div><span>'+esc(royalName(o.i))+(o.i===0?' · Você':'')+(o.i===c.owner?' · No trono':'')+'</span><div class="imperial-bar"><i style="width:'+Math.round(o.ms/max*100)+'%"></i></div></div><strong>'+duration(o.ms)+'</strong></div>').join(''):'<p>Nenhum governador inscrito.</p>')
 }
 function imperialEvent(e){
@@ -496,7 +496,7 @@ function imperialEvent(e){
 function imperialHistoryUI(){
   const h=s.imperialHistory
   return '<div class="royal-section"><h3>Histórico de Valedouro</h3><p>Resultados das últimas temporadas concluídas. A coroa permanece até uma nova conquista.</p></div>'+
-    (h.length?h.map(r=>'<article class="royal-role"><div class="royal-role-main">'+portrait(r.winner<0?'item_royal':governorArt(governors(s)[r.winner]),'court-portrait')+
+    (h.length?h.map(r=>'<article class="royal-role"><div class="royal-role-main">'+(r.winner<0?portrait('item_royal','court-portrait'):avatarHtml(avatarDe(governors(s)[r.winner]),'court-portrait'))+
     '<div><small>Temporada '+(Math.floor((r.start-s.start)/cycle)+1)+' · '+new Date(r.start).toLocaleDateString('pt-BR')+'</small><strong>'+esc(r.winner<0?'Sem vencedor':royalName(r.winner))+'</strong><span>'+r.entries.length+' inscritos'+(r.winner>=0?' · '+duration(r.totals[r.winner])+' de domínio':'')+'</span></div></div>'+
     (r.entries.length?'<div class="imperial-history-ranks">'+r.entries.map(i=>({i,ms:r.totals[i]})).sort((a,b)=>b.ms-a.ms).slice(0,3).map((o,i)=>'<div class="imperial-event"><b>'+(i+1)+'º</b><span>'+esc(royalName(o.i))+'</span><strong>'+duration(o.ms)+'</strong></div>').join('')+'</div>':'')+'</article>').join(''):'<p class="royal-section">Os primeiros registros surgirão quando a guerra do trono terminar.</p>')
 }
@@ -547,7 +547,7 @@ function capitalUI(initialTab='court') {
         choices.map(n=>'<option value="'+n+'">'+esc(royalName(n))+' · '+s.court.influence[n].toLocaleString('pt-BR')+'</option>').join('')+'</select>'+
         btn('Nomear','appointRoyal('+i+')')+(id>=0?btn('Liberar',"cmd('royalAppoint',{i:"+i+",n:-1})"):'')+'</div>':''
       return '<article class="royal-role '+(i===0?'royal-sovereign':'')+'"><div class="royal-role-main">'+
-        portrait(id>=0?governorArt(governors(s)[id]):'item_royal','court-portrait')+
+        (id>=0?avatarHtml(avatarDe(governors(s)[id]),'court-portrait'):portrait('item_royal','court-portrait'))+
         '<div><small>'+esc(role.name)+'</small><strong>'+esc(royalName(id))+(me?' · Você':'')+'</strong><span>'+esc(role.bonus)+'</span></div></div>'+control+'</article>'
     }).join('')
     const ranking=king<0?governors(s).map((b,i)=>({i,pts:royalInfluence(b)})).sort((a,b)=>b.pts-a.pts||a.i-b.i):courtRank(s).map(i=>({i,pts:s.court.influence[i]}))
@@ -555,7 +555,7 @@ function capitalUI(initialTab='court') {
       (king<0?'O campeão da capital será coroado. Os seis governadores mais influentes receberão automaticamente um cargo.':active?'Bônus e nomeações suspensos durante a guerra do trono.':'Os cargos duram até a próxima coroação. O rei pode nomear o ministro de viagens e os demais ministros; o ministro de viagens pode nomear os outros ministros.')+
       '</p>'+(s.royalRole>=0?'<b>Seu cargo: '+royalRoles[s.royalRole].name+'</b>':'')+'</div>'+roles+
       '<h3>'+(king<0?'Influência atual':'Influência na coroação')+'</h3><small>Poder + 100 por vitória + 250 por forte + 2 por segundo de domínio. Nomeações entre os 8 candidatos de maior influência, excluindo o rei.</small>'+
-      ranking.slice(0,9).map((o,i)=>'<div class="court-rank"><b>'+(i+1)+'</b>'+portrait(governorArt(governors(s)[o.i]),'court-mini')+'<span>'+esc(royalName(o.i))+'</span><strong>'+o.pts.toLocaleString('pt-BR')+'</strong></div>').join('')]
+      ranking.slice(0,9).map((o,i)=>'<div class="court-rank"><b>'+(i+1)+'</b>'+avatarHtml(avatarDe(governors(s)[o.i]),'court-mini')+'<span>'+esc(royalName(o.i))+'</span><strong>'+o.pts.toLocaleString('pt-BR')+'</strong></div>').join('')]
   })
 }
 

@@ -16,14 +16,18 @@ function menuTheme(title,html) {
   if (/Embaixada|Territórios|Capital|Classificação|Fronteiras|Mapa/.test(title)) return ['nature','medal_map']
   if (/Armazém|Recursos|Planejamento econômico/.test(title)) return ['nature','hud_wood']
   if (/Jornada|Eventos/.test(title)) return ['gold','medal_event']
-  if (/Perfil do governante|Nome, rosto|Reino de teste|Ajustes|Evolução do governante|Faixa de idade/.test(title)) return ['gold',governorArt(s)]
+  if (/Perfil do governante/.test(title)) return ['gold','medal_crown']   // o retrato, com foto e moldura, já é a primeira coisa da ficha
+  if (/Marchas ativas|Acelerar marcha|Reforçar ataque|Marcha concluída|O que você quer ver/.test(title)) return ['military','medal_army']
+  if (/Busca/.test(title)) return ['gold','medal_vigiar']
+  if (/Foto do perfil/.test(title)) return ['gold','moldura_ouro']
+  if (/Nome, rosto|Reino de teste|Ajustes|Evolução do governante|Faixa de idade/.test(title)) return ['gold',governorArt(s)]
   if (/Brasão|Aparência do perfil|Estilo de governo/.test(title)) return ['gold','moldura_ouro']
   if (/Proteção/.test(title)) return ['nature','item_shield8']
   if (/ajuda|Livro do reinado/i.test(title)) return ['gold','medal_book']
   return ['blue',null]
 }
 function menuBanner(id,title,description) {
-  return '<div class="menu-banner">'+portrait(id,'banner-art')+'<div><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></div></div>'
+  return '<div class="menu-banner">'+(typeof id==='object'?avatarHtml(id,'banner-avatar'):portrait(id,'banner-art'))+'<div><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></div></div>'
 }
 function listAction(id,title,detail,action,css=''){
   const art=navArt(action,id)

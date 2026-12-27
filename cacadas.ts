@@ -25,9 +25,70 @@ function cacaAperto(p:number[],raio:number,limite=0){
 }
 const cacaPertoDeCidade=(w:any,p:number[],folga=CACA.folgaCidade)=>governors(w).some((b:any)=>Math.abs(b.base[0]-p[0])<=folga&&Math.abs(b.base[1]-p[1])<=folga)
 const cacaDesloc=(cx:number,cy:number)=>mix(cx,cy,9)%CACA.cicloMs
-function cacaNivelLocal(p:number[],h:number){
-  const [i,dentro]=regiaoFaixa(p),[lo,hi]=CACA.regioes[i]
-  return lo+Math.min(hi-lo,Math.floor((hi-lo+1)*(.3*dentro+.7*((h%1000)/1000)**CACA.tendencia)))
+// ---------- que nível nasce onde ----------
+const LOCAL=CACA.local
+// Efetivo de referência de um nível, em soldados de infantaria.
+const cacaForca=(n:number)=>Math.max(3+2*n,CACA.forca[0]*n**CACA.forca[1])*(1+CACA.cauda[1]*Math.max(0,n-CACA.cauda[0]))
+const CACA_FORCAS=Array.from({length:MAX_LEVEL},(_,i)=>cacaForca(i+1))
+// Nível cuja tropa chega mais perto da força pedida.
+function cacaNivelDe(forca:number){
+  let n=1
+  while(n<MAX_LEVEL&&CACA_FORCAS[n]*CACA_FORCAS[n-1]<forca*forca)n++
+  return n
+}
+// Força da maior marcha que este governante consegue pôr na estrada: quantidade, classe, degrau, especialização, maestria e ataque.
+// Conta a tropa em casa, fora e ferida: esvaziar o quartel não muda o vizinho.
+function forcaDeMarcha(b:any){
+  const kit=combatKit(b),tropa=militaryLedger(b).map((x:any)=>x.home+x.away+x.hurt),total=sum(tropa);if(!total)return 0
+  const ataque=1+attackSkill(b),cabe=Math.min(total,marchSize(b))
+  return tropa.reduce((n:number,v:number,u:number)=>n+v*CACA.pesoClasse[u]*Math.sqrt(kitPower(kit,u,0)*ataque*kitPower(kit,u,2)*(10+stats[u][1]*kitPower(kit,u,1))/(10+stats[u][1])),0)/total*cabe
+}
+// Patamar militar: um número inteiro por cidade, que é o que o reino inteiro percebe dela. Nunca abaixo do que o castelo sugere.
+const patamarForca=(n:number)=>CACA.forca[0]*n**CACA.forca[1]
+const patamarDe=(b:any)=>Math.min(LOCAL.patamarMaximo,Math.max(1,Math.round((forcaDeMarcha(b)/CACA.forca[0])**(1/CACA.forca[1])),Math.round(b.levels[0]*LOCAL.pisoCastelo)))
+// Retrato do reino num instante: posição, patamar, castelo, desde quando vale e se é gente (1) ou IA (0), na ordem dos governantes. Quem encolhe desce devagar.
+function retratoReino(w:any,t=w.t){
+  const c=w.cacadas??={},l=c.retratos??=[],antes=l.at(-1)?.l
+  const atual=governors(w).map((b:any,i:number)=>{
+    const n=patamarDe({...b,t}),v=antes?.[i]
+    const gente=+(i===0||!!b.human),fica=(patamar:number,desde:number)=>[b.base[0],b.base[1],patamar,b.levels[0],desde,gente]
+    return !v||n>=v[2]?fica(n,t):t-v[4]>=LOCAL.memoriaMs?fica(v[2]-1,t):fica(v[2],v[4])
+  })
+  if(l.length&&l.at(-1).t===t)l[l.length-1]={t,l:atual};else l.push({t,l:atual})
+  // Fica o que ainda explica criatura viva: a mais velha nasceu há um ciclo inteiro.
+  while(l.length>1&&l[1].t<=t-CACA.cicloMs)l.shift()
+}
+// Numa ausência longa os retratos espaçam como os turnos dos rivais (RULES.mundo.recuperacao).
+const retratoProximo=(w:any)=>{const u=w.cacadas?.retratos?.at(-1);if(!u)return w.t;const passo=Math.max(LOCAL.retratoMs,catchUpStep(u.t-(presentAt||u.t)));return (Math.floor(u.t/passo)+1)*passo}
+// O retrato que valia quando a criatura nasceu.
+function retratoEm(w:any,t:number){
+  const l=w.cacadas?.retratos;if(!l?.length)return null
+  let r=l[0];for(const x of l)if(x.t<=t)r=x
+  return r
+}
+const cacaQual=(partes:number[],h:number)=>{let x=h%100;for(let i=0;i<partes.length;i++){x-=partes[i];if(x<0)return i}return partes.length-1}
+// Nível e espécie de quem nasce em `p`: o peso de cada cidade cai com a distância e uma parte dos bandos não segue ninguém.
+function cacaPorte(p:number[],vaga:number,x:number,retrato:any){
+  const invasao=vaga===CACA.vagas,ids=invasao?CACA_COVIS:CACA_COMUNS,[perto,alcance]=LOCAL.raio,h=(n:number)=>mix(x,n)
+  let viz:number[][]=[],menor=Infinity
+  for(const c of retrato?.l||[]){const d=Math.hypot(c[0]-p[0],c[1]-p[1]);if(d<alcance){viz.push([d,c[2],c[3],c[5]]);if(d<menor)menor=d}}
+  if(viz.length&&h(1)%1000>=1000*LOCAL.soltas*(menor/alcance)**2){
+    const gente=viz.filter(v=>v[3]),ia=viz.filter(v=>!v[3])
+    if(gente.length&&ia.length)viz=h(8)%100<LOCAL.parteIA?ia:gente
+    const pesos=viz.map(([d])=>Math.max(1,Math.round(1000*(1-d/alcance)**2)));let s=h(2)%sum(pesos),i=0
+    while(s>=pesos[i])s-=pesos[i++]
+    const [,patamar,castelo]=viz[i],faixa=cacaQual(vaga===0&&menor<=perto?LOCAL.partes.garantida:LOCAL.partes.comum,h(3)),[lo,hi]=LOCAL.dificuldade[faixa]
+    // Só as perigosas passam do nível que o castelo pode atacar.
+    const teto=faixa>2?Infinity:cacaForca(Math.max(CACA.castelo,castelo)+CACA.nivelAcima),alvo=Math.min(teto,patamarForca(patamar)*(lo+(hi-lo)*(h(4)%1000)/1000))
+    // Espécies cujo nível, com o porte de cada uma, dá essa força. As fáceis e adequadas respeitam o castelo que a espécie pede.
+    const l=ids.map(e=>{const f=cacaEspecie(e),n=cacaNivelDe(alvo/f.vulto);return {e,n,f,fora:Math.max(0,f.niveis[0]-n,n-f.niveis[1])}}),cabe=(y:any)=>faixa>1||y.f.castelo<=Math.max(CACA.castelo,castelo)
+    const bons=l.filter(y=>!y.fora&&cabe(y)),escolha=bons.length?bons:[l.filter(cabe).sort((a,b)=>a.fora-b.fora)[0]||l[0]]
+    let k=h(5)%escolha.reduce((t,y)=>t+y.f.peso,0),j=0
+    while(k>=escolha[j].f.peso)k-=escolha[j++].f.peso
+    const y=escolha[j];return {e:y.e,n:Math.max(y.f.niveis[0],Math.min(y.f.niveis[1],y.n))}
+  }
+  const [lo,hi,curva]=LOCAL.livre,n=lo+Math.min(hi-lo,Math.floor((hi-lo+1)*((h(6)%1000)/1000)**curva))
+  return {e:cacaSorte(ids,n,h(7))!,n}
 }
 // Espécie que pode ter esse nível, pelo peso de cada uma.
 function cacaSorte(ids:string[],n:number,h:number){
@@ -37,9 +98,10 @@ function cacaSorte(ids:string[],n:number,h:number){
   for(const e of l){x-=cacaEspecie(e).peso;if(x<0)return e}
   return l[0]
 }
-// Nascimento de uma vaga: conta pura, lembrada para não refazer a mesma busca a cada quadro da tela.
+// Casa de uma vaga: conta pura, lembrada para não refazer a mesma busca a cada quadro da tela.
 const cacaMemo=new Map<string,any>()
-function cacaNasce(cx:number,cy:number,vaga:number,epoca:number,g:number){
+const cacaPortes=new WeakMap<object,Map<string,any>>()
+function cacaCasa(cx:number,cy:number,vaga:number,epoca:number,g:number){
   const k=cx+'.'+cy+'.'+vaga+'.'+epoca+'.'+g
   let r=cacaMemo.get(k)
   if(r!==undefined)return r
@@ -48,12 +110,18 @@ function cacaNasce(cx:number,cy:number,vaga:number,epoca:number,g:number){
   const faixa=(vaga+mix(cx,cy))%4,lado=CACA.celula
   for(let t=0;t<36&&!r;t++){
     const h=mix(cx,cy,vaga,epoca,g,t),p=[cx*lado+faixa*(lado/4)+h%(lado/4),cy*lado+(h>>>7)%lado]
-    if(!cacaTerreno(p))continue
-    const invasao=vaga===CACA.vagas,x=mix(h,p[0],p[1]),n=invasao?4+x%Math.max(1,regiaoFaixa(p)[0]?37:29):cacaNivelLocal(p,x),e=cacaSorte(invasao?CACA_COVIS:CACA_COMUNS,n,x>>>11)
-    if(e)r={e,n,p}
+    if(cacaTerreno(p))r={k,p,x:mix(h,p[0],p[1])}
   }
   if(cacaMemo.size>24000)cacaMemo.clear()
   cacaMemo.set(k,r)
+  return r
+}
+const RETRATO_VAZIO={t:0,l:[] as number[][]}
+function cacaNasce(w:any,cx:number,cy:number,vaga:number,epoca:number,g:number,quando:number){
+  const c=cacaCasa(cx,cy,vaga,epoca,g);if(!c)return null
+  const retrato=retratoEm(w,quando)||RETRATO_VAZIO
+  let m=cacaPortes.get(retrato.l);if(!m)cacaPortes.set(retrato.l,m=new Map())
+  let r=m.get(c.k);if(!r)m.set(c.k,r={p:c.p,...cacaPorte(c.p,vaga,c.x,retrato)})
   return r
 }
 // Invasão orc: janela semanal. Fora dela não há covis no mapa.
@@ -62,14 +130,15 @@ function invasaoInfo(t:number){
   return {semana,inicio:ini,fim,ativa:t>=ini&&t<fim,proxima:t<ini?ini:ini+7*day}
 }
 function cacaVaga(w:any,cx:number,cy:number,vaga:number,t:number):Alvo|null{
-  let epoca:number,fim:number
+  let epoca:number,fim:number,nasce:number
   if(vaga===CACA.vagas){
     const v=invasaoInfo(t);if(!v.ativa)return null
-    const c=Math.floor((t-v.inicio)/CACA.invasao.cicloMs);epoca=v.semana*100+c;fim=Math.min(v.fim,v.inicio+(c+1)*CACA.invasao.cicloMs)
-  }else{const d=cacaDesloc(cx,cy);epoca=Math.floor((t+d)/CACA.cicloMs);fim=(epoca+1)*CACA.cicloMs-d}
+    const c=Math.floor((t-v.inicio)/CACA.invasao.cicloMs);epoca=v.semana*100+c;nasce=v.inicio+c*CACA.invasao.cicloMs;fim=Math.min(v.fim,nasce+CACA.invasao.cicloMs)
+  }else{const d=cacaDesloc(cx,cy);epoca=Math.floor((t+d)/CACA.cicloMs);nasce=epoca*CACA.cicloMs-d;fim=nasce+CACA.cicloMs}
   const chave=cx+'.'+cy+'.'+vaga,rec=w.cacadas?.vagas?.[chave],vale=rec&&rec.e===epoca
   if(vale&&rec.ate>t)return null
-  const g=vale?rec.g:0,b=cacaNasce(cx,cy,vaga,epoca,g)
+  // Quem ocupa uma vaga reaberta nasceu quando ela reabriu.
+  const g=vale?rec.g:0,b=cacaNasce(w,cx,cy,vaga,epoca,g,vale?Math.max(nasce,rec.ate):nasce)
   if(!b||cacaPertoDeCidade(w,b.p)||(w.cacadas?.chefes||[]).some((c:any)=>Math.abs(c.p[0]-b.p[0])<=2&&Math.abs(c.p[1]-b.p[1])<=2))return null
   return {id:chave+':'+epoca+':'+g,e:b.e,n:b.n,p:b.p,chave,epoca,g,fim,...(vale&&rec.v?{v:rec.v}:{})}
 }
@@ -90,21 +159,7 @@ function monstrosEntre(w:any,x0:number,y0:number,x1:number,y1:number,t=w.t):Alvo
   return out
 }
 const monstrosPerto=(w:any,p:number[],raio:number,t=w.t)=>monstrosEntre(w,p[0]-raio,p[1]-raio,p[0]+raio,p[1]+raio,t).filter(m=>distance(m.p,p)<=raio)
-// Busca do painel: espécie, faixa de nível, dificuldade e ordem.
-function cacaBusca(w:any,s:any,{especie='',de=1,ate=MAX_LEVEL,dificuldade=-1,ordem='distancia',limite=12}:any={}){
-  let l=monstrosPerto(w,s.base,CACA.raioBusca,s.t).filter(m=>(!especie||m.e===especie)&&m.n>=de&&m.n<=ate).map(m=>({...m,d:distance(m.p,s.base)}))
-  l.sort((a,b)=>ordem==='nivel'?b.n-a.n||a.d-b.d:a.d-b.d||a.n-b.n)
-  if(dificuldade>=0||ordem==='dificuldade'){
-    let x:any[]=l.slice(0,60).map(m=>{const e=cacaEscala(w,s,m);return {...m,dificuldade:cacaBloqueio(s,m)?4:e?e.dificuldade:4}})
-    if(dificuldade>=0)x=x.filter(m=>m.dificuldade===dificuldade)
-    if(ordem==='dificuldade')x.sort((a,b)=>a.dificuldade-b.dificuldade||a.d-b.d)
-    l=x
-  }
-  return l.slice(0,limite)
-}
-
 // ---------- força, vida e batalha ----------
-const cacaForca=(n:number)=>CACA.forca[0]*n**CACA.forca[1]
 const cacaMonta=(tropa:readonly number[],total:number)=>tropa.map((f,i)=>f?Math.max(1,Math.round(total*f/CACA.pesoClasse[i])):0)
 const cacaTropa=(e:string,n:number)=>{const f=cacaEspecie(e);return cacaMonta(f.fases?f.fases[0].tropa:f.tropa,cacaForca(n)*f.vulto)}
 // Postura do bando: cavalaria investe, infantaria fecha escudos.
@@ -132,7 +187,7 @@ const cacaVida=(w:any,m:Alvo)=>{
 // Grau de saber contra a espécie: cresce com as vitórias, vale 1% de ataque cada.
 const cacaGrau=(s:any,e:string)=>CACA.saber.graus.filter(n=>(s.caca?.abates?.[e]||0)>=n).length
 function cacaLuta(w:any,s:any,m:Alvo,a:number[],formation=0,j?:any,extra:any={}){
-  const x=cacaFrente(w,m,extra.grupos||1),bonus=attackSkill(s,j)+cacaGrau(s,m.e)*CACA.saber.ataque+(extra.bonus||0)
+  const x=cacaFrente(w,m,extra.grupos||1),bonus=attackSkill(s,j)+cacaGrau(s,m.e)*CACA.saber.ataque+(extra.bonus||0)+estudo(s,'criatura')
   const r=fight(a,x.guarda,bonus,x.muro,x.ataque,formation,cacaPostura(x.guarda),extra.kit||combatKit(s))
   // Ferimento leve não tira ninguém da coluna: só o resto das baixas fica pelo caminho.
   const caem=cacaEspecie(m.e).encontro?CACA.chefe.baixas:1-CACA.leves
@@ -148,6 +203,17 @@ function cacaPrevia(w:any,s:any,m:Alvo,a:number[],formation=0,q:any=cacaComandan
   const chefe=!!cacaEspecie(m.e).encontro,dificuldade=!l.r.win?(chefe&&parte>=.6?2:3):perdas<=.08?0:perdas<=(chefe?.35:.2)?1:2
   return {...l,perdas,dano,parte,dificuldade,mortos:sum(cacaDestino(s,m,a,l.r.left).loss)}
 }
+// Quanta tropa um combate pede: a menor quantidade, na proporção do exército de quem pergunta, que vence perdendo até um quinto.
+// `prova` é a luta de verdade; o resultado vale também para quem ainda não tem essa tropa.
+function forcaPedida(s:any,prova:(a:number[])=>{win:boolean,perdas:number}){
+  const t=sum(s.army),mistura=t?s.army.map((v:number)=>v/t):[.6,.4,0,0],tropa=(n:number)=>{const a=mistura.map((f:number)=>Math.floor(n*f));a[mistura.indexOf(Math.max(...mistura))]+=n-sum(a);return a}
+  const serve=(n:number)=>{const r=prova(tropa(n));return r.win&&r.perdas<=.2}
+  let alto=8;while(!serve(alto)){alto*=2;if(alto>4e6)return 0}
+  let baixo=Math.floor(alto/2);if(alto===8)baixo=0
+  while(alto-baixo>Math.max(1,alto*.01)){const m=Math.floor((alto+baixo)/2);serve(m)?alto=m:baixo=m}
+  return alto
+}
+const cacaRecomendado=(w:any,s:any,m:Alvo)=>forcaPedida(s,a=>{const x=cacaPrevia(w,s,m,a);return {win:x.r.win,perdas:x.perdas}})
 // Escolha automática: a menor tropa que vence com folga; sem vitória possível, a que mais fere.
 function cacaEscala(w:any,s:any,m:Alvo,q:any=cacaComandante(s)){
   const casa=s.army,teto=Math.min(sum(casa),marchSize(s))
@@ -181,7 +247,7 @@ function cacaBloqueio(s:any,m:Alvo){
 
 // ---------- registro do caçador ----------
 const cacaVazio=(s:any):any=>({abates:{},melhor:{},primeiras:{},dano:{},dia:null,semana:null,hist:[]})
-const cacaDiaNovo=(s:any)=>({d:periodDay(s.t),c:s.levels[0],vigor:0,vitorias:0,especies:{},nivel:0,achados:0,pagos:[]})
+const cacaDiaNovo=(s:any)=>({d:periodDay(s.t),c:s.levels[0],f:patamarDe(s),vigor:0,vitorias:0,especies:{},nivel:0,achados:0,pagos:[]})
 const cacaSemanaNova=(s:any)=>({w:periodWeek(s.t),c:s.levels[0],vigor:0,vitorias:0,dano:0,especies:{},pagos:[],loja:{},covis:0,invasao:[]})
 // Leitura sem mudar nada: dia e semana virados aparecem zerados.
 function cacaDe(s:any):any{
@@ -211,7 +277,7 @@ function cacaPremio(s:any,m:Alvo){
   if(achado&&c.dia.achados<CACA.achadosPorDia)itens[achado]=(itens[achado]||0)+1
   const primeira=c.primeiras[m.e]===undefined?(CACA.primeira as any)[f.encontro?'encontro':f.covil?'covil':'comum']:null
   const farta=!f.encontro&&c.dia.vitorias<CACA.fartura.vitorias
-  return {recursos:cacaRecursos(m.n,f.vigor,f.encontro?CACA.chefe.recursos:farta?CACA.fartura.fator:1),itens,achado,primeira,farta}
+  return {recursos:cacaRecursos(m.n,f.vigor,(f.encontro?CACA.chefe.recursos:farta?CACA.fartura.fator:1)*(1+estudo(s,'despojo'))),itens,achado,primeira,farta}
 }
 
 // ---------- marcha, batalha e volta ----------
@@ -257,7 +323,7 @@ function cacaConta(s:any,j:any,win:boolean,dano=0){
   return c
 }
 function cacadaChega(w:any,s:any,j:any){
-  const ms=travelDuration(j),f=cacaEspecie(j.alvo.e)
+  const ms=voltaDe(j),f=cacaEspecie(j.alvo.e)
   j.original=j.a.slice();j.loot=zero();j.wounds=zero();j.loss=zero()
   if(f.encontro){chefeAssalto(w,s,j,ms,[{b:s,j}]);return}
   const m=monstroEm(w,j.p,s.t)
@@ -279,13 +345,15 @@ function cacadaChega(w:any,s:any,j:any){
     addLordXP(s,Math.round(j.gasto*CACA.xpSenhorPorVigor));bump(s,'cacadas',1)
   }else{
     // Sobreviventes continuam no lugar, com as feridas, até alguém terminar o serviço ou o bando ir embora.
-    if(sum(l.r.enemy)<sum(l.guarda))vagas[m.chave!]={e:m.epoca,g:m.g,ate:0,v:l.r.enemy.slice()}
+    if(sum(l.r.enemy)<sum(l.guarda))vagas[m.chave!]={e:m.epoca,g:m.g,ate:vagas[m.chave!]?.e===m.epoca?vagas[m.chave!].ate:0,v:l.r.enemy.slice()}
     cacaConta(s,j,false)
   }
   cacaVolta(s,j,ms);report(s,j,l.r.win?(f.covil?'Covil destruído':'Caçada vitoriosa'):'Caçada malsucedida')
 }
 // Vagas de ciclos passados não dizem mais nada.
 function cacaLimpa(w:any){
+  // Depois de uma ausência longa, com retratos espaçados, fecha com o do período em curso.
+  const ultimo=w.cacadas?.retratos?.at(-1),agora=Math.floor(w.t/LOCAL.retratoMs)*LOCAL.retratoMs;if(ultimo&&ultimo.t<agora)retratoReino(w,agora)
   const v=w.cacadas?.vagas;if(!v)return
   const semana=periodWeek(w.t)
   for(const k in v){const [cx,cy,n]=k.split('.').map(Number);if(n===CACA.vagas?Math.floor(v[k].e/100)<semana||!invasaoInfo(w.t).ativa:v[k].e<Math.floor((w.t+cacaDesloc(cx,cy))/CACA.cicloMs))delete v[k]}
@@ -297,9 +365,10 @@ const chefeEm=(w:any,p:number[],t=w.t):Alvo|null=>{const c=(w.cacadas?.chefes||[
 const chefeDe=(w:any,id:string)=>(w.cacadas?.chefes||[]).find((c:any)=>c.id===id)
 const chefeCiclo=(e:string,t:number)=>{const f=cacaEspecie(e);return Math.floor((t-f.inicioMs)/f.cicloMs)}
 const chefeInicio=(e:string,c:number)=>{const f=cacaEspecie(e);return c*f.cicloMs+f.inicioMs}
-// Próximo instante em que um chefe chega ou vai embora. O laço do mundo para nele, como nos sinos da capital.
+// Próximo instante em que um chefe chega ou vai embora, ou em que a força das cidades é lida de novo. O laço do mundo para nele, como
+// nos sinos da capital.
 function chefeSino(w:any,limite:number){
-  let n=Infinity
+  let n=retratoProximo(w)
   for(const c of w.cacadas?.chefes||[])n=Math.min(n,c.vai)
   for(const e of CACA_CHEFES){
     const agora=chefeCiclo(e,w.t),marca=w.cacadas?.marca?.[e]
@@ -309,6 +378,7 @@ function chefeSino(w:any,limite:number){
 }
 function chefesAtualiza(w:any,t:number){
   const c=w.cacadas??={};c.chefes??=[];c.marca??={};c.historico??=[]
+  if(retratoProximo(w)<=t)retratoReino(w,t)
   for(const x of c.chefes.filter((x:any)=>x.vai<=t))chefeEncerra(w,x,false,t)
   for(const e of CACA_CHEFES){
     const ciclo=chefeCiclo(e,t);if(c.marca[e]!==undefined&&c.marca[e]>=ciclo)continue
@@ -356,7 +426,7 @@ function chefeAssalto(w:any,s:any,j:any,ms:number,todos:any[]){
     c.dano[quem]=(c.dano[quem]||0)+parte;c.golpes[quem]=(c.golpes[quem]||0)+1
     // Recursos na hora, na medida do dano; troféus e itens saem da partilha final.
     let vaga=cargo(x.b,x.j)
-    x.j.loot=cacaRecursos(c.n,f.vigor,CACA.chefe.recursos*parte*todos.length/frente).map(v=>{const n=Math.min(v,vaga);vaga-=n;return n})
+    x.j.loot=cacaRecursos(c.n,f.vigor,CACA.chefe.recursos*parte*todos.length/frente*(1+estudo(x.b,'despojo'))).map(v=>{const n=Math.min(v,vaga);vaga-=n;return n})
     cacaConta(x.b,x.j,l.r.win,parte);addLordXP(x.b,Math.round((x.j.gasto||0)*CACA.xpSenhorPorVigor))
     if(x.j===j)cacaVolta(x.b,x.j,ms)
     else x.j.end=Math.max(x.b.t,s.t)+CACA.combateMs
@@ -407,9 +477,11 @@ function chefeResolveConjunto(w:any,s:any,j:any){
 }
 
 // ---------- contratos, semana, invasão e troca ----------
+// Nível pedido no contrato de façanha: o de uma criatura adequada à força do começo do dia, sem passar muito do castelo.
+const cacaDesafio=(d:any)=>Math.max(1,Math.min(d.c+4,d.f?cacaNivelDe(patamarForca(d.f)*LOCAL.dificuldade[1][0]):d.c-2))
 function cacaContratos(s:any){
   if(s.levels[0]<CACA.castelo)return []
-  const d=cacaDe(s).dia,v=CACA.contratos,h=mix(d.d,Math.floor(s.start/1000),governorSeed(s)),l=CACA_COMUNS.filter(e=>cacaEspecie(e).castelo<=d.c&&cacaEspecie(e).niveis[1]>=d.c-6),e=l[h%l.length],q=Math.max(2,Math.round(24/cacaEspecie(e).vigor)),nivel=Math.max(4,d.c-2)
+  const d=cacaDe(s).dia,v=CACA.contratos,h=mix(d.d,Math.floor(s.start/1000),governorSeed(s)),l=CACA_COMUNS.filter(e=>cacaEspecie(e).castelo<=d.c&&cacaEspecie(e).niveis[1]>=d.c-6),e=l[h%l.length],q=Math.max(2,Math.round(24/cacaEspecie(e).vigor)),nivel=cacaDesafio(d)
   const r=[{texto:'Gastar vigor em caçadas',meta:Math.round(v.vigor[0]+v.vigor[1]*d.c),atual:d.vigor},{texto:'Vencer: '+cacaNome(e),meta:q,atual:d.especies[e]||0,especie:e},{texto:'Vencer uma criatura de nível '+nivel+' ou mais',meta:1,atual:+(d.nivel>=nivel),nivel}]
   return r.map((x,i)=>({...x,i,atual:Math.min(x.meta,x.atual),premio:v.recompensas[i],pago:d.pagos.includes(i),pronto:x.atual>=x.meta&&!d.pagos.includes(i)}))
 }
@@ -493,7 +565,7 @@ function validCaca(s:any){
   if(c===undefined)return true
   if(!c||typeof c!=='object'||![c.abates,c.melhor,c.primeiras,c.dano].every(o=>rec(o))||!Array.isArray(c.hist)||c.hist.length>CACA.historico||!c.hist.every((h:any)=>h&&nat(h.t)&&cacaEspecie(h.e)&&nat(h.n)&&nat(h.b)))return false
   const d=c.dia,w=c.semana
-  return !!d&&nat(d.d)&&d.d<=periodDay(s.t)&&[d.c,d.vigor,d.vitorias,d.nivel,d.achados].every(nat)&&rec(d.especies)&&marcas(d.pagos,4)&&
+  return !!d&&nat(d.d)&&d.d<=periodDay(s.t)&&[d.c,d.vigor,d.vitorias,d.nivel,d.achados,d.f??0].every(nat)&&rec(d.especies)&&marcas(d.pagos,4)&&
     !!w&&nat(w.w)&&w.w<=periodWeek(s.t)&&[w.c,w.vigor,w.vitorias,w.dano,w.covis].every(nat)&&rec(w.especies)&&marcas(w.pagos,4)&&marcas(w.invasao,3)&&
     !!w.loja&&Object.entries(w.loja).every(([k,n]:any)=>CACA.loja.some(x=>x.id===k&&nat(n)&&n<=x.semana))
 }
@@ -502,6 +574,8 @@ function validCacadas(w:any){
   if(c===undefined)return true
   if(!c||typeof c!=='object')return false
   if(c.vagas!==undefined&&!(c.vagas&&Object.entries(c.vagas).every(([k,r]:any)=>/^\d+\.\d+\.[0-3]$/.test(k)&&r&&nat(r.e)&&nat(r.g)&&nat(r.ate)&&(r.v===undefined||isWholeList(r.v,4)))))return false
+  if(c.retratos!==undefined&&!(Array.isArray(c.retratos)&&c.retratos.length<=Math.ceil(CACA.cicloMs/LOCAL.retratoMs)+3&&c.retratos.every((r:any,i:number)=>r&&nat(r.t)&&(!i||r.t>c.retratos[i-1].t)&&Array.isArray(r.l)&&r.l.length<=60&&
+    r.l.every((x:any)=>isWholeList(x,6)&&x[2]>=1&&x[2]<=LOCAL.patamarMaximo))))return false
   if(c.marca!==undefined&&!(c.marca&&Object.entries(c.marca).every(([k,n])=>CACA_CHEFES.includes(k)&&Number.isSafeInteger(n)&&(n as number)>=-1)))return false
   return (c.chefes===undefined||Array.isArray(c.chefes)&&new Set(c.chefes.map((x:any)=>x?.id)).size===c.chefes.length&&c.chefes.every((x:any)=>x&&CACA_CHEFES.includes(x.e)&&nat(x.n)&&x.n>=1&&x.n<=MAX_LEVEL&&point(x.p)&&(x.prov===undefined||nat(x.prov)&&x.prov>0&&x.prov<PROVINCIAS.length)&&nat(x.nasce)&&nat(x.vai)&&nat(x.total)&&nat(x.vida)&&x.vida<=x.total&&mapa(x.dano)&&mapa(x.golpes)&&sum(Object.values(x.dano) as number[])===x.total-x.vida))&&
     (c.historico===undefined||Array.isArray(c.historico)&&c.historico.length<=CACA.chefe.historico&&c.historico.every((x:any)=>x&&cacaEspecie(x.e)&&nat(x.t)&&nat(x.total)&&mapa(x.dano)))

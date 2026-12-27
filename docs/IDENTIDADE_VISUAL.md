@@ -25,6 +25,8 @@
 - **Marchas (0.68.0):** reta tracejada que anda no sentido da tropa. Laranja para ataque, verde para coleta, violeta para espionagem, azul para reforço, âmbar para caçada, ouro para a capital, creme para a volta, vermelho vivo para quem vem
   contra a sua cidade e cinza para as dos outros reinos (`MARCHA_CORES`).
 - **Províncias (0.68.0):** nome em versalete com filete, na cor da província, só de longe; divisa em tracejado fino. O terreno muda de tom e de vegetação sem emenda.
+- **Academia (0.69.0):** emblemas redondos no mesmo metal dos dezesseis antigos (`ferramentas/arte-academia.py`). Cinza com cadeado: bloqueado; aro dourado: disponível; azul: em curso; verde: aprendido; ouro cheio: completo.
+- **Retrato (0.69.0):** a mesma foto e a mesma moldura em todo lugar, sempre por `retratoMoldura`. No cabeçalho o aro ocupa a largura e a barra de experiência se apoia nele.
 - **VIP (0.68.0):** 1–2 ferro e bronze com reflexo raro; 3–4 bronze polido; 5–6 prata e safira; 7–8 ouro e rubi com pó de ouro; 9 ouro imperial, louros e aura; 10 coroa e aura cheia. Vencido, o emblema fica apagado e parado.
   VIP, poder e castelo têm lugar, forma e cor próprios e nunca se misturam.
 - **Painéis (0.68.0):** entram com profundidade e saem em 170 ms; o toque vale antes de a animação acabar. Tudo que dura mais de um segundo pode ser pulado com um toque. "Reduzir movimento" troca tudo por mudança direta.

@@ -1,5 +1,19 @@
 # Progresso do plano mestre
 
+## Refinamento do mundo, estratégia, Academia e social (2026-12-27, 0.69.0, versionCode 72)
+- **Reino de 384×384** com as dez províncias, sedes, marcos e estradas refeitos na nova medida; pontos de coleta 12,9% mais raros por casa, sem tocar nos de nível 1. Partidas antigas migram uma vez, cada cidade para um
+  lugar equivalente da mesma província.
+- **Inimigos por perto:** o nível segue a força de marcha das cidades vizinhas (alvo 25/45/20/10), fica congelado no nascimento e é o mesmo para todos. Ficha com dificuldade, poder recomendado, risco, requisitos e
+  prêmios antes de marchar. Tamanho cresce sem degrau com o nível.
+- **Busca do reino:** onze categorias, filtros, ordens, próximo e anterior, favoritas, compartilhar no chat e volta rápida ao castelo.
+- **Marchas interativas:** toque na tropa, cartão com tempo e composição, acelerar, estandarte, recuar, mudar destino, repetir, seguir com a câmera e painel geral.
+- **Academia:** de 16 para 49 estudos em seis árvores, todos ligados a contas reais do motor, com requisitos, tetos e validação automática; tela em árvore e resumo dos bônus em vigor.
+- **Perfil social:** vitrine, estatísticas reais, marcos com data, oito conquistas, seis títulos e quatro molduras novas por feito, cartão de perfil no chat.
+- **Corrigido:** chama solta nos acampamentos; foto e moldura diferentes entre cabeçalho, perfil, chat e classificações; tremor do mapa e da cidade no zoom e no arraste; nome de província por baixo dos botões de zoom;
+  folhas de animação e telas do mapa presas na memória depois de voltar para a cidade.
+- Regras `2026-12-28.1`. Save: `schema` 3, lotes iguais, mapa na revisão 4 com migração (`SAVES.md`).
+- Testes e medições em `TESTES_0.69.0.md`. Não testado: aparelho real, áudio, multiplayer online. APK não gerado.
+
 ## Mundo vivo, identidade social e dez províncias (2026-12-26, 0.68.0, versionCode 71)
 - **Motor de animação** (`animacao.js`): um lugar só para estados, ritmo e início sorteados, quadros, luz local, partículas, sombra e limites por qualidade. Oito criaturas com esqueleto e seis ações cada
   (parado, especial, andar, atacar, ferido, morrer), tropas, ofícios, carroças e máquinas modelados em 3D com oito direções.

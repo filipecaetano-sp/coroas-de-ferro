@@ -80,6 +80,15 @@ function show(fn, keep = true) {
   animateMenu(wasOpen)
   aside.focus({preventScroll:true})
 }
+// Faixas que rolam de lado (abas, espécies) guardam o lugar entre um redesenho e outro; opção nova vem para a vista.
+function faixasRoladas(antes){
+  const l=[...aside.querySelectorAll('[data-rola]')].map(e=>({e,k:e.dataset.rola,x:e.scrollLeft,n:[...e.children].findIndex(b=>b.classList.contains('ativa'))}))
+  if(antes)for(const f of l){
+    const a=antes.find(a=>a.k===f.k);if(a)f.e.scrollLeft=a.x
+    const b=(!a||a.n!==f.n)&&f.e.children[f.n];if(b)f.e.scrollLeft=b.offsetLeft-f.e.offsetLeft-(f.e.clientWidth-b.offsetWidth)/2
+  }
+  return l
+}
 function render() {
   if (!panel) return
   let [title, html] = panel()
@@ -87,6 +96,7 @@ function render() {
   aside.dataset.tone=tone
   const land=textures.get('Vale')
   if(land)aside.style.setProperty('--landscape','url("'+land.src+'")')
+  const faixas=faixasRoladas()
   aside.innerHTML =
     '<h2>' +
     (stack.length ? '<button class="back-control" aria-label="Voltar" onclick="prev()">‹</button>' : '') +
@@ -95,6 +105,7 @@ function render() {
     esc(title) +
     '</span></span><button aria-label="Fechar" onclick="closeAll()">×</button></h2>' +
     html
+  faixasRoladas(faixas)
   decorateVisualMenus()
   if($('#estimate')&&window.refreshMarch)window.refreshMarch()
   for(const b of aside.querySelectorAll('.catalog-filters button,.invTabs .invTab'))b.setAttribute('aria-pressed',String(b.classList.contains('active')))
@@ -167,6 +178,7 @@ const errors = {
   NO_ALLY: 'Nenhum aliado disponível no momento.',
   SHIELD: 'Confirme a perda da proteção da cidade.',
   STALE_VERSION: 'A cidade mudou. Confira e tente novamente.',
+  DESVIO: 'Esta marcha não pode ir para esse destino.',
   QUEUE_BUSY: 'Fila ocupada. Aguarde ou use um acelerador.',
   AGENDA_CHEIA: 'A agenda de obras está cheia.',
   ASSIST_FULL: 'A Embaixada do aliado não comporta mais reforços.',
@@ -271,6 +283,7 @@ function switchMap(k) {
   if (placementBusy) return
   if (placement) cancelPlacement()
   if(world!==k)passagem(k)
+  stopCamera()
   world = k
   if(typeof closeRing==='function')closeRing()
   lastHud = ''
@@ -280,7 +293,11 @@ function switchMap(k) {
 function focusCapital(){const [x,y]=project(capital),sh=imperialShield;cams[1]=[x,y+sh.cy,Math.max(.10,Math.min(1.15,(W-26)/(sh.rx*2),(H-200)/(sh.ry*2)))];switchMap(1);saveCam()}
 function realmFitZoom(){return Math.max(worldZoomMin,Math.min((W-28)/(size*160),Math.max(100,H-180)/(size*80)))}
 function focusRealm(){const mid=(size-1)/2;cams[1]=[...project([mid,mid]),realmFitZoom()];switchMap(1);saveCam()}
-function zoomStep(f){zoom(W/2,H/2,f);saveCam()}
+// Botões de zoom: a câmera desliza até o novo tamanho; toques seguidos somam a partir do destino, não do meio do caminho.
+function zoomStep(f){
+  const c=cams[world],alvo=camGlide&&camGlide.mundo===world?camGlide.to:c,k=Math.max(world?realmFitZoom():cityFitZoom(),Math.min(world?worldZoomMax:CITY_ZOOM_MAX,alvo[2]*f))
+  camDesliza([alvo[0],alvo[1],k],190,true)
+}
 
 function center(p) {
   if(tile(p).k===6)return focusCapital()
@@ -406,6 +423,7 @@ function setHud(el, html) {
   }
 }
 function updateJobMeters() {
+  if(typeof marchaFaixa==='function')marchaFaixa()
   for (const el of document.querySelectorAll('[data-free]')) el.hidden=!freeFinish(s,s.jobs.find(m=>m.id===+el.dataset.free))
   for (const el of document.querySelectorAll('[data-free-nota]')) {const t=freeMotivo(s,s.jobs.find(m=>m.id===+el.dataset.freeNota));if(el.textContent!==t)el.textContent=t}
   for (let el of document.querySelectorAll('[data-job-meter]')) {
@@ -436,18 +454,15 @@ function compactNumber(n){
 }
 // Medalha de cada pesquisa, na ordem de `research`.
 const RESEARCH_ART=research.map((_,k)=>'pesquisa_'+k)
-function researchCard(k){
-  const nivel=s.tech[k],fim=nivel>=researchLimit(s,k),falta=researchMissing(s,k).length,curso=s.jobs.some(j=>j.kind==='tech'&&j.i===k)
-  const nota=curso?'Em pesquisa':falta?'Exige '+needText(k):nivel?researchBenefit(k,nivel):fim?'Melhore a academia':'Próximo: '+researchBenefit(k,1)
-  return listAction(RESEARCH_ART[k],research[k]+(nivel?' · Nível '+nivel:''),nota,'study('+k+')',curso?'em-curso':falta?'travada':'')
-}
 function researchBenefit(i,n){
+  const br=v=>v.toLocaleString('pt-BR')
+  if(i>=16)return estudoTexto(i,n)
   if(i===8)return '+'+n*5+'% de recursos protegidos'
   if(i===9)return '+'+n*5+'% de capacidade de armadilhas'
   if(i>=10){const m=RULES.maestria,pct=v=>Math.round(n*v*100)+'%';return i===14?'+'+pct(m.leitosPorNivel)+' leitos':i===15?'+'+pct(m.marchaPorNivel)+' na marcha':'+'+pct(m.porNivel)+' ataque e vida'}
   if(i>=3){const [,p]=Object.values(STUDY).find(e=>e[0]===i);return '−'+Math.round(n*p*100)+'% no tempo de '+['obras','treinamento','cura','pesquisa','marcha'][i-3]}
   if(i===0)return n<=2?(1+n)+(n?' marchas simultâneas':' marcha por vez'):'3 marchas · +'+(logisticsExtra(n)*5)+'% carga · +'+(logisticsExtra(n)*3)+'% velocidade'
-  return i===1?'+'+Math.round(economyBonus(n)*1000)/10+'% produção':'+'+Math.round(doctrineBonus(n)*1000)/10+'% ataque e defesa'
+  return i===1?'+'+br(Math.round(economyBonus(n)*1000)/10)+'% produção':'+'+br(Math.round(doctrineBonus(n)*1000)/10)+'% ataque e defesa'
 }
 function progressionUI(){
   show(()=>{
@@ -456,7 +471,7 @@ function progressionUI(){
     const fmtNum=n=>n.toLocaleString('pt-BR')
     const phases=[['Fundação',1,10],['Expansão',11,20],['Domínio',21,30],['Soberania',31,40]]
     return ['Evolução do governante',
-      menuBanner(governorArt(s),perfilNome(s),'Governante · Nível '+l+' / '+LORD_MAX+' · '+residentCount(castle).toLocaleString('pt-BR')+' habitantes')+
+      menuBanner(avatarDe(s),perfilNome(s),'Governante · Nível '+l+' / '+LORD_MAX+' · '+residentCount(castle).toLocaleString('pt-BR')+' habitantes')+
       '<div class="lord-progress"><div><strong>'+l+'</strong><span>'+fmtNum(xp)+' XP acumulados</span></div><progress max="'+Math.max(1,goal-floor)+'" value="'+(l===LORD_MAX?1:xp-floor)+'"></progress><small>'+(l===LORD_MAX?'Nível máximo alcançado':fmtNum(goal-xp)+' XP até o nível '+(l+1))+'</small></div>'+
       listAction('hud_wood','Planejamento econômico','Próximo investimento, recursos e previsão','economyUI()')+
       statStrip([['Castelo',castle+' / '+MAX_LEVEL],['Obras',s.jobs.filter(j=>j.kind==='build').length+' / '+buildLimit(s)],['Pesquisas',sum(s.tech)]])+
@@ -485,7 +500,7 @@ function hud(){
   const lv=lordLevel(s),piso=lordXPFor(lv),teto=lordXPFor(Math.min(LORD_MAX,lv+1)),xp=lv>=LORD_MAX?1:sat((s.lordXP-piso)/Math.max(1,teto-piso))
   document.body.classList.toggle('com-vigor',cacaLiberada())
   setHud($('header'),
-    '<button class="governor-hud" aria-label="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" title="Perfil do governante" data-hint="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" onclick="perfilUI()">'+portrait(governorArt(s),'governor-face')+'<span class="governor-frame moldura-'+(s.perfil?.moldura||'ferro')+'"></span><span class="profile-level">'+lv+'</span><span class="xp-bar"><i style="width:'+Math.round(xp*100)+'%"></i></span></button>'+vigorHud()+
+    '<button class="governor-hud" aria-label="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" title="Perfil do governante" data-hint="'+esc(perfilNome(s)+', '+reinoNome(s))+' · Governante nível '+lv+'" onclick="perfilUI()">'+avatarHtml(avatarDe(s),'governor-avatar')+'<span class="profile-level">'+lv+'</span><span class="xp-bar"><i style="width:'+Math.round(xp*100)+'%"></i></span></button>'+vigorHud()+
     s.r.map((v,i)=>iconControl(goods[i]+' '+v.toLocaleString('pt-BR'),materials[i],'resources()','<span class="resourceAmount">'+compactNumber(v)+'</span>','resource-hud',goods[i])).join('')+
     iconControl('Ajustes','medal_settings','settings()','','hud-settings'))
   const invasions=invasionList()
@@ -497,12 +512,12 @@ function hud(){
       (!world?(obras.length?obras.slice(0,2).map(j=>relogio(j,'medal_build')).join(''):'')+(freeBuildQueue(s)?iconControl('Construir','medal_build','construction()','<span class="medal-clock idle">Livre</span>','buildMenu'):''):'')+
       (fold?'':outras.slice(0,2).map(j=>relogio(j,j.kind==='tech'?'medal_book':j.kind==='heal'?'item_medkit':j.kind==='forge'?'item_build900':j.kind==='trap'?'medal_alliance':'item_train900')).join(''))+
       (s.jobs.length>0?iconControl('Filas de atividades','medal_queue','queueCenter()',navCount(s.jobs.length),'queue-medal'):'')+
-      iconControl('Exército','medal_army','army()',navCount(marchas.length),'army-medal'))
+      (marchas.length?iconControl('Marchas ativas','item_march25','marchasUI()',navCount(marchas.length),'marchas-medal'):'')+iconControl('Exército','medal_army','army()','','army-medal'))
   let right=world?
       '<button id="mini" onclick="provinciasUI()" aria-label="Províncias e coordenadas" title="Províncias e coordenadas" data-hint="Províncias e coordenadas"><i id="mini-current" style="left:'+reinoMiniNo(cur)[0]+'%;top:'+reinoMiniNo(cur)[1]*.654+'%"></i><b>'+cur.join(' · ')+'</b></button>'+
-      iconControl('Centralizar na minha cidade','medal_city','center(home)')+(cacaLiberada()?iconControl('Pavilhão de caça','medal_caca','pavilhaoUI()',navCount(cacaProntas(s),true),'caca-medal')+iconControl('Procurar criaturas','medal_vigiar','cacaBuscaUI()'):'')+iconControl('Fortes e territórios','medal_target','landUI()')+iconControl('Capital Imperial','medal_crown','focusCapital()')+
-      '<div class="maptools realm-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>'+
-      iconControl('Reino inteiro','medal_map','focusRealm()','','realm-overview')
+      iconControl('Buscar no reino','medal_vigiar','buscaUI()','','busca-medal')+iconControl('Voltar ao meu castelo','medal_city','buscaCasa()')+(cacaLiberada()?iconControl('Pavilhão de caça','medal_caca','pavilhaoUI()',navCount(cacaProntas(s),true),'caca-medal'):'')+iconControl('Fortes e territórios','medal_target','landUI()')+iconControl('Capital Imperial','medal_crown','focusCapital()')+
+      iconControl('Reino inteiro','medal_map','focusRealm()','','realm-overview')+
+      '<div class="maptools realm-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>'
     :iconControl('Eventos','medal_event','activityUI()',navCount(ready,true),'eventsMenu')+
       (stock>=20?iconControl('Recolher '+stock.toLocaleString('pt-BR')+' recursos','medal_collect',"cmd('collect')",'<span class="medal-clock ok">'+compactNumber(stock)+'</span>','collect-medal'):'')+
       iconControl('Metas do reino','medal_crown','goalsUI()',(n=>n?navCount(n):'')(GOALS.filter((_,i)=>goalState(s,i).pronta).length))+
@@ -537,6 +552,8 @@ function goalsUI(){show(()=>['Metas do reino',GOALS.map((g,i)=>{const m=goalStat
   return '<div class="goal"><b>'+g.nome+' · etapa '+(m.n+1)+'</b><small>'+g.texto+': '+Math.min(m.valor,m.alvo)+' / '+m.alvo+'</small><progress max="'+m.alvo+'" value="'+Math.min(m.valor,m.alvo)+'"></progress><small>Prêmio: '+fmt(m.recursos)+' · '+m.qtd+'× '+itemsById[m.item].name+'</small>'+(m.pronta?go('Receber',"cmd('goal',{i:"+i+"})"):'')+'</div>'
 }).join('')])}
 function job(id) {
+  // Marcha tem painel próprio (marcha-ui.js); esta ficha é das filas da cidade.
+  if(typeof marchaUI==='function'&&s.jobs.some(m=>m.id===id&&m.p))return marchaUI(id)
   show(() => {
     let j = s.jobs.find((m) => m.id === id)
     if (!j) return ['Concluído', btn('Voltar', 'prev()')]
@@ -642,7 +659,7 @@ function buildingUI(i) {
     if (i === 4) extra = btn('Ver estoque do reino', 'resources()')
     if (CIVIC_TYPES.includes(typeOf(i)) && l) extra = structurePanel(typeOf(i))
     if (i === 8 && l)
-      extra = RESEARCH_BRANCHES.map(([branch, list]) => '<h3 class="subheading">' + branch + '</h3><div class="pesquisas">' + list.map(researchCard).join('') + '</div>').join('')
+      extra = academiaCartao()
     if (s.pioneer && !l && [1, 5].includes(i))
       extra +=
         '<small>Primeira produção disponível ao concluir a obra. A produção continua com o jogo fechado.</small>'
@@ -700,31 +717,20 @@ function buildingUI(i) {
 // Painel contextual: atributos atuais, próximo nível e origem do dado.
 function buildingStats(i){
   const t=typeOf(i),l=s.levels[i],max=l>=MAX_LEVEL,nx=max?l:l+1,n=v=>Math.floor(v).toLocaleString('pt-BR')
-  const bonus=1+modifierSum(s,'producao'),rows=[]
+  const bonus=1+modifierSum(s,'producao',{k:PRODUCES[t]}),rows=[]
   const add=(nome,f)=>rows.push([nome,l?f(l):'—',max?'—':f(nx)])
-  if(PRODUCES[t]!==undefined){add('Produção por hora',x=>n(unitRate(t,x)*bonus));add('Acumula até',x=>n(unitRate(t,x)*bonus*BALANCE.hoursStored))}
-  if(t===3)add('Leitos',x=>n(HOSPITAL_BEDS*x))
+  if(PRODUCES[t]!==undefined){add('Produção por hora',x=>n(unitRate(t,x)*bonus));add('Acumula até',x=>n(unitRate(t,x)*bonus*hoursStored(s)))}
+  if(t===3)add('Leitos',x=>n(HOSPITAL_BEDS*x*(1+estudo(s,'leitos')+RULES.maestria.leitosPorNivel*(s.tech[14]||0))))
   if(t===TENDA){add('Volume extra por treino',x=>n(TENT_VOLUME.v[x]));add('Velocidade de treino',x=>'+'+TENT_SPEED.v[x]+'%')}
   if(t===4)add('Protegido por recurso',x=>n(protectedAt(x)))
   if(t===15)add('Tropas por marcha',x=>{const levels=s.levels.slice();levels[i]=x;return n(marchSize({...s,levels}))})
   if(t===14){add('Ajudas por obra',x=>n(embassyHelp(x).times));add('Tempo por ajuda',x=>embassyHelp(x).sec+' s')}
-  if(t===12)add('Integridade',x=>n(100*x))
+  if(t===12)add('Integridade',x=>n(100*x*(1+estudo(s,'muralha'))))
   if(buildingPower(i,nx))add('Poder',x=>n(buildingPower(i,x)))
   const d=max?null:levelCost(t,nx),units=UNIT_UNLOCKS[t]
   return (rows.length?'<table class="stat-table" style="width:100%;text-align:left"><tr><th></th><th>Atual</th><th>Próximo</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table>':'')+
     (units?'<small>Unidades: '+unitCount(s,t)+' de '+unitLimit(s,t)+' liberadas (máximo '+units.length+').'+(unitLimit(s,t)<units.length?' Próxima no castelo '+units[unitLimit(s,t)]+'.':'')+'</small><br>':'')+
     (d?'<small>Custo '+(d.confirmed?'com base em fonte':'estimado')+', ajustado ao ritmo de Coroas.</small>':'')
-}
-function needText(i){return researchMissing(s,i).map(([k,n])=>research[k]+' nível '+n).join(' e ')}
-function study(i) {
-  show(() => {
-    const rank=s.tech[i],limit=researchLimit(s,i),j=s.jobs.find(j=>j.kind==='tech')
-    const benefit=n=>researchBenefit(i,n)
-    return [research[i],menuBanner(RESEARCH_ART[i],research[i],'Pesquisa · '+(rank?'Nível '+rank:'Ainda não iniciada'))+
-      statStrip([['Bônus atual',benefit(rank)],['Próximo nível',rank<limit?benefit(rank+1):'—']])+
-      (rank>=limit?(rank===MAX_LEVEL||i>=3&&rank===10||i===0&&rank===researchLimit({levels:Array(names.length).fill(MAX_LEVEL)},0)?'<p>Nível máximo alcançado.</p>':listAction(site(8,s.levels[8]||1),'Melhore a academia','Desbloqueie mais pesquisas','buildingUI(8)')):cost(techPlan(s,i))+
-      (researchMissing(s,i).length?'<p>Exige '+needText(i)+'.</p>'+researchMissing(s,i).map(([k])=>btn('Abrir '+research[k],'study('+k+')')).join(''):j?btn('Pesquisa em andamento · '+jobName(j),'job('+j.id+')'):go('Iniciar pesquisa',"cmd('tech',{i:"+i+'})')))]
-  })
 }
 function economyUI(){
   show(()=>{
@@ -779,6 +785,7 @@ function army() {
     menuBanner('infantaria','Exército do reino',shieldText(s))+
     statStrip([['Na cidade',sum(s.army)],['Em marcha',sum(s.jobs.filter(j=>j.p).flatMap(j=>j.a))],['Feridos',sum(s.hurt)]])+
     '<div class="economy-plan"><b>Capacidade militar · '+armyCommitted(s).toLocaleString('pt-BR')+' / '+armyCapacity(s).toLocaleString('pt-BR')+'</b><progress max="'+armyCapacity(s)+'" value="'+Math.min(armyCapacity(s),armyCommitted(s))+'"></progress><small>'+(armyCommitted(s)>armyCapacity(s)?'Tropas existentes preservadas; amplie a capacidade para recrutar.':armySpace(s).toLocaleString('pt-BR')+' vagas · inclui tropas em marcha, feridos e treinamento.')+'</small></div>'+
+    listAction('item_march25','Marchas ativas',s.jobs.filter(j=>j.p).length+' de '+marchLimit(s)+' em uso','marchasUI()')+
     listAction('hero_lia','Formações e campanhas','Prepare a defesa e encontre desafios','strategyUI()')+
     listAction('hero_lia','Comandantes e equipamentos','Talentos, experiência e armas','officersUI()')+
     listAction('item_shield8','Defesa',shieldText(s),'defense()')+
@@ -811,40 +818,6 @@ function mission(force = false) {
   if (q === 8) return center(home)
   if (i >= 0) buildingUI(i)
   else mail()
-}
-let findType = 0, findLevel = 0
-function findUI(type = findType, level = findLevel) {
-  findType = type
-  findLevel = level
-  const chip = (label, on, action) => '<button class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="' + action + '">' + label + '</button>'
-  show(() => {
-    const list = findTargets(s, findType, findLevel)
-    return [
-      'Procurar alvos',
-      '<div class="chips">' + TARGET_TYPES.map((n, i) => chip(n, i === findType, 'findUI(' + i + ',0)')).join('') + '</div>' +
-        (findType === 6 ? '' : '<div class="chips">' + [0, 1, 2, 3, 4, 5].map((n) => chip(n ? 'Nível ' + n : 'Todos', n === findLevel, 'findUI(' + findType + ',' + n + ')')).join('') + '</div>') +
-        (list.map((o) => btn((findType === 6 ? lord(o.p,s) : TARGET_TYPES[findType]) + ' · nível ' + o.level + '<small>' + o.p.join(' , ') + ' · ' + o.d.toFixed(1) + ' de distância' +
-          (o.stock !== undefined ? ' · estoque ' + o.stock.toLocaleString('pt-BR') : '') + '</small>', 'openFound([' + o.p + '])')).join('') || '<p>Nenhum alvo disponível com esse filtro.</p>'),
-    ]
-  })
-}
-function openFound(p) {
-  closeAll()
-  center(p)
-  target(p)
-}
-function buscaMapa(){
-  return '<p>Reino de '+size+' × '+size+' · Coordenadas de 0 a '+(size-1)+'</p>' +
-      row(
-        '<input type=number id=x min=0 max='+ (size-1)+' value='+home[0]+'>',
-        '<input type=number id=y min=0 max='+ (size-1)+' value='+home[1]+'>',
-        go('Ir', 'locate()'),
-      ) +
-      btn('Procurar alvos','findUI()')+(cacaLiberada()?btn('Procurar criaturas','cacaBuscaUI()'):'')+btn('Localizar Capital Imperial','focusCapital()')+btn('Classificação do reino', 'ranks()') +
-      btn(s.cityName || 'Valedouro', 'center(home)') +
-      btn('Disputa da capital', 'capitalUI()') +
-      btn('Primeiro acampamento', 'center(first)') +
-      s.fav.map((p) => btn(tile(p).name + ' · ' + p, 'center([' + p + '])')).join('')
 }
 const searchMap=()=>provinciasUI()
 function locate() {
@@ -892,6 +865,7 @@ function target(p) {
       marchSeconds(s,s,p,[1,0,0,0]) +
       ' s com infantaria</p>' +
       '<small>'+regionInfo(p).nome+(k===4||k===5?(ruinAt(p,s.t)?' · ruínas de hoje: '+materialName(siteReward(p,true).id)+' em dobro (castelo '+RULES.mapa.ruinaCastelo+'+, até '+RULES.mapa.ruinasPorDia+' ruínas por dia)':' · vitória rende '+materialName(siteReward(p,false).id)+' (até '+RULES.mapa.quedasPorDia+' por dia)'):'')+(k<4&&territoryBonus(s,s,p)>1?' · coleta +'+Math.round(RULES.mapa.bonusColeta*100)+'% por território aliado':'')+'</small>'+
+      (k===4?postoPrevia(p,k):'')+
       (k >= 0 && k < 4 ? coletaPonto(p) : s.used[p] > s.t
         ? 'Indisponível até ' + clock(s.used[p])
         : (mode !== 'scout'
@@ -907,6 +881,11 @@ function target(p) {
         "cmd('fav',{p:[" + p + "]})",
       ),
   ])
+}
+// Acampamento e fortaleza: o que a luta pede antes de escolher a tropa.
+function postoPrevia(p,k){
+  const pede=postoRecomendado(s,s,p,k)*10,tenho=Math.min(sum(s.army),marchSize(s))*10
+  return '<div class="cc-poder"><div><small>Poder recomendado</small><b>'+pede.toLocaleString('pt-BR')+'</b></div><div><small>Sua melhor marcha</small><b class="'+(tenho>=pede?'ok':'falta')+'">'+tenho.toLocaleString('pt-BR')+'</b></div></div>'+(tenho?'<p class="ma-nota">Risco com a sua tropa: '+cacaSelo(buscaRisco(s,s,p,k,buscaTropa(s)))+'</p>':'')
 }
 let mailPage=0, seenReports=new Set(), seenCampaign=''
 function reportKey(m){return [m.id,m.t,m.title,m.kind].join('|')}
@@ -953,7 +932,7 @@ function settings() {
     ])
   show(() => [
     'Ajustes',
-    menuBanner(governorArt(s),reinoNome(s),'Coroas de Ferro · v'+GAME_BUILD+' · Modo offline')+
+    menuBanner(avatarDe(s),reinoNome(s),'Coroas de Ferro · v'+GAME_BUILD+' · Modo offline')+
     (DEV_TOOLS.habilitado?listAction('item_royal','Área do desenvolvedor','Ferramentas de teste · acesso direto offline','ownerAccess()'):'')+
     '<div class="settings-group"><h3>Áudio</h3>'+
     somAjustes()+'</div><div class="settings-group"><h3>Imagem e experiência</h3>'+
@@ -1056,14 +1035,15 @@ function zoom(x, y, f, dx = 0, dy = 0) {
   c[0] += (x - W / 2) * (1 / old - 1 / k) - dx / old
   c[1] += (y - H / 2) * (1 / old - 1 / k) - dy / old
   if (world) {
-    ;[c[0],c[1]]=c[2]<=realmFitZoom()+1e-8?project([(size-1)/2,(size-1)/2]):clampRealmPoint(c[0],c[1])
+    camLimita(c)
   } else {
     clampTownCamera()
   }
-  if(world)queueRealmCoordinates()
+  if(world){queueRealmCoordinates();if(typeof acordaQuadro==='function')acordaQuadro()}
 }
 cv.onwheel = (e) => {
   e.preventDefault()
+  stopCamera()
   zoom(e.x, e.y, Math.exp(-e.deltaY * 0.001))
   saveCam()
 }
@@ -1144,6 +1124,8 @@ cv.onclick = (e) => {
   if (lotHeld) { lotHeld=false; return }
   if (placement && !drag) return updatePlacement(e.x, e.y)
   if (drag || !s || placement || !Number.isFinite(z) || z<=0) return
+  if(world&&marchaToque(e.x,e.y))return
+  if(buscaFoco)buscaFecha()
   let open = pickSprite(e.x, e.y)
   if (open) { cancelLot(); lotPick=null; return open() }
   closeRing()
@@ -1172,6 +1154,7 @@ gateway.assinarEventos((next) => {
   confirmedAt = performance.now()
   const previous=s
   s = next
+  marchaRegistra(previous,next)
   hud()
   if(typeof drawRing==='function')drawRing()
   pulseResourceChanges(previous,next)

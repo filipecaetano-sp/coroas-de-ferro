@@ -107,12 +107,28 @@ function fotoUrl(c,v){
   socialTransporte.fotoBuscar(c,v).then(b=>{if(b){fotosUrl.set(k,URL.createObjectURL(b));socialRedesenhar()}}).catch(()=>fotosUrl.delete(k))
   return ''
 }
-// `a` é um perfil público ou um cartão: {retrato, moldura, foto, codigo|c}.
-function avatarHtml(a,cls=''){
-  const u=fotoUrl(a.c||a.codigo,a.foto)
-  return u?'<span class="retrato '+cls+'"><img class="retrato-rosto pf-foto" alt="" draggable="false" src="'+u+'"><img class="retrato-moldura" alt="" draggable="false" src="'+(textures.get('moldura_'+a.moldura)?.src||'')+'"></span>':retratoMoldura(a.retrato,a.moldura,cls)
+// `a` é um perfil público ou um cartão: {retrato, moldura, foto, codigo|c}. É a única montagem de retrato do jogo: cabeçalho da cidade
+// e do mapa, perfil, chat, amigos, classificações e relatórios passam por aqui (governador do reino: avatarHtml(avatarDe(b))).
+function avatarHtml(a,cls=''){return retratoMoldura(a.retrato,a.moldura,cls,fotoUrl(a.c||a.codigo,a.foto))}
+// Minha foto: sem conexão a versão fica no aparelho; no servidor ela vem com a própria ficha e é guardada aqui.
+const minhaFoto={c:'',v:0,pedida:false}
+function minhaFotoVersao(){
+  if(!s?.perfil?.social?.foto||!perfilSocial(s.perfil))return 0
+  if(socialTransporte.modo==='local')return Number(localStorage['fotoV_'+s.start]||0)
+  if(!minhaFoto.pedida){minhaFoto.pedida=true;socialTransporte.perfil({c:'eu'}).then(r=>minhaFotoGuarda(r?.perfil),()=>{minhaFoto.pedida=false})}
+  return minhaFoto.v
 }
-function socialRedesenhar(){chat.assinatura='';chatDesenhar();if(panel&&$('[data-social]'))render()}
+function minhaFotoGuarda(p){if(!p||minhaFoto.v===(p.foto||0)&&minhaFoto.c===p.codigo)return;minhaFoto.pedida=true;minhaFoto.c=p.codigo;minhaFoto.v=p.foto||0;avatarMudou()}
+// O retrato de um governador do reino, com a foto e a moldura que ele mostra (a privacidade já veio aplicada pelo servidor).
+function avatarDe(b){
+  if(Array.isArray(b))b=town(s,b)||b
+  if(b===s)return {c:minhaFoto.c||'eu',foto:minhaFotoVersao(),retrato:governorArt(s),moldura:s.perfil?.moldura||'ferro'}
+  const p=b?.publico
+  return p?{c:p.codigo,foto:p.foto||0,retrato:p.retrato||governorArt(b),moldura:p.moldura||'ferro'}:{foto:0,retrato:governorArt(b),moldura:'bronze'}
+}
+// Trocou foto ou moldura, ou a imagem acabou de chegar: o cabeçalho se refaz na hora, sem esperar o próximo estado.
+function avatarMudou(){lastHud='';if(s)hud()}
+function socialRedesenhar(){chat.assinatura='';chatDesenhar();avatarMudou();if(panel&&$('[data-social]'))render()}
 
 // ---------- estado e montagem da tela ----------
 const CHAT_ABAS=[['global','Global'],['local','Local'],['alianca','Aliança'],['privado','Privado']]
@@ -144,9 +160,10 @@ async function chatLer(canal){
     e.chave=r.chave;e.cursor=r.cursor;e.naoPode=r.naoPode;e.silenciado=r.silenciado
     const fora=new Set(r.removidas),tem=new Set(e.msgs.map(m=>m.id))
     e.msgs=[...e.msgs,...r.msgs.filter(m=>!tem.has(m.id))].filter(m=>!fora.has(m.id)).slice(-RULES.social.chat.historico)
+    // Foto, moldura ou retrato trocados depois valem também para as mensagens já carregadas.
     for(const m of e.msgs){
-      const foto=r.autores?.[m.autor.c]
-      if(foto!==undefined)m.autor.foto=foto
+      const a=r.autores?.[m.autor.c]
+      if(a)[m.autor.foto,m.autor.moldura,m.autor.retrato]=a
       // O texto apagado pela moderação também some das citações já carregadas.
       if(m.resposta&&fora.has(m.resposta.id))m.resposta={id:m.resposta.id,nome:'',texto:'Mensagem indisponível'}
     }
@@ -179,8 +196,10 @@ const chatAgendar=()=>{clearTimeout(chatEspera);chatEspera=setTimeout(chatAtuali
 function chatTextoHtml(texto){
   return trechosChat(texto).map(x=>x.p?'<button type="button" class="cg-coord" data-a="ir" data-x="'+x.p[0]+'" data-y="'+x.p[1]+'">'+esc(x.t)+'</button>':esc(x.t)).join('')
 }
-function chatCartaoHtml(c){
+function chatCartaoHtml(c,autor){
   if(!c)return ''
+  if(c.tipo==='perfil')return '<button type="button" class="cg-cartao perfil" data-a="perfilCartao" data-c="'+esc(c.c)+'">'+avatarHtml(autor?.c===c.c?autor:{c:c.c,retrato:c.retrato,moldura:c.moldura},'pf-mini')+
+    '<span><b>'+esc(c.nome)+'</b><small>'+(c.titulo?esc(c.titulo)+' · ':'')+'Castelo '+Number(c.castelo)+' · '+compactNumber(Number(c.poder))+' de poder</small><small>Ver perfil</small></span></button>'
   const reuniao=c.tipo==='reuniao'
   return '<button type="button" class="cg-cartao" data-a="'+(reuniao?'reuniao':'ir')+'" data-x="'+Number(c.p[0])+'" data-y="'+Number(c.p[1])+'">'+portrait(reuniao?'medal_alliance':'medal_mail','')+
     '<span><b>'+(reuniao?'Ataque conjunto':esc(c.titulo))+'</b><small>'+(reuniao?'Alvo em ('+c.p.join(', ')+') · abrir a reunião':'Relatório · ('+c.p.join(', ')+') · '+chatHora(c.t))+'</small></span></button>'
@@ -200,7 +219,7 @@ function chatMensagemHtml(m){
   return '<article class="'+classes+'" data-msg="'+m.id+'">'+rosto+'<div class="cg-corpo"><div class="cg-nome"><b>'+esc(a.nome)+'</b>'+(a.sigla?'<em>['+esc(a.sigla)+']</em>':'')+(a.titulo?'<small>'+esc(a.titulo)+'</small>':'')+
     (a.personagem?'<i class="cg-selo">Personagem do jogo</i>':'')+'<time>'+chatHora(m.t)+'</time></div>'+
     (m.resposta?'<blockquote>'+(m.resposta.nome?'<b>'+esc(m.resposta.nome)+'</b> ':'')+esc(m.resposta.texto)+'</blockquote>':'')+
-    (m.texto?'<p>'+chatTextoHtml(m.texto)+'</p>':'')+chatCartaoHtml(m.cartao)+
+    (m.texto?'<p>'+chatTextoHtml(m.texto)+'</p>':'')+chatCartaoHtml(m.cartao,m.autor)+
     (acoes.length?'<div class="cg-acoes">'+acoes.map(([k,n])=>'<button type="button" data-a="'+k+'" data-id="'+m.id+'">'+n+'</button>').join('')+'</div>':'')+
     '</div>'+((socialTransporte.modo==='servidor'||a.personagem)?'<button type="button" class="cg-opcoes" data-a="menu" data-id="'+m.id+'" aria-expanded="'+(chat.menu===m.id)+'" aria-label="Opções da mensagem de '+esc(a.nome)+'"><i></i></button>':'')+'</article>'
 }
@@ -283,7 +302,7 @@ function chatDesenharCompor(canal,e){
     if(chat.anexando){
       const relatos=s.mail.filter(m=>Array.isArray(m.p)&&m.title).slice(0,5)
       anexo+='<div class="cg-anexos"><button type="button" data-a="minhaCidade">Minha cidade ('+s.base.join(', ')+')</button>'+
-        (chat.aba==='alianca'&&rallyOf(s)?'<button type="button" data-a="anexoReuniao">Convite para o ataque conjunto</button>':'')+
+        '<button type="button" data-a="anexoPerfil">Meu perfil</button>'+(chat.aba==='alianca'&&rallyOf(s)?'<button type="button" data-a="anexoReuniao">Convite para o ataque conjunto</button>':'')+
         relatos.map((m,i)=>'<button type="button" data-a="anexoRelatorio" data-id="'+i+'">Relatório: '+esc(m.title)+' · ('+m.p.join(', ')+')</button>').join('')+'</div>'
     }
   }
@@ -299,12 +318,20 @@ function chatAbrir(aba,par,dados){
   chatGaveta.hidden=false;document.body.classList.add('chat-aberto')
   tocar('abrir');chatDesenhar();chatAtualizar()
 }
+// Abre o chat com algo pronto para enviar. Numa aba sem conversa aberta não há onde escrever: vai para o canal do reino.
+function chatCompartilhar({texto='',cartao=null}){
+  if(!chatVisivel())return toast('O chat aparece quando houver outros jogadores conectados.')
+  const cabe=chat.aba==='privado'?chat.par:chat.aba==='alianca'?s.region.clan>=0:true
+  closeAll();if(cabe)chatAbrir();else chatAbrir('global')
+  if(cartao){chat.cartao=cartao;chatDesenhar()}
+  const a=cg('textarea');if(texto&&a){a.value=texto;a.dispatchEvent(new Event('input',{bubbles:true}));a.focus()}
+}
 function chatFechar(){
   if(!chat.aberto)return
   chat.aberto=false;chatGaveta.hidden=true;document.body.classList.remove('chat-aberto')
   cg('textarea').blur();tocar('fechar');chatDesenhar()
 }
-function chatTrocar(aba,par){chat.aba=aba;chat.par=par||null;chat.menu=chat.resposta=chat.cartao=null;chat.anexando=false;chat.assinatura='';chatDesenhar();chatAtualizar()}
+function chatTrocar(aba,par){chat.aba=aba;chat.par=par||null;chat.menu=chat.resposta=null;if(chat.cartao?.ref?.tipo!=='perfil')chat.cartao=null;chat.anexando=false;chat.assinatura='';chatDesenhar();chatAtualizar()}
 // Coordenada ou cartão: fecha a gaveta e leva o mapa até lá.
 function chatIr(x,y){const p=[x,y];if(!inRealm(p))return;chatFechar();closeAll();center(p)}
 function chatReuniao(x,y){
@@ -352,6 +379,8 @@ const chatAcoes={
   calar24:(b,m)=>chatModerar({op:'silenciar',c:m.autor.c,horas:24},'Conta silenciada por 24 horas'),
   anexar:()=>{chat.anexando=!chat.anexando;chatDesenhar()},
   minhaCidade:()=>{const a=cg('textarea');a.value=(a.value+' ('+s.base.join(', ')+')').trim().slice(0,RULES.social.chat.max);chat.anexando=false;chatDesenhar()},
+  anexoPerfil:()=>{chat.cartao={nome:'seu perfil',ref:{tipo:'perfil'}};chat.anexando=false;chatDesenhar()},
+  perfilCartao:b=>{chatFechar();socialPerfilUI({c:b.dataset.c})},
   anexoReuniao:()=>{chat.cartao={nome:'convite de ataque conjunto',ref:{tipo:'reuniao'}};chat.anexando=false;chatDesenhar()},
   anexoRelatorio:b=>{const m=s.mail.filter(m=>Array.isArray(m.p)&&m.title).slice(0,5)[+b.dataset.id];if(m){chat.cartao={nome:'relatório '+m.title,ref:{tipo:'relatorio',id:m.id,t:m.t,titulo:m.title}};chat.anexando=false;chatDesenhar()}},
   semResposta:()=>{chat.resposta=null;chatDesenhar()},

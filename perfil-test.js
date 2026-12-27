@@ -119,3 +119,31 @@ for(const id of ['recursos','construcoes','aceleracao','tropas','marchas','pesqu
 A.ok(ajudaTema('protecao').texto().join(' ').includes('castelo '+RULES.protecao.casteloMinimo))
 console.log('ok perfil')
 }
+// ---------- 0.69: títulos e molduras por feitos, estatísticas, recordes e marcos ----------
+{
+  const A=require('node:assert/strict'),T0=Date.UTC(2027,0,4,11)
+  // Cada título, moldura e conquista nova pede um feito que o motor conta; com um a menos continua fechado.
+  const feito={muralha:(s,n)=>{s.levels[12]=n},colheita:(s,n)=>{s.stats={...s.stats,coleta:n}},gigante:(s,n)=>{cacaAbre(s).abates.gigante=n},batalhas:(s,n)=>{s.stats={...s.stats,vitorias:n}},defesas:(s,n)=>{s.stats={...s.stats,defesas:n}},disputas:(s,n)=>{s.stats={...s.stats,copas:n}},estudos:(s,n)=>{s.tech=research.map((_,i)=>i===1?Math.min(40,n):i===2?Math.max(0,Math.min(40,n-40)):i>=16?Math.max(0,Math.min(10,n-80-(i-16)*10)):0)},cacadas:(s,n)=>{cacaAbre(s).abates.lobo=n}}
+  for(const [g,ids] of [['titulos',['muralhas','colheitas','gigantes','estrategista','guardiaocoroa','erudito']],['molduras',['muralha','colheita','erudito','cacador']],['conquistas',['celeiro','escudo','campeao','biblioteca','sabedoria','grandecacada']]])for(const id of ids){
+    const x=perfilItem(g,id),s=pioneerWorld(T0);A.ok(x&&feito[x.req.tipo],id);feito[x.req.tipo](s,x.req.n-1);A.ok(!perfilLiberado(s,g,x),id+' antes da hora');feito[x.req.tipo](s,x.req.n);A.ok(perfilLiberado(s,g,x),id)
+  }
+  // Popularidade e identidade não mexem em regra nenhuma.
+  {const a=pioneerWorld(T0),b=structuredClone(a);b.perfil={...b.perfil,moldura:'erudito',titulo:'erudito',destaques:['celeiro']};for(const f of [marchSize,power,s=>attackSkill(s),s=>rate(s,0),beds])A.equal(f(a),f(b))}
+  // Marcos: data real no que acontece daqui em diante; sem data no que já estava feito; nunca se repetem.
+  {
+    const s=pioneerWorld(T0);A.deepEqual(s.perfil.marcos,{});s.levels[0]=2;storySync(s);A.equal(s.perfil.marcos.fundacao,s.t);s.t+=5000;storySync(s);A.equal(s.perfil.marcos.fundacao,s.t-5000);A.ok(validPerfil(s.perfil))
+    const v=pioneerWorld(T0);v.levels[0]=12;v.region.dispatches=3;cacaAbre(v).abates={lobo:2,gigante:1};v.caca.primeiras={lobo:T0-900,gigante:T0-500};v.imperialHistory=[{start:T0-7000,winner:0,entries:[0,2],totals:[]}];delete v.perfil.marcos;perfilMarcos(v)
+    A.equal(v.perfil.marcos.burgo,0,'comprovado, mas sem data');A.equal(v.perfil.marcos.granito,T0-500);A.equal(v.perfil.marcos.rastro,T0-900);A.equal(v.perfil.marcos.capital,T0-7000);A.equal(v.perfil.marcos.vitoria,undefined)
+    A.equal(validPerfil({...v.perfil,marcos:{nada:1}}),false);A.equal(validPerfil({...v.perfil,marcos:{burgo:-1}}),false);A.deepEqual(perfilRepair({...v.perfil,marcos:{nada:1}},null).marcos,{})
+  }
+  // Ficha pública: parcelas somam o poder, recordes vêm do registro e a privacidade vale para o que é novo.
+  {
+    const w=pioneerWorld(T0);w.levels=w.levels.map(()=>10);w.army=[500,200,0,0];w.tech[1]=8;w.tech[2]=6;w.stats={coleta:1234,vitorias:3,defesas:2};cacaAbre(w).melhor={lobo:7,batedor:9};storySync(w)
+    const p=perfilPublico(w,w);A.equal(p.numeros.militar+p.numeros.tecnologico+p.numeros.cidade,p.poder);A.equal(p.numeros.pesquisas,14);A.equal(p.numeros.coletado,1234);A.ok(p.numeros.recordes[0].valor.includes('nível 9'));A.ok(p.marcos.length>0);A.ok(p.especializacao.nome)
+    w.perfil.social={privacidade:{numeros:'ninguem',marcos:'amigos'}};A.ok(validPerfil(w.perfil));const fora=perfilPublico(w,w,{relacao:'outro'}),amigo=perfilPublico(w,w,{relacao:'amigo'});A.equal(fora.numeros,null);A.equal(fora.marcos,null);A.ok(amigo.marcos&&!amigo.numeros)
+    const c=cartaoPerfil(w,w,'CF-222222');A.deepEqual(Object.keys(c).sort(),['c','castelo','moldura','nome','poder','retrato','tipo','titulo']);A.ok(!JSON.stringify(c).includes('faixa'))
+  }
+  // Participar e vencer a capital ficam no contador de cada um, uma vez por disputa.
+  {const w=newWorld(T0);w.cup.entries=[0,3];w.cup.winner=3;archiveCup(w);archiveCup(w);A.equal(w.stats.copas,1);A.equal(w.bots[2].stats.coroas,1);A.equal(w.stats.coroas,undefined)}
+  console.log('Perfil por feitos: títulos, molduras, marcos, estatísticas e privacidade OK')
+}

@@ -5,6 +5,8 @@ const SOMAS={
   producao:[
     {id:'vip',nome:'Benefício VIP',valor:s=>vipProducao(s)},
     {id:'pesquisa_economia',nome:'Pesquisa de economia',valor:s=>economyBonus(s.tech[1])},
+    {id:'pesquisa_producao',nome:'Produção avançada',valor:s=>estudo(s,'producao')},
+    {id:'pesquisa_recurso',nome:'Estudo do recurso',valor:(s,c)=>c?.k===undefined?0:estudo(s,'recurso'+c.k)},
     {id:'alianca_colheita',nome:'Aliança: colheita comum',valor:s=>.02*(s.ally?.[1]||0)},
     {id:'equipamento',nome:'Equipamento',valor:s=>gearBonus(s,2)},
     {id:'bonus_producao',nome:'Bênção da Colheita (temporário)',valor:s=>buffBonus(s,'producao')},
@@ -23,6 +25,7 @@ const SOMAS={
     {id:'alianca_guerra',nome:'Aliança: doutrina de guerra',valor:s=>.01*(s.ally?.[0]||0)},
     {id:'equipamento',nome:'Equipamento',valor:s=>gearBonus(s,1)},
     {id:'bonus_defesa',nome:'Juramento da Guarda (temporário)',valor:(s,c)=>buffBonus(s,'defesa',c?.at)},
+    {id:'pesquisa_guarnicao',nome:'Guarnição (só na própria cidade)',valor:(s,c)=>c?.cidade?estudo(s,'guarnicao'):0},
     {id:'comandante_iris',nome:'Iris na defesa (quando em casa)',valor:s=>s.jobs.some(j=>j.q===officers[2])?0:skill(s,2)},
   ],
 }
@@ -38,13 +41,15 @@ const FATORES={
   carga:[
     {id:'cargo_real',nome:'Cargo na corte',fator:s=>royalCargo(s)},
     {id:'pesquisa_logistica',nome:'Pesquisa de logística',fator:s=>1+.05*logisticsExtra(s.tech[0])},
+    {id:'pesquisa_carrocas',nome:'Carroças reforçadas',fator:s=>1+estudo(s,'carga')},
     {id:'equipamento',nome:'Equipamento',fator:s=>1+gearBonus(s,3)},
     {id:'comandante_breno',nome:'Breno no comando da marcha',fator:(s,j)=>j?.q==='Breno'?1+skill(s,1)*3:1},
   ],
 }
 // Tempos: estudo e cargo real arredondam em duas etapas (regra mantida das versões anteriores).
 const TEMPOS={build:'Obra',tech:'Pesquisa',train:'Treino',march:'Marcha',heal:'Cura'}
-function modifierSum(s,chave,ctx?){return SOMAS[chave].reduce((a,m)=>a+m.valor(s,ctx),0)}
+// Laço simples: a simulação de uma ausência longa passa aqui centenas de milhares de vezes.
+function modifierSum(s,chave,ctx?){const l=SOMAS[chave];let a=0;for(let i=0;i<l.length;i++)a+=l[i].valor(s,ctx);return a}
 function modifierApply(s,chave,base,ctx?){return FATORES[chave].reduce((v,m)=>v*m.fator(s,ctx),base)}
 function modifierTime(s,kind,sec){
   if(!(sec>0))return sec
@@ -58,6 +63,8 @@ function activeModifiers(s){
   const add=(alvo,id,nome,v)=>{if(Math.abs(v)>1e-9)out.push({alvo,id,nome,pct:Math.round(v*1000)/10})}
   for(const [chave,alvo] of [['producao','Produção'],['ataque','Ataque'],['defesa','Defesa']])for(const m of SOMAS[chave])add(alvo,m.id,m.nome,m.valor(s))
   for(const m of FATORES.carga)add('Carga das marchas',m.id,m.nome,m.fator(s)-1)
+  // Estudos com efeito próprio que não passam pelas listas acima.
+  for(const k in ESTUDO_EFEITOS)if(!['producao','carga'].includes(k)){const f=ESTUDO_EFEITOS[k],n=estudo(s,k);if(n&&f.unidade!=='nivel')add(f.texto[0].toUpperCase()+f.texto.slice(1),'estudo_'+k,ACADEMIA[ESTUDO_FONTES[k][0][0]].nome,f.sinal*n)}
   for(const kind in TEMPOS){
     add('Tempo de '+TEMPOS[kind].toLowerCase(),'pesquisa_'+kind,'Estudos da Academia',studyFactor(s,kind)-1)
     add('Tempo de '+TEMPOS[kind].toLowerCase(),'cargo_real','Cargo na corte',royalTimeFactor(s,kind)-1)

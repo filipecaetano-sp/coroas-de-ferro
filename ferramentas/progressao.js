@@ -109,7 +109,8 @@ function agenda(){
     conta.agendadas++
   }
 }
-const ESTUDOS=[1,3,0,1,8,6,4,2,7,5,9,14,15,10,11,12,13]
+// Economia e obra primeiro, depois tropa, defesa e, por fim, as especializações. Os números são os de academia.ts.
+const ESTUDOS=[1,3,0,16,17,18,19,1,8,6,4,23,42,2,28,30,32,7,22,20,21,26,5,24,27,35,9,36,37,45,29,31,33,34,25,44,43,40,39,38,41,14,15,10,11,12,13,46,47,48]
 function pesquisa(){
   if(!w.levels[8]||w.jobs.some(j=>j.q==='tech'))return
   for(let k of ESTUDOS){
@@ -151,7 +152,7 @@ function cacada(){
   const officer=officers.find(o=>!w.jobs.some(j=>j.q===o)),chefe=(w.cacadas?.chefes||[]).find(c=>!cacaBloqueio(w,chefeAlvo(c))&&vigorLivre(w)>=cacaEspecie(c.e).vigor)
   if(chefe){const e=cacaEscala(w,w,chefeAlvo(chefe));if(e&&e.parte>=.5&&e.perdas<=.45&&faz('march',{p:chefe.p,a:e.a,action:'cacar',formation:e.formation,officer})){conta.assaltos=(conta.assaltos||0)+1;return true}}
   const l=monstrosPerto(w,w.base,id==='casual'?30:45).filter(m=>!cacaEspecie(m.e).encontro&&!cacaBloqueio(w,m)&&cacaEspecie(m.e).vigor<=vigorLivre(w)&&m.n>=w.levels[0]-8)
-    .sort((x,y)=>y.n*cacaEspecie(y.e).vigor/(20+distance(y.p,w.base))-x.n*cacaEspecie(x.e).vigor/(20+distance(x.p,w.base))).slice(0,6)
+    .sort((x,y)=>y.n*cacaEspecie(y.e).vigor/(20+distance(y.p,w.base))-x.n*cacaEspecie(x.e).vigor/(20+distance(x.p,w.base))).slice(0,40)   // procura por dificuldade, como na busca do jogo
   for(const m of l){const e=cacaEscala(w,w,m);if(e?.r.win&&e.perdas<=.15&&faz('march',{p:m.p,a:e.a,action:'cacar',formation:e.formation,officer})){conta.cacadas=(conta.cacadas||0)+1;return true}}
   return false
 }

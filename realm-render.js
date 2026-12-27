@@ -5,6 +5,26 @@
 let realmCache=null,realmViewKey='',realmContentState=null,realmContentKey='',realmContentVersion=-1,realmContentTime=-1
 let realmDevEpoch=-1
 let realmCameraAt=0,realmCameraKey='',realmDynamicAt=0,realmOverlayDirty=true,realmWasVisible=false,realmOverlayVisible=false,realmUploadedBake=-1
+// ---------- câmera única do quadro ----------
+// Câmera presa ao pixel da tela enquanto a escala é a da pintura: chão, figuras e rótulos andam em passos iguais e a imagem não
+// cintila ao arrastar. Durante o zoom vale a posição exata. A câmera guardada (`cams`) nunca é arredondada, então nada se perde.
+function camAlinhada(c,k,pintada){
+  if(!pintada||Math.abs(k/pintada-1)>1e-6)return c
+  const px=(meio,v)=>(meio-Math.round((meio-v*k)*dpr)/dpr)/k
+  return [px(W/2,c[0]),px(H/2,c[1]),c[2]]
+}
+// Leva a camada viva do enquadramento em que foi desenhada (`de`) para o atual. A origem é o canto da tela, na cidade e no reino.
+function camVivaPosa(de,x,y,k){
+  const f=k/de[2];cv.style.transform='matrix('+f+',0,0,'+f+','+(W/2-x*k-(W/2-de[0]*de[2])*f)+','+(H/2-y*k-(H/2-de[1]*de[2])*f)+')'
+}
+// Tela nova ou volta da cidade: a camada viva precisa ser refeita antes de aparecer.
+function camRepinta(){realmVivoCam=null;realmOverlayDirty=true}
+// Reino parado: só pede o quadro que vai desenhar. Em tela de 120 Hz eram 120 composições por segundo para 30 desenhos.
+function realmDescanso(t){
+  if(!realmWasVisible||points.size||camGlide||camSegue||t-realmCameraAt<260||realmOverlayDirty)return 0
+  return realmDynamicAt+(realmOverlayVisible?realmParado():120)-t-9
+}
+const realmParado=()=>low?110:graphicMode==='eco'?66:realmVivoMs>13?50:33
 const realmMetrics={bakes:0,reuses:0,presents:0,overlayFrames:0,bakeMs:0,lastBakeMs:0,cachePixels:0}
 function realmSurface(w,h){
   // Modern Android WebView uses OffscreenCanvas when available. A normal
@@ -31,6 +51,7 @@ function realmCacheFits(c,cx,cy,scale,w,h){
   return x-rw>=-.01&&y-rh>=-.01&&x+rw<=c.w+.01&&y+rh<=c.h+.01
 }
 function realmBake(cx,cy,scale,content,rascunho=false){
+  ;[cx,cy]=camAlinhada([cx,cy,scale],scale,scale)
   const start=performance.now(),oldW=W,oldH=H,oldZ=z,oldG=g,oldCam=cams[1]
   // At tactical zoom, reserve 25% of the viewport on each edge. At full
   // kingdom scale the entire map is already in view; an overscan is wasteful.
@@ -62,7 +83,7 @@ function realmEnsureCache(t,cx,cy,scale,content,settled){
   const c=realmCache,ratio=c?scale/c.scale:1
   const needs=!c||c.content!==content||c.lod!==realmLOD(scale)||!realmCacheFits(c,cx,cy,scale,W,H)
     ||ratio>1.38||ratio<.79
-    ||settled&&(c.rascunho||Math.abs(ratio-1)>.075||c.detail!==realmDetail(scale))
+    ||settled&&(c.rascunho||Math.abs(ratio-1)>.004||c.detail!==realmDetail(scale))
     ||!c.rascunho&&Math.abs(c.rx-Math.min(dpr,Math.sqrt(3600000/(c.w*c.h))))>.22
   if(needs)return realmBake(cx,cy,scale,content,!!c&&!settled&&c.content===content&&realmPeso>(Math.abs(ratio-1)>.075?45:90))
   realmMetrics.reuses++;return c
@@ -97,6 +118,7 @@ function realmPresent(c,cx,cy,scale){
   overlay=[];hitLabels=[]
   paintKingdomLabels(realmReproject(c,cx,cy,scale))
   for(const label of overlay)label()
+  criaturasPlacas(c.criaturas,cx,cy,scale)
   provinciaRotulos(cx,cy,scale)
   const rw=W/2/scale,rh=H/2/scale
   visibleNature=c.nature.filter(f=>Math.abs(f.x-cx)<rw+f.w*.6&&f.y>cy-rh-40&&f.y-f.w*.8<cy+rh)
@@ -106,7 +128,7 @@ function realmPresent(c,cx,cy,scale){
 }
 // Quanto custou a última repintura nítida: só aparelho que sente o custo recebe rascunho durante o gesto.
 let realmPeso=0
-let realmVivoMs=0,realmVivoCam=null,realmFrameTime=0,realmSlow=0,realmLastAdapt=0
+let realmTela='',realmLutas='',realmVivoMs=0,realmVivoCam=null,realmFrameTime=0,realmSlow=0,realmLastAdapt=0
 function realmAdapt(t,changing,elapsed){
   if(graphicMode!=='auto')return
   const dt=realmFrameTime?t-realmFrameTime:16.7
@@ -122,14 +144,21 @@ function drawRealmFrame(t){
   const start=performance.now(),bakesAntes=realmMetrics.bakes
   const switched=!realmWasVisible||mapStatic.style.display==='none'
   if(switched){mapStatic.style.display='block';mapLabels.style.display='block';realmWasVisible=true;realmViewKey='';realmOverlayDirty=true;realmOverlayVisible=true;realmDynamicAt=0}
-  z=scaleNow();const [cx,cy]=cams[1],camKey=[cx,cy,z,W,H,dpr].join(',')
+  z=scaleNow();const livre=cams[1];cams[1]=camAlinhada(livre,z,realmCache?.scale)
+  try{realmQuadro(t,start,bakesAntes,switched)}finally{cams[1]=livre}
+}
+function realmQuadro(t,start,bakesAntes,switched){
+  const [cx,cy]=cams[1],camKey=[cx,cy,z,W,H,dpr].join(','),tela=cv.width+','+cv.height
+  if(tela!==realmTela){realmTela=tela;camRepinta()}
   const cameraChanged=camKey!==realmCameraKey
   if(cameraChanged){realmCameraKey=camKey;realmCameraAt=t}
-  const settled=t-realmCameraAt>180,content=realmContentSignature()
+  const settled=t-realmCameraAt>180,lutas=typeof cacaLutas==='function'?cacaLutas(cacaAgora()).map(([,j])=>j.alvo.id).join():'',content=realmContentSignature()
   // Cache validation/presentation only for changes; idle frames skip all
   // terrain work, label layout, hit testing rebuilds and full-surface blits.
   const old=realmCache
-  if(cameraChanged||switched||!old||old.content!==content||settled&&old&&(old.rascunho||Math.abs(z/old.scale-1)>.075||old.detail!==realmDetail(z))){
+  if(cameraChanged||switched||!old||old.content!==content||settled&&old&&(old.rascunho||Math.abs(z/old.scale-1)>.004||old.detail!==realmDetail(z))||lutas!==realmLutas){
+    realmLutas=lutas
+
     const c=realmEnsureCache(t,cx,cy,z,content,settled)
     const viewKey=camKey+'|'+content+'|'+realmMetrics.bakes
     if(viewKey!==realmViewKey||switched){realmPresent(c,cx,cy,z);realmViewKey=viewKey}
@@ -138,14 +167,16 @@ function drawRealmFrame(t){
   const vivo=j=>j.p&&(j.kind!=='hold'||j.action==='gather'&&coletaNaTela(j.p)),hasConvoys=!!(s.jobs.some(vivo)||s.bots.some(b=>b.jobs.some(vivo)))
   // Criaturas, covis e castelos continuam vivos durante o arraste; água e copas esperam o gesto acabar.
   const natureza=!low&&settled&&z>=.18&&visibleNature.length>0,vivos=!!realmCache?.criaturas.length,castelos=!!realmCache?.castelos.length
-  const animated=natureza||hasConvoys||vivos||castelos
-  // Com a câmera em movimento a camada viva é redesenhada mais espaçada: entre um desenho e outro ela acompanha o gesto.
-  const interval=settled?realmVivoMs>13?50:33:Math.min(180,Math.max(50,realmVivoMs*6))
+  const foco=typeof buscaFoco!=='undefined'&&!!buscaFoco;if(!hasConvoys)marchasDoQuadro=[]
+  const animated=natureza||hasConvoys||vivos||castelos||foco
+  // Com a câmera em movimento a camada viva sai em todo quadro quando o aparelho dá conta; senão, mais espaçada, e entre um
+  // desenho e outro ela acompanha o gesto pela mesma câmera do chão.
+  const interval=settled?realmParado():realmVivoMs<4?0:Math.min(110,Math.max(34,realmVivoMs*4))
   // When dragging, reserve the animation budget for navigation. March paths
   // remain visible; decorative water and birds resume when the gesture ends.
   if(!animated&&!realmOverlayVisible){realmOverlayDirty=false}
   // Gesto largo: a camada viva não cobre mais a tela e precisa ser refeita já.
-  if(cameraChanged&&animated&&realmVivoCam){const [ox,oy,oz]=realmVivoCam,k=z/oz;if(k<.84||k>1.3||Math.abs(ox-cx)*z>W*.2||Math.abs(oy-cy)*z>H*.2)realmOverlayDirty=true}
+  if(cameraChanged&&animated&&realmVivoCam&&t-realmDynamicAt>=realmVivoMs*2){const [ox,oy,oz]=realmVivoCam,k=z/oz;if(k<.94||k>1.14||Math.abs(ox-cx)*z>W*.05||Math.abs(oy-cy)*z>H*.05)realmOverlayDirty=true}
   if(realmOverlayDirty||(animated&&t-realmDynamicAt>=interval)||realmOverlayVisible&&!animated){
     time=t;g=sceneContext;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height)
     g.setTransform(dpr,0,0,dpr,0,0);g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-cx,-cy)
@@ -153,6 +184,7 @@ function drawRealmFrame(t){
     if(natureza)kingdomNatureMotion()
     const nivel=ANIMA_NIVEIS[animaNivel()]
     if(hasConvoys)marchasLinhas()
+    if(foco)buscaDestaque()
     if(castelos)castelosVivos(t,realmCache.castelos,{n:nivel.tropas,fx:nivel.efeitos})
     if(vivos)criaturasVivas(t,realmCache.criaturas,{n:nivel.bichos,fx:nivel.efeitos})
     if(hasConvoys)convoys()
@@ -162,7 +194,7 @@ function drawRealmFrame(t){
   }
   else if(cameraChanged&&realmVivoCam&&realmOverlayVisible){
     // Entre dois quadros vivos, a camada acompanha a câmera por transformação: nada escorrega sobre o chão.
-    const [ox,oy,oz]=realmVivoCam,k=z/oz;cv.style.transform='matrix('+k+',0,0,'+k+','+((ox-cx)*z)+','+((oy-cy)*z)+')'
+    camVivaPosa(realmVivoCam,cx,cy,z)
   }
   const elapsed=performance.now()-start
   if(bakesAntes!==realmMetrics.bakes&&!realmCache.rascunho)realmPeso=elapsed

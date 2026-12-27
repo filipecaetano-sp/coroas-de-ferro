@@ -189,16 +189,24 @@ function marchasLinhas(){
     if(!j.p)continue
     if(j.kind==='hold'){if(j.action==='gather')coletaNoMapa(b,j);continue}
     if(s.t<j.start&&!(j.alvo&&j.kind==='back'))continue
-    const paradas=j.route?.stops||[b.base,j.p],de=project(paradas[0]),ate=project(paradas.at(-1));if(!marchaVisivel(de,ate))continue
-    let f=marchProgress(j,agora);if(j.kind==='back')f=(1-f)*(j.frac??1)
+    // `de` é a ponta de casa e `ate` a de longe: a volta corre de `ate` para `de`, a partir de onde a tropa virou.
+    const t=marchaTrecho(b,j),volta=j.kind==='back',de=project(volta?t.ate:t.de),ate=project(volta?t.de:t.ate);if(!marchaVisivel(de,ate))continue
+    let f=marchProgress(j,agora);if(volta)f=1-f
     l.push({b,j,de,ate,f,x:de[0]+(ate[0]-de[0])*f,y:de[1]+(ate[1]-de[1])*f})
   }
   for(const m of l){
-    const {b,j,de,ate}=m,meu=b===s;m.cor=marchaCor(b,j)
+    const {b,j,de,ate}=m,meu=b===s,escolhida=typeof marchaEscolhida==='function'&&marchaEscolhida(b,j);m.cor=marchaCor(b,j)
+    if(escolhida){g.globalAlpha=.42;path('#ffe9a8',Math.max(13,5/z),...de,...ate);g.globalAlpha=1;if(z<.13)oval('#ffe9a8',m.x,m.y,8.4/z,5.8/z)}
     if(j.alvo&&cacaLutando(j)){m.luta=true;continue}
     if(z<.13){path(m.cor,Math.max(3,1.6/z),...de,...ate);oval('#1c130a',m.x,m.y,5.4/z,3.8/z);oval(m.cor,m.x,m.y,3.8/z,2.6/z);continue}
     marchaLinha(de,ate,[m.x,m.y],m.cor,j.kind==='back',meu||m.cor===MARCHA_CORES.ameaca)
   }
+}
+// Aro de seleção debaixo da tropa: acompanha a coluna porque é desenhado com a mesma posição dela.
+function marchaAro(x,y){
+  const k=Math.max(1,.5/z),p=low?1:1+.07*Math.sin(time/240)
+  g.save();g.strokeStyle='#2a1c0c';g.lineWidth=7*k;g.globalAlpha=.55;g.beginPath();g.ellipse(x,y,52*k*p,24*k*p,0,0,7);g.stroke()
+  g.strokeStyle='#ffe08a';g.lineWidth=3.6*k;g.globalAlpha=.95;g.beginPath();g.ellipse(x,y,52*k*p,24*k*p,0,0,7);g.stroke();g.restore()
 }
 function convoys(){
   if(z<.13)return
@@ -210,11 +218,12 @@ function convoys(){
     if(m.luta){if(cacaNaTela(j))cenaCombate(b,j,cacaAgora());continue}
     if(j.alvo&&cacaLutando(j,s.t)&&cacaNaTela(j))cacaEspera(j)
     const volta=j.kind==='back',dx=(ate[0]-de[0])*(volta?-1:1),dy=(ate[1]-de[1])*(volta?-1:1),dist=Math.hypot(dx,dy)||1
-    if(j.alvo){const longe=Math.hypot(m.x-ate[0],m.y-ate[1]),folga=Math.min(dist,INIMIGO_LARGURA[j.alvo.e]*.5+58);if(longe<folga){m.x=ate[0]+(de[0]-ate[0])/dist*folga;m.y=ate[1]+(de[1]-ate[1])/dist*folga}}
+    if(j.alvo){const longe=Math.hypot(m.x-ate[0],m.y-ate[1]),folga=Math.min(dist,criaturaLargura(j.alvo.e,j.alvo.n)*.5+58);if(longe<folga){m.x=ate[0]+(de[0]-ate[0])/dist*folga;m.y=ate[1]+(de[1]-ate[1])/dist*folga}}
     // Na chegada a uma cidade ou forte a coluna para diante da muralha, não em cima dela.
     else if(!volta&&!['gather','assist','send'].includes(j.action)){const longe=Math.hypot(m.x-ate[0],(m.y-ate[1])*2),larga=Math.hypot(ate[0]-de[0],(ate[1]-de[1])*2)||1,folga=Math.min(larga*.45,96);if(longe<folga){m.x=ate[0]+(de[0]-ate[0])/larga*folga;m.y=ate[1]+(de[1]-ate[1])/larga*folga}}
     const [cx,cy]=cams[1];if(Math.abs(m.x-cx)>W/2/z+180||Math.abs(m.y-cy)>H/2/z+140)continue
-    const col=marchaColuna(b,j,m.x,m.y,dx,dy,dist/Math.max(1,(j.end-j.start)/1000)*(j.kind==='back'?(j.frac??1):1),vista,de)
+    if(typeof marchaEscolhida==='function'&&marchaEscolhida(b,j))marchaAro(m.x,m.y+10)
+    const col=marchaColuna(b,j,m.x,m.y,dx,dy,dist/Math.max(1,(j.end-j.start)/1000),vista,de)
     if(b===s&&col.a>=.5)marchaAndamento(j,m.x,m.y-46,marchProgress(j,agora),m.cor,Math.max(0,j.end-agora))
   }
 }

@@ -183,7 +183,7 @@ function tentBonus(s){
 }
 // Praça de reunião: crescimento próprio de Coroas. A curva anterior (até 101.600) passava do limite do
 // próprio exército a partir do nível 10, então a Praça deixava de importar; agora cada nível conta.
-function marchSize(s){const p=s.levels[15]||0,m=RULES.marcha;return Math.floor((m.porCastelo*s.levels[0]+m.porPraca*p+m.porPraca2*p*p)*(1+RULES.maestria.marchaPorNivel*(s.tech?.[15]||0)))}
+function marchSize(s){const p=s.levels[15]||0,m=RULES.marcha;return Math.floor((m.porCastelo*s.levels[0]+m.porPraca*p+m.porPraca2*p*p)*(1+RULES.maestria.marchaPorNivel*(s.tech?.[15]||0)+estudo(s,'marcha')))}
 function upkeepPerHour(s){
   let total=0
   for(let k=0;k<BALANCE.upkeep.length;k++){

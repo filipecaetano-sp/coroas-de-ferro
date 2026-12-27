@@ -20,7 +20,7 @@ function validRecord(j){
   if([j.colhido,j.saque].some(n=>n!==undefined&&!nat(n)))return false
   if (j.battle && (!Array.isArray(j.battle.left) || !Array.isArray(j.battle.enemy))) return false
   if (j.allyLoot && (!Array.isArray(j.allyLoot) || !nats(j.allyLoot))) return false
-  if (!validCacaJob(j)) return false
+  if (!validCacaJob(j) || !validParte(j)) return false
   if (!nat(j.id) || !nat(j.start) || !nat(j.end) || typeof j.q !== 'string' ||
       !['Lia','Breno','Íris','build','build2','build3','tech','heal','trap','forge','train0','train1','train2','train3'].includes(j.q))return false
   if (['out', 'back', 'hold'].includes(j.kind) &&
@@ -152,7 +152,7 @@ function repairGovernor(w,b,notes,bk:any=null){
   if(region.given!==undefined&&!count(region.given))region.given=whole(region.given)
   for(const k of ['golpe','queda','reparo'])if(region[k]!==undefined&&!count(region[k]))delete region[k]
   region.talents=region.talents.map(v=>Math.min(v,talentLimit(b)))
-  region.breach=Math.min(region.breach,100*b.levels[12]);b.region=region
+  region.breach=Math.min(region.breach,wallMax(b));b.region=region
   if(!Array.isArray(b.mail)){b.mail=[];note('mail')}
   const mail=b.mail.filter(validMail)
   if(mail.length!==b.mail.length){b.mail=mail;note('correio')}

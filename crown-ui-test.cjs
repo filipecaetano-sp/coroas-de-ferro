@@ -14,6 +14,8 @@ const go=(t,o)=>btn(t,o,'go'),show=fn=>{panel=fn;html=fn()[1]},render=()=>{html=
 ensureLayout(s)
 `+fs.readFileSync('provincias-ui.js','utf8').match(/^const reinoMiniNo=.*$/m)[0]+`
 const estiloImg=id=>'<img data-art="estilo_'+id+'">'
+const avatarHtml=(a,cls)=>retratoMoldura(a.retrato,a.moldura,cls),avatarDe=b=>({retrato:governorArt(b),moldura:b.perfil?.moldura||'ferro'})
+`+cut(fs.readFileSync('heraldica.js','utf8'),'function retratoMoldura','// ---------- panos')+`
 const sat=x=>Math.max(0,Math.min(1,x)),TOWN_ZOOM=1
 `+fs.readFileSync('cacada-ui.js','utf8').match(/^const cacaLiberada=.*$|^function vigorHud[\s\S]*?^}$/gm).join('\n')+'\n'+cut(ui,'function shortTime','function jobMeter(')+cut(sprites,'const soldiers','// Desenho de cada construção')+fs.readFileSync('catalogo-arte.js','utf8')+fs.readFileSync('castelo-arte.js','utf8')+cut(sprites,'const beaconNames','// Contextual assets')+cut(sprites,'function governorArt','function worldArt')+cut(ui,'function compactNumber','function researchBenefit')+cut(ui,'function iconControl','function cost(')+cut(ui,'// Situação dos lotes, em palavras','function recenterTown()')+cut(fs.readFileSync('inventory-ui.js','utf8'),'let inventoryCategory','function itemDetails(')+`
 const navCount=n=>n?'<b>'+n+'</b>':''
@@ -23,7 +25,7 @@ assert.equal(($('footer').innerHTML.match(/navMedal/g)||[]).length,5)
 assert.match($('header').innerHTML,/hero_governor/)
 // O cabeçalho acompanha o retrato, a moldura e o estilo do perfil; o nível do castelo fica junto do estilo
 s.perfil={...perfilNew(),registrado:true,nome:'Helena',retrato:'cora',moldura:'bronze',estilo:'guardiao'};lastHud='';hud()
-assert.match($('header').innerHTML,/portrait_cora/);assert.match($('header').innerHTML,/moldura-bronze/);assert.match($('#settlement').innerHTML,/estilo_guardiao/);assert.ok($('#settlement').innerHTML.includes('<b>1</b>'))
+assert.match($('header').innerHTML,/portrait_cora/);assert.match($('header').innerHTML,/moldura_bronze/);assert.match($('#settlement').innerHTML,/estilo_guardiao/);assert.ok($('#settlement').innerHTML.includes('<b>1</b>'))
 delete s.perfil;lastHud='';hud()
 assert.match($('header').innerHTML,/hero_governor/);assert.match($('footer').innerHTML,/medal_map/)
 assert.match($('footer').innerHTML,/aria-label="Itens"/)

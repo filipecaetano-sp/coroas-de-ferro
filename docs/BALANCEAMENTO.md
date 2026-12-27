@@ -1,4 +1,4 @@
-# Balanceamento e escala (regras 2026-12-26.3)
+# Balanceamento e escala (regras 2026-12-28.1)
 As seções estão em ordem cronológica; quando divergirem, vale a mais recente e, acima dela, `rules.ts`.
 
 **0.60.0:** sem mudança de números. Com 48 lotes (eram 66), a partida simulada de fila única chega ao castelo 25 em 413 dias
@@ -297,3 +297,55 @@ Quem caça contra quem ignora as criaturas, dia 90 (soma de níveis · poder):
 
 - Em todas as comparações quem caça termina com mais poder; na soma de níveis ganha em quatro de cinco e perde 1% na outra. A vantagem é pequena de propósito (1% a 3%, com um caso de 12%): caçar não vira o caminho obrigatório.
 - Limites: jogador simulado, três sementes no casual, duas no ativo e uma no intensivo (sem a versão que não caça). Gente erra mais e escolhe pior; tratar como direção, não como previsão.
+
+## Reino menor, inimigos por perto e Academia (0.69.0, regras 2026-12-28.1; estimativas próprias)
+
+**Reino** (`cat core.js ferramentas/reino-medidas.js | node`)
+
+| Medida | 0.68.0 | 0.69.0 |
+|---|---|---|
+| Casas | 589.824 | 147.456 |
+| Pontos de coleta por mil casas | 129,1 | 112,4 (−12,9%) |
+| Bosques, campos, pedreiras e minas | 18.876, 19.048, 19.080 e 19.114 | 4.196, 4.172, 4.123 e 4.079 |
+| Criaturas no reino | — | 2.950, de 19 a 21 por mil casas em cada província |
+| Lotação estimada | — | 368 cidades (limite dado pelas criaturas; pontos dariam 552 e espaço confortável, 899) |
+
+**Dificuldade em volta da cidade** (combate real, exército do momento; a meta é 25/45/20/10)
+
+| Castelo e tropa | Fácil | Adequada | Desafiadora | Perigosa | Fora de alcance |
+|---|---|---|---|---|---|
+| 4, 60 soldados | 21% | 51% | 18% | 10% | 0% |
+| 8, 320 | 26% | 41% | 23% | 10% | 0% |
+| 13, 2 mil | 28% | 36% | 21% | 0% | 15% |
+| 18, 5 mil | 23% | 38% | 28% | 0% | 10% |
+| 25, 7 mil | 26% | 38% | 26% | 10% | 0% |
+| 30, 11 mil | 26% | 41% | 23% | 10% | 0% |
+
+Dentro de 14 casas; em todos os casos há catorze criaturas vencíveis a até 20 casas. "Fora de alcance" é a que passa do limite de 14 níveis acima do castelo.
+
+**Academia.** Exemplos de custo (madeira/comida) e tempo sem bônus: economia, nível 1, 550/240 e 15 min; nível 10, 37.795/16.493 e 13 h. Faixa média, nível 1, 4.560/4.000 e 1 h; nível 10, 175 mil/154 mil e 23 h.
+Caçada imperial, nível 1, 44,5 mil/40 mil e 4 h; nível 10, 919 mil/826 mil e 49 h. Os 16 estudos antigos não mudaram de preço nem de tempo.
+
+**Progressão simulada** (`ferramentas/progressao.js`, mesma rotina nas duas versões, duas sementes; em cada célula, 0.68.0 → 0.69.0, semente 1 e semente 2)
+
+| Perfil e dia | Castelo | Poder | Níveis de estudo |
+|---|---|---|---|
+| Casual, 7 | 13→13 · 13→13 | 43.460→43.160 · 43.160→43.160 | 8→8 · 8→8 |
+| Casual, 30 | 19→19 · 19→19 | 89.580→86.450 · 76.770→84.550 | 37→37 · 41→38 |
+| Casual, 60 | 22→22 · 22→23 | 139.840→128.920 · 126.510→144.180 | 67→73 · 70→76 |
+| Casual, 90 | 24→25 · 25→25 | 168.430→162.150 · 172.520→174.420 | 93→100 · 95→101 |
+| Ativo, 7 | 15→15 · 15→15 | 84.850→84.870 · 83.660→85.100 | 21→17 · 19→16 |
+| Ativo, 30 | 22→22 · 22→22 | 151.160→155.210 · 156.320→156.140 | 44→45 · 43→54 |
+| Ativo, 60 | 26→26 · 27→27 | 207.320→208.460 · 212.890→215.650 | 77→83 · 77→86 |
+| Ativo, 90 | 29→29 · 29→29 | 219.420→249.510 · 245.260→250.830 | 99→138 · 99→139 |
+| Intensivo, 7 | 16→16 · 16→16 | 97.260→98.480 · 98.550→100.010 | 10→16 · 20→10 |
+| Intensivo, 30 | 22→23 · 23→23 | 171.560→174.650 · 172.150→176.940 | 52→57 · 50→57 |
+| Intensivo, 60 | 27→27 · 27→27 | 229.340→232.810 · 232.820→232.020 | 80→94 · 79→94 |
+| Intensivo, 90 | 29→30 · 29→30 | 264.480→275.420 · 265.730→275.490 | 95→145 · 95→146 |
+
+- Noventa dias, casual/ativo/intensivo (semente 1): coleta 170,9→188,8 mi, 334,0→368,1 mi e 369,0→404,0 mi; saque de caçada 9,4→11,0 mi, 66,0→79,3 mi e 95,5→118,7 mi; gasto em estudo 0,67→2,77 mi, 1,45→4,60 mi e
+  1,78→4,70 mi; mortos 36,3→34,9 mil, 52,5→54,6 mil e 42,1→57,0 mil; produção por hora 225→259 mil, 269→305 mil e 290→303 mil.
+- Caçadas vencidas em 90 dias: 229→196 (casual), 763→547 (ativo) e 1.196→1.548 (intensivo). O nível acompanha a tropa: quem joga pouco faz menos lutas, cada uma rendendo mais.
+- **Sem curva exponencial:** o castelo do dia 90 muda no máximo um nível e o poder entre −4% e +14%. Os estudos novos somam teto por efeito, então o ganho para de crescer quando a árvore fecha.
+- O intensivo perde mais gente nas duas sementes (42→57 mil e 36→53 mil). Quase tudo vem de atacar mais cidades (49→60 lutas na segunda semente); caçada comum continua sem mortos, só com feridos, que
+  dobraram porque os bandos por perto agora são do tamanho do exército.

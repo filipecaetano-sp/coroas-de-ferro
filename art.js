@@ -8,8 +8,9 @@ function readCamera(){
     if(!Array.isArray(c)||c.length!==2||!c.every(a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)))return fallback
     if(localStorage.parcelCameraRevision!==String(mapRevision)){
       const p=inverse(c[1][0],c[1][1])
-      // Revisão 2: o reino cresceu em volta; a câmera anda junto com o mapa antigo.
-      if(localStorage.parcelCameraRevision==='2'){const [x,y]=project([mapaDesloca,mapaDesloca]);c[1][0]+=x;c[1][1]+=y}
+      // O reino mudou de tamanho em volta da capital (512 → 768 → 384): a câmera continua sobre o mesmo lugar.
+      const passo={2:mapaDesloca-192,3:-192}[localStorage.parcelCameraRevision]
+      if(passo){const [x,y]=project([passo,passo]);c[1][0]+=x;c[1][1]+=y}
       else if(Math.abs(p[0]-64)+Math.abs(p[1]-64)<8)c[1]=[...project(capital),.25]
       else if(p.every(n=>n>=0&&n<128)){
         const [x,y]=project(legacyOffset);c[1][0]+=x;c[1][1]+=y
@@ -26,6 +27,12 @@ function readCamera(){
 }
 function clampRealmPoint(x,y){
   return project([x/160+y/80,y/80-x/160].map(v=>Math.max(0,Math.min(size-1,v))))
+}
+// Até onde o centro da câmera do reino pode ir. A folga encolhe junto com o zoom e chega a zero com o reino inteiro na tela:
+// afastar até o fim leva ao meio aos poucos, sem o salto que havia ao tocar no limite.
+function camLimita(c){
+  const [x,y]=clampRealmPoint(c[0],c[1]),[mx,my]=project([(size-1)/2,(size-1)/2]),k=Math.max(0,1-realmFitZoom()/c[2]),a=size*80*k,b=size*40*k
+  c[0]=Math.max(mx-a,Math.min(mx+a,x));c[1]=Math.max(my-b,Math.min(my+b,y));return c
 }
 const cv = document.querySelector('#scene'),
   mapStatic=document.querySelector('#world-layer'),mapLabels=document.querySelector('#map-labels'),
@@ -463,11 +470,25 @@ function roadShape(f){
   }
   sh={p,box};roadShapes.set(f,sh);return sh
 }
+// Traçado da fita sem os pontos que ninguém distingue: trechos seguidos viram um só enquanto a curva se afasta menos de `folga` da corda.
+// De longe a repintura caía de milhares de fatias de poucos pixels, metade do custo do chão, para uma fração delas.
+const roadCordas=new Map([.4,.8,1.3].map(v=>[v,new WeakMap()]))
+function roadCorda(f){
+  const folga=z<.3?1.3:z<.6?.8:.4,guarda=roadCordas.get(folga);let q=guarda.get(f);if(q)return q
+  const {p}=roadShape(f);q=[p[0],p[1]]
+  for(let a=0,b=2;b<p.length;b+=2){
+    const c=b+2,dx=p[c]-p[a],dy=p[c+1]-p[a+1],len=Math.hypot(dx,dy)
+    let reta=c<p.length&&len<140
+    for(let i=a+2;reta&&i<c;i+=2)reta=Math.abs((p[i]-p[a])*dy-(p[i+1]-p[a+1])*dx)<=folga*len
+    if(!reta){q.push(p[b],p[b+1]);a=b}
+  }
+  guarda.set(f,q);return q
+}
 // Fita texturizada: fatias da textura acompanham o comprimento da estrada.
 function ribbonRoad(f,img,width,view){
-  const {p,box}=roadShape(f)
+  const {box}=roadShape(f)
   if(box[2]<view[0]||box[0]>view[2]||box[3]<view[1]||box[1]>view[3])return
-  const tw=img.width,th=img.height,scale=width/th*1.35,seed=Math.abs(Math.round(f.p[0]*7+f.p[1]*13))
+  const p=roadCorda(f),tw=img.width,th=img.height,scale=width/th*1.35,seed=Math.abs(Math.round(f.p[0]*7+f.p[1]*13))
   let sx=seed%tw
   const flip=seed&1?-1:1
   for(let i=2;i<p.length;i+=2){

@@ -31,8 +31,9 @@ function fortYield(d) {
 }
 function taxes(b,t,legacy=false){
   let total = b.estates.tributes.slice()
+  const rende=1+estudo(b,'tributos')
   for (let d of b.estates.lands)
-    fortYield(d).forEach((v, k) => (total[k] += Math.min(Math.max(0,t-d.since),legacy?Infinity:ECONOMY.fortHours*3600000)*v))
+    fortYield(d).forEach((v, k) => (total[k] += Math.min(Math.max(0,t-d.since),legacy?Infinity:ECONOMY.fortHours*3600000)*Math.floor(v*rende)))
   return total
 }
 function accrue(b, t) {

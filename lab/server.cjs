@@ -9,7 +9,7 @@ const criarSocial = require('./social.cjs')
 const asset = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8')
 const core = Function(
   asset('../core.js') + ';return {cercoGrau,simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,watchFlows,ownerSessionMs,valid,compactHistory,beaconIntel,sum,exitAlliance,ensureLayout,suggestParcel,fichaPessoal,same,newcomer,toEntities,fromEntities,diffEntities,ensureAlliances,syncAlliance,allied,'+
-    'RULES,perfilPublico,perfilSocial,podeVer,privacidadeDe,codigoGovernador,socialNovo,socialValido,socialAplicar,socialModerar,socialRelacao,socialCurtidas,socialCurtiu,socialBloqueou,socialBarrados,socialAmigos,socialPedidos,chatChave,chatContexto,chatTemAcesso,chatRecusa,textoSocial,cartaoRelatorio,cartaoReuniao,fotoLimpar,DENUNCIA_MOTIVOS}',
+    'RULES,perfilPublico,perfilSocial,podeVer,privacidadeDe,codigoGovernador,socialNovo,socialValido,socialAplicar,socialModerar,socialRelacao,socialCurtidas,socialCurtiu,socialBloqueou,socialBarrados,socialAmigos,socialPedidos,chatChave,chatContexto,chatTemAcesso,chatRecusa,textoSocial,cartaoRelatorio,cartaoPerfil,cartaoReuniao,fotoLimpar,DENUNCIA_MOTIVOS}',
 )()
 const { cercoGrau, simulate, newWorld, act, governors, power, frontierOrder, migrate, adminOrder, adminOverview, watchFlows, ownerSessionMs, valid, compactHistory, beaconIntel, sum, exitAlliance, ensureLayout, suggestParcel, fichaPessoal, same, newcomer, toEntities, fromEntities, diffEntities, ensureAlliances, syncAlliance, allied } = core
 const html = asset('../Coroas-de-Ferro.html').replace(
@@ -207,7 +207,7 @@ function notify() {
 }
 // Todo comando do jogo passa pelas regras do motor; só `admin` é tratado à parte.
 const allowed = new Set(
-  ('build relocate demolish train tech heal trap collect collectUnit cancel boost recall march fav skip reward pending aid finish goal promote specialize ' +
+  ('build relocate demolish train tech heal trap collect collectUnit cancel boost recall redirect march fav skip reward pending aid finish goal promote specialize ' +
     'signup join support give help tax fortify supply pact offer talent repair useItem dailyItem claimDaily claimWeekly claimLord royalAppoint capitalWithdraw ' +
     'formation allianceBuy send rallyStart rallyJoin rallyCancel rallyLeave contract wish wishPaid equip unequip forge enhance salvage combine ' +
     'allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy agenda agendaCancelar troca caca vip post story perfil admin').split(' '),

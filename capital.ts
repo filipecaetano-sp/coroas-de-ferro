@@ -39,6 +39,8 @@ function archiveCup(w){
   if(!w.imperialHistory.some(r=>r.start===w.cup.start)){
     w.imperialHistory.unshift(seasonSummary(w))
     w.imperialHistory=w.imperialHistory.slice(0,imperialHistoryLimit)
+    const todos=governors(w);for(const i of w.cup.entries)if(todos[i])bump(todos[i],'copas',1)
+    if(todos[w.cup.winner])bump(todos[w.cup.winner],'coroas',1)
   }
 }
 function cupStatus(w,b,seconds=0,post=0){
@@ -237,7 +239,7 @@ function royalTime(s,kind,sec){return modifierTime(s,kind,sec)}
 function royalAttack(s){return royalActive(s)&&s.royalRole===0?.05:0}
 function royalDefense(s){return royalActive(s)&&[0,6].includes(s.royalRole)?.05:0}
 function royalCargo(s){return royalActive(s)&&s.royalRole===5?1.1:1}
-function marchSeconds(w,b,p,a){return royalTime(b,'march',Math.ceil(travel(p,a,b.base)*(1-clanLevel(w,b.region.clan)*.03)/(1+.03*logisticsExtra(b.tech[0]))))}
+function marchSeconds(w,b,p,a,de=b.base){return royalTime(b,'march',Math.ceil(travel(p,a,de)*(1-clanLevel(w,b.region.clan)*.03)/(1+.03*logisticsExtra(b.tech[0]))))}
 function royalCanAppoint(w,actor,role){
   const h=w.court.holders
   return Number.isInteger(role)&&role>0&&role<h.length&&royalActive(w)&&(actor===h[0]||(role>1&&actor===h[1]))&&actor>=0

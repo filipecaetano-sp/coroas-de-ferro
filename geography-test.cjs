@@ -8,7 +8,7 @@ const atlas=JSON.parse(fs.readFileSync('assets/geografia/01-Paisagens.json')).fr
 const [x,y]=project(capital),bounds=[x+imperialBounds.left,y+imperialBounds.top,x+imperialBounds.right,y+imperialBounds.bottom]
 const sources=vm.runInNewContext(fs.readFileSync('out/textures.js','utf8')+'\nsources')
 assert.equal(Object.keys(atlas).length,9)
-assert.ok(features.length>4000)
+assert.ok(features.length/size**2>.014) // 0.69: mede a densidade; com 768 casas de lado eram mais de 4.000 elementos
 const used=new Map(),points=new Set()
 for(const [u,v,id,w,level] of features){
  assert.ok(u>0&&v>0&&u<size-1&&v<size-1)

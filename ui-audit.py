@@ -5,9 +5,9 @@ import pathlib,sys,collections
 from playwright.sync_api import sync_playwright
 URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()+'?sem-intro'
 TELAS=['construction','army','resources','goalsUI','economyUI','mail','settings','progressionUI','queueCenter','diplomacyUI','newsUI','landUI','bag','activityUI','nearby',
- 'missionList','livroUI','protecaoUI','ajudaUI','socorroUI','vipTela','perfilUI','brasaoUI','identidadeUI','estiloUI','planoCasteloUI','aldricUI','alliance','allianceStoreUI','strategyUI','officersUI','campaignFinder','capitalUI','defense','findUI','searchMap','ranks']
+ 'missionList','livroUI','protecaoUI','ajudaUI','socorroUI','vipTela','perfilUI','brasaoUI','identidadeUI','estiloUI','planoCasteloUI','aldricUI','alliance','allianceStoreUI','strategyUI','officersUI','campaignFinder','capitalUI','defense','buscaUI','searchMap','ranks']
 # Caçadas: busca, vigor, cada aba do pavilhão, ficha de criatura, criatura comum e escolha de tropa.
-CACADAS=['vigorUI()','cacaBuscaUI()']+[f'pavilhaoUI("{a}")' for a in ('contratos','bestiario','invasao','chefes','troca')]+['pavilhaoUI("bestiario","ogro")','pavilhaoUI("bestiario","lobo")',
+CACADAS=['vigorUI()',"buscaUI({categoria:'monstros'})","buscaUI({categoria:'castelos'})","buscaUI(),buscaAba='lugares',show(buscaPainel)",'marchasUI()']+[f'academiaUI({i})' for i in range(6)]+['academiaBonusUI()','study(20)','study(1)']+[f'pavilhaoUI("{a}")' for a in ('contratos','bestiario','invasao','chefes','troca')]+['pavilhaoUI("bestiario","ogro")','pavilhaoUI("bestiario","lobo")',
  'cacaAlvoUI(monstrosPerto(s,s.base,60).filter(m=>!cacaBloqueio(s,m))[0].p)','cacaTropasUI(void cacaAlvoUI(monstrosPerto(s,s.base,60).filter(m=>!cacaBloqueio(s,m))[0].p))','casteloEvolucoes(14)']
 CHECK='''()=>{const out=[],aside=document.querySelector("aside"),a=aside.getBoundingClientRect(),W=innerWidth,H=innerHeight
  if(a.left<-1||a.right>W+1||a.top<-1||a.bottom>H+1)out.push("painel fora da tela "+[a.left,a.top,a.right,a.bottom].map(Math.round))

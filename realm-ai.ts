@@ -54,10 +54,10 @@ function botTarget(w,b,i,cities){
 
 // ---------- Decisões estratégicas dos rivais (regra Coroas, valores estimados) ----------
 // Ordem de pesquisa de cada perfil. Se o primeiro da lista exige outro estudo, ele é feito antes.
-const RESEARCH_PLAN={Mercador:[1,8,0,3,6,7,15,14,10,11,12,13],Guardião:[2,9,5,1,8,3,14,11,13,10,12,15],Conquistador:[2,4,0,7,5,1,10,12,11,13,15,14],Saqueador:[0,7,2,4,1,3,12,10,15,11,13,14]}
+const RESEARCH_PLAN={Mercador:[1,16,17,8,0,3,22,18,42,6,21,19,26,7,23,45,20,25,24,46,15,14,10,11,12,13],Guardião:[2,9,36,5,1,16,8,3,39,28,24,37,40,38,29,41,27,17,14,11,13,10,12,15],Conquistador:[2,28,4,0,7,30,5,1,29,32,35,44,31,33,34,48,47,10,12,11,13,15,14],Saqueador:[0,7,2,42,4,32,1,43,3,45,33,44,28,48,12,10,15,11,13,14]}
 function nextResearch(b,i){
   for(let k of RESEARCH_PLAN[personalityAt(i).nome]){
-    for(let n=0;n<4;n++){const need=researchMissing(b,k)[0];if(!need)break;k=need[0]}
+    for(let n=0;n<8;n++){const need=researchMissing(b,k)[0];if(!need)break;k=need[0]}
     if(b.tech[k]<researchLimit(b,k)&&!researchMissing(b,k).length)return k
   }
   return -1
@@ -88,7 +88,7 @@ const RAID_SHARE=PVP.parcelaSaque
 // Decide com o mesmo motor de combate e somente com o que o batedor trouxe.
 function raidAssessment(w,b,i,spy){
   const a=botMarchArmy(b,RAID_SHARE),intel=spy.intel||{}
-  const r=fight(a,spy.guard,attackSkill(b),Math.ceil((spy.fort||0)/40),intel.defense||0,activeFormation(a,1),intel.formation||0,combatKit(b),intel.tiers||BASE_TIERS,intel.traps||0)
+  const r=fight(a,spy.guard,attackSkill(b),Math.ceil((spy.fort||0)/40),intel.defense||0,activeFormation(a,1),intel.formation||0,combatKit(b),intel.tiers||BASE_TIERS,intel.traps||0,intel.armadilha||1)
   const perdas=sum(a)?1-sum(r.left)/sum(a):1,saque=sum(intel.loot||[])
   const ousado=personalityAt(i).nome==='Conquistador'
   return {win:r.win,perdas,saque,vale:r.win&&perdas<=(ousado?.65:.4)&&(ousado||saque>=100)}

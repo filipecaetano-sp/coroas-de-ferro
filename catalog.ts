@@ -29,8 +29,7 @@ const names = [
 ]
 const goods = ['Madeira', 'Comida', 'Pedra', 'Ferro'],
   units = ['Infantaria', 'Arqueiros', 'Cavalaria', 'Cerco'],
-  schools = [2, 9, 10, 11],
-  research = ['Logística', 'Economia', 'Táticas militares', 'Arquitetura', 'Instrução', 'Medicina', 'Erudição', 'Estradas militares', 'Cofres', 'Engenharia de armadilhas', 'Maestria de infantaria', 'Maestria de arqueiros', 'Maestria de cavalaria', 'Maestria de cerco', 'Medicina de campanha', 'Logística imperial']
+  schools = [2, 9, 10, 11]
 // wood, food, stone, iron, seconds, minimum castle
 const costs = [
   [300, 0, 150, 0, 30, 1],
@@ -68,18 +67,18 @@ const needs = [
 ]
 // attack, defense, hp, speed, load (valores em rules.ts)
 const stats = RULES.combate.atributos
-// O vale original foi mudado de lugar inteiro, com a mesma semente de recursos e as mesmas distâncias. Na revisão 3 o reino cresceu
-// de 512 para 768 casas de lado: o mapa antigo ficou no meio do novo, deslocado de `mapaDesloca`, e o rio deixou de existir.
-const mapaDesloca=128, legacyOffset=[160+mapaDesloca,192+mapaDesloca], mapRevision=3, size=768, seed=619
+// O vale original foi mudado de lugar inteiro, com a mesma semente de recursos e as mesmas distâncias: ele fica sempre no mesmo lugar
+// em relação à capital. Revisão 3: 512 → 768 casas de lado, tudo deslocado de `mapaDesloca`. Revisão 4: 768 → 384, só o miolo do reino.
+const REINO=RULES.reino, size=REINO.lado, mapaDesloca=128, mapRevision=4, seed=619
+const capital=[size/2,size/2], legacyOffset=[capital[0]-96,capital[1]-64]
 const legacyPoint=(p:number[])=>[p[0]+legacyOffset[0],p[1]+legacyOffset[1]]
 const home=legacyPoint([60,60]), first=legacyPoint([63,60]), starterWood=legacyPoint([61,59])
-const capital=[size/2,size/2]
 const imperialWidth=1600, imperialBaseOffset=240, imperialHeight=imperialWidth*2/3
 // Realm tile centers within this rectangle are reserved. Padding includes the
 // full sprite, dome, and the extents of nearby city/resource sprites.
 const imperialBounds={left:-1120,right:1120,top:-1200,bottom:560}
 const imperialShield={rx:970,ry:660,cy:-270}
-const worldZoomMin=.0022,worldZoomMax=4.5
+const worldZoomMin=.0022*768/size,worldZoomMax=4.5
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0),
   zero = () => [0, 0, 0, 0],
@@ -107,6 +106,8 @@ function tile([x, y]: number[]) {
   if (same([x, y], home)) return { name: 'Valedouro', k: -1, l: 1 }
   if (same([x, y], first)) return { name: 'Acampamento', k: 4, l: 1 }
   if (same([x,y],starterWood)) k = 0
+  // Pontos de coleta mais raros que na 0.68. A conta usa outra parte do mesmo número: nada muda de lugar, alguns só deixam de existir.
+  else if(k<4&&l>1&&(h>>>12)%1000<1000/REINO.pontosRareiam)k=30
   const marco=marcoEm(x,y)
   if(marco)return {name:marco.nome,k:7,l:1,marco}
   // Atrás de um grande marco não nasce ponto: ele ficaria escondido.
@@ -211,7 +212,7 @@ const GOALS=[
   {nome:'Castelo',texto:'Nível do castelo',passos:[2,3,5,7,10,13,16,20,25,30,35,40],valor:s=>s.levels[0]},
   {nome:'Cidade',texto:'Soma dos níveis das construções',passos:[8,15,25,40,60,90,130,180,250,340,450,560],valor:s=>s.levels.reduce((a,b)=>a+b,0)},
   {nome:'Exército',texto:'Soldados disponíveis',passos:[30,100,250,500,1000,2000,3500,5500,8000,12000],valor:s=>s.army.reduce((a,b)=>a+b,0)},
-  {nome:'Saber',texto:'Níveis de pesquisa',passos:[1,3,6,10,15,21,28,36],valor:s=>s.tech.reduce((a,b)=>a+b,0)},
+  {nome:'Saber',texto:'Níveis de pesquisa',passos:[1,3,6,10,15,21,28,36,50,70,95,125,160,200],valor:s=>s.tech.reduce((a,b)=>a+b,0)},
 ]
 function goalState(s,i){
   const g=GOALS[i],n=s.goals?.[i]||0,alvo=g.passos[n],valor=g.valor(s),base=300*(n+1)*(n+1)
@@ -220,9 +221,6 @@ function goalState(s,i){
 
 // Pesquisas de cidade (índices 3 a 6): cada nível reduz o tempo de um tipo de fila.
 const STUDY={build:[3,.03],train:[4,.04],heal:[5,.05],tech:[6,.03],march:[7,.02]}
-// Árvore da Academia (regra Coroas, estimada): para pesquisar, o estudo anterior precisa do nível indicado.
-// Níveis já pesquisados em saves antigos são mantidos; a exigência vale só para o próximo nível.
-const RESEARCH_NEEDS={3:[[1,1]],4:[[2,1]],5:[[4,1]],6:[[3,2]],7:[[0,1]],8:[[1,3]],9:[[2,3]],10:[[2,10]],11:[[2,10]],12:[[2,10]],13:[[2,15]],14:[[5,5]],15:[[7,3]]}
-const RESEARCH_BRANCHES=[['Economia',[1,3,6,8]],['Logística',[0,7]],['Militar',[2,4,5,9]],['Maestria',[10,11,12,13,14,15]]]
+// O que falta para o próximo nível. Níveis já pesquisados em partidas antigas são mantidos; a exigência vale só para o seguinte.
 function researchMissing(s,i){return (RESEARCH_NEEDS[i]||[]).filter(([k,n])=>(s.tech[k]||0)<n)}
 function studyFactor(s,kind){const e=STUDY[kind];return e?1-(s.tech?.[e[0]]||0)*e[1]:1}

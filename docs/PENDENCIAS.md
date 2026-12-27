@@ -1,4 +1,4 @@
-# Problemas conhecidos e pendências (0.68.0)
+# Problemas conhecidos e pendências (0.69.0)
 
 **Sem validação**
 - Aparelho Android real (POCO X6 Pro): desempenho, memória, gestos e atualização sobre a versão instalada. Tudo foi medido em Chromium.
@@ -53,6 +53,15 @@
 - **Mortes de guerra:** quase todas vêm de ataque a cidade e reunião, não de caçada. O custo desse tipo de guerra não foi alterado; decidir se deve cair é escolha de projeto (`BALANCEAMENTO.md`).
 - **Chat e perfil social** funcionam de verdade só entre contas do servidor local. No aparelho sozinho, curtir, pedir amizade e enviar mensagem aparecem desligados, com a razão escrita.
 - O filtro de palavras é uma lista curta em português; ofensa disfarçada passa e depende de denúncia.
+
+**Mundo, estratégia, Academia e social (0.69.0)**
+- **Aparelho real:** a câmera, os toques e o desempenho foram medidos só em Chromium, com o processador freado. Falta confirmar no POCO X6 Pro.
+- Os números da Academia, da distribuição de inimigos e da lotação do reino são estimativas próprias, conferidas com jogadores simulados, não com pessoas.
+- A lotação (perto de 370 cidades) é conta de espaço, pontos e criaturas. O servidor local continua com os mesmos limites de antes.
+- Castelo de 13 a 18 com exército pequeno ainda encontra de 10% a 15% de criaturas fora de alcance por perto; há sempre pelo menos catorze que dá para vencer a até 20 casas.
+- Marcha contra outro reino não muda de destino, por decisão de regra: a Torre de vigia do alvo perderia o aviso.
+- Em partida antiga, conquista comprovada pelo estado aparece sem data quando o registro não a guardava.
+- A memória do jogo no mapa segue perto da 0.68.0; caiu a que ficava presa ao voltar para a cidade.
 
 **Multiplayer** (detalhes em `ARQUITETURA_MMO.md`)
 - O servidor copia o mundo inteiro por comando e atende num processo só; satura perto de 350 pedidos/s. Falta processar por entidade.

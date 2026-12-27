@@ -7,7 +7,7 @@ const TRAP_COST=COMBATE.armadilhaCusto, TRAP_SECONDS=COMBATE.armadilhaSegundos
 const trapCapacity=s=>Math.floor(TRAPS_PER_WALL*(s.levels[12]||0)*(1+0.05*(s.tech?.[9]||0)))
 function trapPlan(s,n){return {cost:payable(s,TRAP_COST).map(v=>v*n),sec:royalTime(s,'build',n*TRAP_SECONDS)}}
 const COUNTER_BONUS=[0,1,2,3].map(i=>COMBATE.contra[i]<0?COMBATE.cercoContraMuro:COMBATE.bonusContra[i])
-function fight(a, b, bonus = 0, wall = 0, defense = 0, formation=0, defenderFormation=0, tiers=BASE_TIERS, defenderTiers=BASE_TIERS, traps=0) {
+function fight(a, b, bonus = 0, wall = 0, defense = 0, formation=0, defenderFormation=0, tiers=BASE_TIERS, defenderTiers=BASE_TIERS, traps=0, trapPower=1) {
   const power=[tiers,defenderTiers].map(kit=>[0,1,2].map(stat=>[0,1,2,3].map(i=>kitPower(kit,i,stat))))
   const fs=[activeFormation(a,formation),activeFormation(b,defenderFormation)]
   let hp = [a, b].map((ar,k) => ar.map((n, i) => n * stats[i][2] * power[k][2][i])),
@@ -15,9 +15,9 @@ function fight(a, b, bonus = 0, wall = 0, defense = 0, formation=0, defenderForm
   // Armadilhas atacam uma única vez, antes da primeira rodada, na ordem da linha de frente. Cada
   // máquina de cerco do atacante desarma uma, e o total derrubado tem teto proporcional ao atacante.
   const armadas=Math.max(0,traps),desarmadas=Math.min(armadas,a[3]||0)
-  let pool=Math.min((armadas-desarmadas)*TRAP_DAMAGE,sum(hp[0])*COMBATE.armadilhaTeto),dealt=0
+  let pool=Math.min((armadas-desarmadas)*TRAP_DAMAGE*trapPower,sum(hp[0])*COMBATE.armadilhaTeto),dealt=0
   for(const j of [0,2,1,3]){const hit=Math.min(pool,hp[0][j]);hp[0][j]-=hit;pool-=hit;dealt+=hit}
-  const trapped=Math.ceil(dealt/TRAP_DAMAGE)+desarmadas,log:number[][]=[]
+  const trapped=Math.ceil(dealt/(TRAP_DAMAGE*trapPower))+desarmadas,log:number[][]=[]
   const count = (h,k) => h.map((v, i) => Math.ceil(v / (stats[i][2] * power[k][2][i]) - 1e-9))
   // A muralha reduz o dano do atacante (exceto o do cerco).
   const muro=1+Math.min(COMBATE.muroMaximo,Math.max(0,wall)*COMBATE.muroPorPonto)

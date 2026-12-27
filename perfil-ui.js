@@ -21,7 +21,7 @@ async function pedirCmd(titulo,texto,ok,tipo,p={},perigo=true){if(await pergunta
 // ---------- cartão de identidade (o mesmo em perfil, registro, cidade alheia e cerimônia) ----------
 function perfilCores(b){return '--c1:'+corHex(b.cor1)+';--c2:'+corHex(b.cor2)}
 function perfilCartao(p,arte,extra=''){
-  return '<section class="pf-cartao" style="'+perfilCores(p.brasao)+'">'+estandarteImg(p.brasao,'pf-pano')+(p.foto?avatarHtml({c:p.codigo,foto:p.foto,retrato:arte,moldura:p.moldura},'pf-retrato'):retratoMoldura(arte,p.moldura,'pf-retrato'))+
+  return '<section class="pf-cartao" style="'+perfilCores(p.brasao)+'">'+estandarteImg(p.brasao,'pf-pano')+avatarHtml({c:p.codigo,foto:p.foto,retrato:arte,moldura:p.moldura},'pf-retrato')+
     '<div class="pf-nomes">'+(p.titulo?'<small class="pf-titulo">'+esc(p.titulo)+'</small>':'')+'<h3>'+esc(p.nome)+'</h3><span>'+esc(p.reino)+'</span>'+extra+'</div>'+brasaoImg(p.brasao,'pf-brasao')+'</section>'
 }
 function perfilEstiloLinha(id,acao=''){
@@ -45,7 +45,7 @@ async function pfCarregar(tela){
   tela.v=s.v;tela.carregando=true
   try{
     const r=await socialTransporte.perfil(tela.alvo)
-    if(r.error)tela.erro=socialErros[r.error]||'Perfil indisponível.';else{tela.ficha=r;tela.erro=''}
+    if(r.error)tela.erro=socialErros[r.error]||'Perfil indisponível.';else{tela.ficha=r;tela.erro='';if(r.relacao==='eu')minhaFotoGuarda(r.perfil)}
   }catch{tela.erro=socialErros.OFFLINE}
   tela.carregando=false
   if(panel===tela.painel||panel&&$('.pf-foto-tela'))render()
@@ -67,6 +67,21 @@ function pfTrofeus(l){
   if(!l.length)return '<p class="pf-vazio">Nenhum troféu de caçada ainda.</p>'
   return '<div class="pf-grade">'+l.map(x=>{const e=cacaEspecie(x.e);return '<figure>'+portrait(e.arte&&textures.has(e.arte)?e.arte:'medal_caca','')+'<figcaption>'+esc(e.nome)+'<small>'+x.n+'×</small></figcaption></figure>'}).join('')+'</div>'
 }
+// Contadores e recordes que o motor guarda; nada aqui é estimado.
+function pfNumeros(n){
+  if(!n)return pfOculto
+  const total=Math.max(1,n.militar+n.tecnologico+n.cidade),parte=(nome,v,cls)=>'<li class="'+cls+'"><span>'+nome+'</span><b>'+compactNumber(v)+'</b></li>'
+  return '<div class="pf-poder"><div>'+[['militar',n.militar],['saber',n.tecnologico],['cidade',n.cidade]].map(([c,v])=>'<i class="'+c+'" style="width:'+(v/total*100).toFixed(1)+'%"></i>').join('')+'</div><ul>'+parte('Militar',n.militar,'militar')+parte('Tecnológico',n.tecnologico,'saber')+parte('Cidade',n.cidade,'cidade')+'</ul></div>'+
+    '<div class="pf-numeros tres">'+[['Pesquisas',n.pesquisas],['Obras',n.obras],['Treinados',n.treinados],['Curados',n.curados],['Defesas vencidas',n.defesas],['Recursos trazidos',n.coletado]].map(([k,v])=>'<div><b>'+compactNumber(v)+'</b><small>'+k+'</small></div>').join('')+'</div>'+
+    (n.recordes.length?'<dl class="pf-linhas">'+n.recordes.map(r=>'<div><dt>'+esc(r.texto)+'</dt><dd>'+esc(r.valor)+'</dd></div>').join('')+'</dl>':'')
+}
+// História curta: cada marco com a data em que aconteceu. Marco de antes da anotação aparece sem data inventada.
+function pfMarcos(l){
+  if(!l)return pfOculto
+  const v=l.map(m=>[perfilItem('conquistas',m.id),m.t]).filter(x=>x[0])
+  return v.length?'<ol class="pf-marcos">'+v.map(([c,t])=>'<li>'+portrait(c.arte,'')+'<span><b>'+esc(c.nome)+'</b><small>'+(t?new Date(t).toLocaleDateString('pt-BR'):'Antes de o reino anotar datas')+'</small></span></li>').join('')+'</ol>':'<p class="pf-vazio">Nenhum marco alcançado ainda.</p>'
+}
+const pfCompartilhar=()=>chatCompartilhar({cartao:{nome:'seu perfil',ref:{tipo:'perfil'}}})
 function pfConquistas(ids){
   if(!ids)return pfOculto
   if(!ids.length)return '<p class="pf-vazio">Nenhuma conquista ainda.</p>'
@@ -101,24 +116,28 @@ function perfilPainel(tela){
   }
   if(eu&&s.perfil&&!s.perfil.registrado)h+=go('Escolher nome e rosto','identidadeUI()')
   if(!eu)h+=pfAcoes(tela)
-  else h+='<div class="pf-acoes">'+(local?'':'<button type="button" data-pf="contatos">Contatos</button>')+'<button type="button" data-pf="foto">Foto</button><button type="button" data-pf="privacidade">Privacidade</button></div>'+
+  else h+='<div class="pf-acoes">'+(local?'':'<button type="button" data-pf="contatos">Contatos</button>')+'<button type="button" data-pf="foto">Foto</button><button type="button" data-pf="privacidade">Privacidade</button>'+(local?'':'<button type="button" data-pf="compartilhar">Compartilhar</button>')+'</div>'+
     (local?'<p class="pf-vazio">Curtidas, amizades e mensagens aparecem quando houver outros jogadores conectados.</p>':'')
+  // Prestígio social em destaque: não dá vantagem de jogo.
+  h+='<div class="pf-social"><div>'+portrait('medal_alliance','')+'<b>'+p.curtidas.toLocaleString('pt-BR')+'</b><small>'+(p.curtidas===1?'Curtida':'Curtidas')+'</small></div><div>'+portrait('medal_event','')+'<b>'+compactNumber(p.influencia)+'</b><small>Influência</small></div><div>'+portrait('conquista_vitoria','')+'<b>'+(p.conquistas?p.conquistas.length:'—')+'</b><small>Conquistas</small></div></div>'
+  h+=pfSecao('Vitrine',p.conquistas?perfilDestaques(p.destaques,'<p class="pf-vazio">'+(eu?'Escolha até '+PERFIL_LIMITES.destaques+' conquistas para mostrar aqui.':'Nenhuma conquista em destaque.')+'</p>'):pfOculto)+(eu&&s.perfil&&p.conquistas?.length?btn(p.destaques.length?'Mudar a vitrine':'Montar a vitrine','aparenciaUI()'):'')
   const bloco=(acao,conteudo)=>eu?'<button type="button" class="peca" onclick="'+acao+'">'+conteudo+'</button>':'<div>'+conteudo+'</div>'
   h+='<div class="pf-dados tres">'+bloco('buildingUI(0)',portrait(site(0,p.castelo),'')+'<b>'+p.castelo+'</b><small>Castelo</small>')+bloco('progressionUI()',portrait('medal_crown','')+'<b>'+p.nivel+'</b><small>Governante</small>')+bloco('army()',portrait('medal_army','')+'<b>'+compactNumber(p.poder)+'</b><small>Poder</small>')+
-    pfNumero('medal_event',compactNumber(p.influencia),'Influência')+bloco('vipTela()',(vipPronto()?vipEmblema(p.vip,'vip-hud'):'')+'<b>'+p.vip+'</b><small>VIP</small>')+bloco('ranks()',portrait('medal_target','')+'<b>'+p.posicao+'º</b><small>No reino</small>')+'</div>'
+    bloco('academiaUI()',portrait('medal_book','')+'<b>'+(p.especializacao?esc(p.especializacao.nome):'—')+'</b><small>Especialização</small>')+bloco('vipTela()',(vipPronto()?vipEmblema(p.vip,'vip-hud'):'')+'<b>'+p.vip+'</b><small>VIP</small>')+bloco('ranks()',portrait('medal_target','')+'<b>'+p.posicao+'º</b><small>No reino</small>')+'</div>'
   const linha=(n,v)=>'<div><dt>'+n+'</dt><dd>'+v+'</dd></div>'
   h+='<dl class="pf-linhas">'+linha('Aliança',p.alianca?esc(p.alianca.nome)+(p.alianca.sigla?' ['+esc(p.alianca.sigla)+']':''):'Sem aliança')+
-    linha('Província',p.provincia?esc(p.provincia):'Oculta')+linha('Reino',esc(p.reino))+linha('Curtidas',p.curtidas)+
+    linha('Província',p.provincia?esc(p.provincia):'Oculta')+linha('Reino',esc(p.reino))+
     linha('Ingresso',p.ingresso?new Date(p.ingresso).toLocaleDateString('pt-BR'):'Oculto')+'</dl>'
   if(s.perfil||!eu){
     if(eu)h+=perfilEstiloLinha(p.estilo,btn(p.estilo?'Trocar':'Escolher','estiloUI()'))
     else if(p.estilo)h+=perfilEstiloLinha(p.estilo)
   }
   if(p.descricao)h+='<blockquote class="pf-descricao">'+esc(p.descricao)+'</blockquote>'
-  h+=pfSecao('Vitrine',p.conquistas?perfilDestaques(p.destaques,'<p class="pf-vazio">'+(eu?'Escolha até '+PERFIL_LIMITES.destaques+' conquistas para mostrar aqui.':'Nenhuma conquista em destaque.')+'</p>'):pfOculto)+
+  h+=pfSecao('Estatísticas e recordes',pfNumeros(p.numeros))+
     pfSecao('Campo de batalha',pfMilitar(p.militar))+
     pfSecao('Troféus de caçada',pfTrofeus(p.trofeus))+
     pfSecao('Conquistas',pfConquistas(p.conquistas),p.conquistas?p.conquistas.length+' de '+PERFIL.conquistas.length:'')+
+    pfSecao('Marcos do reinado',pfMarcos(p.marcos))+
     pfSecao('Eventos',p.eventos?'<div class="pf-numeros dois"><div><b>'+p.eventos.participacoes+'</b><small>Disputas da capital</small></div><div><b>'+p.eventos.coroas+'</b><small>Coroas vencidas</small></div></div>':pfOculto)
   if(eu){
     // Conta do servidor de teste sem perfil próprio: só consulta.
@@ -142,6 +161,7 @@ async function pfAgir(tela,op){
   if(op==='contatos')return contatosUI()
   if(op==='foto')return fotoUI()
   if(op==='privacidade')return privacidadeUI()
+  if(op==='compartilhar')return pfCompartilhar()
   if(op==='bloquear'&&!await perguntar({titulo:'Bloquear '+nome+'?',texto:'Vocês deixam de trocar mensagens, curtidas e pedidos, e a amizade é desfeita. Você pode desbloquear em Contatos.',ok:'Bloquear',perigo:true}))return
   if(op==='desfazer'&&!await perguntar({titulo:'Desfazer a amizade?',texto:'Vocês deixam de ver o que é só para amigos.',ok:'Desfazer',perigo:true}))return
   const r=await socialTransporte.acao(op,c)
@@ -162,8 +182,8 @@ function compararUI(c){
   tela.painel=()=>{
     if(!tela.a)return ['Comparar governantes','<p class="pf-vazio" data-social>'+esc(tela.erro||'Buscando…')+'</p>']
     const a=tela.a.perfil,b=tela.b.perfil
-    const linhas=[['Castelo',p=>p.castelo],['Governante',p=>p.nivel],['Poder',p=>p.poder],['Influência',p=>p.influencia],['Curtidas',p=>p.curtidas],['VIP',p=>p.vip],['Posição',p=>p.posicao,true],
-      ['Vitórias',p=>p.militar?.vitorias],['Derrotas',p=>p.militar?.derrotas,true],['Caçadas',p=>p.militar?.cacadas],['Chefes',p=>p.militar?.chefes],['Conquistas',p=>p.conquistas?.length],['Coroas',p=>p.eventos?.coroas]]
+    const linhas=[['Castelo',p=>p.castelo],['Governante',p=>p.nivel],['Poder',p=>p.poder],['Poder militar',p=>p.numeros?.militar],['Poder tecnológico',p=>p.numeros?.tecnologico],['Pesquisas',p=>p.numeros?.pesquisas],['Influência',p=>p.influencia],['Curtidas',p=>p.curtidas],['VIP',p=>p.vip],['Posição',p=>p.posicao,true],
+      ['Vitórias',p=>p.militar?.vitorias],['Derrotas',p=>p.militar?.derrotas,true],['Caçadas',p=>p.militar?.cacadas],['Chefes',p=>p.militar?.chefes],['Conquistas',p=>p.conquistas?.length],['Coroas',p=>p.eventos?.coroas],['Defesas vencidas',p=>p.numeros?.defesas],['Recursos trazidos',p=>p.numeros?.coletado]]
     const celula=(v,outro,menor)=>v===undefined?'<td class="oculto">oculto</td>':'<td'+(outro!==undefined&&v!==outro&&(menor?v<outro:v>outro)?' class="melhor"':'')+'>'+v.toLocaleString('pt-BR')+'</td>'
     const cabeca=p=>'<th scope="col">'+avatarHtml({c:p.codigo,foto:p.foto,retrato:p.retrato,moldura:p.moldura},'pf-mini')+'<span>'+esc(p.nome)+'</span></th>'
     return ['Comparar governantes','<div data-social><table class="pf-compara"><thead><tr>'+cabeca(a)+'<td></td>'+cabeca(b)+'</tr></thead><tbody>'+
@@ -331,6 +351,7 @@ async function fotoSalvar(bytes){
   let r
   try{r=await socialTransporte.fotoEnviar(bytes,'image/jpeg')}catch{return toast(socialErros.OFFLINE)}
   if(r.error)return toast(socialErro(r))
+  if(socialTransporte.modo==='servidor'){minhaFoto.v=r.oculta?0:r.v;minhaFoto.pedida=!!minhaFoto.c}
   if(!s.perfil.social?.foto&&!await cmd('perfil',{op:'editar',foto:true}))return
   toast(r.oculta?'Foto guardada, mas oculta pela administração':'Foto do perfil atualizada')
   fotoRecarregar()
@@ -338,10 +359,11 @@ async function fotoSalvar(bytes){
 async function fotoRetirar(){
   if(!await cmd('perfil',{op:'editar',foto:false}))return
   try{await socialTransporte.fotoRemover()}catch{}
+  minhaFoto.v=0
   toast('Voltou ao retrato pintado');fotoRecarregar()
 }
 function fotoRecarregar(){
-  fotosUrl.clear()
+  fotosUrl.clear();avatarMudou()
   if(socialTransporte.modo==='servidor'&&pfAberta)pfCarregar(pfAberta)
   socialRedesenhar()
 }
@@ -442,8 +464,8 @@ async function estiloEscolher(id){if(s.perfil.estilo===id&&id)return prev();if(a
 const aparenciaOpcao=(ativa,x,conteudo,acao,nome=x.nome)=>'<button type="button" class="peca br-op'+(ativa?' ativa':'')+(x.liberado?'':' trancada')+'" aria-pressed="'+ativa+'" onclick="'+(x.liberado?acao:"toast('"+esc(x.requisito)+"')")+'">'+conteudo+'<span>'+esc(nome)+'</span>'+(x.liberado?'':'<small>'+esc(x.requisito)+'</small>')+'</button>'
 function aparenciaUI(){
   show(()=>{
-    const p=s.perfil,arte=governorArt(s)
-    return ['Aparência do perfil','<h3 class="subheading">Moldura</h3><div class="br-grade">'+perfilCatalogo(s,'molduras').map(x=>aparenciaOpcao(p.moldura===x.id,x,retratoMoldura(arte,x.id),"perfilSalvar({moldura:'"+x.id+"'},'Moldura trocada')")).join('')+'</div>'+
+    const p=s.perfil
+    return ['Aparência do perfil','<h3 class="subheading">Moldura</h3><div class="br-grade">'+perfilCatalogo(s,'molduras').map(x=>aparenciaOpcao(p.moldura===x.id,x,avatarHtml({...avatarDe(s),moldura:x.id}),"perfilSalvar({moldura:'"+x.id+"'},'Moldura trocada')")).join('')+'</div>'+
       '<h3 class="subheading">Título honorífico</h3><div class="ti-lista">'+perfilCatalogo(s,'titulos').map(x=>aparenciaOpcao(p.titulo===x.id,x,x.arte?portrait(x.arte,''):'<i></i>',"perfilSalvar({titulo:'"+x.id+"'},'Título trocado')",tratar(s,x.nome))).join('')+'</div>'+
       '<h3 class="subheading">Conquistas em destaque <small>'+p.destaques.length+' de '+PERFIL_LIMITES.destaques+'</small></h3><div class="br-grade">'+perfilCatalogo(s,'conquistas').map(x=>aparenciaOpcao(p.destaques.includes(x.id),x,portrait(x.arte,''),"destaqueAlternar('"+x.id+"')")).join('')+'</div>'+
       btn('Restaurar aparência inicial',"perfilPadrao('aparencia')")]

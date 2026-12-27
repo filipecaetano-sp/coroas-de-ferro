@@ -149,6 +149,26 @@ def servidor(pl):
         a.locator('.pf-recorte [data-sim]').tap();ok('foto enviada',ate(a,"s.perfil.social?.foto===true"))
         c.evaluate("chatFechar();closeAll();chatAbrir('global')");ok('a outra conta vê a foto no chat',ate(c,"!!chatGaveta.querySelector('.cg-msg img.pf-foto')",12000));foto(c,'servidor-foto')
 
+        # A mesma foto e a mesma moldura no cabeçalho de quem trocou e em toda tela da outra conta
+        VERDE="(q)=>{const e=document.querySelector(q);return !!e&&/^blob:/.test(e.src)&&e.classList.contains('pf-foto')}"
+        ok('cabeçalho de quem enviou mostra a foto, sem reabrir',ate(a,VERDE.replace('(q)=>','()=>').replace('(q)',"('header .governor-hud .retrato-rosto')")))
+        m=a.evaluate("perfilCatalogo(s,'molduras').filter(x=>x.liberado&&x.id!==s.perfil.moldura).at(-1).id");a.evaluate("m=>perfilSalvar({moldura:m},'Moldura trocada')",m)
+        ok('moldura nova no cabeçalho na hora',ate(a,f"document.querySelector('header .governor-hud .aro-{m}')"),a.evaluate("document.querySelector('header .governor-hud').innerHTML.slice(0,200)"))
+        a.evaluate("switchMap(1)");ok('e no cabeçalho do mapa',ate(a,f"world===1&&document.querySelector('header .governor-hud .aro-{m} .pf-foto')"));a.evaluate("switchMap(0)")
+        cod=a.evaluate("socialTransporte.perfil({c:'eu'}).then(r=>r.perfil.codigo)")
+        c.evaluate("k=>{chatFechar();closeAll();socialPerfilUI({c:k})}",cod);ok('a outra conta vê a mesma foto e moldura no perfil',ate(c,f"aside.querySelector('.aro-{m} .pf-foto')",12000),c.evaluate("aside.innerHTML.slice(0,600)"));foto(c,'servidor-perfil-foto')
+        ok('perfil público mostra estatísticas e conquistas, nunca idade','Estatísticas e recordes' in texto(c,'aside') and 'Conquistas' in texto(c,'aside') and not c.evaluate("/faixa|(?<![a-zç])idade/.test(JSON.stringify(pfAberta?.ficha?.perfil||{}))"),texto(c,'aside')[:600])
+        c.evaluate('closeAll();ranks()');ok('e na classificação',ate(c,f"aside.querySelector('.aro-{m} .pf-foto')"),c.evaluate("[...aside.querySelectorAll('.retrato')].map(e=>e.className)"));c.evaluate('closeAll()')
+        # Compartilhar o próprio perfil: vira cartão no chat e abre a ficha
+        a.evaluate('closeAll();perfilUI()');ate(a,"aside.querySelector('[data-pf=compartilhar], button[onclick^=pfCompartilhar]')");a.locator('aside button',has_text='Compartilhar').first.tap();ok('compartilhar anexa o cartão do perfil',ate(a,"!chatGaveta.hidden&&chat.cartao?.ref.tipo==='perfil'"))
+        a.locator('.cg-abas [data-c=global]').tap();ok('trocar de canal não perde o cartão',ate(a,"chat.aba==='global'&&chat.cartao?.ref.tipo==='perfil'"))
+        a.locator('#chatGaveta textarea').fill('Venham me visitar');a.locator('.cg-enviar').tap();c.evaluate("chatAbrir('global')");ok('o cartão chega à outra conta com foto e moldura',ate(c,f"chatGaveta.querySelector('.cg-cartao.perfil .aro-{m} .pf-foto')",12000),c.evaluate("chatGaveta.querySelector('.cg-cartao.perfil')?.outerHTML.slice(0,400)"));foto(c,'servidor-cartao-perfil')
+        c.locator('.cg-cartao.perfil').first.tap();ok('tocar no cartão abre o perfil',ate(c,"!!panel&&aside.innerText.includes('Isaura')"))
+        c.locator('aside [data-pf=curtir]').tap();ok('curtida aparece para as duas contas',ate(c,"aside.querySelector('[data-pf=descurtir]')"));a.evaluate('chatFechar();perfilUI()');ok('dono vê a curtida recebida',ate(a,"/1\\s*Curtida/.test(aside.innerText)",9000),texto(a,'aside')[:400]);a.evaluate('closeAll()')
+        # Retirar a foto volta ao retrato pintado nas duas contas
+        a.evaluate('fotoRetirar()');ok('sem foto, o cabeçalho volta ao retrato pintado',ate(a,"document.querySelector('header .governor-hud .retrato-rosto')&&!document.querySelector('header .governor-hud .pf-foto')"))
+        c.evaluate("k=>{closeAll();socialPerfilUI({c:k})}",cod);ok('e some para a outra conta',ate(c,f"aside.querySelector('.aro-{m}')&&!aside.querySelector('.pf-foto')",9000));c.evaluate("closeAll();chatAbrir('global')")
+
         # Denúncia, moderação e bloqueio
         c.locator('.cg-msg:not(.meu) .cg-opcoes').first.tap();c.locator('.cg-acoes [data-a=denunciar]').tap();ate(c,"!!aside.querySelector('.pf-motivos')");foto(c,'servidor-denuncia')
         c.locator('aside button',has_text='Enviar denúncia').tap();ok('denúncia enviada',ate(c,"document.querySelector('#notice').textContent.includes('Denúncia enviada')"))

@@ -1,4 +1,4 @@
-# Arquitetura atual (0.68.0)
+# Arquitetura atual (0.69.0)
 
 ```
 index.html + menu.css
@@ -8,7 +8,7 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 ```
 
 ## Motor (`*.ts` → `core.js`)
-- `compile-core.cjs` concatena 40 arquivos e remove os tipos (Node 22.13+). Escopo único, sem módulos; a ordem importa.
+- `compile-core.cjs` concatena 43 arquivos e remove os tipos (Node 22.13+). Escopo único, sem módulos; a ordem importa.
 - Estado: um objeto por partida (jogador na raiz, 12 rivais em `bots`), com `t` como tempo do mundo.
 - `simulate(mundo, t)` processa eventos em ordem; ausência longa usa passos maiores (`RULES.mundo.recuperacao`).
 - Toda ação passa por `decide(estado, comando, respostaAnterior, privilegiado)`: idempotente por `commandId`, versão esperada e
@@ -25,6 +25,12 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 - **Caçadas** (`cacadas.ts`): `monstroEm`/`monstrosEntre` calculam as criaturas de cada quadro a partir do período; `cacadaPrevia` é a mesma conta usada na chegada; `chefesAtualiza` abre, muda de fase e
   encerra encontros; `invasaoInfo` diz quando há invasão. `relevo.ts` é gerado por `ferramentas/relevo.cjs` e diz onde uma criatura cabe.
 - **Províncias** (`provincias.ts`, 0.68.0): `provinciaDe(casa)`, sedes, marcos e modificadores de terreno, sem estado: qualquer aparelho ou servidor responde igual.
+- **Academia** (`academia.ts`, 0.69.0): `ACADEMIA` declara cada estudo (árvore, lugar, requisitos, custo, tempo, efeito) e `ESTUDO_EFEITOS` diz em que conta o efeito entra e o seu teto. `academiaErros()` valida tudo; as contas
+  de `modifiers.ts`, `military.ts`, `coleta.ts`, `economy.ts` e `war.ts` consultam só o efeito, nunca o número do estudo.
+- **Marcha em andamento** (`marcha.ts`, 0.69.0): `marchaPonto`, `marchaTrecho` e `marchaRetirada` dizem onde a tropa está; `marchaDesvia` troca o destino a partir dali. Os botões chamam comandos comuns de `decide()`.
+- **Busca** (`busca.ts`, 0.69.0): `buscaReino(w,s,filtros)` lê o que o mapa já mostra, em anéis a partir da cidade; `postoRecomendado` é a mesma conta de combate. A tela guarda filtros e favoritas; nada disso muda a partida.
+- **Nível das criaturas** (`cacadas.ts`): `retratoReino` guarda a cada 3 h a força de marcha das cidades; `monstroEm` é função do retrato em que a criatura nasceu, então o nível não muda depois.
+- **Dimensões do reino:** só em `RULES.reino`. Para mudar, a ordem das ferramentas está ao lado do número.
 - **Setores** (`setores.js`, 0.68.0): paisagem, estradas e enfeites do reino ficam guardados por setor e só são abertos e indexados quando a câmera ou uma consulta chega perto.
 - **Rotas** (`route` em `war.ts`): a reta entre dois pontos. Não existe mais busca de caminho.
 - **Cerco** (`cercoGrau`, `marcaCerco`, `muroPronto` em `war.ts`): o grau de estrago é função do dano da muralha e do horário da queda.
@@ -54,6 +60,9 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 - **Motor de animação** (`animacao.js`, 0.68.0): `animaDados` traz as folhas de criaturas, unidades, efeitos, covis e panos. Criatura = tira de quadros recortados por ação; unidade = grade de direção × quadro, com âncora no
   pé. `animaNivel()` (0 a 2) sai da qualidade gráfica, do movimento reduzido e do atraso medido; `ANIMA_NIVEIS` limita bichos, tropas e efeitos por quadro. Folhas são decodificadas ao aparecer e largadas depois.
   Desenhos: `cacada-arte.js` (criaturas, luta, covis), `tropas-mapa.js` (colunas e coleta), `castelo-vida.js` (castelos, cerco e fogo), `prestigio.js` (metal, pedra e aura), `movimento.js` (painéis, nuvens, desfile, prêmio).
+- **Câmera única (0.69.0):** cada quadro usa uma câmera só, presa ao pixel da tela enquanto a escala é a da pintura (`camAlinhada`); a camada viva acompanha o chão por `camVivaPosa`, com a mesma origem na cidade e no reino.
+- **Memória por mundo (0.69.0):** `mundoMemoria` (`cidade.js`) solta, 25 s depois de sair da cidade ou do mapa, o que só aquele lado usa. As fitas das estradas juntam trechos retos (`roadCorda`).
+- **Retrato (0.69.0):** `retratoMoldura` (`heraldica.js`) é o único desenho de foto com moldura: cabeçalho, perfil, chat, amigos e classificações.
 - **Mapa em camadas:** cena parada em cache → marcas da natureza → retas das marchas → castelos → criaturas → colunas. As retas nunca desviam; quem está na frente cobre.
 - **Unidades e criaturas:** `assets/unidades/*.py` (Blender) e `assets/criaturas/montar.py` (esqueleto sobre a pintura original) refazem as folhas.
 - Profundidade: `cidade_prof` (exportada do Blender) + silhueta das obras escondem pessoas e efeitos ponto a ponto.

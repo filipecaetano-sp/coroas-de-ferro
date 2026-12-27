@@ -19,11 +19,12 @@ const BRANCHES=[
 ]
 const branchOf=(s,u)=>s.branch?.[u]||0
 // Conjunto de combate de um reino. Uma lista simples de degraus (relatórios antigos) também é aceita.
-const combatKit=s=>({tier:(s.tier||BASE_TIERS).slice(),branch:(s.branch||[0,0,0]).slice(),mast:[0,1,2,3].map(u=>s.tech?.[10+u]||0)})
+const combatKit=s=>({tier:(s.tier||BASE_TIERS).slice(),branch:(s.branch||[0,0,0]).slice(),mast:[0,1,2,3].map(u=>s.tech?.[10+u]||0),est:[0,1,2,3].map(u=>[estudo(s,'ataque'+u),u<3?estudo(s,'resistencia'+u):0])})
 function kitPower(kit,u,stat){
   const tier=Array.isArray(kit)?kit:kit?.tier,branch=Array.isArray(kit)?0:kit?.branch?.[u]||0
   const mast=stat===1||Array.isArray(kit)?1:1+RULES.maestria.porNivel*(kit?.mast?.[u]||0)   // maestria: ataque e vida
-  return tierPower(tier?.[u])*(BRANCHES[u]?.[branch]?.m[stat]??1)*mast
+  const est=Array.isArray(kit)?0:kit?.est?.[u]?.[stat?1:0]||0   // estudos da classe: ataque, e defesa com vida
+  return tierPower(tier?.[u])*(BRANCHES[u]?.[branch]?.m[stat]??1)*mast*(1+est)
 }
 const unitStats=(s,u)=>[0,1,2].map(k=>Math.round(stats[u][k]*kitPower(combatKit(s),u,k)*10)/10)
 // Registro único: onde está cada tropa de uma classe.

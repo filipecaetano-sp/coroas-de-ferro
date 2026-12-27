@@ -15,7 +15,7 @@ const c=Function(fs.readFileSync('core.js','utf8')+'\nreturn {size,project,monst
    for(const [dx,dy] of [[0,0],[-22,0],[22,0]])assert.ok(!coberto(x+dx,y+dy),m.e+' em cima da paisagem em '+m.p)
   }
  }
- assert.ok(total>12000&&covis>500,'amostra '+total+' / '+covis)
+ assert.ok(total/c.size**2>.07&&covis>500,'amostra '+total+' / '+covis)
  // Chefes são largos: base livre de lado a lado, e a mais de 4 casas de qualquer cidade.
  const w=c.pioneerWorld(T);w.cacadas={vagas:{},chefes:[],marca:{},historico:[]};let livres=0,lugares=new Set()
  for(const e of ['gigante','rei'])for(let ciclo=0;ciclo<120;ciclo++){

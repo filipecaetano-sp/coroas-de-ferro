@@ -72,6 +72,11 @@ function cartaoRelatorio(s:any,ref:any){
   const m=ref&&s.mail.find((m:any)=>m.id===ref.id&&m.t===ref.t&&m.title===ref.titulo&&Array.isArray(m.p))
   return m?{tipo:'relatorio',titulo:String(m.title),acao:String(m.action||''),p:m.p.slice(),t:m.t}:null
 }
+// Convite para ver o próprio perfil: só o que o cartão público já mostra. Quem abre recebe a ficha com a privacidade de sempre.
+function cartaoPerfil(w:any,s:any,codigo:string){
+  const p=perfilPublico(w,s,{codigo,relacao:'outro'})
+  return {tipo:'perfil',c:codigo,nome:p.nome,titulo:p.titulo,castelo:p.castelo,poder:p.poder,retrato:p.retrato,moldura:p.moldura}
+}
 function cartaoReuniao(s:any){
   const j=rallyOf(s)
   return j?{tipo:'reuniao',p:j.p.slice(),sede:s.base.slice(),t:j.end}:null

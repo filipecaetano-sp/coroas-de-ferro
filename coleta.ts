@@ -5,7 +5,7 @@ const COLETA=RULES.coleta
 // Unidades por segundo de uma tropa num ponto: soma do trabalho de cada soldado, limitada pelas frentes do ponto, vezes os bônus.
 function coletaRitmo(w,s,p,a){
   const frente=a.reduce((n,v,u)=>n+v*COLETA.porTropa[u],0),teto=COLETA.tetoBase+COLETA.tetoPorNivel*tile(p).l
-  const bonus=(1+COLETA.logistica*logisticsExtra(s.tech[0]))*(1+COLETA.castelo*Math.max(0,s.levels[0]-10))*(1+gearBonus(s,3))*territoryBonus(w,s,p)
+  const bonus=(1+estudo(s,'coleta'))*(1+COLETA.logistica*logisticsExtra(s.tech[0]))*(1+COLETA.castelo*Math.max(0,s.levels[0]-10))*(1+gearBonus(s,3))*territoryBonus(w,s,p)
   return {porSegundo:Math.min(frente,teto)*bonus,lotado:frente>=teto,bonus}
 }
 function coletaSegundos(w,s,p,a,quantidade){
@@ -42,7 +42,7 @@ function iniciarColeta(w,s,j,ms,saque=0){
   j.loot=zero();j.loot[k]=n;j.colhido=0;j.limite=livre<=estoque?'carga':'ponto'
   if(saque)j.saque=saque
   j.kind='hold';j.duration=ms;j.start=s.t;j.end=s.t+coletaSegundos(w,s,j.p,j.a,n)*1000
-  delete j.motionAt;delete j.motionFraction;delete j.travelDuration
+  delete j.motionAt;delete j.motionFraction;delete j.travelDuration;delete j.parte;delete j.voltaMs
   w.used[String(j.p)]=j.end;s.jobs.push(j)
   return true
 }
@@ -72,7 +72,7 @@ function pontoIntel(s,b,h){
 }
 // Chegada de um ataque ou de um batedor a um ponto.
 function disputaPonto(w,s,j){
-  const ms=travelDuration(j),x=pontoOcupado(w,j.p)
+  const ms=voltaDe(j),x=pontoOcupado(w,j.p)
   j.original=j.a.slice();j.loot=zero();j.wounds=zero();j.loss=zero();j.ponto=true
   if(!x){back(s,j,ms);report(s,j,'Ponto vazio · retorno');return}
   const {b,j:h}=x

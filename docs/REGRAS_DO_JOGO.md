@@ -41,7 +41,10 @@ pesquisa, treino, cura, armadilhas, equipamento, reparo, doações, consumo de c
 atômico. Nenhum item expira hoje.
 
 ## Pesquisa, talentos e equipamento
-- 10 pesquisas e 6 maestrias (Academia 21–29, 10 níveis cada); todas alcançam o limite (`ferramentas/bonus.js`).
+- **Academia (0.69.0, `academia.ts`):** 49 estudos em seis árvores: Economia (10), Desenvolvimento (8), Militar (10), Defesa (7), Logística (5) e Maestrias (9). Os 16 da 0.68 mantêm índice, limite, custo e tempo.
+  Cada um declara pré-requisitos, nível da Academia, nível do castelo, custo, tempo e onde o efeito entra na conta; `academiaErros()` reprova efeito sem uso, laço de requisito, índice repetido e teto estourado.
+- Os 33 novos dão de 1% a 5% por nível, com teto por efeito (`ESTUDO_EFEITOS`). Bônus pronto vale na hora; ordem já em andamento mantém o prazo com que saiu. Só um estudo por vez, com acelerador, ajuda da aliança e VIP.
+- Todos alcançam o limite (`ferramentas/bonus.js`). Poder tecnológico: 70 por nível de estudo, como antes.
 - Bônus somam por fonte (`modifiers.ts`). Teto de ataque/defesa: +182,5% (doutrina 125 + aliança 20 + comandante 37,5),
   fora equipamento, maestria e itens temporários.
 - Equipamento (`equipment.ts`, Ferraria): seis peças, tiers I–V, cinco raridades, aprimoramento até +10, conjuntos de 3 e 6 peças,
@@ -89,8 +92,8 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 ## Mapa
 | Região | Distância da capital | Guardas | Faixa de material |
 |---|---|---|---|
-| Terras do Reino | até 75 casas | ×1,0 | 1 |
-| Marcas | até 170 | ×1,3 | 2 |
+| Terras do Reino | até 62 casas | ×1,0 | 1 |
+| Marcas | até 104 | ×1,3 | 2 |
 | Ermos | além | ×1,7 | 3 |
 
 - Acampamentos e fortes vencidos podem deixar material (até 6 por dia). Ruínas (castelo 8+, até 3 por dia) aparecem em coleta.
@@ -230,11 +233,11 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - Enviar a marcha **reserva** o custo; ele é **cobrado uma vez**, na luta. Alvo que sumiu, retirada no caminho e preparo cancelado soltam a reserva.
 - Poções de 10, 25, 50 e 100, com limite de 150 pontos por dia. Origem: contratos, desafio da semana, invasão, primeira vitória e troca de troféus. Nada é vendido.
 
-## Caçadas (0.67.0, ajustadas na 0.68.0; `RULES.cacadas`, `cacadas.ts`)
+## Caçadas (0.67.0, ajustadas na 0.68.0 e na 0.69.0; `RULES.cacadas`, `cacadas.ts`)
 | Inimigo | Castelo | Vigor | Níveis | Guarda |
 |---|---|---|---|---|
-| Lobo cinzento | 4 | 5 | 4–32 | cavalaria |
-| Batedor orc | 4 | 5 | 4–28 | mista leve |
+| Lobo cinzento | 4 | 5 | 1–32 | cavalaria |
+| Batedor orc | 4 | 5 | 1–28 | mista leve |
 | Guerreiro orc | 8 | 8 | 8–40 | infantaria |
 | Atirador orc | 8 | 8 | 8–40 | arqueiros |
 | Ogro de cerco | 15 | 12 | 15–40 | infantaria e cerco |
@@ -244,7 +247,12 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 
 - **Lugar:** o reino é dividido em quadros de 12×12 casas com até três criaturas cada. Quem mora em cada vaga é conta pura do quadro e do período (12 h): não há lista gravada, e todo aparelho vê o mesmo.
   Só casas de `relevo.ts` servem: chão livre, fora de estrada, montanha, bosque e capital, sem recurso, acampamento ou forte colado, e a mais de 3 casas de qualquer cidade.
-- **Nível:** cresce rumo à capital e à sede de cada província (4–20, 14–36, 26–40 por faixa; vale a mais mansa). Dá para tentar até quatro níveis acima do castelo.
+- **Nível (0.69.0):** segue a força de marcha das cidades por perto (tropa, classe, degrau e pesquisa), não o castelo sozinho. Raio de 14 casas em volta da cidade e influência até 36 (`RULES.cacadas.local.raio`).
+  Meta perto do jogador: 25% fáceis, 45% adequadas, 20% desafiadoras e 10% perigosas; a primeira vaga de cada quadro a até 14 casas nunca é perigosa. Longe de todos, mistura única de 1 a 40, igual nas dez províncias.
+  O reino lê a força das cidades de 3 em 3 horas; a criatura guarda o nível com que nasceu, é a mesma para todos, e só as próximas acompanham quem cresceu. Quem esconde tropa só baixa um patamar a cada 12 h.
+  Dá para tentar até 14 níveis acima do castelo; a ficha avisa do risco.
+- **Antes do combate:** a ficha mostra dificuldade, poder recomendado (a menor tropa, na proporção do seu exército, que vence perdendo até um quinto), sua melhor marcha, requisitos, baixas previstas e prêmios.
+- **Tamanho (0.69.0):** cresce sem degrau com o nível: 1,00 até o 5; 1,06 no 10; 1,15 no 20; 1,25 no 30; 1,35 no 40. Sombra, animação, efeito, toque e profundidade usam a mesma medida. Só desenho.
 - **Luta:** a mesma conta de `combat.ts`, sem sorte; a prévia da tela é o resultado. Criatura que sobrevive continua ferida para o próximo ataque, de quem for. Vencida, a vaga reabre em 1 h 30 min com outra.
 - **Ataques simultâneos:** o segundo a chegar encontra o que sobrou; se já não há nada, volta sem gastar vigor.
 - **Baixas (0.68.0):** 35% de quem cai tem ferimento leve e volta com a coluna; o resto vai para o hospital. Contra criatura comum ninguém morre enquanto houver leito; contra chefe morrem 3 em cada 100. Sem
@@ -266,9 +274,11 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - VIP: o desafio da semana completo e a primeira vitória contra cada chefe dão pontos (`RULES.vip.fontes`). Uma vez cada.
 - Rivais caçam e assaltam chefes com as mesmas funções, custos e prêmios.
 
-## Mapa, províncias e marchas (0.68.0, regras 2026-12-27.5; `provincias.ts`, `catalog.ts`, `RULES.rota`)
-- O reino tem 768×768 casas. O mapa antigo (512×512) está inteiro no meio; tudo mudou de lugar 128 casas nos dois eixos, sem mudar distâncias.
-- **Dez províncias** do mesmo mundo: Domínio Imperial no centro, com a Capital em (384,384), e nove em volta (Valedouro, Terras de Ferro, Montanhas de Cinzabruma, Fronteira Rubra, Planícies de Arvendal, Vale dos Reis,
+## Mapa, províncias e marchas (0.69.0, regras 2026-12-28.1; `provincias.ts`, `catalog.ts`, `RULES.reino`, `RULES.rota`)
+- O reino tem **384×384 casas** (147.456). As dimensões ficam só em `RULES.reino`. Assets mantêm o tamanho; mudou a distância entre as coisas.
+- **Pontos de coleta:** 12,9% menos por casa do que na 0.68 (112 por mil; os quatro recursos na mesma medida). Só rareiam os de nível 2 a 5: os de nível 1, do começo, ficaram todos.
+- **Lotação estimada:** cerca de 370 cidades com oito criaturas e trinta pontos para cada uma (`ferramentas/reino-medidas.js`). É estimativa de espaço e recurso, não de servidor.
+- **Dez províncias** do mesmo mundo: Domínio Imperial no centro, com a Capital em (192,192), e nove em volta (Valedouro, Terras de Ferro, Montanhas de Cinzabruma, Fronteira Rubra, Planícies de Arvendal, Vale dos Reis,
   Floresta de Eldra, Campos de Aurelion e Terras de Corvália). `provinciaDe(casa)` responde sempre igual; as divisas são tortas e fixas.
 - Cada uma tem lema, cor, terreno próprio, sede, um marco com história, coordenadas próprias (a partir da sede) e a mesma oferta de recursos, criaturas e chefes; a diferença entre a mais rica e a mais pobre é
   conferida por teste (`provincias-test.js`). São partes de um reino só, não servidores.
@@ -276,12 +286,28 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - **Marcha em linha reta:** o caminho é a distância direta entre origem e destino, com qualquer objetivo e para qualquer reino. Tempo = distância × 4 ÷ velocidade da classe mais lenta. O peso 4 mantém os tempos
   curtos na faixa de antes; trajetos que davam volta por ponte ficaram mais rápidos.
 
+## Marcha em andamento (0.69.0; `marcha.ts`)
+- Tocar numa tropa no mapa mostra missão, origem, destino, composição, poder, carga, bônus e chegada. Marcha de outro reino mostra só o que a Torre de vigia já permitia.
+- **Acelerar:** um item de 25% encurta só o que falta, da posição em que a tropa está. Vem da mochila, da loja da aliança (créditos) ou do pavilhão (8 presas de lobo, até 4 por semana).
+- **Reforçar ataque:** o Estandarte de Guerra vale para o reino inteiro, na hora da luta, e não altera batalha já decidida; usar de novo soma tempo, não porcentagem.
+- **Recuar:** a tropa volta de onde está, com soldados e carga, no mesmo passo.
+- **Mudar destino:** coleta, acampamento, exploração e caçada aceitam outro ponto livre, a partir de onde a tropa está, com as exigências de uma marcha nova. Marcha contra outro reino não muda de rumo: quem defende
+  tem direito ao aviso inteiro.
+- Só o dono comanda; o motor recusa ordem sobre tropa alheia e pedido repetido.
+
+## Busca do reino (0.69.0; `busca.ts`)
+- Onze categorias (monstros, espécies, chefes, covis, acampamentos, fortalezas, quatro recursos, castelos conhecidos e marcos), com nível exato ou faixa, espécie, dificuldade, província, distância, disponibilidade e
+  "recomendado para meu exército"; ordena por proximidade, nível, dificuldade ou recomendação.
+- Só lê o que já é visível no mapa. Nunca envia tropa. Alvo que sumiu leva a um equivalente.
+
 ## Cerco, incêndio e reparo (0.68.0; `RULES.cerco`, `cercoGrau` em `war.ts`)
 - Todos veem três marcas por cidade: último choque, queda e reparo. O grau (0 a 3) sai do dano que a muralha ainda tem; defesa vitoriosa sem dano não deixa marca.
 - Cena do choque: 7 s. Incêndio: até 45 min depois de uma cidade vencida, enfraquecendo. Obra do reparo aparece por 15 min. É só aparência: produção, defesa e custo seguem as regras de sempre.
 
 ## Perfil social e chat (0.68.0; `RULES.social`, `social.ts`)
 - **Influência** (sem valor militar): 1 por curtida recebida, 5 por capítulo, 3 por conquista, 2 por título.
+- **Vitrine, estatísticas e marcos (0.69.0):** até três conquistas em destaque; poder militar e tecnológico, estudos, obras, tropas, curados, defesas e recursos trazidos, sempre contados pelo jogo. São 23 conquistas, com
+  títulos e quatro molduras novas por feito. Marco mostra a data em que o feito aconteceu; em partida antiga o feito comprovado aparece sem data, a não ser quando o próprio registro a guardava.
 - Uma curtida por pessoa, que pode ser retirada; até 50 amizades, 30 pedidos e 100 bloqueios. Quem bloqueia não recebe mensagem, pedido nem curtida e some do chat para os dois lados.
 - **Privacidade** por item (todos, só amigos ou ninguém): biografia, foto, números militares, troféus, conquistas, eventos, data de ingresso, província, atividade, mensagens e pedidos. Idade, tropa, recurso e defesa
   nunca saem no perfil. Atividade e mensagem privada começam em "só amigos".

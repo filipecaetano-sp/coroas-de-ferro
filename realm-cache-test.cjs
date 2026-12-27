@@ -16,7 +16,7 @@ const helpers=(str)=>fs.readFileSync('catalogo-arte.js','utf8')+fs.readFileSync(
  await Promise.all(Object.entries(src).map(async([id,uri])=>textures.set(id,await loadImage(Buffer.from(uri.split(',')[1],'base64')))))
  if(baseline)await Promise.all(Object.entries(prior).map(async([id,uri])=>oldTextures.set(id,await loadImage(Buffer.from(uri.split(',')[1],'base64')))))
  const shared=`
-let W=412,H=915,z=.48,dpr=1.5,world=1,low=true,s=newWorld(100000),cams=[[0,0,1],[...project([359,380]),.48]],time=0,hitSprites=[],hitLabels=[],overlay=[],renderedArt=new Set(),g,chosen=null;
+let W=412,H=915,z=.48,dpr=1.5,world=1,low=true,s=newWorld(100000),cams=[[0,0,1],[...project([167,188]),.48]],time=0,hitSprites=[],hitLabels=[],overlay=[],renderedArt=new Set(),g,chosen=null;
 let confirmedAt=0,sceneFrames=0,scenePaintMs=0,graphicMode='high',adaptiveDpr=2;
 const pi=Math.PI,document={createElement:()=>createCanvas(1,1),querySelectorAll:()=>[]};
 const capitalUI=()=>chosen='capital',target=p=>chosen=p,scaleNow=()=>cams[1][2],resize=()=>{};
@@ -33,17 +33,20 @@ const exactRender=()=>{g=sceneContext;z=cams[1][2];g.setTransform(dpr,0,0,dpr,0,
  }
  const old=baseline?initialize(true):null,cur=initialize(false)
  function run(c,code){return vm.runInContext(code,c)}
- if(old)run(old,'exactRender()');run(cur,'drawRealmFrame(1000)')
+ if(old)run(old,'exactRender()');run(cur,'drawRealmFrame(1000);cams[1][0]+=1;drawRealmFrame(1008)') // o primeiro quadro pinta o chão; a partir do segundo a câmera se alinha a ele
  // Verify closely panned frames reuse the same scene; hits translate with
  // exactly the same transform as the bitmap, not with stale screen positions.
  const hit=run(cur,'hitSprites.find(h=>h[0]>80&&h[0]<W-80&&h[1]>150&&h[1]<H-150)')
  assert.ok(hit)
  const before=run(cur,'realmMetrics.bakes')
+ // 0.69: a câmera pinta alinhada ao ponto do aparelho; o esperado é o deslocamento dessa câmera, o mesmo do chão.
+ const pintada=()=>run(cur,'camAlinhada(cams[1],cams[1][2],realmCache.scale).slice(0,2)'),antes=pintada()
  run(cur,'cams[1][0]+=20;drawRealmFrame(1017)')
  assert.equal(run(cur,'realmMetrics.bakes'),before)
- const after=run(cur,'hitSprites.find(h=>h[4]=== '+JSON.stringify(hit[4])+'&&Math.abs(h[1]-'+hit[1]+')<.01&&Math.abs(h[0]-'+(hit[0]-20*.48)+')<.01)')
+ const agora=pintada(),dx=(antes[0]-agora[0])*.48,dy=(antes[1]-agora[1])*.48;assert.ok(Math.abs(dx+20*.48)<1/run(cur,'dpr'),'o alinhamento muda menos de um ponto')
+ const after=run(cur,'hitSprites.find(h=>h[4]=== '+JSON.stringify(hit[4])+'&&Math.abs(h[1]-'+(hit[1]+dy)+')<.01&&Math.abs(h[0]-'+(hit[0]+dx)+')<.01)')
  assert.ok(after,'click targets Follow pan');after[5]();assert.ok(run(cur,'chosen!==null'))
- // Test all 589,824 compiled cells match actual tile classification and level.
+ // Test all 147,456 compiled cells match actual tile classification and level.
  assert.ok(run(cur,`(()=>{for(let x=0;x<size;x++)for(let y=0;y<size;y++){let a=realmTile([x,y]),b=tile([x,y]);if(a.k!==b.k||a.l!==b.l)return false}return true})()`))
  function compare(name,n,setup,move){
    const res={}
@@ -67,13 +70,13 @@ const exactRender=()=>{g=sceneContext;z=cams[1][2];g.setTransform(dpr,0,0,dpr,0,
    const direct={}
    for(const [name,c] of [['prior024',old],['current025',cur]]){
      const ms=[]
-     for(let i=0;i<4;i++){run(c,'cams[1]=[...project([345,409]),1.05]');const st=performance.now();run(c,'exactRender()');ms.push(performance.now()-st)}
+     for(let i=0;i<4;i++){run(c,'cams[1]=[...project([153,217]),1.05]');const st=performance.now();run(c,'exactRender()');ms.push(performance.now()-st)}
      direct[name]={meanMs:+(ms.slice(1).reduce((a,b)=>a+b,0)/3).toFixed(2)}
    }
    stats.direct=direct;console.log('Direct river scene (equal workload, lab Canvas)',JSON.stringify(direct))
  }
- stats.pan=compare('pan',24,'cams[1]=[...project([359,380]),.48]',()=> 'cams[1][0]+=7;cams[1][1]+=3')
- stats.zoom=compare('zoom',18,'cams[1]=[...project([359,380]),.48]',i=>'cams[1][2]*='+ (i<9?.974:1/.974))
+ stats.pan=compare('pan',24,'cams[1]=[...project([167,188]),.48]',()=> 'cams[1][0]+=7;cams[1][1]+=3')
+ stats.zoom=compare('zoom',18,'cams[1]=[...project([167,188]),.48]',i=>'cams[1][2]*='+ (i<9?.974:1/.974))
  stats.capital=compare('capital',18,'cams[1]=[...project(capital),.2]',()=> 'cams[1][0]+=4')
  assert.ok(stats.pan.new.bakes<stats.pan.new.frames/3)
  assert.ok(stats.zoom.new.bakes<stats.zoom.new.frames)
@@ -90,11 +93,11 @@ const exactRender=()=>{g=sceneContext;z=cams[1][2];g.setTransform(dpr,0,0,dpr,0,
  const count=run(cur,'realmMetrics.bakes')
  run(cur,'s.levels[0]++;s.v++;drawRealmFrame(5500)')
  assert.equal(run(cur,'realmMetrics.bakes'),count+1)
- run(cur,'cams[1]=[...project([359,380]),.48];drawRealmFrame(6000);drawRealmFrame(6300)')
+ run(cur,'cams[1]=[...project([167,188]),.48];drawRealmFrame(6000);drawRealmFrame(6300)')
  // Compose the CSS-transform semantics only for the still validation preview.
  const composite=run(cur,`(()=>{const canvas=createCanvas(cv.width,cv.height),ctx=canvas.getContext('2d'),c=realmCache,f=z/c.scale,dx=W/2+(c.cx-cams[1][0])*z-c.w*f/2,dy=H/2+(c.cy-cams[1][1])*z-c.h*f/2;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(mapStatic,dx,dy,c.w*f,c.h*f);ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(cv,0,0);ctx.drawImage(mapLabels,0,0);return canvas})()`)
  fs.writeFileSync('Mapa-Cache-025.png',composite.toBuffer('image/png'))
  const report={stats,metrics:run(cur,'realmMetrics'),note:'Trabalho de CPU/Canvas em laboratório; o compositor CSS não é simulado e estes tempos não são FPS de Android.'}
  fs.writeFileSync('../benchmark-025.json',JSON.stringify(report,null,2))
- console.log('Reprojected click target, 589824 tile codes, state invalidation, tactical/strategic transitions, bounds and bounded cache passed.')
+ console.log('Reprojected click target, 147456 tile codes, state invalidation, tactical/strategic transitions, bounds and bounded cache passed.')
 })().catch(e=>{console.error(e);process.exit(1)})

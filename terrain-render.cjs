@@ -19,11 +19,11 @@ const features=fs.readFileSync('out/geography.js','utf8')
   'function renderRealm(w,h,px,py,scale){W=w;H=h;z=scale;cams[1]=[px,py,scale];let canvas=createCanvas(w*dpr,h*dpr);g=canvas.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-px,-py);hitSprites=[];hitLabels=[];overlay=[];kingdom();g.restore();for(const f of overlay)f();return {canvas,stats:{nature:visibleNature.length,sprites:hitSprites.length,art:renderedArt.size}}}'
  vm.runInContext(code,c)
  const scenes=[
-  ['Mapa-Castelo-Novo-025.png','(()=>{const p=[274,277];assert.ok(addDevCastle(p,5).path);const r=renderRealm(412,915,...project(p),.9);previewCastles().splice(0);savePreviewCastles();return r})()'],
+  ['Mapa-Castelo-Novo-025.png','(()=>{const p=[210,213];assert.ok(addDevCastle(p,5).path);const r=renderRealm(412,915,...project(p),.9);previewCastles().splice(0);savePreviewCastles();return r})()'],
   ['Mapa-Rio-025.png','renderRealm(412,915,...project([217,281]),1.05)'],
-  ['Mapa-Vale-025.png','renderRealm(412,915,...project([256,270]),.85)'],
-  ['Mapa-Detalhe-025.png','renderRealm(412,740,...project([262,264]),.85)'],
-  ['Mapa-Montanhas-025.png','renderRealm(412,915,...project([276,275]),.63)'],
+  ['Mapa-Vale-025.png','renderRealm(412,915,...project([192,206]),.85)'],
+  ['Mapa-Detalhe-025.png','renderRealm(412,740,...project([198,200]),.85)'],
+  ['Mapa-Montanhas-025.png','renderRealm(412,915,...project([212,211]),.63)'],
   ['Mapa-Capital-025.png','renderRealm(412,915,...[project(capital)[0],project(capital)[1]+imperialShield.cy],.20)'],
   ['Mapa-Reino-025.png','renderRealm(600,600,...project(capital),.0065)']
  ]
@@ -33,7 +33,7 @@ const features=fs.readFileSync('out/geography.js','utf8')
   assert.ok(r.stats.art>0)
   console.log(file,r.stats,Date.now()-start+'ms')
  }
- assert.equal(vm.runInContext('size',c),512)
+ assert.equal(vm.runInContext('size',c),384)
  assert.ok(vm.runInContext('realmMiniImage.startsWith("data:image/")',c))
  console.log('Real canvas render and geographic minimap OK')
 })().catch(e=>{console.error(e);process.exit(1)})

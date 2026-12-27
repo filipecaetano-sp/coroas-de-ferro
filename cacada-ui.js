@@ -24,7 +24,7 @@ function vigorPainel(){
     '<h3 class="subheading">De onde vem o vigor</h3>'+
     '<ul class="vg-fontes"><li>Um ponto a cada '+VIGOR.regeneraMs/60000+' minutos, mesmo com o jogo fechado. De vazio a cheio em '+secs(VIGOR.maximo*VIGOR.regeneraMs)+'.</li><li>Contratos do dia e desafio da semana.</li><li>Metas da invasão orc.</li><li>Primeira vitória contra cada criatura.</li><li>Troca de presas no pavilhão.</li></ul>'+
     '<small>O tempo repõe até '+VIGOR.maximo+'; poções podem levar a barra a '+VIGOR.teto+'. Coleta, ataques e defesa nunca gastam vigor.</small>'+
-    go('Pavilhão de caça','pavilhaoUI()')+btn('Procurar criaturas','cacaBuscaUI()')]
+    go('Pavilhão de caça','pavilhaoUI()')+btn('Procurar criaturas',"buscaUI({categoria:'monstros'})")]
 }
 async function vigorBeber(id,n){if(await cmd('useItem',{item:id,n})){toast('Vigor restaurado · +'+itemsById[id].amount*n);tocar('pocao')}}
 
@@ -51,7 +51,7 @@ function cacaMotivo(m){
 }
 function cacaAlvoPainel(){
   const p=cacaAlvoP,m=monstroEm(s,p)
-  if(!m)return ['Rastro perdido','<div class="invEmpty"><b>A criatura não está mais aqui</b><p>Foi vencida ou mudou de lugar.</p></div>'+go('Procurar outra','cacaBuscaUI()')]
+  if(!m)return ['Rastro perdido','<div class="invEmpty"><b>A criatura não está mais aqui</b><p>Foi vencida ou mudou de lugar.</p></div>'+go('Procurar outra',"buscaUI({categoria:'monstros'})")]
   const f=cacaEspecie(m.e),ficha=cacaFicha(m.e),v=cacaVida(s,m),grau=cacaGrau(s,m.e),motivo=cacaMotivo(m),plano=cacaEscala(s,s,m),premio=cacaPremio(s,m),d=distance(p,s.base)
   const itens={...premio.itens},primeira=premio.primeira,frente=cacaFrente(s,m),chefe=f.encontro?chefeDe(s,m.id):null
   const semBloqueio=!cacaBloqueio(s,m)
@@ -59,9 +59,13 @@ function cacaAlvoPainel(){
   const fases=chefe?'<div class="cc-fases">'+f.fases.map((x,i)=>'<div class="'+(i===frente.fase?'atual':i<frente.fase?'passou':'')+'"><b>'+esc(x.nome)+'</b><small>'+(i===frente.fase?esc(x.texto):i<frente.fase?'Vencida':'Abaixo de '+cacaPct(x.ate)+' da vida')+'</small></div>').join('')+'</div>':''
   const info='<div class="stat-strip"><div><small>Distância</small><b>'+d.toFixed(0)+' casas</b></div><div><small>Ida</small><b>'+secs(1000*marchSeconds(s,s,p,plano?.a||[1,0,0,0]))+'</b></div><div><small>'+(chefe?'Vai embora em':'Muda de lugar em')+'</small><b><span data-clock="'+m.fim+'">'+secs(m.fim-s.t)+'</span></b></div></div>'
   const tropa='<p class="cc-guarda">'+frente.guarda.map((n,i)=>n?'<span>'+portrait(soldiers[i],'')+compactNumber(n)+'</span>':'').join('')+'<small>'+(chefe?'frente que recebe cada assalto':esc(ficha.tropa))+(frente.muro?' · muralha +'+frente.muro:'')+(frente.ataque?' · ataque +'+cacaPct(frente.ataque):'')+'</small></p>'
+  // O que o combate pede: poder de tropa que costuma vencer com folga, contra o que cabe numa marcha hoje.
+  const precisa=cacaRecomendado(s,s,m)*10,tenho=Math.min(sum(s.army),marchSize(s)),pedido=(ok,t)=>'<li class="'+(ok?'ok':'falta')+'">'+t+'</li>'
+  const requisitos='<ul class="cc-requisitos">'+pedido(s.levels[0]>=f.castelo,'Castelo '+f.castelo)+pedido(m.n<=s.levels[0]+CACA.nivelAcima,'Alcance até o nível '+(s.levels[0]+CACA.nivelAcima))+pedido(vigorLivre(s)>=f.vigor,f.vigor+' de vigor')+pedido(!!cacaComandante(s),'Comandante livre')+'</ul>'
+  const poder='<div class="cc-poder"><div><small>Poder recomendado</small><b>'+(precisa?fmtNumero(precisa):'Além de uma marcha')+'</b></div><div><small>Sua melhor marcha</small><b class="'+(precisa&&tenho*10>=precisa?'ok':'falta')+'">'+fmtNumero(tenho*10)+'</b></div></div>'
   const previa=plano&&semBloqueio?'<div class="cc-previa">'+cacaSelo(plano.dificuldade)+'<small>'+(plano.r.win?(chefe?'Vence esta frente':'Vitória prevista'):chefe?'Fere '+cacaPct(plano.parte)+' da frente antes de recuar':'Derrota prevista com a tropa atual')+' · '+sum(plano.a)+' soldados, baixas de '+cacaPct(plano.perdas)+'</small></div>':''
   const saber='<small class="cc-saber">Saber de caçador: '+cacaGrauTexto[grau]+(grau?' · ataque +'+cacaPct(grau*CACA.saber.ataque)+' contra esta espécie':'')+(s.caca?.abates?.[m.e]?' · '+s.caca.abates[m.e]+' vitórias':'')+'</small>'
-  return [cacaNome(m.e),cabeca+fases+previa+tropa+info+
+  return [cacaNome(m.e),cabeca+fases+previa+poder+requisitos+tropa+info+
     '<h3 class="subheading">'+(chefe?'Por assalto, conforme o dano':'Recompensas da vitória')+(premio.farta?' <em class="cc-farta">Fartura do dia · recursos '+CACA.fartura.fator+'×</em>':'')+'</h3>'+premioGrade(premioLista({recursos:premio.recursos,itens:chefe?{}:itens}))+
     (chefe?'<small>Troféus, materiais e itens saem da partilha final, no correio, na medida do dano de cada um. O último golpe não vale mais que os outros.</small>':'')+
     (primeira?'<div class="cc-primeira"><b>Primeira vitória</b>'+itensGrade(primeira)+'</div>':'')+saber+
@@ -138,26 +142,6 @@ function cacaPreset(k){
 }
 function cacaMandar(){const m=monstroEm(s,cacaAlvoP),pl=cacaPlano;if(!m)return render();if(!sum(pl.a))return toast('Escolha ao menos um soldado.');cacaEnviar(m,pl.a,pl.formation,pl.officer)}
 
-// ---------- busca ----------
-let cacaFiltro={especie:'',faixa:0,dificuldade:-1,ordem:'distancia'}
-const cacaFaixas=()=>{const c=s.levels[0];return [['Qualquer nível',1,MAX_LEVEL],['Até '+Math.max(4,c-3),1,Math.max(4,c-3)],['Perto do castelo',Math.max(1,c-3),c+1],['Acima do castelo',c+1,MAX_LEVEL]]}
-function cacaBuscaUI(){show(cacaBuscaPainel)}
-function cacaFiltra(k,v){cacaFiltro[k]=v;render()}
-function cacaBuscaPainel(){
-  if(!cacaLiberada())return ['Procurar criaturas','<div class="alert">As caçadas começam no castelo '+CACA.castelo+'.</div>']
-  const x=cacaFiltro,fx=cacaFaixas(),[,de,ate]=fx[x.faixa]||fx[0],inv=invasaoInfo(s.t),l=cacaBusca(s,s,{especie:x.especie,de,ate,dificuldade:x.dificuldade,ordem:x.ordem,limite:12}),chefes=(s.cacadas?.chefes||[])
-  const escolha=(rotulo,k,op,v)=>'<label>'+rotulo+'<select onchange="cacaFiltra(\''+k+'\','+(k==='ordem'?'this.value':'+this.value')+')">'+op.map(([n,i])=>'<option value="'+i+'"'+(i===v?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'
-  const lista=CACA_COMUNS.concat(inv.ativa?CACA_COVIS:[]).filter(e=>cacaEspecie(e).castelo<=s.levels[0]+4)
-  return ['Procurar criaturas',
-    '<div class="cc-especies">'+[['','Todas','medal_caca']].concat(lista.map(e=>[e,cacaNome(e),cacaArte(e)])).map(([e,n,a])=>'<button type="button" class="'+(x.especie===e?'active':'')+'" aria-pressed="'+(x.especie===e)+'" onclick="cacaFiltra(\'especie\',\''+e+'\')">'+portrait(a,'')+'<span>'+esc(n)+'</span></button>').join('')+'</div>'+
-    '<div class="cc-filtros">'+escolha('Nível','faixa',fx.map(([n],i)=>[n,i]),x.faixa)+escolha('Risco','dificuldade',[['Qualquer',-1],...CACA_DIFICULDADE.slice(0,4).map((n,i)=>[n,i])],x.dificuldade)+escolha('Ordem','ordem',[['Mais perto','distancia'],['Maior nível','nivel'],['Mais fácil','dificuldade']],x.ordem)+'</div>'+
-    (x.especie?'':chefes.map(c=>cacaLinha({...chefeAlvo(c),d:distance(c.p,s.base)},true)).join(''))+
-    (l.map(m=>cacaLinha(m)).join('')||'<div class="invEmpty"><b>Nada com esse filtro</b><p>Mude a espécie, o nível ou o risco.</p></div>')]
-}
-function cacaLinha(m,chefe=false){
-  const v=cacaVida(s,m),b=cacaBloqueio(s,m)
-  return '<button type="button" class="cc-linha'+(chefe?' chefe':'')+(b?' trancada':'')+'" onclick="cacaVer(['+m.p+'])">'+portrait(cacaArte(m.e),'')+'<span><b>'+esc(cacaNome(m.e))+' · nível '+m.n+'</b><small>'+Math.round(m.d)+' casas · '+(b==='CASTELO'?'castelo '+cacaEspecie(m.e).castelo:b==='NIVEL'?'nível alto demais':v.vida<v.total?cacaPct(v.vida/v.total)+' de vida':'intacta')+'</small></span>'+(m.dificuldade!==undefined?cacaSelo(m.dificuldade):'')+cacaCusto(m)+'</button>'
-}
 function cacaVer(p){center(p);cacaAlvoUI(p)}
 
 // ---------- pavilhão de caça ----------
@@ -198,7 +182,7 @@ function pavContratos(){
     cacaContratos(s).map(x=>pavCartao('contrato',x,x.texto)).join('')+pavFartura()+pavCartao('contrato',{...f.dia,meta:1},'Os três contratos','Fecha o dia do caçador')+
     '<div class="mi-cabeca"><h3>Desafio da semana</h3><small>Renova em <span data-clock="'+fimSem+'">'+secs(fimSem-s.t)+'</span></small></div>'+
     cacaSemana(s).map(x=>pavCartao('semana',x,x.texto)).join('')+pavCartao('semana',{...f.semana,meta:1},'Semana completa','Os três desafios e pontos VIP')+
-    go('Procurar criaturas','cacaBuscaUI()')+pavHistorico()
+    go('Procurar criaturas',"buscaUI({categoria:'monstros'})")+pavHistorico()
 }
 function pavHistorico(){
   const h=s.caca?.hist||[];if(!h.length)return ''
@@ -217,7 +201,7 @@ function pavBestiario(){
       '<p class="cc-guarda">'+(g>=1?tropa.map((q,i)=>q?'<span>'+portrait(soldiers[i],'')+compactNumber(q)+'</span>':'').join('')+'<small>tropa típica no nível '+ref+'</small>':'<small>Vença uma vez para conhecer a tropa.</small>')+'</p>'+
       (f.encontro?'<div class="cc-fases">'+f.fases.map(q=>'<div class="'+(g>=1?'atual':'')+'"><b>'+esc(q.nome)+'</b><small>'+(g>=1?esc(q.texto):'Desconhecida')+'</small></div>').join('')+'</div>':'')+
       '<small>Troféu: '+esc(itemsById[f.trofeu].name)+'. A primeira vitória rende um prêmio único'+(s.caca?.primeiras?.[e]!==undefined?', já recebido.':'.')+'</small>'+
-      (f.encontro||f.covil?'':go('Procurar '+esc(x.plural||x.nome),"cacaFiltro.especie='"+e+"';cacaBuscaUI()"))+btn('Voltar ao bestiário',"pavilhaoTrocar('bestiario')")
+      (f.encontro||f.covil?'':go('Procurar '+esc(x.plural||x.nome),"buscaUI({categoria:'monstros',especie:'"+e+"'})"))+btn('Voltar ao bestiário',"pavilhaoTrocar('bestiario')")
   }
   const vistos=l.filter(e=>s.caca?.abates?.[e]).length
   return '<div class="mi-cabeca"><h3>Bestiário</h3><small>'+vistos+' de '+l.length+' vencidas</small></div><div class="cc-grade">'+l.map(e=>{const f=cacaEspecie(e),n=s.caca?.abates?.[e]||0,ok=s.levels[0]>=f.castelo;return '<button type="button" class="peca'+(n?'':' nova')+(ok?'':' trancada')+'" onclick="pavilhaoUI(\'bestiario\',\''+e+'\')">'+portrait(cacaArte(e),'')+'<b>'+esc(cacaNome(e))+'</b><small>'+(ok?n?cacaGrauTexto[cacaGrau(s,e)]+' · '+n:'Nunca vencida':'Castelo '+f.castelo)+'</small></button>'}).join('')+'</div><small>Cada grau de saber soma '+cacaPct(CACA.saber.ataque)+' de ataque contra a espécie: com '+CACA.saber.graus.join(', ')+' vitórias.</small>'
@@ -228,7 +212,7 @@ function pavInvasao(){
     '<p>'+(v.ativa?'Covis brotaram à volta das cidades. Derrube-os antes que virem fortalezas.':'Toda semana, de sexta a domingo (horário universal), os clãs erguem covis perto das cidades. Descanse a tropa e guarde vigor.')+'</p>'+
     '<div class="cc-grade tres">'+CACA_COVIS.map(e=>'<button type="button" class="peca" onclick="pavilhaoUI(\'bestiario\',\''+e+'\')">'+portrait(cacaArte(e),'')+'<b>'+esc(cacaNome(e))+'</b><small>vale '+(e==='fortaleza'?3:e==='acampamento'?2:1)+(e==='posto'||e==='toca'?' ponto':' pontos')+'</small></button>').join('')+'</div>'+
     '<div class="mi-cabeca"><h3>Metas da invasão</h3><small>'+w.covis+' pontos</small></div>'+cacaInvasao(s).map(x=>pavCartao('invasao',x,x.meta+' pontos de covil')).join('')+
-    (v.ativa?go('Procurar covis',"cacaFiltro.especie='posto';cacaBuscaUI()"):'')
+    (v.ativa?go('Procurar covis',"buscaUI({categoria:'covis'})"):'')
 }
 function pavChefes(){
   const vivos=s.cacadas?.chefes||[],hist=s.cacadas?.historico||[],nome=i=>i===0?reinoNome(s):(governors(s)[i]?.cityName||lordOf(governors(s)[i]))
@@ -248,7 +232,7 @@ async function cacaTrocar(id){if(await cmd('caca',{op:'troca',id})){toast('Receb
 // ---------- relatório ----------
 function cacaRelatorio(m){
   const f=cacaEspecie(m.alvo.e),b=m.battle,nome=cacaNome(m.alvo.e),chefe=!!f.encontro
-  if(!b)return [m.title,menuBanner(cacaArte(m.alvo.e),nome+' · '+m.alvo.n,'Rastro perdido')+'<p>A criatura já não estava no local quando a tropa chegou. Ninguém lutou, ninguém se feriu e o vigor reservado voltou.</p><small>Coordenadas · '+m.p+' · '+clock(m.t)+'</small>'+go('Procurar outra','cacaBuscaUI()')]
+  if(!b)return [m.title,menuBanner(cacaArte(m.alvo.e),nome+' · '+m.alvo.n,'Rastro perdido')+'<p>A criatura já não estava no local quando a tropa chegou. Ninguém lutou, ninguém se feriu e o vigor reservado voltou.</p><small>Coordenadas · '+m.p+' · '+clock(m.t)+'</small>'+go('Procurar outra',"buscaUI({categoria:'monstros'})")]
   const baixas=sum(m.original)-sum(m.a),cai=sum(m.guard)-sum(b.enemy)
   return [m.title,'<div class="rl-partes"><div>'+brasaoImg(brasaoDe(s,s),'',96,true)+'<b>'+esc(reinoNome(s))+'</b><small>'+esc(m.q)+'</small></div><i>×</i><div>'+portrait(cacaArte(m.alvo.e),'')+'<b>'+esc(nome)+'</b><small>Nível '+m.alvo.n+(chefe&&m.fase>=0?' · '+esc(f.fases[m.fase].nome):'')+'</small></div></div>'+
     '<div class="cc-resultado '+(b.win?'ok':'ruim')+'"><b>'+(chefe?fmtNumero(m.dano)+' de dano':b.win?(f.covil?'Covil destruído':'Vitória'):'Derrota')+'</b><small>'+clock(m.t)+' · '+b.rounds+(b.rounds===1?' rodada':' rodadas')+' · vigor gasto: '+(m.gasto||0)+'</small></div>'+
@@ -259,5 +243,5 @@ function cacaRelatorio(m){
     (b.log?.length?'<details class="battle-log"><summary>Rodada a rodada</summary>'+b.log.map((r,n)=>'<small>Rodada '+(n+1)+': sua tropa '+Number(r[0])+' · inimigos '+Number(r[1])+'</small>').join('')+'</details>':'')+
     (sum(m.loot||zero())||Object.keys(m.premio||{}).length?'<h3 class="subheading">Trazido na volta</h3>'+premioGrade(premioLista({recursos:m.loot,itens:m.premio||{}})):'')+
     (chefe?'<p>Troféus e itens chegam pelo correio quando o encontro terminar.</p>':b.win?'':'<p>O bando ficou ferido no lugar. Outra investida logo em seguida encontra menos gente.</p>')+
-    (sum(m.wounds)?go('Hospital','buildingUI(3)'):'')+btn(chefe?'Ver o chefe':'Ver local','center(['+m.p+'])')+btn('Procurar outra criatura','cacaBuscaUI()')]
+    (sum(m.wounds)?go('Hospital','buildingUI(3)'):'')+btn(chefe?'Ver o chefe':'Ver local','center(['+m.p+'])')+btn('Procurar outra criatura',"buscaUI({categoria:'monstros'})")]
 }

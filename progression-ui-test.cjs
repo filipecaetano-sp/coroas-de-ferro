@@ -8,7 +8,7 @@ let s=pioneerWorld(100000),title='',html=''
 const esc=x=>String(x),btn=(name,op)=>'<button>'+name+'</button>',go=btn
 const menuBanner=(id,title,desc)=>title+' '+desc,statStrip=a=>a.map(x=>x.join(':')).join(' '),secs=x=>x/1000+' s'
 const soldiers=['infantaria','arqueiro','cavalaria','catapulta'];const site=(i,l)=>'site'+i,portrait=(id,cls)=>'<img data-id="'+id+'">',listAction=(id,title,desc)=>title+' '+desc
-const governorArt=()=>'hero_governor'
+const governorArt=()=>'hero_governor',avatarDe=()=>({retrato:governorArt()})
 const show=fn=>{[title,html]=fn()}
 `+pop+panel,c)
 const run=cmd=>vm.runInContext(cmd,c)
@@ -28,5 +28,8 @@ assert.match(run('html'),/3[.]200 habitantes/)
 assert.match(run('html'),/Todas as recompensas/)
 assert.equal(run('researchBenefit(0,8)'),'3 marchas · +30% carga · +18% velocidade')
 assert.match(run('researchBenefit(2,40)'),/125%/)
+// 0.69: vírgula decimal e textos dos estudos novos, que vêm de academia.ts.
+assert.equal(run('researchBenefit(1,11)'),'+103,5% produção')
+for(let i=16;i<49;i++)assert.match(run('researchBenefit('+i+',1)'),/^[+−]\d/)
 assert.equal(run('compactNumber(5000000)'),'5 mi')
 console.log('Progression UI, membership, account levels, milestones, research benefits and compact numbers validated')

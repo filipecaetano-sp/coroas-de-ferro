@@ -87,3 +87,12 @@ O diário compara o dia de `s.t`, que não recua; sem servidor, adiantar o reló
 - `perfil.social = {foto?,privacidade?}` (opcional): escolha de usar foto própria e níveis de privacidade. A imagem não entra na partida: fica no banco `CoroasSocial` do aparelho ou na rota de fotos do servidor.
 - Chat e relações sociais não fazem parte da partida: `localStorage.chatLocal` no aparelho, banco próprio no servidor local.
 - Fixtures: `save-067` (tutorial) e `save-067-cheia` (castelo adiantado, marchas, criaturas feridas e chefes), gravadas pelo motor da 0.67.0.
+
+## 0.69.0: reino de 384, Academia maior e marcos
+- `schema` 3 e `cityLayoutRevision` 12 continuam. `mapRevision` passa de 3 para 4 (`reduzirReino`, `war.ts`), uma vez e sempre com o mesmo resultado: cada cidade vai para um lugar equivalente na mesma província, na
+  mesma ordem de distância da capital; territórios, marchas, pontos, favoritos e acampamentos vão junto com a cidade de que dependem.
+- Marcha na estrada mantém tropa, carga, comandante e horário de chegada. Coleta em curso continua num ponto do mesmo recurso e nível. O que não cabe mais no mapa volta para casa com tudo.
+- `tech` passa de 16 para 49 números: os 16 primeiros ficam iguais e os novos começam em zero.
+- `job.parte` (de onde saiu o trecho em curso) e `job.voltaMs` são opcionais; marchas antigas não os têm e seguem as contas de antes.
+- `cacadas.retratos` guarda a força lida das cidades; sem ele, o primeiro é feito na abertura. `perfil.marcos` (opcional) guarda a data de cada conquista; zero quer dizer "antes de o reino anotar datas".
+- Fixtures: `save-068` (tutorial), `save-068-cheia` (marchas, coleta, pesquisa e território) e `save-068-longe` (cidade perto da borda antiga), gravadas pelo motor da 0.68.0.

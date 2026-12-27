@@ -90,6 +90,9 @@ const STORY={
     {id:'dica_acelerar',rosto:'neutra',texto:'Esta obra vai demorar. Uma aceleração da mochila encurta a espera.',alvo:'acelerar',acao:'Ver obra',ajuda:'aceleracao'},
     {id:'dica_vip',rosto:'satisfeita',texto:'O seu prestígio abre portas: há um presente VIP por dia, sem custo.',alvo:'vip',acao:'Ver VIP',ajuda:'aceleracao'},
     {id:'dica_pesquisa',rosto:'determinada',texto:'A Academia está de portas abertas. Um estudo por vez, e cada um vale para sempre.',alvo:'pesquisa',acao:'Pesquisar',ajuda:'pesquisa'},
+    {id:'dica_arvore',rosto:'satisfeita',texto:'Os estudos se ramificam em seis árvores. Quem escolhe um caminho chega mais longe do que quem prova de tudo.',alvo:'academia',acao:'Ver as árvores',ajuda:'pesquisa'},
+    {id:'dica_marcha',rosto:'neutra',texto:'Nossa tropa está na estrada. No mapa, toque nela: dá para apressar, reforçar ou mandar voltar de onde estiver.',alvo:'marchas',acao:'Ver marchas',ajuda:'marchas'},
+    {id:'dica_busca',rosto:'determinada',texto:'O reino é largo para procurar a pé. Diga o que quer e o nível, e meus batedores apontam o lugar.',alvo:'busca',acao:'Abrir busca',ajuda:'busca'},
     {id:'dica_alianca',rosto:'neutra',texto:'Outros reinos do vale formam alianças. Quem tem amigos termina obras mais cedo. A escolha é sua.',alvo:'alianca',acao:'Ver alianças',ajuda:'aliancas'},
     {id:'dica_espiao',rosto:'preocupada',texto:'Antes de atacar, mande um só homem olhar. Um batedor conta o que há atrás do muro.',alvo:'mapa',acao:'Abrir mapa',ajuda:'marchas'},
     {id:'dica_armadilha',rosto:'determinada',texto:'A muralha comporta armadilhas. Elas lutam por nós mesmo quando a tropa está fora.',alvo:'lote:12',acao:'Ver muralha',ajuda:'protecao'},
@@ -167,6 +170,9 @@ const STORY_DICA:Record<string,(s:any)=>any>={
   dica_acelerar:s=>storyPrecisaAcelerar(s)&&itemCatalog.some((d:any)=>d.kind==='speed'&&itemCount(s,d.id)>0),
   dica_vip:s=>s.vip&&vipView(s).diarioDisponivel,
   dica_pesquisa:s=>s.levels[8]>0&&!sum(s.tech)&&!s.jobs.some((j:any)=>j.kind==='tech'),
+  dica_arvore:s=>s.levels[8]>=3&&sum(s.tech)>=3,
+  dica_marcha:s=>s.levels[0]>=3&&s.region.dispatches>=2&&s.jobs.some((j:any)=>j.p&&j.kind==='out'&&j.end-s.t>20000),
+  dica_busca:s=>s.levels[0]>=CACA.castelo&&s.won,
   dica_alianca:s=>s.levels[0]>=4&&s.region.clan<0,
   dica_espiao:s=>s.levels[0]>=5&&s.won&&sum(s.army)>0,
   dica_armadilha:s=>s.levels[12]>=2&&!s.traps&&trapCapacity(s)>0,
@@ -200,6 +206,7 @@ function storyMark(s:any,id:string){if(s.story&&!s.story.feitos.includes(id))s.s
 const storyPassos=STORY.passos.filter(p=>p.tipo!=='cerimonia')
 // Grava o que já foi cumprido: demolir ou agir fora de ordem depois não desfaz o passo.
 function storySync(s:any){
+  perfilMarcos(s)
   if(!s.story)return
   for(const p of storyPassos)if(storyDone(s,s.story.feitos,p.id))storyMark(s,p.id)
   // Retomou depois de pular (pacote já enviado): ao terminar os passos, o tutorial se encerra sozinho.
