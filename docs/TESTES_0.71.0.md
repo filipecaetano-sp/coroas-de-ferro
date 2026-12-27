@@ -4,7 +4,15 @@ Executado em 27/12/2026, em Linux com Chromium sem placa de vídeo. **Nenhum tes
 
 | Conjunto | Resultado |
 |---|---|
-| Bateria final | em andamento nesta gravação; os resultados entram no próximo commit |
+| Motor, domínio, arte e interface (`*-test.js` 77, `*-test.cjs` 36) | 113 de 113 sem falha |
+| Navegador | 20 roteiros sem falha, com o novo `loja-ui-test.py` |
+| Auditoria de telas (`ui-audit.py`) | 154 telas em 5 tamanhos (320×568 a 1366×768) sem corte, sobreposição, rolagem lateral nem erro de console |
+| Partidas antigas | 37 de `ferramentas/fixtures` (0.46.0 a 0.70.0) válidas, com um dia simulado depois |
+| Servidor local | 8 roteiros sem falha: 35 cenários gerais, 9 de pagamento em ensaio, comandos hostis e as telas com várias contas |
+| Simulação da loja | 180 dias, cinco gastos, três rotinas; três sementes nos extremos (`BALANCEAMENTO.md`) |
+
+- `cacadas-ui-test.py` falhou uma vez com simulações ocupando a máquina: a marca que ele procura só existe no primeiro instante da luta, e esse instante passou sem quadro. Com a máquina livre passou inteiro.
+- Depois da rodada de navegador só mudou o conteúdo de três pacotes; motor, telas, loja, imagens, saves e pagamentos foram repetidos sobre o arquivo final.
 
 ## Testes novos
 - `loja-test.js`: catálogo sem item proibido, faixas de preço por raridade, compra única, saldo insuficiente, cotas, ofertas, pacotes por entrega do servidor, limite, idade, estorno, ambientes, ganhos gratuitos, partida antiga,
@@ -24,7 +32,7 @@ Executado em 27/12/2026, em Linux com Chromium sem placa de vídeo. **Nenhum tes
 - `realm-cache-test.cjs`, `strategy-ui-test.cjs`, `construction-test.cjs` e `crowd-behavior-test.cjs` passaram a carregar os módulos novos; nenhuma asserção mudou.
 - `inventory-test.js` e `localization-test.cjs`: 67 itens no catálogo (eram 59).
 - `invariants-test.js`: a conta de tropa acompanha a cidade quando um teleporte muda a sua posição (a chave da conta é a posição).
-- `ui-audit.py`: mais 24 telas (loja, carteira, guarda-roupa e cada categoria da busca).
+- `ui-audit.py`: mais 28 telas (loja, carteira, guarda-roupa e cada categoria da busca).
 
 ## Defeitos achados nesta versão, corrigidos
 - Um contador de feitos, contrato do dia, poço, comércio ou mercado com número estragado tornava a partida inteira irrecuperável. Vinha de antes da 0.70.0.
