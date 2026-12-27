@@ -193,6 +193,7 @@ const errors = {
   SEM_ALVO:'A criatura já não está aqui. O vigor não foi gasto.',
   NIVEL_ALTO:'Nível alto demais para o seu castelo.',
   VIGOR:'Vigor insuficiente. Espere ou beba uma poção.',
+  VIGOR_FULL:'Seu vigor já está cheio.',VIGOR_REVIEW:'O vigor mudou. Confira a recuperação novamente.',
   VIGOR_LIMIT:'A barra de vigor não comporta esta poção agora.',
   FORBIDDEN:'Acesso administrativo bloqueado.',
   ROYAL:'Nomeação indisponível: confirme o cargo, a elegibilidade e a fase do torneio.',
@@ -958,7 +959,7 @@ function settings() {
     chave('Legendas dos ícones','Nomes sob as medalhas e as construções',localStorage.iconLabels==='1','toggleIconLabels()')+
     chave('Movimento reduzido','Limita a cidade a 30 quadros por segundo',low,'low=!low;localStorage.low=+low;syncMenuMotion();syncFx();render()')+
     chave('Efeitos visuais reduzidos','Sem partículas nem itens voando',localStorage.fxr==='1',"localStorage.fxr=+(localStorage.fxr!=='1');syncFx();render()")+
-    '<div class="row"><label>Qualidade gráfica</label><select aria-label="Qualidade gráfica" onchange="setGraphicMode(this.value)">'+[['auto','Automática'],['high','Alta'],['medium','Média'],['eco','Baixa']].map(([k,v])=>'<option value="'+k+'" '+(graphicMode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><small class="nota-ajuste">Automática mede o aparelho e ajusta sozinha. Alta mostra todos os efeitos a 60 quadros. Média reduz fumaça e partículas. Baixa deixa só o essencial e poupa bateria.</small>'+
+    '<div class="row"><label>Qualidade gráfica</label><select aria-label="Qualidade gráfica" onchange="setGraphicMode(this.value)">'+[['auto','Automática'],['ultra','Ultra'],['high','Alto'],['medium','Equilibrado'],['eco','Econômico']].map(([k,v])=>'<option value="'+k+'" '+(graphicMode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><small class="nota-ajuste">Automática mede o aparelho e ajusta sozinha. Ultra amplia detalhes e população. Alto prioriza movimento. Equilibrado reduz fumaça e partículas. Econômico poupa bateria.</small>'+
     chave('Ciclo de luz','Manhã, tarde e noite sobre a cidade',cinematicLight,'cinematicLight=!cinematicLight;localStorage.light=+cinematicLight;sceneBirth=performance.now();render()')+
     chave('Clima animado','Chuva e folhas ao vento',weatherEnabled,'weatherEnabled=!weatherEnabled;localStorage.weather=+weatherEnabled;render()')+
     chave('Vibração','Resposta ao concluir, receber e confirmar',+localStorage.vib,'localStorage.vib=+!Number(localStorage.vib);vibrar(20);render()')+vozAjuste()+'</div>'+

@@ -66,7 +66,7 @@ function itemDetails(id,prefer=null){
       (max>0?'<label class="invLabel" for="itemQty">Quantidade</label><div class="invQtyRow"><button aria-label="Diminuir quantidade" onclick="stepItem(-1)">−</button><input type="number" id="itemQty" data-item="'+id+'" min="1" max="'+max+'" value="1" inputmode="numeric" step="1" oninput="validateItemQty()"><button aria-label="Aumentar quantidade" onclick="stepItem(1)">+</button><button onclick="maxItem()">Máx.</button></div>'+
         (d.kind==='teleport'&&['alvo','inicial'].includes(d.mode)?go('Escolher no mapa',"closeAll();toast('Toque em um terreno livre para mudar a cidade')"):
         go(d.kind==='chest'?'Abrir baú':d.kind==='gear'?'Guardar no arsenal':d.kind==='teleport'?'Mudar a cidade':'Usar item',"useSelectedItem('"+id+"')")):
-        '<p class="invHint">'+(itemAvailability(s,d,selected).reason)+'</p>')+
+        (d.kind==='vigor'?'<button disabled>Beber</button>':'')+'<p class="invHint">'+(itemAvailability(s,d,selected).reason)+'</p>')+
       (!itemCount(s,id)&&typeof atalhosLoja==='function'?atalhosLoja([d],'Inventário'):'')+btn('Voltar ao inventário','prev()')
     ]
   })
@@ -98,7 +98,8 @@ function maxItem(){const i=$('#itemQty');if(i){i.value=i.max;validateItemQty()}}
 async function useSelectedItem(id){
   const d=itemsById[id],i=$('#itemTarget')?Number($('#itemTarget').value):undefined,n=Number($('#itemQty')?.value||0)
   if(!Number.isSafeInteger(n)||n<1||n>itemUseLimit(d,i))return toast('Quantidade ou destino inválido: confira o limite')
-    // Itens raros, proteção e mudança de cidade pedem confirmação.
+  if(d.kind==='vigor')return vigorBeber(id,n)
+  // Itens raros, proteção e mudança de cidade pedem confirmação.
   if((['shield','teleport'].includes(d.kind)||['epic','legendary'].includes(d.rarity))&&!await perguntar({titulo:'Usar '+d.name+'?',texto:(n>1?n+' unidades serão consumidas. ':'')+d.description,ok:'Usar'}))return
   const origem=aside.querySelector('.itemDetailArt'),ponto=origem?fxCentro(origem):null
   if(await cmd('useItem',{item:id,i,n})){

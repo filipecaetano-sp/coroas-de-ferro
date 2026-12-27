@@ -1,4 +1,10 @@
 # Regras do jogo (0.60.0, regras 2026-12-24.4)
+
+## Progressão na 0.73.0
+
+[Custos, requisitos e benefícios por nível](TABELAS.md). A Academia abre no 5, a Ferraria no 6 e o Salão no 12. Construções presentes, picos de demolição e obras já iniciadas conservam o acesso pelo mecanismo castleLock. Os estudos no plano pressupõem Academia no nível máximo possível e dependem de suas pesquisas anteriores. Monstros mantêm limites por força e condições de encontro.
+
+Do nível 17 ao 24, a parcela da pedra substituída sobe 1,25 ponto percentual por nível até 10%. Cada unidade substituída custa três madeiras e seis comidas. Arredondamento para baixo. Custos de ordens já iniciadas permanecem registrados.
 Fonte primária: `rules.ts` e os catálogos; tabelas por nível em `TABELAS.md`; confrontos em `MATRIZ_COMBATE.md`.
 Todos os números são escolhas próprias ou estimativas, não dados oficiais de outro jogo.
 
@@ -233,8 +239,8 @@ não serve volta ao lote anterior. Castelo e muralha são fixos; construção em
 - Um rival que saqueou com sucesso não volta à mesma cidade por 3 dias (`RULES.ia.saciadoMs`). É decisão da IA, não regra contra pessoas.
 - Conquistar um ponto conta como batalha vencida nas tarefas e nos contratos, mesmo que a tropa fique nele colhendo.
 
-## Vigor (0.72.0; `RULES.vigor`, `vigor.ts`; números Coroas, estimados)
-- Máximo 100; 1 ponto a cada 5 minutos, inclusive com o jogo fechado; de vazio a cheio em 8 h 20 min. O tempo repõe só até o máximo; poções vão até 200.
+## Vigor (0.73.0; `RULES.vigor`, `vigor.ts`; números Coroas, estimados)
+- Máximo 100; 1 ponto a cada 5 minutos, inclusive com o jogo fechado; de vazio a cheio em 8 h 20 min. Poções e tempo param em 100. Excedente prévio até 200 permanece até ser gasto. O servidor exige a perda exata confirmada ao usar parcialmente a última dose. Só o ganho efetivo entra na cota.
 - Só caçada e assalto a chefe usam vigor. Coleta, acampamento, ataque e defesa nunca.
 - Enviar a marcha **reserva** o custo; ele é **cobrado uma vez**, na luta. Alvo que sumiu, retirada no caminho e preparo cancelado soltam a reserva.
 - Poções de 10, 25, 50 e 100, com limite de 150 pontos por dia. Origem: contratos, desafio da semana, invasão, primeira vitória e troca de troféus. A Loja Real oferece 25, 50 e 100 por Moedas Reais, com cotas.

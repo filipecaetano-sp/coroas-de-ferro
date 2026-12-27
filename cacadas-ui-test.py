@@ -61,7 +61,7 @@ def vigor(pl):
     ok('indicador junto do retrato',j.ate("document.querySelector('.vigor-hud')") and '31' in j.ev("document.querySelector('.vigor-hud').textContent"),j.ev("document.querySelector('.vigor-hud')?.textContent"))
     a,b=j.ev("[document.querySelector('.governor-hud').getBoundingClientRect(),document.querySelector('.vigor-hud').getBoundingClientRect()].map(r=>[r.left,r.bottom,r.top])");ok('fica logo abaixo do governante',abs(a[0]-b[0])<30 and 0<=b[2]-a[1]<40,[a,b])
     j.p.locator('.vigor-hud').tap();ok('toque abre o painel',j.ate("/Recuperar agora/.test(document.querySelector('aside').innerText)"));j.dorme(300);j.foto('vigor')
-    j.p.locator('.mi-cartao button').first.tap();ok('poção soma e sai do inventário',j.ate("vigorTotal(s)>=41&&itemCount(s,'vigor10')<3"),j.ev("[vigorTotal(s),itemCount(s,'vigor10')]"))
+    j.p.locator('.mi-cartao button').first.tap();j.p.locator('.pergunta [data-sim]').tap();ok('poção soma e sai do inventário',j.ate("vigorTotal(s)>=41&&itemCount(s,'vigor10')<3"),j.ev("[vigorTotal(s),itemCount(s,'vigor10')]"))
     # O tempo com o jogo fechado também conta, e a barra não passa do máximo por tempo.
     j.estado('w=>{w.vigor={n:20,t:w.t-3600000}}');ok('uma hora fechado devolve doze pontos',j.ev('vigorTotal(s)')==32,j.ev('vigorTotal(s)'))
     j.estado('w=>{w.vigor={n:20,t:w.t-40*3600000}}');ok('tempo não passa do máximo',j.ev('vigorTotal(s)')==100,j.ev('vigorTotal(s)'))

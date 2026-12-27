@@ -28,8 +28,8 @@ UNLOCKS[6].nivel=10;UNLOCKS[7].nivel=15;UNLOCKS[3].nivel=2
 // Estruturas do reino: cada uma é um tipo próprio (o id do tipo é o próprio lote).
 function addType(nome,nivel,funcao){const i=names.length;slotType.push(i);slotUnit.push(1);names.push(nome);costs.push([0,0,0,0,30,nivel]);UNLOCKS.push({nivel,funcao});return i}
 const MERCADO=addType('Mercado',5,'Troca recursos e os envia a aliados.')
-const SALAO=addType('Salão de Guerra',8,'Organiza ataques conjuntos da aliança.')
-const FERRARIA=addType('Ferraria',4,'Forja e aprimora equipamentos.')
+const SALAO=addType('Salão de Guerra',12,'Organiza ataques conjuntos da aliança.')
+const FERRARIA=addType('Ferraria',6,'Forja e aprimora equipamentos.')
 const TAVERNA=addType('Taverna',3,'Oferece contratos diários.')
 const POCO=addType('Poço dos Desejos',7,'Concede desejos e oferendas.')
 const CIVIC_TYPES=[MERCADO,SALAO,FERRARIA,TAVERNA,POCO]
@@ -133,6 +133,7 @@ const BALANCE=Object.freeze({
   // Tempo: cresce aos poucos desde o castelo 5. Custo: medido com ferramentas/progressao.js para que a obra, e não a
   // espera por recurso, seja o ritmo normal do meio do jogo.
   time:{4:.08,6:.14,8:.24,10:.36,12:.48,16:.6,30:.6,40:.45}, cost:{8:.12,12:.115,16:.105,20:.1,25:.085,30:.065,40:.04},
+  insumos:{16:0,24:1,40:1},
   upkeep:[1,1,2,2],          // comida por soldado/hora (sem fonte: estimado)
   hoursStored:10,            // produção acumulada: 10 horas (fonte)
 })
@@ -149,7 +150,9 @@ function levelCost(t,l){
   const d=TABLES[TABLE_OF[t]],f=FATOR_CUSTO[l]??ramp(BALANCE.cost,l),n=c=>Math.round(d[c].v[l]*f)
   // Primeiro nível de fazenda e serraria é gratuito: nunca existe beco sem produção.
   const livre=l===1&&(t===1||t===5)
-  return {cost:livre?[0,0,0,0]:[n('w'),n('f'),n('p'),n('m')],sec:Math.max(2,Math.round(d.t.v[l]*(FATOR_TEMPO[l]??ramp(BALANCE.time,l)))),
+  // Substituição parcial da pedra por andaimes de madeira e provisões.
+  const pedra=n('p'),troca=Math.floor(pedra*.10*ramp(BALANCE.insumos,l))
+  return {cost:livre?[0,0,0,0]:[n('w')+3*troca,n('f')+6*troca,pedra-troca,n('m')],sec:Math.max(2,Math.round(d.t.v[l]*(FATOR_TEMPO[l]??ramp(BALANCE.time,l)))),
     confirmed:!(t>=9&&t<=11)&&['w','f','p','m'].every(c=>!d[c].v[l]||d[c].ok[l]),timeConfirmed:!(t>=9&&t<=11)&&!!d.t.ok[l]}
 }
 // Requisitos do castelo: tabela própria em RULES.castelo.requisitos (o servidor pode trocá-la sem mexer no motor).

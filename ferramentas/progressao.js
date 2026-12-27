@@ -17,7 +17,11 @@ const PERFIS={
   ativo:{horas:[7.2,9.8,12.4,15.2,18.1,20.4,22.6],minutos:12,primeira:75,falta:1/30,treina:.75,acampa:3},
   intensivo:{horas:[6.8,8.2,9.8,11.4,12.9,14.6,16.2,17.8,19.2,20.6,21.9,23.2],minutos:25,primeira:150,falta:0,treina:.85,acampa:6},
 }
-const id=process.env.PERFIL||'casual',P=PERFIS[id],DIAS=+process.env.DIAS||60,SEMENTE=+process.env.SEMENTE||1,MARCOS=[1,7,14,30,60,90,120,180].filter(d=>d<=DIAS)
+const id=process.env.PERFIL||'casual',P=PERFIS[id],DIAS=+process.env.DIAS||60,SEMENTE=+process.env.SEMENTE||1,MARCOS=[1,7,14,30,60,90,120,180,365].filter(d=>d<=DIAS)
+const modo=process.env.ESTILO
+if(modo==='militar')Object.assign(P,{treina:.98,acampa:8})
+if(modo==='economico')Object.assign(P,{treina:.32,acampa:0})
+if(modo==='coleta')Object.assign(P,{treina:.8,acampa:0})
 let g=SEMENTE*7919+({ativo:77,intensivo:131}[id]||13);const rnd=()=>(g=(g*48271)%2147483647)/2147483647
 const D=86400000,H=3600000,T0=Date.UTC(2027,0,3+SEMENTE)+11*H
 const w=pioneerWorld(T0);ensureLayout(w)
@@ -59,7 +63,7 @@ function recebe(){
   }
   if(storyMissoes(w))faz('reward',{todas:true})
   for(let i=0;i<4;i++)if(goalState(w,i).pronta)faz('goal',{i})
-  if(vipHoje(w))faz('vip',{op:'diario'})
+  if(modo!=='semResgate'&&vipHoje(w))faz('vip',{op:'diario'})
   if(w.post?.some(postPendente))faz('post',{op:'coletarTudo'})
   if(w.t>=w.dailyNext)faz('dailyItem')
   if(activityReady(w))for(let i=0;i<3;i++){if(tenta('claimDaily',{i})&&i===2)conta.diasCompletos++;if(tenta('claimWeekly',{i})&&i===2)conta.semanasCompletas++}
@@ -178,7 +182,7 @@ function cacada(){
   return false
 }
 function marchas(){
-  while(cacada());
+  if(modo!=='coleta')while(cacada());
   const livres=()=>marchLimit(w)-w.jobs.filter(j=>j.p).length
   if(!sum(w.army)||livres()<1)return
   const hoje=periodDay(w.t);if(acampou.dia!==hoje)acampou={dia:hoje,n:0}
@@ -228,7 +232,7 @@ function sessao(ini,min){
   while(w.t<fim){
     passada()
     const prox=Math.min(...w.jobs.filter(j=>!j.p||j.kind!=='hold').map(j=>{const s=freeState(w,j);return s.elegivel?j.end-s.limite:j.end}),Infinity)
-    const passo=Math.max(20000,Math.min(prox-w.t+500,120000));if(w.t+passo>fim){anda(fim);break}
+    const passo=Math.max(process.env.ANUAL?360000:20000,Math.min(prox-w.t+500,120000));if(w.t+passo>fim){anda(fim);break}
     anda(w.t+passo)
   }
   passada()
@@ -245,7 +249,7 @@ const gargalo=()=>{const d=Object.entries(conta.paradas).map(([k,n])=>[k,n-(para
 const pontos=[],ficha=d=>{
   const cc=typeof cacaDe==='function'?w.caca:null
   const prod=[0,1,2,3].map(k=>Math.round(rate(w,k))),cp=w.bots.map(b=>b.levels[0]).sort((a,b)=>a-b)
-  return {dia:d,gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
+  return {dia:d,militar:forcaMilitar(w),horasObra:Math.round(conta.obrando/H),gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
     vip:vipNivel(w)+(vipAtivo(w)?'':' (parado)'),luta:structuredClone(luta),mortos:sum(w.dead),mochilaRecursos:itemCatalog.filter(i=>i.kind==='resource').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0),aceleradorHoras:+(itemCatalog.filter(i=>i.kind==='speed').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0)/3600).toFixed(1),
     caca:cc?{vitorias:cacaTotal(w),abates:cc.abates,vigor:conta.pocoes||0,troféus:Object.fromEntries(CACA_TROFEUS.map(k=>[k,itemCount(w,k)])),mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos}:{mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos},poupadoHoras:Object.fromEntries(Object.entries(poupado).map(([k,v])=>[k,+(v/H).toFixed(1)])),feridosAgora:sum(w.hurt),combate:{a:tropaInteira(),forca:attackSkill(w),kit:combatKit(w)},...(PAGA?{loja:{...structuredClone(loja),reais:loja.centavos/100,saldo:w.carteira.saldo}}:{}),...structuredClone(conta),mortos:sum(w.dead),acelerado:+(conta.acelerado/H).toFixed(1),ocioso:Math.round(100-conta.obrando/Math.max(1,conta.filas)*100),rivais:cp[0]+'/'+cp[6]+'/'+cp[11],fluxo:structuredClone(fluxo)}
 }
@@ -254,6 +258,7 @@ let m=0
 const visita=(t,min)=>{while(m<MARCOS.length&&T0+MARCOS[m]*D<=t){anda(T0+MARCOS[m]*D);pontos.push(ficha(MARCOS[m]));m++}if(m<MARCOS.length)sessao(t,min)}
 visita(T0,P.primeira)
 for(let dia=0;m<MARCOS.length;dia++){
+  if(modo==='retorno'&&dia>=30&&dia<60)continue
   const base=Math.floor(T0/D)*D+dia*D
   if(!(dia>0&&rnd()<P.falta))for(const h of P.horas){const t=base+h*H+rnd()*20*60000;if(t>w.t)visita(t,P.minutos*(.7+rnd()*.6))}
 }

@@ -1,5 +1,11 @@
 # Continuidade: como assumir o projeto
 
+## 0.73.0 · candidata para testes · Android 76
+
+Base 375e9c4. Leia [etapas e evidências](0.73.0/ETAPAS.md) e [pendências](PENDENCIAS.md). Monte com `node build-win.cjs --loja --no-tests` e confira o hash em BUILD.md. As capturas são do navegador. A chave de teste desta compilação é diferente da 0.72.0. Não enviar APK de teste para Releases.
+
+### Histórico anterior
+
 Atualização de 27/12/2026, 0.72.0 (versionCode 75). A referência anterior é 0acae54. Leia [a validação com capturas](TESTES_0.72.0.md) antes de retomar o trabalho.
 
 ## Estado

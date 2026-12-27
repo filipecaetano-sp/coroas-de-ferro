@@ -79,6 +79,12 @@ function adminOrder(w,payload) {
       check(index(i,3)&&integer(n,0,researchLimit(b,i))&&!b.jobs.some(j=>j.kind==='tech'&&j.i===i),'REQUIREMENT')
       b.tech[i]=n;detail=research[i]+' → '+n;break
     // Moeda de teste: a carteira vira 'ensaio' e nunca mais serve para produção. Em produção o motor recusa.
+    case 'vigor':
+      check(b.carteira?.ambiente!=='producao','FORBIDDEN')
+      check(integer(n,vigorReserva(b),VIGOR.maximo),'INVALID')
+      b.vigor={...vigorRegistro(b),n,t:b.t}
+      detail='Vigor de teste → '+n
+      break
     case 'moedas':
       check(integer(n,-1000000,1000000)&&n!==0,'INVALID');carteiraIniciar(b);check(b.carteira.ambiente!=='producao','WALLET_ENV')
       if(b.carteira.ambiente==='local')carteiraAmbiente(b,'ensaio')
@@ -92,5 +98,5 @@ function adminOrder(w,payload) {
   return detail
 }
 function adminOverview(w,remote=false) {
-  return {now:w.t,offset:w.clockOffset||0,players:governors(w).map((b,i)=>({id:i,name:b.cityName||(i===0?'Valedouro':remote&&i===1?'Altamar':rivals[i-1]+' · IA'),levels:b.levels.slice(),resources:b.r.slice(),pending:b.pending.slice(),troops:b.army.slice(),hurt:b.hurt.slice(),tech:b.tech.slice(),xp:b.region.xp.slice(),shield:b.region.shield,breach:b.region.breach,jobs:b.jobs.length,storage:cap(b),armyCapacity:armyCapacity(b),power:power(b),lordLevel:lordLevel(b),base:b.base.slice(),gear:b.region.gear.slice(),inventory:Object.fromEntries(itemCatalog.map(x=>[x.id,itemCount(b,x.id)]))})),audit:w.audit.slice(0,30),t:w.t}
+  return {now:w.t,offset:w.clockOffset||0,players:governors(w).map((b,i)=>({id:i,name:b.cityName||(i===0?'Valedouro':remote&&i===1?'Altamar':rivals[i-1]+' · IA'),vigor:vigorInfo(b),producao:goods.map((_,k)=>rate(b,k)),consumo:upkeepPerHour(b),levels:b.levels.slice(),resources:b.r.slice(),pending:b.pending.slice(),troops:b.army.slice(),hurt:b.hurt.slice(),tech:b.tech.slice(),xp:b.region.xp.slice(),shield:b.region.shield,breach:b.region.breach,jobs:b.jobs.length,storage:cap(b),armyCapacity:armyCapacity(b),power:power(b),lordLevel:lordLevel(b),base:b.base.slice(),gear:b.region.gear.slice(),inventory:Object.fromEntries(itemCatalog.map(x=>[x.id,itemCount(b,x.id)]))})),audit:w.audit.slice(0,30),t:w.t}
 }

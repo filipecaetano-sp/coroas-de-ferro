@@ -336,6 +336,13 @@ function researchLimit(s,i){
   if(i>=3)return Math.min(10,Math.floor(l/(i===5?3:2)))
   return i===0?(l>=5?2+Math.floor(Math.max(0,l-10)/5):Math.min(1,l)):l
 }
+// Possibilidades com Academia no nível máximo permitido. Pré-requisitos de cada ramo continuam valendo.
+function marcosCastelo(n:number){
+  const estudos=(nivel:number)=>({levels:{0:nivel,8:nivel>=UNLOCKS[8].nivel?nivel:0}})
+  const antes=estudos(n-1),depois=estudos(n)
+  return [...ACADEMIA.filter((_,i)=>!researchLimit(antes,i)&&researchLimit(depois,i)>0).map(e=>e.nome),
+    ...CACA_IDS.filter(e=>Math.max(CACA.castelo,cacaEspecie(e).castelo)===n).map(cacaNome)]
+}
 function techPlan(s,i){
   const rank=s.tech[i],preco=c=>estudoReduz(s,'custoPesquisa',payable(s,c.map(v=>Math.round(v))))
   if(i>=16){const e=ACADEMIA[i],f=ESTUDO_FAIXAS[e.faixa!],m=f.cresce**rank;return {cost:preco(f.custo.map((v,k)=>v*m*(e.peso?.[k]??1))),sec:royalTime(s,'tech',Math.round(f.segundos*f.cresceTempo**rank)),storage:0}}
@@ -571,7 +578,7 @@ function act(s: State, type: string, payload: any, w = s) {
     case 'royalAppoint': royalOrder(w,s,i,p,n);break
     case 'capitalWithdraw': withdrawCapital(w,s);break
     case 'useItem':
-      applyItem(s,item,n,i,w,p)
+      applyItem(s,item,n,i,w,p,payload.perdaConfirmada)
       break
     case 'claimLord':
       claimLord(s)

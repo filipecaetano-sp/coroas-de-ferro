@@ -4,7 +4,7 @@ let adminView=null,adminTarget=0,adminOperation='resource',adminExpiryTimer,admi
 const adminOps=[
   ['resource','Recursos'],['item','Itens do inventário'],['troops','Tropas'],
   ['building','Construções · nível'],['research','Pesquisas · nível'],['xp','Experiência de comandante'],
-  ['shield','Proteção · horas'],['complete','Concluir filas internas'],['repair','Reparar muro'],['heal','Recuperar feridos'],['moedas','Moedas Reais de teste']
+  ['shield','Proteção · horas'],['complete','Concluir filas internas'],['repair','Reparar muro'],['heal','Recuperar feridos'],['moedas','Moedas Reais de teste'],['vigor','Vigor de teste']
 ]
 async function ownerAccess(){
   if(window.testServer&&!gateway.ownerEligible)return toast('Acesso indisponível')
@@ -56,8 +56,8 @@ function adminPanel(){
     adminOperation==='research'?research.map((v,i)=>[i,v+' · Nv. '+p.tech[i]]):
     adminOperation==='xp'?officers.map((v,i)=>[i,v+' · '+p.xp[i]+' XP']):[]
   const isDelta=['resource','item','troops','xp','moedas'].includes(adminOperation)
-  const withValue=isDelta||['shield','building','research'].includes(adminOperation)
-  let min=isDelta?-100000:adminOperation==='building'?1:0,max=isDelta?100000:adminOperation==='shield'?72:MAX_LEVEL
+  const withValue=isDelta||['vigor','shield','building','research'].includes(adminOperation)
+  let min=isDelta?-100000:adminOperation==='building'?1:0,max=adminOperation==='vigor'?VIGOR.maximo:isDelta?100000:adminOperation==='shield'?72:MAX_LEVEL
   if(['xp','item'].includes(adminOperation)){min=-10000;max=10000}
   const num=n=>Number(n||0).toLocaleString('pt-BR')
   const tab=(key,label)=>btn(label,"adminTab='"+key+"';render()",adminTab===key?'invTab active':'invTab')
@@ -83,12 +83,21 @@ function adminPanel(){
     (withValue?'<label class="invLabel">'+(isDelta?'Quantidade (+ adiciona / − remove)':adminOperation==='shield'?'Horas (0 desativa)':'Novo nível')+'</label><input id="adminValue" type="number" value="'+(isDelta?'100':adminOperation==='shield'?'8':'1')+'" min="'+min+'" max="'+max+'" inputmode="numeric">'+(isDelta?'<div class="adminPresets">'+[10,100,1000].map(n=>btn('+'+n,"document.querySelector('#adminValue').value="+n)).join('')+'</div>':''):'')+
     '<p class="adminNotice">As construções e pesquisas respeitam o nível máximo e lotes válidos. Tropas concedidas para testes podem exceder o limite normal.</p>'+
     go('Aplicar alteração','adminSubmit()')
+  if(adminTab==='lab')body=selector+
+    '<h3>Economia por hora</h3>'+goods.map((v,k)=>'<div class="row">'+esc(v)+'<b>'+Math.round(p.producao[k])+'</b></div>').join('')+
+    '<p>Consumo · '+Math.round(p.consumo)+' de comida/h</p><h3>Exército</h3><p>Vigor '+p.vigor.total+' · reserva '+p.vigor.reserva+' · feridos '+sum(p.hurt)+'</p>'+
+    btn('Ajustar vigor',"adminOperation='vigor';adminTab='edit';render()")+
+    '<h3>Prévia dos 40 níveis</h3><select aria-label="Castelo de teste" onchange="document.getElementById(&quot;labNivel&quot;).innerHTML=planoCasteloNivel(+this.value)">'+
+    options(names.slice(0,MAX_LEVEL).map((_,i)=>[i+1,'Castelo '+(i+1)]),p.levels[0])+'</select><div id="labNivel">'+planoCasteloNivel(p.levels[0])+'</div>'+
+    '<h3>Cena local</h3><p>'+graphicMode+' · '+motionStats.pedestrians+' pedestres · '+(scenePaintMs/Math.max(1,sceneFrames)).toFixed(2)+' ms/quadro</p>'+
+    btn('Medir FPS · 4 s','labMedir()')+[['Dia',0,0],['Noite',1,0],['Chuva',.3,1],['Automático',null,null]].map(([l,h,c])=>btn(l,'labClima('+h+','+c+')')).join('')+
+    '<h3>Catálogo</h3>'+btn('Produtos e limites','lojaUI()')+btn('Prévias','guardaRoupaUI()')+tempo
   if(adminTab==='map')body=window.testServer?'<p>O teste visual de novos castelos está disponível no modo offline.</p>':adminMapPanel()
   if(adminTab==='loja')body=adminLojaPainel()
   if(adminTab==='audit')body='<h3>Histórico recente</h3><div class="adminAudit">'+(adminView.audit.length?adminView.audit.map(x=>'<p><small>'+new Date(x.t).toLocaleString('pt-BR')+' · '+esc(adminView.players.find(p=>p.id===x.target)?.name||x.target)+'</small><b>'+esc(x.detail)+'</b></p>').join(''):'<small>Nenhuma ação registrada.</small>')+'</div>'
   return ['Área do desenvolvedor',
     '<div class="adminTop"><div>'+portrait('item_royal','adminCrown')+'<b>Filipe</b><small>'+(window.testServer?'Servidor de teste · sessão privada':'Desenvolvimento offline · acesso direto')+'</small></div>'+(window.testServer?btn('Bloquear','ownerLock()'):btn('Atualizar','refreshAdmin()'))+'</div>'+
-    '<div class="invTabs adminTabs">'+tab('overview','Visão geral')+tab('edit','Editar')+tab('map','Mapa')+(window.testServer?btn('Loja','adminLojaAbrir()',adminTab==='loja'?'invTab active':'invTab'):'')+tab('audit','Histórico')+'</div>'+
+    '<div class="invTabs adminTabs">'+tab('overview','Visão geral')+tab('edit','Editar')+tab('map','Mapa')+tab('lab','Laboratório')+(window.testServer?btn('Loja','adminLojaAbrir()',adminTab==='loja'?'invTab active':'invTab'):'')+tab('audit','Histórico')+'</div>'+
     '<div id="adminForm">'+body+'</div>' 
   ]
 }
@@ -197,3 +206,15 @@ async function adminLojaReembolsar(id){
   const r=await gateway.pedir('/admin/loja/reembolsar',{corpo:{pedido:id}});toast(r.error?'Não foi possível reembolsar':'Pedido estornado');adminLojaAbrir()
 }
 async function adminLojaLivro(){const r=await gateway.pedir('/admin/loja/livro?conta='+adminTarget);adminLivro=r.error?null:r.livro;render()}
+
+// Amostra finita. Não instala temporizador no laço de desenho.
+function labMedir(){
+  if(!gateway.adminAllowed())return
+  closeAll()
+  const inicio=performance.now(),quadros=sceneFrames,pintura=scenePaintMs
+  setTimeout(()=>{
+    if(!gateway.adminAllowed()||document.hidden)return
+    const n=sceneFrames-quadros,heap=performance.memory?.usedJSHeapSize
+    toast(Math.round(n*1000/(performance.now()-inicio))+' FPS · '+((scenePaintMs-pintura)/Math.max(1,n)).toFixed(1)+' ms'+(heap?' · JS '+Math.round(heap/1048576)+' MB':''))
+  },4000)
+}

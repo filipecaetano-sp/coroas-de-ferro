@@ -15,7 +15,7 @@ for(let l=1;l<=MAX_LEVEL;l++){
   const base=cidade(Math.max(1,l-1));base.levels[0]=l-1
   const req=l>1?typeRequirements(0,l).map(([k,v])=>names[k]+' '+v).join(', '):'—'
   const c=l>1?levelCost(0,l):{cost:zero(),sec:0}
-  const libera=[]
+  const libera=marcosCastelo(l)
   names.forEach((nm,i)=>{if(UNLOCKS[i].nivel===l&&i>0)libera.push(nm)})
   if(TIER_LEVELS.includes(l))libera.push('tropas degrau '+(TIER_LEVELS.indexOf(l)+1))
   RULES.maestria.requisitos.forEach((r,k)=>{if(r===l)libera.push('pesquisa '+research[10+k]+' (Academia '+r+')')})
@@ -27,7 +27,7 @@ for(let l=1;l<=MAX_LEVEL;l++){
   if(l>9&&anterior&&c.sec>anterior*2.5)problemas.push('Castelo '+l+': tempo salta '+(c.sec/anterior).toFixed(1)+'×')
   if(l>1&&c.sec<anterior)problemas.push('Castelo '+l+': tempo menor que o nível anterior')
   anterior=c.sec
-  out.push(L(l,l>1?custo(c.cost):'—',l>1?t(c.sec):'—',req,libera.join(', ')||'—',n(armyCapacity(at)),n(marchSize(at)),n(protectedAt(at.levels[4])),territoryLimit(at),buildLimit(at)))
+  out.push(L(l,l>1?custo(c.cost):'—',l>1?t(c.sec):'—',req,[...new Set(libera)].join(', ')||'—',n(armyCapacity(at)),n(marchSize(at)),n(protectedAt(at.levels[4])),territoryLimit(at),buildLimit(at)))
 }
 out.push('','*Com as construções de apoio no mesmo nível do castelo.','')
 for(const tipo of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,...CIVIC_TYPES]){
