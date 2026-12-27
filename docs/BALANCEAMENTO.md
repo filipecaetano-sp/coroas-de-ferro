@@ -399,3 +399,102 @@ Nesse ritmo o VIP 10 leva cerca de 3 anos para o assíduo e 6 anos e meio para o
   A causa principal é o GRÁTIS menor do VIP 1, que faz render menos cada visita curta.
 - **Acampamentos:** vencidos no mesmo ritmo com 33% menos deles no mapa: quem joga nunca ficou sem alvo.
 - **Lotes picados:** sem o fôlego, treinar e curar em lotes mínimos zeraria a espera. Com ele, partir o lote nunca rende mais que o tempo que correu no relógio (`ferramentas/medir-lotes.js`).
+
+## Moeda Real e Loja Real (0.71.0; estimativas próprias)
+Jogadores simulados com o motor real (`LOJA=gratis|casual|moderado|intensivo|elevado` em `ferramentas/progressao.js`), 180 dias, mesma rotina para quem paga e para quem não paga. Quem paga compra os pacotes no primeiro dia em que o
+castelo permite, repete a cada 30 dias e gasta as moedas no que mais adianta a conta. "Elevado" compra todo o limite: é o máximo que a loja aceita. Preços e conteúdos em `LOJA_REAL.md`.
+
+| Rotina e gasto por 30 dias | Dia | Castelo | Poder | Contra o gratuito | Tropa | Contra o gratuito | Recursos guardados | Moedas em caixa |
+|---|---|---|---|---|---|---|---|---|
+| Ativo · Gratuito | 1 | 10 | 25.150 | — | 1.260 | — | 0,2 mi | 0 |
+|  | 7 | 15 | 84.690 | — | 4.373 | — | 0,9 mi | 1 |
+|  | 30 | 22 | 153.500 | — | 7.350 | — | 9,1 mi | 0 |
+|  | 90 | 29 | 249.530 | — | 11.640 | — | 40,2 mi | 5 |
+|  | 180 | 35 | 317.600 | — | 15.518 | — | 43,3 mi | 3 |
+| Ativo · Casual pagante, R$ 10,50 | 1 | 11 | 37.580 | +49% | 2.123 | +68% | 0,2 mi | 10 |
+|  | 7 | 16 | 88.830 | +5% | 4.605 | +5% | 1,6 mi | 0 |
+|  | 30 | 22 | 154.630 | +1% | 7.380 | +0% | 9,9 mi | 19 |
+|  | 90 | 29 | 250.530 | +0% | 11.640 | +0% | 14,5 mi | 2 |
+|  | 180 | 35 | 317.700 | +0% | 15.518 | +0% | 48,7 mi | 22 |
+| Ativo · Moderado, R$ 52,70 | 1 | 11 | 34.900 | +39% | 1.898 | +51% | 0,2 mi | 1.475 |
+|  | 7 | 16 | 84.830 | +0% | 4.695 | +7% | 1,6 mi | 934 |
+|  | 30 | 23 | 161.490 | +5% | 7.958 | +8% | 8,4 mi | 1.478 |
+|  | 90 | 29 | 250.460 | +0% | 11.663 | +0% | 39,8 mi | 1.820 |
+|  | 180 | 36 | 324.610 | +2% | 16.140 | +4% | 55,8 mi | 3.194 |
+| Ativo · Intensivo, R$ 115,20 | 1 | 11 | 35.100 | +40% | 1.898 | +51% | 0,1 mi | 1.578 |
+|  | 7 | 17 | 91.340 | +8% | 5.063 | +16% | 1,0 mi | 3.713 |
+|  | 30 | 23 | 163.590 | +7% | 8.003 | +9% | 4,4 mi | 6.891 |
+|  | 90 | 30 | 257.790 | +3% | 12.195 | +5% | 41,3 mi | 12.589 |
+|  | 180 | 36 | 326.230 | +3% | 16.163 | +4% | 95,8 mi | 22.570 |
+| Ativo · Elevado, R$ 303,50 | 1 | 11 | 37.290 | +48% | 2.100 | +67% | 0,2 mi | 4.565 |
+|  | 7 | 17 | 96.960 | +14% | 5.205 | +19% | 0,9 mi | 13.100 |
+|  | 30 | 24 | 174.730 | +14% | 8.400 | +14% | 7,3 mi | 25.668 |
+|  | 90 | 30 | 258.560 | +4% | 12.240 | +5% | 22,0 mi | 49.837 |
+|  | 180 | 37 | 335.950 | +6% | 16.755 | +8% | 77,1 mi | 87.973 |
+| Casual · Gratuito | 1 | 7 | 14.730 | — | 682 | — | 0,1 mi | 0 |
+|  | 7 | 12 | 39.130 | — | 1.997 | — | 0,3 mi | 2 |
+|  | 30 | 19 | 85.590 | — | 3.669 | — | 1,2 mi | 4 |
+|  | 90 | 25 | 160.880 | — | 5.304 | — | 23,8 mi | 10 |
+|  | 180 | 31 | 243.330 | — | 9.449 | — | 30,3 mi | 5 |
+| Casual · Casual pagante, R$ 10,50 | 1 | 7 | 14.730 | +0% | 682 | +0% | 0,1 mi | 20 |
+|  | 7 | 13 | 41.160 | +5% | 2.030 | +2% | 0,4 mi | 10 |
+|  | 30 | 19 | 78.170 | −9% | 2.934 | −20% | 2,3 mi | 23 |
+|  | 90 | 25 | 164.180 | +2% | 5.497 | +4% | 28,9 mi | 13 |
+|  | 180 | 31 | 245.180 | +1% | 9.554 | +1% | 22,6 mi | 18 |
+| Casual · Moderado, R$ 52,70 | 1 | 7 | 14.730 | +0% | 682 | +0% | 0,1 mi | 1 |
+|  | 7 | 13 | 43.900 | +12% | 2.200 | +10% | 0,5 mi | 1.475 |
+|  | 30 | 20 | 85.530 | −0% | 3.065 | −16% | 3,4 mi | 1.505 |
+|  | 90 | 26 | 170.120 | +6% | 5.574 | +5% | 20,7 mi | 1.787 |
+|  | 180 | 32 | 231.870 | −5% | 8.065 | −15% | 23,1 mi | 1.793 |
+| Casual · Elevado, R$ 303,50 | 1 | 7 | 14.730 | +0% | 682 | +0% | 0,1 mi | 445 |
+|  | 7 | 13 | 44.380 | +13% | 2.200 | +10% | 0,6 mi | 7.565 |
+|  | 30 | 21 | 96.750 | +13% | 4.142 | +13% | 1,9 mi | 25.638 |
+|  | 90 | 28 | 198.030 | +23% | 7.761 | +46% | 36,3 mi | 48.934 |
+|  | 180 | 34 | 262.390 | +8% | 10.725 | +14% | 18,9 mi | 85.255 |
+| Intensivo · Gratuito | 1 | 11 | 46.260 | — | 2.831 | — | 0,2 mi | 2 |
+|  | 7 | 16 | 98.970 | — | 5.289 | — | 1,8 mi | 1 |
+|  | 30 | 23 | 172.170 | — | 8.758 | — | 12,2 mi | 2 |
+|  | 90 | 30 | 274.850 | — | 13.847 | — | 47,0 mi | 3 |
+|  | 180 | 36 | 347.160 | — | 18.292 | — | 209,6 mi | 5 |
+| Intensivo · Elevado, R$ 303,50 | 1 | 11 | 55.170 | +19% | 3.358 | +19% | 0,3 mi | 4.565 |
+|  | 7 | 17 | 107.590 | +9% | 6.095 | +15% | 2,6 mi | 13.424 |
+|  | 30 | 24 | 192.790 | +12% | 9.843 | +12% | 12,2 mi | 25.728 |
+|  | 90 | 31 | 283.740 | +3% | 14.467 | +4% | 36,1 mi | 50.241 |
+|  | 180 | 38 | 369.910 | +7% | 19.684 | +8% | 188,8 mi | 88.975 |
+
+| Elevado contra gratuito, três sementes | Dia 1 | 7 | 30 | 90 | 180 |
+|---|---|---|---|---|---|
+| Ativo: poder | +23% a +48% | +13% a +20% | +11% a +14% | +4% a +10% | +5% a +12% |
+| Ativo: tropa | +31% a +67% | +18% a +23% | +14% a +15% | +5% a +18% | +7% a +8% |
+| Ativo: castelo do gratuito → do pagante | 10→11, 10→11, 10→11 | 15→17, 15→17, 15→17 | 22→24, 22→24, 22→24 | 29→30, 29→31, 29→30 | 35→37, 35→37, 35→37 |
+| Ativo: um contra um, tropa que sobra ao pagante | 74%, 57%, 57% | 51%, 52%, 47% | 42%, 46%, 41% | 32%, 43%, 73% | 52%, 87%, 45% |
+| Ativo: gratuitos juntos que vencem o pagante | 2, 2, 2 | 2, 2, 2 | 2, 2, 2 | 2, 2, 2 | 2, 4, 2 |
+| Casual: poder | +0% | +8% a +18% | +13% a +22% | +14% a +23% | +8% a +20% |
+| Casual: tropa | +0% | +8% a +20% | +13% a +17% | +17% a +46% | +14% a +53% |
+| Casual: castelo do gratuito → do pagante | 7→7, 7→7, 7→7 | 12→13, 13→13, 13→13 | 19→21, 19→21, 19→21 | 25→28, 25→28, 25→28 | 31→34, 31→34, 31→34 |
+| Casual: um contra um, tropa que sobra ao pagante | perde, perde, perde | 35%, 40%, 55% | 19%, 45%, 47% | 69%, 47%, 45% | 32%, 60%, 34% |
+| Casual: gratuitos juntos que vencem o pagante | 2, 2, 2 | 2, 2, 2 | 2, 2, 2 | 2, 2, 2 | 2, 2, 2 |
+
+Casual que gasta R$ 303,50 por mês contra ativo que não gasta: dia 1 −41%, dia 7 −48%, dia 30 −37%, dia 90 −21%, dia 180 −17% de poder.
+
+**Leitura**
+- **Quanto o dinheiro adianta:** do dia 7 em diante, comprar tudo dá de 3% a 23% a mais de poder sobre a mesma rotina sem pagar. Gastos de até R$ 115,20 ficam entre −9% e +12%, dentro da variação de uma partida para outra.
+- **Primeiro dia:** é onde a diferença aparece mais (de 23% a 48% no perfil ativo, cerca de um nível de castelo). Gastar R$ 10,50 ou R$ 303,50 dá quase o mesmo, porque a cota semanal de aceleração segura; no dia 7 ela já caiu.
+- **Tempo de jogo vale mais que dinheiro:** o casual que compra tudo segue atrás do ativo que não gasta em todos os marcos.
+- **Combate:** o pagante vence sozinho um gratuito de mesma rotina. **Dois gratuitos juntos vencem o pagante em 29 das 30 medições**; na que falta (ativo, semente 2, dia 180) foram precisos quatro, porque quase três quartos da tropa
+  do gratuito estavam em treino ou em cura naquele instante. Numa aliança, a marcha de quem não paga continua decidindo a reunião.
+- **Tropa do casual** varia muito de uma medição para outra (a guerra do dia pesa mais que a compra): de +8% a +53%. É o ponto a vigiar com jogadores reais.
+- **Inflação e acúmulo:** o estoque de quem paga não cresce de forma constante sobre o do gratuito; o carregamento entrega horas da própria produção e tem cota. O que sobra é **moeda**: quem compra tudo termina 180 dias com cerca de 88 mil
+  paradas, contra 29.050 que custam todas as aparências. A tela avisa antes da compra.
+- **De graça:** em 180 dias o casual junta 390 moedas e o ativo cerca de 920, o bastante para uma moldura lendária ou várias raras. Nenhuma vantagem de jogo é exclusiva de quem paga.
+- **Abuso:** cotas somam avulsos e ofertas, não voltam com o relógio atrasado, e a loja não vende moeda, recurso avulso, tropa nem sorteio; não há compra que se revenda (`loja-test.js`, `fuzz-test.js`).
+
+**Ajuste feito pela simulação.** Na primeira versão os pacotes somavam 414 h de aceleração por 30 dias. Diferença de poder no dia 30, comprar tudo contra gratuito:
+
+| Pacotes | Casual, seis sementes | Ativo, quatro sementes |
+|---|---|---|
+| Primeira versão (414 h) | +24% em média, até +35% | +15% em média, até +19% |
+| **Final (296 h; Prata, Ouro e Diamante reduzidos)** | **+14%, até +22%** | **+12%, até +14%** |
+| Sem aceleração nem carregamento, para comparar | +4%, até +13% | não medido |
+
+São jogadores simulados: hábitos, abandono e guerra entre pessoas podem mudar estes números.
