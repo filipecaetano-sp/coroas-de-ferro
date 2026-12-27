@@ -1,5 +1,12 @@
 # Progresso do plano mestre
 
+## Candidata de teste 0.73.0 (27/12/2026, versionCode 76)
+
+- Tônicos com prévia e confirmação de perda. A recuperação respeita o limite normal, inclusive no servidor. Excedentes antigos continuam disponíveis.
+- Academia no 5, Ferraria no 6 e Salão de Guerra no 12. O plano inclui estudos e alvos de caça. Obras avançadas passam a usar parte dos excedentes agrícolas.
+- Inventário compacto, 27 artes novas na loja, quatro perfis de qualidade além do automático. Novos controles de teste e indicadores no laboratório.
+- [Etapas e evidências](0.73.0/ETAPAS.md) · [Progressão](TABELAS.md) · [Economia](0.73.0/ECONOMIA.md)
+
 ## Refinamento de mapa, marchas e inventário (27/12/2026, 0.72.0, versionCode 75)
 
 - O cache da cena atualiza o governante pelo assento estável. O brasão de uma cópia conserva a identidade. A chave do mapa inclui o desenho heráldico e o cosmético.

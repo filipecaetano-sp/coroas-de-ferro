@@ -40,6 +40,6 @@ with sync_playwright() as p:
     for modo in ['eco','medium','high','ultra']:
         tela("setGraphicMode('"+modo+"')",'cidade-'+modo)
         assert j.ev("graphicMode")==modo
-    tela("switchMap(1);center(s.base);labClima(.25,1)",'chuva')
+    j.ev("()=>{switchMap(1);center(s.base);labClima(.25,1)}");j.dorme(2300);j.foto('chuva')
     j.fim()
     assert not j.erros,j.erros
