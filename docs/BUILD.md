@@ -2,8 +2,8 @@
 
 ## 0.76.0 · Android 79
 
-- HTML autônomo em `out/Coroas-de-Ferro.html`, @TAM@ bytes, SHA-256 `@HTML@`.
-- Motor com SHA-256 `@CORE@`.
+- HTML autônomo em `out/Coroas-de-Ferro.html`, 62.712.022 bytes, SHA-256 `0f432f9121a9c769eeb9ca0bce331825928a58d751c6198c98ac9d7ad869d600`.
+- Motor com SHA-256 `8e692ba33b9c9d9ca10cca19277721a333a327f8618edd0cb62fea729cdc30e0`.
 - **Casca nativa nova.** `Main.java` e o manifesto mudaram (internet, retorno da entrada, cofre). `android/wrapper.zip` foi recompilado por `android/casca.sh`, só com pacotes do Ubuntu e o Android do Maven Central; não é preciso SDK para assinar.
 - Empacotado, alinhado e conferido pelo `apksigner` com chave descartável, já apagada. **APK oficial: só na máquina com a chave**, com o comando abaixo. A 0.76.0 atualiza a 0.75.0 sem desinstalar. Exportar a partida antes, por precaução.
 ```powershell
