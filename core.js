@@ -23484,6 +23484,24 @@ const RELATOS_DERROTA = [
     'Cidade vencida'
 ];
 const derrotasDe = (b)=>b.mail.filter((m)=>RELATOS_DERROTA.includes(m.title) && (m.title !== 'Cidade vencida' || m.defending)).length;
+function perfilApresentacao(w, b, ver = {}) {
+    const p = b.perfil, foto = ver.fotoV ?? 1;
+    return {
+        brasao: {
+            ...brasaoDe(w, b)
+        },
+        nome: p?.nome || ver.nomeReserva || 'Governante',
+        reino: b.cityName || ver.reinoReserva || 'Valedouro',
+        retrato: perfilItem('retratos', p?.retrato || 'governador').arte,
+        moldura: p?.moldura || 'ferro',
+        titulo: perfilTitulo(b),
+        visual: {
+            ...p?.visual
+        },
+        estilo: p?.estilo || '',
+        foto: foto && perfilSocial(p) && p.social?.foto && podeVer(p, 'foto', ver.relacao || (b === w ? 'eu' : 'outro')) ? foto : 0
+    };
+}
 function perfilPublico(w, b, ver = {}) {
     const p = b.perfil, i = w.bots.indexOf(b), eu = b === w;
     const base = {
@@ -23524,20 +23542,14 @@ function perfilPublico(w, b, ver = {}) {
     const abates = b.caca?.abates || {}, chefes = (abates.gigante || 0) + (abates.rei || 0), temporadas = b.imperialHistory && eu ? b.imperialHistory : w.imperialHistory;
     return {
         ...base,
-        nome: p?.nome || ver.nomeReserva || 'Governante',
-        reino: b.cityName || ver.reinoReserva || 'Valedouro',
-        retrato: perfilItem('retratos', p?.retrato || 'governador').arte,
-        moldura: p?.moldura || 'ferro',
-        titulo: perfilTitulo(b),
-        visual: {
-            ...p?.visual
-        },
-        estilo: p?.estilo || '',
+        ...perfilApresentacao(w, b, {
+            ...ver,
+            relacao
+        }),
         descricao: p && social && ve('descricao') ? p.descricao : '',
         destaques: ve('conquistas') ? (p?.destaques || []).slice() : [],
         humano: true,
         codigo: ver.codigo || codigoGovernador(w.start, indice),
-        foto: social && p.social?.foto && ve('foto') ? ver.fotoV ?? 1 : 0,
         poder: power(b),
         posicao: rankTable(w, 'poder').findIndex((r)=>r.i === indice) + 1,
         curtidas,

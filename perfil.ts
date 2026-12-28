@@ -468,6 +468,14 @@ function perfilEspecializacao(b:any){
 // Relatórios de derrota do próprio correio (só os recentes ficam guardados).
 const RELATOS_DERROTA=['Derrota','Ataque repelido','Ataque conjunto repelido','Ataque ao ponto repelido','Investida repelida','Cidade saqueada','Cidade vencida']
 const derrotasDe=(b:any)=>b.mail.filter((m:any)=>RELATOS_DERROTA.includes(m.title)&&(m.title!=='Cidade vencida'||m.defending)).length
+// Só o que aparece ao lado de um nome. Separada da ficha porque é pedida para o reino inteiro a cada sincronização.
+function perfilApresentacao(w:any,b:any,ver:any={}){
+  const p=b.perfil,foto=ver.fotoV??1
+  return {brasao:{...brasaoDe(w,b)},nome:p?.nome||ver.nomeReserva||'Governante',reino:b.cityName||ver.reinoReserva||'Valedouro',
+    retrato:perfilItem('retratos',p?.retrato||'governador').arte,moldura:p?.moldura||'ferro',titulo:perfilTitulo(b),visual:{...p?.visual},estilo:p?.estilo||'',
+    // Versão da foto que pode ser mostrada; 0 = retrato pintado.
+    foto:foto&&perfilSocial(p)&&p.social?.foto&&podeVer(p,'foto',ver.relacao||(b===w?'eu':'outro'))?foto:0}
+}
 function perfilPublico(w:any,b:any,ver:any={}){
   const p=b.perfil,i=w.bots.indexOf(b),eu=b===w
   const base={castelo:b.levels[0],nivel:lordLevel(b),brasao:{...brasaoDe(w,b)}}
@@ -481,12 +489,9 @@ function perfilPublico(w:any,b:any,ver:any={}){
   const titulos=p?PERFIL.titulos.filter(x=>x.id!=='nenhum'&&perfilLiberado(b,'titulos',x)).length:0
   const clan=b.region.clan,alianca=clan>=0?{nome:allianceName(w,clan),sigla:allianceOf(w,clan)?.tag||''}:null
   const abates=b.caca?.abates||{},chefes=(abates.gigante||0)+(abates.rei||0),temporadas=b.imperialHistory&&eu?b.imperialHistory:w.imperialHistory
-  return {...base,nome:p?.nome||ver.nomeReserva||'Governante',reino:b.cityName||ver.reinoReserva||'Valedouro',
-    retrato:perfilItem('retratos',p?.retrato||'governador').arte,moldura:p?.moldura||'ferro',titulo:perfilTitulo(b),visual:{...p?.visual},
-    estilo:p?.estilo||'',descricao:p&&social&&ve('descricao')?p.descricao:'',destaques:ve('conquistas')?(p?.destaques||[]).slice():[],humano:true,
+  return {...base,...perfilApresentacao(w,b,{...ver,relacao}),
+    descricao:p&&social&&ve('descricao')?p.descricao:'',destaques:ve('conquistas')?(p?.destaques||[]).slice():[],humano:true,
     codigo:ver.codigo||codigoGovernador(w.start,indice),
-    // Versão da foto que pode ser mostrada; 0 = retrato pintado.
-    foto:social&&p.social?.foto&&ve('foto')?(ver.fotoV??1):0,
     poder:power(b),posicao:rankTable(w,'poder').findIndex((r:any)=>r.i===indice)+1,curtidas,
     influencia:influenciaDe(curtidas,b.story?.capitulos.length||0,conquistas.length,titulos),
     vip:b.vip?vipView(b).nivel:0,alianca,

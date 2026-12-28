@@ -54,7 +54,12 @@ module.exports = function criarSocial({ core, arquivo, banco, semear, mundo, jog
     return d < limites.presencaMs.online ? 'online' : d < limites.presencaMs.hoje ? 'hoje' : 'ausente'
   }
   const fotoLinha = (i) => sql('SELECT v,tipo,bytes FROM fotos WHERE autor=?').get(i)
-  const fotoVersao = (i) => { const f = fotoLinha(i); return f?.bytes && !e.fotoOculta[i] ? f.v : 0 }
+  // Versão da foto de cada um, para não ir ao banco a cada nome mostrado. Quem escreve em `fotos` limpa a entrada.
+  const versoes = new Map()
+  const fotoVersao = (i) => {
+    if (!versoes.has(i)) { const f = sql('SELECT v,bytes IS NOT NULL tem FROM fotos WHERE autor=?').get(i); versoes.set(i, f?.tem ? f.v : 0) }
+    return e.fotoOculta[i] ? 0 : versoes.get(i)
+  }
   function perfil(eu, alvo) {
     return core.perfilPublico(mundo(), governante(alvo), {
       relacao: core.socialRelacao(e, eu, alvo), curtidas: core.socialCurtidas(e, alvo), ingresso: e.ingresso[alvo],
@@ -68,9 +73,20 @@ module.exports = function criarSocial({ core, arquivo, banco, semear, mundo, jog
     return { c: codigo(alvo), nome: p.nome, titulo: p.titulo, sigla: p.alianca?.sigla || '', retrato: p.retrato, moldura: p.moldura, visual: p.visual,
       brasao: p.brasao, foto: barrado ? 0 : p.foto || 0, eu: eu === alvo, pos: posicao(eu, alvo) }
   }
+  // Tudo menos a foto é igual para quem olha: calculado uma vez por versão do mundo.
+  let doMundo = null, prontas = new Map()
   function apresentacao(eu, alvo) {
-    const p = perfil(eu, alvo), barrado = eu !== alvo && core.socialBarrados(e, eu, alvo)
-    return { foto: barrado ? 0 : p.foto || 0, nome: p.nome, reino: p.reino, retrato: p.retrato, moldura: p.moldura, titulo: p.titulo, visual: p.visual, brasao: p.brasao, estilo: p.estilo, codigo: codigo(alvo) }
+    const w = mundo()
+    if (doMundo !== w) { doMundo = w; prontas = new Map() }
+    let p = prontas.get(alvo)
+    if (!p) {
+      const { nome, reino, retrato, moldura, titulo, visual, brasao, estilo } = core.perfilApresentacao(w, governante(alvo), { fotoV: 0, nomeReserva: nomePadrao(alvo), reinoReserva: nomePadrao(alvo) })
+      prontas.set(alvo, p = { foto: 0, nome, reino, retrato, moldura, titulo, visual, brasao, estilo, codigo: codigo(alvo) })
+    }
+    const v = fotoVersao(alvo)
+    if (!v || eu !== alvo && core.socialBarrados(e, eu, alvo)) return p
+    const foto = core.perfilApresentacao(w, governante(alvo), { fotoV: v, relacao: core.socialRelacao(e, eu, alvo) }).foto
+    return foto ? { ...p, foto } : p
   }
 
   // ---------- canais ----------
@@ -305,6 +321,7 @@ module.exports = function criarSocial({ core, arquivo, banco, semear, mundo, jog
         // A linha fica mesmo sem imagem: a versão nunca volta atrás e não reaproveita cache antigo.
         const v = (fotoLinha(eu)?.v || 0) + 1
         sql('INSERT OR REPLACE INTO fotos VALUES(?,?,?,?)').run(eu, v, tipo, bytes && Buffer.from(bytes))
+        versoes.delete(eu)
         return send(200, { v, oculta: !!e.fotoOculta[eu] })
       }
       if (m === 'GET' && caminho.startsWith('/foto/')) {
@@ -331,7 +348,7 @@ module.exports = function criarSocial({ core, arquivo, banco, semear, mundo, jog
       sql('DELETE FROM envios WHERE autor=?').run(i)
       sql('DELETE FROM fotos WHERE autor=?').run(i)
     })
-    visto.delete(i)
+    visto.delete(i); versoes.delete(i)
     for (const c of chaves) avisar(c)
   }
   const ingressar = (i) => mudar((x) => { x.ingresso[i] = Date.now() })
