@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uso: bash ferramentas/testar.sh [motor|navegador|saves|servidor|tudo]   (exige core.js e Coroas-de-Ferro.html montados)
+# Uso: bash ferramentas/testar.sh [motor|navegador|saves|servidor|online|tudo]   (exige core.js e Coroas-de-Ferro.html montados)
 cd "$(dirname "$0")/.." || exit 1
 L=$(mktemp -d); F=0; alvo=${1:-motor}
 # No Windows, `python3` costuma ser o atalho da Microsoft Store, que existe mas não executa.
@@ -27,5 +27,16 @@ if [[ $alvo =~ ^(saves|tudo)$ ]]; then sh ferramentas/compat-saves.sh || F=1; fi
 if [[ $alvo =~ ^(servidor|tudo)$ ]]; then
   OK=0; corre teste-contas 120 node lab/teste-contas.cjs; corre teste-servidor 300 node lab/teste-servidor.cjs; corre teste-loja 200 node lab/teste-loja.cjs
   for t in entrada-test loja-ui-test admin-test audit-api imperial-api multiplayer; do corre "$t" 300 "$PY" "lab/$t.py"; done; echo "servidor: $OK sem falha"
+fi
+if [[ $alvo =~ ^(online|tudo)$ ]]; then
+  # Precisa de um PostgreSQL local de ensaio (TESTE_PG) e de `npm ci` em servidor/. docs/SERVIDOR_ONLINE.md
+  PG=${TESTE_PG:-postgres://postgres@127.0.0.1:55432/postgres}
+  if [ ! -d servidor/node_modules/pg ]; then echo "online: FORA (falta npm ci em servidor/)"; [ "$alvo" = tudo ] || F=1
+  elif ! node -e "const c=new(require('./servidor/node_modules/pg').Client)({connectionString:process.argv[1],connectionTimeoutMillis:3000});c.connect().then(()=>c.end(),()=>process.exit(1))" "$PG"; then echo "online: FORA (sem PostgreSQL de ensaio em TESTE_PG)"; [ "$alvo" = tudo ] || F=1
+  else
+    OK=0; for t in banco online operacao; do corre "online-$t" 200 node "servidor/testes/$t-test.cjs"; done
+    if [ -n "${GOTRUE:-}" ]; then corre online-entrada 300 node servidor/testes/entrada-test.cjs; else echo "online: entrada pelo Supabase Auth não conferida (defina GOTRUE)"; fi
+    echo "online: $OK sem falha"
+  fi
 fi
 exit $F

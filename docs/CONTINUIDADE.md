@@ -1,5 +1,15 @@
 # Continuidade: como assumir o projeto
 
+## 0.76.0 · Reino online · Android 79
+
+O jogo tem dois modos separados: a campanha do aparelho, igual à 0.75.0, e o reino online. Leia [a arquitetura](ARQUITETURA_MMO.md), [a operação](SERVIDOR_ONLINE.md), [os testes](TESTES_0.76.0.md) e [o que falta](PENDENCIAS.md).
+
+- **Código pronto, reino ainda não publicado.** Falta a máquina gratuita, o APK assinado e a prova no aparelho.
+- Produção é `servidor/`. `lab/` é só ensaio local; não expor.
+- Migração já enviada não se edita: criar outro arquivo em `supabase/migrations`. Enviar à `main` pode aplicá-la no projeto real.
+- Mudou `android/Main.java`, manifesto ou ícone: `android/casca.sh` recompila o `wrapper.zip`, e `android/teste/testar.sh` confere. HTML e JS não precisam disso.
+- Regra nova vale para os dois modos: o servidor carrega o mesmo `core.js`. Atualizar o servidor antes de distribuir o APK; `VERSAO_MINIMA` obriga a atualizar o aplicativo.
+
 ## 0.75.0 · Legado do reino · Android 78
 
 Base `c5be7d7`, regras `2026-12-30.5`. Leia [a entrega](TESTES_0.75.0.md), [a classificação por sistema](0.75.0/AUDITORIA.md) e [a operação do laboratório](0.75.0/SERVIDOR.md). A prioridade seguinte é medir no aparelho e concluir a recuperação de contas antes de qualquer teste remoto. HTML validado no Chromium. APK oficial pendente.
@@ -23,7 +33,7 @@ Atualização de 27/12/2026, 0.72.0 (versionCode 75). A referência anterior é 
 - O desenvolvimento segue na main. Os relatos do POCO X6 Pro referem-se à versão anterior. A 0.75.0 foi exercitada em Chromium.
 - O HTML passou na comparação SHA-256. A assinatura no Actions parou por configuração ausente. Use o Windows com a chave oficial ou os segredos do workflow manual. Não substituir a chave.
 - Pagamentos reais desligados. O fluxo só existe em ensaio, no servidor local.
-- Não há servidor publicado: multiplayer, chat e perfil social entre contas funcionam só em `lab/`, na rede local.
+- Não há servidor publicado. O de produção está em `servidor/` e foi testado aqui com PostgreSQL e Supabase Auth reais, em rede local.
 - Situação do APK e das chaves: `BUILD.md`, seção "Assinatura".
 
 ## Primeiros passos

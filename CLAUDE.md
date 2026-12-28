@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`out/Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.75.0**, versionCode **78**.
+Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.76.0**, versionCode **79**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -33,7 +33,7 @@ node ferramentas/preparar.cjs        # uma vez por clone: dependências, fim de 
 node ferramentas/testes-relevantes.cjs   # só os testes ligados ao que mudou
 bash build.sh                        # core.js, texturas e HTML (~2 min limpo; exige ImageMagick)
 node build-win.cjs                   # Windows, sem ImageMagick; --pack se a arte mudou
-bash ferramentas/testar.sh motor     # motor|navegador|saves|servidor|tudo  (tudo: ~9 min)
+bash ferramentas/testar.sh motor     # motor|navegador|saves|servidor|online|tudo  (tudo: ~9 min; online exige PostgreSQL de ensaio)
 cat core.js X-test.js | node         # um teste de motor
 node X-test.cjs                      # um teste de arte, interface ou domínio
 ```
@@ -86,6 +86,11 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Castelos vivos, cerco, incêndio e reparo | `castelo-vida.js`; marcas em `war.ts` (`marcaCerco`, `cercoGrau`), regras em `RULES.cerco` |
 | Brilho de VIP, molduras e poder | `prestigio.js`, `movimento.css` |
 | Abertura de painéis, nuvens, prêmios, desfile | `movimento.js`, `movimento.css` |
+| Servidor do reino online | `servidor/`: `principal.cjs` (rotas e WebSocket), `mundo.cjs` (relógio, fila, gravação), `identidade.cjs` (tokens do Supabase), `visao.cjs` (o que cada conta recebe), `banco.cjs`, `convivio.cjs`; `config.cjs` só lê variáveis de ambiente |
+| Banco do reino online | `supabase/migrations` (só acrescentar arquivo novo; nunca editar um já enviado), esquema `jogo` fechado ao aplicativo |
+| Entrar e sair de um reino em andamento | `ingresso.ts` (`ingressa`, `desocupa`) |
+| Conta e ligação com o reino no aparelho | `online.js` (sessão PKCE, `OnlineGateway`), `entrada-ui.js`, `entrada.css`; ponte e cofre em `android/Main.java` |
+| Instalação, HTTPS, vigia, cópias | `infra/`, `servidor/{conferir,copia,senha}.cjs`; guia em `docs/SERVIDOR_ONLINE.md` |
 | Perfil social e chat | `social.ts` (regras em `RULES.social`), `chat-ui.js`, `perfil-ui.js`, `social.css`, `servidor/social.cjs` |
 | Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` (variáveis do sistema visual no `:root` final), `fontes.css`; confirmação sempre por `perguntar`/`pedirCmd`, nunca `confirm()` |
 | Perfil, heráldica, estilos, privacidade | `perfil.ts` (catálogo e regras), `perfil-ui.js`, `registro-ui.js`, `heraldica.js` (cache de brasões), `ferramentas/arte-identidade.py` → `assets/identidade` |
@@ -102,7 +107,7 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
    save em `ferramentas/fixtures`. Ver `docs/SAVES.md`. Nunca sugerir desinstalar o app: apaga o progresso.
 2. **Identidade Android.** Pacote `br.com.valedouro.coroas.v2`, versionCode sempre maior, certificado `048df817…430b`. Trocar de
    certificado impede a atualização do app instalado. Ver `docs/BUILD.md`.
-3. **Segredos.** `*.p12`, senha e tokens ficam fora do repositório, que é **público**. Nunca imprimir o conteúdo deles.
+3. **Segredos.** `*.p12`, senha, `service_role`, Client Secret, senha do banco e tokens ficam fora do repositório, que é **público**. Nunca imprimir o conteúdo deles. No cliente só cabe a chave `sb_publishable_`.
 4. **Determinismo.** Motor sem `Math.random`, `Date.now`, `window` ou `localStorage` (só `gateway.ts` acessa o ambiente).
 5. **Mesma regra para todos.** Jogador, rivais e servidor passam pelas mesmas funções; proteção PvP vale para qualquer atacante.
 6. **Arte própria.** Clash of Kings é referência de gênero: não copiar arte, nomes ou tabelas proprietárias. Número sem fonte é
@@ -117,9 +122,11 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 - Desempenho: nada de filtro, sombra com desfoque ou repintura da cidade por quadro; em movimento a camada viva redesenha quadro sim,
   quadro não. Medir com `ferramentas/desempenho.py` antes e depois de mexer no desenho.
 - Moeda Real nunca compra tropa, combate, nível, VIP ou sorteio. Cobrança real desligada até haver servidor publicado, provedor oficial e credenciais fora do repositório (`docs/LOJA_REAL.md`).
+- Campanha do aparelho, reino de teste e reino oficial são mundos separados: nenhum save local entra no online. O aplicativo nunca escreve no banco; toda ordem passa pelo servidor.
+- Google entra sempre pelo navegador do sistema, nunca dentro do WebView. A confirmação de e-mail não se desliga.
 - Administração sem senha só no modo local de desenvolvimento (`DEV_TOOLS`, `COROAS_DEV_ADMIN=1`).
 
 ## Documentos
 Consultar só o do assunto. `docs/CONTINUIDADE.md` (para quem assume o projeto) · `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.75.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `SERVIDOR_ONLINE.md` (instalar, cuidar, restaurar) · `TESTES_0.76.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

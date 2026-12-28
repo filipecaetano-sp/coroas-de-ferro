@@ -1,4 +1,27 @@
-# Problemas conhecidos e pendências (0.75.0)
+# Problemas conhecidos e pendências (0.76.0)
+
+## 0.76.0 · Reino online
+
+**Depende do dono do projeto** (passo a passo em [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md))
+1. Conferir se as tabelas chegaram ao Supabase. Em 28/12/2026 o projeto ainda não as tinha.
+2. Criar a máquina gratuita, o endereço e rodar o instalador. Sem isso não há reino no ar.
+3. Assinar o APK 0.76.0 no Windows com a chave oficial e instalar no POCO X6 Pro.
+4. Colar os dois modelos de e-mail e, quando houver público, configurar um SMTP. Até lá só o Google serve a quem não é da equipe do projeto. A confirmação de e-mail continua ligada.
+5. Tirar o OAuth do Google de "Testando" antes de abrir ao público: até lá só entram as contas de teste.
+
+**Nunca exercitado de verdade**
+- Aparelho real: abrir o navegador, voltar por `coroasdeferro://auth/callback`, cofre do Keystore, atualização sobre a 0.75.0. O código Java passou num Android 14 simulado; o Keystore não existe nele.
+- Login completo com o Google. O projeto real responde e redireciona corretamente; a volta foi testada com o mesmo Supabase Auth compilado aqui e um provedor de mentira.
+- Conexão do usuário `coroas_servidor` pelo Session pooler, certificado do Let's Encrypt, máquina ARM da Oracle e systemd de verdade. O instalador rodou inteiro num Ubuntu 24.04 com um systemd de imitação.
+- Carga pela internet e por horas seguidas. Os números publicados são de uma máquina só.
+
+**Limites conhecidos**
+- Cada reino comporta 600 posições já usadas, contando rivais e cidades abandonadas: vaga de conta excluída não é reaproveitada. Reino cheio pede outro reino, com outro processo.
+- Acima de cerca de 200 contas em ação ao mesmo tempo, um núcleo não basta e a espera cresce.
+- O plano gratuito do Supabase tem 500 MB e pausa projetos parados. Fotos e conversas são podadas, mas o tamanho deve ser acompanhado.
+- Excluir a conta deixa a cidade no mapa, abandonada e sem nome.
+- Não há migração da campanha do aparelho para o reino, por decisão.
+- A Oracle pode recolher máquina gratuita ociosa. Manter cópia fora dela.
 
 ## 0.75.0 · Ordem de trabalho
 

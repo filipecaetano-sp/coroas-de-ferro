@@ -1,5 +1,15 @@
 # Progresso do plano mestre
 
+## 0.76.0 · Reino online · 28/12/2026 · versionCode 79
+
+- **Conta:** tela de entrada, Google e e-mail pelo Supabase Auth com PKCE, código de confirmação, recuperação de senha, sessão renovada sozinha, saída e exclusão de conta. Outro aparelho com a mesma conta volta à mesma cidade.
+- **Servidor autoritativo** em `servidor/`: mundo compartilhado sem o limite de 13 lugares, relógio próprio, ordens gravadas antes da resposta, estado por diferença, chat, alianças, moderação e banimento.
+- **Banco** versionado em `supabase/migrations`, fechado ao aplicativo.
+- **Android:** navegador do sistema para entrar, retorno `coroasdeferro://auth/callback` validado, sessão cifrada pelo Keystore, só conexões cifradas. A casca passou a ser recompilada por `android/casca.sh`.
+- **Operação:** instalador para Ubuntu, HTTPS automático, vigia, cópia diária com restauração ensaiada e atualização que volta sozinha se falhar.
+- A campanha do aparelho segue igual e separada.
+- [Testes](TESTES_0.76.0.md) · [Como colocar no ar](SERVIDOR_ONLINE.md)
+
 ## 0.75.0 · 28/12/2026 · versionCode 78
 
 - Estoque por material, controle de carregamentos, primeiras metas e Poço. Três projetos no castelo 40 com escolha semanal. Novos conselhos, indicadores e confirmação de investimento.

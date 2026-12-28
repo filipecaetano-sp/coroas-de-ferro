@@ -1,5 +1,15 @@
 # Build, assinatura e versão
 
+## 0.76.0 · Android 79
+
+- HTML autônomo em `out/Coroas-de-Ferro.html`, @TAM@ bytes, SHA-256 `@HTML@`.
+- Motor com SHA-256 `@CORE@`.
+- **Casca nativa nova.** `Main.java` e o manifesto mudaram (internet, retorno da entrada, cofre). `android/wrapper.zip` foi recompilado por `android/casca.sh`, só com pacotes do Ubuntu e o Android do Maven Central; não é preciso SDK para assinar.
+- Empacotado, alinhado e conferido pelo `apksigner` com chave descartável, já apagada. **APK oficial: só na máquina com a chave**, com o comando abaixo. A 0.76.0 atualiza a 0.75.0 sem desinstalar. Exportar a partida antes, por precaução.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File build-win.ps1 -BuildApk -SkipBuild
+```
+
 ## 0.75.0 · Android 78
 
 - HTML autônomo de distribuição em `out/Coroas-de-Ferro.html`, 62.666.487 bytes, SHA-256 `ee94985d7532db9b3d66c4999e2435ef62ab6569a27b92dfaecd6df1a3f2eee8`.
@@ -52,7 +62,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build-win.ps1 -BuildApk -Pub
 Sem `-Publish`, só gera o APK em `Downloads\Coroas de Ferro`. `-SkipBuild` empacota o HTML já montado. A publicação
 (`ferramentas/publicar-release.py`; `--simular` só confere) exige o commit na `main` do GitHub e não substitui versão publicada.
 Fora do Windows, `android.sh` usa `KEY` e `KEY_PASSWORD_FILE`. Nenhum script cria chave.
-Alterar `android/Main.java` ou recursos nativos exige o SDK; HTML e JS não.
+Alterar `android/Main.java`, o manifesto ou recursos nativos exige recompilar a casca com `android/casca.sh` (Linux, sem SDK); HTML e JS não.
 
 ### Ícone (0.67.0)
 - Ícone adaptável: `android/res/drawable-nodpi/icone_{fundo,frente}.webp`, `drawable/icone_mono.xml` (tema monocromático) e `drawable-anydpi-v26/icone.xml`. O manifesto aponta para `@drawable/icone`.
