@@ -80,7 +80,7 @@ function pdCastelo(l){
   const prox=nextCityUnlock(l)
   return pdDobra('previa','Como fica no nível '+(l+1),l<MAX_LEVEL?casteloPrevia(l):'')+
     pdDobra('recinto','Recinto e obras','<div class="pd-barra"><div class="pd-linha"><span>Lotes abertos</span><b>'+cityUnlockedLots(l)+' / '+CITY_LOTS.length+'</b></div><progress max="'+(UNLOCK_LEVELS.length-1)+'" value="'+cityDistrict(l)+'"></progress></div>'+
-      (prox?pdLinha('Próximos lotes','Castelo '+prox):'')+pdLinha('Pedreiros',buildLimit(s))+pdLinha('Fase',castleRank(l)))+
+      REGIOES.map(r=>pdLinha(r.nome,regiaoAberta(r.id,l)?'Aberta':'Castelo '+r.castelo)).join('')+pdLinha('Pedreiros',buildLimit(s))+pdLinha('Fase',castleRank(l)))+
     '<div class="pd-dupla">'+pdBotao('Construções','construction()','medal_build')+pdBotao('Governante','progressionUI()','medal_crown')+pdBotao('Plano do castelo','planoCasteloUI()','medal_book')+pdBotao('Ver a cidade','closeAll();focusTownOverview()','medal_city')+'</div>'
 }
 // ---------- dobra do que é raro: mover, demolir, próxima arquitetura ----------

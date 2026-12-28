@@ -21,7 +21,7 @@ if [[ $alvo =~ ^(motor|tudo)$ ]]; then
   OK=0; for t in *-test.js; do corre "$t" 300 bash -c "set -o pipefail; cat core.js $t | node"; done; echo "*-test.js: $OK sem falha"
 fi
 if [[ $alvo =~ ^(navegador|tudo)$ ]]; then
-  OK=0; for t in evolucao-test.py e2e.py stale-test.py recovery-test.py diplomacy-ui-test.py "ui-audit.py 320x568,360x740" "ui-audit.py 393x851,412x860" "ui-audit.py 860x412,1366x768" assets-audit.py leak-test.py memoria-test.py cidade-test.py inicio-test.py polimento-test.py reino-test.py cacadas-ui-test.py mundo-vivo-test.py loja-ui-test.py camera-ui-test.py estrategia-ui-test.py percurso-test.py batedor-test.py cena-viva-test.py predios-test.py "chat-ui-test.py local" "chat-ui-test.py servidor"; do corre "${t// /-}" 500 "$PY" $t; done; echo "navegador: $OK sem falha"
+  OK=0; for t in evolucao-test.py e2e.py stale-test.py recovery-test.py diplomacy-ui-test.py "ui-audit.py 320x568,360x740" "ui-audit.py 393x851,412x860" "ui-audit.py 860x412,1366x768" assets-audit.py leak-test.py memoria-test.py cidade-test.py territorio-ui-test.py inicio-test.py polimento-test.py reino-test.py cacadas-ui-test.py mundo-vivo-test.py loja-ui-test.py camera-ui-test.py estrategia-ui-test.py percurso-test.py batedor-test.py cena-viva-test.py predios-test.py "chat-ui-test.py local" "chat-ui-test.py servidor"; do corre "${t// /-}" 500 "$PY" $t; done; echo "navegador: $OK sem falha"
 fi
 if [[ $alvo =~ ^(saves|tudo)$ ]]; then sh ferramentas/compat-saves.sh || F=1; fi
 if [[ $alvo =~ ^(servidor|tudo)$ ]]; then
@@ -34,7 +34,7 @@ if [[ $alvo =~ ^(online|tudo)$ ]]; then
   if [ ! -d servidor/node_modules/pg ]; then echo "online: FORA (falta npm ci em servidor/)"; [ "$alvo" = tudo ] || F=1
   elif ! node -e "const c=new(require('./servidor/node_modules/pg').Client)({connectionString:process.argv[1],connectionTimeoutMillis:3000});c.connect().then(()=>c.end(),()=>process.exit(1))" "$PG"; then echo "online: FORA (sem PostgreSQL de ensaio em TESTE_PG)"; [ "$alvo" = tudo ] || F=1
   else
-    OK=0; for t in banco online auditoria operacao render; do corre "online-$t" 200 node "servidor/testes/$t-test.cjs"; done
+    OK=0; for t in banco online territorio auditoria operacao render; do corre "online-$t" 200 node "servidor/testes/$t-test.cjs"; done
     if [ -n "${GOTRUE:-}" ]; then corre online-entrada 300 node servidor/testes/entrada-test.cjs; corre online-atualizacao 300 node servidor/testes/atualizacao-test.cjs; else echo "online: entrada pelo Supabase Auth não conferida (defina GOTRUE)"; fi
     echo "online: $OK sem falha"
   fi

@@ -1,5 +1,14 @@
 # Continuidade: como assumir o projeto
 
+## 0.77.0 · Territórios · Android 82
+
+Leia [a entrega](TESTES_0.77.0.md) e a seção de territórios em [REGRAS_DO_JOGO.md](REGRAS_DO_JOGO.md).
+
+- Território, nome e castelo vivem em `RULES.territorio.regioes`. A que território cada lote pertence vem de `assets/cidade/plano.py`. Mudou a planta: rodar `plano.py`, refazer os ladrilhos tocados com `trecho.py` e `trecho-etapas.py` e a névoa com `nevoa.py`, subir `CITY_LAYOUT_REVISION` e escrever a migração.
+- Mudou o que se libera até o castelo 7: `territorio-test.js` prova que ainda cabe no recinto e que dá para chegar ao 10 só seguindo o guia, sem compra.
+- Conversão de partida precisa alcançar **todas as contas do reino**, não só a primeira: `fichaPessoal` em `migrate`. O teste que abre no motor novo um reino gravado pelo antigo é `servidor/testes/territorio-test.cjs`.
+- Formato de partida mudou: subir `VERSAO_DO_REINO` em `servidor/config.cjs` junto com o versionCode.
+
 ## 0.76.2 · Reino online · Android 81
 
 O jogo tem dois modos separados: a campanha do aparelho, igual à 0.75.0, e o reino online. Leia [a arquitetura](ARQUITETURA_MMO.md), [a operação](SERVIDOR_ONLINE.md), os testes ([0.76.0](TESTES_0.76.0.md), [0.76.2](TESTES_0.76.2.md)) e [o que falta](PENDENCIAS.md).

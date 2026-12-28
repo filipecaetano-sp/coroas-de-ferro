@@ -1,5 +1,5 @@
 // Orientação de Sir Aldric: cartão do passo atual, destaque e seta sobre o alvo real, dicas contextuais, capítulos e cerimônia.
-// O que fazer e por quê vem pronto de storySituacao(s); aqui só se mostra onde tocar. Nada bloqueia o toque: destaque e
+// O que fazer e por quê vem pronto de storyGuia(s): o roteiro da primeira sessão e, depois, uma lição por vez das crônicas; aqui só se mostra onde tocar. Nada bloqueia o toque: destaque e
 // seta ignoram o ponteiro e o cartão ocupa só o próprio espaço.
 let guia=null,asideToques=0,ringAntes=false
 for(const e of ['touchmove','wheel'])aside.addEventListener(e,()=>asideToques++,{passive:true})
@@ -62,6 +62,10 @@ function guiaNoMenu(tipo,n,acao){
   if(tipo==='mochila')return na('[onclick^="useSelectedItem("]')||na('.itemCard:not(.unavailable)')
   if(tipo==='socorro')return na('[onclick="cmd(\'aid\')"]')
   if(tipo==='treinar')return na('#trainSubmit')||obra(2)
+  if(tipo==='pesquisa')return na('button.go[onclick^="cmd(\'tech\'"]')||na('[onclick^="study("]')||na('[onclick^="academiaUI("]')
+  if(tipo==='caca')return na('[onclick="cacaMandar()"]')||na('[onclick="cacaIr()"]')
+  if(tipo==='busca')return na('[onclick^="buscaLocaliza("]')||na('[onclick^="buscaMuda(\'categoria\'"]')
+  if(tipo==='construir')return na('.constructionCard')
   if(tipo==='marcha')return na('button[onclick="sendMarch()"]')||na('[onclick^="dispatchUI(\''+(acao||'gather')+'\'"]')
   return null
 }
@@ -77,16 +81,18 @@ function alvoNaTela(destino,acao){
   if(tipo==='perfil')return botao('.governor-hud','medalha')
   if(tipo==='vip')return botao('.vip-selo')
   if(tipo==='escudo')return botao('.shield-chip')||botao('footer [onclick="bag()"]','medalha')
+  if(tipo==='regiao')return world?botao('#switch','medalha'):botao('.nv-selo[data-regiao="'+n+'"]:not([hidden])','medalha')
   if(['socorro','registro','cerimonia'].includes(tipo))return null
   if(tipo==='mapa')return world?null:botao('#switch','medalha')
-  if(tipo==='marcha'){
+  if(tipo==='marcha'||tipo==='caca'&&resto){
     if(!world)return botao('#switch','medalha')
     if(!z)return null
     const [x,y]=screen(...project(resto.split(',').map(Number)));return {x:x-40,y:y-46,w:80,h:68,forma:'predio'}
   }
-  if(tipo==='busca')return botao(world?'#region .busca-medal':'#switch','medalha')
+  if(tipo==='busca'||tipo==='caca')return botao(world?'#region .busca-medal':'#switch','medalha')
   if(tipo==='marchas')return botao('#tasks .marchas-medal','medalha')
   if(world)return botao('#switch','medalha')
+  if(tipo==='construir')return botao('[onclick="construction()"]','medalha')
   // Com o menu do prédio aberto o medalhão some: o destaque passa para "Concluir" no próprio menu.
   if(tipo==='gratis'&&ring&&s.jobs.some(j=>j.id===n&&j.i===ring.i)){const b=botao('.ring-act[aria-label^="Concluir"]','medalha');if(b)return b}
   if(tipo==='gratis')return botao('.obra-btn.pronto[data-obra="'+n+'"]','gratis')||botao('#tasks .timer-medal.ready','medalha')
@@ -100,8 +106,10 @@ function alvoNaTela(destino,acao){
 }
 function alvoFocar(destino){
   const [tipo,resto='']=String(destino||'').split(':'),n=Number(resto)
-  if(tipo==='marcha'){if(world){const [x,y]=project(resto.split(',').map(Number));cams[1]=[x,y+40,1];saveCam()}return}
+  if(tipo==='marcha'||tipo==='caca'&&resto){if(world){const [x,y]=project(resto.split(',').map(Number));cams[1]=[x,y+40,1];saveCam()}return}
   if(world)return
+  // Mostrar a névoa: a câmera recua até a beira dos terraços, com o castelo ainda no alto da tela.
+  if(tipo==='regiao'){const [x,y]=parcelPoint(...NEVOA_SELOS[n][0]);return glideTo(x*.6,y-110,Math.max(cityFitZoom(),Math.min(.8,W/900/townBaseScale())),1100)}
   const j=['fila','gratis'].includes(tipo)&&s.jobs.find(j=>j.id===n),i=tipo==='lote'?n:tipo==='treinar'?2:tipo==='recolher'?guiaProdutor(n):j&&!j.p?(j.kind==='build'?j.i:jobHome(j)[0]):undefined
   if(i===undefined||i===null)return
   const a=guiaLote(i);if(!a)return
@@ -110,8 +118,19 @@ function alvoFocar(destino){
   glideTo(a.mundo[0],a.mundo[1]+90/k,zoom,650)
 }
 
+// ---------- lições das crônicas ----------
+// Depois da cerimônia o cartão só aparece quando há o que fazer agora. Recolhido, não volta para a mesma lição: ela fica no topo
+// da central de Sir Aldric. Enquanto uma obra ou marcha corre, a tela é do jogador.
+const licaoVisivel=q=>!q||!q.cronica?q:q.estado==='andamento'||q.estado==='fila'||q.chave==='espera'||q.chave==='volta'||localStorage.licaoGuardada===licaoChave(q)?null:q
+const licaoChave=q=>(s.cityName||'')+'|'+q.passo
+function licaoGuardar(q){localStorage.licaoGuardada=licaoChave(q);guiaRemover();storyTick()}
+function licaoMostrar(){localStorage.removeItem('licaoGuardada');closeAll();storyTick();const q=storyLicao(s);if(q&&!guia)alvoFocar(q.alvo)}
+function licaoResumo(){
+  const q=storyLicao(s);if(!q)return ''
+  return '<section class="al-grupo al-licao"><h3>'+portrait('medal_book','')+'<span>'+esc(q.capitulo.numero+' · '+q.capitulo.titulo)+'</span></h3><article class="al-item"><p>'+esc(q.texto)+'</p><small>'+esc(q.objetivo)+(q.fim?' · '+secs(Math.max(0,q.fim-s.t)):'')+'</small><button type="button" class="al-ir" onclick="licaoMostrar()">Mostrar</button></article></section>'
+}
 // ---------- cartão ----------
-const GUIA_ACAO={missao:'Abrir jornada',cronica:'Ver capítulo',mochila:'Abrir mochila',socorro:'Pedir socorro',registro:'Apresentar-se',cerimonia:'Ir ao pátio',fila:'Localizar',gratis:'Mostrar'}
+const GUIA_ACAO={missao:'Abrir jornada',cronica:'Ver capítulo',mochila:'Abrir mochila',socorro:'Pedir socorro',registro:'Apresentar-se',cerimonia:'Ir ao pátio',construir:'Ver construções',busca:'Procurar',fila:'Localizar',gratis:'Mostrar'}
 function guiaMontar(){
   const el=document.createElement('div');el.id='guia'
   el.innerHTML='<div class="gd-foco" hidden><i></i><i></i><i></i><i></i></div><img class="gd-seta" hidden alt="" draggable="false" src="'+(textures.get('seta')?.src||'')+'"><section class="gd-cartao" aria-live="polite"></section>'
@@ -122,17 +141,18 @@ function guiaMontar(){
 }
 function guiaAcao(a){
   const q=guia?.sit;if(!q)return
-  if(a==='livre'){if(guia.aperto)guia.aperto=guia.livre=false;else guia.livre=!guia.livre;guia.chave='';if(!guia.livre)alvoFocar(q.alvo);guiaDesenhar()}
+  if(a==='livre'&&q.cronica)licaoGuardar(q)
+  else if(a==='livre'){if(guia.aperto)guia.aperto=guia.livre=false;else guia.livre=!guia.livre;guia.chave='';if(!guia.livre)alvoFocar(q.alvo);guiaDesenhar()}
   else if(a==='pular')storySkip()
-  else if(a==='ajuda')ajudaUI({treinar:'tropas',marcha:'marchas',recompensa:'missoes',coletar:'recursos',registro:'identidade'}[q.tipo]||'construcoes')
+  else if(a==='ajuda')ajudaUI({treinar:'tropas',marcha:'marchas',recompensa:'missoes',estudar:'pesquisa',caca:'cacadas',terraco:'territorio',coletar:'recursos',registro:'identidade'}[q.tipo]||'construcoes')
   else if(a==='ver')storyVisto()
   else if(a==='ir'){
     const tipo=q.alvo.split(':')[0]
-    if(['missao','cronica','mochila','registro','cerimonia'].includes(tipo))irPara(q.alvo)
+    if(['missao','cronica','mochila','registro','cerimonia','construir'].includes(tipo))irPara(q.alvo)
     else if(tipo==='socorro')socorroUI()
     else if(tipo==='fila'){const j=s.jobs.find(j=>j.id===Number(q.alvo.split(':')[1]));if(j?.p)center(j.p);else alvoFocar(q.alvo)}
-    else if(tipo==='marcha'&&!world)switchMap(1),alvoFocar(q.alvo)
-    else{if(world&&tipo!=='marcha')switchMap(0);alvoFocar(q.alvo)}
+    else if(['marcha','caca','busca'].includes(tipo)&&!world)switchMap(1),alvoFocar(q.alvo)
+    else{if(world&&!['marcha','caca','busca'].includes(tipo))switchMap(0);alvoFocar(q.alvo)}
   }
 }
 // Perguntas das telas enquanto a orientação está em curso.
@@ -140,17 +160,17 @@ function storyGuiding(){return !!guia}
 function guiaRemover(){document.body.classList.remove('guiado');if(!guia)return;cancelAnimationFrame(guia.raf);guia.el.remove();guia=null}
 function storyTick(){
   if(typeof STORY==='undefined'||!s||semIntro||window.introAtiva||document.querySelector('#loading'))return
-  const q=s.story?.tutorial==='ativo'?storySituacao(s):null
+  const q=licaoVisivel(storyGuia(s))
   medirPasso(q?.passo||null,q?.estado)
   if(!q){guiaRemover();if(s.story)aldricTick(storyView(s));return}
-  if(document.querySelector('#cerimonia,#registro'))return
+  if(document.querySelector('#cerimonia,#registro,#expansao'))return
   aldricRemover()
   if(!guia){guiaMontar();guia.raf=requestAnimationFrame(guiaQuadro)}
   const antes=guia.passo;guia.sit=q
   if(antes!==q.passo){
-    if(antes){guia.livre=false;guia.feito=STORY.passos.find(p=>p.id===antes)?.objetivo||'';guia.feitoAte=performance.now()+2600;tocar('nivel')}
+    if(antes){guia.livre=false;guia.feito=STORY.passos.find(p=>p.id===antes)?.objetivo||guia.meta||'';guia.feitoAte=performance.now()+2600;tocar('nivel')}
     if(guia.cap!==q.capitulo.id){guia.fita=guia.cap?'Capítulo '+q.capitulo.numero+' · '+q.capitulo.titulo:'';guia.cap=q.capitulo.id}
-    guia.passo=q.passo;guia.rolado=''
+    guia.passo=q.passo;guia.meta=q.meta||'';guia.rolado='';guia.visto=false
   }
   // A câmera só anda sozinha quando o alvo muda, nunca enquanto o jogador explora.
   if(guia.alvo!==q.alvo){guia.alvo=q.alvo;guia.aperto=false;if(!guia.livre)guia.focar=q.alvo}
@@ -173,7 +193,7 @@ function guiaDesenhar(){
   guia.cartao.innerHTML='<div class="gd-rosto">'+aldricImg(q.rosto)+'</div><div class="gd-corpo"><div class="gd-topo"><span><b>'+esc(STORY.conselheiro.nome)+'</b><small>'+esc(q.capitulo.numero+' · '+q.capitulo.titulo)+'</small></span><button type="button" data-g="ajuda" aria-label="Consultar ajuda sobre este passo">?</button><button type="button" data-g="livre" aria-label="Recolher e explorar livremente">–</button></div>'+
     (feito?'<span class="gd-feito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>'+esc(feito)+'</span>':'')+'<p>'+esc(q.texto)+'</p></div>'+
     '<div class="gd-objetivo"><span><small>Objetivo</small><b>'+esc(q.objetivo)+'</b><em data-fim></em></span>'+(q.tipo==='ver'?'<button type="button" data-g="ir">Mostrar</button><button type="button" class="go" data-g="ver">Continuar</button>':'<button type="button" class="go" data-g="ir">'+rotulo+'</button>')+'</div>'+
-    '<div class="gd-pe"><span class="gd-progresso" role="progressbar" aria-label="Progresso do tutorial" aria-valuemin="0" aria-valuemax="'+q.total+'" aria-valuenow="'+q.indice+'"><i style="transform:scaleX('+(q.indice/q.total).toFixed(3)+')"></i></span><small>'+(q.indice+1)+' de '+q.total+'</small><button type="button" class="gd-pular" data-g="pular">Pular tutorial</button></div>'
+    '<div class="gd-pe"><span class="gd-progresso" role="progressbar" aria-label="'+(q.cronica?'Progresso do capítulo':'Progresso do tutorial')+'" aria-valuemin="0" aria-valuemax="'+q.total+'" aria-valuenow="'+q.indice+'"><i style="transform:scaleX('+(q.indice/q.total).toFixed(3)+')"></i></span><small>'+(q.indice+1)+' de '+q.total+'</small><button type="button" class="gd-pular" data-g="pular">'+(q.cronica?'Dispensar orientação':'Pular tutorial')+'</button></div>'
 }
 function guiaQuadro(agora){
   if(!guia)return
@@ -190,9 +210,9 @@ function guiaQuadro(agora){
   if(fora){guia.foco.hidden=guia.seta.hidden=true;guia.ret='';return}
   if(guia.quadro%20===0){const em=guia.cartao.querySelector('[data-fim]'),t=q.fim&&q.estado!=='pronto'?secs(Math.max(0,q.fim-s.t)):'';if(em&&em.textContent!==t)em.textContent=t}
   // Toque no castelo cumpre o passo que pede exatamente isso.
-  if(q.tipo==='ver'&&ring?.i===0&&!guia.visto){guia.visto=true;storyVisto()}
+  if(q.passo==='castelo'&&ring?.i===0&&!guia.visto){guia.visto=true;storyVisto()}
   if(guia.focar&&!panel&&!placement&&sceneFrames>0){alvoFocar(guia.focar);guia.focar=null}
-  const p=STORY.passos.find(p=>p.id===q.passo),a=guia.livre&&!panel&&!placement?null:alvoNaTela(q.alvo,p?.acao),espera=q.alvo.startsWith('fila')
+  const p=q.cronica?q:STORY.passos.find(p=>p.id===q.passo),a=guia.livre&&!panel&&!placement?null:alvoNaTela(q.alvo,p?.acao),espera=q.alvo.startsWith('fila')
   if(!a){guia.foco.hidden=guia.seta.hidden=true;guia.ret='';guia.cartao.classList.remove('alto','erguido');return}
   // Botão fora da parte visível da folha: rola até ele. Se a tela se redesenhar e perder a posição, tenta de novo, mas só
   // enquanto o jogador não rolar a folha por conta própria: quem está lendo não é puxado.
@@ -224,12 +244,16 @@ function guiaQuadro(agora){
 // ---------- ações ----------
 async function storyVisto(){const q=storySituacao(s);if(q?.tipo==='ver')await cmd('story',{op:'visto',id:q.passo})}
 async function storySkip(){
+  if(guia?.sit?.cronica){
+    if(await perguntar({titulo:'Dispensar a orientação?',texto:'Os capítulos e os prêmios continuam na Jornada. Sir Aldric volta a orientar quando você pedir no Livro do reinado ou em Ajustes.',ok:'Dispensar',cancelar:'Manter'})&&await cmd('story',{op:'pular'}))storyTick()
+    return
+  }
   if(!await perguntar({titulo:'Pular o tutorial?',texto:'Os presentes de boas-vindas vão para o correio do mesmo jeito. Você pode retomar quando quiser em Ajustes ou no Livro do reinado.',ok:'Pular',cancelar:'Continuar aprendendo'}))return
   medir('tutorial_pulado',{passo:guia?.passo||''})
   if(await cmd('story',{op:'pular'})&&correioPendente())toast('Seus presentes de boas-vindas estão no Correio')
   storyTick()
 }
-async function storyResume(){closeAll();guiaRemover();await cmd('story',{op:'retomar'});storyTick()}
+async function storyResume(){closeAll();guiaRemover();localStorage.removeItem('licaoGuardada');await cmd('story',{op:'retomar'});storyTick()}
 
 // ---------- central de mensagens de Sir Aldric ----------
 // Nada aparece sozinho sobre a cidade: o ícone mostra quantas mensagens há por ler, e o toque abre a central. Quem decide o que
@@ -307,7 +331,7 @@ function aldricPainel(){
   const lidas=(s.story?.historico||[]).filter(h=>!ids.has(h.id)),fase=REINADO_FASES.find(f=>s.levels[0]>=f.de&&s.levels[0]<=f.ate)
   const n=novas.length,fala=novas.some(f=>f.urgente||f.r?.ataques)?'Há algo que não pode esperar, {meu senhor|minha senhora}.':n?'Isto é o que eu faria agora, {meu senhor|minha senhora}.':'Nada pede pressa neste momento. O reino está em ordem.'
   return ['Sir Aldric','<div class="al-topo">'+aldricImg(novas.some(f=>f.urgente||f.r?.ataques)?'preocupada':'neutra')+'<div><p>'+esc(tratar(s,fala))+'</p><small>'+(aldricNovas.length?n+(n>1?' mensagens novas':' mensagem nova')+' · ':'')+'fase '+esc(fase?.nome||'')+'</small></div></div>'+
-    '<div class="al-lista">'+aldricGrupos(novas)+'</div>'+
+    licaoResumo()+'<div class="al-lista">'+aldricGrupos(novas)+'</div>'+
     (lidas.length?pdDobra('al-lidas','Já lidas · '+lidas.length,'<div class="al-lista al-recentes">'+lidas.map(h=>{const acao=aldricAcaoDe(h);return '<article class="al-item"><small>'+(h.k?esc(aldricAssunto(h.k)[0])+' · ':'')+(s.t-h.t<60000?'agora há pouco':'há '+secs(s.t-h.t))+'</small><p>'+esc(h.x)+'</p>'+(acao?aldricBotao(h.a,acao):'')+'</article>'}).join('')+'</div>',!n):'')+
     pdDobra('al-ajuste','Ajustes e ajuda','<div class="settings-group">'+conselhosAjuste()+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+'</div>')]
 }
@@ -317,7 +341,7 @@ setInterval(()=>{if(s&&!guia&&s.story&&!window.introAtiva&&!semIntro&&!document.
 // Conclusão de capítulo: lembrança e prêmio já entregue pelo comando.
 function storyConclusion(i){
   const d=STORY.capitulos[i],el=document.createElement('div');el.id='conclusao';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label','Capítulo concluído')
-  el.innerHTML='<div class="quadro"><header>'+portrait('capitulo_'+(7+i),'cap-cena')+'<small>Capítulo concluído</small><h2>'+esc(d.titulo)+'</h2></header><div class="rolagem"><div class="aj-fala">'+aldricImg(d.conclusao.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,d.conclusao.texto))+'</p></div></div>'+premioGrade(premioLista({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i]}))+'</div><button type="button" class="go">Continuar</button></div>'
+  el.innerHTML='<div class="quadro"><header>'+portrait('capitulo_'+d.arte,'cap-cena')+'<small>Capítulo concluído</small><h2>'+esc(d.titulo)+'</h2></header><div class="rolagem"><div class="aj-fala">'+aldricImg(d.conclusao.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,d.conclusao.texto))+'</p></div></div>'+premioGrade(premioLista({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i]}))+'</div><button type="button" class="go">Continuar</button></div>'
   el.querySelector('.go').onclick=()=>el.remove()
   document.body.appendChild(el);tocar('evolucao')
 }
@@ -325,7 +349,7 @@ function storySettings(){
   if(typeof STORY==='undefined'||!s.story)return ''
   const v=storyView(s),t=v.tutorial
   return '<div class="settings-group"><h3>Sir Aldric</h3>'+conselhosAjuste()+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+
-    (t==='pulado'?btn('Retomar tutorial','storyResume()'):t==='ativo'?btn('Pular tutorial','storySkip()'):'')+'</div>'
+    (t==='pulado'?btn('Retomar tutorial','storyResume()'):s.story.semGuia?btn('Retomar a orientação','storyResume()'):t==='ativo'?btn('Pular tutorial','storySkip()'):'')+'</div>'
 }
 
 // ---------- cerimônia ----------

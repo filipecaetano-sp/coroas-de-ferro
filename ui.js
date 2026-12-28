@@ -348,11 +348,11 @@ function duration(ms) {
 function lotMessage(i){
   const r=lotRoom(s,i),prox=nextLotLevel(lotUse(i),s.levels[0]);if(r.cabe)return ''
   if(r.livres)return 'Os lotes livres estão reservados para '+r.reserva.map(t=>names[t]).join(' e ')+', que ainda não existe'+(r.reserva.length>1?'m':'')+' na cidade.'
-  return prox?'Todos os lotes produtivos liberados estão ocupados. O próximo abre no Castelo nível '+prox+'.':'Os '+lotsOpen('produtivo',MAX_LEVEL)+' lotes produtivos estão ocupados. Demolir uma construção libera o lote dela.'
+  return prox?'Todos os lotes liberados estão ocupados. '+regiaoDoNivel(prox).nome+' abre no Castelo nível '+prox+', com mais '+(lotsOpen('produtivo',prox)-lotsOpen('produtivo',s.levels[0]))+' lotes.':'Os '+lotsOpen('produtivo',MAX_LEVEL)+' lotes produtivos estão ocupados. Demolir uma construção libera o lote dela.'
 }
 function lotSummary(){
   const uso='produtivo',abertos=lotsOpen(uso,s.levels[0]),usados=names.filter((_,i)=>i&&i!==12&&lotUse(i)===uso&&parcelActive(s,i)&&!(s.layout?.[i]<0)).length,anexos=(s.layout||[]).filter(p=>p<0).length,prox=nextLotLevel(uso,s.levels[0])
-  return 'Lotes produtivos: '+usados+' de '+Math.max(abertos,usados)+' em uso'+(prox?' · mais no Castelo '+prox:'')+(anexos?' · '+anexos+(anexos>1?' anexos':' anexo'):'')
+  return 'Lotes produtivos: '+usados+' de '+Math.max(abertos,usados)+' em uso'+(prox?' · mais '+(lotsOpen(uso,prox)-abertos)+' no Castelo '+prox:'')+(anexos?' · '+anexos+(anexos>1?' anexos':' anexo'):'')
 }
 // Com um lote tocado na cidade, a lista mostra só o que cabe nele.
 function construction(lote=null) {
@@ -547,7 +547,7 @@ function hud(){
   setHud($('#region'),right)
   if(world)miniAtualiza()
   const task=s.jobs.find(j=>j.kind==='build'&&j.i===focusId)
-  const passo=s.story?.tutorial==='ativo'?storySituacao(s):null
+  const passo=storyGuia(s)
   const objective=passo?passo.objetivo:task?jobName(task)+' · '+secs(task.end-s.t):s.skip||q<0?'Jornada do reino':(s.pioneer?chapters:quests)[q]
   const goalArt=Number.isInteger(focusId)&&focusId>=0?site(focusId,s.levels[focusId]||1):'medal_book'
   const prontas=jornadaProntas(s)+(s.lordClaimed<Math.min(LORD_MAX/5,Math.floor(lordLevel(s)/5))?1:0)
@@ -683,7 +683,7 @@ function army() {
 }
 function mission(force = false) {
   let q = quest(s)
-  const passo=s.story?.tutorial==='ativo'?storySituacao(s):null
+  const passo=storyGuia(s)
   if(passo)return irPara(passo.alvo)
   if ((s.skip && !force) || q < 0 || !force&&jornadaProntas(s)) return missionList()
   if (s.pioneer) return irPara(jornadaDestino(s,q).ir)

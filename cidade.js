@@ -39,7 +39,7 @@ const artHeight=(id,w)=>{const t=textures.get(id);return t?w*t.height/t.width:0}
 // pecas: braseiros que a pintura da etapa ainda não tem e que entram como peça própria. Nenhuma chama acende sem suporte (cena-viva-test.py).
 const ETAPAS_CIDADE=[
   {ate:3,nome:'Fortaleza abandonada',decor:[7,12,13],fogos:[],fogueira:[-1.5,-3.4,112,1.5],panos:[],guardas:[4,5,6,7],rondas:[6,7],fonte:false},
-  {ate:7,nome:'Primeiros reparos',decor:[4,6,7,11,12,13],fogos:[7,8,9,11,12,13],pecas:[7,8,9,11,12,13],panos:[7,8],guardas:[2,3,4,5,6,7,8,9,10],rondas:[6,7,8,9],fonte:true},
+  {ate:7,nome:'Primeiros reparos',decor:[7,11,12,13],fogos:[7,8,9,11,12,13],pecas:[7,8,9,11,12,13],panos:[7,8],guardas:[2,3,4,5,6,7,8,9,10],rondas:[6,7,8,9],fonte:true},
   {ate:10,nome:'Pedra refeita',decor:null,fogos:null,panos:[7,8,12,13,14,15,16,17,18,19],guardas:null,rondas:null,fonte:true},
   {ate:99,nome:'Cidade restaurada',decor:null,fogos:null,panos:null,guardas:null,rondas:null,fonte:true},
 ]
@@ -55,12 +55,6 @@ const etapaTem=(campo,n)=>{
 const cityFundo=(r,c,e=cityStage())=>textures.get('cidade_e'+e+'_'+r+'_'+c)||textures.get('cidade_'+r+'_'+c)
 const cityGeral=(e=cityStage())=>textures.get('cidade_e'+e+'_geral')||textures.get('cidade_geral')
 let cityItems=[],cityKey='',cityState=null,cityAt=0,cityTiles=[],cityMoved=true,cityBakes=0,chosenLot=null,lotPick=null
-function cadeado(){
-  if(!cadeado.img&&typeof padlock==='function'&&typeof Image==='function'){
-    const im=new Image();im.onload=()=>{cityKey=''};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(padlock().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="112" '));cadeado.img=im
-  }
-  return cadeado.img?.complete&&cadeado.img.naturalWidth?cadeado.img:null
-}
 // Placa de nível: ferro escuro com filete de bronze, presa à quina da frente do lote; "+n" conta os anexos do mesmo lote.
 // Cada texto é pintado uma vez e depois só copiado.
 const placas=new Map()
@@ -90,9 +84,8 @@ function cityPlates(c,k,ox,oy){
   }
 }
 // Marca discreta de um lote vazio: o terreno preparado já está na pintura; o toque mostra o que cabe ali.
-function lotSeal(x,y,travado){
+function lotSeal(x,y){
   g.save();g.translate(x,y)
-  if(travado){const im=cadeado();g.globalAlpha=.46;if(im)g.drawImage(im,-7,-10,14,16.4);g.restore();return}
   g.globalAlpha=.80;g.beginPath();g.arc(0,0,7.4,0,7);g.fillStyle='rgba(38,31,21,.55)';g.fill();g.lineWidth=1;g.strokeStyle='rgba(214,182,122,.75)';g.stroke()
   g.strokeStyle='#ecd9a8';g.lineWidth=1.7;g.lineCap='round';g.beginPath();g.moveTo(-3.4,0);g.lineTo(3.4,0);g.moveTo(0,-3.4);g.lineTo(0,3.4);g.stroke();g.restore()
 }
@@ -125,8 +118,9 @@ function buildCityItems(){
   if(dono.has(0))poe(0,0)
   for(const l of CITY_LOTS){
     if(dono.has(l.id)){poe(dono.get(l.id),l.id);continue}
-    const travado=s.levels[0]<l.nivel,[x,y]=lotCenter(l.id);if(placement)continue
-    itens.push({vazio:l.id,x,y,w:0,h:0,ordem:y,caixa:[x-20,y-22,x+20,y+20],chave:'v'+l.id+travado+!!cadeado(),pinta(){lotSeal(x,y,travado)}})
+    // Terreno sob a névoa não leva marca: quem fala por ele é o cadeado da região (nevoa.js).
+    if(placement||s.levels[0]<l.nivel||nevoaFechada(l.regiao))continue
+    const [x,y]=lotCenter(l.id);itens.push({vazio:l.id,x,y,w:0,h:0,ordem:y,caixa:[x-20,y-22,x+20,y+20],chave:'v'+l.id,pinta(){lotSeal(x,y)}})
   }
   // Portão: nível, obra e estragos.
   const [x,y]=cityGatePoint(),job=obra.get(12),nivel=s.levels[12],quebra=s.region.breach>0&&nivel>0
@@ -293,20 +287,20 @@ function predioNoPonto(x,y){
   const [gx,gy]=cityGatePoint();return onWall(x,y)||Math.abs(x-gx)<95&&y>gy-150&&y<gy+90?12:null
 }
 function pickCity(sx,sy){
+  const selo=nevoaSeloEm(sx,sy);if(selo)return ()=>regiaoUI(selo)
   const [x,y]=worldPoint(sx,sy),i=predioNoPonto(x,y)
   if(i!==null)return ()=>typeof selectBuilding==='function'?selectBuilding(i):buildingUI(i)
-  const id=lotAt(x,y,1.12);if(id)return ()=>openLot(id)
+  const id=lotAt(x,y,1.12);if(id&&lotUnlocked(id,s.levels[0])&&!nevoaFechada(cityLot(id).regiao))return ()=>openLot(id)
+  const r=id?cityLot(id).regiao:nevoaEm(x,y);if(r>1&&nevoaFechada(r))return ()=>regiaoUI(r)
 }
 function openLot(id){
   lotPick={id,at:performance.now()}
-  if(lotUnlocked(id,s.levels[0])){chosenLot=id;construction(id)}
+  chosenLot=id;construction(id)
 }
 function drawLotPick(){
   if(!lotPick||placement)return
   const {id,at}=lotPick,l=cityLot(id);if(!l||performance.now()-at>4200&&!panel){lotPick=null;return}
-  const livre=lotUnlocked(id,s.levels[0]);traceShape(lotShape(id,1.02));g.fillStyle=livre?'rgba(255,226,150,.13)':'rgba(30,22,14,.22)';g.fill();g.lineWidth=5/Math.max(.6,z);g.strokeStyle='rgba(30,20,8,.4)';g.stroke();g.lineWidth=2.4/Math.max(.6,z);g.strokeStyle=livre?'#ffdf93':'#d3ab66';g.stroke()
-  if(!livre)overlay.push(()=>{const [cx,cy]=screen(...lotCenter(id)),texto=(l.uso==='produtivo'?'Produção e tendas':'Estrutura principal')+' · Castelo nível '+l.nivel;g.save();g.font='bold 14px "Coroas Serifa",Georgia,serif';const w=g.measureText(texto).width+46,x=Math.max(8,Math.min(W-w-8,cx-w/2)),y=Math.max(120,cy-58*Math.max(.7,z)-24)
-    g.fillStyle='#211a10f0';g.beginPath();g.roundRect(x,y,w,32,5);g.fill();g.strokeStyle='#c39a57';g.lineWidth=1.4;g.stroke();const im=cadeado();if(im)g.drawImage(im,x+9,y+4,20,24);g.fillStyle='#fff0c6';g.textBaseline='middle';g.textAlign='left';g.fillText(texto,x+35,y+17);g.restore()})
+  traceShape(lotShape(id,1.02));g.fillStyle='rgba(255,226,150,.13)';g.fill();g.lineWidth=5/Math.max(.6,z);g.strokeStyle='rgba(30,20,8,.4)';g.stroke();g.lineWidth=2.4/Math.max(.6,z);g.strokeStyle='#ffdf93';g.stroke()
 }
 // ---------- avisos sobre as construções ----------
 // Cada barra é pintada uma vez por segundo numa figura pequena; por quadro só há a cópia.
@@ -415,7 +409,7 @@ function cityWater(){
   g.restore()
 }
 // Postos e rondas (células do plano e altura): conferidos por cidade-test.py contra o mapa de profundidade e o piso.
-const CITY_GUARDS=[[-10.93,-11.35,232],[-12.85,-9.43,232],[-7.0,-7.55,112],[-9.05,-5.5,112],[3.3,-1.95,112],[2.4,1.4,112],[11.4,-1.5,0],[11.4,.78,0],[23.7,-1.05,-3],[23.7,.55,-3],[-16.0,-.95,112],[21.35,22.60,76],[21.95,10.55,76],[-7.85,21.95,76]]
+const CITY_GUARDS=[[-10.93,-11.35,232],[-12.85,-9.43,232],[-7.0,-7.55,112],[-9.05,-5.5,112],[3.3,-1.95,112],[3.35,.75,112],[11.4,-1.5,0],[11.4,.78,0],[23.7,-1.05,-3],[23.7,.55,-3],[-16.0,-.95,112],[21.35,22.60,76],[21.95,10.55,76],[-7.85,21.95,76]]
 // Sentinelas no caminho da muralha, duplas na praça e na avenida, e o treino no pátio das armas: trajetos curtos.
 const CITY_PATROLS=[[[20.95,4.6,28],[20.95,9.0,28]],[[20.95,12.4,28],[20.95,19.8,28]],[[19.6,20.95,28],[9.0,20.95,28]],[[6.5,20.95,28],[-5.6,20.95,28]],[[-9.9,20.95,28],[-19.6,20.95,28]],[[20.95,-4.6,28],[20.95,-13.0,28]],
  [[-6.4,-4.2,112],[-4.3,-1.2,112],[.75,-.55,112]],[[8.2,-.25,0],[12.6,-.25,0]],[[-15.6,6.2,112],[-12.4,6.4,112]],[[-12.2,4.2,112],[-14.6,3.9,112]]]
@@ -536,10 +530,10 @@ function draw(t){
     // A transformação da camada viva só é desfeita ao chegar da cidade ou quando ela é redesenhada: apagá-la em todo quadro
     // devolvia castelos, criaturas e fogo ao enquadramento antigo sempre que o dedo ficava um quadro sem andar.
     if(sceneCam){sceneCam=null;camRepinta();if(cv.style.transform)cv.style.transform=''}
-    if(cityCanvas.style.display!=='none')cityCanvas.style.display='none'
+    if(cityCanvas.style.display!=='none'){cityCanvas.style.display='none';if(nevoa)nevoa.el.style.display=nevoa.selos.style.display='none'}
     stepRealmCamera();drawRealmFrame(t);return
   }
-  if(cityCanvas.style.display==='none'){cityCanvas.style.display='';lastCam=''}
+  if(cityCanvas.style.display==='none'){cityCanvas.style.display='';lastCam='';if(nevoa){nevoa.el.style.display=nevoa.selos.style.display='';nevoa.pose=''}}
   if(mapStatic.style.display!=='none'){mapStatic.style.display='none';mapLabels.style.display='none'}
   const agil=points.size>0||!!camGlide||!!camInertia||t-camMovedAt<200;cenaAgil=agil;if(agil||placement)acordaQuadro()
   // Em movimento acompanha a tela (60, 90 ou 120 Hz): o quadro só transforma camadas prontas. O limite vale para a cena parada.
@@ -562,6 +556,7 @@ function cidadeQuadro(t,agil,inicio){
   if(!agil&&cityPintura&&(cityPintura.k!==z*dpr||t-camMovedAt>420&&!cityCobre(cityMargem()*.45))){cityRumo=[0,0];cityMoved=true}
   const repinta=cityMoved||!cityCobre();if(repinta){paintCity();cityMoved=false}
   if(repinta||moveu)cityPosa()
+  nevoaQuadro(t,agil)
   // Em movimento, a camada viva é redesenhada um quadro sim, outro não (um em três se o aparelho atrasa) e nunca no mesmo quadro
   // em que a cidade foi repintada; no intervalo ela só acompanha a câmera (transformação). Zoom largo redesenha já, para a borda não ficar vazia.
   if(agil&&!placement&&sceneCam&&Math.abs(z/sceneCam[2]-1.03)<.08&&((sceneSkip=(sceneSkip+1)%(townSlow>8?3:2))||repinta&&performance.now()-sceneLive<60)){
@@ -574,7 +569,7 @@ function cidadeQuadro(t,agil,inicio){
   overlay=[];hitLabels=[]
   // O primeiro quadro mostra a cidade; gente, água e fogo entram logo em seguida.
   if(!placement&&sceneFrames>1){cityWater();activity();}
-  drawBursts();drawPreview();drawLotPick()
+  drawBursts();drawPreview();drawLotPick();expansaoBrilho();if(nevoaTeste.limites)limitesDesenha()
   g.setTransform(dpr,0,0,dpr,0,0);luzDaCena();drawWeather()
   if(typeof ring==='undefined'||!ring)cityLabels()
   for(const f of overlay)f()

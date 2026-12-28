@@ -39,7 +39,7 @@ const relogio = () => Date.now() + adianto, passo = (t) => console.log('ok ·', 
     await faz(b, 'story', { op: 'dicas', n: 1 }, (d) => d.story.soEssencial === true, 'conselhos')
     passo('tutorial online: abertura, primeira obra, coleta, pular e retomar')
     // ---------- cidade madura ----------
-    await prepara(a, (g) => { g.levels = g.levels.map(() => 12); g.levels[0] = 14; delete g.layout; core.ensureLayout(g); g.tech[0] = 2; Object.assign(g.inventory, { mat1: 50 }); g.army = [2500, 800, 300, 50]; g.hurt = [200, 0, 0, 0]; g.r = g.r.map(() => 4e6); g.region.shield = 0; g.story.tutorial = 'concluido'; g.story.premio = true
+    await prepara(a, (g) => { g.levels = g.levels.map(() => 12); g.levels[0] = 14; delete g.layout; core.ensureLayout(g); g.tech[0] = 2; Object.assign(g.inventory, { mat1: 50 }); g.army = [2500, 800, 300, 50]; g.hurt = [200, 0, 0, 0]; g.r = g.r.map(() => 4e6); g.region.shield = 0; g.story.tutorial = 'concluido'; g.story.pacote = g.vip.pacote = true; g.story.premio = true
       for (const i of ['speed300', 'speed3600']) g.inventory[i] = 20 })
     await faz(a, 'vip', { op: 'diario' }, mudou('inventory'), 'itens VIP do dia')
     assert.equal((await a.manda('vip', { op: 'diario' })).error, 'REQUIREMENT', 'VIP do dia uma vez só')

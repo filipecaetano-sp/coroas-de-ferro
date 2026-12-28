@@ -10,7 +10,12 @@ class Conta(_m.Jogo):
     def ev(j,x,a=None):return j.p.evaluate(x,a)
     def dorme(j,ms):j.p.wait_for_timeout(ms)
     def reabrir(j):
-        j.p.goto('about:blank');j.p.goto(_m.URL,timeout=60000);ok('jogo reabre',j.ate(PRONTO,60000));j.dorme(300);j.ate('!sending')   # a abertura grava os próprios comandos; um de cada vez
+        j.p.goto('about:blank');j.p.goto(_m.URL,timeout=60000);ok('jogo reabre',j.ate(PRONTO,60000));j.dorme(300);j.ate('!sending');j.expansao()   # a abertura grava os próprios comandos; um de cada vez
+    # Castelo 8 e 10 abrem território: a cena toca sozinha, uma vez, e o jogador pode pular.
+    def expansao(j):
+        for _ in range(2):
+            if not j.ev('storyExpansao(s)>0'):return
+            j.p.wait_for_selector('#expansao .ex-pular',timeout=20000);n=j.ev('expansao.id');j.p.locator('#expansao .ex-pular').tap();ok(f'expansão {n} gravada',j.ate(f's.story.regioes.includes({n})'));j.dorme(900)
     # Muda só o que o tempo mudaria (recursos, nível, horários) e reabre a mesma conta.
     def adiante(j,f):
         j.ev(f"()=>{{const w=structuredClone(s);({f})(w);w.savedAt=Date.now();return gateway.db.then(d=>new Promise((r,f)=>{{const t=d.transaction('data','readwrite');t.objectStore('data').put(w,'world');t.oncomplete=r;t.onerror=f}}))}}");j.reabrir()
@@ -25,7 +30,7 @@ def percurso(pl):
     j.abrir();j.registrar(nome='Helena Prado',reino='Serra Clara');ok('1. cadastro concluído',j.ev('s.perfil.registrado&&s.perfil.nome')=='Helena Prado');ok('introdução e guia',j.pular_cinema())
     if 'rapido' in sys.argv:j.dorme(1500);p.locator('#guia .gd-pular').tap();p.locator('.pergunta [data-sim]').tap();ok('tutorial pulado',j.ate("s.story.tutorial==='pulado'"));j.dorme(900);j.ev("()=>document.querySelectorAll('.sobretela').forEach(e=>e.remove())")
     else:
-        vistos=j.jogar(limite=170);ok('2. tutorial até a cerimônia',vistos[:1]==['castelo'] and vistos[-1:]==['cerimonia'] and len(vistos)==13,vistos)
+        vistos=j.jogar(limite=170);ok('2. tutorial até a cerimônia',vistos[:1]==['castelo'] and vistos[-1:]==['cerimonia'] and len(vistos)==14,vistos)
         p.wait_for_selector('#cerimonia .ce-proximo',timeout=15000);p.locator('#cerimonia .go').click();j.ate('!document.querySelector("#cerimonia")')
     ok('VIP 1 ativo por 30 dias, uma vez',j.ev('vipNivel(s)===1&&vipAtivo(s)&&Math.abs(s.vip.ativoAte-s.t-30*86400000)<600000'),j.ev('s.vip'))
     # 3: hospital sem escolher terreno.
@@ -86,9 +91,9 @@ def percurso(pl):
     ok('toque no comandante abre o pátio',bool(cam) and j.ate("/Pátio das armas/i.test(document.querySelector('aside').innerText)",4000),j.painel()[:120]);ok('o painel cita quem governa','Helena Prado' in j.painel())
     j.adiante('w=>{w.army=[30,0,0,0]}');j.dorme(1500);ok('com pouca tropa o pátio esvazia',0<j.ev('patio.gente.length')<=8<f[0],j.ev('patio.gente.length'))
     # 11: Sir Aldric permanente.
-    j.ev('aldricUI()');j.dorme(400);t=j.painel();ok('11. Sir Aldric aconselha depois do tutorial','Sir Aldric' in t and len(t)>200 and p.locator('aside .al-item button').count()>0,t[:200]);j.foto('aldric');p.locator('aside .al-item button').first.tap();j.dorme(500);ok('o conselho leva a um lugar de verdade',j.ev('!!panel||world===1||!!ring'),j.painel()[:100])
+    j.ev('aldricUI()');j.dorme(400);t=j.painel();ok('11. Sir Aldric aconselha depois do tutorial','Sir Aldric' in t and len(t)>200 and p.locator('aside .al-item button').count()>0,t[:200]);j.foto('aldric');p.locator('aside .al-item button').first.tap();j.dorme(500);ok('o conselho leva a um lugar de verdade',j.ev('!!panel||world===1||!!ring||!!guia&&!guia.foco.hidden'),j.painel()[:100])
     # 12: fechar e abrir: tudo igual.
-    j.ev('closeAll()');j.dorme(700);foto="JSON.stringify([s.levels,s.army,s.hurt,s.vip.pontos,s.perfil.nome,s.perfil.retrato,s.story.tutorial,s.cityName,s.base,s.jobs.map(j=>j.id),s.layout])";a=j.ev(foto);j.reabrir();ok('12. reiniciar não perde nada',j.ev(foto)==a);ok('o tutorial não volta',j.ev('!guia&&s.story.tutorial!=="ativo"'))
+    j.ev('closeAll()');j.dorme(700);foto="JSON.stringify([s.levels,s.army,s.hurt,s.vip.pontos,s.perfil.nome,s.perfil.retrato,s.story.tutorial,s.cityName,s.base,s.jobs.map(j=>j.id),s.layout])";a=j.ev(foto);j.reabrir();ok('12. reiniciar não perde nada',j.ev(foto)==a);ok('o tutorial não volta',j.ev('(!guia||storyGuia(s)?.cronica)&&s.story.tutorial!=="ativo"'))
     ok('sem erro de console',not j.erros,j.erros);j.b.close()
 if __name__=='__main__':
     with sync_playwright() as pl:percurso(pl)

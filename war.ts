@@ -111,6 +111,9 @@ function migrate(w) {
   if(missing&&w.cup.done&&w.cup.winner>=0)crownCourt(w,w.cup.winner)
   // Narrativa (0.61.0): só a cidade do jogador; determinístico a partir do próprio save.
   fichaPessoal(w)
+  // Reino online: cada conta é um governador com roteiro próprio e passa pela mesma conversão. Cidade alheia vista pelo
+  // aplicativo chega sem ficha e fica como está.
+  for(const b of w.bots)if(b.human&&b.story)fichaPessoal(b)
   // Cartas antigas passam a ter o mesmo remetente: o conselheiro é um só.
   if(Array.isArray(w.post))for(const m of w.post)if(m&&['Lady Helena','Mestre Edmund','Lord Varrick'].includes(m.de))m.de='Sir Aldric'
   }

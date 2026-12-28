@@ -55,14 +55,22 @@ for u,v,pat,niv in [(-7.7,10.2,SUL,2),(-4.9,10.2,SUL,1),(-7.7,13.1,SUL,1),(-4.9,
  (17.2,-13.1,BX,26),(6.0,10.6,BX,6),(9.3,10.6,BX,24),(13.6,-10.1,BX,8),(17.2,9.6,BX,22),(6.0,13.6,BX,24),
  (9.3,13.6,BX,22),(17.2,12.4,BX,20),(6.0,17.2,BX,20),(9.3,17.2,BX,24),(13.6,-12.9,BX,18),(1.6,17.2,BX,12),
  (13.6,14.9,BX,28),(-1.3,17.2,BX,14),(17.2,15.2,BX,26),(-6.4,17.2,BX,6),(13.6,17.7,BX,28),(-9.3,17.2,BX,16),(-12.2,17.2,BX,22),(-15.1,17.2,BX,30)]:lote(u,v,P,pat,niv,'produtivo','economico')
-assert len(L)==48 and sum(l['uso']=='principal' for l in L)==14,len(L)
+# Lotes 49 a 55 (0.77.0): as unidades repetíveis que cabem na região central, no lugar do antigo Pátio de Treino e ao lado da escadaria sul.
+for u,v,pat in [(-14.9,2.05,'oeste'),(-12.2,2.05,'oeste'),(-14.9,5.95,'oeste'),(-12.2,5.95,'oeste'),(-8.2,2.95,'praca'),(-4.2,2.95,'praca'),(1.75,2.3,'praca')]:lote(u,v,P,pat,1,'produtivo','economico')
+# Lote 56: a décima primeira estrutura única que existe antes da primeira expansão (antigo Mirante da Cachoeira).
+lote(-1.2,-16.7,G,'praca',1,'principal','administrativo')
+# Território: três regiões abertas pelo castelo. Dentro da região aberta, todo lote está disponível (REGIOES em lotes.ts dá os nomes).
+def regiao(l):return 1 if l['h']==112 else 2 if l['h'] in(48,72) else 3
+for l in L:l['regiao']=regiao(l)
+assert len(L)==56 and sum(l['uso']=='principal' for l in L)==15,len(L)
 # Espaços decorativos permanentes: (nome, u, v, largura em u, largura em v, patamar). Nunca viram lote, não têm cadeado nem bônus.
-DECOR=[dict(id=k+1,nome=n,u=u,v=v,du=a,dv=b,h=ALT[p]) for k,(n,u,v,a,b,p) in enumerate([
- ('Jardim da Rainha',-18.9,-10.2,1.7,3.4,'rei'),('Jardim do Rei',-10.75,-17.0,1.7,2.6,'rei'),
- ('Fonte Real',-1.6,-9.9,5.2,5.6,'praca'),('Mirante da Cachoeira',-1.2,-17.0,3.0,2.6,'praca'),('Praça do Rei Fundador',-1.9,-3.9,4.3,4.3,'praca'),
- ('Pátio de Treino',-13.7,5.0,5.6,4.6,'oeste'),('Grande Carvalho',1.1,11.2,4.4,4.3,'sul'),('Memorial dos Guerreiros',8.3,-15.9,5.4,3.6,'leste'),
- ('Largo do Cavaleiro',15.4,-.25,5.2,5.2,'baixo'),('Jardim do Espelho',17.2,-6.1,2.7,5.2,'baixo'),('Colunata dos Heróis',13.6,10.85,2.7,5.0,'baixo'),
- ('Jardim de Pedra',-3.9,17.5,2.3,2.0,'baixo'),('Recanto do Outono',17.2,18.1,2.8,2.4,'baixo')])]
+# O número é a identidade (arte decor_N); 4 e 6 deram lugar aos lotes 56 e 49 a 52.
+DECOR=[dict(id=k,nome=n,u=u,v=v,du=a,dv=b,h=ALT[p]) for k,n,u,v,a,b,p in [
+ (1,'Jardim da Rainha',-18.9,-10.2,1.7,3.4,'rei'),(2,'Jardim do Rei',-10.75,-17.0,1.7,2.6,'rei'),
+ (3,'Fonte Real',-1.6,-9.9,5.2,5.6,'praca'),(5,'Praça do Rei Fundador',-1.9,-3.9,4.3,4.3,'praca'),
+ (7,'Grande Carvalho',1.1,11.2,4.4,4.3,'sul'),(8,'Memorial dos Guerreiros',8.3,-15.9,5.4,3.6,'leste'),
+ (9,'Largo do Cavaleiro',15.4,-.25,5.2,5.2,'baixo'),(10,'Jardim do Espelho',17.2,-6.1,2.7,5.2,'baixo'),(11,'Colunata dos Heróis',13.6,10.85,2.7,5.0,'baixo'),
+ (12,'Jardim de Pedra',-3.9,17.5,2.3,2.0,'baixo'),(13,'Recanto do Outono',17.2,18.1,2.8,2.4,'baixo')]]
 # Ruas permanentes: nós com altura; as escadas são trechos entre alturas diferentes.
 N={}
 def no(k,u,v,h):N[k]=(u,v,h)
@@ -73,13 +81,14 @@ no('av3',12.6,-.25,0);no('cr',15.4,-2.35,0);no('cr2',15.4,1.85,0);no('av4',18.2,
 no('f1',-4.75,-7.4,A['praca']);no('f2',-4.75,-12.6,A['praca']);no('f3',-1.4,-13.75,A['praca']);no('f4',.55,-7.35,A['praca']);no('le1',4.5,-13.3,A['praca']);no('le2',5.65,-13.3,A['leste'])
 no('le3',8.5,-13.2,A['leste'])
 no('w1',-8.6,.45,A['praca']);no('w0',-9.5,.45,A['oeste']);no('w2',-13.4,-.35,A['oeste']);no('w3',-16.95,-.35,A['oeste']);no('w4',-16.95,6.7,A['oeste'])
+no('w5',-16.95,4.0,A['oeste']);no('w6',-10.3,4.0,A['oeste']);no('w7',-10.3,.29,A['oeste'])
 no('s0',-6.2,1.2,A['praca']);no('s1',-6.2,4.5,A['praca']);no('s2',-6.2,6.5,A['sul']);no('s3',-6.2,8.5,A['sul']);no('s4',-.6,8.5,A['sul']);no('s5',3,8.5,A['sul'])
 no('s6',-3.45,8.5,A['sul']);no('s7',-3.35,11.7,A['sul']);no('s10',-1.6,11.4,A['sul']);no('s8',-3.35,14.5,A['sul']);no('c1',-3.35,15.4,0);no('s9',-6.3,11.7,A['sul']);no('e1',-8.55,11.7,A['sul']);no('e2',-9.3,11.7,A['encosta'])
 no('c2',4.0,15.4,0);no('c3',11.55,15.4,0);no('c7',7.65,15.4,0);no('c8',7.65,10.2,0);no('c4',11.55,10.85,0);no('c5',-15.1,15.4,0);no('c6',-7.7,15.4,0)
 no('r1',15.4,3.7,0);no('r2',15.4,17.6,0);no('l1',15.4,-4.3,0);no('l2',15.4,-13.4,0);no('r4',15.4,10.85,0)
 E=[('trono','er1'),('er1','er2'),('er2','p0'),('p0','p1'),('p1','p2'),('p2','av1'),('av1','av2'),('av2','av3'),('av3','cr'),('av3','cr2'),('cr','av4'),('cr2','av4'),('av4','portao'),('portao','fora'),
  ('p0','f1'),('f1','f2'),('f2','f3'),('f1','f4'),('f4','p2'),('f3','le1'),('le1','le2'),('le2','le3'),
- ('p1','s0'),('s0','w1'),('w1','w0'),('w0','w2'),('w2','w3'),('w3','w4'),('s0','s1'),('s1','s2'),('s2','s3'),('s3','s6'),('s6','s4'),('s4','s5'),('s6','s7'),('s7','s8'),('s7','s10'),('s8','c1'),('s3','s9'),('s9','e1'),('s9','s7'),('e1','e2'),
+ ('p1','s0'),('s0','w1'),('w1','w0'),('w0','w7'),('w7','w2'),('w2','w3'),('w3','w5'),('w5','w4'),('w5','w6'),('w6','w7'),('s0','s1'),('s1','s2'),('s2','s3'),('s3','s6'),('s6','s4'),('s4','s5'),('s6','s7'),('s7','s8'),('s7','s10'),('s8','c1'),('s3','s9'),('s9','e1'),('s9','s7'),('e1','e2'),
  ('c1','c2'),('c2','c7'),('c7','c3'),('c7','c8'),('c3','c4'),('c4','r4'),('c1','c6'),('c6','c5'),('cr2','r1'),('r1','r4'),('r4','r2'),('cr','l1'),('l1','l2')]
 nomes=list(N);idx={k:i for i,k in enumerate(nomes)}
 # Encosta: rua própria atrás dos lotes
@@ -149,7 +158,7 @@ for l in L:
 assert all(altura(u,v)==ALT['praca'] for u,v in PATIO)
 plano=dict(alturas=ALT,quadro=QUADRO,patamares=PATAMARES,castelo=CASTELO,estrado=ESTRADO,patio=PATIO,fonte=FONTE,muro=MURO,portao=PORTAO,lagos=LAGOS,escadas=ESCADAS,lotes=L,decor=DECOR,nos=[list(N[k]) for k in nomes],ruas=[[idx[a],idx[b]] for a,b in E],portas=PORTAS,trono=idx['trono'],saida=idx['portao'])
 json.dump(plano,open(os.path.join(AQUI,'plano.json'),'w'),indent=0)
-jogo={k:plano[k] for k in ('quadro','castelo','patio','fonte','portao','muro','lagos','escadas','nos','ruas','portas','trono','saida')};jogo['lotes']=[[l['u'],l['v'],l['n'],l['h'],l['nivel'],l['uso'],l['bairro']] for l in L];jogo['decor']=[[d['nome'],d['u'],d['v'],d['du'],d['dv'],d['h']] for d in DECOR]
+jogo={k:plano[k] for k in ('quadro','castelo','patio','fonte','portao','muro','lagos','escadas','nos','ruas','portas','trono','saida')};jogo['patamares']={n:[plano['alturas'][n],p] for n,p in plano['patamares'].items()};jogo['lotes']=[[l['u'],l['v'],l['n'],l['h'],l['regiao'],l['uso'],l['bairro']] for l in L];jogo['decor']=[[d['nome'],d['u'],d['v'],d['du'],d['dv'],d['h'],d['id']] for d in DECOR]
 open(os.path.join(AQUI,'..','..','plano.ts'),'w').write('// Gerado por assets/cidade/plano.py; não edite à mão.\nconst CITY_PLAN='+json.dumps(jogo,separators=(',',':'))+'\n')
 if __name__=='__main__':
  from PIL import Image,ImageDraw

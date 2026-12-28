@@ -1,6 +1,6 @@
 # Coroas de Ferro
 
-**0.76.2 · Reino online · Android 81**
+**0.77.0 · Reino online · Android 82**
 
 MMORTS medieval isométrico em desenvolvimento. O motor TypeScript serve à campanha individual e ao [servidor local com contas](docs/0.75.0/SERVIDOR.md). O serviço ainda não está publicado. Pagamentos reais permanecem desligados.
 
@@ -14,7 +14,7 @@ No clone, abra `Coroas-de-Ferro.html` com a pasta `pacote/` ao lado. Para distri
 - **APK, assinatura e versão:** `docs/BUILD.md`.
 
 ## Cidade
-- `assets/cidade/plano.py`: planta (patamares, 48 lotes, 13 espaços decorativos, escadas, ruas). Fonte única: gera `plano.json` e `plano.ts`.
+- `assets/cidade/plano.py`: planta (patamares, 56 lotes em três territórios, 11 espaços decorativos, escadas, ruas). Fonte única: gera `plano.json` e `plano.ts`.
 - `assets/cidade/cenario.py` e `cenas.py`: modelam e pintam o cenário na projeção do jogo (Blender: `pip install bpy`).
 - `assets/cidade/acabamento.py`: acabamento e recorte em 30 ladrilhos (`frames/`).
 - `lotes.ts`: regras dos lotes e conversão dos saves antigos. `ruas.ts`: caminhos. `cidade.js`: desenho, toque e câmera.

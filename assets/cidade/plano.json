@@ -327,7 +327,8 @@
 "h": 112,
 "nivel": 1,
 "uso": "principal",
-"bairro": "administrativo"
+"bairro": "administrativo",
+"regiao": 1
 },
 {
 "id": 2,
@@ -337,7 +338,8 @@
 "h": 112,
 "nivel": 1,
 "uso": "principal",
-"bairro": "militar"
+"bairro": "militar",
+"regiao": 1
 },
 {
 "id": 3,
@@ -347,7 +349,8 @@
 "h": 112,
 "nivel": 2,
 "uso": "principal",
-"bairro": "militar"
+"bairro": "militar",
+"regiao": 1
 },
 {
 "id": 4,
@@ -357,7 +360,8 @@
 "h": 112,
 "nivel": 3,
 "uso": "principal",
-"bairro": "administrativo"
+"bairro": "administrativo",
+"regiao": 1
 },
 {
 "id": 5,
@@ -367,7 +371,8 @@
 "h": 112,
 "nivel": 3,
 "uso": "principal",
-"bairro": "militar"
+"bairro": "militar",
+"regiao": 1
 },
 {
 "id": 6,
@@ -377,7 +382,8 @@
 "h": 112,
 "nivel": 3,
 "uso": "principal",
-"bairro": "administrativo"
+"bairro": "administrativo",
+"regiao": 1
 },
 {
 "id": 7,
@@ -387,7 +393,8 @@
 "h": 112,
 "nivel": 4,
 "uso": "principal",
-"bairro": "administrativo"
+"bairro": "administrativo",
+"regiao": 1
 },
 {
 "id": 8,
@@ -397,7 +404,8 @@
 "h": 112,
 "nivel": 4,
 "uso": "principal",
-"bairro": "militar"
+"bairro": "militar",
+"regiao": 1
 },
 {
 "id": 9,
@@ -407,7 +415,8 @@
 "h": 112,
 "nivel": 5,
 "uso": "principal",
-"bairro": "administrativo"
+"bairro": "administrativo",
+"regiao": 1
 },
 {
 "id": 10,
@@ -417,7 +426,8 @@
 "h": 112,
 "nivel": 6,
 "uso": "principal",
-"bairro": "militar"
+"bairro": "militar",
+"regiao": 1
 },
 {
 "id": 11,
@@ -427,7 +437,8 @@
 "h": 72,
 "nivel": 7,
 "uso": "principal",
-"bairro": "administrativo"
+"bairro": "administrativo",
+"regiao": 2
 },
 {
 "id": 12,
@@ -437,7 +448,8 @@
 "h": 72,
 "nivel": 8,
 "uso": "principal",
-"bairro": "administrativo"
+"bairro": "administrativo",
+"regiao": 2
 },
 {
 "id": 13,
@@ -447,7 +459,8 @@
 "h": 72,
 "nivel": 8,
 "uso": "principal",
-"bairro": "militar"
+"bairro": "militar",
+"regiao": 2
 },
 {
 "id": 14,
@@ -457,7 +470,8 @@
 "h": 72,
 "nivel": 10,
 "uso": "principal",
-"bairro": "militar"
+"bairro": "militar",
+"regiao": 2
 },
 {
 "id": 15,
@@ -467,7 +481,8 @@
 "h": 48,
 "nivel": 2,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 2
 },
 {
 "id": 16,
@@ -477,7 +492,8 @@
 "h": 48,
 "nivel": 1,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 2
 },
 {
 "id": 17,
@@ -487,7 +503,8 @@
 "h": 48,
 "nivel": 1,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 2
 },
 {
 "id": 18,
@@ -497,7 +514,8 @@
 "h": 48,
 "nivel": 3,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 2
 },
 {
 "id": 19,
@@ -507,7 +525,8 @@
 "h": 48,
 "nivel": 4,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 2
 },
 {
 "id": 20,
@@ -517,7 +536,8 @@
 "h": 48,
 "nivel": 1,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 2
 },
 {
 "id": 21,
@@ -527,7 +547,8 @@
 "h": 48,
 "nivel": 1,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 2
 },
 {
 "id": 22,
@@ -537,7 +558,8 @@
 "h": 0,
 "nivel": 10,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 23,
@@ -547,7 +569,8 @@
 "h": 0,
 "nivel": 10,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 24,
@@ -557,7 +580,8 @@
 "h": 0,
 "nivel": 12,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 25,
@@ -567,7 +591,8 @@
 "h": 0,
 "nivel": 20,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 26,
@@ -577,7 +602,8 @@
 "h": 0,
 "nivel": 16,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 27,
@@ -587,7 +613,8 @@
 "h": 0,
 "nivel": 18,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 28,
@@ -597,7 +624,8 @@
 "h": 0,
 "nivel": 14,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 29,
@@ -607,7 +635,8 @@
 "h": 0,
 "nivel": 26,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 30,
@@ -617,7 +646,8 @@
 "h": 0,
 "nivel": 6,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 31,
@@ -627,7 +657,8 @@
 "h": 0,
 "nivel": 24,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 32,
@@ -637,7 +668,8 @@
 "h": 0,
 "nivel": 8,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 33,
@@ -647,7 +679,8 @@
 "h": 0,
 "nivel": 22,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 34,
@@ -657,7 +690,8 @@
 "h": 0,
 "nivel": 24,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 35,
@@ -667,7 +701,8 @@
 "h": 0,
 "nivel": 22,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 36,
@@ -677,7 +712,8 @@
 "h": 0,
 "nivel": 20,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 37,
@@ -687,7 +723,8 @@
 "h": 0,
 "nivel": 20,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 38,
@@ -697,7 +734,8 @@
 "h": 0,
 "nivel": 24,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 39,
@@ -707,7 +745,8 @@
 "h": 0,
 "nivel": 18,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 40,
@@ -717,7 +756,8 @@
 "h": 0,
 "nivel": 12,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 41,
@@ -727,7 +767,8 @@
 "h": 0,
 "nivel": 28,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 42,
@@ -737,7 +778,8 @@
 "h": 0,
 "nivel": 14,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 43,
@@ -747,7 +789,8 @@
 "h": 0,
 "nivel": 26,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 44,
@@ -757,7 +800,8 @@
 "h": 0,
 "nivel": 6,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 45,
@@ -767,7 +811,8 @@
 "h": 0,
 "nivel": 28,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 46,
@@ -777,7 +822,8 @@
 "h": 0,
 "nivel": 16,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 47,
@@ -787,7 +833,8 @@
 "h": 0,
 "nivel": 22,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
 },
 {
 "id": 48,
@@ -797,7 +844,96 @@
 "h": 0,
 "nivel": 30,
 "uso": "produtivo",
-"bairro": "economico"
+"bairro": "economico",
+"regiao": 3
+},
+{
+"id": 49,
+"u": -14.9,
+"v": 2.05,
+"n": 2.35,
+"h": 112,
+"nivel": 1,
+"uso": "produtivo",
+"bairro": "economico",
+"regiao": 1
+},
+{
+"id": 50,
+"u": -12.2,
+"v": 2.05,
+"n": 2.35,
+"h": 112,
+"nivel": 1,
+"uso": "produtivo",
+"bairro": "economico",
+"regiao": 1
+},
+{
+"id": 51,
+"u": -14.9,
+"v": 5.95,
+"n": 2.35,
+"h": 112,
+"nivel": 1,
+"uso": "produtivo",
+"bairro": "economico",
+"regiao": 1
+},
+{
+"id": 52,
+"u": -12.2,
+"v": 5.95,
+"n": 2.35,
+"h": 112,
+"nivel": 1,
+"uso": "produtivo",
+"bairro": "economico",
+"regiao": 1
+},
+{
+"id": 53,
+"u": -8.2,
+"v": 2.95,
+"n": 2.35,
+"h": 112,
+"nivel": 1,
+"uso": "produtivo",
+"bairro": "economico",
+"regiao": 1
+},
+{
+"id": 54,
+"u": -4.2,
+"v": 2.95,
+"n": 2.35,
+"h": 112,
+"nivel": 1,
+"uso": "produtivo",
+"bairro": "economico",
+"regiao": 1
+},
+{
+"id": 55,
+"u": 1.75,
+"v": 2.3,
+"n": 2.35,
+"h": 112,
+"nivel": 1,
+"uso": "produtivo",
+"bairro": "economico",
+"regiao": 1
+},
+{
+"id": 56,
+"u": -1.2,
+"v": -16.7,
+"n": 2.9,
+"h": 112,
+"nivel": 1,
+"uso": "principal",
+"bairro": "administrativo",
+"regiao": 1
 }
 ],
 "decor": [
@@ -829,30 +965,12 @@
 "h": 112
 },
 {
-"id": 4,
-"nome": "Mirante da Cachoeira",
-"u": -1.2,
-"v": -17.0,
-"du": 3.0,
-"dv": 2.6,
-"h": 112
-},
-{
 "id": 5,
 "nome": "Pra\u00e7a do Rei Fundador",
 "u": -1.9,
 "v": -3.9,
 "du": 4.3,
 "dv": 4.3,
-"h": 112
-},
-{
-"id": 6,
-"nome": "P\u00e1tio de Treino",
-"u": -13.7,
-"v": 5.0,
-"du": 5.6,
-"dv": 4.6,
 "h": 112
 },
 {
@@ -1048,6 +1166,21 @@
 [
 -16.95,
 6.7,
+112
+],
+[
+-16.95,
+4.0,
+112
+],
+[
+-10.3,
+4.0,
+112
+],
+[
+-10.3,
+0.29,
 112
 ],
 [
@@ -1282,10 +1415,10 @@
 ],
 [
 4,
-26
+29
 ],
 [
-26,
+29,
 21
 ],
 [
@@ -1294,6 +1427,10 @@
 ],
 [
 22,
+28
+],
+[
+28,
 23
 ],
 [
@@ -1302,6 +1439,10 @@
 ],
 [
 24,
+26
+],
+[
+26,
 25
 ],
 [
@@ -1313,15 +1454,7 @@
 28
 ],
 [
-28,
-29
-],
-[
 29,
-32
-],
-[
-32,
 30
 ],
 [
@@ -1329,12 +1462,16 @@
 31
 ],
 [
-32,
-33
+31,
+32
 ],
 [
-33,
+32,
 35
+],
+[
+35,
+33
 ],
 [
 33,
@@ -1345,80 +1482,92 @@
 36
 ],
 [
-29,
-37
-],
-[
-37,
+36,
 38
 ],
 [
-37,
-33
+36,
+37
 ],
 [
 38,
 39
 ],
 [
-36,
+32,
 40
 ],
 [
 40,
-42
-],
-[
-42,
 41
 ],
 [
-42,
-43
+40,
+36
 ],
 [
 41,
-44
+42
 ],
 [
-44,
-51
+39,
+43
 ],
 [
-36,
-46
-],
-[
-46,
+43,
 45
 ],
 [
-10,
+45,
+44
+],
+[
+45,
+46
+],
+[
+44,
 47
 ],
 [
 47,
-51
+54
 ],
 [
-51,
-48
-],
-[
-9,
+39,
 49
 ],
 [
 49,
+48
+],
+[
+10,
 50
 ],
 [
-39,
+50,
+54
+],
+[
+54,
+51
+],
+[
+9,
 52
 ],
 [
 52,
 53
+],
+[
+42,
+55
+],
+[
+55,
+56
 ]
 ],
 "portas": [
@@ -1430,15 +1579,15 @@
 -15.15
 ],
 [
-26,
+27,
 -16.95,
 -0.35,
 -17.66,
 -1.35
 ],
 [
-25,
--12.15,
+26,
+-12.16,
 -0.09,
 -11.9,
 -1.35
@@ -1451,7 +1600,7 @@
 -11.65
 ],
 [
-26,
+27,
 -15.2,
 -0.35,
 -15.2,
@@ -1472,7 +1621,7 @@
 1.25
 ],
 [
-27,
+28,
 -16.95,
 2.5,
 -17.25,
@@ -1486,7 +1635,7 @@
 -15.15
 ],
 [
-27,
+29,
 -16.95,
 6.7,
 -17.25,
@@ -1507,256 +1656,312 @@
 -12.35
 ],
 [
-56,
+60,
 -12.6,
 10.2,
 -12.6,
 10.95
 ],
 [
-56,
+60,
 -16.1,
 10.2,
 -16.1,
 10.95
 ],
 [
-38,
+42,
 -6.25,
 10.25,
 -6.53,
 10.24
 ],
 [
-38,
+42,
 -6.25,
 10.16,
 -6.08,
 10.16
 ],
 [
-39,
+43,
 -7.7,
 11.7,
 -7.7,
 11.92
 ],
 [
-40,
+44,
 -4.9,
 11.7,
 -4.9,
 11.92
 ],
 [
-32,
+36,
 -2.7,
 8.5,
 -2.7,
 7.83
 ],
 [
-33,
+37,
 0.1,
 8.5,
 0.1,
 7.83
 ],
 [
-33,
+37,
 2.9,
 8.5,
 2.9,
 7.83
 ],
 [
-51,
+55,
 15.4,
 4.0,
 14.78,
 4.0
 ],
 [
-54,
+58,
 15.4,
 -4.5,
 14.78,
 -4.5
 ],
 [
-51,
+55,
 15.4,
 4.0,
 16.02,
 4.0
 ],
 [
-54,
+58,
 15.4,
 -10.3,
 16.02,
 -10.3
 ],
 [
-51,
+55,
 15.4,
 6.8,
 14.78,
 6.8
 ],
 [
-51,
+55,
 15.4,
 6.8,
 16.02,
 6.8
 ],
 [
-54,
+58,
 15.4,
 -7.3,
 14.78,
 -7.3
 ],
 [
-54,
+58,
 15.4,
 -13.1,
 16.02,
 -13.1
 ],
 [
-45,
+49,
 7.65,
 10.6,
 7.17,
 10.6
 ],
 [
-45,
+49,
 7.65,
 10.6,
 8.12,
 10.6
 ],
 [
-54,
+58,
 15.4,
 -10.1,
 14.78,
 -10.1
 ],
 [
-51,
+55,
 15.4,
 9.6,
 16.02,
 9.6
 ],
 [
-45,
+49,
 7.65,
 13.6,
 7.17,
 13.6
 ],
 [
-45,
+49,
 7.65,
 13.6,
 8.12,
 13.6
 ],
 [
-52,
+56,
 15.4,
 12.4,
 16.02,
 12.4
 ],
 [
-43,
+47,
 6.0,
 15.4,
 6.0,
 16.02
 ],
 [
-44,
+48,
 9.3,
 15.4,
 9.3,
 16.02
 ],
 [
-54,
+58,
 15.4,
 -12.9,
 14.78,
 -12.9
 ],
 [
-42,
+46,
 1.6,
 15.4,
 1.6,
 16.02
 ],
 [
-52,
+56,
 15.4,
 14.9,
 14.78,
 14.9
 ],
 [
-42,
+46,
 -1.3,
 15.4,
 -1.3,
 16.02
 ],
 [
-52,
+56,
 15.4,
 15.2,
 16.02,
 15.2
 ],
 [
-48,
+52,
 -6.4,
 15.4,
 -6.4,
 16.02
 ],
 [
-52,
+56,
 15.4,
 17.6,
 14.78,
 17.63
 ],
 [
-49,
+53,
 -9.3,
 15.4,
 -9.3,
 16.02
 ],
 [
-49,
+53,
 -12.2,
 15.4,
 -12.2,
 16.02
 ],
 [
-49,
+53,
 -15.1,
 15.4,
 -15.1,
 16.02
+],
+[
+30,
+-14.9,
+4.0,
+-14.9,
+3.22
+],
+[
+31,
+-10.3,
+2.05,
+-11.02,
+2.05
+],
+[
+30,
+-14.9,
+4.0,
+-14.9,
+4.78
+],
+[
+30,
+-12.2,
+4.0,
+-12.2,
+4.78
+],
+[
+32,
+-6.2,
+2.95,
+-7.02,
+2.95
+],
+[
+32,
+-6.2,
+2.95,
+-5.38,
+2.95
+],
+[
+5,
+1.97,
+-0.45,
+1.84,
+1.12
+],
+[
+16,
+-1.4,
+-13.75,
+-1.3,
+-15.25
 ]
 ],
 "trono": 0,

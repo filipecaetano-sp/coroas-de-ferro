@@ -91,7 +91,10 @@ async def antigos(b):
         dado=base64.b64encode((RAIZ/'ferramentas/fixtures'/(nome+'.json.gz')).read_bytes()).decode()
         r=await p.evaluate('''async d=>{const t=await new Response(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),w=JSON.parse(t);w.savedAt=Date.now();const db=await gateway.db;await new Promise(r=>{const x=db.transaction('data','readwrite');x.objectStore('data').put(w,'world');x.objectStore('data').put(w,'backup');x.oncomplete=r});return [w.levels,w.layout,w.army,w.jobs.filter(j=>j.a).reduce((n,j)=>n+j.a.reduce((x,y)=>x+y,0),0)]}''',dado)
         await p.goto('about:blank');await recarrega(p);n=await p.evaluate("[s.levels,s.layout,s.army,s.jobs.filter(j=>j.a).reduce((n,j)=>n+sum(j.a),0)]")
-        k=len(r[0]);ok(nome+' abre com os mesmos níveis, lotes e tropas',n[0][:k]==r[0] and (r[1] is None or n[1][:len(r[1])]==r[1]) and n[2]==r[2] and n[3]==r[3],[n[2:],r[2:]])
+        k=len(r[0])
+        # 0.77: lote em território aberto não muda; o que ficou sob a névoa vem para chão aberto ou divide lote. Nada some.
+        fora=await p.evaluate("velho=>velho?velho.flatMap((o,i)=>{const n=s.layout[i];return o===n||s.levels[i]===0&&n===null||!(o>0&&lotUnlocked(o,s.levels[0]))&&(n<0||lotUnlocked(n,s.levels[0]))?[]:[[i,o,n]]}):[]",r[1])
+        ok(nome+' abre com os mesmos níveis, lotes e tropas',n[0][:k]==r[0] and not fora and n[2]==r[2] and n[3]==r[3],[n[2:],r[2:],fora])
         v=await p.evaluate("(()=>{const v=vipView(s);return [v.nivel,v.pontos,v.ativo,v.restante>0]})()");ok(nome+' VIP no formato novo',v[0]>=1 and v[1]>=0 and v[2]==v[3],v)
         await p.evaluate("vipTela()");ok(nome+' tela VIP',await p.locator('.vip-ativacao').count()==1);await p.evaluate("closeAll()")
     ok('partidas antigas sem erro',not p.erros,p.erros)

@@ -94,7 +94,7 @@ erro(w,'REQUIREMENT','vip',{op:'diario'})
   // A meta não paga; o castelo 5 comprova a conquista da primeira pedra, que vale uma vez.
   assert.equal(vipView(s).pontos,p0+VIP.fontes.conquista.pontos,'meta não dá pontos VIP');assert.equal(vipPontos(s,'conquista','fundacao'),false)
   s.vip.pontos=p0
-  s.levels[1]=1;s.levels[12]=1;s.levels[5]=1;s.levels[0]=2
+  s.levels[1]=1;s.levels[12]=1;s.levels[5]=1;s.levels[3]=1;s.levels[4]=1;s.levels[0]=3 // objetivos do capítulo VII desde a 0.77
   ok(s,'story',{op:'capitulo',id:'cap1'})
   assert.equal(vipView(s).pontos,p0+VIP.fontes.capitulo.pontos[0]);assert.ok(s.post.some(m=>m.id==='capitulo-cap1'))
   assert.equal(vipPontos(s,'capitulo','cap1',0),false,'capítulo não paga duas vezes')

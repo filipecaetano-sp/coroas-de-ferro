@@ -73,7 +73,14 @@ function adminOrder(w,payload) {
       if(b.layout&&!b.levels[i]){
         let p=suggestParcel(b,i);check(p!==null,'PARCEL');b.layout[i]=p
       }
-      b.levels[i]=n;detail=names[i]+' → Nv. '+n;break
+      b.levels[i]=n;if(!i)abreRegioes(b);detail=names[i]+' → Nv. '+n;break
+    // Contas de teste: recomeça o roteiro (0) ou repõe a cena de uma região já aberta (2 ou 3). Prêmios e capítulos pagos não voltam.
+    case 'tutorial': {
+      check(b.carteira?.ambiente!=='producao','FORBIDDEN');check(!!b.story&&[0,2,3].includes(n),'INVALID')
+      if(n){check(b.story.regioes.includes(n),'REQUIREMENT');b.story.regioes=b.story.regioes.filter((r:number)=>r!==n);detail='Cena da expansão reposta · '+REGIOES[n-1].nome}
+      else{b.story={...storyNew(),prologo:true,premio:b.story.premio,capitulos:b.story.capitulos,regioes:b.story.regioes};detail='Tutorial reiniciado'}
+      break
+    }
     case 'complete':
       check(b.jobs.some(j=>['build','train','tech','heal'].includes(j.kind)),'EMPTY')
       b.jobs.filter(j=>['build','train','tech','heal'].includes(j.kind)).forEach(j=>j.end=b.t)
@@ -109,6 +116,21 @@ function adminOrder(w,payload) {
   w.audit=w.audit.slice(0,auditLimit)
   return detail
 }
+// O que pode impedir esta cidade de avançar: lote para cada construção exigida, produção do recurso que falta e obra sob a névoa.
+function territorioDiagnostico(b){
+  const nivel=b.levels[0],impedimentos:string[]=[],avisos:string[]=[]
+  const regioes=REGIOES.map((r:any)=>{const l=CITY_LOTS.filter(x=>x.regiao===r.id),c=(u:string)=>l.filter(x=>x.uso===u).length;return {id:r.id,nome:r.nome,castelo:r.castelo,aberta:regiaoAberta(r.id,nivel),principais:c('principal'),produtivos:c('produtivo'),usados:l.filter(x=>lotOwner(b,x.id)>=0).length}})
+  for(let n=nivel+1;n<=Math.min(MAX_LEVEL,Math.max(11,nivel+1));n++)for(const [i,k] of castleNeeds(n)){
+    if(i===12||typeActive(b,typeOf(i)))continue
+    if(UNLOCKS[i].nivel>n-1)impedimentos.push('Castelo '+n+' pede '+names[i]+', que só abre no '+UNLOCKS[i].nivel)
+    else if(!castleLock(b,i)&&b.layout&&suggestParcel(b,i)===null)impedimentos.push('Sem lote para '+names[i]+' (castelo '+n+' pede nível '+k+')')
+  }
+  ;(b.layout||[]).forEach((p:any,i:number)=>{if(p>0&&!lotUnlocked(p,nivel))impedimentos.push(names[i]+' está no lote '+p+', sob a névoa')})
+  const x=nextInvestment(b,0)
+  if(x)x.d.cost.forEach((v:number,k:number)=>{if(v>b.r[k]+collectable(b,k)&&rate(b,k)<=0)avisos.push('Falta '+goods[k].toLowerCase()+' para '+names[x.i]+' e a cidade não produz: colher no mapa')})
+  const anexos=(b.layout||[]).filter((p:any)=>p<0).length;if(anexos)avisos.push(anexos+' construções dividem lote e ganham o próprio quando a região abrir')
+  return {nivel,regioes,impedimentos:[...new Set(impedimentos)],avisos,proxima:x?names[x.i]+' · nível '+(b.levels[x.i]+1):null,expansao:b.story?storyExpansao(b):0,tutorial:b.story?storyDiagnostico(b):null}
+}
 function adminOverview(w,remote=false) {
-  return {now:w.t,offset:w.clockOffset||0,players:governors(w).map((b,i)=>({id:i,name:b.cityName||(i===0?'Valedouro':remote&&i===1?'Altamar':rivals[i-1]+' · IA'),vigor:vigorInfo(b),producao:goods.map((_,k)=>rate(b,k)),consumo:upkeepPerHour(b),levels:b.levels.slice(),resources:b.r.slice(),pending:b.pending.slice(),troops:b.army.slice(),hurt:b.hurt.slice(),tech:b.tech.slice(),xp:b.region.xp.slice(),shield:b.region.shield,breach:b.region.breach,jobs:b.jobs.length,storage:cap(b),giro:goods.map((_,k)=>limiteLocal(b,k)),armyCapacity:armyCapacity(b),power:power(b),lordLevel:lordLevel(b),base:b.base.slice(),gear:b.region.gear.slice(),inventory:Object.fromEntries(itemCatalog.map(x=>[x.id,itemCount(b,x.id)]))})),audit:w.audit.slice(0,30),t:w.t}
+  return {now:w.t,offset:w.clockOffset||0,players:governors(w).map((b,i)=>({id:i,territorio:territorioDiagnostico(b),name:b.cityName||(i===0?'Valedouro':remote&&i===1?'Altamar':rivals[i-1]+' · IA'),vigor:vigorInfo(b),producao:goods.map((_,k)=>rate(b,k)),consumo:upkeepPerHour(b),levels:b.levels.slice(),resources:b.r.slice(),pending:b.pending.slice(),troops:b.army.slice(),hurt:b.hurt.slice(),tech:b.tech.slice(),xp:b.region.xp.slice(),shield:b.region.shield,breach:b.region.breach,jobs:b.jobs.length,storage:cap(b),giro:goods.map((_,k)=>limiteLocal(b,k)),armyCapacity:armyCapacity(b),power:power(b),lordLevel:lordLevel(b),base:b.base.slice(),gear:b.region.gear.slice(),inventory:Object.fromEntries(itemCatalog.map(x=>[x.id,itemCount(b,x.id)]))})),audit:w.audit.slice(0,30),t:w.t}
 }

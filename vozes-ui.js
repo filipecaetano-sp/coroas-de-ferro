@@ -6,7 +6,7 @@ const vozModo=()=>['normal','poucas','nao'].includes(localStorage.vozes)?localSt
 const vozes={gente:new Map(),coleta:false,proxima:0,olhada:0,cena:null,solo:null,mem:vozMemoria(),ctx:null,ctxEm:0,calados:new Map(),baloes:new Map(),stats:{cenas:0,pensamentos:0,quadros:0,ms:0,gente:0}}
 // Chamado por quem desenha cada morador. Fora da coleta só interessa quem está falando: sai em uma comparação.
 function vozAlguem(chave,perfil,x,y,{sexo='m',parado=false,grupo='',alto=30}={}){
-  if(vozes.coleta){if(vozes.gente.size<90)vozes.gente.set(chave,{chave,perfil,x,y,sexo,parado,grupo,alto});return}
+  if(vozes.coleta){if(vozes.gente.size<90&&!nevoaEm(x,y))vozes.gente.set(chave,{chave,perfil,x,y,sexo,parado,grupo,alto});return}
   const c=vozes.cena,p=vozes.solo
   if(c)for(const q of c.gente)if(q.chave===chave){q.x=x;q.y=y;q.vista=time}
   if(p&&p.gente[0].chave===chave){const q=p.gente[0];q.x=x;q.y=y;q.vista=time}

@@ -1,5 +1,13 @@
 # Compatibilidade de partidas salvas
 
+## 0.77.0 · Territórios
+
+- Planta 12 para 13: obra em território aberto não se move. Obra em chão que passou a ter névoa vem para o recinto; a que não acha vaga vira anexo, com nível, produção e obra em curso, e recebe lote próprio quando o território abre. Nada é demolido nem devolvido.
+- `story.versao` 2 para 3: entram `regioes` (cenas já vistas) e `semGuia`. Quem já passou do castelo não volta ao passo do recinto; território já conquistado não refaz a cena.
+- No reino online a mesma conversão passa por **todas as contas** (`fichaPessoal` em cada governador humano). Sem isso o servidor recusaria abrir o reino.
+- Provas: `territorio-test.js` (240 plantas geradas e as partidas `save-076*` da 0.76.2) e `servidor/testes/territorio-test.cjs`.
+- **Não há volta:** aplicativo anterior à 82 não lê uma partida já convertida. O servidor responde "atualize" a ele.
+
 ## 0.75.0 · Continuidade
 
 Mantém as coordenadas e o formato de partida. Sem `legado`, `remessas` ou `region.mutirao`, começa sem contrato, sem carga diária usada e sem contribuição semanal. A migração não reduz estoque antigo. A formação nova foi acrescentada ao final da lista para preservar os índices. A amostra `save-074-remessas.json.gz` entra na rotina de 39 partidas. As contas do laboratório ficam fora dos dados de campanha e os backups não restauram sessões.
@@ -11,7 +19,7 @@ Mantém as coordenadas e o formato de partida. Sem `legado`, `remessas` ou `regi
 | `schema` | 3 | `domain.ts` |
 | `mapRevision` | 4 | `catalog.ts` |
 | `economyRevision` | 2 | `catalog.ts` (`ECONOMY.revision`) |
-| `cityLayoutRevision` | 12 | `lotes.ts` |
+| `cityLayoutRevision` | 13 | `lotes.ts` |
 | Entidades (servidor) | 1 | `entities.ts` |
 
 - **Abertura:** `migrate` → `ensureLayout` → `simulate` → `valid`. Falhou: `repairSave` ou cópia anterior; o original vai para `quarantine`.

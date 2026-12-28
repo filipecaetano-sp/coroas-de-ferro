@@ -79,12 +79,22 @@ Recompensas únicas; períodos diários e semanais contados pelo tempo do mundo 
 ## Poder
 `power()` soma construções e tropas: é medida de porte, não de força em batalha. Classificações separadas em `rankings.ts` (ver abaixo).
 
-## Cidade e lotes (0.60.0)
-- 48 lotes: 14 principais (um por estrutura única) e 34 produtivos. Liberação por castelo: tabela em `PROGRESSO.md` (0.60.0); fonte
-  única em `assets/cidade/plano.py`.
+## Cidade, territórios e lotes (0.77.0)
+- 56 lotes: 15 principais e 41 produtivos. Planta em `assets/cidade/plano.py`; nome e castelo de cada território em `RULES.territorio.regioes`, fonte única para motor, telas e servidor.
+
+| Território | Castelo | Principais | Produtivos | Total | Acumulado |
+|---|---|---|---|---|---|
+| Recinto do castelo | 1 | 11 | 7 | 18 | 18 |
+| Terraços do Carvalho | 8 | 4 | 7 | 11 | 29 |
+| Baixada dos Lagos | 10 | 0 | 27 | 27 | 56 |
+
+- Tudo o que se libera até o castelo 7 soma 18 construções e cabe no recinto. Para isso, a 3ª fazenda e a 3ª serraria passaram do 7 para o 8; o 2º hospital, do 6 para o 8 (3º no 9); a 3ª tenda, do 6 para o 8 (4ª no 9).
+- Obra, sugestão automática e mudança só valem em território aberto. A regra está no motor (`lotUnlocked`), que é o mesmo do servidor.
+- Ao chegar ao castelo do território, `abreRegioes` libera o chão e dá lote próprio aos anexos que couberem.
+- A névoa cobre o que está fechado. A cena de abertura toca uma vez por território e fica gravada em `story.regioes`; quem já tinha o território na atualização não a vê.
 - Tipo repetível sem nenhuma unidade tem vaga reservada: a primeira nunca é barrada.
 - Obra excedente de partida antiga vira anexo: divide o lote com outra do mesmo tipo e continua produzindo, melhorando e demolindo.
-- 13 espaços decorativos não são lotes, não têm toque nem bônus.
+- 11 espaços decorativos não são lotes, não têm toque nem bônus.
 - **Agrupamento automático (0.64.0):** a construção nova recebe o lote produtivo de menor nota (`clusterScore`): perto das irmãs, no mesmo
   patamar, sem rua ou lago no meio e perto do trono; a primeira de um tipo procura um canto onde o grupo possa crescer. Só lê plano e
   ocupação: mesmo estado, mesma resposta, para jogador, rivais e servidor.
@@ -150,11 +160,12 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 - **Lote de treino:** até 40% da capacidade do exército por ordem (custo e tempo por soldado inalterados).
 
 ## Narrativa, tutorial e capítulos (`story.ts`; números Coroas, estimados)
-- Tutorial de 14 objetivos em 6 capítulos (I A identidade da Coroa a VI Um novo reinado). O avanço vem do estado real; objetivo cumprido
+- Tutorial de 15 objetivos em 6 capítulos (I A identidade da Coroa a VI Um novo reinado); o novo apresenta o recinto e a névoa. O avanço vem do estado real; objetivo cumprido
   não se desfaz e vale mesmo se feito antes de ser pedido. `storySituacao` diz o que fazer agora: agir, concluir grátis, esperar a fila ou buscar o que falta.
 - Medido no motor: 26 ações e 46 s de espera somada; em 60 ordens diferentes, a maior espera foi de 52 s. Combate e coleta usam as regras normais.
-- Terminar ou pular dá o mesmo pacote, uma vez. As crônicas VII a XI abrem depois do tutorial, pelo castelo (1, 2, 4, 5, 6) e após o
-  resgate da anterior (`RULES.historia`).
+- Terminar ou pular dá o mesmo pacote, uma vez. As crônicas VII a XII abrem depois do tutorial, pelo castelo (2, 3, 4, 5, 6, 8) e após o
+  resgate da anterior: hospital e armazém; arqueiros e muralha; exército; Academia, estudo e mapa; caminho até o castelo 8; terraços, Embaixada e castelo 10.
+- Nas crônicas, `storyLicao` conduz passo a passo: escolhe a obra que falta, manda recolher, colher no mapa, treinar ou estudar conforme o estado, e propõe algo útil quando a espera passa de 30 minutos. Nunca pede compra. Pode ser recolhida ou dispensada, e retomada nos ajustes.
 - No início pioneiro, a primeira fazenda entrega 350 de comida (antes 115). Rivais não participam.
 
 ## Perfil do governante (`perfil.ts`; 0.63.0)
@@ -177,7 +188,7 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 - **Nível** sai dos pontos e nunca cai. **Ativação** é tempo: todo reino começa no VIP 1, com 0 ponto e 30 dias ativos.
 - Do nível, para sempre: conclusão grátis mais longa. Só com o VIP ativo: produção maior e itens da presença do dia. Nada militar e nada pago.
 - **Pontos para o nível:** 0, 400, 1.000, 1.900, 3.300, 5.400, 8.500, 13.200, 20.200 e 30.800. Nenhum limiar subiu em relação às versões antigas: ninguém perde nível e os pontos guardados valem como estão.
-- **Fontes**, uma vez por ciclo cada: presença do dia 10, dia completo 10, semana completa 40, semana de caça 10, invasão repelida 15 por semana, cada conquista do reino 15, capítulos 20 a 60, primeira queda de cada chefe
+- **Fontes**, uma vez por ciclo cada: presença do dia 10, dia completo 10, semana completa 40, semana de caça 10, invasão repelida 15 por semana, cada conquista do reino 15, capítulos 20 a 55, primeira queda de cada chefe
   20 e 30. Missões comuns, monstros e metas não dão pontos; o tutorial não alcança o VIP 2.
 - **Renovar sem pagar (0.66.0):** o terceiro baú do dia soma 12 h de ativação e 10 pontos; o terceiro baú da semana, 48 h e 40 pontos (`RULES.vip.fontes`). O tempo acumula.
 - Vencida a ativação, o nível, os pontos e o histórico ficam.

@@ -145,7 +145,7 @@ def tutorial(pl):
         k=e['passo']
         if k in nomes and (k not in('treinar','missoes') or e['painel']):j.foto(nomes.pop(k))
     vistos=j.jogar(olhar=olhar);dur=time.time()-j.t0
-    ok('todos os passos, em ordem',vistos==['castelo','serraria','madeira','fazenda','missoes','tenda','muralha','nivel2','quartel','treinar','marcha','acampamento','cerimonia'],vistos)
+    ok('todos os passos, em ordem',vistos==['castelo','recinto','serraria','madeira','fazenda','missoes','tenda','muralha','nivel2','quartel','treinar','marcha','acampamento','cerimonia'],vistos)
     ok('a coleta mostra envio, permanência e retorno',fases==['indo','coletando','voltando'],fases)
     ok('layout ao longo do tutorial',not maus,sorted(set(maus)));print('duração com toques automáticos:',round(dur),'s; registro',round(reg),'s')
     p.wait_for_selector('#cerimonia .ce-proximo',timeout=15000);p.wait_for_timeout(300);j.foto('12-conclusao')
@@ -154,10 +154,10 @@ def tutorial(pl):
     ok('pacote na mochila, uma vez',j.ev("s.story.premio&&s.post.find(m=>m.id==='boasvindas').resgatado&&Object.entries(RULES.boasVindas).every(([k,n])=>k.startsWith('vip')||itemCount(s,k)>=n)"))
     j.ev("async()=>{await cmd('story',{op:'premio'});await cmd('post',{op:'coletar',id:'boasvindas'})}")
     ok('segundo resgate recusado sem duplicar',j.ev('JSON.stringify([s.items,s.vip])')==antes)
-    p.locator('#cerimonia .go').click();ok('cerimônia fecha',j.ate('!document.querySelector("#cerimonia")&&!guia',4000))
+    p.locator('#cerimonia .go').click();ok('cerimônia fecha',j.ate('!document.querySelector("#cerimonia")&&(!guia||storyGuia(s)?.cronica)',4000))
     ok('volta a navegar',j.ev('!document.querySelector(".sobretela")'));j.ev('missionList()');p.wait_for_timeout(200);ok('missões abrem depois',p.locator('.mi-cartao').count()>0)
     m=j.ev("JSON.parse(localStorage.coroasMetricas||'{}')");ok('medições locais sem nome nem data','Helena' not in json.dumps(m) and 'Serra' not in json.dumps(m) and len(json.dumps(m))>50)
-    p.reload();ok('recarregar não repete a cerimônia',j.ate('typeof storyView!=="undefined"&&!!s&&sceneFrames>2',40000) and j.ev('!guia&&!document.querySelector("#cerimonia")'))
+    p.reload();ok('recarregar não repete a cerimônia',j.ate('typeof storyView!=="undefined"&&!!s&&sceneFrames>2',40000) and j.ev('(!guia||storyGuia(s)?.cronica)&&!document.querySelector("#cerimonia")'))
     ok('sem erro de console',not j.erros,j.erros);j.b.close()
 
 def interrompido(pl):

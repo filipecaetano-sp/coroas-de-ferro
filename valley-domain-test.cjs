@@ -12,7 +12,8 @@ migrate(w);assert.equal(w.cityLayoutRevision,CITY_LAYOUT_REVISION);assert.ok(val
 migrate(low);assert.equal(low.levels[13],1);assert.ok(valid(low));assert.ok(validLayout(low));assert.equal(low.lordXP,0)
 assert.equal(pioneerWorld(0).levels[13],1);assert.equal(newWorld(0).levels[13],1)
 // Tabela central de liberação (assets/cidade/plano.py): total de lotes em cada nível que abre terreno.
-const TABELA={1:6,2:8,3:12,4:15,5:16,6:19,7:20,8:23,10:26,12:28,14:30,16:32,18:34,20:37,22:40,24:43,26:45,28:47,30:48}
+// 0.77: a cidade abre por território, em três etapas.
+const TABELA={1:18,8:29,10:56}
 for(const l in TABELA)assert.equal(cityUnlockedLots(+l),TABELA[l],'castelo '+l)
 assert.deepEqual(UNLOCK_LEVELS,Object.keys(TABELA).map(Number))
 const original=cityGatePoint(1).join(',');let last=cityUnlockedLots(1)

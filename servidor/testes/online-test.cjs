@@ -190,7 +190,8 @@ const relogio = () => Date.now() + adianto, passo = (t) => console.log('ok ·', 
     }
     // ---------- limites ----------
     {
-      await s.parar(); await ligar({ LIMITE_VEZES: '1', VAGAS: '3', VERSAO_MINIMA: '79' }); const x = B.cliente(s.porta, a.token); assert.equal((await x.estado({ 'X-Versao': '78' })).status, 426); assert.equal((await x.estado({ 'X-Versao': '79' })).status, 200)
+      await s.parar(); await ligar({ LIMITE_VEZES: '1', VAGAS: '3', VERSAO_MINIMA: '79' }); const x = B.cliente(s.porta, a.token); assert.equal((await x.estado({ 'X-Versao': '81' })).status, 426, 'o piso da cidade por territórios não se rebaixa pelo painel'); assert.equal((await x.estado({ 'X-Versao': '82' })).status, 200)
+      await s.parar(); await ligar({ LIMITE_VEZES: '1', VAGAS: '3', VERSAO_MINIMA: '83' }); x.religar(s.porta); assert.equal((await x.estado({ 'X-Versao': '82' })).status, 426); assert.equal((await x.estado({ 'X-Versao': '83' })).status, 200)
       await cli(); const cheio = await emissor.pessoa(); assert.equal((await B.cliente(s.porta, cheio.token).entrar()).d.error, 'REINO_CHEIO')
       const rs = await Promise.all(Array.from({ length: 70 }, () => x.pede('/state'))); assert(rs.some((r) => r.status === 429) && rs.some((r) => r.status === 200)); assert.equal(rs.find((r) => r.status === 429).r.headers.get('retry-after'), '2')
       passo('limites: versão mínima, reino cheio e excesso de pedidos')

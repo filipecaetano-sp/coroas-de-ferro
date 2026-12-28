@@ -64,46 +64,12 @@ for a0,a1 in((22,68),(112,158),(202,248),(292,338)):flores_anel(fu,fv,fr+1.32,d[
 with decor(d['id']):
     for a_,b_ in((-1,1),(1,-1)):topiaria(fu+a_*2.05,fv+b_*2.25,z,.34,.72,'esfera')
 for a_,b_ in((-1,1),(1,-1)):anel(g('borda',m_borda,.02),fv+b_*2.25,fu+a_*2.05,z-.02,z+.12,.32,.48,14)
-# ---------- mirante da cachoeira ----------
-d=DD['Mirante da Cachoeira'];u,v,h=d['u'],d['v'],d['h'];z=Z(h);rosacea(u,v,h,1.22);banco(u-.35,v+.98,z+.03,0,-1,1.0);banco(u+1.02,v-.1,z+.03,-1,0,.9)
-with decor(d['id']):
-    for a_ in(-1.28,1.28):
-        for b_ in(-1.08,.05):coluna(u+a_,v+b_,z,1.55,.10)
-    bm=g('madeira2',lambda:madeira('madeira2',(.21,.135,.07)),.006)
-    for a_ in(-1.28,1.28):caixa(bm,v-1.35,v+.32,u+a_-.05,u+a_+.05,z+1.55,z+1.66,.004)
-    for k in range(6):b_=-1.25+k*.29;caixa(bm,v+b_-.035,v+b_+.035,u-1.52,u+1.52,z+1.66,z+1.75,.004)
-    for k in range(9):pintura(['terrain_bank_bush','terrain_urze','terrain_sub_bosque'][k%3],u-1.35+k*.33,v-1.1+(k*7%5)*.27,0,24*R.uniform(.85,1.2),R.random()<.5,.3,z=z+1.70)
 # ---------- praça do rei fundador ----------
 d=DD['Praça do Rei Fundador'];u,v,h=d['u'],d['v'],d['h'];z=Z(h);rosacea(u,v,h,2.02,1.1)
 for k in range(3):cil(g('borda',m_borda,.02),v,u,z-.05,z+.13*(k+1),1.30-.20*k,1.30-.20*k,32)
 with decor(d['id']):
     t=pedestal(u,v,z+.37,.50,1.35,1);figura('hero_governor',u,v,t-.02,66,BRONZE,False,.0)
     for a0,a1 in((15,75),(105,165),(195,255),(285,345)):flores_anel(u,v,1.60,h,a0,a1,22,.32)
-# ---------- pátio de treino ----------
-d=DD['Pátio de Treino'];u,v,h=d['u'],d['v'],d['h'];z=Z(h);a,b=d['du']/2,d['dv']/2;solo('areia',d,lambda p,q:(1.0+.3*ruido(p,q,.8,3),0,0));mw=lambda:madeira('madeira2',(.21,.135,.07))
-def cerca(u0,v0,u1,v1,z,alt=.42):
-    l=math.hypot(u1-u0,v1-v0);n=max(1,round(l/.8));bm=g('madeira2',mw,.006);dx,dy=(v1-v0)/l,(u1-u0)/l
-    for i in range(n+1):t=i/n;cil(bm,v0+(v1-v0)*t,u0+(u1-u0)*t,z-.05,z+alt+R.uniform(-.02,.05),.045,.036,7)
-    for i in range(n):
-        p,q=(u0+(u1-u0)*i/n,v0+(v1-v0)*i/n),(u0+(u1-u0)*(i+1)/n,v0+(v1-v0)*(i+1)/n)
-        for f in(.45,.85):
-            w=.022;zz=z+alt*f;A4=[bm.verts.new((p[1]-dy*s*w,p[0]+dx*s*w,zz+o*.035+R.uniform(-.01,.01))) for s,o in((-1,-1),(1,-1),(1,1),(-1,1))];B4=[bm.verts.new((q[1]-dy*s*w,q[0]+dx*s*w,zz+o*.035+R.uniform(-.01,.01))) for s,o in((-1,-1),(1,-1),(1,1),(-1,1))];[bm.faces.new((A4[e],A4[(e+1)%4],B4[(e+1)%4],B4[e])) for e in range(4)]
-a-=.15;b-=.15;cerca(u-a,v-b,u+a,v-b,z);cerca(u-a,v-b,u-a,v-.7,z);cerca(u-a,v+.7,u-a,v+b,z);cerca(u-a,v+b,u+a,v+b,z,.36);cerca(u+a,v-b,u+a,v+b,z,.36)
-with decor(d['id']):
-    bm=g('madeira2',mw,.006);pal=g('palha',lambda:mat('palha',(.42,.31,.14),None,varia=.2,relevo=.8,sujo=.4),.01)
-    def alvo(p,q):
-        for s in(-1,1):cil(bm,q+s*.22,p-.10,z,z+.80,.028,.022,6)
-        cil(bm,q,p-.38,z,z+.74,.026,.02,6)
-        for k,(r_,m_n,c_) in enumerate(((.34,'palha',None),(.28,'alvo1',(.62,.58,.50)),(.20,'alvo2',(.42,.05,.04)),(.11,'alvo3',(.62,.58,.50)),(.05,'alvo4',(.42,.05,.04)))):
-            b2=pal if k==0 else g(m_n,lambda c_=c_,m_n=m_n:mat(m_n,c_,None,varia=.05,relevo=.1,sujo=.1),0);n=20;y0=p-(.12 if k==0 else .0)+.004*k;y1=p+.004*(k+1);A4=[b2.verts.new((q+r_*math.cos(2*math.pi*i/n),y0,z+.62+r_*math.sin(2*math.pi*i/n))) for i in range(n)];B4=[b2.verts.new((q+r_*math.cos(2*math.pi*i/n),y1,z+.62+r_*math.sin(2*math.pi*i/n))) for i in range(n)];b2.faces.new(B4);[b2.faces.new((A4[i],A4[(i+1)%n],B4[(i+1)%n],B4[i])) for i in range(n)]
-    for q in(-1.45,-.35,.75):alvo(u-a+.55,v+q+.3)
-    def boneco(p,q):
-        cil(bm,q,p,z,z+1.0,.04,.035,7);caixa(bm,q-.30,q+.30,p-.03,p+.03,z+.66,z+.73,.004);cil(pal,q,p,z+.36,z+.80,.11,.14,10);cil(pal,q,p,z+.86,z+1.06,.09,.075,10);caixa(g('escudo',lambda:mat('escudo',(.24,.025,.02),None,varia=.05,relevo=.2,sujo=.3),.01),q+.16,q+.34,p+.05,p+.09,z+.52,z+.80,.004)
-    for p,q in((.55,-1.35),(1.55,-.45),(1.75,-1.65)):boneco(u+p,v+q)
-    # armeiro com lanças
-    caixa(bm,v+1.15,v+2.0,u-1.55,u-1.49,z+.36,z+.42,.003);caixa(bm,v+1.15,v+2.0,u-1.55,u-1.49,z+.66,z+.71,.003)
-    for k in range(5):q=v+1.2+k*.18;cil(bm,q,u-1.46,z,z+1.12,.016,.014,6);cil(g('ferro',m_ferro,.01),q,u-1.46,z+1.12,z+1.27,.03,.004,6)
-    for s in(1.17,1.98):cil(bm,v+s,u-1.55,z,z+.78,.035,.03,7)
 # ---------- grande carvalho ----------
 d=DD['Grande Carvalho'];u,v,h=d['u'],d['v'],d['h'];z=Z(h);solo('carv',d,lambda p,q:(.05+.3*ruido(p,q,.6,3)-.1+.5*max(0,1-math.hypot(p-u,q-v)/1.5),0,0))
 anel(g('borda',m_borda,.02),v,u,z-.05,z+.12,1.62,1.86,30);[banco(u+1.98*math.cos(t),v+1.98*math.sin(t),z,-math.cos(t),-math.sin(t),.9) for t in(math.radians(0),math.radians(90),math.radians(180))]
@@ -155,7 +121,7 @@ d=DD['Recanto do Outono'];u,v,h=d['u'],d['v'],d['h'];z=Z(h);solo('out',d,lambda 
 for _ in range(8):pintura('terrain_folhas_secas',u+R.uniform(-1.1,1.1),v+R.uniform(-.95,.95),h,R.uniform(20,30),R.random()<.5,.3)
 with decor(d['id']):pintura('ward_nature_4',u+.45,v+.35,h,112,False,.012,z=z+.02)
 # ---------- canteiros soltos ----------
-canteiro(-6.0,-10.2,.7,1.7,A['praca'],FL,28);canteiro(-7.7,2.95,1.7,.7,A['praca'],FL,28);canteiro(3.75,3.05,.55,.55,A['praca'],FL,26);canteiro(-19.75,.0,.6,1.5,A['oeste'],FL,28)
+canteiro(-6.0,-10.2,.7,1.7,A['praca'],FL,28);canteiro(3.75,3.05,.55,.55,A['praca'],FL,26);canteiro(-19.75,.0,.6,1.5,A['oeste'],FL,28)
 # ---------- estandartes, pendões e piras ----------
 za=Z(A['rei'])
 for a,b in((-10.3,-12.6),(-14.1,-8.8)):estandarte(a,b,za,2.9,0,1.15)

@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`out/Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.76.2**, versionCode **81**.
+Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.77.0**, versionCode **82**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -60,6 +60,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Portão da muralha: abrir, esperar, fechar | `portao.js`; arte em `assets/cidade/portao.py`; fogo e braseiros em `flame`/`braseiroPeca` (`cidade.js`) |
 | Menus de construção (todos os tipos) | `predio-ui.js`, `predios.css`; barra fixa `.pd-obra`; conferidos por `predios-test.py` |
 | Batedor a cavalo (espionagem) | `RULES.rota.batedor`, `marchSeconds` (`capital.ts`), `batedorPasso`/`batedorEspera` em `tropas-mapa.js`, folhas `uni_batedor_*` |
+| Névoa territorial, cadeados e cena de expansão | `nevoa.js` (presa ao cenário por CSS; só lê o estado), arte por `assets/cidade/nevoa.py` → `nevoa_*` e `nevoa-dados.js`; ajustes de ensaio em `nevoaTeste` e na aba Território (`admin-ui.js`) |
 | Mover construção (toque longo) | `placement.js` (grade e gesto), comando `relocate` |
 | Coleta com permanência e disputa de pontos | `coleta.ts` (regras em `RULES.coleta`), `coleta-ui.js` |
 | Vigor (stamina) | `vigor.ts` (regras em `RULES.vigor`), indicador e painel em `cacada-ui.js` |
@@ -95,7 +96,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Perfil social e chat | `social.ts` (regras em `RULES.social`), `chat-ui.js`, `perfil-ui.js`, `social.css`, `servidor/social.cjs` |
 | Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` (variáveis do sistema visual no `:root` final), `fontes.css`; confirmação sempre por `perguntar`/`pedirCmd`, nunca `confirm()` |
 | Perfil, heráldica, estilos, privacidade | `perfil.ts` (catálogo e regras), `perfil-ui.js`, `registro-ui.js`, `heraldica.js` (cache de brasões), `ferramentas/arte-identidade.py` → `assets/identidade` |
-| Abertura, tutorial por objetivos, capítulos | `story.ts` (textos e regras; narrador único: Sir Aldric), `intro.js`, `story-ui.js` |
+| Abertura, tutorial por objetivos, capítulos | `story.ts` (textos e regras; `storyLicao`/`storyGuia` conduzem as crônicas até o castelo 10; narrador único: Sir Aldric), `intro.js`, `story-ui.js` |
 | Missões, proteção, ajuda, retorno | `jornada.ts` (regras), `jornada-ui.js` (`irPara(destino)` é a navegação única) |
 | Medições locais | `telemetria.js` (nada sai do aparelho; nunca nome ou idade) |
 | VIP, correio, botão GRÁTIS, efeitos | `inventory.ts` (regras), `vip-ui.js`, `correio-ui.js`, `ancoras-ui.js`, `fx.js` (`premioGrade`: grade única de recompensas; `fxAnunciar`: fila única de anúncios), simulação em `ferramentas/simular-vip.js` |
@@ -115,8 +116,8 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
    declarado como estimativa.
 
 ## Decisões consolidadas (não reabrir sem pedido)
-- A cidade é uma pintura única em 30 ladrilhos (Blender), com camada animada por cima. Não há grade, névoa interna nem muralha de madeira.
-- 48 lotes fixos (14 principais, 34 produtivos), liberados pelo castelo; 13 espaços decorativos sem toque nem bônus.
+- A cidade é uma pintura única em 30 ladrilhos (Blender), com camada animada por cima. Não há grade nem muralha de madeira. Névoa, só sobre território fechado.
+- 56 lotes fixos em três territórios (`RULES.territorio`): recinto (castelo 1, 18 lotes), Terraços do Carvalho (8, mais 11) e Baixada dos Lagos (10, mais 27). Tudo o que se libera até o castelo 7 cabe no recinto. 11 espaços decorativos sem toque nem bônus.
 - Obra excedente de save antigo vira anexo, nunca some.
 - Reino de 384×384 com dez províncias do mesmo mundo, sem rio. Dimensão só em `RULES.reino`. Toda marcha é a reta entre origem e destino, em regra e em desenho.
 - Combate determinístico, sem sorte. Proteção de iniciante até o castelo 8.
@@ -129,5 +130,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/CONTINUIDADE.md` (para quem assume o projeto) · `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `SERVIDOR_ONLINE.md` (instalar, cuidar, restaurar) · `TESTES_0.76.2.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `SERVIDOR_ONLINE.md` (instalar, cuidar, restaurar) · `TESTES_0.77.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

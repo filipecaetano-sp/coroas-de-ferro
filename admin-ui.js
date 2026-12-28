@@ -97,10 +97,11 @@ function adminPanel(){
     '<h3>Catálogo</h3>'+btn('Produtos e limites','lojaUI()')+btn('Prévias','guardaRoupaUI()')+tempo
   if(adminTab==='map')body=window.testServer?'<p>O teste visual de novos castelos está disponível no modo offline.</p>':adminMapPanel()
   if(adminTab==='loja')body=adminLojaPainel()
+  if(adminTab==='territorio')body=selector+adminTerritorio(p)
   if(adminTab==='audit')body='<h3>Histórico recente</h3><div class="adminAudit">'+(adminView.audit.length?adminView.audit.map(x=>'<p><small>'+new Date(x.t).toLocaleString('pt-BR')+' · '+esc(adminView.players.find(p=>p.id===x.target)?.name||x.target)+'</small><b>'+esc(x.detail)+'</b></p>').join(''):'<small>Nenhuma ação registrada.</small>')+'</div>'
   return ['Área do desenvolvedor',
     '<div class="adminTop"><div>'+portrait('item_royal','adminCrown')+'<b>Filipe</b><small>'+(window.testServer?'Servidor de teste · sessão privada':'Desenvolvimento offline · acesso direto')+'</small></div>'+(window.testServer?btn('Bloquear','ownerLock()'):btn('Atualizar','refreshAdmin()'))+'</div>'+
-    '<div class="invTabs adminTabs">'+tab('overview','Visão geral')+tab('edit','Editar')+tab('map','Mapa')+tab('lab','Laboratório')+(window.testServer?btn('Loja','adminLojaAbrir()',adminTab==='loja'?'invTab active':'invTab'):'')+tab('audit','Histórico')+'</div>'+
+    '<div class="invTabs adminTabs">'+tab('overview','Visão geral')+tab('edit','Editar')+tab('map','Mapa')+tab('territorio','Território')+tab('lab','Laboratório')+(window.testServer?btn('Loja','adminLojaAbrir()',adminTab==='loja'?'invTab active':'invTab'):'')+tab('audit','Histórico')+'</div>'+
     '<div id="adminForm">'+body+'</div>' 
   ]
 }
@@ -183,6 +184,37 @@ function devCastleInfo(p){
   const i=previewCastles().findIndex(c=>same(c.p,p));if(i<0)return
   const c=previewCastles()[i],road=syncCastleRoads().find(f=>same(f.castle,p))
   show(()=>['Castelo de teste',portrait(castle(c.level),'loot')+'<p>Castelo nível '+c.level+' · '+p.join(' · ')+'</p><p>'+(road?'Rua conectada à rede do reino.':'Não há conexão disponível para este terreno.')+'</p><small>Este castelo é apenas um teste visual, sem jogador ou combate.</small>'+go('Área do desenvolvedor',"adminTab='map';ownerAccess()")+btn('Remover castelo','adminRemoveCastle('+i+');closeAll()')])
+}
+// ---------- território: limites, simulação e diagnóstico ----------
+// Simular nível, limites e névoa mudam só esta tela; as ordens (tutorial, cena, nível real) passam pelo motor e ficam no histórico.
+function adminTerritorio(p){
+  const d=p.territorio,eu=!p.id,passo=d.tutorial?.passo||'encerrado',faixa=(id,nome,v,max)=>'<label class="invLabel">'+nome+' · <b id="'+id+'V">'+Math.round(v*100)+'%</b></label><input id="'+id+'" type="range" min="0" max="'+max+'" value="'+Math.round(v*100)+'" oninput="adminNevoa(\''+id+'\',this.value)">'
+  return '<h3>Lotes por região</h3>'+d.regioes.map(r=>'<div class="row"><span>'+esc(r.nome)+'<small>'+(r.aberta?'Aberta':'Fechada · castelo '+r.castelo)+' · '+r.principais+' principais, '+r.produtivos+' produtivos</small></span><b>'+r.usados+' / '+(r.principais+r.produtivos)+'</b></div>').join('')+
+    '<h3>Diagnóstico de progressão</h3>'+(d.impedimentos.length?'<ul class="lj-regras">'+d.impedimentos.map(t=>'<li class="erro">'+esc(t)+'</li>').join('')+'</ul>':'<p>Nenhum impedimento até o castelo '+Math.min(MAX_LEVEL,Math.max(11,d.nivel+1))+'.</p>')+d.avisos.map(t=>'<small>'+esc(t)+'</small>').join('')+
+    '<small>Próxima obra: '+esc(d.proxima||'nenhuma')+' · tutorial: '+esc(passo)+(d.expansao?' · cena da região '+d.expansao+' pendente':'')+'</small>'+
+    (eu?'<h3>Ver na cidade</h3><div class="adminQuickGrid">'+[[0,'Real'],[1,'Nível 1'],[7,'Nível 7'],[8,'Nível 8'],[9,'Nível 9'],[10,'Nível 10']].map(([n,l])=>btn('<b>'+l+'</b>','adminSimula('+n+')','adminQuick'+(nevoaTeste.nivel===n?' active':''))).join('')+'</div>'+
+      btn(nevoaTeste.limites?'Ocultar limites e lotes':'Mostrar limites e lotes','adminLimites()')+
+      '<h3>Ensaiar expansão</h3><div class="adminQuickGrid">'+REGIOES.slice(1).map(r=>btn('<b>'+esc(r.nome)+'</b>','adminEnsaio('+r.id+')','adminQuick')).join('')+'</div>'+
+      '<h3>Névoa</h3>'+faixa('forca','Opacidade',nevoaTeste.forca,104)+faixa('ritmo','Velocidade',nevoaTeste.ritmo,400):'')+
+    '<h3>Conta de teste</h3>'+btn('Reiniciar o tutorial',"adminQuick('tutorial',0)")+d.regioes.filter(r=>r.id>1&&r.aberta).map(r=>btn('Repor a cena · '+esc(r.nome),"adminQuick('tutorial',"+r.id+')')).join('')+
+    btn('Mudar o nível do castelo',"adminOperation='building';adminTab='edit';render()")
+}
+function adminSimula(n){if(!gateway.adminAllowed())return ownerAccess();nevoaTeste.nivel=n;cityKey='';closeAll();if(world)switchMap(0);toast(n?'Névoa como no castelo '+n+', só nesta tela':'Névoa do seu castelo')}
+function adminLimites(){if(!gateway.adminAllowed())return ownerAccess();nevoaTeste.limites=!nevoaTeste.limites;if(nevoa)nevoa.el.style.opacity=nevoaTeste.limites?.35:'';closeAll();if(world)switchMap(0)}
+function adminNevoa(k,v){if(!gateway.adminAllowed())return;nevoaTeste[k]=Number(v)/100;$('#'+k+'V').textContent=v+'%'}
+function adminEnsaio(id){
+  if(!gateway.adminAllowed())return ownerAccess()
+  closeAll();if(world)switchMap(0);nevoaTeste.nivel=REGIOES[id-1].castelo-1;cityKey=''
+  setTimeout(()=>{if(!expansao&&!world&&!panel){expansaoCena(id,true);setTimeout(()=>nevoaTeste.nivel=0,1300)}},900)
+}
+// Contorno das regiões e número de cada lote, desenhados sobre a cidade.
+function limitesDesenha(){
+  const cor=['255,120,190','120,210,255','255,214,110']
+  g.save();g.lineWidth=2.5/Math.max(.5,z)
+  for(const [h,pts] of Object.values(CITY_PLAN.patamares)){g.strokeStyle='rgba('+cor[regiaoDaAltura(h)-1]+',.95)';traceShape(pts.map(([u,v])=>parcelPoint(u,v,h)));g.stroke()}
+  g.font='bold 15px sans-serif';g.textAlign='center';g.textBaseline='middle'
+  for(const l of CITY_LOTS){if(!onCamera(...lotCenter(l.id),60))continue;traceShape(lotShape(l.id));g.fillStyle='rgba('+cor[l.regiao-1]+',.22)';g.fill();g.stroke();const [x,y]=lotCenter(l.id);g.fillStyle='#000';g.fillText(l.id,x+1,y+1);g.fillStyle='#fff';g.fillText(l.id,x,y)}
+  g.restore()
 }
 // ---------- pedidos e livro da Loja Real (só no servidor) ----------
 let adminLoja=null,adminLivro=null

@@ -7,6 +7,7 @@ const inteiro = (env, nome, padrao, min, max) => {
   return n
 }
 const path = require('node:path')
+const VERSAO_DO_REINO = 82 // versionCode mais antigo que lê o mundo gravado hoje
 // O painel do Supabase entrega a linha com o usuário postgres e [YOUR-PASSWORD]. Com BANCO_SENHA, ela é colada como está:
 // o usuário vira o do servidor, que só alcança o jogo, e a senha entra à parte.
 function conexao(env) {
@@ -43,7 +44,9 @@ module.exports = function ler(env = process.env) {
     vagas: inteiro(env, 'VAGAS', gerenciado ? 30 : 60, 1, 587),
     // De onde uma página pode chamar este servidor: o aplicativo Android e o próprio endereço público.
     origens: new Set(['https://game.invalid', ...(publica ? [publica] : []), ...(env.ORIGENS || '').split(',').map((s) => s.trim()).filter(Boolean)]),
-    versaoMinima: inteiro(env, 'VERSAO_MINIMA', 0, 0, 1e6),
+    // A 82 é a primeira que conhece os lotes 49 a 56 e a cidade por territórios: abaixo dela o reino não abriria. A variável
+    // só pode subir esse piso.
+    versaoMinima: Math.max(VERSAO_DO_REINO, inteiro(env, 'VERSAO_MINIMA', 0, 0, 1e6)),
     servirJogo: env.SERVIR_JOGO === '1',
     // Teste de carga: só fora do ambiente oficial.
     folga: ambiente === 'teste' ? inteiro(env, 'LIMITE_VEZES', 1, 1, 1000) : 1,

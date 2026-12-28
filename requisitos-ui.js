@@ -22,7 +22,7 @@ const requisitosLista=req=>'<div class="rq-lista">'+req.map(requisitoLinha).join
 function planoCasteloNivel(n){
   const req=castleNeeds(n),d=levelCost(0,n),lotes=CITY_LOTS.filter(x=>x.nivel===n).length,vistos=new Set(names.map((_,i)=>i).filter(i=>UNLOCKS[i].nivel<n).map(typeOf)),novas=names.map((_,i)=>i).filter(i=>UNLOCKS[i].nivel===n&&!vistos.has(typeOf(i))&&vistos.add(typeOf(i)))
   const etapa=ETAPAS_CIDADE.find((e,k)=>k&&ETAPAS_CIDADE[k-1].ate+1===n)
-  const ganhos=[lotes&&lotes+(lotes>1?' lotes':' lote'),...novas.map(i=>names[i]),...marcosCastelo(n),etapa&&etapa.nome].filter(Boolean)
+  const ganhos=[n>1&&regiaoDoNivel(n)?.nome,lotes&&lotes+(lotes>1?' lotes':' lote'),...novas.map(i=>names[i]),...marcosCastelo(n),etapa&&etapa.nome].filter(Boolean)
   return '<div class="rq-nivel"><div class="rq-topo"><b>Nível '+n+'</b><small>'+secs(royalTime(s,'build',d.sec)*1000)+'</small></div><div class="rq-chips">'+req.map(([t,k])=>'<span class="'+(bestLevel(s,t)>=k?'ok':'')+'">'+esc(names[t])+' '+k+'</span>').join('')+'</div>'+
     '<small class="rq-custo">'+d.cost.map((v,k)=>v?compactNumber(v)+' '+goods[k].toLowerCase():'').filter(Boolean).join(' · ')+'</small>'+(ganhos.length?'<small class="rq-ganho">Libera: '+esc(ganhos.join(', '))+'</small>':'')+'</div>'
 }

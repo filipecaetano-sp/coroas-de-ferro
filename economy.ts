@@ -9,10 +9,12 @@ const TENDA=16, BASE_SLOTS=17
 // ---------- unidades múltiplas ----------
 // Cada unidade é um "lote" (slot) próprio; herda custo, tamanho e arte do tipo.
 // Máximo de fazendas/serrarias/hospitais/tendas = 10 (fonte). Nível de castelo de cada unidade: estimado.
+// Até o castelo 7 são sete unidades (duas fazendas, duas serrarias, duas tendas e um hospital), que é o que o recinto comporta;
+// as seguintes chegam junto com a primeira expansão, no 8.
 const UNIT_UNLOCKS={
-  5:[1,4,7,12,14,16,18,20,22,24], 1:[1,4,7,12,14,16,18,20,22,24],
+  5:[1,4,8,12,14,16,18,20,22,24], 1:[1,4,8,12,14,16,18,20,22,24],
   6:[10,14,18,21,24], 7:[15,18,21,24,27],
-  3:[2,6,9,12,15,17,19,21,23,25], 16:[1,3,6,9,12,14,16,18,20,22],
+  3:[2,8,9,12,15,17,19,21,23,25], 16:[1,3,8,9,12,14,16,18,20,22],
 }
 const PLURAL={1:'Serraria',3:'Hospital',5:'Fazenda',6:'Pedreira',7:'Mina de ferro',16:'Tenda militar'}
 const slotType=names.map((_,i)=>i), slotUnit=names.map(()=>1)

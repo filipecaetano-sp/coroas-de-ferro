@@ -1,5 +1,15 @@
 # Progresso do plano mestre
 
+## 0.77.0 · Territórios e novo tutorial · 28/12/2026 · versionCode 82
+
+- **Cidade em três territórios:** recinto do castelo (18 lotes, desde o 1), Terraços do Carvalho (mais 11, no 8) e Baixada dos Lagos (mais 27, no 10). São 56 lotes, oito novos no recinto. Tudo o que se libera até o 7 cabe nele.
+- **Névoa** pintada para este relevo, em camadas, presa ao cenário por CSS, com cadeados que dizem o castelo pedido e, ao toque, a próxima obra.
+- **Cena de expansão** nos castelos 8 e 10: câmera, dissipação, som próprio e fala. Pode ser pulada; vale uma vez por conta, em qualquer aparelho.
+- **Tutorial refeito:** passo novo do recinto e seis crônicas que conduzem até o castelo 10. Reconhece o que já foi feito, nunca pede compra e pode ser recolhido ou dispensado. Falas próprias em mais sete castelos, até o 38.
+- **Servidor:** território, cena e migração valem no motor, igual para todos. Aplicativo anterior à 82 recebe "atualize".
+- **Aba Território** no modo de desenvolvimento: lotes, diagnóstico de impedimentos, simulação de nível, limites, ensaio da cena, névoa e reinício do tutorial.
+- [Testes, capturas e limites](TESTES_0.77.0.md)
+
 ## 0.76.2 · Multiplayer estável · 28/12/2026 · versionCode 81
 
 - **Escolha do reino sem efeito, causa corrigida.** A casca Android barrava toda navegação da página, e o WebView trata `location.reload()` como navegação: a recarga era cancelada sem erro. O mesmo valia para trocar de campanha, sair da conta e tentar de novo. Só recomeçar o processo resolvia, por isso limpar os dados "funcionava". Agora a casca libera a própria página, o jogo pede a reabertura ao aplicativo e um vigia de 12 s avisa se nada acontecer.

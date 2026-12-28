@@ -1,4 +1,16 @@
-# Balanceamento e escala (regras 2026-12-30.5)
+# Balanceamento e escala (regras 2027-01-05.1)
+
+## 0.77.0 · Territórios
+
+Custos, tempos e produção não mudaram. Mudaram o castelo de quatro unidades repetidas (ver REGRAS_DO_JOGO), os prêmios das crônicas (seis, com aceleradores e recursos crescentes) e os pontos de VIP delas (20 a 55; tutorial, crônicas e primeira semana juntos continuam abaixo do VIP 2).
+
+Dia de chegada ao castelo na simulação de 14 dias (`ferramentas/progressao.js`), antes e depois:
+
+| Perfil | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|
+| Casual | 1,07 → 1,07 | 2,07 → 2,07 | 2,42 → 2,16 | 2,78 → 2,54 | 6,07 → 6,07 |
+| Ativo | 0,31 → 0,31 | 0,49 → 0,40 | 0,85 → 0,49 | 1,13 → 1,12 | 1,40 → 1,48 |
+| Intensivo | 0,15 → 0,15 | 0,16 → 0,16 | 0,29 → 0,29 | 0,52 → 0,46 | 0,94 → 0,86 |
 
 ## 0.75.0 · Estoque, gastos e recuperação
 

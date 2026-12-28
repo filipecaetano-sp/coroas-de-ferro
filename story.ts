@@ -1,18 +1,20 @@
 // Narrativa "A Coroa de Ferro": abertura, livro do reinado (os seis capítulos do tutorial) e crônicas. Só dados e regras, sem tela.
+// O ensino tem duas partes. Os passos (I a VI) cabem na primeira sessão e só usam o recinto do castelo. As crônicas (VII a XII) seguem o
+// crescimento real: hospital e celeiro, muro, exército, Academia, primeira expansão e cidade inteira, um ensinamento por vez (storyLicao).
 // Uma única voz conta tudo: Sir Aldric. O avanço vem do estado real da partida; s.story guarda apenas o que o estado
 // não conta (cenas vistas, passos já cumpridos e prêmios recebidos). Rivais não têm s.story e não participam.
 // Os números dos prêmios ficam em RULES.historia. Textos usam o tratamento do jogador: {meu senhor|minha senhora}.
 const storyObra=(i:number,n:number)=>(s:any)=>Math.min(n,s.levels[i])
 const storyCastelo=(n:number,texto='Castelo no nível '+n)=>({texto,alvo:n,lote:0,valor:storyObra(0,n)})
 const storyPremio=(i:number)=>({recursos:RULES.historia.capitulos[i].recursos,acelerador:RULES.historia.capitulos[i].acelerador})
-const STORY_VERSAO=2
+const STORY_VERSAO=3
 const STORY={
   conselheiro:{id:'aldric',nome:'Sir Aldric',cargo:'Conselheiro da Coroa',rostos:['neutra','satisfeita','preocupada','determinada','solene','comemorativa']},
   // Abertura curta, falada sobre a cidade. Dura poucos segundos e pode ser pulada no primeiro toque.
   abertura:[
     {rosto:'solene',plano:'vale',texto:'Durante anos, estas muralhas protegeram nosso povo.'},
-    {rosto:'preocupada',plano:'muro',texto:'Mas nenhuma fortaleza permanece de pé sem trabalhadores, alimento e soldados.'},
-    {rosto:'determinada',plano:'castelo',texto:'Hoje começa o seu reinado, {meu senhor|minha senhora}. {reino} espera por {nome}.'},
+    {rosto:'preocupada',plano:'muro',texto:'Quando o último senhor partiu, a névoa subiu dos lagos e engoliu metade da cidade.'},
+    {rosto:'determinada',plano:'castelo',texto:'Resta este recinto, e resta {o senhor|a senhora}. {reino} espera por {nome}.'},
   ],
   cerimonia:{rosto:'comemorativa',texto:'Quando chegamos aqui havia cinza e silêncio. Hoje há pão, muro e guarda. {Meu senhor|Minha senhora}, o vale já sabe de quem é esta casa.'},
   // Saudação na volta: conforme o que houve e o tempo longe. Dentro de cada grupo, muda de um dia para o outro.
@@ -40,7 +42,8 @@ const STORY={
   passos:[
     {id:'identidade',cap:'identidade',tipo:'registro',req:[],evento:'perfil',objetivo:'Apresente-se ao reino',rosto:'solene',texto:'Diga-me o seu nome, para que eu o anuncie nas muralhas.'},
     {id:'castelo',cap:'trono',tipo:'ver',req:['identidade'],evento:'visto',alvo:'lote:0',objetivo:'Toque no castelo',rosto:'neutra',texto:'Este castelo é o que nos restou, {meu senhor|minha senhora}. É por ele que vamos recomeçar. Toque nele.'},
-    {id:'serraria',cap:'reconstrucao',tipo:'construir',lote:1,req:['castelo'],evento:'obra',objetivo:'Construa a serraria',rosto:'determinada',
+    {id:'recinto',cap:'trono',tipo:'ver',req:['castelo'],evento:'visto',alvo:'regiao:2',objetivo:'Conheça o recinto',rosto:'preocupada',texto:'A névoa cobre o resto da cidade. Aqui dentro cabe o que precisamos agora; ela recua quando o castelo chegar ao nível '+RULES.territorio.regioes[1].castelo+'.'},
+    {id:'serraria',cap:'reconstrucao',tipo:'construir',lote:1,req:['recinto'],evento:'obra',objetivo:'Construa a serraria',rosto:'determinada',
       texto:'Sem madeira não há telhado, ponte nem lança. Comece pela serraria.'},
     {id:'madeira',cap:'reconstrucao',tipo:'coletar',lote:1,recurso:0,req:['serraria'],evento:'coleta',objetivo:'Recolha a madeira',rosto:'satisfeita',
       texto:'As primeiras toras estão cortadas. Recolha-as antes que a chuva as apodreça.'},
@@ -51,7 +54,7 @@ const STORY={
     {id:'tenda',cap:'defesa',tipo:'construir',lote:16,req:['missoes'],evento:'obra',objetivo:'Construa a tenda militar',rosto:'determinada',
       texto:'Há gente disposta a lutar por nós, dormindo no barro. Dê-lhes uma tenda.'},
     {id:'muralha',cap:'defesa',tipo:'construir',lote:12,req:['tenda'],evento:'obra',objetivo:'Construa a muralha',rosto:'preocupada',
-      texto:'Vi pegadas de batedores orcs perto do rio. Quero um muro antes da próxima lua.'},
+      texto:'Há pegadas de batedores orcs na beira da névoa. Quero um muro antes da próxima lua.'},
     {id:'nivel2',cap:'defesa',tipo:'melhorar',lote:0,nivel:2,req:['muralha'],evento:'obra',objetivo:'Castelo no nível 2',rosto:'determinada',
       texto:'Nada no reino cresce além do castelo. Amplie-o e poderemos erguer um quartel.'},
     {id:'quartel',cap:'defesa',tipo:'construir',lote:2,req:['nivel2'],evento:'obra',objetivo:'Construa o quartel',rosto:'neutra',
@@ -65,11 +68,19 @@ const STORY={
     {id:'cerimonia',cap:'reinado',tipo:'cerimonia',req:['acampamento'],evento:'premio',objetivo:'Receba a homenagem do reino',rosto:'comemorativa',
       texto:'O povo está no pátio, {meu senhor|minha senhora}. Eles vieram ver quem reergueu esta casa.'},
   ],
+  // Falas das expansões, por região aberta (RULES.territorio). A cena toca uma vez e pode ser pulada; `depois` fica no histórico dele.
+  expansoes:{
+    2:{rosto:'comemorativa',titulo:'Os Terraços do Carvalho',texto:'Veja, {meu senhor|minha senhora}: a névoa solta os terraços! O velho carvalho ainda está de pé, e há terra boa à volta dele.',
+      depois:'Os Terraços do Carvalho são nossos outra vez. Mais fazendas, mais leitos e a Embaixada já têm onde ficar.'},
+    3:{rosto:'solene',titulo:'A Baixada dos Lagos',texto:'Onze invernos esperei por esta manhã. Dos lagos ao portão, {meu senhor|minha senhora}, a cidade inteira volta a ver o sol.',
+      depois:'Da escadaria ao portão não resta um palmo de névoa. Agora o limite desta cidade é o que o senhor dela decidir erguer.'},
+  } as Record<number,any>,
   // Frases por situação, usadas quando o passo ainda não pode avançar como está escrito.
   apoio:{
     gratis:{rosto:'satisfeita',texto:'Falta pouco nesta obra. Toque no medalhão GRÁTIS e os pedreiros terminam agora, sem custo.',objetivo:'Conclua a obra sem custo'},
     obra:{rosto:'neutra',texto:'Os pedreiros já trabalham. Aguarde ou use uma aceleração.',objetivo:'Obra em andamento'},
     fila:{rosto:'neutra',texto:'Os pedreiros ainda estão em outra obra. Assim que terminarem, seguimos.',objetivo:'Aguarde a obra atual'},
+    estudo:{rosto:'satisfeita',texto:'Os estudiosos já trabalham. O saber vem com o tempo, ou com uma aceleração.',objetivo:'Estudo em andamento'},
     treino:{rosto:'satisfeita',texto:'Os recrutas já estão no pátio. Aguarde o fim do treino ou use uma aceleração.',objetivo:'Treino em andamento'},
     recolher:{rosto:'neutra',texto:'Falta {recurso} para o próximo passo, e há produção pronta. Recolha.',objetivo:'Recolha {recurso}'},
     missao:{rosto:'satisfeita',texto:'Falta {recurso}, mas há recompensas da jornada à sua espera.',objetivo:'Receba as recompensas'},
@@ -81,10 +92,15 @@ const STORY={
     indo:{rosto:'neutra',texto:'A coluna está na estrada. Acompanhe pelo mapa; ela volta sozinha.',objetivo:'Acompanhe a marcha'},
     coletando:{rosto:'satisfeita',texto:'Chegaram e já cortam madeira. O ponto é nosso enquanto ficarem, mas outro senhor pode atacá-lo. Se quiser, chame-os de volta antes.',objetivo:'Acompanhe a coleta'},
     voltando:{rosto:'satisfeita',texto:'Os nossos estão voltando com o que conseguiram carregar.',objetivo:'Aguarde o retorno'},
+    colher:{rosto:'determinada',texto:'Falta {recurso}, e o reino tem de sobra. Mande uma coluna colher enquanto a cidade produz.',objetivo:'Colha {recurso} no mapa'},
+    produzir:{rosto:'neutra',texto:'Falta {recurso} toda semana. Vamos à raiz: melhore {obra} e a conta passa a fechar.',objetivo:'Melhore {obra}'},
+    antes:{rosto:'neutra',texto:'Para chegar lá, primeiro precisamos disto: {obra}.',objetivo:'{obra}'},
     livre:{rosto:'neutra',texto:'Seguimos quando quiser. Eu guardo o lugar onde paramos.',objetivo:'Continue quando quiser'},
   } as Record<string,any>,
   // Tutoriais contextuais: um por vez, só quando a mecânica já existe para o jogador. ajuda = tema da Central de ajuda.
   dicas:[
+    {id:'dica_expansao',rosto:'solene',texto:'A névoa dos terraços está mais rala. No castelo '+RULES.territorio.regioes[1].castelo+' ela recua, e teremos lugar para mais fazendas, tendas e leitos.',alvo:'lote:0',acao:'Ver castelo',ajuda:'territorio'},
+    {id:'dica_recinto',rosto:'neutra',texto:'O recinto está cheio, e isso é bom sinal. Até a névoa recuar, crescemos para cima: melhore o que já está de pé.',alvo:'lote:0',acao:'Ver castelo',ajuda:'territorio'},
     {id:'dica_identidade',rosto:'solene',texto:'O reino cresce e ainda não sei como anunciar o seu nome. Quer escolher nome, rosto e brasão?',alvo:'perfil',acao:'Escolher',ajuda:'identidade'},
     {id:'dica_correio',rosto:'satisfeita',texto:'Chegaram cartas com presentes. O que vier por elas só é seu depois de receber.',alvo:'correio',acao:'Abrir correio',ajuda:'inventario'},
     {id:'dica_cronica',rosto:'comemorativa',texto:'Mais um capítulo do seu reinado está completo. Há prêmio à sua espera.',alvo:'cronica',acao:'Ver capítulo',ajuda:'missoes'},
@@ -107,44 +123,58 @@ const STORY={
     {id:'dica_forja',rosto:'satisfeita',texto:'A Ferraria já aceita encomendas. Peças de equipamento valem para todas as suas tropas.',alvo:'forja',acao:'Ver ferraria',ajuda:'tropas'},
     {id:'dica_escudo',rosto:'neutra',texto:'O Escudo da Paz impede saques à cidade. Atacar outro senhor o desfaz na hora.',alvo:'escudo',acao:'Ver proteção',ajuda:'protecao'},
   ],
+  // Crônicas: cada objetivo ensina uma coisa e traz a fala que o explica. `lote`: construção; `tipo`: treinar, estudar, marcha, caca, terraco.
   capitulos:[
-    {id:'cap1',titulo:'VII. Fumaça nas chaminés',castelo:1,
-      abertura:{rosto:'neutra',texto:'Todo reino começa com um teto, um campo e um muro. O nosso não será diferente.'},
+    {id:'cap1',arte:7,titulo:'VII. Leitos e celeiros',castelo:2,
+      abertura:{rosto:'neutra',texto:'Vencemos uma escaramuça, não o inverno. Primeiro cuidemos de quem caiu e do que colhemos.'},
       conclusao:{rosto:'satisfeita',texto:'Contei doze chaminés acesas esta noite. As famílias estão voltando.'},
-      objetivos:[storyCastelo(2),
-        {texto:'Serraria construída',alvo:1,lote:1,valor:storyObra(1,1)},
-        {texto:'Fazenda construída',alvo:1,lote:5,valor:storyObra(5,1)},
-        {texto:'Muralha erguida',alvo:1,lote:12,valor:storyObra(12,1)}],
+      objetivos:[
+        {texto:'Hospital construído',alvo:1,lote:3,valor:storyObra(3,1),rosto:'preocupada',fala:'Quem cai em combate vai para o leito e volta a lutar. Sem leito, não volta. Erga o hospital.'},
+        {texto:'Armazém construído',alvo:1,lote:4,valor:storyObra(4,1),rosto:'neutra',fala:'Celeiro aberto alimenta saqueador. O armazém guarda mais e esconde uma parte.'},
+        {...storyCastelo(3),rosto:'determinada',fala:'Para ampliar o castelo, uma obra puxa a outra. Eu aponto qual vem primeiro.'}],
       premio:storyPremio(0)},
-    {id:'cap2',titulo:'VIII. Pedra sobre pedra',castelo:2,
+    {id:'cap2',arte:8,titulo:'VIII. Pedra sobre pedra',castelo:3,
       abertura:{rosto:'preocupada',texto:'Os tambores soam mais perto à noite. Muro alto não assusta orc, mas deixa criança dormir.'},
       conclusao:{rosto:'satisfeita',texto:'Encostei a mão no muro novo. Ele não treme. Nós também não.'},
-      objetivos:[storyCastelo(4),
-        {texto:'Muralha no nível 3',alvo:3,lote:12,valor:storyObra(12,3)},
-        {texto:'Hospital construído',alvo:1,lote:3,valor:storyObra(3,1)}],
+      objetivos:[
+        {texto:'Campo de arqueiros construído',alvo:1,lote:9,valor:storyObra(9,1),rosto:'determinada',fala:'Escudo segura, flecha decide. Um campo de arqueiros completa a nossa linha.'},
+        {texto:'Muralha no nível 3',alvo:3,lote:12,valor:storyObra(12,3),rosto:'preocupada',fala:'O muro cresce junto com o castelo, ou o castelo vira alvo.'},
+        {...storyCastelo(4),rosto:'neutra',fala:'No quarto nível cabem mais uma fazenda e mais uma serraria. É disso que o povo precisa.'}],
       premio:storyPremio(1)},
-    {id:'cap3',titulo:'IX. Estandartes no pátio',castelo:4,
+    {id:'cap3',arte:9,titulo:'IX. Estandartes no pátio',castelo:4,
       abertura:{rosto:'determinada',texto:'Muros não detêm ninguém para sempre. Dê-me gente treinada e eu lhe dou um exército.'},
       conclusao:{rosto:'comemorativa',texto:'Hoje passei a tropa em revista. Ninguém baixou os olhos.'},
-      objetivos:[storyCastelo(5),
-        {texto:'Quartel no nível 4',alvo:4,lote:2,valor:storyObra(2,4)},
-        {texto:'Campo de arqueiros construído',alvo:1,lote:9,valor:storyObra(9,1)},
-        {texto:'Soldados de infantaria treinados',alvo:100,lote:2,valor:(s:any)=>s.trained}],
+      objetivos:[
+        {texto:'Duas fazendas na cidade',alvo:2,lote:17,valor:(s:any)=>Math.min(2,unitCount(s,5)),rosto:'neutra',fala:'Mais bocas pedem mais campo. A segunda fazenda vale por muitos níveis da primeira.'},
+        {texto:'Soldados de infantaria treinados',alvo:60,tipo:'treinar',lote:2,valor:(s:any)=>s.trained,rosto:'determinada',fala:'Mantenha o quartel ocupado enquanto os pedreiros trabalham. Uma fila não atrapalha a outra.'},
+        {texto:'Criaturas vencidas',alvo:1,tipo:'caca',valor:(s:any)=>cacaTotal(s),rosto:'preocupada',fala:'Lobos rondam a estrada. Comece pelos fracos: a tela mostra a dificuldade antes de a tropa sair.'},
+        {...storyCastelo(5),rosto:'determinada',fala:'No quinto nível a Academia reabre. Falta pouco, {meu senhor|minha senhora}.'}],
       premio:storyPremio(2)},
-    {id:'cap4',titulo:'X. A estrada além do portão',castelo:5,
-      abertura:{rosto:'neutra',texto:'Os outros senhores do vale já ouviram falar de {reino}. Melhor que nos vejam na estrada do que atrás da porta.'},
-      conclusao:{rosto:'satisfeita',texto:'Nossas colunas foram longe e voltaram. Isso, no vale, vale mais que ameaça.'},
-      objetivos:[storyCastelo(6),
-        {texto:'Acampamento próximo vencido',alvo:1,valor:(s:any)=>+!!s.won},
-        {texto:'Marchas enviadas',alvo:5,valor:(s:any)=>s.region.dispatches}],
+    {id:'cap4',arte:12,titulo:'X. A luz da Academia',castelo:5,
+      abertura:{rosto:'neutra',texto:'Achei os livros antigos secos e inteiros. Só falta quem os abra.'},
+      conclusao:{rosto:'satisfeita',texto:'Há luz na Academia até tarde. Reino que estuda não depende da sorte.'},
+      objetivos:[
+        {texto:'Academia construída',alvo:1,lote:8,valor:storyObra(8,1),rosto:'solene',fala:'Muro se ergue uma vez; saber rende todo dia. Reabra a Academia.'},
+        {texto:'Primeiro estudo concluído',alvo:1,tipo:'estudar',lote:8,valor:(s:any)=>sum(s.tech),rosto:'neutra',fala:'Um estudo por vez, e cada um vale para sempre. Comece pelo que alivia o que mais falta.'},
+        {texto:'Marchas enviadas',alvo:5,tipo:'marcha',valor:(s:any)=>s.region.dispatches,rosto:'neutra',fala:'O que falta no armazém sobra no mapa. Mande colunas a colher enquanto a obra anda.'},
+        {...storyCastelo(6),rosto:'determinada',fala:'Com o muro no quinto nível, o castelo sobe outra vez.'}],
       premio:storyPremio(3)},
-    {id:'cap5',titulo:'XI. Os fragmentos da Coroa',castelo:6,
-      abertura:{rosto:'solene',texto:'As grandes casas voltaram os olhos para cá. Cada uma guarda um pedaço da Coroa e teme quem possa reuni-los.'},
-      conclusao:{rosto:'comemorativa',texto:'A Coroa ainda não tem dono. Mas hoje, no vale, já se diz o seu nome sem baixar a voz.'},
-      objetivos:[storyCastelo(8),
-        {texto:'Embaixada construída',alvo:1,lote:14,valor:storyObra(14,1)},
-        {texto:'Soldados de infantaria treinados',alvo:500,lote:2,valor:(s:any)=>s.trained}],
+    {id:'cap5',arte:10,titulo:'XI. A névoa recua',castelo:6,
+      abertura:{rosto:'solene',texto:'Desci até a beira da névoa. Ela já não sobe o degrau. Mais dois níveis, e os terraços voltam.'},
+      conclusao:{rosto:'comemorativa',texto:'Pisei nos terraços pela primeira vez em onze invernos. O carvalho me reconheceu.'},
+      objetivos:[
+        {...storyCastelo(7),rosto:'determinada',fala:'O recinto está quase cheio. Agora crescemos para cima: Academia, campos e castelo.'},
+        {texto:'Hospital no nível 4',alvo:4,lote:3,valor:storyObra(3,4),rosto:'preocupada',fala:'Quem vai entrar na névoa quer saber se há leito na volta. Amplie o hospital e a tenda.'},
+        {...storyCastelo(RULES.territorio.regioes[1].castelo),rosto:'solene',fala:'Falta um degrau. Muralha firme, leitos prontos, e a névoa solta os terraços.'}],
       premio:storyPremio(4)},
+    {id:'cap6',arte:11,titulo:'XII. A cidade inteira',castelo:RULES.territorio.regioes[1].castelo,
+      abertura:{rosto:'determinada',texto:'Os terraços são nossos. Falta a baixada, com os lagos e o velho portão.'},
+      conclusao:{rosto:'comemorativa',texto:'A Coroa ainda não tem dono. Mas hoje, no vale, já se diz o seu nome sem baixar a voz.'},
+      objetivos:[
+        {texto:'Construções nos Terraços do Carvalho',alvo:2,tipo:'terraco',valor:(s:any)=>(s.layout||[]).filter((p:any)=>cityLot(p)?.regiao===2).length,rosto:'satisfeita',fala:'Terreno vazio não rende. Erga duas obras nos terraços: fazenda, tenda ou o que mais lhe falta.'},
+        {texto:'Embaixada construída',alvo:1,lote:14,valor:storyObra(14,1),rosto:'neutra',fala:'Outros senhores vão querer conversar, e nem todos com espada. Dê-lhes uma embaixada.'},
+        {...storyCastelo(RULES.territorio.regioes[2].castelo),rosto:'solene',fala:'Dois níveis, {meu senhor|minha senhora}, e a cidade inteira volta a ver o sol.'}],
+      premio:storyPremio(5)},
   ],
 }
 const STORY_ESTADOS=['ativo','pulado','concluido']
@@ -155,6 +185,7 @@ const storyJogou=(s:any)=>s.reward>0||s.trained>0||s.id>0||s.jobs.length>0||s.le
 const STORY_FEITO:Record<string,(s:any)=>any>={
   identidade:s=>s.perfil?.registrado,
   castelo:s=>s.levels[1]>0||s.jobs.length>0,
+  recinto:s=>s.levels[1]>0||s.jobs.length>0,
   serraria:s=>s.levels[1]>0,
   madeira:s=>s.taken||s.levels[0]>=2,
   fazenda:s=>s.levels[5]>0,
@@ -169,6 +200,8 @@ const STORY_FEITO:Record<string,(s:any)=>any>={
 }
 const storyPrecisaAcelerar=(s:any)=>s.jobs.find((j:any)=>['build','tech','train'].includes(j.kind)&&j.end-s.t>vipGratis(s)*1000&&j.end-s.t>600000)
 const STORY_DICA:Record<string,(s:any)=>any>={
+  dica_expansao:s=>s.levels[0]===RULES.territorio.regioes[1].castelo-1,
+  dica_recinto:s=>s.levels[0]>=4&&s.levels[0]<RULES.territorio.regioes[1].castelo&&!!s.layout&&!lotesLivres(s,'produtivo'),
   dica_identidade:s=>s.perfil&&!s.perfil.registrado&&s.perfil.convite,
   dica_correio:s=>(s.post||[]).some(postPendente),
   dica_cronica:s=>storyCronicaPronta(s),
@@ -191,10 +224,14 @@ const STORY_DICA:Record<string,(s:any)=>any>={
   dica_forja:s=>s.levels[FERRARIA]>0,
   dica_escudo:s=>itemCount(s,'shield24')+itemCount(s,'shield8')+itemCount(s,'shield1')>0,
 }
-function storyNew(){return {versao:STORY_VERSAO,prologo:false,tutorial:'ativo',feitos:[] as string[],premio:false,capitulos:[] as string[]}}
+function storyNew(){return {versao:STORY_VERSAO,prologo:false,tutorial:'ativo',feitos:[] as string[],premio:false,capitulos:[] as string[],regioes:[] as number[]}}
+// Regiões que já estavam abertas quando a partida chegou a esta versão: a cena da expansão não se repete para elas.
+const storyRegioes=(s:any):number[]=>REGIOES.filter((r:any)=>r.id>1&&regiaoAberta(r.id,s.levels[0])).map((r:any)=>r.id)
+// Expansão conquistada cuja cena ainda não foi vista. Fica gravada na partida (e no servidor): uma vez por região, em qualquer aparelho.
+const storyExpansao=(s:any)=>s.story?storyRegioes(s).find(id=>!(s.story.regioes||[]).includes(id))||0:0
 // Partida sem s.story: quem já jogou (ou está na campanha clássica) não é obrigado a nada.
 function storyFrom(s:any){
-  return !s.pioneer||storyJogou(s)?{...storyNew(),prologo:true,tutorial:'pulado',premio:true}:storyNew()
+  return !s.pioneer||storyJogou(s)?{...storyNew(),prologo:true,tutorial:'pulado',premio:true,regioes:storyRegioes(s)}:storyNew()
 }
 // Save de 0.61 e 0.62: o roteiro mudou, o progresso não volta. Quem já tinha cumprido tudo o que se pedia continua
 // com o prêmio à disposição, sem ganhar tarefa nova; quem estava no meio segue do primeiro passo que falta.
@@ -204,13 +241,19 @@ function storyMigrate(s:any){
   if(!x||x.versao===STORY_VERSAO)return
   if(!Array.isArray(x.feitos))return
   const marca=(id:string)=>{if(!x.feitos.includes(id))x.feitos.push(id)}
-  if(STORY_ANTIGOS.every(id=>x.feitos.includes(id)))marca('acampamento')
-  if(x.prologo||x.feitos.length||storyJogou(s)){marca('identidade');x.prologo=true}
+  if(x.versao===undefined){
+    if(STORY_ANTIGOS.every(id=>x.feitos.includes(id)))marca('acampamento')
+    if(x.prologo||x.feitos.length||storyJogou(s)){marca('identidade');x.prologo=true}
+  }
+  // 0.77: o recinto e a névoa entraram no roteiro. Quem já passou do castelo não volta; expansões já conquistadas não refazem a cena.
+  if(x.feitos.includes('castelo'))marca('recinto')
+  x.regioes=storyRegioes(s)
   x.versao=STORY_VERSAO
 }
 function validStory(x:any){
   const textos=(a:any)=>Array.isArray(a)&&a.every(v=>typeof v==='string')&&new Set(a).size===a.length
   return !!x&&x.versao===STORY_VERSAO&&typeof x.prologo==='boolean'&&STORY_ESTADOS.includes(x.tutorial)&&typeof x.premio==='boolean'&&textos(x.feitos)&&textos(x.capitulos)&&
+    Array.isArray(x.regioes)&&new Set(x.regioes).size===x.regioes.length&&Array.from(x.regioes).every((n:any)=>Number.isInteger(n)&&n>1&&n<=REGIOES.length)&&(x.semGuia===undefined||typeof x.semGuia==='boolean')&&
     (x.pacote===undefined||typeof x.pacote==='boolean')&&(x.semDicas===undefined||typeof x.semDicas==='boolean')&&(x.soEssencial===undefined||typeof x.soEssencial==='boolean')&&
     (x.conselhos===undefined||validConselhos(x.conselhos))&&(x.marcos===undefined||validConselhoMarcos(x.marcos))&&(x.historico===undefined||validHistorico(x.historico))
 }
@@ -239,7 +282,7 @@ function storyApoio(s:any,custo:number[]):any{
   const recurso=STORY_RECURSOS[k],dado=(chave:string,alvo:string,extra:any={})=>({estado:'falta',chave,alvo,recurso,falta,...extra})
   if(collectable(s,k)>=Math.min(falta[k],20)&&collectable(s,k)>0)return dado('recolher','recolher:'+k)
   if(storyMissoes(s))return dado('missao','missao')
-  if(['wood','food','stone','iron'].some((n,i)=>i===k&&itemCatalog.some((d:any)=>d.id.startsWith(n)&&itemCount(s,d.id)>0))||itemCount(s,'supplies')>0&&k<3)return dado('mochila','mochila')
+  if(['wood','food','stone','iron'].some((n,i)=>i===k&&itemCatalog.reduce((v:number,d:any)=>v+(d.id.startsWith(n)?d.amount*itemCount(s,d.id):0),0)>=Math.max(1,falta[i]*.05))||itemCount(s,'supplies')>0&&k<3)return dado('mochila','mochila')
   const volta=storyMarchas(s).find((j:any)=>j.kind==='back'&&j.loot?.[k]>0)
   if(volta)return dado('volta','fila:'+volta.id,{fim:volta.end})
   if(s.t>=s.aid&&sum(aidPlan(s))>0)return dado('socorro','socorro')
@@ -247,13 +290,14 @@ function storyApoio(s:any,custo:number[]):any{
   return dado('espera',['lote:1','lote:5','lote:6','lote:7'][k],hora>0?{fim:s.t+Math.ceil((falta[k]-collectable(s,k))/hora*3600000)}:{bloqueio:'sem produção de '+recurso})
 }
 // Bosque seguro para a primeira marcha: o do início, se ainda estiver livre e perto; senão, o depósito livre mais próximo.
-function storyColeta(s:any){
-  const livre=(p:any)=>inRealm(p)&&!(s.used[String(p)]>s.t)&&tile(p).k>=0&&tile(p).k<4&&nodeStock(s,p,s.t)>=50&&!pontoOcupado(s,p)
+// Com `k`, só depósitos daquele recurso (null se não houver nenhum ao alcance).
+function storyColeta(s:any,k=-1){
+  const livre=(p:any)=>inRealm(p)&&!(s.used[String(p)]>s.t)&&(k<0?tile(p).k>=0&&tile(p).k<4:tile(p).k===k)&&nodeStock(s,p,s.t)>=50&&!pontoOcupado(s,p)
   const perto=(p:any)=>Math.hypot(p[0]-s.base[0],p[1]-s.base[1])
-  if(livre(starterWood)&&perto(starterWood)<=12)return starterWood.slice()
+  if(k<1&&livre(starterWood)&&perto(starterWood)<=12)return starterWood.slice()
   let melhor:any=null
   for(let dx=-12;dx<=12;dx++)for(let dy=-12;dy<=12;dy++){const p=[s.base[0]+dx,s.base[1]+dy];if(livre(p)&&(!melhor||perto(p)<perto(melhor)))melhor=p}
-  return melhor||starterWood.slice()
+  return melhor||(k<0?starterWood.slice():null)
 }
 function storyPassoEstado(s:any,p:any):any{
   if(p.tipo==='registro')return {estado:'pronto',alvo:'registro'}
@@ -293,6 +337,70 @@ function storySituacao(s:any){
     estado:e.estado,chave:e.chave||'',alvo:e.alvo,fim:e.fim,falta:e.falta,bloqueio:e.bloqueio,
     rosto:apoio?.rosto||p.rosto,texto:troca(apoio?.texto||p.texto),objetivo:troca(apoio?.objetivo||p.objetivo),meta:p.objetivo}
 }
+// ---------- crônicas guiadas (depois da cerimônia) ----------
+// O primeiro objetivo aberto da crônica em curso, com a obra que falta de fato: se a construção pedida depende de outra, aponta a outra.
+// Nunca pede compra: tudo o que indica sai de produção, coleta, missões e tempo.
+function storyLicaoEstado(s:any,o:any):any{
+  const passo=(p:any)=>storyPassoEstado(s,p)
+  if(o.tipo==='treinar'){
+    if(!s.levels[2])return storyObraRumo(s,2,1)
+    const n=Math.max(1,Math.min(o.alvo-s.trained,trainingLimit(s,0),20))
+    return armySpace(s)<n?storyObraRumo(s,0,s.levels[0]+1):{...passo({tipo:'treinar',minimo:s.trained+n})}
+  }
+  if(o.tipo==='estudar'){
+    if(!s.levels[8])return storyObraRumo(s,8,1)
+    const j=s.jobs.find((j:any)=>j.kind==='tech');if(j)return {estado:'andamento',chave:'estudo',alvo:'fila:'+j.id,fim:j.end}
+    const k=research.map((_:any,k:number)=>k).filter((k:number)=>s.tech[k]<researchLimit(s,k)&&!researchMissing(s,k).length).sort((a:number,b:number)=>sum(techPlan(s,a).cost)-sum(techPlan(s,b).cost))[0]
+    return k===undefined?storyObraRumo(s,8,s.levels[8]+1):storyApoio(s,techPlan(s,k).cost)||{estado:'pronto',alvo:'pesquisa'}
+  }
+  if(o.tipo==='caca'){
+    const m=conselhoCaca(s);if(m)return {estado:'pronto',alvo:'caca:'+m.p}
+    const minha=storyMarchas(s)[0];if(minha)return {estado:'andamento',chave:minha.kind==='back'?'voltando':minha.kind==='hold'?'coletando':'indo',alvo:'fila:'+minha.id,fim:minha.end}
+    return sum(s.army)<40&&s.levels[2]?passo({tipo:'treinar',minimo:s.trained+Math.max(1,Math.min(40-sum(s.army),trainingLimit(s,0)))}):{estado:'pronto',alvo:'busca'}
+  }
+  if(o.tipo==='marcha')return passo({tipo:'marcha',acao:'gather',minimo:10})
+  if(o.tipo==='terraco'){
+    // Uma obra nova que caiba agora; sem nenhuma, basta mudar para lá o que estiver no recinto.
+    const i=[17,18,1,26,27,16,52,53,3,43,14,POCO].find(i=>!parcelActive(s,i)&&!castleLock(s,i)&&!plan(s,i).req.length&&cityLot(suggestParcel(s,i))?.regiao===2)
+    return i===undefined?{estado:'pronto',alvo:'construir'}:storyObraRumo(s,i,1)
+  }
+  return storyRende(s,storyObraRumo(s,o.lote,o.alvo))
+}
+// Espera longa por recurso não é passo vazio: enquanto a cidade produz, o guia manda colher no mapa ou melhorar quem produz.
+function storyRende(s:any,e:any){
+  if(e.chave!=='espera'||e.fim<s.t+1800000)return e
+  const k=e.falta.findIndex((v:number)=>v>0),tropa=Math.min(sum(s.army),marchSize(s))
+  if(tropa>=10&&!storyMarchas(s).length){const p=storyColeta(s,k);if(p)return {...e,chave:'colher',alvo:'marcha:'+p,fim:undefined,acao:'gather'}}
+  if(s.jobs.filter((j:any)=>j.kind==='build').length<buildLimit(s)){
+    const i=slotsOf([1,5,6,7][k]).filter((i:number)=>s.levels[i]&&s.levels[i]<s.levels[0]).sort((a:number,b:number)=>s.levels[a]-s.levels[b])[0]
+    if(i!==undefined){const p=plan(s,i);if(!p.req.length&&p.cost.every((v:number,q:number)=>v<=s.r[q]))return {...e,chave:'produzir',alvo:'lote:'+i,fim:undefined,obra:names[i]}}
+  }
+  return e
+}
+// Caminho até a construção i no nível n: ela mesma ou a primeira exigência que ainda falta.
+function storyObraRumo(s:any,i:number,n:number):any{
+  const x=nextInvestment(s,i);if(!x)return {estado:'pronto',alvo:'lote:'+i}
+  const e=storyPassoEstado(s,{tipo:'construir',lote:x.i})
+  const obra=x.i===0?'castelo no nível '+(s.levels[0]+1):s.levels[x.i]?names[x.i]+' no nível '+(s.levels[x.i]+1):'construir '+names[x.i]
+  if(!s.levels[x.i]&&s.layout&&x.i!==12&&e.estado==='pronto'&&suggestParcel(s,x.i)===null)return {estado:'falta',chave:'livre',alvo:'lote:0',bloqueio:'sem lote para '+names[x.i]}
+  return x.i===i&&(i||n===s.levels[0]+1)?e:e.chave?e:{...e,chave:'antes',obra}
+}
+function storyLicao(s:any){
+  const x=s.story;if(!x||x.tutorial!=='concluido'||x.semGuia)return null
+  const n=STORY.capitulos.findIndex(c=>!x.capitulos.includes(c.id));if(n<0||s.levels[0]<STORY.capitulos[n].castelo)return null
+  const c:any=STORY.capitulos[n],k=c.objetivos.findIndex((o:any)=>o.valor(s)<o.alvo),o=c.objetivos[k]
+  const e=o?storyLicaoEstado(s,o):{estado:'pronto',alvo:'cronica'},apoio=e.chave?STORY.apoio[e.chave]:null
+  const troca=(t:string)=>tratar(s,t.replace(/\{recurso\}/g,e.recurso||'').replace(/\{obra\}/g,e.obra||''))
+  const [numero,titulo]=c.titulo.split('. '),inicial=(t:string)=>t.charAt(0).toUpperCase()+t.slice(1)
+  return {passo:c.id+':'+(o?k:'fim'),tipo:o?.tipo||(o?'construir':'cronica'),cronica:true,indice:o?k:c.objetivos.length,total:c.objetivos.length+1,capitulo:{id:c.id,numero,titulo},
+    estado:e.estado,chave:e.chave||'',alvo:e.alvo,fim:e.fim,falta:e.falta,bloqueio:e.bloqueio,acao:e.acao||(o?.tipo==='marcha'?'gather':undefined),
+    rosto:apoio&&e.chave!=='antes'?apoio.rosto:o?.rosto||c.conclusao.rosto,
+    // A fala que ensina vem primeiro; a frase de situação só a substitui quando muda o que o jogador deve fazer.
+    texto:o?troca(e.chave==='antes'?o.fala:apoio?.texto||o.fala):troca(STORY.dicas.find(d=>d.id==='dica_cronica')!.texto),
+    objetivo:inicial(troca(apoio?.objetivo||(o?o.texto+(o.alvo>1&&o.lote!==0?' · '+Math.min(o.alvo,o.valor(s))+' de '+o.alvo:''):'Receba o prêmio do capítulo'))),meta:o?.texto||c.titulo}
+}
+// O que a tela mostra agora: o roteiro da primeira sessão ou, depois dele, a crônica em curso.
+const storyGuia=(s:any)=>s.story?.tutorial==='ativo'?storySituacao(s):storyLicao(s)
 // Diagnóstico para suporte e testes: passo, estado, alvo, dependências e motivo do bloqueio, sem dado pessoal.
 function storyDiagnostico(s:any){
   const x=s.story||storyFrom(s),q=storySituacao(s)
@@ -343,8 +451,11 @@ function storyOrder(s:any,{op,id,ids,n}:any){
   else if(op==='lidas'){check(Array.isArray(ids)&&ids.length>0&&ids.length<=40&&new Set(ids).size===ids.length,'INVALID');for(const q of ids)conselhoMarcar(s,q)}
   // Mensagens de Sir Aldric: 2 todas, 1 só as essenciais, 0 nenhuma.
   else if(op==='dicas'){if(n===undefined)n=x.semDicas?2:0;check([0,1,2].includes(n),'INVALID');delete x.semDicas;delete x.soEssencial;if(n===0)x.semDicas=true;if(n===1)x.soEssencial=true}
-  else if(op==='pular'){if(x.tutorial==='ativo'){x.tutorial='pulado';x.premio=true;vipConceder(s)}}
-  else if(op==='retomar'){if(x.tutorial==='pulado')x.tutorial='ativo'}
+  // Na primeira sessão, pular entrega o pacote e encerra o roteiro; nas crônicas, só desliga a orientação (os prêmios continuam lá).
+  else if(op==='pular'){if(x.tutorial==='ativo'){x.tutorial='pulado';x.premio=true;vipConceder(s)}else if(x.tutorial==='concluido')x.semGuia=true}
+  else if(op==='retomar'){delete x.semGuia;if(x.tutorial==='pulado'){x.tutorial='ativo';storySync(s)}}
+  // Cena da expansão vista (ou pulada): fica gravada e não se repete em aparelho nenhum.
+  else if(op==='expansao'){check(Number.isInteger(n)&&n===storyExpansao(s),'REQUIREMENT');x.regioes=[...x.regioes,n]}
   else if(op==='premio'){
     check(storyView(s).premioDisponivel,'REQUIREMENT')
     x.premio=true;x.tutorial='concluido'
@@ -363,7 +474,7 @@ function storyOrder(s:any,{op,id,ids,n}:any){
 }
 // Registro ilegível: usa a cópia anterior; sem ela, nenhum prêmio volta a ficar disponível.
 function storyRepair(backup:any){
-  return validStory(backup)?structuredClone(backup):{...storyNew(),prologo:true,tutorial:'pulado',premio:true,pacote:true,capitulos:STORY.capitulos.map(c=>c.id)}
+  return validStory(backup)?structuredClone(backup):{...storyNew(),prologo:true,tutorial:'pulado',premio:true,pacote:true,capitulos:STORY.capitulos.map(c=>c.id),regioes:REGIOES.slice(1).map((r:any)=>r.id)}
 }
 
 // Bestiário: nomes e histórias. Força, vigor, castelo exigido e prêmios ficam em RULES.cacadas.

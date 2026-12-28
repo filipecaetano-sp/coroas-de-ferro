@@ -9,21 +9,20 @@ function loteSituacao(i,id){
   return s.levels[0]<l.nivel?'bloqueado':'outro'
 }
 // [preenchimento, borda, opacidade do preenchimento, opacidade da borda]
-const LOTE_COR={livre:['96,220,120','196,255,196',.24,1],atual:['255,214,120','255,224,154',.22,.9],ocupado:['176,58,32','255,148,112',.34,.9],bloqueado:['16,13,10','196,170,126',.50,.7],outro:['52,58,68','190,190,180',.34,.6]}
+const LOTE_COR={livre:['96,220,120','196,255,196',.24,1],atual:['255,214,120','255,224,154',.22,.9],ocupado:['176,58,32','255,148,112',.34,.9],outro:['52,58,68','190,190,180',.34,.6]}
 function drawPreview(){
   if(!placement)return
   const {i,lot,arrasto}=placement,p=low?.5:.5+.5*Math.sin(time/360),fino=1/Math.max(.6,z)
   if(arrasto)arrastoBorda(arrasto)
   for(const l of CITY_LOTS){
     if(!onCamera(...lotCenter(l.id),120))continue
+    if(s.levels[0]<l.nivel)continue                       // sob a névoa: nada a oferecer
     const q=loteSituacao(i,l.id),eu=l.id===lot,[f,b,cheio,borda]=LOTE_COR[q],serve=q==='livre'||q==='atual'
     traceShape(lotShape(l.id,eu?1.05:1.01))
     g.fillStyle=eu?serve?'rgba(255,214,120,.34)':'rgba(196,60,36,.40)':'rgba('+f+','+(cheio+(q==='livre'?.12*p:0))+')';g.fill()
     g.lineWidth=(eu?3.4:q==='livre'?2.6:1.6)*fino;g.strokeStyle=eu?serve?'#ffe6a8':'#ff9a7c':'rgba('+b+','+borda+')'
     if(q==='atual'&&!eu)g.setLineDash([8*fino,6*fino])
     g.stroke();g.setLineDash([])
-    // De perto, o cadeado diz o que ainda não abriu.
-    if(q==='bloqueado'&&z>=.34){const im=cadeado(),[cx,cy]=lotCenter(l.id);if(im)g.drawImage(im,cx-10,cy-13,20,24)}
   }
   const art=cityBuildingArt(i,s.levels[i]||1)
   if(arrasto){
@@ -43,7 +42,7 @@ const arrastoPonto=a=>{const [x,y]=worldPoint(a.x,a.y);return [x+a.dx,y+a.dy]}
 function arrastoLote(){
   const a=placement?.arrasto;if(!a)return
   const id=lotAt(...arrastoPonto(a),1.5)
-  if(id&&id!==placement.lot){placement.lot=id;if(placeFit(s,placement.i,id))vibrar(8);refreshPlacement()}
+  if(id&&lotUnlocked(id,s.levels[0])&&id!==placement.lot){placement.lot=id;if(placeFit(s,placement.i,id))vibrar(8);refreshPlacement()}
 }
 // Dedo perto da margem: a cidade anda devagar para alcançar lotes fora da tela.
 function arrastoBorda(a){
@@ -78,7 +77,7 @@ function arrastoIniciar(i,e){
 function loteMotivo(i,lot){
   const l=cityLot(lot);if(!l)return 'Toque em um lote livre'
   const q=loteSituacao(i,lot)
-  return q==='bloqueado'?'Lote bloqueado, requer castelo nível '+l.nivel:l.uso!==lotUse(i)?(lotUse(i)==='produtivo'?'Este lote é das estruturas principais':'Este lote é de produção e tendas'):q==='ocupado'?'Lote ocupado por '+names[lotOwner(s,lot)]:'Lote indisponível'
+  return q==='bloqueado'?'Sob a névoa: abre no castelo '+l.nivel:l.uso!==lotUse(i)?(lotUse(i)==='produtivo'?'Este lote é das estruturas principais':'Este lote é de produção e tendas'):q==='ocupado'?'Lote ocupado por '+names[lotOwner(s,lot)]:'Lote indisponível'
 }
 function buildAction(i){
   if(s.levels[i])return cmd('build',{i})
@@ -123,7 +122,7 @@ function refreshPlacement(){
   document.body.classList.toggle('placing',!!placement)
   if(!placement){bar.innerHTML='';return}
   const {i,lot,move}=placement,ok=placeFit(s,i,lot)&&!(move&&lot===s.layout[i])
-  if(!bar.firstChild)bar.innerHTML='<div class="placement-top"><div class="placement-copy"><strong id="placementName"></strong><small id="placementStatus" aria-live="polite"></small></div></div><div class="placement-legenda" aria-hidden="true"><span class="livre">Livre</span><span class="ocupado">Ocupado</span><span class="bloqueado">Bloqueado</span><span class="outro">Outro uso</span></div><div class="placement-actions"><button id="cancelPlace" onclick="cancelPlacement()">Cancelar</button><button id="confirmPlace" onclick="confirmPlacement()">Confirmar</button></div>'
+  if(!bar.firstChild)bar.innerHTML='<div class="placement-top"><div class="placement-copy"><strong id="placementName"></strong><small id="placementStatus" aria-live="polite"></small></div></div><div class="placement-legenda" aria-hidden="true"><span class="livre">Livre</span><span class="ocupado">Ocupado</span><span class="outro">Outro uso</span></div><div class="placement-actions"><button id="cancelPlace" onclick="cancelPlacement()">Cancelar</button><button id="confirmPlace" onclick="confirmPlacement()">Confirmar</button></div>'
   $('#placementName').textContent=(move?'Mover ':'')+names[i]+' · '+lotName(lot)
     const saida=move&&lot===s.layout[i],haOutro=CITY_LOTS.some(l=>l.id!==s.layout[i]&&placeFit(s,i,l.id))
   $('#placementStatus').textContent=ok?move?'Lote livre · solte e confirme':'Lote livre · arraste ou toque em outro para trocar':saida?haOutro?'Arraste para um lote verde ou toque nele':'Nenhum outro lote livre agora. O castelo libera mais ao evoluir.':loteMotivo(i,lot)

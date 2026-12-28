@@ -18,7 +18,7 @@ assert.equal(expected.size,64)
 const FORA0=require('./arte-fora.cjs')
 // Nada da cidade antiga pode voltar ao pacote: névoa, paliçada, muros e pisos avulsos.
 for(const id of Object.keys(sources))assert.ok(!/^(muro_|torre_\d|portao_[123]$)/.test(id)&&!FORA0.test(id),'arte antiga no pacote: '+id)
-assert.equal(Object.keys(sources).filter(id=>/^cidade_\d_\d$/.test(id)).length,30);assert.ok(sources.cidade_geral&&sources.cidade_prof&&sources.cidade_fx);assert.equal(Object.keys(sources).filter(id=>/^decor_\d+$/.test(id)).length,12)
+assert.equal(Object.keys(sources).filter(id=>/^cidade_\d_\d$/.test(id)).length,30);assert.ok(sources.cidade_geral&&sources.cidade_prof&&sources.cidade_fx);assert.equal(Object.keys(sources).filter(id=>/^decor_\d+$/.test(id)).length,10);assert.ok(['nevoa_2','nevoa_3','nevoa_fio'].every(id=>sources[id]),'névoa territorial')
 const FORA=require('./arte-fora.cjs');for(const id of [...expected])if(FORA.test(id)){assert.ok(!sources[id]);expected.delete(id)}
 // Desde a 0.67.0 Dinis tem rosto próprio (a arte antiga dele era a de Sir Aldric); o retrato do atlas foi trocado.
 assert.ok(sources.portrait_dinis&&sources.portrait_dinis!==sources.aldric_neutro)
@@ -43,5 +43,5 @@ assert.equal(run('progress=.9;constructionStage({i:1},0)'),'pronto')
 assert.equal(run('progress=.5;constructionStage({i:0},0)'),'work_castelo_2')
 const code=['art.js','ui.js','region.js','ambience.js','menu-ui.js','activities-ui.js','sprites.js'].concat('cidade.js').map(f=>fs.readFileSync(f,'utf8')).join('\n')
 for(const id of expected)if(!used.has(id)&&!['stage_foundation','stage_timber','stage_stone','worker_mason','hud_power','hud_mail','hud_army','hud_city','hud_kingdom','hud_bag','hud_alliance','hud_settings','hud_quest','hud_events','hud_event','hud_build','hud_queue','hud_map'].includes(id))assert.ok(code.includes("'"+id+"'"),'Unwired art: '+id)
-assert.ok(fs.readFileSync('cache.js','utf8').includes("GAME_BUILD='0.76.2'")&&fs.readFileSync('android/AndroidManifest.xml','utf8').includes('versionName="0.76.2"'))
+assert.ok(fs.readFileSync('cache.js','utf8').includes("GAME_BUILD='0.77.0'")&&fs.readFileSync('android/AndroidManifest.xml','utf8').includes('versionName="0.77.0"'))
 console.log('64 legacy assets validated, resource tiers, 16 portraits, 8 march types, construction stages and finite classic castle sizing OK')

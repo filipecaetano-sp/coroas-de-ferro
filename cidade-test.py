@@ -21,12 +21,13 @@ async def main():
               hitLabels=[];ultimo=null;const f=pickSprite(sx,sy);f&&f();n++;if(ultimo!==i)falhas.push([i,names[i],ultimo,dx,dy,zz])}}
           selectBuilding=real;return {n,falhas}}''')
         assert r['n']>=60 and not r['falhas'],r
-        # Lotes: os 48 aparecem sempre; o travado informa o nível e o livre abre a lista já com o lugar escolhido
+        # Lotes: com a cidade inteira aberta, os 56 aparecem; o que está sob a névoa explica quando abre e o livre abre a lista já com o
+        # lugar escolhido (0.77: a cidade abre por território, nos castelos 8 e 10; névoa conferida em territorio-ui-test.py)
         await pg.evaluate("()=>{closeAll();closeRing();hitLabels=[]}")
-        t=await pg.evaluate('''async()=>{const q=()=>new Promise(requestAnimationFrame),o={itens:cityItems.filter(k=>k.vazio).length+cityItems.filter(k=>k.art&&k.i).length,nevoa:Object.keys(sources).filter(k=>/fog|nevoa|muro_/.test(k)).length}
+        t=await pg.evaluate('''async()=>{const q=()=>new Promise(requestAnimationFrame),o={itens:cityItems.filter(k=>k.vazio).length+cityItems.filter(k=>k.art&&k.i).length,nevoa:nevoaRegioes().length+(nevoa&&!nevoa.el.hidden?1:0)}
           const vai=async id=>{const [x,y]=lotCenter(id);cams[0]=[x,y,1];await q();await q();hitLabels=[];const f=pickSprite(...screen(...lotCenter(id)));f&&f();await q()}
-          const trav=CITY_LOTS.find(l=>l.nivel>s.levels[0]&&lotOwner(s,l.id)<0),livre=CITY_LOTS.find(l=>placeFit(s,17,l.id));await vai(trav.id);o.travado=lotPick?.id===trav.id&&!panel;await vai(livre.id);o.livre=chosenLot===livre.id&&!!panel;o.lista=document.querySelectorAll('.constructionCard').length;o.lote=livre.id;return o}''')
-        assert t['itens']==48 and t['nevoa']==0 and t['travado'] and t['livre'] and t['lista']==6,t
+          const trav=CITY_LOTS.find(l=>l.regiao===3&&lotOwner(s,l.id)<0),livre=CITY_LOTS.find(l=>placeFit(s,17,l.id)),nivel=s.levels[0];s.levels[0]=9;await vai(trav.id);o.travado=!placeFit(s,17,trav.id)&&!!panel&&document.body.innerText.includes('Abre no castelo 10');s.levels[0]=nivel;closeAll();await vai(livre.id);o.livre=chosenLot===livre.id&&!!panel;o.lista=document.querySelectorAll('.constructionCard').length;o.lote=livre.id;return o}''')
+        assert t['itens']==56 and t['nevoa']==0 and t['travado'] and t['livre'] and t['lista']==6,t
         await pg.evaluate("()=>{buildAction(17)}");await pg.wait_for_function("s.jobs.some(j=>j.i===17)",timeout=15000);assert await pg.evaluate("s.layout[17]")==t['lote'];await pg.evaluate("()=>{closeAll();closeRing()}")
         await pg.wait_for_function("s.levels[17]===1&&!s.jobs.length",timeout=20000) # a conclusão da obra muda a versão do reino
         # Menu contextual e treino: os controles continuam na tela depois da atualização automática (550 ms)

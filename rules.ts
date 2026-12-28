@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-31.1'
+const RULES_VERSION='2027-01-05.1'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -222,11 +222,12 @@ const RULES=deepFreeze({
   historia:{
     comidaPrimeiraFazenda:350,   // remessa inicial da 1ª fazenda (início pioneiro): cobre muro, castelo 2 e 10 soldados
     capitulos:[
-      {recursos:[500,500,0,0],acelerador:2},
-      {recursos:[1500,1500,500,0],acelerador:3},
-      {recursos:[3000,3000,1000,250],acelerador:4},
-      {recursos:[5000,5000,2000,500],acelerador:5},
-      {recursos:[10000,10000,4000,1000],acelerador:10},
+      {recursos:[800,800,0,0],acelerador:2},
+      {recursos:[1500,1500,500,0],acelerador:4},
+      {recursos:[3000,3000,1000,250],acelerador:6},
+      {recursos:[5000,5000,2000,500],acelerador:8},
+      {recursos:[10000,10000,4000,1000],acelerador:12},
+      {recursos:[16000,16000,6000,2000],acelerador:20},
     ],
   },
   // Aceleração gratuita: que filas concluem de graça e até quanto tempo falta. Única fonte desta regra.
@@ -257,6 +258,13 @@ const RULES=deepFreeze({
     },
     ia:{parcela:.5,guardaPorCastelo:20,perdaMaxima:.35,alcance:12}, // rivais: supõem a guarda pelo castelo, sem ver o que não espionaram
   },
+  // Território da cidade: que nível do castelo abre cada região. A planta (assets/cidade/plano.py) diz a que região pertence cada lote.
+  // O recinto precisa comportar tudo o que existe até a primeira expansão: territorio-test.js refaz essa conta.
+  territorio:{regioes:[
+    {castelo:1,nome:'Recinto do castelo'},
+    {castelo:8,nome:'Terraços do Carvalho'},
+    {castelo:10,nome:'Baixada dos Lagos'},
+  ]},
   // Exigências do castelo: nível → {construção: nível}. Uma ou duas por nível, mudando ao longo da progressão. As dos níveis
   // 17 a 19 (mina, muralha e embaixada) coincidem com o que se confirmou do Clash of Kings; o resto é próprio.
   // Regras de segurança (requisitos-test.js): nada acima do nível do castelo atual nem de construção ainda bloqueada.
@@ -295,7 +303,7 @@ const RULES=deepFreeze({
       presenca:{pontos:10,ciclo:'dia',nome:'Presença do dia'},
       dia:{pontos:10,horas:12,ciclo:'dia',nome:'Dia completo'},
       semana:{pontos:40,horas:48,ciclo:'semana',nome:'Semana completa'},
-      capitulo:{pontos:[20,30,40,50,60],ciclo:'unica',nome:'Capítulo da jornada'},
+      capitulo:{pontos:[20,30,40,45,50,55],ciclo:'unica',nome:'Capítulo da jornada'},
       cacada:{pontos:10,ciclo:'semana',nome:'Semana de caça completa'},
       encontro:{pontos:[20,30],ciclo:'unica',nome:'Primeira queda de um chefe'},
       conquista:{pontos:15,ciclo:'unica',nome:'Conquista do reino'},

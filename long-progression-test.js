@@ -48,7 +48,7 @@ assert(milestones.at(-1).days<5475,'quinze anos em fila única não é aceitáve
 const actual=structuredClone(s)
 // Sobe tudo o que os 48 lotes comportam: as 14 estruturas únicas e 34 unidades repetíveis, com ao menos uma de cada tipo.
 for(let i=1;i<names.length;i++)if(s.levels[i]||lotRoom(s,i).cabe)raise(i,MAX_LEVEL)
-assert.equal(s.levels.filter(v=>v===MAX_LEVEL).length,50);assert.equal(sum(s.levels),MAX_LEVEL*50);assert(valid(s));for(const t of Object.keys(UNIT_UNLOCKS))assert(unitCount(s,+t)>0)
+assert.equal(s.levels.filter(v=>v===MAX_LEVEL).length,57);assert.equal(sum(s.levels),MAX_LEVEL*57);assert(valid(s));for(const t of Object.keys(UNIT_UNLOCKS))assert(unitCount(s,+t)>0)
 const lote=trainingLimit(s,0),semTenda={...s,levels:s.levels.map((v,i)=>typeOf(i)===TENDA?0:v)};assert(lote>trainingLimit(semTenda,0),'tendas militares aumentam o lote')
 assert.equal(talentLimit(s),20)
 assert.equal(researchLimit(s,0),8)

@@ -5,7 +5,7 @@
 const SOM_VOLUMES={fx:.6,amb:.45,music:0},SOM_VOZES=12,SOM_VOZES_BAIXA=7,SOM_CACHE_MB=14
 // min: intervalo entre dois iguais (ms) · toque: peso entre fanfarras, que nunca se sobrepõem · quieto: só se nada soou há pouco
 // peso: prioridade da voz quando todas estão ocupadas (padrão 2; ambiente 1; fanfarra 4 ou mais)
-const SOM_REGRAS={toque:{min:45,quieto:true,peso:1},fechar:{min:200,quieto:true,peso:1},abrir:{min:200},combate:{min:1500,peso:3},combate_g:{min:1500,peso:3},alerta:{min:6000,toque:4},evolucao:{min:1500,toque:3},vitoria:{min:1500,toque:3},derrota:{min:1500,toque:3},
+const SOM_REGRAS={toque:{min:45,quieto:true,peso:1},fechar:{min:200,quieto:true,peso:1},abrir:{min:200},combate:{min:1500,peso:3},combate_g:{min:1500,peso:3},alerta:{min:6000,toque:4},expansao:{min:6000,toque:5,peso:5},evolucao:{min:1500,toque:3},vitoria:{min:1500,toque:3},derrota:{min:1500,toque:3},
   berrante:{min:20000,toque:3},uivo:{min:2500},pedra:{min:2500},flechas:{min:500},golpe:{min:260},pancada:{min:500},tombo:{min:900},rei:{min:2600,peso:3},chefe:{min:1800,peso:3},ogro:{min:1600},
   pronta:{min:900,toque:2},estudo:{min:900,toque:2},cura:{min:900,toque:2},nivel:{min:1200,toque:2},tropa:{min:900,toque:2},premio:{min:400,toque:1},equip:{min:400,toque:1},
   retorno:{min:1500,peso:3},saida_p:{min:900},saida_m:{min:900},saida_g:{min:900,peso:3},chegada:{min:900},galope:{min:1200}}

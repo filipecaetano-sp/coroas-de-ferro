@@ -111,7 +111,7 @@ function fxMudanca(antes,depois){
     const n=v=>CITY_LOTS.filter(l=>l.nivel<=v).length,lotes=n(depois.levels[0])-n(antes.levels[0]),tipos=new Set(names.map((_,i)=>i).filter(i=>!castleLock(antes,i)).map(typeOf)),
       novas=names.map((_,i)=>i).filter(i=>castleLock(antes,i)&&!castleLock(depois,i)&&!tipos.has(typeOf(i))&&tipos.add(typeOf(i)))   // só tipos inéditos: a segunda serraria não é novidade
     fxAnunciar({chave:'castelo',grande:true,art:site(0,depois.levels[0]),titulo:'Castelo · Nível '+depois.levels[0],som:'evolucao',
-      nota:[lotes>0&&lotes+(lotes>1?' lotes liberados':' lote liberado'),novas.length&&novas.length+(novas.length>1?' estruturas novas':' estrutura nova')].filter(Boolean).join(' · ')||'O reino inteiro celebra',novas:novas.map(i=>[site(i,1),names[i]])})
+      nota:[lotes>0&&regiaoDoNivel(depois.levels[0])?.nome,lotes>0&&lotes+(lotes>1?' lotes liberados':' lote liberado'),novas.length&&novas.length+(novas.length>1?' estruturas novas':' estrutura nova')].filter(Boolean).join(' · ')||'O reino inteiro celebra',novas:novas.map(i=>[site(i,1),names[i]])})
   }
   const a=lordLevel(antes),b=lordLevel(depois)
   if(b>a){

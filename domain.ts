@@ -417,6 +417,7 @@ function concluir(s, j, w) {
     if (!rebuilt && s.pioneer && !s.levels[i] && i===5) s.stock[1] += RULES.historia.comidaPrimeiraFazenda * 3600000
     s.levels[i]++
     if(!rebuilt){addLordXP(s,buildXP(i,s.levels[i]));recordActivity(s,1,1);bump(s,'obras',1);if(!i)conselhoMarco(s,'castelo',0)}
+    if(!i&&regiaoDoNivel(s.levels[0]))abreRegioes(s)
   }
   if (kind === 'tech') {s.tech[i]++;addLordXP(s,researchXP(s.tech[i]));recordActivity(s,3,1);bump(s,'pesquisa',1);conselhoMarco(s,'estudo',i)}
   if (kind === 'trap') s.traps += j.n

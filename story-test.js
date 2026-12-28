@@ -7,18 +7,20 @@ const cmd=(w,type,payload={})=>decide(w,{commandId:'st'+(++seq),worldId:'vale-01
 const ok=(w,type,payload)=>{const r=cmd(w,type,payload);assert.equal(r.error,undefined,type+' '+JSON.stringify(payload)+': '+r.error);return r}
 const historia=(w,op,id)=>ok(w,'story',{op,id})
 const passoId=w=>storyPassos[storyView(w).passo]?.id
+// 0.77: depois do castelo, o roteiro apresenta o recinto e a névoa.
+const ate2=x=>{historia(x,'visto','castelo');historia(x,'visto','recinto')}
 const REGISTRO={op:'registrar',nome:'Isaura',reino:'Pedra Alta',personagem:'f',retrato:'nara',faixa:'adulto'}
 
 // Partida nova e dados do contrato
 const w=pioneerWorld(T0)
 assert.ok(valid(w))
 assert.deepEqual([storyView(w).prologo,storyView(w).tutorial,storyView(w).passo,storyView(w).premioDisponivel],[false,'ativo',0,false])
-assert.equal(STORY.prologo.length,4);assert.equal(STORY.capitulos.length,5)
+assert.equal(STORY.prologo.length,4);assert.equal(STORY.capitulos.length,6)
 assert.deepEqual(STORY.livro.map(c=>c.numero),['I','II','III','IV','V','VI'])
 assert.equal(new Set(STORY.passos.map(p=>p.id)).size,STORY.passos.length)
 assert.ok(STORY.passos.length<17,'o roteiro antigo tinha 17 etapas')
 // Um narrador só, com as seis expressões previstas e nenhum nome antigo nos textos.
-const falas=[...STORY.abertura,...STORY.passos,...STORY.dicas,...Object.values(STORY.apoio),...STORY.capitulos.flatMap(c=>[c.abertura,c.conclusao])]
+const falas=[...STORY.abertura,...STORY.passos,...STORY.dicas,...Object.values(STORY.apoio),...STORY.capitulos.flatMap(c=>[c.abertura,c.conclusao,...c.objetivos.map(o=>({rosto:o.rosto,texto:o.fala}))]),...Object.values(STORY.expansoes)]
 for(const x of falas){assert.ok(STORY.conselheiro.rostos.includes(x.rosto),x.texto);assert.equal(x.quem,undefined)}
 assert.deepEqual(STORY.conselheiro.rostos.filter(r=>!falas.some(f=>f.rosto===r)),[],'expressão sem uso')
 assert.ok(!/Helena|Edmund|Varrick/.test(JSON.stringify([STORY,AJUDA])))
@@ -88,6 +90,8 @@ assert.equal(storyView(w).tutorial,'concluido');assert.equal(storyView(w).premio
 assert.equal(cmd(w,'story',{op:'premio'}).error,'REQUIREMENT')
 historia(w,'retomar');historia(w,'pular')
 assert.equal(storyView(w).tutorial,'concluido')
+// Nas crônicas, pular só desliga a orientação; retomar a devolve no mesmo ponto.
+assert.equal(storyLicao(w),null);historia(w,'retomar');assert.ok(storyLicao(w));assert.ok(valid(w))
 console.log('tutorial: '+conta.ordem.length+' passos, '+conta.toques+' ações, '+conta.espera/1000+' s de espera')
 
 // Ordens diferentes: o jogador gasta, treina e constrói o que quiser no meio; o guia sempre acha o caminho de volta.
@@ -108,7 +112,7 @@ console.log('tutorial: '+conta.ordem.length+' passos, '+conta.toques+' ações, 
 
 // O texto acompanha o estado real
 {
-  const x=pioneerWorld(T0);ok(x,'perfil',REGISTRO);historia(x,'visto','castelo')
+  const x=pioneerWorld(T0);ok(x,'perfil',REGISTRO);ate2(x)
   assert.equal(storySituacao(x).alvo,'lote:1');ok(x,'build',{i:1})
   const q=storySituacao(x);assert.equal(q.estado,'andamento');assert.match(q.alvo,/^gratis:/);assert.match(q.texto,/GRÁTIS/)
   ok(x,'finish',{i:x.jobs[0].id});assert.equal(cmd(x,'finish',{i:1}).error,'REQUIREMENT','segundo toque não conclui de novo')
@@ -128,7 +132,7 @@ console.log('tutorial: '+conta.ordem.length+' passos, '+conta.toques+' ações, 
 }
 // Interromper e voltar mais tarde: obra terminada na ausência é reconhecida, sem repetir passo
 {
-  const x=pioneerWorld(T0);ok(x,'perfil',REGISTRO);historia(x,'visto','castelo');ok(x,'build',{i:1})
+  const x=pioneerWorld(T0);ok(x,'perfil',REGISTRO);ate2(x);ok(x,'build',{i:1})
   const volta=structuredClone(JSON.parse(JSON.stringify(x)));simulate(volta,volta.t+3*3600000);assert.ok(valid(volta))
   assert.equal(passoId(volta),'madeira');assert.equal(storySituacao(volta).estado,'pronto')
   const r=resumoAusencia(x,volta);assert.deepEqual(r.obras,[{i:1,nivel:1}]);assert.ok(r.producao[0]>0&&!r.vazio)
@@ -150,7 +154,10 @@ console.log('tutorial: '+conta.ordem.length+' passos, '+conta.toques+' ações, 
 // Demolir depois não desfaz o passo
 w.levels[1]=0;assert.equal(storyView(w).passo,-1);w.levels[1]=1
 
-// Capítulos: um de cada vez, um prêmio só
+// Capítulos: um de cada vez, um prêmio só. Com o roteiro encerrado, a crônica guia pelo primeiro objetivo que falta.
+assert.equal(w.levels[0],2);assert.equal(storyLicao(w).passo,'cap1:0');assert.equal(storyLicao(w).capitulo.numero,'VII');assert.equal(storyGuia(w).passo,'cap1:0')
+assert.equal(cmd(w,'story',{op:'capitulo',id:'cap1'}).error,'REQUIREMENT')
+w.levels[3]=w.levels[4]=1;w.levels[0]=3;w.levels[1]=2;delete w.layout;delete w.cityLayoutRevision;ensureLayout(w);assert.equal(storyLicao(w).alvo,'cronica')
 assert.ok(storyView(w).capitulos[0].completo&&storyView(w).capitulos[0].liberado)
 assert.equal(storyView(w).capitulos[1].liberado,false)
 const r0=w.r.slice()
@@ -162,8 +169,8 @@ assert.equal(cmd(w,'story',{op:'capitulo',id:'cap2'}).error,'REQUIREMENT')
 // Os objetivos dos capítulos são alcançáveis com as mecânicas existentes
 {
   const s=structuredClone(w)
-  s.levels=names.map((_,i)=>[0,1,2,3,5,9,12,13,14,16].includes(i)?8:0)
-  s.trained=500;s.won=true;s.region.dispatches=5
+  s.levels=names.map((_,i)=>[0,1,2,3,4,5,8,9,12,13,14,16].includes(i)?8:0)
+  s.trained=500;s.won=true;s.region.dispatches=5;s.tech[0]=1;s.levels[0]=10;s.levels[17]=1;delete s.layout;delete s.cityLayoutRevision;ensureLayout(s);for(const i of [17,14]){const l=CITY_LOTS.find(l=>l.regiao===2&&l.uso===lotUse(i)&&lotOwner(s,l.id)<0);if(l)s.layout[i]=l.id};cacaAbre(s).abates={lobo:1}
   for(const c of STORY.capitulos.slice(1))historia(s,'capitulo',c.id)
   assert.ok(storyView(s).capitulos.every(c=>c.resgatado&&c.completo))
   assert.ok(valid(s))
@@ -172,7 +179,7 @@ assert.equal(cmd(w,'story',{op:'capitulo',id:'cap2'}).error,'REQUIREMENT')
 // Retomado depois de pular: se o último objetivo se cumpre na chegada da marcha, o tutorial encerra na hora, sem outro
 // comando e sem segundo pacote. Antes ficava ativo e sem orientação.
 {
-  const x=pioneerWorld(T0);ok(x,'perfil',REGISTRO);historia(x,'visto','castelo');historia(x,'pular');historia(x,'retomar')
+  const x=pioneerWorld(T0);ok(x,'perfil',REGISTRO);ate2(x);historia(x,'pular');historia(x,'retomar')
   const cartas=x.post.filter(m=>m.id==='boasvindas').length
   Object.assign(x,{levels:x.levels.map((l,i)=>[1,2,5,12,16].includes(i)?1:i===0?2:l),reward:3,trained:30,army:[60,0,0,0],r:[500,500,500,0]});storySync(x);storyMark(x,'marcha')
   assert.equal(passoId(x),'acampamento');ok(x,'march',{p:first,a:[60,0,0,0],action:'attack'})
@@ -191,7 +198,7 @@ assert.equal(cmd(w,'story',{op:'capitulo',id:'cap2'}).error,'REQUIREMENT')
 
 // Recibo repetido não paga duas vezes
 {
-  const s=structuredClone(w);s.levels[12]=3;s.levels[3]=1;s.levels[0]=4
+  const s=structuredClone(w);s.levels[12]=3;s.levels[9]=1;s.levels[0]=4;delete s.layout;delete s.cityLayoutRevision;ensureLayout(s)
   const c={commandId:'rep',worldId:'vale-01',expectedVersion:s.v,type:'story',payload:{op:'capitulo',id:'cap2'}}
   const r=decide(s,c,null);assert.equal(r.error,undefined)
   const r2=s.r.slice();assert.equal(decide(s,c,r),r);assert.deepEqual(s.r,r2)
@@ -240,7 +247,7 @@ assert.deepEqual([classica.story.prologo,classica.story.tutorial,classica.story.
   assert.equal(valid(s),false)
   const f=repairSave(s);assert.ok(f)
   assert.equal(f.world.story.premio,true)
-  assert.equal(f.world.story.capitulos.length,5)
+  assert.equal(f.world.story.capitulos.length,6);assert.deepEqual(f.world.story.regioes,[2,3])
   assert.deepEqual(repairSave(s,w).world.story,w.story)
 }
 console.log('ok story')

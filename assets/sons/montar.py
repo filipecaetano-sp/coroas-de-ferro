@@ -227,6 +227,18 @@ def feira_laco(seg=12):
 def cachoeira_laco(seg=9):
     """Queda alta: massa grave que respira e o chiado da água partida."""
     a=ruido(seg,195,60,900,.55);b=ruido(seg,196,900,6500,.4);n=len(a);t=np.arange(n)/n;a=a*(1+.16*np.sin(2*np.pi*3*t)+.10*np.sin(2*np.pi*(8*t+.4)))+b*.42*(1+.14*np.sin(2*np.pi*(5*t+.2)));USADAS.add('água própria');return np.concatenate([a,a[:round(.1*SR)]]).astype(np.float32)
+def expansao():
+    seg=7.4;n=round(seg*SR);u=np.arange(n)/SR;ar=vento(seg,770,900,1300);ar=ar/np.abs(ar).max()*np.interp(u,[0,1.1,2.6,4.6,seg],[0,.55,1,.35,0]).astype(np.float32)
+    def coro(hz,entra,sai,v,semente):
+        # Som sustentado de vozes ao longe: harmônicos com vibrato desencontrado, sem ataque.
+        q=np.random.default_rng(semente);o=np.zeros(n,np.float32)
+        for k in range(5):
+            f0=hz*float(q.uniform(.995,1.005));fase=2*np.pi*np.cumsum(f0*(1+.004*np.sin(2*np.pi*float(q.uniform(4.2,5.6))*u+float(q.uniform(0,6)))))/SR
+            for h,g in ((1,1),(2,.55),(3,.34),(4,.13),(5,.08)):o+=(np.sin(h*fase+float(q.uniform(0,6)))*g).astype(np.float32)
+        return filtro(o,'lowpass',1900)*np.interp(u,[0,entra,entra+1.5,sai-1.3,sai],[0,0,1,.8,0]).astype(np.float32)*v/9
+    acorde=sum(coro(h,e,x,v,771+k) for k,(h,e,x,v) in enumerate(((146.8,.7,7.0,.9),(220,1.1,7.1,.7),(293.7,2.0,7.2,.62),(370,2.7,7.3,.5),(440,3.2,7.3,.34))))
+    USADAS.update({'vento próprio','gente própria'})
+    return sala(mix((0,ar*.55),(0,acorde),(.75,baque(44,1.1,781)*.8),(2.55,baque(52,.9,782)*.6),(2.62,modal([(587.3,3.4,1),(1174.7,2.3,.5),(1479,1.8,.34),(1762,1.3,.22)],3.4,783,.05)*.26),(3.5,modal([(880,2.8,1),(1762,1.7,.4),(2637,1.0,.2)],2.8,784,.04)*.13),dur=seg),.30,1.3)
 C='kenney_';SONS={
  # interface: madeira, couro e papel, sempre baixos
  'toque':(lambda:mix((0,filtro(f(C+'impactWood_light_000',1,1.25),'lowpass',5200)),(0,f(C+'handleSmallLeather',.10,1.3)),dur=.16),.10),
@@ -334,6 +346,8 @@ C='kenney_';SONS={
  'folhas':(lambda:graos(1.5,150,1300,6200,653,.006,.03)*np.interp(np.arange(round(1.55*SR)),[0,.7*SR,1.55*SR],[0,1,0]).astype(np.float32),.05),
  'uivo_longe':(lambda:filtro(sala(mix((0,garganta(2.2,[(0,290),(.18,420),(.45,500),(.8,470),(1,320)],[(520,260,1),(1050,420,.4)],.05,.08,661,[(0,0),(.2,.8),(.5,1),(.85,.6),(1,0)])),(1.1,garganta(1.5,[(0,340),(.3,540),(1,380)],[(620,280,1)],.05,.08,662)*.5)),.55,1.3),'lowpass',1300),.055),
  'sino':(lambda:modal([(294,3.2,1),(589,2.6,.7),(706,2.2,.55),(882,1.9,.45),(1178,1.5,.35),(1766,.9,.2)],3.0,671,.15),.05),
+ # a névoa recua (0.77): o ar se move, a terra responde, um coro abre em ré e o sino marca a chegada da luz
+ 'expansao':(lambda:expansao(),.15),
  # ambiente: laços longos e baixos
  'chuva':(chuva_laco,.055),
  'aves':(aves_laco,.040),
@@ -380,6 +394,10 @@ def gera(id):
     e=np.abs(np.fft.rfft(a));hz=np.fft.rfftfreq(len(a),1/SR);return id,b,set(USADAS),f'{id:14s} {len(a)/SR:5.2f}s pico {np.abs(a).max():.2f} rms {np.sqrt((a**2).mean()):.3f} centro {(e*hz).sum()/max(1e-9,e.sum()):5.0f} Hz {len(b)/1024:5.1f} KB'
 if __name__=='__main__':
     from multiprocessing import Pool
+    # --so id: refaz só o som pedido e mantém os demais como estão no arquivo gerado (dispensa o FluidSynth se ele não for usado).
+    if '--so' in sys.argv:
+        id=sys.argv[sys.argv.index('--so')+1];arq=os.path.join(RAIZ,'sons-dados.js');t=open(arq).read();i=t.index('const SONS_DADOS=')+17;dados,fim=json.JSONDecoder().raw_decode(t[i:])
+        _,b,_,linha=gera(id);dados[id]='data:audio/ogg;base64,'+base64.b64encode(b).decode();print(linha);dados={k:dados[k] for k in SONS};open(arq,'w').write(t[:i]+json.dumps(dados,separators=(',',':'))+t[i+fim:]);creditos();sys.exit()
     saida={};total=0;todas=set()
     with Pool() as pool:
         for id,b,usou,linha in pool.imap(gera,SONS):

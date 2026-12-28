@@ -1,4 +1,4 @@
-# Tabelas de progressão (regras 2026-12-30.3)
+# Tabelas de progressão (regras 2027-01-05.1)
 
 Geradas por `ferramentas/tabelas.js` a partir do motor. Custos e tempos vêm de `economy.ts` (dados públicos de referência, estimativas e ajustes próprios separados lá).
 
@@ -11,9 +11,9 @@ Geradas por `ferramentas/tabelas.js` a partir do motor. Custos e tempos vêm de 
 | 3 | 468 mad, 468 com | 48 s | Serraria 2 | Campo de arqueiros, Tenda militar 2, Taverna | 570 | 120 | 5.000 | 1 | 1 |
 | 4 | 696 mad, 696 com | 3.2 min | Muro 3 | Lobo cinzento, Batedor orc, Posto de batedores, Toca de lobos, Estábulo, Fazenda 2, Serraria 2, tropas degrau 2 | 880 | 160 | 6.000 | 1 | 1 |
 | 5 | 1.128 mad, 1.128 com | 8.8 min | Armazém 4, Quartel 2 | Logística, Economia, Táticas militares, Arquitetura, Instrução, Medicina, Erudição, Estradas militares, Cofres, Engenharia de armadilhas, Agricultura, Silvicultura, Lâminas temperadas, Carroças reforçadas, Academia, Mercado, território | 1.120 | 200 | 7.000 | 2 | 1 |
-| 6 | 2.028 mad, 2.028 com | 22.4 min | Muro 5 | Colheita organizada, Arcos longos, Muralhas reforçadas, Oficina de cerco, Hospital 2, Tenda militar 3, Ferraria | 1.560 | 240 | 10.850 | 2 | 1 |
-| 7 | 3.840 mad, 3.840 com | 53.4 min | Academia 5, Fazenda 6 | Cantaria, Intendência militar, Mestres pedreiros, Vigias, Trilhas de caça, Fazenda 3, Serraria 3, Poço dos Desejos, tropas degrau 3, talento | 1.870 | 280 | 16.817 | 2 | 1 |
-| 8 | 7.680 mad, 7.680 com | 2 h | Muro 7, Hospital 4 | Celeiros e silos, Enfermarias, Escudos reforçados, Lanças de choque, Batedores, Guerreiro orc, Atirador orc, Acampamento de guerra, Embaixada, território | 2.200 | 320 | 26.067 | 3 | 1 |
+| 6 | 2.028 mad, 2.028 com | 22.4 min | Muro 5 | Colheita organizada, Arcos longos, Muralhas reforçadas, Oficina de cerco, Ferraria | 1.560 | 240 | 10.850 | 2 | 1 |
+| 7 | 3.840 mad, 3.840 com | 53.4 min | Academia 5, Fazenda 6 | Cantaria, Intendência militar, Mestres pedreiros, Vigias, Trilhas de caça, Poço dos Desejos, tropas degrau 3, talento | 1.870 | 280 | 16.817 | 2 | 1 |
+| 8 | 7.680 mad, 7.680 com | 2 h | Muro 7, Hospital 4 | Celeiros e silos, Enfermarias, Escudos reforçados, Lanças de choque, Batedores, Guerreiro orc, Atirador orc, Acampamento de guerra, Embaixada, Fazenda 3, Serraria 3, Hospital 2, Tenda militar 3, território | 2.200 | 320 | 26.067 | 3 | 1 |
 | 9 | 15.200 mad, 15.200 com | 4.3 h | Tenda militar 7, Quartel 6 | Arquivos reais, Hospital 3, Tenda militar 4, território, talento | 2.550 | 360 | 40.404 | 4 | 1 |
 | 10 | 30.198 mad, 30.198 com | 6.3 h | Muro 9, Armazém 9 | Metalurgia, Boticários, Gibões acolchoados, Armadilhas letais, Pedreira, Praça de reunião, tropas degrau 4, 2ª fila de obra, território | 3.920 | 3.400 | 62.626 | 5 | 2 |
 | 11 | 49.629 mad, 49.629 com, 2.790 ped | 9 h | Academia 9, Embaixada 7 | Engenharia civil, Guarnição, talento | 4.410 | 3.828 | 90.181 | 5 | 2 |
@@ -51,7 +51,7 @@ Geradas por `ferramentas/tabelas.js` a partir do motor. Custos e tempos vêm de 
 
 ## Serraria
 
-Liberada no castelo 1 · até 10 unidades (castelo 1, 4, 7, 12, 14, 16, 18, 20, 22, 24). Produz madeira.
+Liberada no castelo 1 · até 10 unidades (castelo 1, 4, 8, 12, 14, 16, 18, 20, 22, 24). Produz madeira.
 
 | Nível | Custo | Tempo | Requisitos | Benefício | Poder |
 | --- | --- | --- | --- | --- | --- |
@@ -125,7 +125,7 @@ Liberada no castelo 2 · até 1 unidade. Treina a infantaria.
 
 ## Hospital
 
-Liberada no castelo 2 · até 10 unidades (castelo 2, 6, 9, 12, 15, 17, 19, 21, 23, 25). Trata as tropas feridas.
+Liberada no castelo 2 · até 10 unidades (castelo 2, 8, 9, 12, 15, 17, 19, 21, 23, 25). Trata as tropas feridas.
 
 | Nível | Custo | Tempo | Requisitos | Benefício | Poder |
 | --- | --- | --- | --- | --- | --- |
@@ -134,8 +134,8 @@ Liberada no castelo 2 · até 10 unidades (castelo 2, 6, 9, 12, 15, 17, 19, 21, 
 | 3 | 48 mad | 52 s | Castelo 3, Tenda militar 3 | leitos 1.500 (+500) | 22 |
 | 4 | 72 mad | 56 s | Castelo 4, Tenda militar 4 | leitos 2.000 (+500) | 31 |
 | 5 | 115 mad | 1.9 min | Castelo 5, Tenda militar 5 | leitos 2.500 (+500) | 46 |
-| 6 | 206 mad | 4.2 min | Castelo 6, Tenda militar 6 | leitos 6.000 (+500) | 66 |
-| 7 | 392 mad | 9.4 min | Castelo 7, Tenda militar 7 | leitos 7.000 (+500) | 96 |
+| 6 | 206 mad | 4.2 min | Castelo 6, Tenda militar 6 | leitos 3.000 (+500) | 66 |
+| 7 | 392 mad | 9.4 min | Castelo 7, Tenda militar 7 | leitos 3.500 (+500) | 96 |
 | 8 | 784 mad | 16.6 min | Castelo 8, Tenda militar 8 | leitos 8.000 (+500) | 139 |
 | 9 | 1.550 mad | 24.6 min | Castelo 9, Tenda militar 9 | leitos 13.500 (+500) | 202 |
 | 10 | 3.067 mad | 35 min | Castelo 10, Tenda militar 10 | leitos 15.000 (+500) | 292 |
@@ -199,7 +199,7 @@ Liberada no castelo 1 · até 1 unidade. Aumenta a capacidade de recursos.
 
 ## Fazenda
 
-Liberada no castelo 1 · até 10 unidades (castelo 1, 4, 7, 12, 14, 16, 18, 20, 22, 24). Produz comida.
+Liberada no castelo 1 · até 10 unidades (castelo 1, 4, 8, 12, 14, 16, 18, 20, 22, 24). Produz comida.
 
 | Nível | Custo | Tempo | Requisitos | Benefício | Poder |
 | --- | --- | --- | --- | --- | --- |
@@ -606,7 +606,7 @@ Liberada no castelo 10 · até 1 unidade. Reduz o tempo de reunião das tropas.
 
 ## Tenda militar
 
-Liberada no castelo 1 · até 10 unidades (castelo 1, 3, 6, 9, 12, 14, 16, 18, 20, 22). Aumenta o volume e a velocidade de treinamento.
+Liberada no castelo 1 · até 10 unidades (castelo 1, 3, 8, 9, 12, 14, 16, 18, 20, 22). Aumenta o volume e a velocidade de treinamento.
 
 | Nível | Custo | Tempo | Requisitos | Benefício | Poder |
 | --- | --- | --- | --- | --- | --- |

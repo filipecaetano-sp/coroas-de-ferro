@@ -1,13 +1,23 @@
-// Cidade: lotes permanentes. A identidade lógica de um terreno é o número do lote (1 a 48);
-// posição, uso e nível de liberação vêm só de plano.ts, gerado por assets/cidade/plano.py.
+// Cidade: lotes permanentes. A identidade lógica de um terreno é o número do lote (1 a 56);
+// posição, uso e região vêm só de plano.ts, gerado por assets/cidade/plano.py. O nível que abre cada região vem de RULES.territorio.
 // Em s.layout[construção] fica o número do lote; 0 é o lugar fixo do Castelo e da Muralha;
 // um número negativo (-k) é um anexo: divide o lote da construção k, do mesmo tipo (saves com mais obras que lotes).
-const cellX=32,cellY=20,CITY_LAYOUT_REVISION=12,FIXED_LOT=0
-type CityLot={id:number,u:number,v:number,n:number,h:number,nivel:number,uso:string,bairro:string}
-const CITY_LOTS:CityLot[]=(CITY_PLAN.lotes as any[]).map(([u,v,n,h,nivel,uso,bairro],k)=>({id:k+1,u,v,n,h,nivel,uso,bairro}))
+const cellX=32,cellY=20,CITY_LAYOUT_REVISION=13,FIXED_LOT=0
+type CityLot={id:number,u:number,v:number,n:number,h:number,regiao:number,nivel:number,uso:string,bairro:string}
+const CITY_LOTS:CityLot[]=(CITY_PLAN.lotes as any[]).map(([u,v,n,h,regiao,uso,bairro],k)=>({id:k+1,u,v,n,h,regiao,nivel:RULES.territorio.regioes[regiao-1].castelo,uso,bairro}))
 // Espaços decorativos: paisagem permanente. Não são lotes, não aceitam obra e não dão bônus.
-const CITY_DECOR=(CITY_PLAN.decor as any[]).map(([nome,u,v,du,dv,h],k)=>({id:k+1,nome,u,v,du,dv,h}))
+const CITY_DECOR=(CITY_PLAN.decor as any[]).map(([nome,u,v,du,dv,h,id])=>({id,nome,u,v,du,dv,h}))
 const UNLOCK_LEVELS=[...new Set(CITY_LOTS.map(l=>l.nivel))].sort((a,b)=>a-b),TERRITORY_COMPLETE=UNLOCK_LEVELS[UNLOCK_LEVELS.length-1]
+// ---------- território ----------
+// Três regiões: 1 o recinto do castelo, 2 os terraços logo abaixo, 3 o resto da cidade até a muralha. A mesma conta vale para a obra
+// manual, a sugerida, a mudança de lugar, os rivais e o servidor: um lote fora do território nunca é resposta.
+const REGIOES=RULES.territorio.regioes.map((r:any,k:number)=>({id:k+1,...r}))
+const regiaoAberta=(id:number,nivel:number)=>nivel>=REGIOES[id-1].castelo
+const regioesAbertas=(nivel:number)=>REGIOES.filter((r:any)=>nivel>=r.castelo).length
+// Região que se abre exatamente ao chegar a este nível do castelo (nunca a primeira).
+const regiaoDoNivel=(nivel:number)=>REGIOES.find((r:any)=>r.id>1&&r.castelo===nivel)||null
+// Patamar do castelo e recinto são sempre livres; os demais seguem a altura do terreno.
+const regiaoDaAltura=(h:number)=>h>=112?1:h>0?2:3
 const cityLot=(id:any)=>Number.isInteger(id)&&id>0?CITY_LOTS[id-1]:undefined
 // Células do plano → px do mundo (y já descontada a altura do patamar).
 function parcelPoint(u,v,h=0){return [(u-v)*cellX,(u+v)*cellY-h]}
@@ -31,10 +41,12 @@ function reservedTypes(s,i){return Object.keys(UNIT_UNLOCKS).map(Number).filter(
 function lotRoom(s,i){
  const uso=lotUse(i),donos=new Set((s.layout||[]).filter((p,k)=>p>0&&k!==i)),usadas=names.reduce((n,_,k)=>n+(k!==i&&k!==0&&k!==12&&lotUse(k)===uso&&parcelActive(s,k)&&!(s.layout?.[k]<0)?1:0),0)
  const livres=s.layout?CITY_LOTS.filter(l=>l.uso===uso&&s.levels[0]>=l.nivel&&!donos.has(l.id)).length:Math.max(0,lotsOpen(uso,s.levels[0])-usadas)
- // A primeira unidade de um tipo nunca é barrada: usa, se preciso, o próximo lote ainda fechado.
+ // A primeira unidade de um tipo ocupa a vaga que as demais respeitam (reserva): dentro do território sempre há lugar para ela.
  const primeira=!typeActive(s,typeOf(i)),reserva=uso==='produtivo'&&!primeira?reservedTypes(s,i):[]
- return {livres,primeira,reserva,cabe:primeira||livres>reserva.length}
+ return {livres,primeira,reserva,cabe:livres>reserva.length}
 }
+// Lotes abertos e vazios de um uso, sem descontar reservas.
+const lotesLivres=(s,uso)=>CITY_LOTS.filter(l=>l.uso===uso&&s.levels[0]>=l.nivel&&lotOwner(s,l.id)<0).length
 function nextLotLevel(uso,nivel){const l=CITY_LOTS.filter(l=>l.uso===uso&&l.nivel>nivel).map(l=>l.nivel);return l.length?Math.min(...l):null}
 // Regra de obra e de mudança: lote existente, do uso certo, liberado e vazio.
 function parcelFit(s,i,id){
@@ -42,13 +54,10 @@ function parcelFit(s,i,id){
  if(i===0||i===12)return id===FIXED_LOT
  const l=cityLot(id);if(!l||l.uso!==lotUse(i))return false
  const k=lotOwner(s,id);if(k>=0&&k!==i)return false
- const obra=!parcelActive(s,i),vaga=obra?lotRoom(s,i):null
- if(vaga&&!vaga.cabe)return false
- if(s.levels[0]>=l.nivel)return true
- return !!vaga&&vaga.primeira&&!vaga.livres&&id===firstClosedLot(s,l.uso)
+ if(s.levels[0]<l.nivel)return false
+ return parcelActive(s,i)&&!(s.layout?.[i]<0)||lotRoom(s,i).cabe
 }
 const placeFit=parcelFit
-function firstClosedLot(s,uso){return CITY_LOTS.filter(l=>l.uso===uso&&lotOwner(s,l.id)<0).sort((a,b)=>a.nivel-b.nivel||a.id-b.id)[0]?.id??null}
 // Entre os lotes principais, o militar prefere o pátio das armas e o resto, o bairro dos ofícios.
 const MILITARY_TYPES=[2,9,10,11,13,15,SALAO,FERRARIA]
 function lotTaste(i,l:CityLot){return l.uso==='produtivo'||(l.bairro==='militar')===MILITARY_TYPES.includes(typeOf(i))?0:8}
@@ -63,7 +72,6 @@ const URBANISMO={
  caminho:.035,     // distância a pé do trono até a porta
  invade:.8,        // encostar no grupo de outro tipo que ainda pode crescer
  futuro:.55,       // primeira unidade: cada lote vizinho ainda livre onde o grupo poderá crescer
- fechado:200,      // lote ainda não liberado: só quando nada mais serve
 }
 const VIZINHO=4.1    // dois lotes produtivos encostados ficam a até 4,1 células entre centros
 // Medidas fixas do plano, calculadas uma vez: distância efetiva entre lotes, vizinhança e caminho até o trono.
@@ -92,13 +100,13 @@ const lotGeo=()=>lotGeometryMemo||(lotGeometryMemo=lotGeometry())
 function clusterScore(s,i,l:CityLot){
  const {dist,viz,passo}=lotGeo(),t=typeOf(i),k=l.id-1,irmas:number[]=[],donos=new Map<number,number>()
  s.layout?.forEach((p,j)=>{if(p>0&&j!==i&&j!==12&&lotUse(j)==='produtivo'&&parcelActive(s,j)){donos.set(p,typeOf(j));if(typeOf(j)===t)irmas.push(p-1)}})
- let nota=passo[k]*URBANISMO.caminho+(s.levels[0]<l.nivel?URBANISMO.fechado+l.nivel:l.nivel*.02)
+ let nota=passo[k]*URBANISMO.caminho+l.regiao*.12
  if(irmas.length){
   // Momento de inércia do grupo com o novo lote: o menor valor é sempre a forma mais compacta que ainda cabe.
   let q=0;for(const m of irmas){const d=Math.min(URBANISMO.alcance,dist[k][m]);q+=d*d}
   nota+=q/irmas.length*URBANISMO.junto
  }else{
-  // Primeira unidade: um canto com espaço para as próximas (os lotes que abrem logo valem mais).
+  // Primeira unidade: um canto com espaço para as próximas (os lotes já abertos valem mais).
   let espaco=0;for(const v of viz[k])if(!donos.has(v))espaco+=1/(1+Math.max(0,cityLot(v)!.nivel-s.levels[0])*.12)
   nota-=espaco*URBANISMO.futuro
  }
@@ -106,12 +114,13 @@ function clusterScore(s,i,l:CityLot){
  return nota
 }
 // Lote sugerido: o tutorial, a construção comum e as próximas expansões usam todos esta resposta. Nunca move nada.
-function suggestParcel(s,i,alvo:number[]|null=null,travados=false){
+// arruma: conversão de save, quando a ordem das obras já cuidou das vagas reservadas.
+function suggestParcel(s,i,alvo:number[]|null=null,arruma=false){
  if(i===0||i===12)return FIXED_LOT
  let melhor:number|null=null,nota=Infinity;const uso=lotUse(i),grupo=uso==='produtivo'&&!alvo
  for(const l of CITY_LOTS){
-  if(l.uso!==uso||!travados&&!parcelFit(s,i,l.id)||lotOwner(s,l.id)>=0&&lotOwner(s,l.id)!==i)continue
-  const n=grupo?clusterScore(s,i,l)+l.id*1e-6:lotTaste(i,l)+(alvo?Math.hypot(l.u-alvo[0],l.v-alvo[1]):l.id*.01)+(s.levels[0]<l.nivel?200+l.nivel:l.nivel*.001)
+  if(l.uso!==uso||s.levels[0]<l.nivel||!arruma&&!parcelFit(s,i,l.id)||lotOwner(s,l.id)>=0&&lotOwner(s,l.id)!==i)continue
+  const n=grupo?clusterScore(s,i,l)+l.id*1e-6:lotTaste(i,l)+(alvo?Math.hypot(l.u-alvo[0],l.v-alvo[1]):l.id*.01)+l.regiao*.01
   if(n<nota-1e-9){nota=n;melhor=l.id}
  }
  return melhor
@@ -128,26 +137,70 @@ const annexesOf=(s,i)=>s.layout?s.layout.map((p,k)=>i>0&&p===-i?k:-1).filter(k=>
 // [revisão mínima, centro, meio lado]. Na revisão 11 a cidade tinha 66 lotes; a posição de cada um está em LOTS_11.
 const OLD_GRIDS=[[10,100,50],[7,100,84],[4,52,36],[3,40,40],[0,13,13]]
 const LOTS_11=[[-4.9,-16.6],[-1.2,-16.6],[2.5,-16.6],[2.5,-10.2],[2.5,-5.2],[-1.2,2.7],[-11.6,-2.6],[-15.1,-2.6],[-18.6,-2.6],[-11.7,3.7],[-15.1,3.7],[-18.6,3.7],[-14.2,7.3],[-17.8,7.3],[-2.9,6.6],[0,6.6],[2.9,6.6],[-7.7,10.2],[-4.9,10.2],[-1.8,10.2],[1,10.2],[-7.7,13.2],[-4.9,13.2],[-1.6,13.2],[1.1,13.2],[-16.6,11.9],[-13.8,11.9],[-11,11.9],[13.6,3.7],[13.6,-4.3],[17.2,3.7],[17.2,-4.3],[6.4,-9.4],[9.9,-10.0],[6.4,-16.9],[9.9,-16.9],[7.4,-13.2],[13.6,-7.1],[17.2,-7.1],[13.6,6.5],[17.2,6.5],[13.6,9.3],[17.2,9.3],[13.6,-9.9],[17.2,-9.9],[13.6,-12.7],[17.2,-12.7],[6.0,10.6],[9.2,10.6],[6.0,13.6],[9.2,13.6],[13.6,12.1],[17.2,12.1],[6.0,17.2],[9.2,17.2],[1.6,17.2],[-1.4,17.2],[-6.2,17.2],[-9.2,17.2],[13.6,14.9],[17.2,14.9],[13.6,17.6],[17.2,17.6],[-12.2,17.2],[-15.2,17.2],[13.6,-15.6]]
-// Coloca todas as construções ativas: primeiro as únicas, depois as repetíveis de maior nível (no empate, alternando os tipos), cada uma no lote
-// do seu uso mais próximo de onde estava. Quem passa da capacidade vira anexo de outra do mesmo tipo: nada se perde.
+// Vaga para uma obra que já existe, na ordem de quem chama. Principal sem lote no território (só em save de regra muito antiga) fica num
+// lote fechado; repetível sem vaga vira anexo de outra do mesmo tipo: nada se perde.
+function abrigaObra(copia,i,alvo:number[]|null=null){
+ const next=copia.layout,uso=lotUse(i),falta=uso==='produtivo'&&copia.levels[0]<REGIOES[REGIOES.length-1].castelo?reservedTypes(copia,i).length:0
+ const donos=slotsOf(typeOf(i)).filter(k=>k!==i&&next[k]>0).sort((a,b)=>annexesOf(copia,a).length-annexesOf(copia,b).length||a-b)
+ const livres=CITY_LOTS.filter(l=>l.uso===uso&&copia.levels[0]>=l.nivel&&!next.includes(l.id)).length
+ const lote=livres>(donos.length?falta:0)?suggestParcel(copia,i,alvo,true):null
+ if(lote!==null)return lote
+ if(donos.length)return -donos[0]
+ const fechado=CITY_LOTS.filter(l=>l.uso===uso&&!next.includes(l.id)).sort((a,b)=>a.regiao-b.regiao||a.id-b.id)[0]
+ if(!fechado)throw Error('SAVE')
+ return fechado.id
+}
+// Ordem da conversão: primeiro as únicas, depois as repetíveis de maior nível (no empate, alternando os tipos), cada tipo com a primeira antes.
+function ordemDasObras(s,ativos:number[],longe=(i:number)=>0){
+ const nivel=i=>s.levels[i]||0,unicas=ativos.filter(i=>lotUse(i)==='principal').sort((a,b)=>longe(a)-longe(b)||a-b)
+ const ordem=i=>slotsOf(typeOf(i)).indexOf(i),repetidas=ativos.filter(i=>lotUse(i)==='produtivo').sort((a,b)=>nivel(b)-nivel(a)||ordem(a)-ordem(b)||a-b),vistos=new Set(),primeiras=repetidas.filter(i=>!vistos.has(typeOf(i))&&vistos.add(typeOf(i)))
+ return [...unicas,...primeiras,...repetidas.filter(i=>!primeiras.includes(i))]
+}
+// Coloca todas as construções ativas, cada uma no lote do seu uso mais próximo de onde estava.
 function arrangeCity(s,alvos:Map<number,number[]>|null){
  const next=Array(names.length).fill(null),copia={...s,layout:next},ativos=names.map((_,i)=>i).filter(i=>i&&i!==12&&parcelActive(s,i))
  for(const i of [0,12])if(parcelActive(s,i))next[i]=FIXED_LOT
- const nivel=i=>s.levels[i]||0,longe=i=>{const a=alvos?.get(i);return a?Math.hypot(a[0],a[1]):0},unicas=ativos.filter(i=>lotUse(i)==='principal').sort((a,b)=>longe(a)-longe(b)||a-b)
- const ordem=i=>slotsOf(typeOf(i)).indexOf(i),repetidas=ativos.filter(i=>lotUse(i)==='produtivo').sort((a,b)=>nivel(b)-nivel(a)||ordem(a)-ordem(b)||a-b),vistos=new Set(),primeiras=repetidas.filter(i=>!vistos.has(typeOf(i))&&vistos.add(typeOf(i)))
- for(const i of [...unicas,...primeiras,...repetidas.filter(i=>!primeiras.includes(i))]){
-  const lote=suggestParcel(copia,i,alvos?.get(i)??null,true)
-  if(lote!==null){next[i]=lote;continue}
-  const donos=slotsOf(typeOf(i)).filter(k=>next[k]>0).sort((a,b)=>annexesOf(copia,a).length-annexesOf(copia,b).length||a-b)
-  if(!donos.length)throw Error('SAVE')
-  next[i]=-donos[0]
- }
+ for(const i of ordemDasObras(s,ativos,i=>{const a=alvos?.get(i);return a?Math.hypot(a[0],a[1]):0}))next[i]=abrigaObra(copia,i,alvos?.get(i)??null)
  return next
+}
+// Revisão 12 (0.57 a 0.76): os mesmos 48 lotes, abertos um a um. Quem está em território aberto não se move; o que ficou numa região ainda
+// fechada vem para o recinto do castelo e volta a ter lote próprio quando a região abrir (abreRegioes).
+function recolheObras(s){
+ const antigo=s.layout,next=antigo.slice(),copia={...s,layout:next},usados=new Set()
+ for(let i=0;i<antigo.length;i++){
+  const p=antigo[i];if(!parcelActive(s,i)){if(p!==null)throw Error('SAVE');continue}
+  if(i===0||i===12){if(p!==FIXED_LOT)throw Error('SAVE');continue}
+  if(Number.isInteger(p)&&p<0){if(!(antigo[-p]>0)||typeOf(-p)!==typeOf(i))throw Error('SAVE');continue}
+  if(!Number.isInteger(p)||p<1||p>48||cityLot(p)!.uso!==lotUse(i)||usados.has(p))throw Error('SAVE')
+  usados.add(p)
+ }
+ const fora=names.map((_,i)=>i).filter(i=>next[i]>0&&!lotUnlocked(next[i],s.levels[0])),l0=new Map(fora.map(i=>[i,cityLot(next[i])!]))
+ // Quem sai leva junto os anexos que tinha: eles passam a contar como obra solta e são abrigados na mesma ordem.
+ const soltos=new Set(fora);for(const i of fora)for(const k of annexesOf(s,i))soltos.add(k)
+ for(const i of soltos)next[i]=null
+ for(const i of ordemDasObras(s,[...soltos]))next[i]=abrigaObra(copia,i,l0.has(i)&&lotUse(i)==='principal'?[l0.get(i)!.u,l0.get(i)!.v]:null)
+ return next
+}
+// Uma região abriu: os anexos ganham lote próprio, enquanto houver vaga que não esteja reservada. Nada mais sai do lugar.
+function abreRegioes(s){
+ if(!s.layout)return 0
+ let n=0
+ for(const i of ordemDasObras(s,names.map((_,k)=>k).filter(k=>s.layout[k]<0))){
+  if(!lotRoom(s,i).cabe)continue
+  const lote=suggestParcel(s,i);if(lote===null)continue
+  s.layout[i]=lote;n++
+ }
+ return n
 }
 function migrateCityLayout(s){
  if(s.layout===undefined||s.cityLayoutRevision===CITY_LAYOUT_REVISION)return false
  const rev=s.cityLayoutRevision??0,antigo=s.layout
  if(!Number.isInteger(rev)||rev<0||rev>=CITY_LAYOUT_REVISION||!Array.isArray(antigo)||antigo.length!==names.length)throw Error('SAVE')
+ if(rev===12){
+  s.layout=recolheObras(s);s.cityLayoutRevision=CITY_LAYOUT_REVISION
+  if(!validLayout(s))throw Error('SAVE')
+  return true
+ }
  const alvos=new Map<number,number[]>(),vistos=new Set(),[,centro,meio]=OLD_GRIDS.find(g=>rev>=g[0])
  for(let i=0;i<antigo.length;i++){
   const p=antigo[i];if(!parcelActive(s,i)){if(p!==null)throw Error('SAVE');continue}

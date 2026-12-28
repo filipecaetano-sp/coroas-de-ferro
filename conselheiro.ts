@@ -11,12 +11,19 @@ type Conselho={id:string,tema:string,rosto:string|((w:any,x:any)=>string),urgent
 const REINADO_FASES=[{de:1,ate:5,nome:'Reconstrução'},{de:6,ate:10,nome:'Expansão'},{de:11,ate:20,nome:'Estratégia'},{de:21,ate:30,nome:'Maestria'},{de:31,ate:40,nome:'Império'}]
 const CONSELHO_CASTELO:Record<number,{texto:string,alvo:string,acao:string}>={
   6:{texto:'O castelo passou do sexto nível. Acabou o tempo de juntar telha; agora olhamos para fora do muro, {meu senhor|minha senhora}.',alvo:'mapa',acao:'Abrir mapa'},
+  9:{texto:'Os terraços já dão pão. Olho a baixada toda manhã, {meu senhor|minha senhora}: falta um nível para a névoa soltar os lagos.',alvo:'lote:0',acao:'Ver castelo'},
   11:{texto:'Já não somos um reino pequeno. Daqui em diante, cada obra pede escolha: celeiro cheio ou lança afiada.',alvo:'pesquisa',acao:'Ver Academia'},
+  13:{texto:'Um menino me perguntou onde ficava a névoa. Tive de apontar o lugar. Ele achou que eu inventava.',alvo:'mapa',acao:'Abrir mapa'},
   16:{texto:'Do alto da torre nova vi três estradas ao mesmo tempo. Quem enxerga longe escolhe por onde o inimigo virá.',alvo:'lote:13',acao:'Ver farol'},
+  18:{texto:'Reerguemos casas; agora erguemos costumes. Há feira às quintas, e ninguém pediu licença. Bom sinal.',alvo:'alianca',acao:'Ver alianças'},
   21:{texto:'Os mestres da Academia pediram audiência. Dizem que há saberes que só um castelo como o nosso sustenta.',alvo:'pesquisa',acao:'Ver Academia'},
+  23:{texto:'A pedra do muro novo veio da nossa pedreira, cortada por filhos daqui. O velho rei não podia dizer o mesmo.',alvo:'lote:12',acao:'Ver muralha'},
   26:{texto:'Há capitães que envelheceram ao seu lado. Dê a eles tropa melhor, não apenas mais tropa.',alvo:'treinar',acao:'Ver Quartel'},
+  28:{texto:'Dormi uma noite inteira, {meu senhor|minha senhora}. Faz trinta anos que isso não acontecia. A guarda sabe o que faz.',alvo:'protecao',acao:'Ver defesa'},
   31:{texto:'Os outros senhores já não perguntam se {o senhor|a senhora} pode. Perguntam se quer. Use isso com calma.',alvo:'mapa',acao:'Abrir mapa'},
+  33:{texto:'Chegam mestres de longe só para medir as nossas torres. Deixo que meçam. Copiar leva tempo; nós não paramos.',alvo:'lote:0',acao:'Ver castelo'},
   36:{texto:'Poucas casas chegaram a esta altura. O que se decide neste salão agora pesa em províncias inteiras.',alvo:'perfil',acao:'Ver perfil'},
+  38:{texto:'Se me perguntarem o que {o senhor|a senhora} fez de maior, direi: ficou. O resto veio pedra por pedra.',alvo:'perfil',acao:'Ver perfil'},
   40:{texto:'Havia uma raiz no meio deste salão. Hoje, três guildas esperam à porta. Que obra deixaremos ao reino, {meu senhor|minha senhora}?',alvo:'legado',acao:'Escolher obra'},
 }
 // Último acontecimento do correio que o próprio jogador já recebeu, dentro da janela, e ainda não comentado.
@@ -105,6 +112,11 @@ const CONSELHOS:Conselho[]=[
     texto:[w=>'Temos '+sum(w.hurt).toLocaleString('pt-BR')+' feridos no hospital. Curar custa menos que treinar de novo.',
       w=>sum(w.hurt).toLocaleString('pt-BR')+' dos nossos esperam tratamento. Um soldado curado já sabe marchar; um recruta, não.',
       w=>sum(w.hurt)>=sum(w.army)*.3?'Há feridos demais para a tropa que nos resta de pé. Segure as marchas por hoje e esvazie o hospital.':'Passei pelo hospital hoje cedo. Há homens prontos para voltar; falta só a sua ordem.'],alvo:()=>'hospital',acao:'Curar'},
+  // Terreno recém-aberto e ainda vazio, com obra que já pode começar nele.
+  {id:'terraco',tema:'Construções',rosto:'satisfeita',repeteMs:86400000,quando:w=>{
+      if(!w.layout||!conselhoLivre(w)||regioesAbertas(w.levels[0])<2||w.levels[0]>12)return null
+      const i=names.map((_,i)=>i).find(i=>i&&i!==12&&!parcelActive(w,i)&&!castleLock(w,i)&&!plan(w,i).req.length&&plan(w,i).cost.every((v:number,k:number)=>v<=w.r[k])&&cityLot(suggestParcel(w,i))?.regiao>1);return i===undefined?null:{i,r:REGIOES[cityLot(suggestParcel(w,i))!.regiao-1]}},
+    texto:(w,x)=>'Há terreno limpo em '+x.r.nome+' e temos com que erguer '+names[x.i]+'. Terra parada vira mato outra vez.',alvo:(w,x)=>'lote:'+x.i,acao:'Ver terreno'},
   {id:'obra',tema:'Construções',rosto:'determinada',repeteMs:14400000,quando:conselhoObra,
     texto:(w,x)=>x.i?'Os pedreiros estão livres. '+names[x.i]+' no nível '+(w.levels[x.i]+1)+' nos deixa mais perto do castelo '+(w.levels[0]+1)+'.':'Tudo pronto para ampliar o castelo ao nível '+(w.levels[0]+1)+'. Os pedreiros só esperam a sua palavra.',alvo:(w,x)=>'lote:'+x.i,acao:'Ver obra'},
   {id:'agenda',tema:'Construções',rosto:'determinada',repeteMs:43200000,quando:w=>{

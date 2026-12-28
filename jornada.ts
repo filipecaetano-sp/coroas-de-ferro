@@ -23,14 +23,14 @@ function proximoCastelo(s:any){
 }
 function jornadaView(s:any){
   const itens:any[]=[],add=(cat:string,x:any)=>itens.push({cat,atual:0,alvo:1,pronta:false,recebida:false,...x})
-  const v=storyView(s),passo=s.story?.tutorial==='ativo'?storySituacao(s):null
+  const v=storyView(s),passo=s.story?.tutorial==='ativo'?storySituacao(s):null,licao=passo?null:storyLicao(s)
   if(passo)add('historia',{id:'passo',titulo:passo.objetivo,detalhe:'Capítulo '+passo.capitulo.numero+' · '+passo.capitulo.titulo,atual:passo.indice,alvo:passo.total-1,ir:passo.alvo,acao:passo.tipo==='cerimonia'?'Continuar':'Ir'})
   v.capitulos.forEach((c,i)=>{
     const d=STORY.capitulos[i]
     if(!c.liberado||c.resgatado)return
     const falta=c.objetivos.find(o=>o.atual<o.alvo)
     add('historia',{id:c.id,titulo:d.titulo,detalhe:falta?falta.texto:tratar(s,d.conclusao.texto),atual:c.objetivos.filter(o=>o.atual>=o.alvo).length,alvo:c.objetivos.length,pronta:c.completo,
-      recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i],receber:{type:'story',payload:{op:'capitulo',id:c.id}},ir:falta?.lote!==undefined?'lote:'+falta.lote:'mapa',acao:falta?.lote===undefined?'Ir':obraRotulo(s,falta.lote)})
+      recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i],receber:{type:'story',payload:{op:'capitulo',id:c.id}},ir:falta&&licao&&licao.passo.startsWith(c.id+':')&&!licao.alvo.startsWith('fila')?licao.alvo:falta?.lote!==undefined?'lote:'+falta.lote:'mapa',acao:falta?.lote===undefined?'Ir':obraRotulo(s,falta.lote)})
   })
   const lista=s.pioneer?chapters:quests,q=quest(s),prontas=storyMissoes(s)
   if(prontas)add('desenvolvimento',{id:'campanha',titulo:prontas>1?prontas+' objetivos cumpridos':lista[s.reward],detalhe:prontas>1?'De "'+lista[s.reward]+'" a "'+lista[s.reward+prontas-1]+'"':'Objetivo cumprido',atual:prontas,alvo:prontas,pronta:true,
@@ -130,6 +130,7 @@ const AJUDA=[
   {id:"faq",titulo:"Perguntas frequentes",arte:"busca_lupa",ir:"mochila",acao:"Ver mochila",texto:()=>["Sumiu uma carga? Confira a reserva. Sem vigor? Aguarde a recuperação ou consulte os contratos. Um acelerador não aparece? Confira o tipo da fila e o saldo do item."]},
 
   {id:'recursos',titulo:'Recursos',arte:'item_supplies',ir:'recursos',acao:'Ver recursos',texto:()=>['Madeira e comida sustentam obras e tropa; pedra e ferro entram nas construções maiores.','A produção se acumula nas próprias construções. Toque no balão sobre elas, ou recolha tudo de uma vez.','O Mercado troca o recurso que sobra pelo que falta, com uma taxa que diminui a cada nível e um limite por dia.','O Armazém protege uma parte do estoque contra saques.']},
+  {id:'territorio',titulo:'Névoa e território',arte:'medal_map',ir:'lote:0',acao:'Ver castelo',texto:()=>['A cidade se abre em três partes. '+REGIOES[0].nome+': desde o início. '+REGIOES[1].nome+': castelo '+REGIOES[1].castelo+'. '+REGIOES[2].nome+': castelo '+REGIOES[2].castelo+'.','No recinto cabem uma construção de cada tipo e as segundas unidades de fazenda, serraria e tenda. Nada do que o castelo exige antes do nível '+REGIOES[1].castelo+' fica sem lugar.','Construção de partida antiga que estava sob a névoa veio para o recinto. Se faltou lote, ela divide o de outra do mesmo tipo, com nível e produção inteiros, e ganha lote próprio quando a região abrir.']},
   {id:'construcoes',titulo:'Castelo e construções',arte:'medal_build',ir:'construir',acao:'Abrir construções',texto:()=>['O castelo limita o nível de tudo: nenhuma construção passa dele.','Obra com até '+Math.round(FREE_SECONDS/60)+' minutos restantes pode ser concluída sem custo pelo medalhão GRÁTIS. O nível VIP amplia esse limite, mesmo com o VIP parado.','Com o VIP ativo, o mesmo medalhão conclui treinamentos: cada fila separada, dentro do tempo do seu nível.','A partir do castelo '+RULES.obras.agendaCastelo+', com os pedreiros ocupados, dá para agendar a próxima melhoria: ela é paga na hora e começa sozinha, mesmo com o jogo fechado. Cabem '+RULES.obras.agenda+' na agenda, ou '+(RULES.obras.agenda+RULES.obras.agendaVip)+' com o VIP ativo.','Cancelar uma obra devolve '+Math.round(ECONOMY.refundRate*100)+'% dos recursos.']},
   {id:'aceleracao',titulo:'Acelerações',arte:'item_speed300',ir:'mochila',acao:'Abrir mochila',texto:()=>['O medalhão dourado GRÁTIS só aparece quando a conclusão não custa nada.','O botão azul Acelerar usa itens da sua mochila. O jogo não vende acelerações.','Acelerações de construção, pesquisa, treino e cura só servem para a fila com o mesmo nome.']},
   {id:'tropas',titulo:'Exército e hospital',arte:'medal_army',ir:'treinar',acao:'Treinar',texto:()=>['Infantaria sai do Quartel. Arqueiros, cavalaria e cerco têm as próprias escolas.','Parte de quem cai em combate volta ferida. O Hospital cura; sem leito, a pessoa se perde.','Tropa consome comida. Se faltar, amplie as fazendas antes de treinar mais.']},

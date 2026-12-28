@@ -1,9 +1,18 @@
 # Build, assinatura e versão
 
+## 0.77.0 · Android 82
+
+- HTML autônomo em `out/Coroas-de-Ferro.html`, 63.131.165 bytes, SHA-256 `68629bed9bb5155ba00625eaa4d97e2cb2a999b803351390fcd1f734aa19baa8`.
+- Motor `96e690698b98c1c2c1d2bf3fa1a6475d7fb23804980d0e751271f4e9c22bbe0c`, regras `2027-01-05.1`. Casca nativa igual à da 0.76.2; `wrapper.zip` recompilado só pela versão.
+- Empacotado, alinhado e conferido pelo `apksigner` com chave descartável, já apagada. **APK oficial: só na máquina com a chave**, com o comando abaixo, instalado por cima e sem limpar dados.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File build-win.ps1 -BuildApk -SkipBuild
+```
+
 ## 0.76.2 · Android 81
 
 - HTML autônomo em `out/Coroas-de-Ferro.html`, 62.723.053 bytes, SHA-256 `990dbb2a7830594c546b9f904cef1c9e858b6b7bd16bc977f2acb3ae3882d4ce`.
-- Motor `8e692ba33b9c9d9ca10cca19277721a333a327f8618edd0cb62fea729cdc30e0`, igual ao da 0.76.1. **Casca nativa nova** (`Main.java`, manifesto e `wrapper.zip`): parte da correção está nela, então é preciso o APK novo. **É esta que deve ser assinada**, com o comando abaixo, e instalada por cima, sem limpar dados nem desinstalar.
+- Motor `8e692ba33b9c9d9ca10cca19277721a333a327f8618edd0cb62fea729cdc30e0`, igual ao da 0.76.1. **Casca nativa nova** (`Main.java`, manifesto e `wrapper.zip`): parte da correção está nela, então é preciso o APK novo. Substituída pela 0.77.0; era assinada com o comando abaixo e instalada por cima, sem limpar dados nem desinstalar.
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File build-win.ps1 -BuildApk -SkipBuild
 ```

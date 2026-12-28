@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-31.1';
+const RULES_VERSION = '2027-01-05.1';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -1167,8 +1167,8 @@ const RULES = deepFreeze({
         capitulos: [
             {
                 recursos: [
-                    500,
-                    500,
+                    800,
+                    800,
                     0,
                     0
                 ],
@@ -1181,7 +1181,7 @@ const RULES = deepFreeze({
                     500,
                     0
                 ],
-                acelerador: 3
+                acelerador: 4
             },
             {
                 recursos: [
@@ -1190,7 +1190,7 @@ const RULES = deepFreeze({
                     1000,
                     250
                 ],
-                acelerador: 4
+                acelerador: 6
             },
             {
                 recursos: [
@@ -1199,7 +1199,7 @@ const RULES = deepFreeze({
                     2000,
                     500
                 ],
-                acelerador: 5
+                acelerador: 8
             },
             {
                 recursos: [
@@ -1208,7 +1208,16 @@ const RULES = deepFreeze({
                     4000,
                     1000
                 ],
-                acelerador: 10
+                acelerador: 12
+            },
+            {
+                recursos: [
+                    16000,
+                    16000,
+                    6000,
+                    2000
+                ],
+                acelerador: 20
             }
         ]
     },
@@ -1274,6 +1283,22 @@ const RULES = deepFreeze({
             perdaMaxima: .35,
             alcance: 12
         }
+    },
+    territorio: {
+        regioes: [
+            {
+                castelo: 1,
+                nome: 'Recinto do castelo'
+            },
+            {
+                castelo: 8,
+                nome: 'Terraços do Carvalho'
+            },
+            {
+                castelo: 10,
+                nome: 'Baixada dos Lagos'
+            }
+        ]
     },
     castelo: {
         requisitos: {
@@ -1575,8 +1600,9 @@ const RULES = deepFreeze({
                     20,
                     30,
                     40,
+                    45,
                     50,
-                    60
+                    55
                 ],
                 ciclo: 'unica',
                 nome: 'Capítulo da jornada'
@@ -4574,7 +4600,7 @@ const UNIT_UNLOCKS = {
     5: [
         1,
         4,
-        7,
+        8,
         12,
         14,
         16,
@@ -4586,7 +4612,7 @@ const UNIT_UNLOCKS = {
     1: [
         1,
         4,
-        7,
+        8,
         12,
         14,
         16,
@@ -4611,7 +4637,7 @@ const UNIT_UNLOCKS = {
     ],
     3: [
         2,
-        6,
+        8,
         9,
         12,
         15,
@@ -4624,7 +4650,7 @@ const UNIT_UNLOCKS = {
     16: [
         1,
         3,
-        6,
+        8,
         9,
         12,
         14,
@@ -6280,6 +6306,21 @@ const CITY_PLAN = {
             112
         ],
         [
+            -16.95,
+            4.0,
+            112
+        ],
+        [
+            -10.3,
+            4.0,
+            112
+        ],
+        [
+            -10.3,
+            0.29,
+            112
+        ],
+        [
             -6.2,
             1.2,
             112
@@ -6511,10 +6552,10 @@ const CITY_PLAN = {
         ],
         [
             4,
-            26
+            29
         ],
         [
-            26,
+            29,
             21
         ],
         [
@@ -6523,6 +6564,10 @@ const CITY_PLAN = {
         ],
         [
             22,
+            28
+        ],
+        [
+            28,
             23
         ],
         [
@@ -6531,6 +6576,10 @@ const CITY_PLAN = {
         ],
         [
             24,
+            26
+        ],
+        [
+            26,
             25
         ],
         [
@@ -6542,15 +6591,7 @@ const CITY_PLAN = {
             28
         ],
         [
-            28,
-            29
-        ],
-        [
             29,
-            32
-        ],
-        [
-            32,
             30
         ],
         [
@@ -6558,12 +6599,16 @@ const CITY_PLAN = {
             31
         ],
         [
-            32,
-            33
+            31,
+            32
         ],
         [
-            33,
+            32,
             35
+        ],
+        [
+            35,
+            33
         ],
         [
             33,
@@ -6574,80 +6619,92 @@ const CITY_PLAN = {
             36
         ],
         [
-            29,
-            37
-        ],
-        [
-            37,
+            36,
             38
         ],
         [
-            37,
-            33
+            36,
+            37
         ],
         [
             38,
             39
         ],
         [
-            36,
+            32,
             40
         ],
         [
             40,
-            42
-        ],
-        [
-            42,
             41
         ],
         [
-            42,
-            43
+            40,
+            36
         ],
         [
             41,
-            44
+            42
         ],
         [
-            44,
-            51
+            39,
+            43
         ],
         [
-            36,
-            46
-        ],
-        [
-            46,
+            43,
             45
         ],
         [
-            10,
+            45,
+            44
+        ],
+        [
+            45,
+            46
+        ],
+        [
+            44,
             47
         ],
         [
             47,
-            51
+            54
         ],
         [
-            51,
-            48
-        ],
-        [
-            9,
+            39,
             49
         ],
         [
             49,
+            48
+        ],
+        [
+            10,
             50
         ],
         [
-            39,
+            50,
+            54
+        ],
+        [
+            54,
+            51
+        ],
+        [
+            9,
             52
         ],
         [
             52,
             53
+        ],
+        [
+            42,
+            55
+        ],
+        [
+            55,
+            56
         ]
     ],
     "portas": [
@@ -6659,15 +6716,15 @@ const CITY_PLAN = {
             -15.15
         ],
         [
-            26,
+            27,
             -16.95,
             -0.35,
             -17.66,
             -1.35
         ],
         [
-            25,
-            -12.15,
+            26,
+            -12.16,
             -0.09,
             -11.9,
             -1.35
@@ -6680,7 +6737,7 @@ const CITY_PLAN = {
             -11.65
         ],
         [
-            26,
+            27,
             -15.2,
             -0.35,
             -15.2,
@@ -6701,7 +6758,7 @@ const CITY_PLAN = {
             1.25
         ],
         [
-            27,
+            28,
             -16.95,
             2.5,
             -17.25,
@@ -6715,7 +6772,7 @@ const CITY_PLAN = {
             -15.15
         ],
         [
-            27,
+            29,
             -16.95,
             6.7,
             -17.25,
@@ -6736,260 +6793,476 @@ const CITY_PLAN = {
             -12.35
         ],
         [
-            56,
+            60,
             -12.6,
             10.2,
             -12.6,
             10.95
         ],
         [
-            56,
+            60,
             -16.1,
             10.2,
             -16.1,
             10.95
         ],
         [
-            38,
+            42,
             -6.25,
             10.25,
             -6.53,
             10.24
         ],
         [
-            38,
+            42,
             -6.25,
             10.16,
             -6.08,
             10.16
         ],
         [
-            39,
+            43,
             -7.7,
             11.7,
             -7.7,
             11.92
         ],
         [
-            40,
+            44,
             -4.9,
             11.7,
             -4.9,
             11.92
         ],
         [
-            32,
+            36,
             -2.7,
             8.5,
             -2.7,
             7.83
         ],
         [
-            33,
+            37,
             0.1,
             8.5,
             0.1,
             7.83
         ],
         [
-            33,
+            37,
             2.9,
             8.5,
             2.9,
             7.83
         ],
         [
-            51,
+            55,
             15.4,
             4.0,
             14.78,
             4.0
         ],
         [
-            54,
+            58,
             15.4,
             -4.5,
             14.78,
             -4.5
         ],
         [
-            51,
+            55,
             15.4,
             4.0,
             16.02,
             4.0
         ],
         [
-            54,
+            58,
             15.4,
             -10.3,
             16.02,
             -10.3
         ],
         [
-            51,
+            55,
             15.4,
             6.8,
             14.78,
             6.8
         ],
         [
-            51,
+            55,
             15.4,
             6.8,
             16.02,
             6.8
         ],
         [
-            54,
+            58,
             15.4,
             -7.3,
             14.78,
             -7.3
         ],
         [
-            54,
+            58,
             15.4,
             -13.1,
             16.02,
             -13.1
         ],
         [
-            45,
+            49,
             7.65,
             10.6,
             7.17,
             10.6
         ],
         [
-            45,
+            49,
             7.65,
             10.6,
             8.12,
             10.6
         ],
         [
-            54,
+            58,
             15.4,
             -10.1,
             14.78,
             -10.1
         ],
         [
-            51,
+            55,
             15.4,
             9.6,
             16.02,
             9.6
         ],
         [
-            45,
+            49,
             7.65,
             13.6,
             7.17,
             13.6
         ],
         [
-            45,
+            49,
             7.65,
             13.6,
             8.12,
             13.6
         ],
         [
-            52,
+            56,
             15.4,
             12.4,
             16.02,
             12.4
         ],
         [
-            43,
+            47,
             6.0,
             15.4,
             6.0,
             16.02
         ],
         [
-            44,
+            48,
             9.3,
             15.4,
             9.3,
             16.02
         ],
         [
-            54,
+            58,
             15.4,
             -12.9,
             14.78,
             -12.9
         ],
         [
-            42,
+            46,
             1.6,
             15.4,
             1.6,
             16.02
         ],
         [
-            52,
+            56,
             15.4,
             14.9,
             14.78,
             14.9
         ],
         [
-            42,
+            46,
             -1.3,
             15.4,
             -1.3,
             16.02
         ],
         [
-            52,
+            56,
             15.4,
             15.2,
             16.02,
             15.2
         ],
         [
-            48,
+            52,
             -6.4,
             15.4,
             -6.4,
             16.02
         ],
         [
-            52,
+            56,
             15.4,
             17.6,
             14.78,
             17.63
         ],
         [
-            49,
+            53,
             -9.3,
             15.4,
             -9.3,
             16.02
         ],
         [
-            49,
+            53,
             -12.2,
             15.4,
             -12.2,
             16.02
         ],
         [
-            49,
+            53,
             -15.1,
             15.4,
             -15.1,
             16.02
+        ],
+        [
+            30,
+            -14.9,
+            4.0,
+            -14.9,
+            3.22
+        ],
+        [
+            31,
+            -10.3,
+            2.05,
+            -11.02,
+            2.05
+        ],
+        [
+            30,
+            -14.9,
+            4.0,
+            -14.9,
+            4.78
+        ],
+        [
+            30,
+            -12.2,
+            4.0,
+            -12.2,
+            4.78
+        ],
+        [
+            32,
+            -6.2,
+            2.95,
+            -7.02,
+            2.95
+        ],
+        [
+            32,
+            -6.2,
+            2.95,
+            -5.38,
+            2.95
+        ],
+        [
+            5,
+            1.97,
+            -0.45,
+            1.84,
+            1.12
+        ],
+        [
+            16,
+            -1.4,
+            -13.75,
+            -1.3,
+            -15.25
         ]
     ],
     "trono": 0,
     "saida": 12,
+    "patamares": {
+        "rei": [
+            232,
+            [
+                [
+                    -20,
+                    -18.5
+                ],
+                [
+                    -9.6,
+                    -18.5
+                ],
+                [
+                    -9.6,
+                    -11.4
+                ],
+                [
+                    -12.9,
+                    -8.1
+                ],
+                [
+                    -20,
+                    -8.1
+                ]
+            ]
+        ],
+        "oeste": [
+            112,
+            [
+                [
+                    -20.5,
+                    -5.3
+                ],
+                [
+                    -9.5,
+                    -5.3
+                ],
+                [
+                    -9.5,
+                    7
+                ],
+                [
+                    -11.5,
+                    9
+                ],
+                [
+                    -20.5,
+                    9
+                ]
+            ]
+        ],
+        "praca": [
+            112,
+            [
+                [
+                    -6.7,
+                    -18.5
+                ],
+                [
+                    4.5,
+                    -18.5
+                ],
+                [
+                    4.5,
+                    2.5
+                ],
+                [
+                    2.5,
+                    4.5
+                ],
+                [
+                    -9.5,
+                    4.5
+                ],
+                [
+                    -9.5,
+                    -6.0
+                ],
+                [
+                    -6.7,
+                    -8.8
+                ]
+            ]
+        ],
+        "encosta": [
+            72,
+            [
+                [
+                    -18.5,
+                    9
+                ],
+                [
+                    -9.3,
+                    9
+                ],
+                [
+                    -9.3,
+                    14.5
+                ],
+                [
+                    -17,
+                    14.5
+                ],
+                [
+                    -18.5,
+                    13
+                ]
+            ]
+        ],
+        "leste": [
+            72,
+            [
+                [
+                    4.5,
+                    -18.5
+                ],
+                [
+                    12,
+                    -18.5
+                ],
+                [
+                    12,
+                    -9.4
+                ],
+                [
+                    10.2,
+                    -7.6
+                ],
+                [
+                    4.5,
+                    -7.6
+                ]
+            ]
+        ],
+        "sul": [
+            48,
+            [
+                [
+                    -9.3,
+                    4.5
+                ],
+                [
+                    4.5,
+                    4.5
+                ],
+                [
+                    4.5,
+                    12.5
+                ],
+                [
+                    2.5,
+                    14.5
+                ],
+                [
+                    -9.3,
+                    14.5
+                ]
+            ]
+        ]
+    },
     "lotes": [
         [
             2.5,
@@ -7014,7 +7287,7 @@ const CITY_PLAN = {
             -2.8,
             2.9,
             112,
-            2,
+            1,
             "principal",
             "militar"
         ],
@@ -7023,7 +7296,7 @@ const CITY_PLAN = {
             -10.2,
             2.9,
             112,
-            3,
+            1,
             "principal",
             "administrativo"
         ],
@@ -7032,7 +7305,7 @@ const CITY_PLAN = {
             -2.8,
             2.9,
             112,
-            3,
+            1,
             "principal",
             "militar"
         ],
@@ -7041,7 +7314,7 @@ const CITY_PLAN = {
             -5.2,
             2.9,
             112,
-            3,
+            1,
             "principal",
             "administrativo"
         ],
@@ -7050,7 +7323,7 @@ const CITY_PLAN = {
             2.7,
             2.9,
             112,
-            4,
+            1,
             "principal",
             "administrativo"
         ],
@@ -7059,7 +7332,7 @@ const CITY_PLAN = {
             2.5,
             2.9,
             112,
-            4,
+            1,
             "principal",
             "militar"
         ],
@@ -7068,7 +7341,7 @@ const CITY_PLAN = {
             -16.6,
             2.9,
             112,
-            5,
+            1,
             "principal",
             "administrativo"
         ],
@@ -7077,7 +7350,7 @@ const CITY_PLAN = {
             6.7,
             2.9,
             112,
-            6,
+            1,
             "principal",
             "militar"
         ],
@@ -7086,7 +7359,7 @@ const CITY_PLAN = {
             -10.1,
             2.9,
             72,
-            7,
+            2,
             "principal",
             "administrativo"
         ],
@@ -7095,7 +7368,7 @@ const CITY_PLAN = {
             -10.9,
             2.9,
             72,
-            8,
+            2,
             "principal",
             "administrativo"
         ],
@@ -7104,7 +7377,7 @@ const CITY_PLAN = {
             12.4,
             2.9,
             72,
-            8,
+            2,
             "principal",
             "militar"
         ],
@@ -7113,7 +7386,7 @@ const CITY_PLAN = {
             12.4,
             2.9,
             72,
-            10,
+            2,
             "principal",
             "militar"
         ],
@@ -7131,7 +7404,7 @@ const CITY_PLAN = {
             10.2,
             2.35,
             48,
-            1,
+            2,
             "produtivo",
             "economico"
         ],
@@ -7140,7 +7413,7 @@ const CITY_PLAN = {
             13.1,
             2.35,
             48,
-            1,
+            2,
             "produtivo",
             "economico"
         ],
@@ -7149,7 +7422,7 @@ const CITY_PLAN = {
             13.1,
             2.35,
             48,
-            3,
+            2,
             "produtivo",
             "economico"
         ],
@@ -7158,7 +7431,7 @@ const CITY_PLAN = {
             6.65,
             2.35,
             48,
-            4,
+            2,
             "produtivo",
             "economico"
         ],
@@ -7167,7 +7440,7 @@ const CITY_PLAN = {
             6.65,
             2.35,
             48,
-            1,
+            2,
             "produtivo",
             "economico"
         ],
@@ -7176,7 +7449,7 @@ const CITY_PLAN = {
             6.65,
             2.35,
             48,
-            1,
+            2,
             "produtivo",
             "economico"
         ],
@@ -7185,7 +7458,7 @@ const CITY_PLAN = {
             4.0,
             2.35,
             0,
-            10,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7194,7 +7467,7 @@ const CITY_PLAN = {
             -4.5,
             2.35,
             0,
-            10,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7203,7 +7476,7 @@ const CITY_PLAN = {
             4.0,
             2.35,
             0,
-            12,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7212,7 +7485,7 @@ const CITY_PLAN = {
             -10.3,
             2.35,
             0,
-            20,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7221,7 +7494,7 @@ const CITY_PLAN = {
             6.8,
             2.35,
             0,
-            16,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7230,7 +7503,7 @@ const CITY_PLAN = {
             6.8,
             2.35,
             0,
-            18,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7239,7 +7512,7 @@ const CITY_PLAN = {
             -7.3,
             2.35,
             0,
-            14,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7248,7 +7521,7 @@ const CITY_PLAN = {
             -13.1,
             2.35,
             0,
-            26,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7257,7 +7530,7 @@ const CITY_PLAN = {
             10.6,
             2.35,
             0,
-            6,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7266,7 +7539,7 @@ const CITY_PLAN = {
             10.6,
             2.35,
             0,
-            24,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7275,7 +7548,7 @@ const CITY_PLAN = {
             -10.1,
             2.35,
             0,
-            8,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7284,7 +7557,7 @@ const CITY_PLAN = {
             9.6,
             2.35,
             0,
-            22,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7293,7 +7566,7 @@ const CITY_PLAN = {
             13.6,
             2.35,
             0,
-            24,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7302,7 +7575,7 @@ const CITY_PLAN = {
             13.6,
             2.35,
             0,
-            22,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7311,7 +7584,7 @@ const CITY_PLAN = {
             12.4,
             2.35,
             0,
-            20,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7320,7 +7593,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            20,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7329,7 +7602,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            24,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7338,7 +7611,7 @@ const CITY_PLAN = {
             -12.9,
             2.35,
             0,
-            18,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7347,7 +7620,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            12,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7356,7 +7629,7 @@ const CITY_PLAN = {
             14.9,
             2.35,
             0,
-            28,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7365,7 +7638,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            14,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7374,7 +7647,7 @@ const CITY_PLAN = {
             15.2,
             2.35,
             0,
-            26,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7383,7 +7656,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            6,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7392,7 +7665,7 @@ const CITY_PLAN = {
             17.7,
             2.35,
             0,
-            28,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7401,7 +7674,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            16,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7410,7 +7683,7 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            22,
+            3,
             "produtivo",
             "economico"
         ],
@@ -7419,9 +7692,81 @@ const CITY_PLAN = {
             17.2,
             2.35,
             0,
-            30,
+            3,
             "produtivo",
             "economico"
+        ],
+        [
+            -14.9,
+            2.05,
+            2.35,
+            112,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -12.2,
+            2.05,
+            2.35,
+            112,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -14.9,
+            5.95,
+            2.35,
+            112,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -12.2,
+            5.95,
+            2.35,
+            112,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -8.2,
+            2.95,
+            2.35,
+            112,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -4.2,
+            2.95,
+            2.35,
+            112,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            1.75,
+            2.3,
+            2.35,
+            112,
+            1,
+            "produtivo",
+            "economico"
+        ],
+        [
+            -1.2,
+            -16.7,
+            2.9,
+            112,
+            1,
+            "principal",
+            "administrativo"
         ]
     ],
     "decor": [
@@ -7431,7 +7776,8 @@ const CITY_PLAN = {
             -10.2,
             1.7,
             3.4,
-            232
+            232,
+            1
         ],
         [
             "Jardim do Rei",
@@ -7439,7 +7785,8 @@ const CITY_PLAN = {
             -17.0,
             1.7,
             2.6,
-            232
+            232,
+            2
         ],
         [
             "Fonte Real",
@@ -7447,15 +7794,8 @@ const CITY_PLAN = {
             -9.9,
             5.2,
             5.6,
-            112
-        ],
-        [
-            "Mirante da Cachoeira",
-            -1.2,
-            -17.0,
-            3.0,
-            2.6,
-            112
+            112,
+            3
         ],
         [
             "Pra\u00e7a do Rei Fundador",
@@ -7463,15 +7803,8 @@ const CITY_PLAN = {
             -3.9,
             4.3,
             4.3,
-            112
-        ],
-        [
-            "P\u00e1tio de Treino",
-            -13.7,
-            5.0,
-            5.6,
-            4.6,
-            112
+            112,
+            5
         ],
         [
             "Grande Carvalho",
@@ -7479,7 +7812,8 @@ const CITY_PLAN = {
             11.2,
             4.4,
             4.3,
-            48
+            48,
+            7
         ],
         [
             "Memorial dos Guerreiros",
@@ -7487,7 +7821,8 @@ const CITY_PLAN = {
             -15.9,
             5.4,
             3.6,
-            72
+            72,
+            8
         ],
         [
             "Largo do Cavaleiro",
@@ -7495,7 +7830,8 @@ const CITY_PLAN = {
             -0.25,
             5.2,
             5.2,
-            0
+            0,
+            9
         ],
         [
             "Jardim do Espelho",
@@ -7503,7 +7839,8 @@ const CITY_PLAN = {
             -6.1,
             2.7,
             5.2,
-            0
+            0,
+            10
         ],
         [
             "Colunata dos Her\u00f3is",
@@ -7511,7 +7848,8 @@ const CITY_PLAN = {
             10.85,
             2.7,
             5.0,
-            0
+            0,
+            11
         ],
         [
             "Jardim de Pedra",
@@ -7519,7 +7857,8 @@ const CITY_PLAN = {
             17.5,
             2.3,
             2.0,
-            0
+            0,
+            12
         ],
         [
             "Recanto do Outono",
@@ -7527,23 +7866,25 @@ const CITY_PLAN = {
             18.1,
             2.8,
             2.4,
-            0
+            0,
+            13
         ]
     ]
 };
-const cellX = 32, cellY = 20, CITY_LAYOUT_REVISION = 12, FIXED_LOT = 0;
-const CITY_LOTS = CITY_PLAN.lotes.map(([u, v, n, h, nivel, uso, bairro], k)=>({
+const cellX = 32, cellY = 20, CITY_LAYOUT_REVISION = 13, FIXED_LOT = 0;
+const CITY_LOTS = CITY_PLAN.lotes.map(([u, v, n, h, regiao, uso, bairro], k)=>({
         id: k + 1,
         u,
         v,
         n,
         h,
-        nivel,
+        regiao,
+        nivel: RULES.territorio.regioes[regiao - 1].castelo,
         uso,
         bairro
     }));
-const CITY_DECOR = CITY_PLAN.decor.map(([nome, u, v, du, dv, h], k)=>({
-        id: k + 1,
+const CITY_DECOR = CITY_PLAN.decor.map(([nome, u, v, du, dv, h, id])=>({
+        id,
         nome,
         u,
         v,
@@ -7554,6 +7895,14 @@ const CITY_DECOR = CITY_PLAN.decor.map(([nome, u, v, du, dv, h], k)=>({
 const UNLOCK_LEVELS = [
     ...new Set(CITY_LOTS.map((l)=>l.nivel))
 ].sort((a, b)=>a - b), TERRITORY_COMPLETE = UNLOCK_LEVELS[UNLOCK_LEVELS.length - 1];
+const REGIOES = RULES.territorio.regioes.map((r, k)=>({
+        id: k + 1,
+        ...r
+    }));
+const regiaoAberta = (id, nivel)=>nivel >= REGIOES[id - 1].castelo;
+const regioesAbertas = (nivel)=>REGIOES.filter((r)=>nivel >= r.castelo).length;
+const regiaoDoNivel = (nivel)=>REGIOES.find((r)=>r.id > 1 && r.castelo === nivel) || null;
+const regiaoDaAltura = (h)=>h >= 112 ? 1 : h > 0 ? 2 : 3;
 const cityLot = (id)=>Number.isInteger(id) && id > 0 ? CITY_LOTS[id - 1] : undefined;
 function parcelPoint(u, v, h = 0) {
     return [
@@ -7615,9 +7964,10 @@ function lotRoom(s, i) {
         livres,
         primeira,
         reserva,
-        cabe: primeira || livres > reserva.length
+        cabe: livres > reserva.length
     };
 }
+const lotesLivres = (s, uso)=>CITY_LOTS.filter((l)=>l.uso === uso && s.levels[0] >= l.nivel && lotOwner(s, l.id) < 0).length;
 function nextLotLevel(uso, nivel) {
     const l = CITY_LOTS.filter((l)=>l.uso === uso && l.nivel > nivel).map((l)=>l.nivel);
     return l.length ? Math.min(...l) : null;
@@ -7629,15 +7979,10 @@ function parcelFit(s, i, id) {
     if (!l || l.uso !== lotUse(i)) return false;
     const k = lotOwner(s, id);
     if (k >= 0 && k !== i) return false;
-    const obra = !parcelActive(s, i), vaga = obra ? lotRoom(s, i) : null;
-    if (vaga && !vaga.cabe) return false;
-    if (s.levels[0] >= l.nivel) return true;
-    return !!vaga && vaga.primeira && !vaga.livres && id === firstClosedLot(s, l.uso);
+    if (s.levels[0] < l.nivel) return false;
+    return parcelActive(s, i) && !(s.layout?.[i] < 0) || lotRoom(s, i).cabe;
 }
 const placeFit = parcelFit;
-function firstClosedLot(s, uso) {
-    return CITY_LOTS.filter((l)=>l.uso === uso && lotOwner(s, l.id) < 0).sort((a, b)=>a.nivel - b.nivel || a.id - b.id)[0]?.id ?? null;
-}
 const MILITARY_TYPES = [
     2,
     9,
@@ -7658,8 +8003,7 @@ const URBANISMO = {
     barreira: .55,
     caminho: .035,
     invade: .8,
-    futuro: .55,
-    fechado: 200
+    futuro: .55
 };
 const VIZINHO = 4.1;
 const lotGeometry = ()=>{
@@ -7722,7 +8066,7 @@ function clusterScore(s, i, l) {
             if (typeOf(j) === t) irmas.push(p - 1);
         }
     });
-    let nota = passo[k] * URBANISMO.caminho + (s.levels[0] < l.nivel ? URBANISMO.fechado + l.nivel : l.nivel * .02);
+    let nota = passo[k] * URBANISMO.caminho + l.regiao * .12;
     if (irmas.length) {
         let q = 0;
         for (const m of irmas){
@@ -7741,13 +8085,13 @@ function clusterScore(s, i, l) {
     }
     return nota;
 }
-function suggestParcel(s, i, alvo = null, travados = false) {
+function suggestParcel(s, i, alvo = null, arruma = false) {
     if (i === 0 || i === 12) return FIXED_LOT;
     let melhor = null, nota = Infinity;
     const uso = lotUse(i), grupo = uso === 'produtivo' && !alvo;
     for (const l of CITY_LOTS){
-        if (l.uso !== uso || !travados && !parcelFit(s, i, l.id) || lotOwner(s, l.id) >= 0 && lotOwner(s, l.id) !== i) continue;
-        const n = grupo ? clusterScore(s, i, l) + l.id * 1e-6 : lotTaste(i, l) + (alvo ? Math.hypot(l.u - alvo[0], l.v - alvo[1]) : l.id * .01) + (s.levels[0] < l.nivel ? 200 + l.nivel : l.nivel * .001);
+        if (l.uso !== uso || s.levels[0] < l.nivel || !arruma && !parcelFit(s, i, l.id) || lotOwner(s, l.id) >= 0 && lotOwner(s, l.id) !== i) continue;
+        const n = grupo ? clusterScore(s, i, l) + l.id * 1e-6 : lotTaste(i, l) + (alvo ? Math.hypot(l.u - alvo[0], l.v - alvo[1]) : l.id * .01) + l.regiao * .01;
         if (n < nota - 1e-9) {
             nota = n;
             melhor = l.id;
@@ -8058,6 +8402,26 @@ const LOTS_11 = [
         -15.6
     ]
 ];
+function abrigaObra(copia, i, alvo = null) {
+    const next = copia.layout, uso = lotUse(i), falta = uso === 'produtivo' && copia.levels[0] < REGIOES[REGIOES.length - 1].castelo ? reservedTypes(copia, i).length : 0;
+    const donos = slotsOf(typeOf(i)).filter((k)=>k !== i && next[k] > 0).sort((a, b)=>annexesOf(copia, a).length - annexesOf(copia, b).length || a - b);
+    const livres = CITY_LOTS.filter((l)=>l.uso === uso && copia.levels[0] >= l.nivel && !next.includes(l.id)).length;
+    const lote = livres > (donos.length ? falta : 0) ? suggestParcel(copia, i, alvo, true) : null;
+    if (lote !== null) return lote;
+    if (donos.length) return -donos[0];
+    const fechado = CITY_LOTS.filter((l)=>l.uso === uso && !next.includes(l.id)).sort((a, b)=>a.regiao - b.regiao || a.id - b.id)[0];
+    if (!fechado) throw Error('SAVE');
+    return fechado.id;
+}
+function ordemDasObras(s, ativos, longe = (i)=>0) {
+    const nivel = (i)=>s.levels[i] || 0, unicas = ativos.filter((i)=>lotUse(i) === 'principal').sort((a, b)=>longe(a) - longe(b) || a - b);
+    const ordem = (i)=>slotsOf(typeOf(i)).indexOf(i), repetidas = ativos.filter((i)=>lotUse(i) === 'produtivo').sort((a, b)=>nivel(b) - nivel(a) || ordem(a) - ordem(b) || a - b), vistos = new Set(), primeiras = repetidas.filter((i)=>!vistos.has(typeOf(i)) && vistos.add(typeOf(i)));
+    return [
+        ...unicas,
+        ...primeiras,
+        ...repetidas.filter((i)=>!primeiras.includes(i))
+    ];
+}
 function arrangeCity(s, alvos) {
     const next = Array(names.length).fill(null), copia = {
         ...s,
@@ -8067,31 +8431,71 @@ function arrangeCity(s, alvos) {
         0,
         12
     ])if (parcelActive(s, i)) next[i] = FIXED_LOT;
-    const nivel = (i)=>s.levels[i] || 0, longe = (i)=>{
+    for (const i of ordemDasObras(s, ativos, (i)=>{
         const a = alvos?.get(i);
         return a ? Math.hypot(a[0], a[1]) : 0;
-    }, unicas = ativos.filter((i)=>lotUse(i) === 'principal').sort((a, b)=>longe(a) - longe(b) || a - b);
-    const ordem = (i)=>slotsOf(typeOf(i)).indexOf(i), repetidas = ativos.filter((i)=>lotUse(i) === 'produtivo').sort((a, b)=>nivel(b) - nivel(a) || ordem(a) - ordem(b) || a - b), vistos = new Set(), primeiras = repetidas.filter((i)=>!vistos.has(typeOf(i)) && vistos.add(typeOf(i)));
-    for (const i of [
-        ...unicas,
-        ...primeiras,
-        ...repetidas.filter((i)=>!primeiras.includes(i))
-    ]){
-        const lote = suggestParcel(copia, i, alvos?.get(i) ?? null, true);
-        if (lote !== null) {
-            next[i] = lote;
+    }))next[i] = abrigaObra(copia, i, alvos?.get(i) ?? null);
+    return next;
+}
+function recolheObras(s) {
+    const antigo = s.layout, next = antigo.slice(), copia = {
+        ...s,
+        layout: next
+    }, usados = new Set();
+    for(let i = 0; i < antigo.length; i++){
+        const p = antigo[i];
+        if (!parcelActive(s, i)) {
+            if (p !== null) throw Error('SAVE');
             continue;
         }
-        const donos = slotsOf(typeOf(i)).filter((k)=>next[k] > 0).sort((a, b)=>annexesOf(copia, a).length - annexesOf(copia, b).length || a - b);
-        if (!donos.length) throw Error('SAVE');
-        next[i] = -donos[0];
+        if (i === 0 || i === 12) {
+            if (p !== FIXED_LOT) throw Error('SAVE');
+            continue;
+        }
+        if (Number.isInteger(p) && p < 0) {
+            if (!(antigo[-p] > 0) || typeOf(-p) !== typeOf(i)) throw Error('SAVE');
+            continue;
+        }
+        if (!Number.isInteger(p) || p < 1 || p > 48 || cityLot(p).uso !== lotUse(i) || usados.has(p)) throw Error('SAVE');
+        usados.add(p);
     }
+    const fora = names.map((_, i)=>i).filter((i)=>next[i] > 0 && !lotUnlocked(next[i], s.levels[0])), l0 = new Map(fora.map((i)=>[
+            i,
+            cityLot(next[i])
+        ]));
+    const soltos = new Set(fora);
+    for (const i of fora)for (const k of annexesOf(s, i))soltos.add(k);
+    for (const i of soltos)next[i] = null;
+    for (const i of ordemDasObras(s, [
+        ...soltos
+    ]))next[i] = abrigaObra(copia, i, l0.has(i) && lotUse(i) === 'principal' ? [
+        l0.get(i).u,
+        l0.get(i).v
+    ] : null);
     return next;
+}
+function abreRegioes(s) {
+    if (!s.layout) return 0;
+    let n = 0;
+    for (const i of ordemDasObras(s, names.map((_, k)=>k).filter((k)=>s.layout[k] < 0))){
+        if (!lotRoom(s, i).cabe) continue;
+        const lote = suggestParcel(s, i);
+        if (lote === null) continue;
+        s.layout[i] = lote;
+        n++;
+    }
+    return n;
 }
 function migrateCityLayout(s) {
     if (s.layout === undefined || s.cityLayoutRevision === CITY_LAYOUT_REVISION) return false;
     const rev = s.cityLayoutRevision ?? 0, antigo = s.layout;
     if (!Number.isInteger(rev) || rev < 0 || rev >= CITY_LAYOUT_REVISION || !Array.isArray(antigo) || antigo.length !== names.length) throw Error('SAVE');
+    if (rev === 12) {
+        s.layout = recolheObras(s);
+        s.cityLayoutRevision = CITY_LAYOUT_REVISION;
+        if (!validLayout(s)) throw Error('SAVE');
+        return true;
+    }
     const alvos = new Map(), vistos = new Set(), [, centro, meio] = OLD_GRIDS.find((g)=>rev >= g[0]);
     for(let i = 0; i < antigo.length; i++){
         const p = antigo[i];
@@ -8586,6 +8990,7 @@ function migrate(w) {
         }
         if (missing && w.cup.done && w.cup.winner >= 0) crownCourt(w, w.cup.winner);
         fichaPessoal(w);
+        for (const b of w.bots)if (b.human && b.story) fichaPessoal(b);
         if (Array.isArray(w.post)) {
             for (const m of w.post)if (m && [
                 'Lady Helena',
@@ -13347,8 +13752,33 @@ function adminOrder(w, payload) {
                 b.layout[i] = p;
             }
             b.levels[i] = n;
+            if (!i) abreRegioes(b);
             detail = names[i] + ' → Nv. ' + n;
             break;
+        case 'tutorial':
+            {
+                check(b.carteira?.ambiente !== 'producao', 'FORBIDDEN');
+                check(!!b.story && [
+                    0,
+                    2,
+                    3
+                ].includes(n), 'INVALID');
+                if (n) {
+                    check(b.story.regioes.includes(n), 'REQUIREMENT');
+                    b.story.regioes = b.story.regioes.filter((r)=>r !== n);
+                    detail = 'Cena da expansão reposta · ' + REGIOES[n - 1].nome;
+                } else {
+                    b.story = {
+                        ...storyNew(),
+                        prologo: true,
+                        premio: b.story.premio,
+                        capitulos: b.story.capitulos,
+                        regioes: b.story.regioes
+                    };
+                    detail = 'Tutorial reiniciado';
+                }
+                break;
+            }
         case 'complete':
             check(b.jobs.some((j)=>[
                     'build',
@@ -13433,12 +13863,54 @@ function adminOrder(w, payload) {
     w.audit = w.audit.slice(0, auditLimit);
     return detail;
 }
+function territorioDiagnostico(b) {
+    const nivel = b.levels[0], impedimentos = [], avisos = [];
+    const regioes = REGIOES.map((r)=>{
+        const l = CITY_LOTS.filter((x)=>x.regiao === r.id), c = (u)=>l.filter((x)=>x.uso === u).length;
+        return {
+            id: r.id,
+            nome: r.nome,
+            castelo: r.castelo,
+            aberta: regiaoAberta(r.id, nivel),
+            principais: c('principal'),
+            produtivos: c('produtivo'),
+            usados: l.filter((x)=>lotOwner(b, x.id) >= 0).length
+        };
+    });
+    for(let n = nivel + 1; n <= Math.min(MAX_LEVEL, Math.max(11, nivel + 1)); n++)for (const [i, k] of castleNeeds(n)){
+        if (i === 12 || typeActive(b, typeOf(i))) continue;
+        if (UNLOCKS[i].nivel > n - 1) impedimentos.push('Castelo ' + n + ' pede ' + names[i] + ', que só abre no ' + UNLOCKS[i].nivel);
+        else if (!castleLock(b, i) && b.layout && suggestParcel(b, i) === null) impedimentos.push('Sem lote para ' + names[i] + ' (castelo ' + n + ' pede nível ' + k + ')');
+    }
+    ;
+    (b.layout || []).forEach((p, i)=>{
+        if (p > 0 && !lotUnlocked(p, nivel)) impedimentos.push(names[i] + ' está no lote ' + p + ', sob a névoa');
+    });
+    const x = nextInvestment(b, 0);
+    if (x) x.d.cost.forEach((v, k)=>{
+        if (v > b.r[k] + collectable(b, k) && rate(b, k) <= 0) avisos.push('Falta ' + goods[k].toLowerCase() + ' para ' + names[x.i] + ' e a cidade não produz: colher no mapa');
+    });
+    const anexos = (b.layout || []).filter((p)=>p < 0).length;
+    if (anexos) avisos.push(anexos + ' construções dividem lote e ganham o próprio quando a região abrir');
+    return {
+        nivel,
+        regioes,
+        impedimentos: [
+            ...new Set(impedimentos)
+        ],
+        avisos,
+        proxima: x ? names[x.i] + ' · nível ' + (b.levels[x.i] + 1) : null,
+        expansao: b.story ? storyExpansao(b) : 0,
+        tutorial: b.story ? storyDiagnostico(b) : null
+    };
+}
 function adminOverview(w, remote = false) {
     return {
         now: w.t,
         offset: w.clockOffset || 0,
         players: governors(w).map((b, i)=>({
                 id: i,
+                territorio: territorioDiagnostico(b),
                 name: b.cityName || (i === 0 ? 'Valedouro' : remote && i === 1 ? 'Altamar' : rivals[i - 1] + ' · IA'),
                 vigor: vigorInfo(b),
                 producao: goods.map((_, k)=>rate(b, k)),
@@ -19567,6 +20039,7 @@ function concluir(s, j, w) {
             bump(s, 'obras', 1);
             if (!i) conselhoMarco(s, 'castelo', 0);
         }
+        if (!i && regiaoDoNivel(s.levels[0])) abreRegioes(s);
     }
     if (kind === 'tech') {
         s.tech[i]++;
@@ -24584,7 +25057,7 @@ const storyPremio = (i)=>({
         recursos: RULES.historia.capitulos[i].recursos,
         acelerador: RULES.historia.capitulos[i].acelerador
     });
-const STORY_VERSAO = 2;
+const STORY_VERSAO = 3;
 const STORY = {
     conselheiro: {
         id: 'aldric',
@@ -24608,12 +25081,12 @@ const STORY = {
         {
             rosto: 'preocupada',
             plano: 'muro',
-            texto: 'Mas nenhuma fortaleza permanece de pé sem trabalhadores, alimento e soldados.'
+            texto: 'Quando o último senhor partiu, a névoa subiu dos lagos e engoliu metade da cidade.'
         },
         {
             rosto: 'determinada',
             plano: 'castelo',
-            texto: 'Hoje começa o seu reinado, {meu senhor|minha senhora}. {reino} espera por {nome}.'
+            texto: 'Resta este recinto, e resta {o senhor|a senhora}. {reino} espera por {nome}.'
         }
     ],
     cerimonia: {
@@ -24722,12 +25195,25 @@ const STORY = {
             texto: 'Este castelo é o que nos restou, {meu senhor|minha senhora}. É por ele que vamos recomeçar. Toque nele.'
         },
         {
+            id: 'recinto',
+            cap: 'trono',
+            tipo: 'ver',
+            req: [
+                'castelo'
+            ],
+            evento: 'visto',
+            alvo: 'regiao:2',
+            objetivo: 'Conheça o recinto',
+            rosto: 'preocupada',
+            texto: 'A névoa cobre o resto da cidade. Aqui dentro cabe o que precisamos agora; ela recua quando o castelo chegar ao nível ' + RULES.territorio.regioes[1].castelo + '.'
+        },
+        {
             id: 'serraria',
             cap: 'reconstrucao',
             tipo: 'construir',
             lote: 1,
             req: [
-                'castelo'
+                'recinto'
             ],
             evento: 'obra',
             objetivo: 'Construa a serraria',
@@ -24798,7 +25284,7 @@ const STORY = {
             evento: 'obra',
             objetivo: 'Construa a muralha',
             rosto: 'preocupada',
-            texto: 'Vi pegadas de batedores orcs perto do rio. Quero um muro antes da próxima lua.'
+            texto: 'Há pegadas de batedores orcs na beira da névoa. Quero um muro antes da próxima lua.'
         },
         {
             id: 'nivel2',
@@ -24882,6 +25368,20 @@ const STORY = {
             texto: 'O povo está no pátio, {meu senhor|minha senhora}. Eles vieram ver quem reergueu esta casa.'
         }
     ],
+    expansoes: {
+        2: {
+            rosto: 'comemorativa',
+            titulo: 'Os Terraços do Carvalho',
+            texto: 'Veja, {meu senhor|minha senhora}: a névoa solta os terraços! O velho carvalho ainda está de pé, e há terra boa à volta dele.',
+            depois: 'Os Terraços do Carvalho são nossos outra vez. Mais fazendas, mais leitos e a Embaixada já têm onde ficar.'
+        },
+        3: {
+            rosto: 'solene',
+            titulo: 'A Baixada dos Lagos',
+            texto: 'Onze invernos esperei por esta manhã. Dos lagos ao portão, {meu senhor|minha senhora}, a cidade inteira volta a ver o sol.',
+            depois: 'Da escadaria ao portão não resta um palmo de névoa. Agora o limite desta cidade é o que o senhor dela decidir erguer.'
+        }
+    },
     apoio: {
         gratis: {
             rosto: 'satisfeita',
@@ -24897,6 +25397,11 @@ const STORY = {
             rosto: 'neutra',
             texto: 'Os pedreiros ainda estão em outra obra. Assim que terminarem, seguimos.',
             objetivo: 'Aguarde a obra atual'
+        },
+        estudo: {
+            rosto: 'satisfeita',
+            texto: 'Os estudiosos já trabalham. O saber vem com o tempo, ou com uma aceleração.',
+            objetivo: 'Estudo em andamento'
         },
         treino: {
             rosto: 'satisfeita',
@@ -24953,6 +25458,21 @@ const STORY = {
             texto: 'Os nossos estão voltando com o que conseguiram carregar.',
             objetivo: 'Aguarde o retorno'
         },
+        colher: {
+            rosto: 'determinada',
+            texto: 'Falta {recurso}, e o reino tem de sobra. Mande uma coluna colher enquanto a cidade produz.',
+            objetivo: 'Colha {recurso} no mapa'
+        },
+        produzir: {
+            rosto: 'neutra',
+            texto: 'Falta {recurso} toda semana. Vamos à raiz: melhore {obra} e a conta passa a fechar.',
+            objetivo: 'Melhore {obra}'
+        },
+        antes: {
+            rosto: 'neutra',
+            texto: 'Para chegar lá, primeiro precisamos disto: {obra}.',
+            objetivo: '{obra}'
+        },
         livre: {
             rosto: 'neutra',
             texto: 'Seguimos quando quiser. Eu guardo o lugar onde paramos.',
@@ -24960,6 +25480,22 @@ const STORY = {
         }
     },
     dicas: [
+        {
+            id: 'dica_expansao',
+            rosto: 'solene',
+            texto: 'A névoa dos terraços está mais rala. No castelo ' + RULES.territorio.regioes[1].castelo + ' ela recua, e teremos lugar para mais fazendas, tendas e leitos.',
+            alvo: 'lote:0',
+            acao: 'Ver castelo',
+            ajuda: 'territorio'
+        },
+        {
+            id: 'dica_recinto',
+            rosto: 'neutra',
+            texto: 'O recinto está cheio, e isso é bom sinal. Até a névoa recuar, crescemos para cima: melhore o que já está de pé.',
+            alvo: 'lote:0',
+            acao: 'Ver castelo',
+            ajuda: 'territorio'
+        },
         {
             id: 'dica_identidade',
             rosto: 'solene',
@@ -25132,43 +25668,47 @@ const STORY = {
     capitulos: [
         {
             id: 'cap1',
-            titulo: 'VII. Fumaça nas chaminés',
-            castelo: 1,
+            arte: 7,
+            titulo: 'VII. Leitos e celeiros',
+            castelo: 2,
             abertura: {
                 rosto: 'neutra',
-                texto: 'Todo reino começa com um teto, um campo e um muro. O nosso não será diferente.'
+                texto: 'Vencemos uma escaramuça, não o inverno. Primeiro cuidemos de quem caiu e do que colhemos.'
             },
             conclusao: {
                 rosto: 'satisfeita',
                 texto: 'Contei doze chaminés acesas esta noite. As famílias estão voltando.'
             },
             objetivos: [
-                storyCastelo(2),
                 {
-                    texto: 'Serraria construída',
+                    texto: 'Hospital construído',
                     alvo: 1,
-                    lote: 1,
-                    valor: storyObra(1, 1)
+                    lote: 3,
+                    valor: storyObra(3, 1),
+                    rosto: 'preocupada',
+                    fala: 'Quem cai em combate vai para o leito e volta a lutar. Sem leito, não volta. Erga o hospital.'
                 },
                 {
-                    texto: 'Fazenda construída',
+                    texto: 'Armazém construído',
                     alvo: 1,
-                    lote: 5,
-                    valor: storyObra(5, 1)
+                    lote: 4,
+                    valor: storyObra(4, 1),
+                    rosto: 'neutra',
+                    fala: 'Celeiro aberto alimenta saqueador. O armazém guarda mais e esconde uma parte.'
                 },
                 {
-                    texto: 'Muralha erguida',
-                    alvo: 1,
-                    lote: 12,
-                    valor: storyObra(12, 1)
+                    ...storyCastelo(3),
+                    rosto: 'determinada',
+                    fala: 'Para ampliar o castelo, uma obra puxa a outra. Eu aponto qual vem primeiro.'
                 }
             ],
             premio: storyPremio(0)
         },
         {
             id: 'cap2',
+            arte: 8,
             titulo: 'VIII. Pedra sobre pedra',
-            castelo: 2,
+            castelo: 3,
             abertura: {
                 rosto: 'preocupada',
                 texto: 'Os tambores soam mais perto à noite. Muro alto não assusta orc, mas deixa criança dormir.'
@@ -25178,24 +25718,33 @@ const STORY = {
                 texto: 'Encostei a mão no muro novo. Ele não treme. Nós também não.'
             },
             objetivos: [
-                storyCastelo(4),
+                {
+                    texto: 'Campo de arqueiros construído',
+                    alvo: 1,
+                    lote: 9,
+                    valor: storyObra(9, 1),
+                    rosto: 'determinada',
+                    fala: 'Escudo segura, flecha decide. Um campo de arqueiros completa a nossa linha.'
+                },
                 {
                     texto: 'Muralha no nível 3',
                     alvo: 3,
                     lote: 12,
-                    valor: storyObra(12, 3)
+                    valor: storyObra(12, 3),
+                    rosto: 'preocupada',
+                    fala: 'O muro cresce junto com o castelo, ou o castelo vira alvo.'
                 },
                 {
-                    texto: 'Hospital construído',
-                    alvo: 1,
-                    lote: 3,
-                    valor: storyObra(3, 1)
+                    ...storyCastelo(4),
+                    rosto: 'neutra',
+                    fala: 'No quarto nível cabem mais uma fazenda e mais uma serraria. É disso que o povo precisa.'
                 }
             ],
             premio: storyPremio(1)
         },
         {
             id: 'cap3',
+            arte: 9,
             titulo: 'IX. Estandartes no pátio',
             castelo: 4,
             abertura: {
@@ -25207,83 +25756,158 @@ const STORY = {
                 texto: 'Hoje passei a tropa em revista. Ninguém baixou os olhos.'
             },
             objetivos: [
-                storyCastelo(5),
                 {
-                    texto: 'Quartel no nível 4',
-                    alvo: 4,
-                    lote: 2,
-                    valor: storyObra(2, 4)
-                },
-                {
-                    texto: 'Campo de arqueiros construído',
-                    alvo: 1,
-                    lote: 9,
-                    valor: storyObra(9, 1)
+                    texto: 'Duas fazendas na cidade',
+                    alvo: 2,
+                    lote: 17,
+                    valor: (s)=>Math.min(2, unitCount(s, 5)),
+                    rosto: 'neutra',
+                    fala: 'Mais bocas pedem mais campo. A segunda fazenda vale por muitos níveis da primeira.'
                 },
                 {
                     texto: 'Soldados de infantaria treinados',
-                    alvo: 100,
+                    alvo: 60,
+                    tipo: 'treinar',
                     lote: 2,
-                    valor: (s)=>s.trained
+                    valor: (s)=>s.trained,
+                    rosto: 'determinada',
+                    fala: 'Mantenha o quartel ocupado enquanto os pedreiros trabalham. Uma fila não atrapalha a outra.'
+                },
+                {
+                    texto: 'Criaturas vencidas',
+                    alvo: 1,
+                    tipo: 'caca',
+                    valor: (s)=>cacaTotal(s),
+                    rosto: 'preocupada',
+                    fala: 'Lobos rondam a estrada. Comece pelos fracos: a tela mostra a dificuldade antes de a tropa sair.'
+                },
+                {
+                    ...storyCastelo(5),
+                    rosto: 'determinada',
+                    fala: 'No quinto nível a Academia reabre. Falta pouco, {meu senhor|minha senhora}.'
                 }
             ],
             premio: storyPremio(2)
         },
         {
             id: 'cap4',
-            titulo: 'X. A estrada além do portão',
+            arte: 12,
+            titulo: 'X. A luz da Academia',
             castelo: 5,
             abertura: {
                 rosto: 'neutra',
-                texto: 'Os outros senhores do vale já ouviram falar de {reino}. Melhor que nos vejam na estrada do que atrás da porta.'
+                texto: 'Achei os livros antigos secos e inteiros. Só falta quem os abra.'
             },
             conclusao: {
                 rosto: 'satisfeita',
-                texto: 'Nossas colunas foram longe e voltaram. Isso, no vale, vale mais que ameaça.'
+                texto: 'Há luz na Academia até tarde. Reino que estuda não depende da sorte.'
             },
             objetivos: [
-                storyCastelo(6),
                 {
-                    texto: 'Acampamento próximo vencido',
+                    texto: 'Academia construída',
                     alvo: 1,
-                    valor: (s)=>+!!s.won
+                    lote: 8,
+                    valor: storyObra(8, 1),
+                    rosto: 'solene',
+                    fala: 'Muro se ergue uma vez; saber rende todo dia. Reabra a Academia.'
+                },
+                {
+                    texto: 'Primeiro estudo concluído',
+                    alvo: 1,
+                    tipo: 'estudar',
+                    lote: 8,
+                    valor: (s)=>sum(s.tech),
+                    rosto: 'neutra',
+                    fala: 'Um estudo por vez, e cada um vale para sempre. Comece pelo que alivia o que mais falta.'
                 },
                 {
                     texto: 'Marchas enviadas',
                     alvo: 5,
-                    valor: (s)=>s.region.dispatches
+                    tipo: 'marcha',
+                    valor: (s)=>s.region.dispatches,
+                    rosto: 'neutra',
+                    fala: 'O que falta no armazém sobra no mapa. Mande colunas a colher enquanto a obra anda.'
+                },
+                {
+                    ...storyCastelo(6),
+                    rosto: 'determinada',
+                    fala: 'Com o muro no quinto nível, o castelo sobe outra vez.'
                 }
             ],
             premio: storyPremio(3)
         },
         {
             id: 'cap5',
-            titulo: 'XI. Os fragmentos da Coroa',
+            arte: 10,
+            titulo: 'XI. A névoa recua',
             castelo: 6,
             abertura: {
                 rosto: 'solene',
-                texto: 'As grandes casas voltaram os olhos para cá. Cada uma guarda um pedaço da Coroa e teme quem possa reuni-los.'
+                texto: 'Desci até a beira da névoa. Ela já não sobe o degrau. Mais dois níveis, e os terraços voltam.'
+            },
+            conclusao: {
+                rosto: 'comemorativa',
+                texto: 'Pisei nos terraços pela primeira vez em onze invernos. O carvalho me reconheceu.'
+            },
+            objetivos: [
+                {
+                    ...storyCastelo(7),
+                    rosto: 'determinada',
+                    fala: 'O recinto está quase cheio. Agora crescemos para cima: Academia, campos e castelo.'
+                },
+                {
+                    texto: 'Hospital no nível 4',
+                    alvo: 4,
+                    lote: 3,
+                    valor: storyObra(3, 4),
+                    rosto: 'preocupada',
+                    fala: 'Quem vai entrar na névoa quer saber se há leito na volta. Amplie o hospital e a tenda.'
+                },
+                {
+                    ...storyCastelo(RULES.territorio.regioes[1].castelo),
+                    rosto: 'solene',
+                    fala: 'Falta um degrau. Muralha firme, leitos prontos, e a névoa solta os terraços.'
+                }
+            ],
+            premio: storyPremio(4)
+        },
+        {
+            id: 'cap6',
+            arte: 11,
+            titulo: 'XII. A cidade inteira',
+            castelo: RULES.territorio.regioes[1].castelo,
+            abertura: {
+                rosto: 'determinada',
+                texto: 'Os terraços são nossos. Falta a baixada, com os lagos e o velho portão.'
             },
             conclusao: {
                 rosto: 'comemorativa',
                 texto: 'A Coroa ainda não tem dono. Mas hoje, no vale, já se diz o seu nome sem baixar a voz.'
             },
             objetivos: [
-                storyCastelo(8),
+                {
+                    texto: 'Construções nos Terraços do Carvalho',
+                    alvo: 2,
+                    tipo: 'terraco',
+                    valor: (s)=>(s.layout || []).filter((p)=>cityLot(p)?.regiao === 2).length,
+                    rosto: 'satisfeita',
+                    fala: 'Terreno vazio não rende. Erga duas obras nos terraços: fazenda, tenda ou o que mais lhe falta.'
+                },
                 {
                     texto: 'Embaixada construída',
                     alvo: 1,
                     lote: 14,
-                    valor: storyObra(14, 1)
+                    valor: storyObra(14, 1),
+                    rosto: 'neutra',
+                    fala: 'Outros senhores vão querer conversar, e nem todos com espada. Dê-lhes uma embaixada.'
                 },
                 {
-                    texto: 'Soldados de infantaria treinados',
-                    alvo: 500,
-                    lote: 2,
-                    valor: (s)=>s.trained
+                    ...storyCastelo(RULES.territorio.regioes[2].castelo),
+                    rosto: 'solene',
+                    fala: 'Dois níveis, {meu senhor|minha senhora}, e a cidade inteira volta a ver o sol.'
                 }
             ],
-            premio: storyPremio(4)
+            premio: storyPremio(5)
         }
     ]
 };
@@ -25297,6 +25921,7 @@ const storyJogou = (s)=>s.reward > 0 || s.trained > 0 || s.id > 0 || s.jobs.leng
 const STORY_FEITO = {
     identidade: (s)=>s.perfil?.registrado,
     castelo: (s)=>s.levels[1] > 0 || s.jobs.length > 0,
+    recinto: (s)=>s.levels[1] > 0 || s.jobs.length > 0,
     serraria: (s)=>s.levels[1] > 0,
     madeira: (s)=>s.taken || s.levels[0] >= 2,
     fazenda: (s)=>s.levels[5] > 0,
@@ -25315,6 +25940,8 @@ const storyPrecisaAcelerar = (s)=>s.jobs.find((j)=>[
             'train'
         ].includes(j.kind) && j.end - s.t > vipGratis(s) * 1000 && j.end - s.t > 600000);
 const STORY_DICA = {
+    dica_expansao: (s)=>s.levels[0] === RULES.territorio.regioes[1].castelo - 1,
+    dica_recinto: (s)=>s.levels[0] >= 4 && s.levels[0] < RULES.territorio.regioes[1].castelo && !!s.layout && !lotesLivres(s, 'produtivo'),
     dica_identidade: (s)=>s.perfil && !s.perfil.registrado && s.perfil.convite,
     dica_correio: (s)=>(s.post || []).some(postPendente),
     dica_cronica: (s)=>storyCronicaPronta(s),
@@ -25344,15 +25971,19 @@ function storyNew() {
         tutorial: 'ativo',
         feitos: [],
         premio: false,
-        capitulos: []
+        capitulos: [],
+        regioes: []
     };
 }
+const storyRegioes = (s)=>REGIOES.filter((r)=>r.id > 1 && regiaoAberta(r.id, s.levels[0])).map((r)=>r.id);
+const storyExpansao = (s)=>s.story ? storyRegioes(s).find((id)=>!(s.story.regioes || []).includes(id)) || 0 : 0;
 function storyFrom(s) {
     return !s.pioneer || storyJogou(s) ? {
         ...storyNew(),
         prologo: true,
         tutorial: 'pulado',
-        premio: true
+        premio: true,
+        regioes: storyRegioes(s)
     } : storyNew();
 }
 const STORY_ANTIGOS = [
@@ -25381,16 +26012,20 @@ function storyMigrate(s) {
     const marca = (id)=>{
         if (!x.feitos.includes(id)) x.feitos.push(id);
     };
-    if (STORY_ANTIGOS.every((id)=>x.feitos.includes(id))) marca('acampamento');
-    if (x.prologo || x.feitos.length || storyJogou(s)) {
-        marca('identidade');
-        x.prologo = true;
+    if (x.versao === undefined) {
+        if (STORY_ANTIGOS.every((id)=>x.feitos.includes(id))) marca('acampamento');
+        if (x.prologo || x.feitos.length || storyJogou(s)) {
+            marca('identidade');
+            x.prologo = true;
+        }
     }
+    if (x.feitos.includes('castelo')) marca('recinto');
+    x.regioes = storyRegioes(s);
     x.versao = STORY_VERSAO;
 }
 function validStory(x) {
     const textos = (a)=>Array.isArray(a) && a.every((v)=>typeof v === 'string') && new Set(a).size === a.length;
-    return !!x && x.versao === STORY_VERSAO && typeof x.prologo === 'boolean' && STORY_ESTADOS.includes(x.tutorial) && typeof x.premio === 'boolean' && textos(x.feitos) && textos(x.capitulos) && (x.pacote === undefined || typeof x.pacote === 'boolean') && (x.semDicas === undefined || typeof x.semDicas === 'boolean') && (x.soEssencial === undefined || typeof x.soEssencial === 'boolean') && (x.conselhos === undefined || validConselhos(x.conselhos)) && (x.marcos === undefined || validConselhoMarcos(x.marcos)) && (x.historico === undefined || validHistorico(x.historico));
+    return !!x && x.versao === STORY_VERSAO && typeof x.prologo === 'boolean' && STORY_ESTADOS.includes(x.tutorial) && typeof x.premio === 'boolean' && textos(x.feitos) && textos(x.capitulos) && Array.isArray(x.regioes) && new Set(x.regioes).size === x.regioes.length && Array.from(x.regioes).every((n)=>Number.isInteger(n) && n > 1 && n <= REGIOES.length) && (x.semGuia === undefined || typeof x.semGuia === 'boolean') && (x.pacote === undefined || typeof x.pacote === 'boolean') && (x.semDicas === undefined || typeof x.semDicas === 'boolean') && (x.soEssencial === undefined || typeof x.soEssencial === 'boolean') && (x.conselhos === undefined || validConselhos(x.conselhos)) && (x.marcos === undefined || validConselhoMarcos(x.marcos)) && (x.historico === undefined || validHistorico(x.historico));
 }
 const storyDone = (s, feitos, id)=>feitos.includes(id) || !!STORY_FEITO[id]?.(s);
 function storyMark(s, id) {
@@ -25437,7 +26072,7 @@ function storyApoio(s, custo) {
         'food',
         'stone',
         'iron'
-    ].some((n, i)=>i === k && itemCatalog.some((d)=>d.id.startsWith(n) && itemCount(s, d.id) > 0)) || itemCount(s, 'supplies') > 0 && k < 3) return dado('mochila', 'mochila');
+    ].some((n, i)=>i === k && itemCatalog.reduce((v, d)=>v + (d.id.startsWith(n) ? d.amount * itemCount(s, d.id) : 0), 0) >= Math.max(1, falta[i] * .05)) || itemCount(s, 'supplies') > 0 && k < 3) return dado('mochila', 'mochila');
     const volta = storyMarchas(s).find((j)=>j.kind === 'back' && j.loot?.[k] > 0);
     if (volta) return dado('volta', 'fila:' + volta.id, {
         fim: volta.end
@@ -25455,10 +26090,10 @@ function storyApoio(s, custo) {
         bloqueio: 'sem produção de ' + recurso
     });
 }
-function storyColeta(s) {
-    const livre = (p)=>inRealm(p) && !(s.used[String(p)] > s.t) && tile(p).k >= 0 && tile(p).k < 4 && nodeStock(s, p, s.t) >= 50 && !pontoOcupado(s, p);
+function storyColeta(s, k = -1) {
+    const livre = (p)=>inRealm(p) && !(s.used[String(p)] > s.t) && (k < 0 ? tile(p).k >= 0 && tile(p).k < 4 : tile(p).k === k) && nodeStock(s, p, s.t) >= 50 && !pontoOcupado(s, p);
     const perto = (p)=>Math.hypot(p[0] - s.base[0], p[1] - s.base[1]);
-    if (livre(starterWood) && perto(starterWood) <= 12) return starterWood.slice();
+    if (k < 1 && livre(starterWood) && perto(starterWood) <= 12) return starterWood.slice();
     let melhor = null;
     for(let dx = -12; dx <= 12; dx++)for(let dy = -12; dy <= 12; dy++){
         const p = [
@@ -25467,7 +26102,7 @@ function storyColeta(s) {
         ];
         if (livre(p) && (!melhor || perto(p) < perto(melhor))) melhor = p;
     }
-    return melhor || starterWood.slice();
+    return melhor || (k < 0 ? starterWood.slice() : null);
 }
 function storyPassoEstado(s, p) {
     if (p.tipo === 'registro') return {
@@ -25600,6 +26235,174 @@ function storySituacao(s) {
         meta: p.objetivo
     };
 }
+function storyLicaoEstado(s, o) {
+    const passo = (p)=>storyPassoEstado(s, p);
+    if (o.tipo === 'treinar') {
+        if (!s.levels[2]) return storyObraRumo(s, 2, 1);
+        const n = Math.max(1, Math.min(o.alvo - s.trained, trainingLimit(s, 0), 20));
+        return armySpace(s) < n ? storyObraRumo(s, 0, s.levels[0] + 1) : {
+            ...passo({
+                tipo: 'treinar',
+                minimo: s.trained + n
+            })
+        };
+    }
+    if (o.tipo === 'estudar') {
+        if (!s.levels[8]) return storyObraRumo(s, 8, 1);
+        const j = s.jobs.find((j)=>j.kind === 'tech');
+        if (j) return {
+            estado: 'andamento',
+            chave: 'estudo',
+            alvo: 'fila:' + j.id,
+            fim: j.end
+        };
+        const k = research.map((_, k)=>k).filter((k)=>s.tech[k] < researchLimit(s, k) && !researchMissing(s, k).length).sort((a, b)=>sum(techPlan(s, a).cost) - sum(techPlan(s, b).cost))[0];
+        return k === undefined ? storyObraRumo(s, 8, s.levels[8] + 1) : storyApoio(s, techPlan(s, k).cost) || {
+            estado: 'pronto',
+            alvo: 'pesquisa'
+        };
+    }
+    if (o.tipo === 'caca') {
+        const m = conselhoCaca(s);
+        if (m) return {
+            estado: 'pronto',
+            alvo: 'caca:' + m.p
+        };
+        const minha = storyMarchas(s)[0];
+        if (minha) return {
+            estado: 'andamento',
+            chave: minha.kind === 'back' ? 'voltando' : minha.kind === 'hold' ? 'coletando' : 'indo',
+            alvo: 'fila:' + minha.id,
+            fim: minha.end
+        };
+        return sum(s.army) < 40 && s.levels[2] ? passo({
+            tipo: 'treinar',
+            minimo: s.trained + Math.max(1, Math.min(40 - sum(s.army), trainingLimit(s, 0)))
+        }) : {
+            estado: 'pronto',
+            alvo: 'busca'
+        };
+    }
+    if (o.tipo === 'marcha') return passo({
+        tipo: 'marcha',
+        acao: 'gather',
+        minimo: 10
+    });
+    if (o.tipo === 'terraco') {
+        const i = [
+            17,
+            18,
+            1,
+            26,
+            27,
+            16,
+            52,
+            53,
+            3,
+            43,
+            14,
+            POCO
+        ].find((i)=>!parcelActive(s, i) && !castleLock(s, i) && !plan(s, i).req.length && cityLot(suggestParcel(s, i))?.regiao === 2);
+        return i === undefined ? {
+            estado: 'pronto',
+            alvo: 'construir'
+        } : storyObraRumo(s, i, 1);
+    }
+    return storyRende(s, storyObraRumo(s, o.lote, o.alvo));
+}
+function storyRende(s, e) {
+    if (e.chave !== 'espera' || e.fim < s.t + 1800000) return e;
+    const k = e.falta.findIndex((v)=>v > 0), tropa = Math.min(sum(s.army), marchSize(s));
+    if (tropa >= 10 && !storyMarchas(s).length) {
+        const p = storyColeta(s, k);
+        if (p) return {
+            ...e,
+            chave: 'colher',
+            alvo: 'marcha:' + p,
+            fim: undefined,
+            acao: 'gather'
+        };
+    }
+    if (s.jobs.filter((j)=>j.kind === 'build').length < buildLimit(s)) {
+        const i = slotsOf([
+            1,
+            5,
+            6,
+            7
+        ][k]).filter((i)=>s.levels[i] && s.levels[i] < s.levels[0]).sort((a, b)=>s.levels[a] - s.levels[b])[0];
+        if (i !== undefined) {
+            const p = plan(s, i);
+            if (!p.req.length && p.cost.every((v, q)=>v <= s.r[q])) return {
+                ...e,
+                chave: 'produzir',
+                alvo: 'lote:' + i,
+                fim: undefined,
+                obra: names[i]
+            };
+        }
+    }
+    return e;
+}
+function storyObraRumo(s, i, n) {
+    const x = nextInvestment(s, i);
+    if (!x) return {
+        estado: 'pronto',
+        alvo: 'lote:' + i
+    };
+    const e = storyPassoEstado(s, {
+        tipo: 'construir',
+        lote: x.i
+    });
+    const obra = x.i === 0 ? 'castelo no nível ' + (s.levels[0] + 1) : s.levels[x.i] ? names[x.i] + ' no nível ' + (s.levels[x.i] + 1) : 'construir ' + names[x.i];
+    if (!s.levels[x.i] && s.layout && x.i !== 12 && e.estado === 'pronto' && suggestParcel(s, x.i) === null) return {
+        estado: 'falta',
+        chave: 'livre',
+        alvo: 'lote:0',
+        bloqueio: 'sem lote para ' + names[x.i]
+    };
+    return x.i === i && (i || n === s.levels[0] + 1) ? e : e.chave ? e : {
+        ...e,
+        chave: 'antes',
+        obra
+    };
+}
+function storyLicao(s) {
+    const x = s.story;
+    if (!x || x.tutorial !== 'concluido' || x.semGuia) return null;
+    const n = STORY.capitulos.findIndex((c)=>!x.capitulos.includes(c.id));
+    if (n < 0 || s.levels[0] < STORY.capitulos[n].castelo) return null;
+    const c = STORY.capitulos[n], k = c.objetivos.findIndex((o)=>o.valor(s) < o.alvo), o = c.objetivos[k];
+    const e = o ? storyLicaoEstado(s, o) : {
+        estado: 'pronto',
+        alvo: 'cronica'
+    }, apoio = e.chave ? STORY.apoio[e.chave] : null;
+    const troca = (t)=>tratar(s, t.replace(/\{recurso\}/g, e.recurso || '').replace(/\{obra\}/g, e.obra || ''));
+    const [numero, titulo] = c.titulo.split('. '), inicial = (t)=>t.charAt(0).toUpperCase() + t.slice(1);
+    return {
+        passo: c.id + ':' + (o ? k : 'fim'),
+        tipo: o?.tipo || (o ? 'construir' : 'cronica'),
+        cronica: true,
+        indice: o ? k : c.objetivos.length,
+        total: c.objetivos.length + 1,
+        capitulo: {
+            id: c.id,
+            numero,
+            titulo
+        },
+        estado: e.estado,
+        chave: e.chave || '',
+        alvo: e.alvo,
+        fim: e.fim,
+        falta: e.falta,
+        bloqueio: e.bloqueio,
+        acao: e.acao || (o?.tipo === 'marcha' ? 'gather' : undefined),
+        rosto: apoio && e.chave !== 'antes' ? apoio.rosto : o?.rosto || c.conclusao.rosto,
+        texto: o ? troca(e.chave === 'antes' ? o.fala : apoio?.texto || o.fala) : troca(STORY.dicas.find((d)=>d.id === 'dica_cronica').texto),
+        objetivo: inicial(troca(apoio?.objetivo || (o ? o.texto + (o.alvo > 1 && o.lote !== 0 ? ' · ' + Math.min(o.alvo, o.valor(s)) + ' de ' + o.alvo : '') : 'Receba o prêmio do capítulo'))),
+        meta: o?.texto || c.titulo
+    };
+}
+const storyGuia = (s)=>s.story?.tutorial === 'ativo' ? storySituacao(s) : storyLicao(s);
 function storyDiagnostico(s) {
     const x = s.story || storyFrom(s), q = storySituacao(s);
     return {
@@ -25701,9 +26504,19 @@ function storyOrder(s, { op, id, ids, n }) {
             x.tutorial = 'pulado';
             x.premio = true;
             vipConceder(s);
-        }
+        } else if (x.tutorial === 'concluido') x.semGuia = true;
     } else if (op === 'retomar') {
-        if (x.tutorial === 'pulado') x.tutorial = 'ativo';
+        delete x.semGuia;
+        if (x.tutorial === 'pulado') {
+            x.tutorial = 'ativo';
+            storySync(s);
+        }
+    } else if (op === 'expansao') {
+        check(Number.isInteger(n) && n === storyExpansao(s), 'REQUIREMENT');
+        x.regioes = [
+            ...x.regioes,
+            n
+        ];
     } else if (op === 'premio') {
         check(storyView(s).premioDisponivel, 'REQUIREMENT');
         x.premio = true;
@@ -25732,7 +26545,8 @@ function storyRepair(backup) {
         tutorial: 'pulado',
         premio: true,
         pacote: true,
-        capitulos: STORY.capitulos.map((c)=>c.id)
+        capitulos: STORY.capitulos.map((c)=>c.id),
+        regioes: REGIOES.slice(1).map((r)=>r.id)
     };
 }
 const BESTIARIO = {
@@ -25938,33 +26752,68 @@ const CONSELHO_CASTELO = {
         alvo: 'mapa',
         acao: 'Abrir mapa'
     },
+    9: {
+        texto: 'Os terraços já dão pão. Olho a baixada toda manhã, {meu senhor|minha senhora}: falta um nível para a névoa soltar os lagos.',
+        alvo: 'lote:0',
+        acao: 'Ver castelo'
+    },
     11: {
         texto: 'Já não somos um reino pequeno. Daqui em diante, cada obra pede escolha: celeiro cheio ou lança afiada.',
         alvo: 'pesquisa',
         acao: 'Ver Academia'
+    },
+    13: {
+        texto: 'Um menino me perguntou onde ficava a névoa. Tive de apontar o lugar. Ele achou que eu inventava.',
+        alvo: 'mapa',
+        acao: 'Abrir mapa'
     },
     16: {
         texto: 'Do alto da torre nova vi três estradas ao mesmo tempo. Quem enxerga longe escolhe por onde o inimigo virá.',
         alvo: 'lote:13',
         acao: 'Ver farol'
     },
+    18: {
+        texto: 'Reerguemos casas; agora erguemos costumes. Há feira às quintas, e ninguém pediu licença. Bom sinal.',
+        alvo: 'alianca',
+        acao: 'Ver alianças'
+    },
     21: {
         texto: 'Os mestres da Academia pediram audiência. Dizem que há saberes que só um castelo como o nosso sustenta.',
         alvo: 'pesquisa',
         acao: 'Ver Academia'
+    },
+    23: {
+        texto: 'A pedra do muro novo veio da nossa pedreira, cortada por filhos daqui. O velho rei não podia dizer o mesmo.',
+        alvo: 'lote:12',
+        acao: 'Ver muralha'
     },
     26: {
         texto: 'Há capitães que envelheceram ao seu lado. Dê a eles tropa melhor, não apenas mais tropa.',
         alvo: 'treinar',
         acao: 'Ver Quartel'
     },
+    28: {
+        texto: 'Dormi uma noite inteira, {meu senhor|minha senhora}. Faz trinta anos que isso não acontecia. A guarda sabe o que faz.',
+        alvo: 'protecao',
+        acao: 'Ver defesa'
+    },
     31: {
         texto: 'Os outros senhores já não perguntam se {o senhor|a senhora} pode. Perguntam se quer. Use isso com calma.',
         alvo: 'mapa',
         acao: 'Abrir mapa'
     },
+    33: {
+        texto: 'Chegam mestres de longe só para medir as nossas torres. Deixo que meçam. Copiar leva tempo; nós não paramos.',
+        alvo: 'lote:0',
+        acao: 'Ver castelo'
+    },
     36: {
         texto: 'Poucas casas chegaram a esta altura. O que se decide neste salão agora pesa em províncias inteiras.',
+        alvo: 'perfil',
+        acao: 'Ver perfil'
+    },
+    38: {
+        texto: 'Se me perguntarem o que {o senhor|a senhora} fez de maior, direi: ficou. O resto veio pedra por pedra.',
         alvo: 'perfil',
         acao: 'Ver perfil'
     },
@@ -26233,6 +27082,23 @@ const CONSELHOS = [
         ],
         alvo: ()=>'hospital',
         acao: 'Curar'
+    },
+    {
+        id: 'terraco',
+        tema: 'Construções',
+        rosto: 'satisfeita',
+        repeteMs: 86400000,
+        quando: (w)=>{
+            if (!w.layout || !conselhoLivre(w) || regioesAbertas(w.levels[0]) < 2 || w.levels[0] > 12) return null;
+            const i = names.map((_, i)=>i).find((i)=>i && i !== 12 && !parcelActive(w, i) && !castleLock(w, i) && !plan(w, i).req.length && plan(w, i).cost.every((v, k)=>v <= w.r[k]) && cityLot(suggestParcel(w, i))?.regiao > 1);
+            return i === undefined ? null : {
+                i,
+                r: REGIOES[cityLot(suggestParcel(w, i)).regiao - 1]
+            };
+        },
+        texto: (w, x)=>'Há terreno limpo em ' + x.r.nome + ' e temos com que erguer ' + names[x.i] + '. Terra parada vira mato outra vez.',
+        alvo: (w, x)=>'lote:' + x.i,
+        acao: 'Ver terreno'
     },
     {
         id: 'obra',
@@ -27058,7 +27924,7 @@ function jornadaView(s) {
             recebida: false,
             ...x
         });
-    const v = storyView(s), passo = s.story?.tutorial === 'ativo' ? storySituacao(s) : null;
+    const v = storyView(s), passo = s.story?.tutorial === 'ativo' ? storySituacao(s) : null, licao = passo ? null : storyLicao(s);
     if (passo) add('historia', {
         id: 'passo',
         titulo: passo.objetivo,
@@ -27089,7 +27955,7 @@ function jornadaView(s) {
                     id: c.id
                 }
             },
-            ir: falta?.lote !== undefined ? 'lote:' + falta.lote : 'mapa',
+            ir: falta && licao && licao.passo.startsWith(c.id + ':') && !licao.alvo.startsWith('fila') ? licao.alvo : falta?.lote !== undefined ? 'lote:' + falta.lote : 'mapa',
             acao: falta?.lote === undefined ? 'Ir' : obraRotulo(s, falta.lote)
         });
     });
@@ -27480,6 +28346,18 @@ const AJUDA = [
                 'A produção se acumula nas próprias construções. Toque no balão sobre elas, ou recolha tudo de uma vez.',
                 'O Mercado troca o recurso que sobra pelo que falta, com uma taxa que diminui a cada nível e um limite por dia.',
                 'O Armazém protege uma parte do estoque contra saques.'
+            ]
+    },
+    {
+        id: 'territorio',
+        titulo: 'Névoa e território',
+        arte: 'medal_map',
+        ir: 'lote:0',
+        acao: 'Ver castelo',
+        texto: ()=>[
+                'A cidade se abre em três partes. ' + REGIOES[0].nome + ': desde o início. ' + REGIOES[1].nome + ': castelo ' + REGIOES[1].castelo + '. ' + REGIOES[2].nome + ': castelo ' + REGIOES[2].castelo + '.',
+                'No recinto cabem uma construção de cada tipo e as segundas unidades de fazenda, serraria e tenda. Nada do que o castelo exige antes do nível ' + REGIOES[1].castelo + ' fica sem lugar.',
+                'Construção de partida antiga que estava sob a névoa veio para o recinto. Se faltou lote, ela divide o de outra do mesmo tipo, com nível e produção inteiros, e ganha lote próprio quando a região abrir.'
             ]
     },
     {
