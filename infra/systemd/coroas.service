@@ -1,0 +1,37 @@
+[Unit]
+Description=Coroas de Ferro: servidor do reino
+After=network-online.target
+Wants=network-online.target
+# Sem limite de tentativas: se o banco cair por horas, o reino volta sozinho com ele.
+StartLimitIntervalSec=0
+
+[Service]
+User=coroas
+Group=coroas
+EnvironmentFile=/etc/coroas/servidor.env
+WorkingDirectory=/opt/coroas/jogo
+ExecStart=/opt/coroas/node/bin/node servidor/principal.cjs
+Restart=always
+RestartSec=5
+# 75: outro servidor assumiu o reino. Religar faria os dois disputarem a partida.
+RestartPreventExitStatus=75
+TimeoutStopSec=30
+MemoryMax=1500M
+OOMScoreAdjust=-200
+# O processo só lê a própria pasta e fala com a rede.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

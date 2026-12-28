@@ -1,0 +1,15 @@
+# Porta de entrada do reino: HTTPS com certificado gratuito, pedido e renovado sozinho. O jogo escuta só em 127.0.0.1.
+{
+	admin off
+}
+{$ENDERECO} {
+	encode zstd gzip
+	request_body {
+		max_size 1MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:8180
+}

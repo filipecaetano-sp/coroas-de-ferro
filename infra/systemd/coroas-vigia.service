@@ -1,0 +1,9 @@
+[Unit]
+Description=Coroas de Ferro: vigia do serviço
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/coroas/servidor.env
+ExecStart=/bin/bash /opt/coroas/jogo/infra/vigia.sh
+RuntimeDirectory=coroas-vigia
+RuntimeDirectoryPreserve=yes

@@ -1,0 +1,19 @@
+[Unit]
+Description=Coroas de Ferro: cópia de segurança
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=coroas
+Group=coroas
+EnvironmentFile=/etc/coroas/servidor.env
+WorkingDirectory=/opt/coroas/jogo
+ExecStart=/bin/bash infra/copia.sh
+StateDirectory=coroas
+StateDirectoryMode=0700
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+UMask=0077
+Nice=10
