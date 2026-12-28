@@ -1,0 +1,290 @@
+// Reino online: identidade (Supabase Auth), cofre da sessão e ligação com o servidor do jogo.
+// Nada aqui decide regra: o aparelho pede, o servidor resolve e devolve o que a conta pode ver.
+// O endereço e a chave abaixo são públicos por projeto. Nenhum segredo entra neste arquivo.
+const ONLINE=Object.freeze({
+  supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
+  chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
+  retornoApp:'coroasdeferro://auth/callback',
+  versao:79,
+  ...(typeof window!=='undefined'&&window.coroasOnline||{}),
+})
+const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null
+// Onde a sessão fica: no Android, cifrada com chave do Keystore; no navegador, no armazenamento do próprio endereço.
+const onlineCofre={
+  ler(){try{const p=onlinePonte();return JSON.parse((p?p.cofreLer():localStorage.coroasSessao)||'{}')||{}}catch{return {}}},
+  gravar(d){const t=JSON.stringify(d),p=onlinePonte();try{if(p)p.cofreGravar(t);else localStorage.coroasSessao=t}catch{}},
+}
+const onlineModo={ler:()=>{try{return localStorage.coroasModo||''}catch{return ''}},gravar:m=>{try{localStorage.coroasModo=m}catch{}}}
+const onlineErro=(codigo,extra={})=>Object.assign(Error(codigo),{codigo,...extra})
+const onlineB64=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+
+// ---------- identidade ----------
+// `buscar` e `cofre` são trocáveis: online-test.cjs exercita tudo isto sem navegador.
+function criarSessao({buscar=(...a)=>fetch(...a),cofre=onlineCofre,config=ONLINE,agora=()=>Date.now()}={}){
+  const base=config.supabase+'/auth/v1',mudou=new Set()
+  let atual=cofre.ler().sessao||null,renovando=null
+  const guarda=s=>{atual=s;const d=cofre.ler();if(s)d.sessao=s;else delete d.sessao;cofre.gravar(d);mudou.forEach(f=>f(s))}
+  async function pede(rota,{corpo,metodo,token,volta}={}){
+    let r,d
+    try{
+      r=await buscar(base+rota+(volta?(rota.includes('?')?'&':'?')+'redirect_to='+encodeURIComponent(volta):''),{
+        method:metodo||(corpo?'POST':'GET'),signal:AbortSignal.timeout(12000),credentials:'omit',
+        headers:{apikey:config.chave,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+        body:corpo&&JSON.stringify(corpo)})
+      d=await r.json().catch(()=>({}))
+    }catch{throw onlineErro('SEM_REDE')}
+    if(!r.ok)throw onlineErro(d.error_code||d.code||(r.status===429?'over_request_rate_limit':'recusado'),{status:r.status,espera:Number(r.headers?.get?.('retry-after'))||0})
+    return d
+  }
+  // A validade é contada pelo relógio do aparelho a partir da resposta: relógio adiantado ou atrasado não encurta a sessão.
+  function recebe(d){
+    if(typeof d.access_token!=='string'||typeof d.refresh_token!=='string'||!d.user?.id)throw onlineErro('resposta')
+    guarda({conta:d.user.id,email:d.user.email||'',via:d.user.app_metadata?.provider||'email',acesso:d.access_token,renova:d.refresh_token,vence:agora()+(Number(d.expires_in)||3600)*1000,em:agora()})
+    return atual
+  }
+  // Uma renovação por vez: o Supabase troca o código a cada uso e trata a repetição tardia como roubo da sessão.
+  function renovar(){
+    if(!atual)return Promise.reject(onlineErro('SEM_SESSAO'))
+    return renovando??=(async()=>{
+      const troca=async()=>{
+        // Outra aba pode ter renovado enquanto esta esperava.
+        const noCofre=cofre.ler().sessao
+        if(noCofre&&noCofre.conta===atual?.conta&&noCofre.renova!==atual.renova&&noCofre.vence-agora()>90000){atual=noCofre;return atual}
+        try{return recebe(await pede('/token?grant_type=refresh_token',{corpo:{refresh_token:atual.renova}}))}
+        catch(e){if(e.status>=400&&e.status<500&&e.status!==429&&e.status!==408){guarda(null);throw onlineErro('SEM_SESSAO')}throw e}
+      }
+      return typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('coroas-sessao',troca):troca()
+    })().finally(()=>{renovando=null})
+  }
+  async function token(){
+    if(!atual)throw onlineErro('SEM_SESSAO')
+    if(atual.vence-agora()<90000)await renovar()
+    return atual.acesso
+  }
+  // PKCE: o segredo de uso único fica no aparelho; o endereço de retorno traz só um código que sozinho não serve.
+  async function desafio(tipo){
+    const segredo=onlineB64(crypto.getRandomValues(new Uint8Array(48))),d=cofre.ler()
+    d.pedido={segredo,tipo,em:agora()};cofre.gravar(d)
+    return {code_challenge:onlineB64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(segredo)))),code_challenge_method:'s256'}
+  }
+  const volta=()=>onlinePonte()?config.retornoApp:config.retorno||location.origin+location.pathname
+  const largaPedido=()=>{const d=cofre.ler();delete d.pedido;cofre.gravar(d)}
+  const pedidoPrazo={google:600000,cadastro:86400000,recuperar:3600000}
+  // Trata o endereço devolvido pelo navegador. Só aceita o endereço combinado, com um pedido em aberto feito por este aparelho.
+  async function retorno(endereco){
+    let u;try{u=new URL(endereco)}catch{throw onlineErro('retorno')}
+    const esperado=new URL(volta())
+    if(u.protocol!==esperado.protocol||u.host!==esperado.host||u.pathname!==esperado.pathname||u.username||u.password)throw onlineErro('retorno')
+    const p=new URLSearchParams(u.search),h=new URLSearchParams(u.hash.slice(1)),pedido=cofre.ler().pedido
+    const erro=p.get('error_code')||h.get('error_code')||p.get('error')||h.get('error')
+    if(!pedido||agora()-pedido.em>(pedidoPrazo[pedido.tipo]||0)||pedido.em>agora()+60000)throw onlineErro('pedido_vencido')
+    if(erro){largaPedido();throw onlineErro(/^[a-z_]{3,60}$/.test(erro)?erro:'recusado')}
+    const codigo=p.get('code')||''
+    if(!/^[A-Za-z0-9-]{8,128}$/.test(codigo))throw onlineErro('retorno')
+    largaPedido()
+    recebe(await pede('/token?grant_type=pkce',{corpo:{auth_code:codigo,code_verifier:pedido.segredo}}))
+    return pedido.tipo
+  }
+  const mail=e=>String(e||'').trim().toLowerCase()
+  return {
+    atual:()=>atual,aoMudar:f=>{mudou.add(f);return()=>mudou.delete(f)},token,renovar,retorno,
+    async google(){return base+'/authorize?'+new URLSearchParams({provider:'google',redirect_to:volta(),...await desafio('google'),prompt:'select_account'})},
+    async entrar(email,senha){return recebe(await pede('/token?grant_type=password',{corpo:{email:mail(email),password:senha}}))},
+    // Com confirmação de e-mail ligada, criar a conta não abre a sessão: falta o código ou o endereço enviado.
+    async criar(email,senha){const d=await pede('/signup',{corpo:{email:mail(email),password:senha,...await desafio('cadastro')},volta:volta()});if(d.access_token)recebe(d);return !!d.access_token},
+    async codigo(tipo,email,codigo){return recebe(await pede('/verify',{corpo:{type:tipo,email:mail(email),token:String(codigo).replace(/\D/g,'')}}))},
+    async reenviar(email){await pede('/resend',{corpo:{type:'signup',email:mail(email),...await desafio('cadastro')},volta:volta()})},
+    async recuperar(email){await pede('/recover',{corpo:{email:mail(email),...await desafio('recuperar')},volta:volta()})},
+    async novaSenha(senha){await pede('/user',{metodo:'PUT',corpo:{password:senha},token:await token()})},
+    async sair(){const s=atual;guarda(null);if(s)await pede('/logout?scope=local',{metodo:'POST',token:s.acesso}).catch(()=>{})},
+    esquecer(){guarda(null)},
+    // Lista pública de reinos: diz em que endereço o servidor atende, sem publicar versão nova do aplicativo.
+    async reinos(){
+      let r;try{r=await buscar(config.supabase+'/rest/v1/reinos_publicos?select=id,nome,url,estado,ambiente,versao_minima&order=id',{headers:{apikey:config.chave},signal:AbortSignal.timeout(12000),credentials:'omit'})}catch{throw onlineErro('SEM_REDE')}
+      if(!r.ok)throw onlineErro(r.status===404||r.status===401?'SEM_REINO':'SEM_REDE')
+      return (await r.json()).filter(x=>onlineEndereco(x.url)&&/^[a-z0-9-]{3,40}$/.test(x.id)).map(x=>({id:x.id,nome:String(x.nome).slice(0,40),url:x.url,estado:x.estado,teste:x.ambiente!=='oficial',versao:Number(x.versao_minima)||0}))
+    },
+  }
+}
+// Endereço de reino aceito: https, sem caminho nem credencial. http só para o laboratório na própria máquina.
+const onlineEndereco=u=>typeof u==='string'&&(/^https:\/\/[a-z0-9.-]+(:\d{2,5})?$/.test(u)||!!ONLINE.local&&/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(u))
+
+// ---------- diferença ----------
+// O servidor manda só o que mudou. Cada aplicação cria objetos novos: a tela compara o estado anterior com o seguinte.
+function onlineAplica(base,d){
+  if(d.inteiro)return d.s
+  if(!base)throw onlineErro('VISTA')
+  const s={...base,...d.muda}
+  for(const k of d.sai)delete s[k]
+  s.bots=base.bots.slice(0,d.total)
+  for(const [i,b] of Object.entries(d.cidades))s.bots[+i]=b
+  return s
+}
+
+// ---------- ligação com o reino ----------
+const ONLINE_RITMO=Object.freeze({ligado:20000,desligado:5000,toque:300,falhasAteCobrir:3,ordemVelhaMs:120000})
+class OnlineGateway{
+  online=true
+  conta=true
+  ownerEligible=false
+  ready=false
+  papeis=[]
+  pagamentos={ambiente:'',ligado:false}
+  constructor(sessao,reino,buscar=(...a)=>fetch(...a)){
+    Object.assign(this,{sessao,reino,buscar,listeners:new Set(),base:null,vista:0,seq:-1,sujo:true,dentro:false,falhas:0,sincEm:0,cedo:0,pending:false,ws:null,wsEspera:1000,wsEm:0})
+    sessao.aoMudar(s=>{if(s&&this.ws?.readyState===1)this.ws.send(s.acesso)})
+  }
+  adminAllowed(){return this.papeis.length>0}
+  async adminLogin(){return false}
+  async adminLogout(){}
+  async adminData(){throw Error('FORBIDDEN')}
+  assinarEventos(fn){this.listeners.add(fn);return()=>this.listeners.delete(fn)}
+
+  async #pede(rota,{corpo,cru,tipo,metodo,binario,espera=9000}={},segunda=false){
+    const token=await this.sessao.token()
+    let r
+    try{
+      r=await this.buscar(this.reino.url+rota,{method:metodo||(corpo!==undefined||cru?'POST':'GET'),body:cru||(corpo!==undefined?JSON.stringify(corpo):undefined),signal:AbortSignal.timeout(espera),credentials:'omit',
+        headers:{Authorization:'Bearer '+token,'X-Versao':String(ONLINE.versao),'X-Vista':String(this.vista),...(this.regiao()?{'X-Regiao':this.regiao()}:{}),...(cru?{'Content-Type':tipo}:corpo!==undefined?{'Content-Type':'application/json'}:{})}})
+    }catch{throw onlineErro('SEM_REDE')}
+    // Token recusado antes da hora (relógio do aparelho mudou, chave trocada): renova uma vez e repete.
+    if(r.status===401&&!segunda){await this.sessao.renovar();return this.#pede(rota,{corpo,cru,tipo,metodo,binario,espera},true)}
+    if(binario)return r.ok?r.blob():null
+    const d=await r.json().catch(()=>({}))
+    if(r.status===401)throw onlineErro('SEM_SESSAO')
+    return {status:r.status,d}
+  }
+  // Rotas de convívio: recusa do servidor volta como {error}, e a tela explica.
+  async pedir(rota,opcoes={}){
+    try{const x=await this.#pede(rota,opcoes);if(opcoes.binario)return x;if(x.status>=400&&!x.d.error)x.d.error='OFFLINE';return x.d}
+    catch{return opcoes.binario?null:{error:'OFFLINE'}}
+  }
+  #exige({status,d}){
+    if(status===200)return d
+    if(d.error==='SEM_CIDADE')this.dentro=false
+    throw onlineErro({BANIDA:'BANIDA',ATUALIZE:'ATUALIZE',REINO_CHEIO:'REINO_CHEIO',CONTA:'CONTA',SESSAO:'SEM_SESSAO'}[d.error]||(status===429?'AGUARDE':'SEM_REDE'),{ate:d.ate})
+  }
+  // Parte do mapa que está na tela, em células de 24 casas: o servidor inclui as marchas que passam por ela.
+  regiao(){return typeof world!=='undefined'&&world&&typeof inverse==='function'?inverse(cams[1][0],cams[1][1]).map(n=>Math.max(0,Math.min(15,Math.floor(n/24)))).join(','):''}
+
+  apply(d){
+    // Resposta atrasada não volta o reino no tempo, e diferença só vale sobre a vista de que ela partiu.
+    if(d.inteiro?this.base&&d.seq<this.seq:d.de!==this.vista||!this.base){this.sujo=true;return}
+    const s=onlineAplica(this.base,d)
+    this.base=s;this.vista=d.vista;this.seq=d.seq;this.papeis=d.papeis||[];this.pagamentos=d.pagamentos
+    this.recebidoEm=performance.now();this.sincEm=performance.now();this.falhas=0
+    if(!this.ready){this.ready=true;this.aoSituacao?.('ligado')}
+    this.mostrar(s)
+  }
+  mostrar(s){this.listeners.forEach(f=>{try{f(s)}catch(e){console.error('Erro de interface',e)}})}
+  // Entre uma sincronização e outra só o relógio anda; nada é calculado no aparelho.
+  passar(){const s={...this.base,t:this.base.t+Math.round(performance.now()-this.recebidoEm)};this.mostrar(s);return s}
+  precisa(){
+    if(!this.base||this.sujo||this.regiao()!==this.regiaoVista)return true
+    const agora=performance.now(),t=this.base.t+agora-this.recebidoEm
+    if(agora-this.sincEm>(this.ws?.readyState===1?ONLINE_RITMO.ligado:ONLINE_RITMO.desligado))return true
+    // Uma fila ou marcha acabou de vencer: buscar o resultado já.
+    return agora-this.sincEm>900&&this.base.jobs.some(j=>j.end<=t&&j.end>this.base.t)
+  }
+  async obterEstado(){
+    if(this.pending)return this.base
+    if(performance.now()<this.cedo)return this.base&&this.ready?this.passar():null
+    if(!this.precisa())return this.passar()
+    this.buscando??=this.sincronizar().finally(()=>{this.buscando=null})
+    await this.buscando
+    return this.base
+  }
+  async sincronizar(){
+    try{
+      if(!this.dentro){this.#exige(await this.#pede('/entrar',{corpo:{}}));this.dentro=true;await this.#retomar()}
+      this.ouvir()
+      this.sujo=false;this.regiaoVista=this.regiao()
+      this.apply(this.#exige(await this.#pede('/state')))
+    }catch(e){
+      this.sujo=true
+      // Conta recusada com token ainda válido: ou falta confirmar o e-mail, ou ela foi excluída em outro aparelho. O Auth responde qual.
+      if(e.codigo==='CONTA')await this.sessao.renovar().catch(x=>{e=x})
+      this.#falhou(e)
+    }
+  }
+  #falhou(e){
+    this.falhas++
+    this.cedo=performance.now()+Math.min(15000,600*2**Math.min(5,this.falhas))*(.75+Math.random()/2)
+    const final=['SEM_SESSAO','BANIDA','ATUALIZE','REINO_CHEIO','CONTA'].includes(e.codigo)
+    if(final||this.falhas>=ONLINE_RITMO.falhasAteCobrir||!this.base){this.ready=false;this.aoSituacao?.(final?e.codigo:'SEM_REDE',e)}
+    if(final)this.cedo=Infinity
+  }
+  off(){this.sujo=true;this.#falhou(onlineErro('SEM_REDE'))}
+  tentarAgora(){this.cedo=0;this.sujo=true}
+  // ---------- ordens ----------
+  #chave(){return 'coroasOrdem_'+this.reino.id+'_'+this.sessao.atual()?.conta}
+  // Ordem enviada sem resposta: o identificador garante um só efeito, e o recibo diz se ela já entrou.
+  async #retomar(){
+    const chave=this.#chave();let c=null
+    try{c=JSON.parse(localStorage[chave]||'null')}catch{}
+    if(!c)return
+    if(Date.now()-c.em<ONLINE_RITMO.ordemVelhaMs){
+      const x=this.#exige(await this.#pede('/receipt/'+encodeURIComponent(c.ordem.commandId)))
+      if(!x.r){const r=await this.#pede('/command',{corpo:c.ordem});if(r.status===200)this.vista=0}
+    }
+    delete localStorage[chave]
+  }
+  async enviarComando(ordem){
+    if(!this.ready||this.pending)throw onlineErro('OFFLINE')
+    this.pending=true
+    const chave=this.#chave()
+    try{localStorage[chave]=JSON.stringify({em:Date.now(),ordem})}catch{}
+    try{
+      for(let n=0;;n++){
+        try{
+          const d=this.#exige(await this.#pede('/command',{corpo:ordem}))
+          delete localStorage[chave]
+          this.apply(d)
+          return {r:d.r,s:this.base}
+        }catch(e){
+          if(n>=3||!['SEM_REDE','AGUARDE'].includes(e.codigo))throw e
+          await new Promise(r=>setTimeout(r,e.codigo==='AGUARDE'?2100:500*2**n))
+        }
+      }
+    }catch(e){this.dentro=false;this.#falhou(e);throw e}
+    finally{this.pending=false}
+  }
+  // ---------- avisos ----------
+  ouvir(){
+    if(this.ws&&this.ws.readyState<=1||performance.now()<this.wsEm)return
+    let ws;try{ws=this.ws=new WebSocket(this.reino.url.replace(/^http/,'ws')+'/events')}catch{return}
+    ws.onopen=()=>this.sessao.token().then(t=>ws.send(t)).catch(()=>ws.close())
+    ws.onmessage=e=>{
+      let d;try{d=JSON.parse(e.data)}catch{return}
+      this.wsEspera=1000
+      if(d.social)this.aoSocial?.()
+      else if(d.seq>this.seq){this.sujo=true;clearTimeout(this.toque);this.toque=setTimeout(()=>{if(!document.hidden&&!this.pending&&this.ready)this.obterEstado()},ONLINE_RITMO.toque)}
+    }
+    ws.onclose=e=>{
+      if(ws!==this.ws)return
+      this.wsEm=performance.now()+this.wsEspera*(.7+Math.random()*.6);this.wsEspera=Math.min(30000,this.wsEspera*2)
+      if(e.code===4001)this.sujo=true
+      if(e.code===4003){this.cedo=0;this.sujo=true}
+    }
+  }
+  // ---------- conta ----------
+  async sair(){
+    await this.#pede('/conta/sair',{corpo:{}}).catch(()=>{})
+    this.ws?.close();delete localStorage[this.#chave()]
+    await this.sessao.sair()
+  }
+  async excluir(confirmacao){
+    const {status,d}=await this.#pede('/conta/excluir',{corpo:{confirmacao},espera:30000})
+    if(status!==200)throw onlineErro(d.error||'SEM_REDE')
+    this.ws?.close();delete localStorage[this.#chave()];this.sessao.esquecer()
+  }
+}
+
+// ---------- partida ----------
+// Decidido antes de a tela montar: quem já escolheu o reino online e tem sessão entra direto por ele.
+const onlineSessao=typeof window==='undefined'?null:criarSessao()
+const onlineReino=()=>{try{const r=JSON.parse(localStorage.coroasReino||'null');return r&&onlineEndereco(r.url)?r:null}catch{return null}}
+// A entrada existe no aplicativo e em endereço https. No arquivo aberto do disco e no laboratório local, só quando pedida.
+const onlineDisponivel=typeof window!=='undefined'&&!window.testServer&&(!!onlinePonte()||location.protocol==='https:'||new URLSearchParams(location.search).has('entrada'))
+const onlineAtivo=onlineDisponivel&&onlineModo.ler()==='online'&&!!onlineSessao.atual()&&!!onlineReino()
+if(onlineAtivo)window.testServer=true

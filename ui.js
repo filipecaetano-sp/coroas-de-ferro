@@ -1,5 +1,5 @@
 const $ = (q) => document.querySelector(q),
-  gateway = window.testServer ? new RemoteGateway() : new LocalGateway(),
+  gateway = onlineAtivo ? new OnlineGateway(onlineSessao,onlineReino()) : window.testServer ? new RemoteGateway() : new LocalGateway(),
   aside = $('aside'),
   shade = $('#shade')
 let stack = [],
@@ -806,7 +806,7 @@ const chave=(rotulo,nota,ligado,acao)=>'<button type="button" class="chave" role
 localStorage.vib??='1'
 const vibrar=p=>{if(+localStorage.vib)navigator.vibrate?.(p)}
 function settings() {
-  if (window.testServer)
+  if (window.testServer&&!gateway.online)
     return show(() => [
       'Reino de teste',
       crest(-1, s.cityName, 'Conexão local · ' + s.base) +
@@ -816,7 +816,7 @@ function settings() {
     ])
   show(() => [
     'Ajustes',
-    menuBanner(avatarDe(s),reinoNome(s),'Coroas de Ferro · v'+GAME_BUILD+' · Modo offline')+
+    menuBanner(avatarDe(s),reinoNome(s),'Coroas de Ferro · v'+GAME_BUILD+' · '+(gateway.online?gateway.reino.nome:'Modo offline'))+
     (DEV_TOOLS.habilitado?listAction('item_royal','Área do desenvolvedor','Ferramentas de teste · acesso direto offline','ownerAccess()'):'')+
     '<div class="settings-group"><h3>Áudio</h3>'+
     somAjustes()+'</div><div class="settings-group"><h3>Imagem e experiência</h3>'+
@@ -828,13 +828,14 @@ function settings() {
     chave('Clima animado','Chuva e folhas ao vento',weatherEnabled,'weatherEnabled=!weatherEnabled;localStorage.weather=+weatherEnabled;render()')+
     chave('Vibração','Resposta ao concluir, receber e confirmar',+localStorage.vib,'localStorage.vib=+!Number(localStorage.vib);vibrar(20);render()')+vozAjuste()+'</div>'+
     (typeof storySettings==='function'?storySettings():'')+
-    '<div class="settings-group"><h3>Partida</h3>'+
+    (gateway.online?contaAjustes():'<div class="settings-group"><h3>Partida</h3>'+
+    (onlineDisponivel?btn('Entrar no reino online','entradaAbrir(()=>onlineSessao.atual()?entradaFazer(entradaReinos):entradaInicio())'):'')+
     btn(localStorage.classic==='1'?'Voltar ao Vale de Madeira':'Abrir campanha anterior','swapCampaign()')+
     btn('Restaurar câmera','cams=defaultCamera();saveCam();closeAll()')+
     btn('Exportar partida','backup()')+
     btn('Importar partida',"document.querySelector('#file').click()")+
     btn('Recuperar cópia anterior',"restore('backup')")+
-    btn('Medições locais','metricasUI()')+btn('Reiniciar partida',"restore(localStorage.classic==='1'?newWorld(Date.now()):pioneerWorld(Date.now()))",'destructive')+'</div>'
+    btn('Medições locais','metricasUI()')+btn('Reiniciar partida',"restore(localStorage.classic==='1'?newWorld(Date.now()):pioneerWorld(Date.now()))",'destructive')+'</div>')
   ])
 }
 async function backup() {
@@ -1068,4 +1069,4 @@ async function poll() {
     else failure()
   }
 }
-poll()
+// A primeira consulta sai em entrada-ui.js, depois que a pessoa escolhe por onde entrar.

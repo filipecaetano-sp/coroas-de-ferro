@@ -107,7 +107,7 @@ function perfilPainel(tela){
   pfAberta=tela
   const p={...f.perfil},b=f.pos>=0?governors(s)[f.pos]:null,local=socialTransporte.modo==='local'
   if(eu&&s.perfil&&!s.perfil.registrado)p.nome='Governante sem nome'
-  const arte=p.retrato||governorArt(b||s),origem=!p.humano?'Personagem do jogo':local?'Perfil local · só neste aparelho':'Conta de teste'
+  const arte=p.retrato||governorArt(b||s),origem=!p.humano?'Personagem do jogo':local?'Perfil local · só neste aparelho':gateway.online?gateway.reino.nome:'Conta de teste'
   let h=perfilCartao(p,arte,'<small class="pf-local">'+(p.codigo?'<b class="pf-codigo">'+p.codigo+'</b> · ':'')+origem+'</small>'+
     (p.presenca?'<small class="pf-atividade '+p.presenca+'">'+PF_ATIVIDADE[p.presenca]+'</small>':'')+(!eu&&PF_RELACAO[f.relacao]?'<small class="pf-titulo">'+PF_RELACAO[f.relacao]+'</small>':''))
   if(!p.humano){
@@ -437,7 +437,7 @@ async function identidadeSalvar(){
 
 // ---------- idade: só a faixa é guardada ----------
 const hojeData=()=>{const d=new Date();return {dia:d.getDate(),mes:d.getMonth()+1,ano:d.getFullYear()}}
-const IDADE_TEXTO='Opcional. A data não é gravada nem enviada: o jogo guarda só a faixa de idade, neste aparelho, para liberar ou não textos públicos.'
+const IDADE_TEXTO='Opcional. A data não é gravada nem enviada: o jogo guarda só a faixa de idade, '+(gateway.online?'na sua ficha do reino':'neste aparelho')+', para liberar ou não textos públicos.'
 function idadeCampos(d,fn){return '<div class="idade"><label><span>Dia</span><input inputmode="numeric" maxlength="2" placeholder="DD" data-idade="dia" value="'+esc(d.dia)+'" oninput="'+fn+'(this)"></label><label><span>Mês</span><input inputmode="numeric" maxlength="2" placeholder="MM" data-idade="mes" value="'+esc(d.mes)+'" oninput="'+fn+'(this)"></label><label><span>Ano</span><input inputmode="numeric" maxlength="4" placeholder="AAAA" data-idade="ano" value="'+esc(d.ano)+'" oninput="'+fn+'(this)"></label></div>'}
 const idadeMensagem=d=>{const r=idadeFaixa(d.dia,d.mes,d.ano,hojeData());return r.erro==='futura'?'Essa data ainda não chegou.':r.erro?'Confira a data: dia, mês e ano com quatro algarismos.':''}
 const idadeCompleta=d=>d.dia!==''&&d.mes!==''&&d.ano.length===4
@@ -450,7 +450,7 @@ async function idadeSalvar(nenhuma=false){
   const d=nenhuma?{dia:'',mes:'',ano:''}:rascunho.idade,r=idadeFaixa(d.dia,d.mes,d.ano,hojeData())
   if(r.erro||!nenhuma&&!idadeCompleta(d)){$('#idadeErro').textContent=idadeMensagem(d)||'Preencha dia, mês e ano.';return}
   rascunho=null
-  if(await perfilSalvar({faixa:r.faixa},'Faixa de idade guardada neste aparelho'))prev()
+  if(await perfilSalvar({faixa:r.faixa},gateway.online?'Faixa de idade guardada':'Faixa de idade guardada neste aparelho'))prev()
 }
 
 // ---------- estilo de governo ----------

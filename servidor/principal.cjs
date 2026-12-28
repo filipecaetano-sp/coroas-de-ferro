@@ -21,7 +21,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
   for (const b of dados.banidos) banidos.set(b.conta, b.ate ? b.ate.getTime() : Infinity)
   for (const p of dados.papeis) papeis.set(p.conta, new Set([...(papeis.get(p.conta) || []), p.papel]))
 
-  const nome = (i) => core.governors(mundo.mundo())[i]?.perfil?.reino || 'Reino ' + (i + 1)
+  const nome = (i) => core.governors(mundo.mundo())[i]?.cityName || 'Reino ' + (i + 1)
   const visao = criarVisao({ core, mundo: mundo.mundo, social: { apresentacao: (a, b) => social.apresentacao(a, b) }, nome, alheias: marchaVista })
   social = require('./convivio.cjs')({
     core, dados, mundo: mundo.mundo, sockets, nomePadrao: (i) => core.governors(mundo.mundo())[i]?.human ? 'Governante ' + (i + 1) : nome(i),
@@ -89,7 +89,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
     const d = diferenca(antes && antes.n === marca ? antes.partes : null, s), n = (antes?.n || 0) + 1 + (antes ? 0 : Math.floor(Math.random() * 1e6))
     porSessao.delete(sessao); porSessao.set(sessao, { n, partes: d.novas, em: Date.now() })
     if (porSessao.size > VISTAS) porSessao.delete(porSessao.keys().next().value)
-    return { ...d.corpo, vista: n, seq: mundo.rev(), pagamentos: { ambiente: '', ligado: false }, papeis: [...(papeis.get(donosVaga.get(vaga)) || [])] }
+    return { ...d.corpo, ...(d.corpo.inteiro ? {} : { de: marca }), vista: n, seq: mundo.rev(), pagamentos: { ambiente: '', ligado: false }, papeis: [...(papeis.get(donosVaga.get(vaga)) || [])] }
   }
 
   // ---------- HTTP ----------

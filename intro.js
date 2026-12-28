@@ -49,6 +49,8 @@ function introArte(id){return typeof NARRATIVE_ART!=='undefined'?NARRATIVE_ART[i
 function introCargaPasso(){
   const el=carga.el
   if(!el.isConnected)return introCargaFim()
+  // Com a entrada aberta a partida espera a pessoa; o tempo de carga só conta depois.
+  if(document.querySelector('#entrada'))carga.inicio=performance.now()
   const partida=!!s,quadro=sceneFrames>0||world===1,tempo=performance.now()-carga.inicio
   const alvo=Math.round(25+55*(artTotal?artDone/artTotal:0)+(artReady?5:0)+(partida?8:0)+(artReady&&partida&&quadro?7:0))
   if(alvo>carga.pct){carga.pct=alvo;el.querySelector('.ld-barra i').style.transform='scaleX('+alvo/100+')';el.querySelector('.ld-pct').textContent=alvo+'%'}
