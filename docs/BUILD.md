@@ -1,5 +1,14 @@
 # Build, assinatura e versão
 
+## 0.74.0 (Android 77)
+
+A arte mudou: `bash build.sh`, ou `node build-win.cjs --pack` no Windows com ImageMagick. Sem refazer arte, `node build-win.cjs` chega à mesma soma, conferido em Linux.
+
+- HTML `6c54dbfe8b981f8e59afc5a5c70a82f38cd8e2ec49ca3917d1924a3e11b8f6e7` (62.514.271 bytes)
+- Motor `59ff7bc96043034e3ba21f543a433700bfbcfdf17e4b8bd8f30ec8bbda04ead1`
+- APK de teste entregue em conversa com a chave temporária `08c86144…caef1` (a mesma dos testes da 0.69.0 à 0.71.0). Fora do Releases. Não atualiza instalação com outro certificado; exportar a partida antes.
+- APK oficial: na máquina com a chave, `powershell -NoProfile -ExecutionPolicy Bypass -File build-win.ps1 -BuildApk -SkipBuild`.
+
 ## Teste 0.73.0
 
 Android 76. Em clone limpo, `node build-win.cjs --loja --no-tests`. O HTML reproduzido no Actions tem SHA-256 `cf7ed895eb31c187d11291216e97827b9cda09fabec10356b4905a643b82ea19`.

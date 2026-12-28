@@ -418,7 +418,7 @@ def torre(u,v,r,alt,base=None,redonda=False,telhado=False):
         with local(g('fundo',m_escuro,0),u+du*(r+.035),v+dv*(r+.035),du,dv) as b2:
             for zc in(zt-.95,):caixa(b2,-.05,.05,-.02,.012,zc-.28,zc+.28);caixa(b2,-.13,.13,-.02,.012,zc-.04,zc+.04)
 UC,VC=-44,-44
-pg=P['portao'];GL=1.35
+pg=P['portao'];GL=1.35;PORTAO=bool(os.environ.get('PORTAO'))     # portao.py põe folhas soltas e passagem no lugar da porta pintada
 ala(MU,(MV+(-30))/2,1,0,MV+30,[( (pg['v']-(MV-30)/2)-GL-1.2,(pg['v']-(MV-30)/2)+GL+1.2)])
 ala((MU-34)/2,MV,0,1,MU+34)
 # Torres projetadas para fora e baixas por dentro: não escondem nenhum lote.
@@ -431,7 +431,7 @@ with local(g('muralha',m_muralha,.024),MU+.1,pg['v'],1,0) as bm:
     def vp(a,z):return abs(a)<(rp+.1)*(1 if z<zi else math.sqrt(max(0,1-((z-zi)/(rp+.1))**2)) if z<zi+rp+.1 else 0)
     bloco_muro(bm,'x',0,-GL,GL,Z(A['rio'])-.6,Z(96),fiada=.22,comp=.42,esp=.4,furo=vp)
     for i in range(3):c=-GL+2*GL*(i+.5)/3;caixa(bm,c-.28,c+.28,-.2,.12,Z(96)+.14,Z(96)+.55,.012)
-    caixa(bm,-GL,GL,-2.2,-1.9,-.2,Z(96),.0)
+    if not PORTAO:caixa(bm,-GL,GL,-2.2,-1.9,-.2,Z(96),.0)
 with local(g('borda',m_borda,.02),MU+.1,pg['v'],1,0) as bm:
     arco(bm,None,0,rp,zi,larg=.22,sal=.1);coroa(bm,-GL,GL,Z(96),.35,.14,.7,.14)
     for s in(-1,1):caixa(bm,s*(rp+.11)-.11,s*(rp+.11)+.11,-.25,.1,-.1,zi,.006)
@@ -439,12 +439,13 @@ with local(g('borda',m_borda,.02),MU+.1,pg['v'],1,0) as bm:
     caixa(bm,-.3,.3,-.02,.08,zi+rp+.32,zi+rp+.95,.004)
 with local(g('ouro',m_ouro,.004),MU+.1,pg['v'],1,0) as bm:
     for a,b,c,d in((-.2,.2,.42,.5),(-.2,-.12,.5,.72),(-.05,.05,.5,.8),(.12,.2,.5,.72)):caixa(bm,a,b,.06,.12,zi+rp+c,zi+rp+d,.0)
-with local(g('fundo',m_escuro,0),MU+.1,pg['v'],1,0) as bm:caixa(bm,-GL,GL,-1.6,-1.5,-.1,Z(90))
-with local(g('madeira',lambda:madeira('madeira',(.16,.09,.042)),.012),MU+.1,pg['v'],1,0) as bm:
-    for i in range(8):c=-rp+2*rp*(i+.5)/8;hh=zi+math.sqrt(max(0,rp**2-c*c));caixa(bm,c-rp/8+.006,c+rp/8-.006,-.34,-.24,-.05,hh,.003)
-with local(g('ferro',m_ferro,.01),MU+.1,pg['v'],1,0) as bm:
-    for q in(.35,.95,1.5):caixa(bm,-rp,rp,-.25,-.21,q,q+.09,.001)
-    for s in(-1,1):caixa(bm,s*.1-.03,s*.1+.03,-.22,-.16,.75,.95,.001)
+if not PORTAO:
+  with local(g('fundo',m_escuro,0),MU+.1,pg['v'],1,0) as bm:caixa(bm,-GL,GL,-1.6,-1.5,-.1,Z(90))
+  with local(g('madeira',lambda:madeira('madeira',(.16,.09,.042)),.012),MU+.1,pg['v'],1,0) as bm:
+      for i in range(8):c=-rp+2*rp*(i+.5)/8;hh=zi+math.sqrt(max(0,rp**2-c*c));caixa(bm,c-rp/8+.006,c+rp/8-.006,-.34,-.24,-.05,hh,.003)
+  with local(g('ferro',m_ferro,.01),MU+.1,pg['v'],1,0) as bm:
+      for q in(.35,.95,1.5):caixa(bm,-rp,rp,-.25,-.21,q,q+.09,.001)
+      for s in(-1,1):caixa(bm,s*.1-.03,s*.1+.03,-.22,-.16,.75,.95,.001)
 with local(g('laje2',m_media,.022),MU+.1,pg['v'],1,0) as bm:caixa(bm,-GL,GL,-2.0,-.1,Z(96)-.1,Z(96)+.1,.0)
 # ponte de fora
 with local(g('laje2',m_media,.022),MU+.1,pg['v'],1,0) as bm:

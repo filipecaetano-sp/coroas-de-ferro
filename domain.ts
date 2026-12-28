@@ -842,7 +842,7 @@ function act(s: State, type: string, payload: any, w = s) {
         'QUEUE_BUSY',
       )
       let ally = action === 'rally' ? reservePartner(w, s) : null
-      let sec = marchSeconds(w,s,p,a)
+      let sec = marchSeconds(w,s,p,a,s.base,action)
       if (action === 'capital') {
         check([0,1,2].includes(post),'INVALID');check(canContend(w, s, sec, post), 'CUP')
         launchCapital(w,s)

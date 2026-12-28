@@ -20,8 +20,14 @@ APK: android/wrapper.zip (WebView compilado) + HTML em assets/index.html
 
 - **Coleta e disputa** (`coleta.ts`): `coletaPrevia` (antes de enviar), `coletaEstado` (em curso), `disputaPonto` (chegada de ataque ou batedor) e `botPonto` (rivais).
   Tudo é função do estado e do tempo do mundo, resolvido uma vez em `simulate`; as telas (`coleta-ui.js`) só leem.
-- **Conselheiro** (`conselheiro.ts`): `conselhosAgora(s)` devolve o que vale dizer agora, com tema, alvo e descanso. `story-ui.js` mostra o ícone e o balão. Desde a 0.70.0: cinco fases do reinado (`REINADO_FASES`), orientações por fase
-  no máximo a cada 50 min, conselhos por acontecimento (`conselhoMarco`), histórico dos últimos oito e a escolha Todos, Só os essenciais ou Nenhum (`CONSELHO_RITMO`).
+- **Conselheiro** (`conselheiro.ts`): `conselhosAgora(s)` devolve o que vale dizer agora, com tema, alvo e descanso. `conselhosPendentes(s)` (0.74.0) ordena, tira repetidos e dosa; `story-ui.js` mostra o ícone com contador e a central (`aldricPainel`), sem balão. Desde a 0.70.0: cinco fases do reinado (`REINADO_FASES`), orientações por fase
+  no máximo a cada 50 min, conselhos por acontecimento (`conselhoMarco`), histórico dos últimos trinta e a escolha Todos, Só os essenciais ou Nenhum (`CONSELHO_RITMO`).
+- **Menus de construção** (`predio-ui.js`, `predios.css`, 0.74.0): um molde só para todos os tipos. `buildingUI(i)` monta cabeçalho, comparação do nível e a parte própria do prédio; `.pd-obra` é a barra fixa no
+  rodapé da folha (custo, tempo, requisito que falta, ação principal). Botão da fila, falta de recurso e bloqueio trocam o conteúdo da barra, nunca o lugar. O guia do tutorial rola o alvo para cima dela.
+- **Cor da cena** (`tom.cjs`, 0.74.0): o tom de cidade e mapa é aplicado às texturas na montagem (`pack.cjs`), não por filtro CSS. Por isso está certo desde o primeiro quadro e não muda com zoom, troca de tela
+  ou retomada. A luz da hora fica em `#luz-mundo` (`luzDoMundo`, `luzDaCena` em `ambience.js`), atrás da interface.
+- **Portão** (`portao.js`, `assets/cidade/portao.py`, 0.74.0): folhas pintadas entram na lista de profundidade da cidade. `portaoPede` olha quem se aproxima ou está no vão; abre antes, espera o último e só então
+  fecha, com folga para não repicar. A rota do povo vai até a estrada externa (`rebuildRoutes`).
 - **Vigor** (`vigor.ts`): `vigorAgora`, `vigorGasta`, `vigorBebe`; o valor nasce de um ponto e um horário, sem relógio correndo.
 - **Caçadas** (`cacadas.ts`): `monstroEm`/`monstrosEntre` calculam as criaturas de cada quadro a partir do período; `cacadaPrevia` é a mesma conta usada na chegada; `chefesAtualiza` abre, muda de fase e
   encerra encontros; `invasaoInfo` diz quando há invasão. `relevo.ts` é gerado por `ferramentas/relevo.cjs` e diz onde uma criatura cabe.

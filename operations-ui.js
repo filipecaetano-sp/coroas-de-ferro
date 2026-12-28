@@ -26,9 +26,9 @@ function agendaCartao(i){
   const lim=agendaLimite(s),ag=agendaDe(s),p=agendaPlano(s,i),marcada=ag.filter(a=>a.i===i).map(a=>a.alvo)
   const motivo={AGENDA_CHEIA:'Agenda cheia: '+ag.length+' de '+lim+'. Espere uma obra terminar ou retire um pedido.',INSUFFICIENT_RESOURCES:'Faltam recursos para pagar esta obra agora.',
     REQUIREMENT:p.alvo>MAX_LEVEL?'Nível máximo já previsto.':p.req.length?'Antes: '+names[p.req[0][0]]+' '+p.req[0][1]+'.':'Conclua a construção antes de agendar melhorias.'}[p.erro]
-  return '<div class="agenda-cartao"><b>Agendar a próxima obra</b>'+(marcada.length?'<small>Na agenda: nível '+marcada.join(' e ')+'.</small>':'')+
-    (motivo?'<small>'+esc(motivo)+'</small>'+(p.erro==='AGENDA_CHEIA'?btn('Ver agenda','queueCenter()'):''):
-      '<small>Nível '+p.alvo+' · '+secs(p.sec*1000)+' de obra. Pago agora, começa sozinho quando um pedreiro ficar livre, mesmo com o jogo fechado.</small>'+(p.alvo>s.levels[i]+1?cost(p):'')+go('Agendar nível '+p.alvo,"cmd('agenda',{i:"+i+'})'))+'</div>'
+  return '<div class="agenda-cartao">'+(marcada.length?'<small>Na agenda: nível '+marcada.join(' e ')+'.</small>':'')+
+    (motivo?'<small>Agenda: '+esc(motivo.charAt(0).toLowerCase()+motivo.slice(1))+'</small>'+(p.erro==='AGENDA_CHEIA'?btn('Ver agenda','queueCenter()'):''):
+      (p.alvo>s.levels[i]+1?cost(p):'')+'<small>Pago agora; começa sozinha quando um pedreiro ficar livre.</small>'+go('Agendar nível '+p.alvo,"cmd('agenda',{i:"+i+'})'))+'</div>'
 }
 function agendaRetirar(id){
   const a=agendaDe(s).find(x=>x.id===id);if(!a)return
@@ -40,7 +40,7 @@ function trainMax(u){
 }
 function trainingControls(u,quantity){
   const limit=trainingLimit(s,u),n=Math.max(1,Math.min(limit,quantity))
-  return '<div class="training-box" data-unit="'+u+'"><b>Treinamento · '+esc(units[u])+'</b><small>Escolha de 1 a '+limit+' unidades · '+armySpace(s).toLocaleString('pt-BR')+' vagas · '+trainMax(u)+' disponíveis para treinar</small>'+
+  return '<div class="training-box" data-unit="'+u+'"><small>Até '+limit.toLocaleString('pt-BR')+' por vez · '+armySpace(s).toLocaleString('pt-BR')+' vagas no exército</small>'+
     '<div class="training-controls"><button aria-label="Diminuir" onclick="trainQuantity(Number(document.querySelector(\'#trainQty\').value)-1)">−</button><input id="trainQty" aria-label="Quantidade de soldados" type="number" min="1" max="'+limit+'" value="'+n+'" oninput="trainQuantity(this.value,true)" inputmode="numeric"><button aria-label="Aumentar" onclick="trainQuantity(Number(document.querySelector(\'#trainQty\').value)+1)">+</button><button onclick="trainQuantity(Math.max(1,trainMax('+u+')))">Máx.</button></div>'+
     '<input id="trainSlider" aria-label="Quantidade de soldados" type="range" min="1" max="'+limit+'" value="'+n+'" oninput="trainQuantity(this.value)"><div id="trainCost">'+cost(train(s,u,n))+'</div>'+
     '<button class="go" id="trainSubmit" onclick="trainSelected('+u+')" '+(n>trainMax(u)?'disabled':'')+'>Treinar '+n+' soldados</button></div>'
@@ -67,9 +67,10 @@ function trainSelected(u){
 function collectButton(i){
   return '<button class="go resource-collect" data-collect="'+i+'" onclick="cmd(\'collect\',{i:'+i+'})" '+(collectable(s,i)?'':'disabled')+'>Recolher · '+collectable(s,i)+'</button>'
 }
+const heldText=i=>Math.floor(s.held[i]/3600000).toLocaleString('pt-BR')+' / '+Math.floor(unitCap(s,i)/3600000).toLocaleString('pt-BR')
 function unitCollect(i){
   const v=collectableUnit(s,i),top=Math.floor(unitCap(s,i)/3600000)
-  return '<small data-held="'+i+'">Acumulado aqui: '+Math.floor(s.held[i]/3600000)+' / '+top+'</small><progress max="'+Math.max(1,top)+'" value="'+Math.floor(s.held[i]/3600000)+'"></progress><button class="go resource-collect" data-unit="'+i+'" onclick="cmd(\'collectUnit\',{i:'+i+'})" '+(v?'':'disabled')+'>Recolher desta construção · '+v+'</button>'
+  return '<div class="pd-barra"><div class="pd-linha"><span>Pronto para recolher</span><b data-held="'+i+'">'+heldText(i)+'</b></div><progress data-held-bar="'+i+'" max="'+Math.max(1,top)+'" value="'+Math.floor(s.held[i]/3600000)+'"></progress></div><button class="go resource-collect" data-unit="'+i+'" onclick="cmd(\'collectUnit\',{i:'+i+'})" '+(v?'':'disabled')+'>Recolher · '+v.toLocaleString('pt-BR')+'</button>'
 }
 function liveMenu(){
   if(!panel)return
@@ -79,8 +80,9 @@ function liveMenu(){
     const n=collectable(s,Number(e.dataset.collect))
     e.disabled=n===0;e.textContent='Recolher · '+n
   }
-  for(const e of aside.querySelectorAll('button.resource-collect[data-unit]')){const i=Number(e.dataset.unit),n=collectableUnit(s,i);e.disabled=n===0;e.textContent='Recolher desta construção · '+n}
-  for(const e of aside.querySelectorAll('[data-held]'))e.textContent='Acumulado aqui: '+Math.floor(s.held[Number(e.dataset.held)]/3600000)+' / '+Math.floor(unitCap(s,Number(e.dataset.held))/3600000)
+  for(const e of aside.querySelectorAll('button.resource-collect[data-unit]')){const i=Number(e.dataset.unit),n=collectableUnit(s,i);e.disabled=n===0;e.textContent='Recolher · '+n.toLocaleString('pt-BR')}
+  for(const e of aside.querySelectorAll('[data-held]'))e.textContent=heldText(Number(e.dataset.held))
+  for(const e of aside.querySelectorAll('[data-held-bar]'))e.value=Math.floor(s.held[Number(e.dataset.heldBar)]/3600000)
   const all=$('#collectAll')
   if(all)all.disabled=!s.stock.some((v,i)=>collectable(s,i)>0)
   for(const e of aside.querySelectorAll('[data-clock]')){

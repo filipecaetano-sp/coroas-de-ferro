@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.73.0**, versionCode **76**.
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.74.0**, versionCode **77**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -54,6 +54,10 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Vida e luz da cidade | `vida.js` (fumaça, brasas, copas, folhas, ofícios; níveis em `VIDA`), `assets/cidade/luz.py` → ladrilhos e `cidade-copas.js` |
 | Onde a construção nova entra | `lotes.ts` (`URBANISMO`, `clusterScore`, `suggestParcel`); nunca move o que já existe |
 | Etapas da cidade (ruína → restaurada) | `ETAPAS_CIDADE`/`cityStage` em `cidade.js`; ladrilhos `cidade_e{0,1,2}_*` de `assets/cidade/etapas.py` + `etapas-ladrilhos.py`; salão em ruínas `assets/fortaleza/ruina.py` |
+| Tom de cidade e mapa (gravado na textura) e luz da hora | `tom.cjs`, chamado por `pack.cjs`; `luzDoMundo`/`luzDaCena` em `ambience.js` |
+| Portão da muralha: abrir, esperar, fechar | `portao.js`; arte em `assets/cidade/portao.py`; fogo e braseiros em `flame`/`braseiroPeca` (`cidade.js`) |
+| Menus de construção (todos os tipos) | `predio-ui.js`, `predios.css`; barra fixa `.pd-obra`; conferidos por `predios-test.py` |
+| Batedor a cavalo (espionagem) | `RULES.rota.batedor`, `marchSeconds` (`capital.ts`), `batedorPasso`/`batedorEspera` em `tropas-mapa.js`, folhas `uni_batedor_*` |
 | Mover construção (toque longo) | `placement.js` (grade e gesto), comando `relocate` |
 | Coleta com permanência e disputa de pontos | `coleta.ts` (regras em `RULES.coleta`), `coleta-ui.js` |
 | Vigor (stamina) | `vigor.ts` (regras em `RULES.vigor`), indicador e painel em `cacada-ui.js` |
@@ -69,7 +73,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Agenda de obras (melhorias pagas que começam sozinhas) | `agenda.ts` (regras em `RULES.obras`), cartão e lista em `operations-ui.js` |
 | Troca e caravana do Mercado | `structures.ts` (`trocaPlano`, regras em `RULES.mercado`), `structures-ui.js` |
 | Simulador de jogador casual, ativo e intensivo (1 a 180 dias) | `ferramentas/progressao.js` |
-| Conselhos de Sir Aldric | `conselheiro.ts` (o que dizer e quando: fases, acontecimentos, histórico, `CONSELHO_RITMO`), balão e retrato em `story-ui.js`; pálpebra em `ferramentas/arte-piscar.py` |
+| Conselhos de Sir Aldric | `conselheiro.ts` (o que dizer e quando: fases, acontecimentos, histórico, `conselhosPendentes`, `CONSELHO_RITMO`), ícone com contador e central em `story-ui.js`; pálpebra em `ferramentas/arte-piscar.py` |
 | Sons | `sons.js` (mesa, prioridade, distância, laços e cenas), `sons-dados.js` (gerado), `assets/sons/montar.py` + `catalogo.json` (licença de cada arquivo) |
 | Mapa do reino | `region.js`, `realm-render.js`, `frontier-ui.js`; paisagem por setor lida por `setores.js` (dados gerados por `geography-plan.cjs`, `roads-plan.cjs`) |
 | Acampamentos e fortes: distância mínima | `RULES.reino.acampamentos`, `acampamentoSobra`/`forteSobra` em `catalog.ts`; `fortesSepara` em `war.ts` |
@@ -115,5 +119,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/CONTINUIDADE.md` (para quem assume o projeto) · `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.73.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.74.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

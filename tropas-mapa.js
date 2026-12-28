@@ -103,7 +103,7 @@ function marchaFiguras(j){
   // O animal vai meio corpo à frente da âncora: a folga antes da carroça é dele.
   const carroca=(qual,n)=>{for(let i=0;i<n;i++){lon+=30;linha([{folha:'carroca_'+qual}],52)}}
   const carrocas=Math.max(1,Math.min(teto>6?3:2,Math.round(total/9000+.6)))
-  if(j.action==='scout')linha(n>1?[{folha:'espiao'},{folha:'espiao',larga:18}]:[{folha:'espiao'}],24)
+  if(j.action==='scout')linha([{folha:'batedor'}],34)
   else if(j.action==='gather'&&!j.battle){
     const alvo=typeof tile==='function'?tile(j.p).k:k,of=OFICIO[j.kind==='back'&&total?k:alvo]||'lenhador',g_=tropaReparte(a,Math.max(2,teto-3))
     if(j.kind==='back'){tropa(g_.slice(0,2),2);if(total){carroca(CARGA_FOLHAS[k],carrocas);linha([{folha:of,acao:'carregar'},{folha:of,acao:'carregar'}],20);if(teto>5)linha([{folha:of,acao:cheia>.6?'carregar':'andar'}],20)}else{carroca('vazia',1);linha([{folha:of},{folha:of}],20)}tropa(g_.slice(2),2)}
@@ -128,7 +128,22 @@ function tropaRitmo(folha,acao,vel,k){
 // A cavalaria vai a passo na velocidade comum e só galopa quando a marcha é rápida de fato (acelerada ou com estudos altos).
 const CAVALO_GALOPE=54,CAVALO_PASSO={folha:'pcav',acao:'andar',k:1/1.3}
 const tropaAndar=(folha,acao,vel)=>folha==='cavalaria'&&acao==='galope'&&vel<CAVALO_GALOPE?CAVALO_PASSO:{folha,acao,k:1}
-function marchaColuna(b,j,x,y,dx,dy,vel,vista,casa){
+// Batedor: um só cavaleiro. Parte com o cavalo empinando, galopa, espera à vista do alvo olhando em volta, vira e volta a galope.
+// A posição é a da missão; só junto do alvo ele para antes de pisar nele, e ali aguarda o relógio da missão nos dois sentidos.
+const BATEDOR={partirMs:570,folga:84,k:1/1.3}
+function batedorPasso(m,vel,desde,t,seed){
+  if(m.espera)return {acao:'parado',ms:t+seed,repete:true}
+  if(desde>=0&&desde<BATEDOR.partirMs&&!low)return {acao:'partir',ms:desde,repete:false}
+  const d=tropaDados('batedor','galope'),lento=d&&vel<d.passo*BATEDOR.k*TROPA_K/(d.quadros*d.ms/1000)*.34,acao=lento?'passo':'galope'
+  // O passo conta do lugar onde a partida terminou: as patas seguem o chão e a arrancada emenda no galope.
+  return {acao,ms:low?0:Math.max(0,desde-BATEDOR.partirMs)*tropaRitmo('batedor',acao,vel,BATEDOR.k)+(d?d.quadros*d.ms*.72:0),repete:true}
+}
+function batedorEspera(m,de,ate,volta){
+  const X=de[0]-ate[0],Y=(de[1]-ate[1])*2,larga=Math.hypot(X,Y)||1,folga=Math.min(larga*.45,BATEDOR.folga),longe=Math.hypot(m.x-ate[0],(m.y-ate[1])*2)
+  m.espera=longe<folga?(volta?longe/folga:0)+1e-6:0;m.livre=longe-folga
+  if(m.espera){m.x=ate[0]+X/larga*folga;m.y=ate[1]+Y/larga*folga/2}
+}
+function marchaColuna(b,j,x,y,dx,dy,vel,vista,casa,quadro=null){
   const m=marchaFiguras(j),dir=tropaDir(dx,dy),cor=tropaCor(b),q=Math.hypot(dx,dy*2)||1,ux=dx/q,uy=dy/q,px=-uy*2,py=ux/2,t=low?0:time,ordem=[]
   // Quem sai pelos fundos só aparece depois de passar por trás das torres.
   const rumo=j.kind==='back'?-1:1,muro=rumo*uy<-.12?84:48,visto=(a,b)=>casa?Math.max(0,Math.min(1,(rumo*((a-casa[0])*ux+(b-casa[1])*4*uy)-muro)/26)):1
@@ -142,17 +157,23 @@ function marchaColuna(b,j,x,y,dx,dy,vel,vista,casa){
     const alfa=visto(fx,fy);if(alfa<=0)continue
     if(alfa<1)g.globalAlpha=alfa
     vista.n--
-    const acao=f.acao||TROPA_ACOES[f.folha]||'andar',grande=f.folha.startsWith('carroca')||f.folha==='catapulta',cav=f.folha==='cavalaria'||f.folha==='cavalo_cansado'
+    const acao=f.acao||TROPA_ACOES[f.folha]||'andar',grande=f.folha.startsWith('carroca')||f.folha==='catapulta',bate=f.folha==='batedor',cav=bate||f.folha==='cavalaria'||f.folha==='cavalo_cansado'
     const larga=grande?132:cav?96:f.folha==='maca'?70:44
     mapaAtras(fx,fy,larga,grande?98:cav?92:60,()=>{
       tropaSombra(fx,fy+1,grande?34:cav?26:f.folha==='maca'?28:14)
+      if(bate){
+        // Na volta, os últimos instantes da espera são a virada: de frente para o alvo até o rumo de casa.
+        const e=quadro.espera||0,giro=e?j.kind==='back'?4-Math.round(Math.max(0,(e-.4)/.6)*4):0:0,fora=rumo*((fx-casa[0])*ux+(fy-casa[1])*4*uy)-muro
+        const q=batedorPasso(quadro,vel,(j.kind==='back'?quadro.livre:fora)/Math.max(1,vel)*1000,t,s_*900)
+        if(!tropaPinta('batedor',q.acao,dir+giro&7,q.ms,fx,fy,BATEDOR.k,cor,q.repete))stamp('march_scout',x,y+4,45,dx>0);return
+      }
       const q=tropaAndar(f.folha,acao,vel);if(!tropaPinta(q.folha,q.acao,dir,t*tropaRitmo(q.folha,q.acao,vel,q.k)*(.97+.06*s_)+s_*900,fx,fy,q.k,cor)){const id=marchArt(j);if(!i)stamp(id,x,y+4,45,dx>0)}
     })
     // Poeira miúda sob rodas e cascos.
-    if((grande||cav)&&vista.fx>0&&z>=.34&&!low){const e=((t+s_*900)%900);if(e<620){fxPinta('poeira',e,fx-ux*16,fy+3,grande?.17:.14,.5);vista.fx--}}
+    if((grande||cav)&&!quadro?.espera&&vista.fx>0&&z>=.34&&!low){const e=((t+s_*900)%900);if(e<620){fxPinta('poeira',e,fx-ux*16,fy+3,grande?.17:.14,.5);vista.fx--}}
     if(alfa<1)g.globalAlpha=1
   }
-  m.a=visto(x,y);if(m.a<.5)return m
+  m.a=visto(x,y);if(m.a<.5||j.action==='scout')return m   // batedor não ergue estandarte
   const alto=y-6;if(m.rasgado)estandarteRasgado(b,x-ux*8+px*9,alto);else mapaEstandarte(b,x-ux*6+px*10,alto+6,m.est==='vitoria'?58:50)
   return m
 }
@@ -231,13 +252,14 @@ function convoys(){
     const volta=j.kind==='back',dx=(ate[0]-de[0])*(volta?-1:1),dy=(ate[1]-de[1])*(volta?-1:1),dist=Math.hypot(dx,dy)||1
     if(j.alvo){const longe=Math.hypot(m.x-ate[0],m.y-ate[1]),folga=Math.min(dist,criaturaLargura(j.alvo.e,j.alvo.n)*.5+58);if(longe<folga){m.x=ate[0]+(de[0]-ate[0])/dist*folga;m.y=ate[1]+(de[1]-ate[1])/dist*folga}}
     // Na chegada a uma cidade ou forte a coluna para diante da muralha, não em cima dela.
+    else if(j.action==='scout')batedorEspera(m,de,ate,volta)
     else if(!volta&&!['gather','assist','send'].includes(j.action)){const longe=Math.hypot(m.x-ate[0],(m.y-ate[1])*2),larga=Math.hypot(ate[0]-de[0],(ate[1]-de[1])*2)||1,folga=Math.min(larga*.45,96);if(longe<folga){m.x=ate[0]+(de[0]-ate[0])/larga*folga;m.y=ate[1]+(de[1]-ate[1])/larga*folga}}
     const [cx,cy]=cams[1];if(Math.abs(m.x-cx)>W/2/z+180||Math.abs(m.y-cy)>H/2/z+140)continue
     if(typeof marchaEscolhida==='function'&&marchaEscolhida(b,j))marchaAro(m.x,m.y+10)
-    const col=marchaColuna(b,j,m.x,m.y,dx,dy,Math.hypot(dx,dy*2)/Math.max(1,(j.end-j.start)/1000),vista,de)
+    const col=marchaColuna(b,j,m.x,m.y,dx,dy,Math.hypot(dx,dy*2)/Math.max(1,(j.end-j.start)/1000),vista,de,m)
     if(col.a>=.5)visualRastro(b,j,m.x,m.y,dx,dy)
     visualChegada(b,j,[m.x,m.y],j.end-agora)
-    if(b===s&&col.a>=.5)marchaAndamento(j,m.x,m.y-46,marchProgress(j,agora),m.cor,Math.max(0,j.end-agora))
+    if(b===s&&col.a>=.5)marchaAndamento(j,m.x,m.y-(j.action==='scout'?66:46),marchProgress(j,agora),m.cor,Math.max(0,j.end-agora))
   }
   visualChegadas()
 }

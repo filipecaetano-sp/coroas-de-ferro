@@ -1,5 +1,10 @@
 # Continuidade: como assumir o projeto
 
+## 0.74.0 · Android 77
+
+Base 1560dc7. Cores, fogo, portão, batedor a cavalo, menus de construção, recompensas, inventário e central de Sir Aldric. Leia [a validação](TESTES_0.74.0.md) e [pendências](PENDENCIAS.md). Monte com `bash build.sh`
+(a arte mudou; no Windows, `node build-win.cjs --pack`). Não enviar APK de teste para Releases.
+
 ## 0.73.0 · candidata para testes · Android 76
 
 Base 375e9c4. Leia [etapas e evidências](0.73.0/ETAPAS.md) e [pendências](PENDENCIAS.md). Monte com `node build-win.cjs --loja --no-tests` e confira o hash em BUILD.md. As capturas são do navegador. A chave de teste desta compilação é diferente da 0.72.0. Não enviar APK de teste para Releases.
@@ -47,6 +52,10 @@ receitas por tipo de tarefa em `.claude/skills/*/SKILL.md` são texto comum e se
 | `fontes.css` | `assets/fontes/preparar.py` |
 
 ## Armadilhas conhecidas
+- Cor da cidade e do mapa é gravada na textura por `tom.cjs`. Não corrigir tom com filtro CSS: muda com o zoom e pesa no aparelho.
+- A barra `.pd-obra` fica fixa sobre a folha: tudo que precise estar visível num menu de construção tem de ficar acima dela.
+- `reino-test.py mesa` e `cacadas-ui-test.py cacar` medem instantes curtos e podem falhar com a máquina cheia; repetir sozinhos.
+- `menu-test.py` é antigo e não faz parte de `testar.sh`; quem cobre os menus é `predios-test.py`.
 - Tudo é concatenado num escopo só. Um nome global repetido em dois arquivos quebra o jogo sem aviso claro.
 - Arquivo novo entra em `compile-core.cjs` **e** em `build.sh`.
 - O motor não pode usar `Math.random`, `Date.now`, `window` nem `localStorage`. O mesmo código roda no servidor.

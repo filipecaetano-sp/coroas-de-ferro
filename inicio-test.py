@@ -226,17 +226,20 @@ def retorno(pl):
     # O relógio do aparelho anda 3 h com o jogo fechado.
     p2=j.c.new_page();p.close();j.p=p=p2;p.on('pageerror',lambda x:j.erros.append(str(x)))
     p.add_init_script("{const D=Date.now.bind(Date);Date.now=()=>D()+3*3600000}");j.abrir()
-    ok('resumo do retorno aparece',p.wait_for_selector('#retorno',timeout=40000) is not None);p.wait_for_timeout(300);txt=p.locator('#retorno').inner_text();j.foto('19-retorno')
-    ok('conta fatos reais','Produção acumulada' in txt and 'chegou ao nível 1' in txt,txt);ok('layout: retorno',not (r:=p.evaluate(LAYOUT,'#retorno')),r)
-    p.locator('#retorno .go').click();ok('dispensa',p.locator('#retorno').count()==0)
-    # Conselheiro depois do tutorial: ícone discreto, balão que fecha, lista ao tocar e opção de calar.
-    ok('ícone de Aldric aparece',p.wait_for_selector('#aldric .al-icone',timeout=8000) is not None)
-    ok('conselho em balão',p.wait_for_selector('.al-balao',timeout=15000) is not None);p.wait_for_timeout(300);ok('layout: conselho',not (r:=p.evaluate(LAYOUT,'#aldric')),r);j.foto('20-conselho')
-    b=p.locator('.al-balao').bounding_box();f=p.locator('footer').bounding_box();ok('balão acima dos controles',b['y']+b['height']<=f['y']+1 and b['height']<170 and p.locator('.al-icone').bounding_box()['x']<20,[b,f])
-    ok('balão não cobre a cidade ao toque',j.ev('document.elementFromPoint(innerWidth-30,innerHeight*.45).tagName')=='CANVAS')
-    p.locator('.al-x').click();ok('fecha',j.ate("!document.querySelector('.al-balao')",3000));p.wait_for_timeout(2500);ok('não insiste em seguida',p.locator('.al-balao').count()==0)
-    j.ev('aldricUI()');p.wait_for_timeout(250);ok('lista de conselhos',p.locator('aside .al-lista>*').count()>0 or 'Aldric' in p.locator('aside').inner_text());ok('layout: lista',not (r:=p.evaluate(LAYOUT,'aside')),r)
-    p.locator('aside select[aria-label="Conselhos espontâneos"]').select_option('1');ok('só os essenciais',j.ate('storyView(s).conselhos===1',4000));p.locator('aside select[aria-label="Conselhos espontâneos"]').select_option('0');ok('conselhos desligam',j.ate('!storyView(s).dicas',4000));j.ev('closeAll()');p.wait_for_timeout(1500);ok('calado',p.locator('.al-balao').count()==0)
+    # Nada cobre a cidade: o resumo da ausência e os conselhos esperam na central, e o ícone de Sir Aldric mostra quantos são.
+    ok('ícone de Aldric aparece',p.wait_for_selector('#aldric .al-icone',timeout=40000) is not None);j.ate("!document.querySelector('.al-icone i').hidden",8000);p.wait_for_timeout(2500)
+    ok('nenhuma mensagem sozinha na tela',p.locator('.sobretela,.al-balao,aside:not([hidden]) .al-item:visible').count()==0)
+    n=int(p.locator('.al-icone i').inner_text().rstrip('+'));ok('contador igual ao que está por ler',n==min(9,j.ev('conselhosPendentes(s).length+(retornoPendente?1:0)')) and n>1,n);j.foto('19-contador')
+    b=p.locator('.al-icone').bounding_box();f=p.locator('footer').bounding_box();ok('ícone acima dos controles',b['y']+b['height']<=f['y']+1 and b['x']<20,[b,f]);ok('layout: ícone',not (r:=p.evaluate(LAYOUT,'#aldric')),r)
+    ok('não cobre a cidade ao toque',j.ev('document.elementFromPoint(innerWidth-30,innerHeight*.45).tagName')=='CANVAS')
+    p.locator('.al-icone').click();p.wait_for_timeout(500);txt=p.locator('aside').inner_text();j.foto('20-central')
+    ok('ausência conta fatos reais','Produção acumulada' in txt and 'chegou ao nível 1' in txt,txt);ok('mensagens com atalho',p.locator('aside .al-item .al-ir').count()>0);ok('sem repetição',j.ev("(l=>new Set(l).size===l.length)([...document.querySelectorAll('aside .al-lista [data-msg]')].map(e=>e.dataset.msg))"));ok('layout: central',not (r:=p.evaluate(LAYOUT,'aside')),r)
+    ok('contador zera na hora',j.ate('conselhosPendentes(s).length===0&&!retornoPendente&&aldric.conta.hidden',4000),j.ev('[conselhosPendentes(s).map(c=>c.id),aldric.n]'))
+    j.ev('closeAll()');p.wait_for_timeout(1500);ok('ícone sem número depois de ler',p.locator('.al-icone i').is_hidden())
+    p.locator('.al-icone').click();p.wait_for_timeout(400);ok('lidas ficam no histórico',p.locator('aside .al-recentes .al-item').count()==j.ev('s.story.historico.length') and p.locator('aside .al-recentes .al-item').count()>0)
+    p.locator('aside .al-recentes .al-ir').first.click();p.wait_for_timeout(500);ok('atalho abre o destino',j.ev("panel!==aldricPainel"))
+    j.ev('aldricUI()');p.wait_for_timeout(250);p.locator('aside summary',has_text='Ajustes e ajuda').click();p.wait_for_timeout(200)
+    p.locator('aside select[aria-label="Mensagens de Sir Aldric"]').select_option('1');ok('só as essenciais',j.ate('storyView(s).conselhos===1',4000));p.locator('aside select[aria-label="Mensagens de Sir Aldric"]').select_option('0');ok('mensagens desligam',j.ate('!storyView(s).dicas',4000));j.ev('closeAll()');p.wait_for_timeout(1500);ok('calado',p.locator('.al-icone i').is_hidden())
     ok('sem erro de console',not j.erros,j.erros);j.b.close()
 
 PARTES={f.__name__:f for f in [registro,tutorial,interrompido,pular,telas,retorno]}

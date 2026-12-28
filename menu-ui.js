@@ -78,7 +78,7 @@ function decorateVisualMenus(){
   const buildTab=['medal_grid','medal_build','medal_city','medal_queue','hud_wood','medal_army','medal_target','medal_crown']
   const bagTab=['medal_grid','medal_collect','medal_queue','medal_alliance','hero_lia','medal_army','medal_bag']
   for(const b of tabs){
-    const label=b.textContent.trim(),group=b.parentElement,idx=[...group.children].indexOf(b),id=(b.classList.contains('invTab')?bagTab:buildTab)[idx]
+    const label=b.textContent.trim(),group=b.parentElement,idx=[...group.children].indexOf(b),id=(b.classList.contains('invTab')?bagTab:group.classList.contains('activity-tabs')?['medal_book','medal_event']:buildTab)[idx]
     if(!id||!textures.has(id))continue
     b.setAttribute('aria-label',label);b.title=label;b.dataset.hint=label;b.classList.add('pictorial-tab')
     b.innerHTML=portrait(id,'tab-medal')+'<span class="icon-caption">'+esc(label)+'</span>'

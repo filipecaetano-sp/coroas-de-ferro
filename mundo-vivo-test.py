@@ -37,7 +37,7 @@ def folhas(pl):
       for(const u of TROPA_FOLHAS)if(!tem(u,TROPA_ACOES[u]||'andar'))f.push(u)
       for(const c of CARGA_FOLHAS)if(!tem('carroca_'+c,'andar'))f.push('carroca_'+c)
       for(const o of OFICIO)for(const a of ['andar','trabalhar','carregar'])if(!tem(o,a))f.push(o+' '+a)
-      for(const [u,a] of [['carroca_vazia','andar'],['carroca_quebrada','andar'],['ferido','andar'],['maca','andar'],['cavalo_cansado','andar'],['espiao','andar'],['infantaria','atacar'],['infantaria','cair'],['arqueiro','atirar'],['cavalaria','atacar'],['catapulta','disparar']])if(!tem(u,a))f.push(u+' '+a)
+      for(const [u,a] of [['carroca_vazia','andar'],['carroca_quebrada','andar'],['ferido','andar'],['maca','andar'],['cavalo_cansado','andar'],['batedor','parado'],['batedor','partir'],['batedor','passo'],['batedor','galope'],['infantaria','atacar'],['infantaria','cair'],['arqueiro','atirar'],['cavalaria','atacar'],['catapulta','disparar']])if(!tem(u,a))f.push(u+' '+a)
       return f}''');ok('toda tropa, carroça e ofício tem folha própria',not r,r)
     # Movimento reduzido e qualidade baixa: nada de laço de criaturas, e as criaturas continuam no mapa.
     j.ev("()=>{const t=graphicMode;window.__t=t;graphicMode='eco'}");ok('qualidade baixa desliga as criaturas animadas',j.ev('()=>animaNivel()')==0);j.ev('()=>{graphicMode=__t}')
@@ -65,7 +65,7 @@ def marchas(pl):
     ok('volta vitoriosa traz carroça cheia e maca',r['vitoria'][0]=='vitoria' and 'carroca_madeira' in r['vitoria'][2] and 'maca' in r['vitoria'][2],r['vitoria'])
     ok('derrota volta com estandarte rasgado, feridos e carroça quebrada',r['derrota'][0]=='derrota' and r['derrota'][1] and {'ferido','maca','carroca_quebrada','cavalo_cansado'}<=set(r['derrota'][2]),r['derrota'])
     ok('exército destroçado, aniquilado e recuo são distintos',[r['destrocada'][0],r['aniquilada'][0],r['recuo'][0]]==['destrocada','aniquilada','recuo'] and not r['recuo'][1],r)
-    ok('coleta sai com lenhador e carroça vazia; espião vai só',any(o in r['ida'][2] for o in('lenhador','colhedor','minerador')) and 'carroca_vazia' in r['ida'][2] and r['espia'][2]==['espiao'],(r['ida'],r['espia']))
+    ok('coleta sai com lenhador e carroça vazia; espião vai só',any(o in r['ida'][2] for o in('lenhador','colhedor','minerador')) and 'carroca_vazia' in r['ida'][2] and r['espia'][2]==['batedor'],(r['ida'],r['espia']))
     j.ev("()=>{switchMap(0);fxChegada({id:4,kind:'back',action:'attack',a:[200,80,0,0],original:[400,200,0,0],loot:[4000,0,0,0],wounds:[30,0,0,0],battle:{win:true},p:home,start:0,end:1},false)}")
     ok('chegada mostra a coluna, a carga e o hospital',j.ate("document.querySelector('.anuncio canvas.desfile')&&/madeira/.test(document.querySelector('.anuncio').textContent)&&/hospital/.test(document.querySelector('.anuncio').textContent)",6000));j.dorme(500);j.foto('chegada');j.fim()
 

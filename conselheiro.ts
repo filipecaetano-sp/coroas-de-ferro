@@ -1,9 +1,10 @@
 // Sir Aldric depois do tutorial: conselhos curtos conforme o que o jogador pode saber agora, e lembranças do reino.
 // Nada aqui muda recurso, tropa ou tempo. Cada conselho só aparece quando a condição é verdadeira no estado real; alerta de
 // ataque existe apenas quando há uma coluna inimiga a caminho e o farol já a mostra ao jogador.
+// A tela não mostra balão: as mensagens por ler (conselhosPendentes) contam no ícone e abrem na central (aldricUI, story-ui.js).
 // `essencial`: continua a aparecer quando o jogador reduz os conselhos. `texto` pode ser uma lista: a fala muda de um dia para o
 // outro, para o mesmo assunto não soar decorado.
-const CONSELHO_RITMO={entreMs:240000,orientaMs:3000000,lendaMs:5400000,repeteMs:72000000,historico:8,eventoMs:21600000}
+const CONSELHO_RITMO={dicaMs:600000,dicas:3,orientaMs:3000000,lendaMs:5400000,repeteMs:72000000,historico:30,eventoMs:21600000}
 type Fala=(w:any,x:any)=>string
 type Conselho={id:string,tema:string,rosto:string|((w:any,x:any)=>string),urgente?:boolean,essencial?:boolean,repeteMs?:number,quando:(w:any)=>any,texto:Fala|Fala[],alvo:Fala,acao:string}
 // As cinco fases do reinado. Cada uma tem as suas orientações (ORIENTACOES) e a sua fala de passagem (CONSELHO_CASTELO).
@@ -226,30 +227,44 @@ const orientacoesAbertas=(w:any)=>ORIENTACOES.filter(o=>w.levels[0]>=o.de&&w.lev
 const lendaFala=(w:any,l:any)=>({id:l.id,tema:'Lembrança',rosto:'neutra',urgente:false,texto:tratar(w,l.texto),alvo:'',acao:''})
 const orientaFala=(w:any,o:any)=>({id:o.id,tema:o.tema,rosto:'determinada',urgente:false,texto:tratar(w,o.texto),alvo:o.alvo,acao:o.acao})
 const lendasAbertas=(w:any)=>LENDAS.filter(l=>w.levels[0]>=(l.de||1)&&w.levels[0]<=(l.ate||MAX_LEVEL))
-// O balão espontâneo: um por vez, com intervalo, sem repetir o mesmo assunto antes da hora. Alerta de ataque não espera intervalo.
-function conselhoProximo(w:any){
-  if(!w.story||w.story.tutorial==='ativo'||w.story.semDicas)return null
-  const folga=w.t-conselhoUltimo(w)
+// Um fato do correio ou um marco do reino é notícia por si: não se cala por outra mensagem do mesmo destino ter sido lida há pouco.
+const CONSELHO_FATO=new Set(['atacados','derrota','vitoria','castelo_novo','estudo_feito'])
+// Assunto das dicas do roteiro, pela página de ajuda de cada uma.
+const DICA_TEMA:Record<string,string>={identidade:'Reinado',inventario:'Itens',missoes:'Missões',tropas:'Tropas',recursos:'Recursos',aceleracao:'Itens',protecao:'Defesa',pesquisa:'Pesquisa',marchas:'Marchas',busca:'Exploração',aliancas:'Alianças'}
+const dicaFala=(w:any,d:any)=>({id:d.id,tema:DICA_TEMA[d.ajuda]||'Reinado',rosto:d.rosto,urgente:false,texto:tratar(w,d.texto),alvo:d.alvo,acao:d.acao})
+const conselhoDesde=(w:any,lista:any[])=>w.t-Math.max(-Infinity,...lista.map(o=>conselhoVisto(w,o.id)??-Infinity))
+// As mensagens por ler, da mais importante para a menos: é o número no ícone de Sir Aldric. Nada aqui aparece sozinho na tela.
+// Sem repetição: um assunto com o mesmo destino conta uma vez, e volta só depois do prazo. Ensino e lembrança chegam um de cada vez.
+function conselhosPendentes(w:any){
+  const x=w.story;if(!x||x.tutorial==='ativo'||x.semDicas)return []
+  const chave=(f:any)=>f.alvo?f.tema+'|'+f.alvo:f.id,usadas=new Set<string>(),alvos=new Set<string>(),sai:any[]=[]
+  for(const h of x.historico||[])if(h.a&&w.t-h.t<CONSELHO_RITMO.eventoMs){usadas.add(h.k+'|'+h.a);alvos.add(h.a)}
+  const entra=(f:any,fato=false)=>{const k=chave(f);if(usadas.has(k)&&!fato)return;usadas.add(k);if(f.alvo)alvos.add(f.alvo);sai.push(f)}
   for(const c of CONSELHOS){
-    if(w.story.soEssencial&&!c.essencial)continue
-    const v=conselhoVisto(w,c.id);if(v!==undefined&&w.t-v<(c.repeteMs??CONSELHO_RITMO.repeteMs)||!c.urgente&&folga<CONSELHO_RITMO.entreMs)continue
-    const x=c.quando(w);if(x)return conselhoFala(w,c,x)
+    if(x.soEssencial&&!c.essencial)continue
+    const v=conselhoVisto(w,c.id);if(v!==undefined&&w.t-v<(c.repeteMs??CONSELHO_RITMO.repeteMs))continue
+    const q=c.quando(w);if(q)entra(conselhoFala(w,c,q),c.urgente||CONSELHO_FATO.has(c.id))
   }
-  if(w.story.soEssencial||folga<CONSELHO_RITMO.orientaMs&&conselhoUltimo(w))return null
-  // Ensino e lembrança se alternam: depois de uma orientação, a próxima fala calma é uma história, se houver.
-  const o=orientacoesAbertas(w).find(o=>conselhoVisto(w,o.id)===undefined),l=lendasAbertas(w).find(l=>conselhoVisto(w,l.id)===undefined)
-  const ultima=Math.max(-1,...ORIENTACOES.map(x=>conselhoVisto(w,x.id)??-1)),lembrou=Math.max(-1,...LENDAS.map(x=>conselhoVisto(w,x.id)??-1))
-  if(o&&(!l||lembrou>=ultima))return orientaFala(w,o)
-  return l&&(!conselhoUltimo(w)||folga>=CONSELHO_RITMO.lendaMs)?lendaFala(w,l):null
+  if(x.soEssencial)return sai
+  // As dicas de mecânica vêm em lotes pequenos: o próximo só depois de o jogador ter tempo de usar o anterior.
+  const lida=(x.historico||[]).find((h:any)=>dicaConhecida(h.id));let lote=lida&&w.t-lida.t<CONSELHO_RITMO.dicaMs?0:CONSELHO_RITMO.dicas
+  for(const d of STORY.dicas)if(lote>0&&!x.feitos.includes(d.id)&&!alvos.has(d.alvo)&&STORY_DICA[d.id](w)){entra(dicaFala(w,d));lote--}
+  const o=conselhoDesde(w,ORIENTACOES)>=CONSELHO_RITMO.orientaMs&&orientacoesAbertas(w).find(o=>conselhoVisto(w,o.id)===undefined)
+  if(o)entra(orientaFala(w,o))
+  const l=conselhoUltimo(w)&&w.t-conselhoUltimo(w)>=CONSELHO_RITMO.orientaMs&&conselhoDesde(w,LENDAS)>=CONSELHO_RITMO.lendaMs&&lendasAbertas(w).find(l=>conselhoVisto(w,l.id)===undefined)
+  if(l)entra(lendaFala(w,l))
+  return sai
 }
 function validConselhos(x:any){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([k,v]:any)=>conselhoConhecido(k)&&Number.isSafeInteger(v)&&v>=0)}
 const validConselhoMarcos=(x:any)=>!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([k,v]:any)=>['castelo','estudo'].includes(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>Number.isSafeInteger(n)&&n>=0))
-const validHistorico=(x:any)=>Array.isArray(x)&&x.length<=CONSELHO_RITMO.historico&&x.every(h=>h&&conselhoConhecido(h.id)&&Number.isSafeInteger(h.t)&&h.t>=0&&typeof h.x==='string'&&h.x.length<=220)
-// Marca que o jogador viu. Guardado na partida: fechar e reabrir o jogo não repete o conselho.
+const dicaConhecida=(id:string)=>STORY.dicas.some(d=>d.id===id)
+// `k` e `a` (assunto e destino) existem desde a 0.74; o histórico de partidas anteriores continua válido sem eles.
+const validHistorico=(x:any)=>Array.isArray(x)&&x.length<=CONSELHO_RITMO.historico&&x.every(h=>h&&(conselhoConhecido(h.id)||dicaConhecida(h.id))&&Number.isSafeInteger(h.t)&&h.t>=0&&typeof h.x==='string'&&h.x.length<=220&&[h.k,h.a].every(v=>v===undefined||typeof v==='string'&&v.length<=60))
+// Marca que o jogador leu. Guardado na partida: fechar e reabrir o jogo não repete a mensagem.
 function conselhoMarcar(s:any,id:string){
-  check(conselhoConhecido(id),'INVALID')
-  // A fala entra no histórico recente como foi dita; quem escreve é o motor, nunca a tela.
-  const c=CONSELHOS.find(c=>c.id===id),o=ORIENTACOES.find(o=>o.id===id),l=LENDAS.find(l=>l.id===id),x=c?.quando(s),f=c?x&&conselhoFala(s,c,x):o?orientaFala(s,o):l&&lendaFala(s,l)
-  if(f)s.story.historico=[{id,t:s.t,x:f.texto.slice(0,220)},...(s.story.historico||[]).filter((h:any)=>h.id!==id)].slice(0,CONSELHO_RITMO.historico)
-  s.story.conselhos={...(s.story.conselhos||{}),[id]:s.t}
+  const d=STORY.dicas.find(d=>d.id===id);check(d||conselhoConhecido(id),'INVALID')
+  // A fala entra no histórico como foi dita; quem escreve é o motor, nunca a tela.
+  const c=CONSELHOS.find(c=>c.id===id),o=ORIENTACOES.find(o=>o.id===id),l=LENDAS.find(l=>l.id===id),x=c?.quando(s),f=d?dicaFala(s,d):c?x&&conselhoFala(s,c,x):o?orientaFala(s,o):l&&lendaFala(s,l)
+  if(f)s.story.historico=[{id,t:s.t,x:f.texto.slice(0,220),k:f.tema,a:f.alvo},...(s.story.historico||[]).filter((h:any)=>h.id!==id)].slice(0,CONSELHO_RITMO.historico)
+  if(d)storyMark(s,id);else s.story.conselhos={...(s.story.conselhos||{}),[id]:s.t}
 }

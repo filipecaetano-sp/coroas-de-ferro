@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-30.3'
+const RULES_VERSION='2026-12-30.4'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -51,7 +51,8 @@ const RULES=deepFreeze({
   // Bônus temporários (itens). Mesmo tipo soma duração, nunca força; o teto limita o acúmulo.
   bonus:{producao:{pct:.25,tetoHoras:72},ataque:{pct:.1,tetoHoras:12},defesa:{pct:.1,tetoHoras:24}},
   // Marcha: peso por casa de distância direta. O tempo é peso ÷ velocidade da classe mais lenta.
-  rota:{pesoPorCasa:4},
+  // batedor: quantas vezes o espião a cavalo anda mais rápido que a infantaria, na ida e na volta (a cavalaria anda 1,6).
+  rota:{pesoPorCasa:4,batedor:3},
   // Marcas do cerco que todos veem: a cena do choque, quanto o incêndio dura numa cidade vencida e quanto a obra do reparo aparece.
   cerco:{cenaMs:7000,fogoMs:2700000,obraMs:900000},
   // Território: ÚNICA fonte das dimensões do reino. Para ampliar ou reduzir, mudar aqui, subir `mapRevision` (catalog.ts), escrever a

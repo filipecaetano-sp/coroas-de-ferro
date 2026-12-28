@@ -567,17 +567,7 @@ def _(ob,q,n,d):
     a=V(1.12,.55,0)+mao;m=V(-.45,0,0)+pt['focinho']
     ob.tubo('couro2',[a,a.lerp(m,.5)+V(0,0,-.16),m+V(0,.05,0)],.015,n=5)
 
-# ------------------------------------------------------------------ espião e sentinela
-ESP=dict(tunica='capuz',manga='capuz',calca='couro2',chapeu='capuz',capuz_mat='capuz',emblema=False,saia_comp=.34,barra='couro2',capa='capuz',capa_comp=.92,gola=None,barba=True)
-@folha('espiao_andar',8,135,(160,130,80,92),1.10)
-def _(ob,q,n,d):
-    f=q/n;p=pose_andar(f,1.10);c=math.cos(TAU*f)
-    p['pelvis']=p['pelvis']+V(-.06,0,-.17);p['lean']=.55;p['cabp']=-.35;p['cab']=.35*math.sin(TAU*f)
-    p['maoE']=V(.34-.10*c,.30,.92);p['maoD']=V(.14+.12*c,-.32,.78);p['vento']=.30
-    j=humano(ob,p,ESP);MT=j['MT']
-    ob.tubo('time',[MT@V(.12,-.15,.07),MT@V(.14,0,.075),MT@V(.12,.15,.07)],[(.012,.035)]*3,n=8)
-    ob.tubo('time',[MT@V(.08,.16,.07),MT@V(.10,.20,-.12),MT@V(.06-.05*c,.21,-.22)],[(.012,.035),(.010,.028),(.004,.008)],n=8)
-    espada(ob,j['maoD'],(.55,-.1,-.75),comp=.36)
+# ------------------------------------------------------------------ sentinela (o espião a cavalo, `batedor`, está em patio.py)
 
 SENT=roupa_soldado(ombreira='aco',saia_comp=.38,capa=None)
 def sentinela(ob,p,incl=(.02,0,1)):

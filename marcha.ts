@@ -38,7 +38,7 @@ function marchaDesvia(w:any,s:any,{i,p,action,alvo}:any){
   s.jobs.splice(s.jobs.indexOf(j),1);j.a.forEach((v:number,k:number)=>s.army[k]+=v)
   act(s,'march',{p,a:j.a.slice(),action,formation:j.formation||0,officer:j.q,...(alvo?{alvo}:{})},w)
   const n=s.jobs.find((x:any)=>x.q===j.q&&x.kind==='out')
-  n.parte=de;n.voltaMs=n.end-n.start;n.end=s.t+1000*marchSeconds(w,s,p,j.a,de)
+  n.parte=de;n.voltaMs=n.end-n.start;n.end=s.t+1000*marchSeconds(w,s,p,j.a,de,action)
   s.region.dispatches=expedidas
 }
 // O que o dono pode fazer com cada marcha agora; texto vazio quer dizer liberado. A tela só repete isto, e o comando confere de novo.

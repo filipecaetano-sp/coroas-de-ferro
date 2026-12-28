@@ -10,7 +10,7 @@ function requisitoPasso(tipo,nivel){
   const d=plan(s,i),falta=d.cost.map((v,k)=>v>s.r[k]?goods[k].toLowerCase():'').filter(Boolean)
   if(d.req.length)return {i,l,texto:'Antes: '+d.req.map(([b,n])=>names[b]+' '+n).join(', ')}
   if(!l&&i!==12&&!lotRoom(s,i).cabe)return {i,l,texto:lotMessage(i)||'Sem lote livre agora'}
-  if(falta.length)return {i,l,texto:'Junte '+falta.join(' e ')}
+  if(falta.length)return {i,l,texto:'Junte '+falta.join(', ').replace(/, ([^,]*)$/,' e $1')}
   return {i,l,pronto:true,texto:l?'Pode melhorar agora':'Pode construir agora'}
 }
 function requisitoLinha([tipo,nivel]){
@@ -18,12 +18,7 @@ function requisitoLinha([tipo,nivel]){
   return '<button type="button" class="rq-linha'+(p.ok?' ok':p.pronto?' pronto':'')+'" onclick="buildingUI('+p.i+')">'+portrait(site(p.i,Math.max(1,p.l)),'')+'<span><b>'+esc(names[tipo])+'</b><small>'+esc(p.texto)+'</small></span><em>'+p.l+'<i>/</i>'+nivel+'</em></button>'
 }
 const requisitosLista=req=>'<div class="rq-lista">'+req.map(requisitoLinha).join('')+'</div>'
-// No castelo mostra a lista inteira, com o que já foi cumprido; nas outras, só o que falta.
-function requisitosDe(i,d){
-  if(i!==0)return d.req.length?'<h3 class="subheading">Falta para esta obra</h3>'+requisitosLista(d.req):''
-  const l=s.levels[0],req=castleNeeds(l+1),feitos=req.filter(([t,n])=>bestLevel(s,t)>=n).length
-  return '<h3 class="subheading">Requisitos do nível '+(l+1)+' · '+feitos+' de '+req.length+'</h3>'+requisitosLista(req)+btn('Ver o plano dos próximos níveis','planoCasteloUI()')
-}
+// Onde cada lista aparece é escolha do menu da construção (pdRequisitos, em predio-ui.js).
 function planoCasteloNivel(n){
   const req=castleNeeds(n),d=levelCost(0,n),lotes=CITY_LOTS.filter(x=>x.nivel===n).length,vistos=new Set(names.map((_,i)=>i).filter(i=>UNLOCKS[i].nivel<n).map(typeOf)),novas=names.map((_,i)=>i).filter(i=>UNLOCKS[i].nivel===n&&!vistos.has(typeOf(i))&&vistos.add(typeOf(i)))
   const etapa=ETAPAS_CIDADE.find((e,k)=>k&&ETAPAS_CIDADE[k-1].ate+1===n)

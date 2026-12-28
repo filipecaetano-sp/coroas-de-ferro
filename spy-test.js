@@ -20,3 +20,17 @@ for(const alvo of [1,5,9]){
 }
 console.log('Save válido com relatório parcial OK')
 }
+// Batedor a cavalo: velocidade em RULES.rota.batedor, a mesma função para jogador e rival, ida igual à volta.
+{
+const w=pioneerWorld(0),b=w.bots[0],ok=(c,m)=>{if(!c)throw Error(m)};ensureLayout(w);w.bots.forEach(q=>q.next=1e15)
+for(const alvo of [b.base,w.bots[5].base,[w.base[0]+60,w.base[1]-40]]){
+  const bat=marchSeconds(w,w,alvo,[1,0,0,0],w.base,'scout')
+  for(const a of [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]])ok(bat<marchSeconds(w,w,alvo,a)||bat<=2,'mais rápido que '+a)
+  ok(Math.abs(marchSeconds(w,w,alvo,[30,0,0,0])/bat-RULES.rota.batedor)<.25||bat<12,'proporção da regra '+bat)
+}
+ok(marchSeconds(w,b,w.base,[1,0,0,0],b.base,'scout')===marchSeconds(w,w,b.base,[1,0,0,0],w.base,'scout'),'rival e jogador iguais')
+w.army=[5,0,0,0];w.r=[1e4,1e4,1e4,1e4];const longe=w.bots.map(q=>q.base).sort((a,c)=>distance(c,w.base)-distance(a,w.base))[0]
+act(w,'march',{p:longe,a:[1,0,0,0],action:'scout'},w);const j=w.jobs.find(j=>j.action==='scout'),ida=j.end-j.start;ok(j&&j.kind==='out'&&ida===marchSeconds(w,w,longe,[1,0,0,0],w.base,'scout')*1000,'duração da ida')
+simulate(w,j.end);const v=w.jobs.find(j=>j.action==='scout');ok(v?.kind==='back'&&v.end-v.start===ida,'volta igual à ida');simulate(w,v.end);ok(!w.jobs.some(j=>j.action==='scout')&&w.army[0]===5&&valid(w),'batedor de volta à tropa')
+console.log('Batedor a cavalo: velocidade, ida e volta OK')
+}

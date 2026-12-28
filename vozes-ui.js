@@ -1,6 +1,6 @@
 // Balões da cidade: escolhe quem fala entre os moradores à vista, escreve e apresenta uma cena por vez. Os textos são de vozes.js.
 // Custo: a lista de quem está à vista só é montada um quadro a cada meio segundo; o balão é pintado uma vez e depois só carimbado.
-// Nada disto roda no mapa do reino, com painel aberto, durante uma obra sendo posicionada, com a cidade afastada ou com Sir Aldric falando.
+// Nada disto roda no mapa do reino, com painel aberto, durante uma obra sendo posicionada, ou com a cidade afastada.
 const VOZ_RITMO={normal:{pausa:[5200,12500],pensa:.42},poucas:{pausa:[19000,42000],pensa:.5}},VOZ_ZOOM=.46,VOZ_PERTO=74,VOZ_LONGE=128
 const vozModo=()=>['normal','poucas','nao'].includes(localStorage.vozes)?localStorage.vozes:'normal'
 const vozes={gente:new Map(),coleta:false,proxima:0,olhada:0,cena:null,solo:null,mem:vozMemoria(),ctx:null,ctxEm:0,calados:new Map(),baloes:new Map(),stats:{cenas:0,pensamentos:0,quadros:0,ms:0,gente:0}}
@@ -14,14 +14,16 @@ function vozAlguem(chave,perfil,x,y,{sexo='m',parado=false,grupo='',alto=30}={})
 const vozSemente=chave=>{let n=7;for(let i=0;i<chave.length;i++)n=Math.imul(n,31)+chave.charCodeAt(i)|0;return Math.abs(n)%1e6}
 function vozPodeFalar(){
   if(world||placement||panel||document.hidden||z<VOZ_ZOOM||low&&fxReduzido()&&vozModo()!=='normal'||window.introAtiva||typeof guia!=='undefined'&&guia)return false
-  return vozModo()!=='nao'&&!document.querySelector('.al-balao,.pergunta,.sobretela')
+  return vozModo()!=='nao'&&!document.querySelector('.pergunta,.sobretela')
 }
 function vozCala(){vozes.cena=vozes.solo=null}
 function vozMuda(m){localStorage.vozes=m;vozCala();vozes.proxima=0;render()}
 // Área livre para balões: abaixo da barra de recursos e acima do rodapé, medida uma vez por segundo.
-let vozArea=null,vozAreaEm=-1e9
+// Os botões fixos da tela também contam: um balão nunca fica debaixo deles.
+const VOZ_FIXOS='#tasks button,#region button,.vigor-hud,#mission,.al-icone,.vip-selo,.power-plate,.shield-chip,.cb-recolher'
+let vozArea=null,vozAreaEm=-1e9,vozFixos=[]
 function vozLimites(t){
-  if(!vozArea||t-vozAreaEm>1000){vozAreaEm=t;const a=document.querySelector('header')?.getBoundingClientRect(),b=document.querySelector('footer')?.getBoundingClientRect();vozArea=[6,(a?.bottom||70)+6,W-6,(b?.height?b.top:H)-6]}
+  if(!vozArea||t-vozAreaEm>1000){vozAreaEm=t;const a=document.querySelector('header')?.getBoundingClientRect(),b=document.querySelector('footer')?.getBoundingClientRect();vozFixos=[...document.querySelectorAll(VOZ_FIXOS)].map(e=>e.getBoundingClientRect()).filter(r=>r.width>4&&r.height>4&&r.width<W*.8);vozArea=[6,(a?.bottom||70)+6,W-6,(b?.height?b.top:H)-6]}
   return vozArea
 }
 // ---------- desenho do balão ----------
@@ -48,8 +50,12 @@ function vozBalao(texto,tipo){
 function vozLugar(b,q,t){
   const [x0,y0,x1,y1]=vozLimites(t),px=(q.x-cams[0][0])*z+W/2,py=(q.y-q.alto-cams[0][1])*z+H/2
   if(px<x0+4||px>x1-4||py<y0+18||py>y1)return null
-  const x=Math.max(x0,Math.min(x1-b.w,px-b.w/2)),y=py-b.h-12
-  return y<y0?null:{x,y,px,py}
+  const y=py-b.h-12,bate=x=>vozFixos.find(r=>x<r.right+4&&x+b.w>r.left-4&&y<r.bottom+4&&py>r.top-4)
+  if(y<y0)return null
+  let x=Math.max(x0,Math.min(x1-b.w,px-b.w/2));const r=bate(x)
+  // Desvia para o lado livre. Se a ponta deixar de alcançar quem fala, ou houver outro botão no caminho, a pessoa não fala agora.
+  if(r){x=r.left+r.right<W?r.right+6:r.left-b.w-6;if(x<x0||x+b.w>x1||px<x-14||px>x+b.w+14||bate(x))return null}
+  return {x,y,px,py}
 }
 function vozPinta(b,l,alfa,sobe){
   const y=l.y+sobe;g.save();g.globalAlpha=alfa

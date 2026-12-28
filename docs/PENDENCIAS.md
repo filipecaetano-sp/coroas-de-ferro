@@ -1,4 +1,10 @@
-# Problemas conhecidos e pendências (0.73.0)
+# Problemas conhecidos e pendências (0.74.0)
+
+**Entrega da 0.74.0**
+- Aparelho real: conferir no POCO X6 Pro as cores na abertura, o portão, os menus novos e o consumo de memória. Tudo foi medido em Chromium.
+- APK oficial: só onde está a chave `048df817…430b`. O pacote de teste usa outra chave e não atualiza a instalação; exportar a partida antes.
+- O portão abre para povo e carroças da cidade. Marchas do jogador saem pelo mapa do reino e não têm saída desenhada na cidade.
+- Na fortaleza abandonada (castelo 1 a 3) só a fogueira acende; os braseiros entram com os primeiros reparos (`ETAPAS_CIDADE`).
 
 ## 0.73.0 em validação
 

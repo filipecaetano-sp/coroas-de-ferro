@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-30.3';
+const RULES_VERSION = '2026-12-30.4';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -153,7 +153,8 @@ const RULES = deepFreeze({
         }
     },
     rota: {
-        pesoPorCasa: 4
+        pesoPorCasa: 4,
+        batedor: 3
     },
     cerco: {
         cenaMs: 7000,
@@ -8757,8 +8758,8 @@ function route(p, base = home) {
         len
     };
 }
-function travel(p, a, base = home) {
-    return Math.max(1, Math.ceil(sum(route(p, base).weight) / Math.min(...a.map((n, i)=>n ? stats[i][3] : 2))));
+function travel(p, a, base = home, ritmo = 0) {
+    return Math.max(1, Math.ceil(sum(route(p, base).weight) / (ritmo || Math.min(...a.map((n, i)=>n ? stats[i][3] : 2)))));
 }
 function town(w, p) {
     return [
@@ -10245,8 +10246,8 @@ function royalDefense(s) {
 function royalCargo(s) {
     return royalActive(s) && s.royalRole === 5 ? 1.1 : 1;
 }
-function marchSeconds(w, b, p, a, de = b.base) {
-    return royalTime(b, 'march', Math.ceil(travel(p, a, de) * (1 - clanLevel(w, b.region.clan) * .03) / (1 + .03 * logisticsExtra(b.tech[0]))));
+function marchSeconds(w, b, p, a, de = b.base, acao = '') {
+    return royalTime(b, 'march', Math.ceil((acao === 'scout' ? travel(p, a, de, RULES.rota.batedor) : travel(p, a, de)) * (1 - clanLevel(w, b.region.clan) * .03) / (1 + .03 * logisticsExtra(b.tech[0]))));
 }
 function royalCanAppoint(w, actor, role) {
     const h = w.court.holders;
@@ -14410,7 +14411,7 @@ function marchaDesvia(w, s, { i, p, action, alvo }) {
     const n = s.jobs.find((x)=>x.q === j.q && x.kind === 'out');
     n.parte = de;
     n.voltaMs = n.end - n.start;
-    n.end = s.t + 1000 * marchSeconds(w, s, p, j.a, de);
+    n.end = s.t + 1000 * marchSeconds(w, s, p, j.a, de, action);
     s.region.dispatches = expedidas;
 }
 function marchaAcoes(w, s, j) {
@@ -19714,7 +19715,7 @@ function act(s, type, payload, w = s) {
                 let q = officer ?? officers.find((x)=>!busy(x));
                 check(officers.includes(q) && !busy(q) && s.jobs.filter((j)=>j.p).length < marchLimit(s), 'QUEUE_BUSY');
                 let ally = action === 'rally' ? reservePartner(w, s) : null;
-                let sec = marchSeconds(w, s, p, a);
+                let sec = marchSeconds(w, s, p, a, s.base, action);
                 if (action === 'capital') {
                     check([
                         0,
@@ -25241,7 +25242,7 @@ function storyGrant(s, premio, causa) {
     s.boost = Math.min(itemLimit, s.boost + premio.acelerador);
     credit(s, premio.recursos.slice(), causa);
 }
-function storyOrder(s, { op, id, n }) {
+function storyOrder(s, { op, id, ids, n }) {
     const x = s.story;
     check(x, 'REQUIREMENT');
     if (op === 'prologo') x.prologo = true;
@@ -25249,7 +25250,10 @@ function storyOrder(s, { op, id, n }) {
         check(STORY.passos.some((p)=>p.id === id && p.tipo === 'ver') || STORY.dicas.some((d)=>d.id === id), 'INVALID');
         storyMark(s, id);
     } else if (op === 'conselho') conselhoMarcar(s, id);
-    else if (op === 'dicas') {
+    else if (op === 'lidas') {
+        check(Array.isArray(ids) && ids.length > 0 && ids.length <= 40 && new Set(ids).size === ids.length, 'INVALID');
+        for (const q of ids)conselhoMarcar(s, q);
+    } else if (op === 'dicas') {
         if (n === undefined) n = x.semDicas ? 2 : 0;
         check([
             0,
@@ -25461,11 +25465,12 @@ const BESTIARIO = {
     ]
 };
 const CONSELHO_RITMO = {
-    entreMs: 240000,
+    dicaMs: 600000,
+    dicas: 3,
     orientaMs: 3000000,
     lendaMs: 5400000,
     repeteMs: 72000000,
-    historico: 8,
+    historico: 30,
     eventoMs: 21600000
 };
 const REINADO_FASES = [
@@ -26430,21 +26435,70 @@ const orientaFala = (w, o)=>({
         acao: o.acao
     });
 const lendasAbertas = (w)=>LENDAS.filter((l)=>w.levels[0] >= (l.de || 1) && w.levels[0] <= (l.ate || MAX_LEVEL));
-function conselhoProximo(w) {
-    if (!w.story || w.story.tutorial === 'ativo' || w.story.semDicas) return null;
-    const folga = w.t - conselhoUltimo(w);
-    for (const c of CONSELHOS){
-        if (w.story.soEssencial && !c.essencial) continue;
-        const v = conselhoVisto(w, c.id);
-        if (v !== undefined && w.t - v < (c.repeteMs ?? CONSELHO_RITMO.repeteMs) || !c.urgente && folga < CONSELHO_RITMO.entreMs) continue;
-        const x = c.quando(w);
-        if (x) return conselhoFala(w, c, x);
+const CONSELHO_FATO = new Set([
+    'atacados',
+    'derrota',
+    'vitoria',
+    'castelo_novo',
+    'estudo_feito'
+]);
+const DICA_TEMA = {
+    identidade: 'Reinado',
+    inventario: 'Itens',
+    missoes: 'Missões',
+    tropas: 'Tropas',
+    recursos: 'Recursos',
+    aceleracao: 'Itens',
+    protecao: 'Defesa',
+    pesquisa: 'Pesquisa',
+    marchas: 'Marchas',
+    busca: 'Exploração',
+    aliancas: 'Alianças'
+};
+const dicaFala = (w, d)=>({
+        id: d.id,
+        tema: DICA_TEMA[d.ajuda] || 'Reinado',
+        rosto: d.rosto,
+        urgente: false,
+        texto: tratar(w, d.texto),
+        alvo: d.alvo,
+        acao: d.acao
+    });
+const conselhoDesde = (w, lista)=>w.t - Math.max(-Infinity, ...lista.map((o)=>conselhoVisto(w, o.id) ?? -Infinity));
+function conselhosPendentes(w) {
+    const x = w.story;
+    if (!x || x.tutorial === 'ativo' || x.semDicas) return [];
+    const chave = (f)=>f.alvo ? f.tema + '|' + f.alvo : f.id, usadas = new Set(), alvos = new Set(), sai = [];
+    for (const h of x.historico || [])if (h.a && w.t - h.t < CONSELHO_RITMO.eventoMs) {
+        usadas.add(h.k + '|' + h.a);
+        alvos.add(h.a);
     }
-    if (w.story.soEssencial || folga < CONSELHO_RITMO.orientaMs && conselhoUltimo(w)) return null;
-    const o = orientacoesAbertas(w).find((o)=>conselhoVisto(w, o.id) === undefined), l = lendasAbertas(w).find((l)=>conselhoVisto(w, l.id) === undefined);
-    const ultima = Math.max(-1, ...ORIENTACOES.map((x)=>conselhoVisto(w, x.id) ?? -1)), lembrou = Math.max(-1, ...LENDAS.map((x)=>conselhoVisto(w, x.id) ?? -1));
-    if (o && (!l || lembrou >= ultima)) return orientaFala(w, o);
-    return l && (!conselhoUltimo(w) || folga >= CONSELHO_RITMO.lendaMs) ? lendaFala(w, l) : null;
+    const entra = (f, fato = false)=>{
+        const k = chave(f);
+        if (usadas.has(k) && !fato) return;
+        usadas.add(k);
+        if (f.alvo) alvos.add(f.alvo);
+        sai.push(f);
+    };
+    for (const c of CONSELHOS){
+        if (x.soEssencial && !c.essencial) continue;
+        const v = conselhoVisto(w, c.id);
+        if (v !== undefined && w.t - v < (c.repeteMs ?? CONSELHO_RITMO.repeteMs)) continue;
+        const q = c.quando(w);
+        if (q) entra(conselhoFala(w, c, q), c.urgente || CONSELHO_FATO.has(c.id));
+    }
+    if (x.soEssencial) return sai;
+    const lida = (x.historico || []).find((h)=>dicaConhecida(h.id));
+    let lote = lida && w.t - lida.t < CONSELHO_RITMO.dicaMs ? 0 : CONSELHO_RITMO.dicas;
+    for (const d of STORY.dicas)if (lote > 0 && !x.feitos.includes(d.id) && !alvos.has(d.alvo) && STORY_DICA[d.id](w)) {
+        entra(dicaFala(w, d));
+        lote--;
+    }
+    const o = conselhoDesde(w, ORIENTACOES) >= CONSELHO_RITMO.orientaMs && orientacoesAbertas(w).find((o)=>conselhoVisto(w, o.id) === undefined);
+    if (o) entra(orientaFala(w, o));
+    const l = conselhoUltimo(w) && w.t - conselhoUltimo(w) >= CONSELHO_RITMO.orientaMs && conselhoDesde(w, LENDAS) >= CONSELHO_RITMO.lendaMs && lendasAbertas(w).find((l)=>conselhoVisto(w, l.id) === undefined);
+    if (l) entra(lendaFala(w, l));
+    return sai;
 }
 function validConselhos(x) {
     return !!x && typeof x === 'object' && !Array.isArray(x) && Object.entries(x).every(([k, v])=>conselhoConhecido(k) && Number.isSafeInteger(v) && v >= 0);
@@ -26453,19 +26507,27 @@ const validConselhoMarcos = (x)=>!!x && typeof x === 'object' && !Array.isArray(
             'castelo',
             'estudo'
         ].includes(k) && Array.isArray(v) && v.length === 2 && v.every((n)=>Number.isSafeInteger(n) && n >= 0));
-const validHistorico = (x)=>Array.isArray(x) && x.length <= CONSELHO_RITMO.historico && x.every((h)=>h && conselhoConhecido(h.id) && Number.isSafeInteger(h.t) && h.t >= 0 && typeof h.x === 'string' && h.x.length <= 220);
+const dicaConhecida = (id)=>STORY.dicas.some((d)=>d.id === id);
+const validHistorico = (x)=>Array.isArray(x) && x.length <= CONSELHO_RITMO.historico && x.every((h)=>h && (conselhoConhecido(h.id) || dicaConhecida(h.id)) && Number.isSafeInteger(h.t) && h.t >= 0 && typeof h.x === 'string' && h.x.length <= 220 && [
+            h.k,
+            h.a
+        ].every((v)=>v === undefined || typeof v === 'string' && v.length <= 60));
 function conselhoMarcar(s, id) {
-    check(conselhoConhecido(id), 'INVALID');
-    const c = CONSELHOS.find((c)=>c.id === id), o = ORIENTACOES.find((o)=>o.id === id), l = LENDAS.find((l)=>l.id === id), x = c?.quando(s), f = c ? x && conselhoFala(s, c, x) : o ? orientaFala(s, o) : l && lendaFala(s, l);
+    const d = STORY.dicas.find((d)=>d.id === id);
+    check(d || conselhoConhecido(id), 'INVALID');
+    const c = CONSELHOS.find((c)=>c.id === id), o = ORIENTACOES.find((o)=>o.id === id), l = LENDAS.find((l)=>l.id === id), x = c?.quando(s), f = d ? dicaFala(s, d) : c ? x && conselhoFala(s, c, x) : o ? orientaFala(s, o) : l && lendaFala(s, l);
     if (f) s.story.historico = [
         {
             id,
             t: s.t,
-            x: f.texto.slice(0, 220)
+            x: f.texto.slice(0, 220),
+            k: f.tema,
+            a: f.alvo
         },
         ...(s.story.historico || []).filter((h)=>h.id !== id)
     ].slice(0, CONSELHO_RITMO.historico);
-    s.story.conselhos = {
+    if (d) storyMark(s, id);
+    else s.story.conselhos = {
         ...s.story.conselhos || {},
         [id]: s.t
     };

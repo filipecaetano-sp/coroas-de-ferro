@@ -3,7 +3,7 @@
 # O comandante repete o que se vê no retrato de cada personagem (pele, cabelo, barba, coroa, manto e armadura). Só os 24 retratos
 # próprios do jogo têm corpo: foto enviada pelo jogador nunca vira modelo.
 from modelos import *
-from cenas import folha,FOLHAS,HUM,CAV,SOLD,ARQ,armas_inf,marcha_inf,arq_marcha,cav_quadro,sentinela
+from cenas import cavaleiro,redeas,folha,FOLHAS,HUM,CAV,SOLD,ARQ,armas_inf,marcha_inf,arq_marcha,cav_quadro,sentinela
 ESC=1.3
 OITO=list(range(8));QUATRO=[1,3,5,7]
 HUMP=(90,100,45,80)            # janela justa: só o corpo, a capa e a lâmina erguida
@@ -184,3 +184,35 @@ def _(ob,q,n,d):p=marcha_inf(q/n);p['maoE']=V(.10,.27,.96);j=humano(ob,p,OFI);pe
 def _(ob,q,n,d):FOLHAS['sentinela_parado']['cena'](ob,q,n,d)
 @cidade('gua_andar',8,115,(84,130,42,112),passo=ANDAR_P,dirs=OITO)
 def _(ob,q,n,d):FOLHAS['sentinela_andar']['cena'](ob,q,n,d)
+
+# ------------------------------------------------------------------ batedor montado (espionagem): um só cavaleiro, leve, sem lança nem escudo
+MATS.update({'tordilho':((.300,.290,.270),.62,0,.28,5,.25),'crina_cinza':((.055,.052,.050),.75,0,.4,30,.6)})
+BAT=dict(tunica='capuz',manga='couro',calca='couro2',chapeu='capuz',capuz_mat='capuz',emblema=False,saia_comp=.30,barra='couro2',capa='capuz',capa_comp=.80,gola='time',barba=False,luva='couro2')
+CAVB=(176,146,88,112)
+def batedor(ob,f,modo,extra,ov={}):
+    o=dict(chave=ob.ilha,pelo='tordilho',crina='crina_cinza',estrela=False,f=f,grosso=.93,meias=True);o.update(ov)
+    pt=cavalo(ob,f,modo,o);xairel(ob,pt,o)
+    j=cavaleiro(ob,pt,dict(maoE=V(.36,.10,.20),maoD=V(.34,-.12,.20),cotE=V(-.5,.7,-.6),cotD=V(-.5,-.7,-.6))|extra,dict(roupa=BAT))
+    redeas(ob,pt,j['maoE']);MT=j['MT'];on=TAU*f
+    # faixa nas cores do reino, alforje e a ponta do cachecol ao vento
+    ob.tubo('time',[MT@V(.12,-.16,.10),MT@V(.15,0,.28),MT@V(.08,.17,.44)],[(.012,.045)]*3,n=8)
+    k={'galope':1.0,'passo':.35,'parado':.10}[modo]
+    ob.tubo('time',[MT@V(-.10,.03,.46),MT@V(-.22-.16*k,.05+.03*math.sin(on),.40+.05*k),MT@V(-.30-.42*k,.05+.07*math.sin(on-1),.20+.24*k+.05*k*math.sin(on-1.6))],[(.040,.026),(.052,.016),(.010,.006)],n=8)
+    W=pt['W']
+    for s in (1,-1):ob.bola('couro',W(V(-.44,s*.40,1.16)),(.15,.07,.13),n=10,m=7);ob.tubo('couro2',[W(V(-.44,s*.47,1.24)),W(V(-.44,s*.475,1.10))],.018,n=5)
+    ob.tubo('couro2',[W(V(-.50,-.24,1.56)),W(V(-.50,.24,1.56))],.085,n=10)
+    return pt,j
+@cidade('batedor_galope',10,64,CAVB,3.0)
+def _(ob,q,n,d):
+    f=q/n;c=math.sin(TAU*(f-.1));batedor(ob,f,'galope',dict(lean=.52+.09*c,cabp=-.34-.05*c,vento=1.0,onda=TAU*f,maoE=V(.42+.05*c,.10,.17),maoD=V(.40+.05*c,-.12,.17)))
+@cidade('batedor_passo',8,120,CAVB,1.30)
+def _(ob,q,n,d):
+    f=q/n;batedor(ob,f,'passo',dict(lean=.10+.02*math.sin(TAU*2*f),vento=.25,onda=TAU*f,cab=.18*math.sin(TAU*f)))
+@cidade('batedor_parado',8,300,CAVB)
+def _(ob,q,n,d):
+    f=q/n;s=math.sin(TAU*f);olha=[0,.10,.45,.62,.50,.05,-.40,-.30][q];alto=[0,0,.5,1,1,.4,0,0][q]
+    # vigia: a mão sobe à testa enquanto olha em volta
+    batedor(ob,f,'parado',dict(lean=.03+.015*s,vento=.12,onda=TAU*f,cab=olha,maoD=V(.34-.06*alto,-.12-.10*alto,.20+.62*alto),cotD=V(-.3,-1,-.2)))
+@cidade('batedor_partir',6,95,CAVB)
+def _(ob,q,n,d):
+    emp=[-.05,-.20,-.32,-.20,0,0][q];batedor(ob,[0,0,0,.05,.42,.62][q],'parado' if q<4 else 'galope',dict(lean=[.10,.30,.44,.40,.40,.48][q],cabp=-.2,vento=[.2,.3,.5,.7,.9,1][q],onda=q*1.3),dict(empina=emp) if emp else {})

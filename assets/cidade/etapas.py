@@ -289,7 +289,7 @@ if ETAPA<2:
         for i in range(6):     # laje do portão desabada: entulho em cima do vão
             for j in range(8):u,v=MU-1.9+1.7*(i+.5)/6,pg['v']-GL+2*GL*(j+.5)/8;caixa(bm_e(),v-GL/8-.01,v+GL/8+.01,u-.15,u+.15,Z(58),Z(88)-RT.uniform(0,.35),.02)
         entulho(MU-1.0,pg['v']+.3,Z(84),.8,22,.3)
-        palicada(MU-.2,pg['v']+.05,MU-.2,pg['v']+.95,-.05,1.55)
+        if not PORTAO:palicada(MU-.2,pg['v']+.05,MU-.2,pg['v']+.95,-.05,1.55)
         for c in(-6.2,-17.2,3.6,13.0,19.0):rachadura(MU+.02,c,1,0,zr+.3+RT.uniform(0,.8),limite(MU,c)-.15,0,.055)
         for c in(18.8,10.6,1.6,-5.0,-10.4,-17.5):rachadura(c,MV+.02,0,1,zr+.3+RT.uniform(0,.8),limite(c,MV)-.15,0,.055)
         for q in TORRES[:1]+TORRES[3:]:rachadura(q[0]+q[2]+.05,q[1]+.2,1,0,zr+.4,limite(q[0]+q[2],q[1])-.2,0,.05);rachadura(q[0]-.2,q[1]+q[2]+.05,0,1,zr+.6,limite(q[0],q[1]+q[2])-.2,0,.05)

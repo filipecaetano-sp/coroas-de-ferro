@@ -216,8 +216,14 @@ O custo de começar é cobrado sempre. No instante exato do limite já vale. O q
 Fora do direito, a tela diz por quê (`freeMotivo`): falta tempo, o VIP não está ativo ou a fila toma fôlego.
 
 ## Sir Aldric depois do tutorial (0.65.0; `conselheiro.ts`)
-Ícone no canto inferior esquerdo e balões de até 16 s, que podem ser fechados, ignorados ou desligados. Os conselhos saem do estado real do reino e só do que o jogador pode
+Desde a 0.74.0 não há mais balão sobre a cidade: o ícone no canto inferior esquerdo mostra quantas mensagens novas existem e o toque abre a central, separada por assunto, com atalho para a tela
+de cada mensagem e a lista das já lidas (últimas trinta). Abrir a central marca tudo como lido. Chegam no máximo três dicas a cada dez minutos, uma orientação e uma lembrança por vez; obra pronta,
+ataque e outros fatos não esperam. O mesmo assunto sobre o mesmo alvo nunca aparece duas vezes. Os conselhos saem do estado real do reino e só do que o jogador pode
 saber; nenhum é inventado. Cada tema tem descanso próprio, e as lembranças sobre o reino aparecem uma vez. O tratamento ("meu senhor" ou "minha senhora") segue o personagem escolhido.
+
+## Batedor a cavalo (0.74.0; `RULES.rota.batedor`)
+A espionagem é feita por um único cavaleiro, três vezes mais rápido que a infantaria (a cavalaria anda 1,6 vez). Ida e volta levam o mesmo tempo, com os mesmos bônus de marcha, para jogador, rivais e
+servidor. Continua gastando uma vaga de marcha e um soldado, que volta à tropa. O número é estimativa própria de Coroas.
 
 ## Mover construções (0.65.0)
 Segurar o dedo (ou o botão do mouse) por 0,45 s sobre a construção abre a grade: livre, ocupado, bloqueado e outro uso. Arrastar escolhe, soltar mantém, Confirmar grava. Lugar que

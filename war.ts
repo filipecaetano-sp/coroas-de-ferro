@@ -318,10 +318,10 @@ function route(p, base = home) {
   const len=distance(p,base),terreno=[0,2,3].includes(tile(p).k)?1.18:1
   return {stops:[base.slice(),p.slice()],weight:[len*RULES.rota.pesoPorCasa*terreno],len}
 }
-function travel(p, a, base = home) {
+function travel(p, a, base = home, ritmo = 0) {
   return Math.max(
     1,
-    Math.ceil(sum(route(p, base).weight) / Math.min(...a.map((n, i) => (n ? stats[i][3] : 2)))),
+    Math.ceil(sum(route(p, base).weight) / (ritmo || Math.min(...a.map((n, i) => (n ? stats[i][3] : 2))))),
   )
 }
 function town(w, p) {

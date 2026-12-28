@@ -274,4 +274,8 @@ for(const id of Object.keys(frames))if(FORA.test(id))delete frames[id]
 for(const f of fs.readdirSync('assets/imagens-fixas').sort()){
  const id=f.slice(0,-5);if(Object.hasOwn(frames,id))frames[id]='data:image/webp;base64,'+fs.readFileSync('assets/imagens-fixas/'+f).toString('base64')
 }
-fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
+// Cor, contraste e luz do mundo entram na própria arte (tom.cjs): iguais no primeiro quadro, em qualquer zoom, na cidade e no mapa.
+require('./tom.cjs').aplicaTom(frames).then(n=>{
+  fs.writeFileSync('out/textures.js','const sources='+JSON.stringify(frames)+';')
+  if(n)console.log('tom do mundo: '+n+' pinturas tratadas')
+}).catch(e=>{console.error(e);process.exit(1)})

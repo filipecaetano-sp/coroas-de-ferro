@@ -102,7 +102,7 @@ function render() {
     (stack.length ? '<button class="back-control" aria-label="Voltar" onclick="prev()">‹</button>' : '') +
     (emblem&&textures.has(emblem)?'<span class="menu-emblem" aria-hidden="true">'+portrait(emblem,'')+'</span>':'') +
     '<span class="menu-heading"><span id="menuTitle" class="menu-title">' +
-    esc(title) +
+    esc(title).replace(/ · (Nível \d+)$/,'<i class="menu-sep"> · </i><em class="menu-nivel">$1</em>') +
     '</span></span><button aria-label="Fechar" onclick="closeAll()">×</button></h2>' +
     html
   faixasRoladas(faixas)
@@ -281,7 +281,8 @@ async function cmd(type, payload = {}) {
       collectVisual(r.changes[0].d);fxRecolher(r.changes[0].d);somReceber({recursos:r.changes[0].d});vibrar(15)
     }
     return true
-  } catch {
+  } catch (e) {
+    console.error('Comando '+type+': '+(e?.stack||e))
     failure()
     return false
   } finally {
@@ -549,10 +550,6 @@ function hud(){
       .map(([n,art,op,extra])=>'<button class="icon-control navMedal'+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?' com-presente':'')+'" aria-label="'+n+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?' · presente a coletar':'')+'" title="'+n+'" data-hint="'+n+'" onclick="'+op+'">'+portrait(art,'medal-art')+extra+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?'<i class="co-marca"></i>':'')+'<span class="nav-label">'+n+'</span></button>').join(''))
   updateJobMeters()
 }
-function cost(d) {
-  const costs=d.cost.map((v,i)=>v?'<div class="cost-item '+(v>s.r[i]?'insufficient':'')+'">'+portrait(materials[i],'')+'<span>'+esc(goods[i])+'<b>'+v.toLocaleString('pt-BR')+'</b><span>Em posse: '+s.r[i].toLocaleString('pt-BR')+'</span></span></div>':'').join('')
-  return '<div class="cost-panel"><div class="cost-top"><span>Recursos necessários</span><b>◷ '+secs(d.sec*1000)+'</b></div><div class="cost-list">'+(costs||'<small>Sem custo</small>')+'</div></div>'
-}
 async function confirmOrder(type,id){
   const j=s.jobs.find(x=>x.id===id);if(!j)return toast('Atividade concluída.')
   const [titulo,texto,ok]=j.demolition?['Cancelar a desmontagem?','O edifício mantém o nível atual.','Cancelar desmontagem']:type==='recall'?j.kind==='hold'&&j.action==='gather'?['Voltar agora?','As tropas retornam com a carga já coletada.','Voltar']:['Recolher a expedição?','As tropas dão meia-volta antes de chegar ao destino.','Recolher']:['Cancelar a atividade?','Você recupera 80% dos recursos gastos.','Cancelar atividade']
@@ -609,149 +606,6 @@ function demolishUI(i){
 // Cadeado medieval de ferro e bronze, desenhado em vetor.
 function padlock(){return '<svg class="padlock" viewBox="0 0 48 56" aria-hidden="true"><path class="arco" d="M13 27V17a11 11 0 0 1 22 0v10" fill="none" stroke="#8d918c" stroke-width="6"/><rect x="5" y="24" width="38" height="29" rx="7" fill="#9a7436" stroke="#2c210f" stroke-width="3"/><path d="M5 32h38M5 45h38" stroke="#5d4520" stroke-width="3"/><circle cx="24" cy="36" r="4.5" fill="#1d160b"/><path d="M22 38h4l2 9h-8z" fill="#1d160b"/></svg>'}
 function lockedUI(i){show(()=>[names[i],'<div class="unlock-info">'+portrait(site(i,1),'catalogArt')+padlock()+'<p>'+UNLOCKS[i].funcao+'</p><b>Libera no Castelo nível '+UNLOCKS[i].nivel+'</b><small>Seu castelo está no nível '+s.levels[0]+'.</small></div>'+btn('Evoluir castelo','buildingUI(0)','go')+btn('Construções','construction()')])}
-// Hospital: cura em andamento, ou os lotes possíveis com custo e tempo. O lote que cabe no limite grátis do VIP aparece à parte.
-function hospitalCura(){
-  const j=s.jobs.find(j=>j.kind==='heal'),total=sum(s.hurt)
-  if(j)return '<div class="job-hero cura"><div><small>Curandeiros tratam '+sum(j.a)+' feridos</small><b class="job-clock" data-job-time="'+j.id+'">'+secs(j.end-s.t)+'</b></div></div>'+gratisPainel(j)+btn('Ver a cura','job('+j.id+')')
-  if(!total)return '<small>Nenhum ferido à espera de cura.</small>'
-  const n=healMax(s);if(!n)return '<small>Faltam recursos para tratar os feridos.</small>'+btn('Obter recursos','resources()')
-  const lim=vipAtivo(s)?vipGratis(s)*RULES.gratis.filas.heal.fator:0;let g=0;if(lim&&healPlan(n,s).sec>lim){let a=0,b=n;while(a<b){const m=Math.ceil((a+b)/2);if(healPlan(m,s).sec<=lim)a=m;else b=m-1}g=a}
-  const linha=(q,rotulo)=>{const p=healPlan(q,s);return rotulo+' · '+(p.cost.some(Boolean)?fmt(p.cost)+' · ':'')+secs(p.sec*1000).replace(/ min 0 s$/,' min')}
-  return go(linha(n,'Curar '+n),"cmd('heal',{n:"+n+'})')+(g?btn(linha(g,'Curar '+g+', que já cabe no GRÁTIS'),"cmd('heal',{n:"+g+'})'):'')+(n<total?'<small>Os recursos cobrem '+n+' de '+total+' feridos.</small>'+btn('Obter recursos','resources()'):'')
-}
-function buildingUI(i) {
-  if(castleLock(s,i))return lockedUI(i)
-  show(() => {
-    let d = plan(s, i),
-      l = s.levels[i],
-      u = schools.indexOf(i),
-      a = [1, 5, 6, 7].indexOf(typeOf(i)),
-      j = s.jobs.find(m=>m.kind==='build'&&(m.i===i||!freeBuildQueue(s))),
-      extra = ''
-    if (a >= 0 && l)
-      extra = unitCollect(i)
-    if (u >= 0 && l) {
-      let t = s.jobs.find((m) => m.q === 'train' + u)
-      extra =
-        '<b>' +
-        units[u] +
-        ' · ' +
-        s.army[u] +
-        ' disponíveis</b>' +
-        (t
-          ? btn('Treinamento em curso', 'job(' + t.id + ')')
-          : trainingControls(u,s.pioneer&&u===0&&s.trained===0&&!(typeof storyGuiding==='function'&&storyGuiding())?30:10))
-    }
-    if (typeOf(i) === 3)
-      extra =
-        '<p>' +
-        sum(s.hurt) +
-        ' feridos · ' +
-        fmtNumero(beds(s)) +
-        ' leitos</p>' +
-        (l?hospitalCura():'')
-    if (!i)
-      extra = '<small>' + shieldText(s) + '</small>'
-    if (i === 14)
-      extra =
-        '<small>Tratados de paz · 30 min por nível. Territórios: '+s.estates.lands.length+' / '+territoryLimit(s)+'</small>' +
-        (l ? btn('Diplomacia e pedidos', 'diplomacyUI()') : '')
-    if (i === 15)
-      extra =
-        '<p>Tempo de reunião · ' +
-        rallyDelay(s) +
-        ' s</p><small>Cada nível reduz a espera em 2 s, até o mínimo de 3 s.</small>' +
-        '<p>Capacidade do exército · '+armyCapacity(s).toLocaleString('pt-BR')+' tropas</p>'+btn('Localizar fortalezas', 'landUI()')
-    if (i === 12)
-      extra =
-        '<p>Integridade · ' +
-        hpWall(s) +
-        ' / ' +
-        100 * l +
-        ' · Defesa +' +
-        wallBonus(s) +
-        '</p>' +
-        (s.region.breach ? go('Reparar · ' + fmt(repairCost(s)), "cmd('repair')") : '') +
-        btn('Ver defesa', 'defense()')
-    if (i === 13)
-      extra =
-        beaconPanel(l)
-    if (i === 4) extra = btn('Ver estoque do reino', 'resources()')
-    if (CIVIC_TYPES.includes(typeOf(i)) && l) extra = structurePanel(typeOf(i))
-    if (i === 8 && l)
-      extra = academiaCartao()
-    if (s.pioneer && !l && [1, 5].includes(i))
-      extra +=
-        '<small>Primeira produção disponível ao concluir a obra. A produção continua com o jogo fechado.</small>'
-    if(i===12&&l)extra+=trapCard()
-    if(i===0){const next=nextCityUnlock(l),pct=Math.round(cityUnlockedLots(l)/cityUnlockedLots(40)*100);extra+='<div class="district-progress"><b>Recinto da fortaleza · '+pct+'%</b><progress max="'+(UNLOCK_LEVELS.length-1)+'" value="'+cityDistrict(l)+'"></progress><small>'+cityUnlockedLots(l).toLocaleString('pt-BR')+' de '+CITY_LOTS.length+' lotes · '+(next?'Próximos no Castelo nível '+next:'Todos os lotes liberados')+'</small>'+btn('Ver todo o recinto','closeAll();focusTownOverview()')+'</div>'}
-    if (i === 0) extra += '<p>Fase: '+castleRank(l)+' · Limite '+MAX_LEVEL+' · '+buildLimit(s)+(buildLimit(s)>1?' filas':' fila')+' de obra'+'</p>'+btn('Evolução do governante','progressionUI()')+btn('Ver construções', 'construction()')
-    if (!i&&l && l < MAX_LEVEL) extra += casteloPrevia(l)
-    else if (l && l < MAX_LEVEL && site(i,l+1)!==site(i,l))
-      extra += '<div class="next-building">'+portrait(site(i,l+1),'')+'<div><b>Próxima arquitetura</b><small>Nível '+(l+1)+' · '+architectureName(i,l+1)+'</small></div></div>'
-    return [
-      (i===0?'Salão do trono':names[i]) + (l ? ' · Nível ' + l : ''),
-      visual(
-        site(i, l || 1),
-        l ? 'Nível ' + l : 'Lote disponível',
-        architectureName(i,l) + (l === MAX_LEVEL ? ' · Nível máximo' : l ? (r=>(/\D/.test(r)?' · Níveis ':' · Nível ')+r)(architectureRange(i,l)) : ' · Construção de nível 1'),
-      ) +
-        (i===0 ? '' : extra) +
-        buildingStats(i) +
-        (s.jobs.some(j=>j.kind==='build'&&j.i===i&&j.demolition)?btn('Demolição em curso','job('+s.jobs.find(j=>j.kind==='build'&&j.i===i).id+')'):l === MAX_LEVEL
-          ? 'Nível máximo'
-          : '<b>' +
-            (l ? 'Nível ' + l + ' → ' + (l + 1) : 'Nova construção') +
-            '</b>' +
-            cost(d) +
-            (s.pioneer && d.cost.some((v, k) => v > s.r[k])
-              ? (s.stock.some((v) => v >= 3600000) ? btn('Recolher produção', "cmd('collect')") : '') +
-                (s.reward < (quest(s) < 0 ? chapters.length : quest(s))
-                  ? btn('Receber recompensa de missão', "cmd('reward')")
-                  : '')
-              : '') +
-            requisitosDe(i, d) +
-            (!l && i && i!==12 && !d.req.length && lotMessage(i)
-              ? '<p class="parcel-details">' + lotMessage(i) + '</p>' + btn('Ver alternativas','semLote('+i+')')
-              : j
-              ? btn('Obra em curso · ' + jobName(j), 'job(' + j.id + ')') + agendaCartao(i)
-              : d.req.length
-                ? ''
-                : go(
-                    l ? 'Melhorar' : 'Construir',
-                    'buildAction(' + i + ')',
-                  ) + (!l && s.layout && i && i!==12 && !storyGuiding() ? btn('Escolher outro local','startPlacement(' + i + ')') : ''))) +
-        '<hr>' + (i===0 ? extra : '') +
-        // Ações menos frequentes ficam por último, longe do botão de melhorar.
-        (s.layout
-          ? '<p class="parcel-details">' + (parcelActive(s,i)?lotName(s.layout[i])+(s.layout[i]<0?' · produz normalmente; mova para um lote livre quando quiser':''):i&&i!==12?lotSummary():'') +'</p>'
-          : '') +
-        (s.layout && i!==0 && i!==12 && l && !s.jobs.some((j) => j.kind === 'build' && j.i === i)
-          ? btn('Mover construção', 'startPlacement(' + i + ',true)')
-          : '') +
-        (l&&i>0&&s.levels[0]>=3&&!s.jobs.some(j=>j.kind==='build'&&j.i===i)?
-          (!demolitionBlock(s,i)?btn('Demolir um nível','demolishUI('+i+')','danger'): '<small>'+esc(demolitionBlock(s,i))+'</small>'):''),
-    ]
-  })
-}
-// Painel contextual: atributos atuais, próximo nível e origem do dado.
-function buildingStats(i){
-  const t=typeOf(i),l=s.levels[i],max=l>=MAX_LEVEL,nx=max?l:l+1,n=v=>Math.floor(v).toLocaleString('pt-BR')
-  const bonus=1+modifierSum(s,'producao',{k:PRODUCES[t]}),rows=[]
-  const add=(nome,f)=>rows.push([nome,l?f(l):'—',max?'—':f(nx)])
-  if(PRODUCES[t]!==undefined){add('Produção por hora',x=>n(unitRate(t,x)*bonus));add('Acumula até',x=>n(unitRate(t,x)*bonus*hoursStored(s)))}
-  if(t===3)add('Leitos',x=>n(HOSPITAL_BEDS*x*(1+estudo(s,'leitos')+RULES.maestria.leitosPorNivel*(s.tech[14]||0))))
-  if(t===TENDA){add('Volume extra por treino',x=>n(TENT_VOLUME.v[x]));add('Velocidade de treino',x=>'+'+TENT_SPEED.v[x]+'%')}
-  if(t===4)add('Protegido por recurso',x=>n(protectedAt(x)))
-  if(t===15)add('Tropas por marcha',x=>{const levels=s.levels.slice();levels[i]=x;return n(marchSize({...s,levels}))})
-  if(t===14){add('Ajudas por obra',x=>n(embassyHelp(x).times));add('Tempo por ajuda',x=>embassyHelp(x).sec+' s')}
-  if(t===12)add('Integridade',x=>n(100*x*(1+estudo(s,'muralha'))))
-  if(buildingPower(i,nx))add('Poder',x=>n(buildingPower(i,x)))
-  const d=max?null:levelCost(t,nx),units=UNIT_UNLOCKS[t]
-  return (rows.length?'<table class="stat-table" style="width:100%;text-align:left"><tr><th></th><th>Atual</th><th>Próximo</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table>':'')+
-    (units?'<small>Unidades: '+unitCount(s,t)+' de '+unitLimit(s,t)+' liberadas (máximo '+units.length+').'+(unitLimit(s,t)<units.length?' Próxima no castelo '+units[unitLimit(s,t)]+'.':'')+'</small><br>':'')+
-    (d?'<small>Custo '+(d.confirmed?'com base em fonte':'estimado')+', ajustado ao ritmo de Coroas.</small>':'')
-}
 function economyUI(){
   show(()=>{
     const rec=nextInvestment(s),c=rec?.d.cost||zero(),f=funding(s,c),num=n=>n.toLocaleString('pt-BR'),time=h=>Number.isFinite(h)?secs(Math.ceil(h*3600000)):'—'
@@ -772,13 +626,14 @@ function resources() {
     menuBanner(site(4,s.levels[4]||1),'Estoque do reino','Protegido de saques: '+reserve(s).toLocaleString('pt-BR')+' por recurso')+
     listAction('hud_wood','Planejamento econômico','Investimento, previsão e produção','economyUI()')+
     goods.map((v,k)=>'<div class="resource-card"><div class="resource-head">'+portrait(materials[k])+'<div class="resource-text"><small>'+v+'</small><b>'+s.r[k].toLocaleString('pt-BR')+'</b></div></div><progress max="'+Math.max(1,produceCap(s,k))+'" value="'+Math.min(produceCap(s,k),Math.floor(s.stock[k]/3600000))+'"></progress><small>+'+rate(s,k)+'/h · '+'<span data-stock="'+k+'">'+Math.floor(s.stock[k]/3600000)+'</span> produzidos</small><small>Protegido '+Math.min(s.r[k],reserve(s)).toLocaleString('pt-BR')+' · Exposto a saques '+Math.max(0,s.r[k]-reserve(s)).toLocaleString('pt-BR')+'</small>'+collectButton(k)+'</div>').join('')+
-    '<button id="collectAll" class="go" onclick="cmd(\'collect\')" '+(s.stock.some((v,i)=>collectable(s,i)>0)?'':'disabled')+'>Recolher tudo</button>'+btn('Melhorar armazém','buildingUI(4)')
+    (sum(s.pending)?'<div class="presente-dia">'+portrait('item_supplies','')+'<span><b>Reserva de recursos</b><small>'+fmt(s.pending)+'</small></span>'+go('Resgatar',"cmd('pending')")+'</div>':'')+
+    '<button id="collectAll" class="go" onclick="cmd(\'collect\')" '+(s.stock.some((v,i)=>collectable(s,i)>0)?'':'disabled')+'>Recolher tudo</button>'+listAction('medal_alliance','Ajuda do reino',s.aid>s.t?'Disponível em '+secs(s.aid-s.t):sum(aidPlan(s))||aidTroops(s)?'Mantimentos prontos para pedir':'Estoque suficiente por enquanto','socorroUI()')+btn('Melhorar armazém','buildingUI(4)')
   ])
 }
 function trapCard(){
   const cap=trapCapacity(s),job=s.jobs.find(j=>j.kind==='trap'),room=cap-s.traps,n=Math.min(50,room),d=trapPlan(s,Math.max(1,n)),afford=d.cost.every((v,i)=>s.r[i]>=v)
-  return '<div class="troop-info"><b>Armadilhas · '+s.traps+' / '+cap+'</b><small>Cada uma remove '+TRAP_DAMAGE+' de vida dos invasores antes do combate e é consumida.</small>'+
-    (job?btn('Armadilhas em preparo · '+job.n,'job('+job.id+')'):room>0?'<small>Custo de '+n+': '+fmt(d.cost)+'</small><button class="go" data-trap="'+n+'" onclick="cmd(\'trap\',{n:'+n+'})" '+(afford?'':'disabled')+'>Preparar '+n+' armadilhas</button>':'<small>Capacidade cheia. Melhore o muro para ampliar.</small>')+'</div>'
+  return '<div class="troop-info pd-armadilhas">'+pdBarra('Armadilhas',s.traps,cap)+'<small>Cada uma tira '+TRAP_DAMAGE+' de vida do invasor antes do combate.</small>'+
+    (job?pdFila(job,'Preparando '+job.n+' armadilhas'):room>0?cost(d)+'<button class="go" data-trap="'+n+'" onclick="cmd(\'trap\',{n:'+n+'})" '+(afford?'':'disabled')+'>Preparar '+n+' armadilhas</button>':'<small>Capacidade cheia. Melhore o muro para ampliar.</small>')+'</div>'
 }
 // Retrato da tropa: a especialização escolhida manda; sem ela, o uniforme melhora nos degraus 4, 7 e 10.
 const TROPA_RAMOS=[['','tropa_guardas','tropa_espadachins'],['','tropa_arqueiros_longos','tropa_besteiros'],['','tropa_choque','tropa_arqueiros_cavalo']]
@@ -883,7 +738,7 @@ function target(p) {
       (k === 4 ? 'Inimigos' : k < 4 && pontoOcupado(s, p) ? 'Ocupado' : 'Neutro') +
       '</b><p>' +
       marchSeconds(s,s,p,[1,0,0,0]) +
-      ' s com infantaria</p>' +
+      ' s com infantaria · batedor a cavalo '+marchSeconds(s,s,p,[1,0,0,0],s.base,'scout')+' s</p>' +
       '<small>'+regionInfo(p).nome+(k===4||k===5?(ruinAt(p,s.t)?' · ruínas de hoje: '+materialName(siteReward(p,true).id)+' em dobro (castelo '+RULES.mapa.ruinaCastelo+'+, até '+RULES.mapa.ruinasPorDia+' ruínas por dia)':' · vitória rende '+materialName(siteReward(p,false).id)+' (até '+RULES.mapa.quedasPorDia+' por dia)'):'')+(k<4&&territoryBonus(s,s,p)>1?' · coleta +'+Math.round(RULES.mapa.bonusColeta*100)+'% por território aliado':'')+'</small>'+
       (k===4?postoPrevia(p,k):'')+
       (k >= 0 && k < 4 ? coletaPonto(p) : s.used[p] > s.t

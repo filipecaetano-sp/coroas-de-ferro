@@ -146,12 +146,11 @@ function livroUI(){
 }
 
 // ---------- retorno ao reino ----------
+// O resumo da ausência é a primeira mensagem da central de Sir Aldric; nada cobre a cidade ao abrir o jogo.
 let retornoPendente=null
-gateway.onReturn=r=>{retornoPendente=r;medir('retorno',{segundos:Math.round(r.ausencia/1000)});setTimeout(retornoMostrar,60)}
-function retornoMostrar(){
-  if(!retornoPendente||semIntro||window.introAtiva||panel||document.querySelector('#loading,.sobretela'))return
-  const r=retornoPendente;retornoPendente=null
-  const linhas=[],por=(art,texto,ir)=>linhas.push('<li><button type="button" onclick="retornoIr(\''+ir+'\')">'+portrait(art,'')+'<span>'+texto+'</span><i>›</i></button></li>')
+gateway.onReturn=r=>{medir('retorno',{segundos:Math.round(r.ausencia/1000)});if(retornoLinhas(r).length)retornoPendente=r}
+function retornoLinhas(r){
+  const linhas=[],por=(art,texto,ir)=>linhas.push([art,texto,ir])
   for(const o of r.obras.slice(0,3))por(site(o.i,o.nivel),esc(names[o.i])+' chegou ao nível '+o.nivel,'lote:'+o.i)
   if(r.obras.length>3)por('medal_build','Mais '+(r.obras.length-3)+' obras concluídas','construir')
   for(const p of r.pesquisas.slice(0,2))por('medal_book','Pesquisa concluída: '+esc(research[p.i])+' '+p.nivel,'pesquisa')
@@ -162,14 +161,11 @@ function retornoMostrar(){
   if(r.ataques)por('item_sword',r.ataques>1?r.ataques+' ataques à cidade':'Um ataque à cidade','correio')
   if(r.escudoCaiu)por('item_shield8','A proteção terminou','protecao')
   if(r.cartas)por('medal_mail',r.cartas>1?r.cartas+' cartas novas':'Uma carta nova','correio')
-  if(!linhas.length)return
-  const el=document.createElement('div');el.id='retorno';el.className='sobretela folha';el.setAttribute('role','dialog');el.setAttribute('aria-label','Retorno ao reino')
-  el.innerHTML='<div class="quadro"><div class="aj-fala">'+aldricImg(r.ataques?'preocupada':STORY.retorno.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,retornoFala(r)))+'</p><small>Ausência de '+secs(r.ausencia)+'</small></div></div><ul class="rt-lista">'+linhas.join('')+'</ul><button type="button" class="go">Continuar</button></div>'
-  el.querySelector('.go').onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()}
-  document.body.appendChild(el)
+  return linhas
 }
+const retornoCartao=r=>'<article class="al-item'+(r.ataques?' alerta':'')+'" data-msg="retorno"><p>'+esc(tratar(s,retornoFala(r)))+' <small>Ausência de '+secs(r.ausencia)+'.</small></p><ul class="rt-lista">'+
+  retornoLinhas(r).map(([art,texto,ir])=>'<li><button type="button" onclick="aldricIr(\''+ir+'\')">'+portrait(art,'')+'<span>'+texto+'</span><i>›</i></button></li>').join('')+'</ul></article>'
 function retornoFala(r){const l=r.ataques?STORY.retorno.ataque:r.ausencia>172800000?STORY.retorno.longa:STORY.retorno.curta;return l[Math.floor(s.t/86400000)%l.length]}
-function retornoIr(destino){document.querySelector('#retorno')?.remove();irPara(destino)}
 function ajudaFiltra(texto){
   const limpa=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   const termos=limpa(texto).trim().split(/\s+/)

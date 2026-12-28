@@ -32,10 +32,9 @@ function warning(){
  return a.length?btn('⚔ Farol · '+a.length+(a.length===1?' ameaça · ':' ameaças · ')+secs(a[0].j.end-s.t),'defense()','danger'):''
 }
 function beaconPanel(l){
- const now=beaconMilestones.filter(([n])=>n<=l),future=beaconMilestones.filter(([n])=>n>l)
- return '<div class="strategy-panel"><b>Inteligência do Farol · '+(l||1)+'</b><small>'+ (invasionList().length?invasionList().length+' marcha(s) hostil(is) em aproximação':'Nenhuma marcha hostil detectada')+'</small>'+btn('Abrir posto de vigilância','defense()')+
- '<p><b>Capacidades atuais</b></p>'+now.map(([n,v])=>'<small>✓ '+esc(v)+'</small>').join('<br>')+
- (future.length?'<p><b>Próximos desbloqueios</b></p>'+future.slice(0,4).map(([n,v])=>'<small>Nível '+n+' · '+esc(v)+'</small>').join('<br>'):'<p>Vigilância máxima.</p>')+'</div>'
+ const now=beaconMilestones.filter(([n])=>n<=l),future=beaconMilestones.filter(([n])=>n>l),perto=invasionList().length
+ return pdLinha('Marchas hostis',perto?perto+' a caminho':'Nenhuma')+(future[0]?pdLinha('No nível '+future[0][0],esc(future[0][1])):pdLinha('Vigilância','Completa'))+go('Abrir posto de vigilância','defense()')+
+ pdDobra('farol','O que a torre revela · '+now.length+' de '+beaconMilestones.length,'<ul class="fa-lista">'+beaconMilestones.map(([n,v])=>'<li><b>'+(n<=l?'✓':'Nível '+n)+'</b>'+esc(v)+'</li>').join('')+'</ul>')
 }
 function beaconThreatCard(b,j,ponto){
  const d=j.beaconIntel||beaconIntel(s,b,j),rows=ponto?['Alvo: sua tropa no ponto de '+goods[tile(j.p).k].toLowerCase()+' em '+j.p.join(', ')]:[]
@@ -244,7 +243,7 @@ function dispatchUI(action,p=selected) {
                 : sum(test.left) < sum(a) * 0.65
                   ? 'Moderado'
                   : 'Baixo'
-    let sec = marchSeconds(s,s,p,a)
+    let sec = marchSeconds(s,s,p,a,s.base,action)
     if(!$('#estimate'))return
     $('#estimate').innerHTML =
       '<b>' +

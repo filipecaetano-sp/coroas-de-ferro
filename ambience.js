@@ -38,16 +38,19 @@ function residentCount(level){
 }
 // Moradores, operários e carroças andam pelas ruas permanentes, do trono (ou do portão) até cada obra.
 function rebuildRoutes(){
-  const net=castleRoads(s);villageRoutes=new Map();cartRoutes=[]
+  // Quem usa o portão atravessa até a estrada de fora: ninguém para nem dá meia-volta debaixo do arco.
+  const net=castleRoads(s),fora=STREET_NODES.find(n=>n[0]===26);villageRoutes=new Map();cartRoutes=[]
   for(const [i,r] of net.routes){
     villageRoutes.set(i,r.map(pathPoint))
     // Carroças não sobem escada: usam só o trecho plano entre o portão e o bairro baixo.
     // Do portão contornam o Largo do Cavaleiro e seguem pela rua do bairro.
-    if([1,4,5,6,7].includes(typeOf(i))&&s.levels[i]&&r.at(-1)[2]===0){const no=(u,v)=>STREET_NODES.find(n=>n[0]===u&&n[1]===v&&n[2]===0),k=r.findIndex(p=>p[2]===0&&p[0]===15.4&&Math.abs(p[1])<3),plano=r.filter(p=>p[2]===0),rota=k>=0?[STREET_NODES[CITY_PLAN.saida],no(18.2,-.25),...r.slice(k)]:plano;if(rota.length>2)cartRoutes.push(rota.map(pathPoint))}
+    if([1,4,5,6,7].includes(typeOf(i))&&s.levels[i]&&r.at(-1)[2]===0){const no=(u,v)=>STREET_NODES.find(n=>n[0]===u&&n[1]===v&&n[2]===0),k=r.findIndex(p=>p[2]===0&&p[0]===15.4&&Math.abs(p[1])<3),plano=r.filter(p=>p[2]===0),rota=k>=0?[fora,STREET_NODES[CITY_PLAN.saida],no(18.2,-.25),...r.slice(k)]:plano;if(rota.length>2)cartRoutes.push(rota.map(pathPoint))}
   }
   // O povo circula da praça para os bairros; a escadaria do rei fica para a guarda e para as tropas.
   const daPraca=r=>{const k=r.findIndex(p=>p[2]<CITY_PLAN.castelo.h&&p!==r[1]);return k>0&&r.length-k>1?r.slice(k+1):r}
-  populationRoutes=[...[...net.routes.values()].map(r=>daPraca(r).map(pathPoint)),daPraca(net.gate).map(pathPoint)].map(compileCrowdRoute).filter(r=>r.length>0)
+  populationRoutes=[...[...net.routes.values()].map(r=>daPraca(r).map(pathPoint)),[...daPraca(net.gate),fora].map(pathPoint)].map(compileCrowdRoute).filter(r=>r.length>0)
+  // Pouca gente de cada vez no caminho da estrada, para o portão abrir e fechar em vez de ficar sempre aberto.
+  const estrada=populationRoutes.at(-1);if(estrada)estrada.teto=2
 }
 const night=()=>phaseLight()
 const radialSprites = new Map()
@@ -320,7 +323,7 @@ function populateVillage(actors,clock=time){
   for(const entry of visible){
     const {route,index,count}=entry
     cumulative+=count
-    const end=Math.round(budget*cumulative/Math.max(1,total)),n=end-used;used=end
+    const end=Math.round(budget*cumulative/Math.max(1,total)),n=Math.min(end-used,route.teto??Infinity);used=end
     // Stable low-discrepancy prefix: lowering detail does not redistribute
     // positions of retained residents or sync their walking loops.
     for(let person=0;person<n;person++){
@@ -355,7 +358,8 @@ function villageMotion(atores=[]) {
     motionStats.build++
   }
   const vida=vidaNivel();vidaPredios(atores,vida)
-  for(const a of actorList){if(a.d===undefined)a.d=null;atores.push({s:a.d??a.y/cellY,pinta:()=>spriteActor(a.id,a.x,a.y,a.width,a.mirror,a.offset,a.frame,a.d)})}
+  for(const a of actorList){if(a.d===undefined)a.d=null;atores.push({s:a.d??a.y/cellY,x:a.x,d:a.d,rumo:a.rest?0:a.rear?-1:1,crua:()=>paintActor(a.id,a.x,a.y,a.width,a.mirror,a.offset,a.frame),pinta:()=>spriteActor(a.id,a.x,a.y,a.width,a.mirror,a.offset,a.frame,a.d)})}
+  portaoVivo(atores)
   for(const a of atores.sort((a,b)=>a.s-b.s))a.pinta()
   motionStats.smoke=vidaStats.fumaca;vidaLuzes(vida)
   if (!low) {
@@ -371,8 +375,15 @@ function villageMotion(atores=[]) {
     }
   }
 }
-// Entardecer: um único véu, só quando está escuro o bastante para se notar.
-function nightTint(){const n=phaseLight();if(n>.03){g.fillStyle='rgba(18,34,62,'+n*.23+')';g.fillRect(0,0,W,H)}}
+// Entardecer e tempo fechado: um véu só. O chão recebe por uma camada própria (#luz-mundo), que não é repintada quando a câmera anda
+// ou aproxima; a camada viva recebe o mesmo véu só onde há desenho (luzDaCena), antes dos letreiros. Vale do primeiro quadro em diante.
+let luzMundoCor='transparent',luzMundoTela=''
+function luzDoMundo(){
+  const n=phaseLight(),a=n>.03?n*.23:0,b=placement?0:rainAmount()*.15,t=a+b*(1-a),q=t?a*(1-b)/t:0,m=(x,y)=>Math.round(x*q+y*(1-q))
+  luzMundoCor=t<.004?'transparent':'rgba('+m(18,35)+','+m(34,55)+','+m(62,70)+','+t.toFixed(3)+')'
+  if(luzMundoCor!==luzMundoTela){luzMundoTela=luzMundoCor;document.getElementById('luz-mundo')?.style.setProperty('background-color',luzMundoCor)}
+}
+function luzDaCena(){if(luzMundoCor==='transparent')return;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-atop';g.fillStyle=luzMundoCor;g.fillRect(0,0,cv.width,cv.height);g.restore()}
 function newVisualEvent(old, next) {
   if (!old) return
   const completed = next.levels.map((l, i) => (l > old.levels[i] ? i : -1)).filter((i) => i >= 0)
@@ -467,8 +478,6 @@ function drawWeather() {
   if (amt <= 0) return
   g.save()
   g.setTransform(dpr, 0, 0, dpr, 0, 0)
-  g.fillStyle = 'rgba(35,55,70,' + amt * 0.15 + ')'
-  g.fillRect(0, 0, W, H)
   const count = Math.min(graphicMode==='ultra'?180:graphicMode==='medium'?54:120, Math.round((W * H) / 3900))
   const drift=vento()*8
   g.lineWidth = 0.7

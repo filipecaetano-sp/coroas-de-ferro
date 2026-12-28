@@ -177,7 +177,7 @@ function cenasPossiveis(){
     const mata=visibleNature.filter(f=>f.id==='forest_grove'),um=v=>v[Math.floor(performance.now()/13)%v.length],arvore=mata.length?um(mata):null
     if(arvore){const em=[arvore.x,arvore.y];por('passaro',2.4*(1-noite)*(1-chuva),em,{alcance:1.5});por('folhas',1.6,em,{alcance:1.5});por('galho',.7,em,{alcance:1.4});por('coruja',2.4*noite*(1-chuva),em,{alcance:1.6});por('grilos',2*noite*(1-chuva),em,{alcance:1.5})}
     por('corvo',.8*(1-noite*.7));por('uivo_longe',.3+1.3*noite)
-    const minhas=marchasDoQuadro.filter(m=>m.j.a?.[2]>0);if(minhas.length){const m=um(minhas);por('cavalo',1,[m.x,m.y])}
+    const minhas=marchasDoQuadro.filter(m=>m.j.a?.[2]>0||m.j.action==='scout');if(minhas.length){const m=um(minhas);por('cavalo',1,[m.x,m.y])}
     // Combate de verdade longe da vista: outro reino em luta, ou caçada alheia.
     if(s.bots.some(b=>b.jobs.some(j=>j.battle&&j.kind==='back'&&s.t-j.start<120000)))por('batalha_longe',1.2)
     const vivas=cacaPintadas.filter(c=>c.m);if(vivas.length){const c=um(vivas);l.push({criatura:c.m.e,peso:2.2,em:[c.x,c.y]})}
@@ -227,6 +227,7 @@ function somOrdem(tipo,payload,antes=null){
   if(['march','caca','rallyStart','rallyJoin'].includes(tipo)){
     // A marcha recém-criada diz quem partiu; batedor sai sem alarde.
     const j=s.jobs.filter(j=>j.kind==='out'&&j.p).sort((a,b)=>b.id-a.id)[0];if(!j)return tocar('marcha')
+    if(payload?.action==='scout')tocar('cavalo',{vol:.5,atraso:260})
     return payload?.action==='scout'?tocar('saida_p',{vol:.45,tom:1.12}):somSaida(j.a)
   }
   const id=tipo in SOM_ORDEM?SOM_ORDEM[tipo]:'confirma';if(id)tocar(id)

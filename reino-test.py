@@ -106,9 +106,9 @@ def coleta(pl):
     v=j.ev("({m:s.mail.map(m=>m.title),h:s.jobs.filter(x=>x.kind==='hold').length,r:s.bots[0].mail[0]?.title})");ok('defendeu: continua coletando e recebe carta',v['h']==1 and any('ponto' in m.lower() for m in v['m']) and v['r'],v);j.ev('detail(0)');j.dorme(250);j.foto('coleta-relatorio-defesa');j.fim()
 
 def requisitos(pl):
-    j=Jogo(pl);j.estado(BASE);j.ev('buildingUI(0)');j.dorme(250);n=j.ev('castleNeeds(10).length');ok('castelo mostra todos os requisitos do nível',j.p.locator('.rq-linha').count()==n,n);j.foto('requisitos-castelo')
+    j=Jogo(pl);j.estado(BASE);j.ev('buildingUI(0)');j.dorme(250);n=j.ev('castleNeeds(10).length');f=j.p.locator('.rq-linha').count();ok('castelo mostra todos os requisitos do nível: o que falta em linha, o cumprido em etiqueta',f>0 and f+j.p.locator('.rq-chips .ok').count()==n,[f,n]);j.foto('requisitos-castelo')
     ok('com nível atual, pedido e como cumprir',all(t in j.p.locator('.rq-lista').inner_text() for t in('/9','agora')),j.p.locator('.rq-lista').inner_text())
-    j.p.locator('.rq-linha').first.click();j.dorme(250);ok('toque leva à construção',j.p.locator('.rq-linha').count()!=n or 'Muro' in j.p.locator('#menuTitle').inner_text())
+    j.p.locator('.rq-linha').first.click();j.dorme(250);ok('toque leva à construção',j.p.locator('.rq-linha').count()!=f or 'Muro' in j.p.locator('#menuTitle').inner_text())
     j.ev('planoCasteloUI()');j.dorme(250);ok('plano antecipa seis níveis',j.p.locator('.rq-nivel').count()==6);j.foto('requisitos-plano');j.p.locator("aside [onclick='planoCasteloUI(true)']").click();j.dorme(250);ok('e vai até o último',j.p.locator('.rq-nivel').count()==31 and 'Nível 40' in j.p.locator('.rq-nivel').last.inner_text())
     j.estado("w=>{w.levels[0]=22;w.levels[12]=3;w.levels[4]=3}");ok('castelo já conquistado não é rebaixado nem travado',j.ev('s.levels[0]')==22 and j.ev('plan(s,0).req.length')>0);j.fim()
 

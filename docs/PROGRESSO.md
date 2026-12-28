@@ -1,5 +1,18 @@
 # Progresso do plano mestre
 
+## Correções visuais, animações e menus (28/12/2026, 0.74.0, versionCode 77)
+
+- **Cores:** o tom de cidade e mapa passou do filtro para a própria textura. Está certo desde o primeiro quadro e não muda com zoom, troca de tela ou retomada; textos e ícones não são tocados.
+- **Fogo:** todas as chamas da cidade nascem de braseiro, tocha, fogueira ou lareira, com base desenhada, brilho local e profundidade. Parede na frente cobre.
+- **Portão:** ganhou folhas próprias. Abre antes de o morador chegar, espera o último e fecha. Povo e carroças vão até a estrada, em vez de dar meia-volta embaixo do arco.
+- **Batedor a cavalo:** um cavaleiro com espera, partida, passo e galope, na ida e na volta, três vezes mais rápido que a infantaria (`RULES.rota.batedor`). A espionagem deixou de seguir a velocidade da tropa.
+- **Menus de construção:** molde único para todos os tipos: imagem pequena, comparação em uma linha, recursos por ícone e barra fixa com tempo, custo, requisito e ação. Mover, demolir e detalhes ficam em "Mais opções".
+- **Recompensas:** três marcos num fio só, ícones com quantidade, detalhe ao tocar e estados recebido, pronto, próximo e bloqueado.
+- **Inventário:** saíram Presente diário (agora em Eventos), Reserva de recursos e Ajuda do reino (agora em Recursos).
+- **Sir Aldric:** fim dos balões automáticos. O ícone conta as mensagens novas; a central separa por assunto, leva à tela certa e guarda as já lidas. O resumo da volta ao jogo virou a primeira mensagem.
+- **Corrigido na auditoria:** balão de morador por cima dos botões; guia do tutorial apontando para botão coberto em tela pequena; agenda e "Ver a obra" empilhados na barra.
+- [Capturas e testes](TESTES_0.74.0.md).
+
 ## Candidata de teste 0.73.0 (27/12/2026, versionCode 76)
 
 - Tônicos com prévia e confirmação de perda. A recuperação respeita o limite normal, inclusive no servidor. Excedentes antigos continuam disponíveis.

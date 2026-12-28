@@ -256,10 +256,7 @@ function realmQuadro(t,start,bakesAntes,switched){
     if(castelos)castelosVivos(t,realmCache.castelos,{n:nivel.tropas,fx:nivel.efeitos})
     if(vivos)criaturasVivas(t,realmCache.criaturas,{n:nivel.bichos,fx:nivel.efeitos})
     if(hasConvoys||prova)convoys()
-    if(settled&&z>.34&&!low&&graphicMode!=='eco'&&localStorage.fxr!=='1'){
-      g.save();g.setTransform(dpr,0,0,dpr,0,0)
-      nightTint();drawWeather();g.restore()
-    }
+    luzDaCena();if(!low&&graphicMode!=='eco'&&localStorage.fxr!=='1')drawWeather()
     const gasto=performance.now()-inicio;realmVivoMs+=(gasto-realmVivoMs)*.1;animaRitmo(t,gasto);animaLimpa()
     realmVivoCam=[cx,cy,z];if(cv.style.transform)cv.style.transform=''
     g.restore();realmDynamicAt=t;realmOverlayDirty=false;realmOverlayVisible=animated;realmMetrics.overlayFrames++

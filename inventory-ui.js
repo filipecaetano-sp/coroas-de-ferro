@@ -26,14 +26,7 @@ function inventoryPanel(){
     (inventoryJob!==null?'<p class="invHint">Aceleradores compatíveis com a fila selecionada.</p>'+btn('Ver todos os itens',"inventoryJob=null;inventoryCategory='Todos';render()"):'')+
     '<div class="itemGrid">'+cards+'</div>'+
     (inventoryJob===null?'':atalhosLoja(itemCatalog.filter(d=>['speed','march'].includes(d.kind)&&itemJobs(s,d).some(j=>j.id===inventoryJob)),'Fila'))+
-    (!all.length?'<div class="invEmpty"><b>Nenhum item nesta categoria</b><p>Receba recompensas de missões e expedições ou veja o catálogo.</p>'+btn('Ver catálogo','inventoryOwned=false;inventoryJob=null;render()')+'</div>':'')+
-    '<div class="invReserve">'+inventoryIcon(itemsById[dailyItems[s.dailyStep%dailyItems.length]],"ic-res")+'<b>Presente diário</b><small>'+esc(itemsById[dailyItems[s.dailyStep%dailyItems.length]].name)+'</small>'+
-    (s.dailyNext<=s.t?go('Receber item do dia',"cmd('dailyItem')"):'<small>Disponível em <span data-clock="'+s.dailyNext+'">'+secs(s.dailyNext-s.t)+'</span></small>')+'</div>'+
-    '<div class="invReserve">'+portrait("item_supplies","ic-res")+'<b>Reserva de recursos</b>'+
-    (sum(s.pending)?'<p>'+fmt(s.pending)+'</p>'+btn('Resgatar carga',"cmd('pending')"):'<small>Nenhuma carga pendente.</small>')+'</div>'+
-    '<div class="invReserve">'+portrait("medal_alliance","ic-res")+'<b>Ajuda do reino · 6 h</b>'+
-    (sum(aidPlan(s))||aidTroops(s)?'<small>'+fmt(aidPlan(s))+(aidTroops(s)?' · '+aidTroops(s)+' soldados de infantaria':'')+'</small>':'')+
-    (s.aid>s.t?'<small>Disponível em <span data-clock="'+s.aid+'">'+secs(s.aid-s.t)+'</span></small>':sum(aidPlan(s))||aidTroops(s)?go('Pedir ajuda',"cmd('aid')"):'<small>Estoque suficiente</small>')+'</div>'
+    (!all.length?'<div class="invEmpty"><b>Nenhum item aqui</b><p>Missões, eventos e caçadas enchem a mochila.</p>'+btn('Eventos e presente do dia','activityUI()')+btn('Ver catálogo','inventoryOwned=false;inventoryJob=null;render()')+'</div>':'')
   ]
 }
 function itemTargetOptions(d,prefer){

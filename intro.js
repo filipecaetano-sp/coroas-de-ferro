@@ -78,7 +78,7 @@ function introCargaFim(pronto){
   if(criar)registroAbrir()
   else if(entrar)introCinema()
   el.classList.add('saindo')
-  setTimeout(()=>{el.remove();if(!criar&&!entrar){storyTick();retornoMostrar()}},450)
+  setTimeout(()=>{el.remove();if(!criar&&!entrar)storyTick()},450)
 }
 if(carga.el){
   const arte=introArte(LOAD_ARTE[Math.floor(performance.timeOrigin/1000)%LOAD_ARTE.length])

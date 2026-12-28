@@ -36,9 +36,10 @@ const artHeight=(id,w)=>{const t=textures.get(id);return t?w*t.height/t.width:0}
 // A cidade começa em ruínas e volta por etapas, conforme o nível real do castelo (nada a gravar no save). Cada etapa troca só os
 // ladrilhos que mudam: cidade_e{etapa}_{linha}_{coluna}; o que não muda, e a última etapa inteira, é a cidade pronta.
 // decor: espaços decorativos já refeitos · fogos/panos: índices de CITY_LIVE acesos · guardas/rondas: postos já ocupados (null = todos)
+// pecas: braseiros que a pintura da etapa ainda não tem e que entram como peça própria. Nenhuma chama acende sem suporte (cena-viva-test.py).
 const ETAPAS_CIDADE=[
   {ate:3,nome:'Fortaleza abandonada',decor:[7,12,13],fogos:[],fogueira:[-1.5,-3.4,112,1.5],panos:[],guardas:[4,5,6,7],rondas:[6,7],fonte:false},
-  {ate:7,nome:'Primeiros reparos',decor:[4,6,7,11,12,13],fogos:[7,8,9,11,12,13],panos:[7,8],guardas:[2,3,4,5,6,7,8,9,10],rondas:[6,7,8,9],fonte:true},
+  {ate:7,nome:'Primeiros reparos',decor:[4,6,7,11,12,13],fogos:[7,8,9,11,12,13],pecas:[7,8,9,11,12,13],panos:[7,8],guardas:[2,3,4,5,6,7,8,9,10],rondas:[6,7,8,9],fonte:true},
   {ate:10,nome:'Pedra refeita',decor:null,fogos:null,panos:[7,8,12,13,14,15,16,17,18,19],guardas:null,rondas:null,fonte:true},
   {ate:99,nome:'Cidade restaurada',decor:null,fogos:null,panos:null,guardas:null,rondas:null,fonte:true},
 ]
@@ -189,17 +190,25 @@ function hiddenPart(x,y,w,h,d){
 const cutCanvas=document.createElement('canvas'),cutMask=document.createElement('canvas'),cutContext=cutCanvas.getContext('2d'),cutMaskContext=cutMask.getContext('2d')
 // Recorte exato só quando se vê de perto e a cena está parada; de longe ou em movimento, a figura aparece ou some inteira.
 let cenaAgil=false
-function drawBehind(x,y,w,h,d,pinta,corpo=[x,y,w,h],oculto=hiddenPart(...corpo,d)){
-  if(oculto<.10){pinta();return true}
-  if(oculto>.90||(cenaAgil||z<.62)&&oculto>.45)return false
-  if(cenaAgil||z<.62){pinta();return true}
+// Peça que não sai do lugar (chama, pano) passa uma chave em `fixo`: a máscara é guardada e o recorte vale sempre, em qualquer zoom e gesto.
+let cutFixos=new Map(),cutFixosDe=null
+function drawBehind(x,y,w,h,d,pinta,corpo=[x,y,w,h],oculto=hiddenPart(...corpo,d),fixo=null){
+  if(oculto<(fixo?.02:.10)){pinta();return true}
+  if(oculto>.90||!fixo&&(cenaAgil||z<.62)&&oculto>.45)return false
+  if(!fixo&&(cenaAgil||z<.62)){pinta();return true}
   const k=z*dpr,cw=Math.min(700,Math.ceil(w*k)+2),ch=Math.min(700,Math.ceil(h*k)+2),a=Math.max(1,Math.round(w*DEPTH_E)),b=Math.max(1,Math.round(h*DEPTH_E)),n=depthCode(d+.4),x0=Math.round((x-CITY_X)*DEPTH_E),y0=Math.round((y-CITY_Y)*DEPTH_E)
   if(cutCanvas.width<cw||cutCanvas.height<ch){cutCanvas.width=Math.max(cutCanvas.width,cw);cutCanvas.height=Math.max(cutCanvas.height,ch)}
-  if(cutMask.width<a+2||cutMask.height<b+2){cutMask.width=Math.max(cutMask.width,a+2);cutMask.height=Math.max(cutMask.height,b+2)}
-  const im=cutMaskContext.createImageData(a,b),q=im.data;for(let j=0;j<b;j++)for(let i=0;i<a;i++){const yy=y0+j,xx=x0+i;if(yy>=0&&yy<DEPTH_H&&xx>=0&&xx<DEPTH_W&&depthMap[yy*DEPTH_W+xx]>n)q[(j*a+i)*4+3]=255}
-  cutMaskContext.putImageData(im,0,0);const main=g,c=cutContext;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,cw,ch);c.setTransform(k,0,0,k,-x*k,-y*k)
+  if(fixo&&cutFixosDe!==depthKey){cutFixos.clear();cutFixosDe=depthKey}
+  let mascara=fixo&&cutFixos.get(fixo),lapis=cutMaskContext
+  if(!mascara){
+  if(fixo){mascara=document.createElement('canvas');mascara.width=a;mascara.height=b;lapis=mascara.getContext('2d');cutFixos.set(fixo,mascara)}
+  else{mascara=cutMask;if(cutMask.width<a+2||cutMask.height<b+2){cutMask.width=Math.max(cutMask.width,a+2);cutMask.height=Math.max(cutMask.height,b+2)}}
+  const im=lapis.createImageData(a,b),q=im.data;for(let j=0;j<b;j++)for(let i=0;i<a;i++){const yy=y0+j,xx=x0+i;if(yy>=0&&yy<DEPTH_H&&xx>=0&&xx<DEPTH_W&&depthMap[yy*DEPTH_W+xx]>n)q[(j*a+i)*4+3]=255}
+  lapis.putImageData(im,0,0)
+  }
+  const main=g,c=cutContext;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,cw,ch);c.setTransform(k,0,0,k,-x*k,-y*k)
   g=c;try{pinta()}finally{g=main}
-  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-out';c.imageSmoothingEnabled=true;c.drawImage(cutMask,0,0,a,b,0,0,w*k,h*k);c.globalCompositeOperation='source-over'
+  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-out';c.imageSmoothingEnabled=true;c.drawImage(mascara,0,0,a,b,0,0,w*k,h*k);c.globalCompositeOperation='source-over'
   g.drawImage(cutCanvas,0,0,cw,ch,x,y,cw/k,ch/k);return true
 }
 const cityBaseRes=()=>(graphicMode==='high'||graphicMode==='ultra')?1.5:graphicMode==='medium'?1:graphicMode==='eco'?.8:1.25
@@ -348,19 +357,37 @@ const fase=n=>mod1(n*.61803398875+.13)
 // Chamas e panos não saem do lugar: quanto cada um está encoberto só é medido quando a cidade muda.
 let fixos=new Map(),fixosKey=null
 function fixedHidden(id,...r){if(fixosKey!==depthKey){fixos=new Map();fixosKey=depthKey}let v=fixos.get(id);if(v===undefined){v=hiddenPart(...r);if(depthMap)fixos.set(id,v)}return v}
-function flame(x,y,e,k,night,d){
-  if(!onCamera(x,y,50))return
-  const w=25*e,h=37.5*e,t=low?4:Math.floor(time/72+k*5.3),luz=.15+night*.34+(low?0:.03*Math.sin(time/210+k*2.1)+.02*Math.sin(time/83+k)),q=fixedHidden('f'+k,x-w*.25,y-h*.55,w*.5,h*.5,d)
-  if(q>.5)return
-  if(z>.34)glow(x,y-h*.28,34*e,luzDaCidade()||'255,150,56',luz)
+// Chama presa ao braseiro ou à fogueira: clarão no piso, halo, língua de fogo com passagem suave entre quadros e leve inclinação do vento.
+// `pe` é a altura do suporte até o chão, em px do mundo. O recorte por paredes e construções vale em qualquer zoom.
+const BRASEIRO_ARTE=[-18.4,-10.9,36,44,1.05]   // assets/cidade/portao.json: canto e tamanho a partir da boca do fogo, na escala 1,05
+function flame(x,y,e,k,night,d,pe=17.6*e,chave='f'+k){
+  if(!onCamera(x,y,70))return
+  const w=25*e,h=37.5*e,passo=time/72+k*5.3,t=low?4:Math.floor(passo),meio=low?0:passo-t,treme=low?0:.5+.28*Math.sin(time/210+k*2.1)+.22*Math.sin(time/83+k),cor=luzDaCidade()||'255,150,56'
+  const q=fixedHidden(chave,x-w*.25,y-h*.55,w*.5,h*.5,d);if(q>.5)return
+  if(z>.3){
+    // Luz que o fogo joga no chão em volta do pé: elipse deitada, mais forte à noite.
+    const r=(40+34*night)*e*(1+.05*treme);g.globalAlpha=.10+.05*treme+night*.30;g.drawImage(radialTexture(cor),x-r,y+pe-r*.52,r*2,r*1.04);g.globalAlpha=1
+    glow(x,y-h*.28,(30+4*treme)*e,cor,.14+night*.30+.05*treme)
+  }
   if(z>.5&&!cenaAgil){const n=vidaNivel().brasas;if(n)brasas(x,y,e,k,n)}
-  drawBehind(x-w/2,y-h*.94,w,h,d,()=>fxDraw(k%2?'chama':'chama2',t,x-w/2,y-h*.94,w,h,k%4>1),null,q)
+  const nome=k%2?'chama':'chama2',espelho=k%4>1,X=x-w/2,Y=y-h*.94,pende=low?0:(vento()*.10+.05*Math.sin(time/470+k*1.7)),folga=h*.18
+  drawBehind(X-folga,Y,w+folga*2,h,d,()=>{
+    g.save();g.transform(1,0,-pende,1,pende*y,0);fxDraw(nome,t,X,Y,w,h,espelho)
+    if(meio>.02&&z>.5){g.globalAlpha=meio;fxDraw(nome,t+1,X,Y,w,h,espelho)}
+    g.restore()
+  },null,fixedHidden(chave+'r',X-folga,Y,w+folga*2,h,d),chave)
+}
+// Braseiro como peça: mesma figura da pintura, com sombra no chão e escondido pelo que estiver na frente.
+function braseiroPeca(x,y,e,n,d){
+  const im=textures.get('cidade_braseiro');if(!(im?.naturalWidth||im?.width)||!onCamera(x,y,50))return
+  const [a,b,l,h,base]=BRASEIRO_ARTE,k=e/base,X=x+a*k,Y=y+b*k,L=l*k,A=h*k
+  drawBehind(X,Y,L,A,d,()=>{oval('rgba(24,22,16,.34)',x+5*k,y+19*k,15*k,6*k);g.drawImage(im,X,Y,L,A)},null,fixedHidden('b'+n,X,Y,L,A,d),'b'+n)
 }
 // Pano ao vento: 12 quadros; ritmo e amplitude aparente variam de um mastro para outro.
 function cloth([u,v,h,tipo,e],n){
   const [x,y]=parcelPoint(u,v,h),[x0,y0,w,a]=CITY_CLOTH['pano'+tipo];if(!onCamera(x,y,80))return
   const passo=tipo===1?86:118,quadro=low?2:Math.floor(time/(passo*(1+.22*fase(n)))+fase(n+7)*12),X=x+x0*e,Y=y+y0*e,L=w*e,A=a*e
-  drawBehind(X,Y,L,A,u+v+.3,()=>fxDraw('pano'+tipo,quadro,X,Y,L,A),null,fixedHidden('p'+n,X+L*.2,Y+A*.1,L*.6,A*.7,u+v+.3))
+  drawBehind(X,Y,L,A,u+v+.3,()=>fxDraw('pano'+tipo,quadro,X,Y,L,A),null,fixedHidden('p'+n,X+L*.2,Y+A*.1,L*.6,A*.7,u+v+.3),'p'+n)
 }
 function waterfalls(){
   CITY_FALLS.forEach(([x,y,w,h,px,py,larg],n)=>{
@@ -389,8 +416,8 @@ const PATROL_ROUTES=CITY_PATROLS.map(p=>p.map(pathPoint))
 function activity(){
   const atores=[]
   vidaStats.fumaca=vidaStats.brasas=vidaStats.oficios=0;vidaPaisagem(vidaNivel())
-  const etapa=ETAPAS_CIDADE[cityStage()];if(etapa.fogueira){const [u,v,h,e]=etapa.fogueira,[x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,3,night(),u+v)})}
-  CITY_LIVE.fogos.forEach(([u,v,h,e],n)=>{if(!etapaTem('fogos',n))return;const [x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,n,night(),u+v)})})
+  const etapa=ETAPAS_CIDADE[cityStage()];if(etapa.fogueira){const [u,v,h,e]=etapa.fogueira,[x,y]=parcelPoint(u,v,h);atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,3,night(),u+v,2,'fogueira')})}
+  CITY_LIVE.fogos.forEach(([u,v,h,e],n)=>{if(!etapaTem('fogos',n))return;const [x,y]=parcelPoint(u,v,h);if(etapa.pecas?.includes(n))atores.push({s:u+v+.08,pinta:()=>braseiroPeca(x,y,e,n,u+v)});atores.push({s:u+v+.1,pinta:()=>flame(x,y,e,n,night(),u+v)})})
   portaoVeste(atores)
   CITY_LIVE.panos.forEach((p,n)=>etapaTem('panos',n)&&atores.push({s:p[0]+p[1],pinta:()=>cloth(p,n)}))
   villageMotion(atores)
@@ -496,7 +523,7 @@ function mundoMemoria(t){
 function draw(t){
   proximoQuadro(t)
   if(!s||!artReady||document.hidden)return
-  mundoMemoria(t)
+  mundoMemoria(t);time=t;luzDoMundo()
   if(world){
     if(typeof ancorasQuadro==='function')ancorasQuadro(t)
     // A transformação da camada viva só é desfeita ao chegar da cidade ou quando ela é redesenhada: apagá-la em todo quadro
@@ -541,7 +568,7 @@ function cidadeQuadro(t,agil,inicio){
   // O primeiro quadro mostra a cidade; gente, água e fogo entram logo em seguida.
   if(!placement&&sceneFrames>1){cityWater();activity();}
   drawBursts();drawPreview();drawLotPick()
-  g.setTransform(dpr,0,0,dpr,0,0);nightTint();drawWeather()
+  g.setTransform(dpr,0,0,dpr,0,0);luzDaCena();drawWeather()
   if(typeof ring==='undefined'||!ring)cityLabels()
   for(const f of overlay)f()
   if(typeof placeRing==='function')placeRing()

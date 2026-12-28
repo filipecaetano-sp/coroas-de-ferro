@@ -1,3 +1,26 @@
+// Trilha de recompensas: três marcos num fio só. O ícone traz a quantidade; o resto se lê ao tocar.
+function trilhaPremios(etapas,pontos,comando){
+  const proximo=etapas.find(e=>!e.recebido&&!e.pronto),n=etapas.length
+  // O fio anda por trechos: cada marco fica no meio da sua coluna, seja qual for a distância entre os pontos.
+  let fio=0,antes=0;for(const e of etapas){const parte=Math.max(0,Math.min(1,(pontos-antes)/(e.goal-antes)));fio+=parte*(e.i?1:.5);antes=e.goal}
+  return '<div class="trilha"><div class="tr-fio" role="progressbar" aria-valuemin="0" aria-valuemax="'+etapas[n-1].goal+'" aria-valuenow="'+Math.min(pontos,etapas[n-1].goal)+'"><i style="width:'+Math.min(100,(pontos>=etapas[n-1].goal?n:fio)/n*100).toFixed(1)+'%"></i></div>'+etapas.map(e=>{
+    const estado=e.recebido?'recebido':e.pronto?'pronto':e===proximo?'proximo':'trancado'
+    return '<div class="tr-etapa '+estado+'"><span class="tr-selo">'+(e.recebido?'✓':e.goal.toLocaleString('pt-BR'))+'</span><div class="tr-itens">'+premioLista(e.premio).map(p=>
+      '<button type="button" class="peca tr-item" aria-label="'+esc(p.nome)+' ×'+p.n+'" data-nota="'+esc(p.nome+(p.art==='medal_crown'?' · +'+p.n+', com VIP ativo por mais '+e.vipHoras+' h':' ×'+p.n+' · '+p.desc))+'" onclick="trilhaNota(this)">'+portrait(p.art,'')+'<b>'+premioSelo(p)+'</b></button>').join('')+'</div>'+
+      (e.pronto?go('Receber',"cmd('"+comando+"',{i:"+e.i+'})'):'<span class="tr-estado">'+(e.recebido?'Recebido':e===proximo?'Faltam '+(e.goal-pontos).toLocaleString('pt-BR'):'Bloqueado')+'</span>')+'</div>'
+  }).join('')+'</div><p class="tr-nota" aria-live="polite">Toque num prêmio para ver o que é.</p>'
+}
+// O que o selo do ícone diz: recurso mostra o total, acelerador o tempo, o resto a quantidade.
+function premioSelo(p){
+  const d=itemsById[p.id]
+  return p.art==='medal_crown'?'+'+p.n:d?.kind==='resource'?compactNumber(d.amount*p.n):d?.kind==='speed'&&p.n===1?(d.amount>=3600?d.amount/3600+' h':d.amount/60+' min'):'×'+compactNumber(p.n)
+}
+function trilhaNota(e){const p=aside.querySelector('.tr-nota');if(p)p.textContent=e.dataset.nota}
+// Presente do dia: saiu do inventário e mora com o resto do que se recebe por dia.
+function presenteDia(){
+  const d=itemsById[dailyItems[s.dailyStep%dailyItems.length]]
+  return '<div class="presente-dia">'+portrait('item_'+(d.art||d.id),'')+'<span><b>Presente diário</b><small>'+esc(d.name)+'</small></span>'+(s.dailyNext<=s.t?go('Receber',"cmd('dailyItem')"):'<small>em <b data-clock="'+s.dailyNext+'">'+secs(s.dailyNext-s.t)+'</b></small>')+'</div>'
+}
 function activityUI(){
   let tab='daily'
   window.eventTab=value=>{if(value==='daily'||value==='weekly'){tab=value;render();animateCards()}}
@@ -11,15 +34,10 @@ function activityUI(){
     return ['Eventos',
       caca+
       '<div class="catalog-filters activity-tabs">'+btn('Tarefas diárias',"eventTab('daily')",weekly?'':'active')+btn('Evento semanal',"eventTab('weekly')",weekly?'active':'')+'</div>'+
-      '<div class="activity-hero'+(weekly?' cena':'')+'">'+portrait(weekly?event.art:'hud_event','activity-hero-art')+'<div><small>'+(weekly?'Evento da semana':'Atividades do dia')+'</small><strong>'+esc(weekly?event.title:'Jornada diária')+'</strong><small>Renova em <b data-clock="'+end+'">'+secs(end-s.t)+'</b></small></div></div>'+
-      '<div class="activity-progress"><b>'+number(score)+' / '+number(steps[2])+(weekly?'':' pontos')+'</b>'+bar(score,steps[2])+'<small>'+esc(weekly?event.detail:'Objetivos ajustados ao castelo no início do período. Conclua atividades e resgate as recompensas.')+'</small></div>'+
-      '<h3 class="subheading">Recompensas</h3>'+
-      '<div class="activity-prizes">'+steps.map((goal,i)=>{
-        const ready=score>=goal&&!flags[i],claimed=flags[i]
-        return '<div class="activity-prize '+(ready?'ready':claimed?'claimed':'')+'"><b>'+number(goal)+(weekly?'':' pontos')+'</b>'+
-          '<div class="activity-items">'+Object.entries(prizes[i]).map(([id,n])=>'<span>'+portrait('item_'+id,'activity-icon')+'<small>'+esc(itemsById[id].name)+' ×'+n+'</small></span>').join('')+(i===2&&s.vip?'<span>'+portrait('medal_crown','activity-icon')+'<small>+'+VIP.fontes[weekly?'semana':'dia'].pontos+' pontos VIP · VIP ativo por +'+VIP.fontes[weekly?'semana':'dia'].horas+' h</small></span>':'')+'</div>'+
-          (claimed?'<span class="activity-status">✓ Recebido</span>':ready?go('Receber',"cmd('"+(weekly?'claimWeekly':'claimDaily')+"',{i:"+i+'})'):'<span class="activity-status">Bloqueado</span>')+'</div>'
-      }).join('')+'</div>'+
+      '<div class="ev-topo">'+portrait(weekly?event.art:'evento_colheita','')+'<div><strong>'+esc(weekly?event.title:'Jornada diária')+'</strong><small>Renova em <b data-clock="'+end+'">'+secs(end-s.t)+'</b></small></div></div>'+
+      '<div class="ev-pontos"><span>'+esc(weekly?event.detail:'Cumpra objetivos para juntar pontos.')+'</span><b>'+number(score)+(weekly?'':' pts')+'</b></div>'+
+      trilhaPremios(steps.map((goal,i)=>({goal,i,premio:{itens:prizes[i],vip:i===2&&s.vip?VIP.fontes[weekly?'semana':'dia'].pontos:0},vipHoras:VIP.fontes[weekly?'semana':'dia'].horas,recebido:flags[i],pronto:score>=goal&&!flags[i]})),score,weekly?'claimWeekly':'claimDaily')+
+      (weekly?'':presenteDia())+
       (weekly?'': '<h3 class="subheading">Objetivos</h3>'+dailyTasks.map(([title,_,points,art],i)=>{
         const goal=dailyGoal(s,i)
         const done=a.daily[i]>=goal

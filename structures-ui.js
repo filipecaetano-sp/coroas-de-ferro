@@ -34,7 +34,7 @@ function trocaPainel(){
   const {de,para}=trocaEscolha,i=trocaPlano(s,de,para,1),passo=Math.max(1,Math.floor(i.maximo/100))
   trocaEscolha.n=Math.min(trocaEscolha.n,i.maximo)
   const fila=(rotulo,atual,campo)=>'<b>'+rotulo+'</b><div class="troca-fila">'+goods.map((g,k)=>'<button type="button" class="troca-op'+(k===atual?' on':'')+'" aria-pressed="'+(k===atual)+'" onclick="trocaEscolher({'+campo+':'+k+(campo==='de'?',n:0':'')+'})">'+portrait(materials[k],'')+'<span>'+g+'<small>'+compactNumber(s.r[k])+'</small></span></button>').join('')+'</div>'
-  return '<div class="strategy-panel troca"><b>Trocar com os mercadores</b><small>Taxa de '+Math.round(i.taxa*100)+'%, menor a cada nível do Mercado. Hoje ainda cabem '+numero(i.restante)+' de '+numero(i.limite)+' em valor. Uma pedra vale '+RULES.mercado.troca.valor[2]+' de madeira ou comida; um ferro, '+RULES.mercado.troca.valor[3]+'.</small>'+
+  return '<div class="strategy-panel troca"><b>Trocar com os mercadores</b><small>Taxa '+Math.round(i.taxa*100)+'% · cabem hoje '+compactNumber(i.restante)+' de '+compactNumber(i.limite)+' · 1 pedra vale '+RULES.mercado.troca.valor[2]+', 1 ferro vale '+RULES.mercado.troca.valor[3]+'</small>'+
     fila('Entregar',de,'de')+fila('Receber',para,'para')+
     (i.maximo<1?'<small>'+(i.restante<1?'O limite de hoje acabou. Volta em '+secs((gameDay(s.t)+1)*day-s.t)+'.':'Não há '+goods[de].toLowerCase()+' para trocar.')+'</small>':
       '<input id="trocaN" type="range" aria-label="Quantidade a entregar" min="0" max="'+i.maximo+'" step="'+passo+'" value="'+trocaEscolha.n+'" oninput="trocaQuantia(this.value)"><p id="trocaResumo">'+trocaTexto()+'</p><button type="button" class="go" id="trocaEnviar" '+(trocaPlano(s,de,para,trocaEscolha.n).recebe<1?'disabled':'')+' onclick="trocaEnviar()">Trocar</button>')+'</div>'
@@ -45,14 +45,14 @@ async function trocaEnviar(){
 }
 function marketPanel(){
   const i=marketInfo(s),allies=s.bots.filter(b=>allied(s,b))
-  let body=trocaPainel()+'<div class="strategy-panel"><b>Caravana para aliados</b><small>Até <b>'+i.capacidade.toLocaleString('pt-BR')+'</b> recursos · taxa '+Math.round(i.taxa*100)+'% · restam hoje '+i.restante.toLocaleString('pt-BR')+'</small>'
+  let body='<div class="strategy-panel"><small>Até <b>'+i.capacidade.toLocaleString('pt-BR')+'</b> recursos · taxa '+Math.round(i.taxa*100)+'% · restam hoje '+i.restante.toLocaleString('pt-BR')+'</small>'
   if(s.levels[0]<RULES.mercado.casteloRemetente)body+='<small>Envios a partir do castelo '+RULES.mercado.casteloRemetente+'.</small>'
   else if(!allies.length)body+='<small>Entre em uma aliança para enviar recursos.</small>'
   else body+='<label>Destino<select id="tradeTo">'+allies.map(b=>'<option value="'+b.base.join(',')+'">'+esc(cityName(b))+' · castelo '+b.levels[0]+'</option>').join('')+'</select></label>'+
     goods.map((g,k)=>'<label>'+g+' <small>('+s.r[k].toLocaleString('pt-BR')+')</small><input id="trade'+k+'" type="number" inputmode="numeric" min="0" max="'+s.r[k]+'" value="0"></label>').join('')+
     go('Enviar caravana','sendTrade()')
   const log=(s.region.trade||[]).slice(-6).reverse()
-  return body+'</div>'+(log.length?'<b>Histórico</b>'+log.map(x=>'<small>'+(x.dir==='out'?'Enviado':'Recebido')+': '+fmt(x.v)+'</small>').join('<br>'):'')
+  return trocaPainel()+pdDobra('caravana','Caravana para aliados',body+'</div>'+log.map(x=>pdLinha(x.dir==='out'?'Enviado':'Recebido',fmt(x.v))).join(''))
 }
 function sendTrade(){
   const p=$('#tradeTo').value.split(',').map(Number),a=[0,1,2,3].map(k=>Math.max(0,Math.floor(+$('#trade'+k).value||0)))
@@ -87,15 +87,15 @@ function callRally(){
 function tavernPanel(){
   const list=contracts(s)
   return '<div class="strategy-panel"><small>Contratos de hoje · renovam à meia-noite (UTC).</small>'+list.map(c=>
-    '<div class="resource-card"><b>'+esc(c.texto)+'</b><progress max="'+c.goal+'" value="'+c.progress+'"></progress><small>'+c.progress.toLocaleString('pt-BR')+' / '+c.goal.toLocaleString('pt-BR')+' · '+esc(rewardText(c.reward))+'</small>'+
+    '<div class="resource-card"><b>'+esc(c.texto)+'</b><progress max="'+c.goal+'" value="'+c.progress+'"></progress><small>'+c.progress.toLocaleString('pt-BR')+' / '+c.goal.toLocaleString('pt-BR')+'</small>'+premioFita({itens:c.reward})+
     (c.claimed?'<small>✓ Recompensa recebida</small>':c.progress>=c.goal?go('Receber',"cmd('contract',{i:"+c.i+"})"):'')+'</div>').join('')+'</div>'
 }
 function wellPanel(){
   const w=wellInfo(s)
   return '<div class="strategy-panel"><b>Desejos grátis · '+w.restamGratis+' de '+w.gratis+'</b><small>Cada desejo entrega meia hora de produção (às vezes em dobro).</small>'+
-    (w.restamGratis?goods.map((g,k)=>btn(g+' · +'+wishYield(s,k).toLocaleString('pt-BR'),"cmd('wish',{i:"+k+'})')).join(''):'<small>Voltam amanhã.</small>')+
+    (w.restamGratis?'<div class="pd-dupla">'+goods.map((g,k)=>pdBotao('+'+wishYield(s,k).toLocaleString('pt-BR'),"cmd('wish',{i:"+k+'})',materials[k])).join('')+'</div>':'<small>Voltam amanhã.</small>')+
     '</div><div class="strategy-panel"><b>Oferendas · '+w.restamPagos+' restantes</b><small>Recebe um material de forja. Chances I–V: '+w.chances.map(c=>c+'%').join(' · ')+'. 8% de chance de aceleração de 1 h.</small>'+
-    (w.restamPagos?'<small>Custo: '+fmt(w.custo)+'</small>'+go('Fazer oferenda',"cmd('wishPaid')"):'<small>Limite de hoje atingido.</small>')+
+    (w.restamPagos?cost({cost:w.custo},false)+go('Fazer oferenda',"cmd('wishPaid')"):'<small>Limite de hoje atingido.</small>')+
     '<small>Materiais: '+[1,2,3,4,5].map(n=>materialName('mat'+n)+' '+itemCount(s,'mat'+n)).join(' · ')+'</small></div>'
 }
 Object.assign(errors,{ARMORY_FULL:'Arsenal cheio. Desmanche uma peça.',GEAR_LOCKED:'Aguarde o retorno das tropas para mexer no equipamento.',
@@ -133,7 +133,7 @@ function forgePanel(){
       '<div class="row">'+pick('line','Especialização',GEAR_LINES.map(l=>l.nome))+pick('tier','Patente',e.nivelSenhor.map(n=>'Governante '+n))+'</div>'+
       '<div class="compare"><span><small>Em uso</small><b>'+(atual?'+'+pct(gearValue(atual)):'—')+'</b><small>'+(atual?esc(GEAR_LINES[atual.line].efeito):'Espaço vazio')+'</small></span><i>→</i><span class="'+(!atual||gearValue(nova)>gearValue(atual)?'up':'down')+'"><small>'+esc(GEAR_RARITY[f.rarity])+'</small><b>+'+pct(gearValue(nova))+'</b><small>'+esc(GEAR_LINES[f.line].efeito)+'</small></span></div>'+
       '<div class="recipe">'+recipeCost(c)+'<span>◷ '+secs(c.sec*1000)+'</span></div>'+(block?'<small>'+block+'</small>':go('Forjar peça',"cmd('forge',forgeChoice)")))+'</div>'+
-    '<div class="strategy-panel"><b>Materiais</b><div class="rar-row">'+[1,2,3,4,5].map(n=>'<span class="rar-chip r'+(n-1)+'" title="'+esc(materialName('mat'+n))+'">'+portrait('item_mat'+n,'')+'<em>'+itemCount(s,'mat'+n)+'</em></span>').join('')+'</div>'+
-      [1,2,3,4].map(n=>itemCount(s,'mat'+n)>=e.fundir&&level>=e.forjaPorRaridade[n]?btn('Fundir '+e.fundir+' em 1 '+materialName('mat'+(n+1)),"cmd('combine',{item:'mat"+n+"'})"):'').join('')+'</div>'+
+    pdDobra('materiais','Materiais de forja','<div class="rar-row">'+[1,2,3,4,5].map(n=>'<span class="rar-chip r'+(n-1)+'" title="'+esc(materialName('mat'+n))+'">'+portrait('item_mat'+n,'')+'<em>'+itemCount(s,'mat'+n)+'</em></span>').join('')+'</div>'+
+      [1,2,3,4].map(n=>itemCount(s,'mat'+n)>=e.fundir&&level>=e.forjaPorRaridade[n]?btn('Fundir '+e.fundir+' em 1 '+materialName('mat'+(n+1)),"cmd('combine',{item:'mat"+n+"'})"):'').join(''))+
     '<h3 class="subheading">Arsenal · '+esc(GEAR_SLOTS[f.i])+' ('+(s.gear?.items.length||0)+' / '+e.maximo+' no total)</h3>'+(guardadas.length?guardadas.map(gearCard).join(''):'<p>Nenhuma peça deste tipo no arsenal.</p>')
 }

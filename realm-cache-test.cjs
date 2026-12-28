@@ -22,7 +22,7 @@ const pi=Math.PI,document={createElement:()=>createCanvas(1,1),querySelectorAll:
 const capitalUI=()=>chosen='capital',target=p=>chosen=p,scaleNow=()=>cams[1][2],resize=()=>{};
 const cv=createCanvas(Math.round(W*dpr),Math.round(H*dpr)),mapStatic=createCanvas(cv.width,cv.height),mapLabels=createCanvas(cv.width,cv.height);
 mapStatic.style={display:'none'};mapLabels.style={display:'none'};cv.style={};const sceneContext=cv.getContext('2d'),mapContext=mapStatic.getContext('2d'),labelContext=mapLabels.getContext('2d');
-const kingdomWaterMotion=()=>{},kingdomNatureMotion=()=>{},convoys=()=>{},tropaCor=()=>'#a33';
+const kingdomWaterMotion=()=>{},kingdomNatureMotion=()=>{},luzDaCena=()=>{},convoys=()=>{},tropaCor=()=>'#a33';
 const exactRender=()=>{g=sceneContext;z=cams[1][2];g.setTransform(dpr,0,0,dpr,0,0);g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-cams[1][0],-cams[1][1]);hitSprites=[];hitLabels=[];overlay=[];kingdom();g.restore();for(const f of overlay)f();g.getImageData(0,0,1,1)}
 `
  const ctx=(legacy)=>vm.createContext({console,structuredClone,requestAnimationFrame:()=>0,performance,atob,localStorage:{iconLabels:'0'},textures:legacy?oldTextures:textures,createCanvas,assert,sources:legacy?prior:src})

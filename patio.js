@@ -66,8 +66,10 @@ const viraPara=(de,ate)=>{const q=((ate-de+12)&7)-4;return q?(de+(q>0?1:7))&7:de
 function gentePinta(atores,folha,acao,dir,ms,x,y,d,{k=1,cor='',repete=true,livre=false,sombra=9}={}){
   if(!onCamera(x,y-14,44))return false
   const f=tropaDados(folha,acao);if(!f)return false
-  atores.push({s:d,pinta(){
-    const e=genteEscala(f)*k,[aw,ah]=f.ancora,[w,h]=f.celula,pinta=()=>tropaPinta(folha,acao,dir,ms,x,y,e/TROPA_K,cor,repete)
+  const e=genteEscala(f)*k,pinta=()=>tropaPinta(folha,acao,dir,ms,x,y,e/TROPA_K,cor,repete)
+  // Rumo para o portão (1 sai, -1 entra): as três direções de cada lado do eixo da rua.
+  atores.push({s:d,x,d,rumo:acao==='parado'?0:dir<3?1:dir>3&&dir<7?-1:0,crua:pinta,pinta(){
+    const [aw,ah]=f.ancora,[w,h]=f.celula
     if(z>=.5)oval('rgba(28,26,18,.26)',x+2,y+.4,sombra*.62*k,sombra*.24*k)
     if(livre)pinta();else drawBehind(x-aw*e,y-ah*e,w*e,h*e,d,pinta,[x-4,y-23,8,23])
   }})

@@ -50,5 +50,8 @@
 - **Pacotes (0.71.0):** seis baús que sobem de material: madeira, ferro, bronze, prata, ouro e diamante. A cor da borda do cartão é a raridade (cinza, azul, violeta, âmbar e vermelho).
 - **Molduras da loja (0.71.0):** o material conta a raridade antes do brilho. Comuns não brilham; raras têm reflexo; épicas, pedra; lendárias, partícula; imperiais, coroa e aura. Mérito tem insígnia própria e não aparece na loja.
 - **Aparências em cena (0.71.0):** só tingem ou acompanham o que existe (fogo, coluna, portão, praça); nenhuma cobre placa, relógio de obra ou linha de marcha. Com movimento reduzido ficam paradas.
+- **Fogo (0.74.0):** toda chama nasce de um suporte desenhado (braseiro, tocha, fogueira ou lareira) e entra na profundidade da cidade; parede na frente cobre. Brilho pequeno e local, sem mancha solta.
+- **Cor (0.74.0):** cidade e mapa claros e vivos, com o tom gravado na textura. Nada de filtro sobre a interface.
+- **Menus de construção (0.74.0):** imagem pequena, uma linha de comparação, recursos por ícone e ação principal sempre à vista no rodapé. Caixa só quando separa coisas diferentes.
 - **Balões dos moradores (0.71.0):** pergaminho claro, letra de texto, até duas linhas; pensamento em nuvem e fala com ponta. Menores que o balão de Sir Aldric e sem retrato, para não parecer narração.
 - **Busca (0.71.0):** medalhões próprios (garra, tenda, ferramenta, castelo e marco); quatro traços de dificuldade ao lado da palavra, nunca só a cor.

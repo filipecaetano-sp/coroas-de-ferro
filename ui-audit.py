@@ -11,7 +11,8 @@ CACADAS=['vigorUI()',"buscaUI({categoria:'monstros'})","buscaUI({categoria:'cast
  'cacaAlvoUI(monstrosPerto(s,s.base,60).filter(m=>!cacaBloqueio(s,m))[0].p)','cacaTropasUI(void cacaAlvoUI(monstrosPerto(s,s.base,60).filter(m=>!cacaBloqueio(s,m))[0].p))','casteloEvolucoes(14)']
 # Loja Real, carteira, guarda-roupa e cada categoria da busca.
 CACADAS+=['lojaUI()']+[f"lojaCategoria('{c}')" for c in ('pacotes','ofertas','recompensas','molduras','governante','cosmeticos','castelo','estandartes','aceleradores','suprimentos','teletransportes','protecoes')]+["lojaPacoteUI('diamante')","lojaProduto('item:carga4')","lojaProduto('fundos:poente')","lojaProduto('of_mudanca')",'lojaLivroUI()',"guardaRoupaUI('molduras')","guardaRoupaUI('chegadas')"]+[f"buscaUI({{categoria:'{c}'}})" for c in ('monstros','chefes','covis','acampamentos','fortes','madeira','castelos','marcos')]
-CHECK='''()=>{const out=[],aside=document.querySelector("aside"),a=aside.getBoundingClientRect(),W=innerWidth,H=innerHeight
+CHECK='''()=>{for(const d of document.querySelectorAll("aside details"))d.open=true // recolhido também é conferido
+ const out=[],aside=document.querySelector("aside"),a=aside.getBoundingClientRect(),W=innerWidth,H=innerHeight
  if(a.left<-1||a.right>W+1||a.top<-1||a.bottom>H+1)out.push("painel fora da tela "+[a.left,a.top,a.right,a.bottom].map(Math.round))
  if(aside.scrollWidth>aside.clientWidth+2)out.push("rolagem horizontal "+(aside.scrollWidth-aside.clientWidth))
  const t=aside.innerText;const m=t.match(/.{0,20}(\\bundefined\\b|\\bNaN\\b|\\[object|\\bInfinity\\b|\\bnull\\b).{0,20}/);if(m)out.push("valor quebrado "+m[0])

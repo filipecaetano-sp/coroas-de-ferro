@@ -330,7 +330,7 @@ function storyGrant(s:any,premio:any,causa:string){
   s.boost=Math.min(itemLimit,s.boost+premio.acelerador)
   credit(s,premio.recursos.slice(),causa)
 }
-function storyOrder(s:any,{op,id,n}:any){
+function storyOrder(s:any,{op,id,ids,n}:any){
   const x=s.story
   check(x,'REQUIREMENT')
   if(op==='prologo')x.prologo=true
@@ -339,7 +339,9 @@ function storyOrder(s:any,{op,id,n}:any){
     storyMark(s,id)
   }
   else if(op==='conselho')conselhoMarcar(s,id)
-  // Conselhos espontâneos: 2 todos, 1 só os essenciais, 0 nenhum.
+  // Central de mensagens: várias lidas de uma vez, num só recibo.
+  else if(op==='lidas'){check(Array.isArray(ids)&&ids.length>0&&ids.length<=40&&new Set(ids).size===ids.length,'INVALID');for(const q of ids)conselhoMarcar(s,q)}
+  // Mensagens de Sir Aldric: 2 todas, 1 só as essenciais, 0 nenhuma.
   else if(op==='dicas'){if(n===undefined)n=x.semDicas?2:0;check([0,1,2].includes(n),'INVALID');delete x.semDicas;delete x.soEssencial;if(n===0)x.semDicas=true;if(n===1)x.soEssencial=true}
   else if(op==='pular'){if(x.tutorial==='ativo'){x.tutorial='pulado';x.premio=true;vipConceder(s)}}
   else if(op==='retomar'){if(x.tutorial==='pulado')x.tutorial='ativo'}
