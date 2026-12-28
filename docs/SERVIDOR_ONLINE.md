@@ -15,6 +15,8 @@ A campanha do aparelho continua separada: nada dela entra no reino, e o reino n�
 ## Colocar no ar: uma etapa por vez
 
 ### 1. Tabelas no Supabase
+No projeto oficial esta etapa já foi feita à mão em 28/12/2026; ver o aviso em [PENDENCIAS.md](PENDENCIAS.md) antes de ativar a aplicação automática.
+
 O projeto está ligado ao GitHub. Se a opção **Deploy to production** estiver ativa na integração, o Supabase aplica sozinho os arquivos de `supabase/migrations` quando eles chegam à `main`.
 1. Abra o projeto no Supabase e clique em **SQL Editor**.
 2. Cole `select count(*) from jogo.reinos;` e aperte **Run**.

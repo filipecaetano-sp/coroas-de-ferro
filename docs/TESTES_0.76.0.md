@@ -14,7 +14,7 @@ Tudo rodou num contêiner Linux de 4 núcleos, com Chromium, Node 22.24 e Postgr
 
 **Instalador:** rodado inteiro num Ubuntu 24.04, com systemd de imitação. HTTPS por Caddy com certificado local, limite por origem que não se deixa enganar por cabeçalho forjado, vigia religando um processo travado, atualização boa e atualização quebrada com volta automática.
 
-**Projeto Supabase real:** responde; assina com ES256; Google e e-mail ligados; confirmação de e-mail ativa; acesso anônimo desligado; o pedido de entrada segue para o Google; o esquema `jogo` não é exposto. As tabelas ainda não estavam lá.
+**Projeto Supabase real:** responde; assina com ES256; Google e e-mail ligados; confirmação de e-mail ativa; acesso anônimo desligado; o pedido de entrada segue para o Google; o esquema `jogo` não é exposto. Depois da migração, a chave pública lê a lista de reinos e tem gravação, alteração e exclusão recusadas.
 
 **Casca Android:** recompilada, empacotada com chave descartável e aceita pelo `apksigner` (esquema v2).
 

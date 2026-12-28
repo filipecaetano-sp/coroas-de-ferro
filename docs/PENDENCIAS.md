@@ -3,7 +3,7 @@
 ## 0.76.0 · Reino online
 
 **Depende do dono do projeto** (passo a passo em [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md))
-1. Conferir se as tabelas chegaram ao Supabase. Em 28/12/2026 o projeto ainda não as tinha.
+1. Feito em 28/12/2026: tabelas criadas pelo SQL Editor e conferidas de fora (lista de reinos só para leitura, esquema `jogo` inacessível). Não ativar **Deploy to production** na integração com o GitHub antes de registrar essa migração como já aplicada (`supabase migration repair --status applied 20261228120000`), senão ela seria aplicada de novo e falharia.
 2. Criar a máquina gratuita, o endereço e rodar o instalador. Sem isso não há reino no ar.
 3. Assinar o APK 0.76.0 no Windows com a chave oficial e instalar no POCO X6 Pro.
 4. Colar os dois modelos de e-mail e, quando houver público, configurar um SMTP. Até lá só o Google serve a quem não é da equipe do projeto. A confirmação de e-mail continua ligada.
