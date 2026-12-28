@@ -1,8 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.com.valedouro.coroas.v2" android:versionCode="80" android:versionName="0.76.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.com.valedouro.coroas.v2" android:versionCode="81" android:versionName="0.76.2">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
 <uses-permission android:name="android.permission.VIBRATE"/>
 <uses-permission android:name="android.permission.INTERNET"/>
 <application android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/icone" android:label="Coroas de Ferro (novo)" android:theme="@android:style/Theme.Material.NoActionBar">
-<activity android:name="br.com.valedouro.coroas.Main" android:launchMode="singleTask" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true">
+<activity android:name="br.com.valedouro.coroas.Main" android:launchMode="singleTask" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode|keyboard|keyboardHidden|navigation|locale|layoutDirection" android:exported="true">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="coroasdeferro" android:host="auth" android:path="/callback"/></intent-filter></activity></application></manifest>

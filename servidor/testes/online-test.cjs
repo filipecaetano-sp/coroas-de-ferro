@@ -91,15 +91,15 @@ const relogio = () => Date.now() + adianto, passo = (t) => console.log('ok ·', 
       const tropas = (x) => sum(x.s.army) + sum(x.s.hurt) + x.s.jobs.reduce((n, j) => n + (j.p ? sum(j.a || [0]) + sum(j.wounds || [0]) : j.kind === 'heal' ? sum(j.a || [0]) : 0), 0)
       await prepara((w) => { for (const x of [a, b, c]) { const g = governors(w)[x.vaga]; g.region.shield = 0; g.v++ } })
       for (const x of [a, b, c]) await x.estado(); const antes = [a, b, c].map(tropas), madeira = [a, b].map((x) => x.s.r[0])
-      const espia = await manda(b, 'march', { p: c.s.base, a: [0, 0, 0, 0], action: 'scout' }), ws = c.ouvir(); await B.espera(100)
+      const espia = await manda(d, 'march', { p: c.s.base, a: [1, 0, 0, 0], action: 'scout' }), ws = c.ouvir(); await B.espera(100)
       const ida = await Promise.all([a, b].map((x) => manda(x, 'march', { p: c.s.base, a: [200, 50, 0, 0], action: 'raid', confirm: true })))
       assert(ida.every((r) => !r.error), 'ataque entre contas: ' + JSON.stringify([espia.error, ...ida.map((r) => r.error)]))
       await c.estado(); assert(c.s.bots.some((g) => g.jobs.some((j) => j.action === 'raid')), 'o alvo vê o ataque a caminho'); await B.espera(100); assert(ws.m.length > 1, 'aviso ao alvo pela conexão aberta'); ws.ws.close()
       await avancar(1500); for (const x of [a, b, c]) await x.estado()
       ;[a, b, c].forEach((x, i) => assert(tropas(x) <= antes[i], 'tropas não surgem')); assert(c.s.mail.some((m) => ['Cidade saqueada', 'Defesa vitoriosa'].includes(m.title)))
       for (const x of [a, b]) assert(x.s.mail.some((m) => m.action === 'raid' && String(m.p) === String(c.s.base)))
-      if (!espia.error) assert(b.s.mail.some((m) => m.action === 'scout')); void madeira
-      passo('guerra entre contas: dois ataques à mesma cidade, aviso ao alvo, relatórios dos três lados' + (espia.error ? '' : ' e espionagem'))
+      assert.equal(espia.error, undefined, 'espionagem entre contas: ' + espia.error); await d.estado(); assert(d.s.mail.some((m) => m.action === 'scout')); void madeira
+      passo('guerra entre contas: dois ataques à mesma cidade, aviso ao alvo, relatórios dos três lados e espionagem')
     }
     // ---------- aliança ----------
     {

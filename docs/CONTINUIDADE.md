@@ -1,10 +1,11 @@
 # Continuidade: como assumir o projeto
 
-## 0.76.1 · Reino online · Android 80
+## 0.76.2 · Reino online · Android 81
 
-O jogo tem dois modos separados: a campanha do aparelho, igual à 0.75.0, e o reino online. Leia [a arquitetura](ARQUITETURA_MMO.md), [a operação](SERVIDOR_ONLINE.md), [os testes](TESTES_0.76.0.md) e [o que falta](PENDENCIAS.md).
+O jogo tem dois modos separados: a campanha do aparelho, igual à 0.75.0, e o reino online. Leia [a arquitetura](ARQUITETURA_MMO.md), [a operação](SERVIDOR_ONLINE.md), os testes ([0.76.0](TESTES_0.76.0.md), [0.76.2](TESTES_0.76.2.md)) e [o que falta](PENDENCIAS.md).
 
-- **Código pronto, reino ainda não publicado.** Hospedagem escolhida: Render Free. Falta criar o serviço, o APK assinado e a prova no aparelho.
+- **Reino publicado** em `https://coroas-de-ferro.onrender.com`, no Render Free, com implantação automática a cada envio à `main`. Falta o APK 0.76.2 assinado e a prova no aparelho.
+- No WebView, `location.reload()` passa pela casca e pode ser barrado em silêncio, o que não aparece no Chromium. Usar sempre `jogoReabrir()`; os testes de entrada imitam essa regra (`servidor/testes/aparelhos.cjs`).
 - Produção é `servidor/`. `lab/` é só ensaio local; não expor.
 - Migração já enviada não se edita: criar outro arquivo em `supabase/migrations`. Enviar à `main` pode aplicá-la no projeto real.
 - Mudou `android/Main.java`, manifesto ou ícone: `android/casca.sh` recompila o `wrapper.zip`, e `android/teste/testar.sh` confere. HTML e JS não precisam disso.

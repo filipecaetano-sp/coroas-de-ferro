@@ -40,6 +40,25 @@ const sessaoDe=(n,ex=3600)=>({access_token:'a'+n,refresh_token:'r'+n,expires_in:
   await g.obterEstado();assert.equal(g.ready,true);const x=await g.enviarComando({commandId:'k1',type:'fav',payload:{}});assert.deepEqual(vistos,['k1','k1','k1']);assert.equal(x.s.v,2);assert.equal(g.vista,8)
   g.apply({muda:{v:99},sai:[],cidades:{},total:0,de:7,vista:9,seq:9,papeis:[]});assert.equal(g.base.v,2,'diferença de outra vista não entra');assert.equal(g.sujo,true)
   g.apply({inteiro:true,s:{t:1,v:0,jobs:[],bots:[]},vista:3,seq:1,papeis:[]});assert.equal(g.base.v,2,'estado velho não entra')
+  // cofre com sessão pela metade ou ilegível: vale como sessão nenhuma, sem derrubar a abertura
+  for(const v of [{sessao:{conta:'1',acesso:''}},{sessao:{acesso:'x',renova:'y'}},{sessao:'lixo'},{sessao:null},[],'lixo']){const q=nova(async()=>resp(200,{}),caixa(v));assert.equal(q.s.atual(),null,JSON.stringify(v));await assert.rejects(q.s.token(),e=>e.codigo==='SEM_SESSAO')}
+  // endereço guardado que não responde: depois de algumas falhas consulta a lista e segue para o novo
+  {
+    const avisos=[],chamadas=[],c2={...conta,reinos:async()=>[{id:'reino-1',nome:'Um',url:'https://novo.exemplo'}]}
+    const h=new J.OnlineGateway(c2,{id:'reino-1',nome:'Um',url:'https://velho.exemplo'},async rota=>{chamadas.push(rota);if(rota.startsWith('https://velho'))throw Error('rede');return resp(200,rota.endsWith('/state')?{inteiro:true,s:{t:1,v:1,jobs:[],bots:[]},vista:1,seq:1,papeis:[]}:{ok:true})})
+    h.aoSituacao=x=>avisos.push(x)
+    for(let n=0;n<4&&!h.ready;n++){h.cedo=0;h.sujo=true;await h.obterEstado()}
+    assert(h.ready,'chegou ao endereço novo');assert.equal(h.reino.url,'https://novo.exemplo');assert(avisos.includes('AUTENTICANDO')&&avisos.includes('CONECTANDO')&&avisos.includes('CARREGANDO'),avisos.join());assert.equal(avisos.at(-1),'ligado')
+  }
+  // pedido preso: tentar agora solta o antigo; quem saiu não recebe mais aviso nenhum
+  {
+    const avisos=[];let preso=0
+    const h=new J.OnlineGateway({...conta,reinos:async()=>[]},{id:'reino-1',url:'https://um.exemplo'},(rota,o)=>new Promise((_,nao)=>{preso++;o.signal.addEventListener('abort',()=>nao(Error('cortado')))}));h.aoSituacao=x=>avisos.push(x)
+    const p=h.obterEstado();while(!preso)await new Promise(r=>setImmediate(r));h.tentarAgora();await p;assert(!h.ready&&preso===1,'o pedido preso terminou')
+    h.cedo=0;const q=h.obterEstado();while(preso<2)await new Promise(r=>setImmediate(r));const antes=avisos.length;h.desligar();h.corte.abort();await q;assert.equal(avisos.length,antes,'nenhum aviso depois de sair')
+  }
+  // conexão viva: só conta depois da primeira resposta, que também pede o que o chat perdeu
+  {const h=new J.OnlineGateway(conta,{id:'reino-1',url:'https://um.exemplo'},async()=>resp(200,{}));assert.equal(h.avisado(),false);h.ws={readyState:1,ouviu:true};assert.equal(h.avisado(),true);h.ws.readyState=3;assert.equal(h.avisado(),false)}
   const fonte=fs.readFileSync(path.join(__dirname,'online.js'),'utf8')+fs.readFileSync(path.join(__dirname,'entrada-ui.js'),'utf8');assert(!/service_role|sb_secret_|client_secret/i.test(fonte),'nenhum segredo no cliente')
   console.log('cliente online OK')
 })().catch(e=>{console.error(e);process.exit(1)})

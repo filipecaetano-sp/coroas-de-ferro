@@ -54,7 +54,7 @@ function introCargaPasso(){
   const partida=!!s,quadro=sceneFrames>0||world===1,tempo=performance.now()-carga.inicio
   const alvo=Math.round(25+55*(artTotal?artDone/artTotal:0)+(artReady?5:0)+(partida?8:0)+(artReady&&partida&&quadro?7:0))
   if(alvo>carga.pct){carga.pct=alvo;el.querySelector('.ld-barra i').style.transform='scaleX('+alvo/100+')';el.querySelector('.ld-pct').textContent=alvo+'%'}
-  el.querySelector('.ld-msg').textContent=!artReady?(artDone<artTotal*.5?'Erguendo as muralhas do reino…':'Hasteando os estandartes…'):!partida?'Abrindo os registros do reino…':'Acendendo as tochas…'
+  el.querySelector('.ld-msg').textContent=!artReady?(artDone<artTotal*.5?'Erguendo as muralhas do reino…':'Hasteando os estandartes…'):!partida?typeof onlineAtivo!=='undefined'&&onlineAtivo?'Sincronizando o progresso…':'Abrindo os registros do reino…':'Acendendo as tochas…'
   if(tempo>2500){const d=el.querySelector('.ld-dica'),i=Math.floor((tempo-2500)/4500)%LOAD_DICAS.length;if(d.textContent!==LOAD_DICAS[i])d.textContent=LOAD_DICAS[i]}
   if(artReady&&partida&&(quadro||document.hidden))return introCargaFim(true)
   // A gravação falhou: o menu de recuperação precisa aparecer por cima.
@@ -65,7 +65,7 @@ function introCargaFalha(definitiva){
   const a=carga.el.querySelector('.ld-acoes')
   if(a.firstChild)return
   carga.el.querySelector('.ld-dica').textContent=definitiva?'A arte do jogo não pôde ser aberta. Sua partida continua guardada.':'Está demorando mais que o normal. Sua partida continua guardada.'
-  a.innerHTML='<button type="button" class="go" onclick="location.reload()">Tentar novamente</button><button type="button" data-continuar>Continuar assim mesmo</button>'
+  a.innerHTML='<button type="button" class="go" onclick="jogoReabrir()">Tentar novamente</button><button type="button" data-continuar>Continuar assim mesmo</button>'
   a.querySelector('[data-continuar]').onclick=()=>{artReady=true;introCargaFim()}
 }
 function introCargaFim(pronto){

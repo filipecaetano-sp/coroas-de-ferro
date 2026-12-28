@@ -31,6 +31,25 @@ public class MainTest{
  @Test public void cofreSemKeystoreNaoGravaAberto(){
   // Sem Keystore a sessão não pode ir parar em texto aberto.
   Main m=Robolectric.buildActivity(Main.class).create().get();m.cofreGravar("segredo");
-  assertFalse(m.getSharedPreferences("cofre",0).getAll().toString().contains("segredo"));assertEquals("",m.cofreLer());
+  assertFalse(m.getSharedPreferences("cofre",0).getAll().toString().contains("segredo"));
+  // Fica só na memória do processo, para a recarga da página não expulsar quem acabou de entrar; sair apaga.
+  assertEquals("segredo",m.cofreLer());m.cofreGravar("");assertEquals("",m.cofreLer());
+ }
+ static android.webkit.WebResourceRequest pede(String u,boolean topo){return new android.webkit.WebResourceRequest(){
+  public Uri getUrl(){return Uri.parse(u);}public boolean isForMainFrame(){return topo;}public boolean isRedirect(){return false;}public boolean hasGesture(){return true;}
+  public String getMethod(){return "GET";}public java.util.Map<String,String> getRequestHeaders(){return new java.util.HashMap<>();}};}
+ @Test public void recarregarAPaginaDoJogo(){
+  // Barrar a recarga da própria página deixava a escolha do reino sem efeito, sem erro nenhum.
+  Main m=Robolectric.buildActivity(Main.class).create().get();String jogo="https://game.invalid/index.html";
+  android.webkit.WebViewClient c=Shadows.shadowOf(m.w).getWebViewClient();
+  assertFalse("recarregar segue",c.shouldOverrideUrlLoading(m.w,pede(jogo,true)));
+  for(String u:new String[]{"https://mal.example/","https://game.invalid/outra.html",jogo+"?x=1","http://game.invalid/index.html","intent://x","file:///data/x"})assertTrue(u,c.shouldOverrideUrlLoading(m.w,pede(u,true)));
+  assertTrue("quadro interno",c.shouldOverrideUrlLoading(m.w,pede(jogo,false)));
+  m.w.loadUrl("about:blank");m.reabrir();Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+  assertEquals(jogo,Shadows.shadowOf(m.w).getLastLoadedUrl());
+ }
+ @Test public void atividadeRecriadaNaoDeixaPaginaViva(){
+  ActivityController<Main> c=Robolectric.buildActivity(Main.class).create().start().resume();android.webkit.WebView w=c.get().w;
+  c.pause().stop().destroy();assertTrue(Shadows.shadowOf(w).wasDestroyCalled());assertNull(c.get().w);
  }
 }

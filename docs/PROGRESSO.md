@@ -1,5 +1,14 @@
 # Progresso do plano mestre
 
+## 0.76.2 · Multiplayer estável · 28/12/2026 · versionCode 81
+
+- **Escolha do reino sem efeito, causa corrigida.** A casca Android barrava toda navegação da página, e o WebView trata `location.reload()` como navegação: a recarga era cancelada sem erro. O mesmo valia para trocar de campanha, sair da conta e tentar de novo. Só recomeçar o processo resolvia, por isso limpar os dados "funcionava". Agora a casca libera a própria página, o jogo pede a reabertura ao aplicativo e um vigia de 12 s avisa se nada acontecer.
+- **Entrada:** uma tela só, com as etapas (conectando, autenticando, despertando, carregando, sincronizando, reconectando, erro de conexão), resposta no primeiro toque, sem toque duplo e com saída quando demora.
+- **Dados antigos:** sessão pela metade, reino ou câmera estragados e endereço que mudou são consertados sozinhos. A campanha do aparelho não é tocada.
+- **Android:** motor da página encerrado pelo sistema não derruba mais o aplicativo; Keystore com falha não expulsa quem acabou de entrar, e a sessão nunca vai para texto aberto.
+- **Rede:** com a conexão viva, o aparelho para de perguntar pelo chat a cada 4 s. Aparelho parado passou de 18 para 5 pedidos em 45 s. Em segundo plano, solta a conexão depois de 1 minuto.
+- [Testes e limites](TESTES_0.76.2.md)
+
 ## 0.76.1 · Servidor no Render Free · 28/12/2026 · versionCode 80
 
 - Porta, endereço e HTTPS da hospedagem gerenciada; `BANCO_URL` colada como o Supabase mostra, com a senha à parte e o usuário limitado.

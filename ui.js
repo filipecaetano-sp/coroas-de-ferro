@@ -240,7 +240,8 @@ async function sendCommand(type, payload) {
   return r
 }
 async function cmd(type, payload = {}) {
-  if (sending || (window.testServer && !gateway.ready)) return
+  if (sending) return
+  if (window.testServer && !gateway.ready) { toast('Reconectando ao reino. A ordem não foi enviada.'); return }
   // Ataque conjunto também encerra a proteção: a regra exige a confirmação e a pergunta diz o que se perde.
   if ((type==='rallyStart'&&!same(payload.p,capital)&&!chefeEm(s,payload.p)||type==='rallyJoin'&&!(r=>r?.capital||r?.alvo)(rallyOf(town(s,payload.p)||{jobs:[]}))) && !payload.confirm && protecaoPerdas(s).length) {
     if(!await protecaoConfirmar('Participar de um ataque conjunto'))return false
@@ -317,7 +318,7 @@ function center(p) {
   saveCam()
 }
 function saveCam() {
-  localStorage.parcelCamera = JSON.stringify(cams)
+  localStorage[camChave] = JSON.stringify(cams)
   localStorage.parcelCameraRevision=String(mapRevision)
   localStorage.cityCamera=String(CITY_CAMERA)
 }
@@ -797,7 +798,7 @@ function detail(i) {
 function swapCampaign() {
   localStorage.classic = localStorage.classic === '1' ? '0' : '1'
   localStorage.removeItem('parcelCamera')
-  location.reload()
+  jogoReabrir()
 }
 // Interruptor dos Ajustes: rótulo, explicação curta e estado; o leitor de tela anuncia ligado ou desligado.
 const chave=(rotulo,nota,ligado,acao)=>'<button type="button" class="chave" role="switch" aria-checked="'+!!ligado+'" onclick="'+esc(acao)+'"><span>'+rotulo+(nota?'<small>'+nota+'</small>':'')+'</span><i></i></button>'
@@ -871,7 +872,7 @@ async function restore(data) {
     await target.run(null,data)
     localStorage.classic=classic?'1':'0'
     localStorage.removeItem('parcelCamera')
-    location.reload()
+    jogoReabrir()
   }catch{toast('Cópia inválida ou indisponível')}
 }
 $('#file').onchange=async(e)=>{
@@ -884,11 +885,11 @@ $('#file').onchange=async(e)=>{
   }catch{toast('Arquivo inválido')}
 }
 function failure() {
-  if (window.testServer) return gateway.off()
+  if (window.testServer) { gateway.off(); return toast('Sem resposta do reino. Se a ordem chegou, ela aparece assim que a conexão voltar.') }
   show(() => [
     'Falha ao salvar',
     '<p>O armazenamento não respondeu ou os dados estão inválidos.</p>' +
-      btn('Tentar novamente', 'location.reload()') +
+      btn('Tentar novamente', 'jogoReabrir()') +
       btn('Recuperar cópia anterior', "restore('backup')") +
       btn('Importar cópia', "document.querySelector('#file').click()"),
   ])

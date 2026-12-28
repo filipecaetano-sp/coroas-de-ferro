@@ -132,7 +132,7 @@ function socialRedesenhar(){chat.assinatura='';chatDesenhar();avatarMudou();if(p
 
 // ---------- estado e montagem da tela ----------
 const CHAT_ABAS=[['global','Global'],['local','Local'],['alianca','Aliança'],['privado','Privado']]
-const chat={aberto:false,aba:'global',par:null,canais:{},resumo:null,resposta:null,cartao:null,menu:null,anexando:false,pendente:null,iniciado:false,assinatura:'',ocupado:false,denovo:false,
+const chat={aberto:false,aba:'global',par:null,canais:{},resumo:null,resposta:null,cartao:null,menu:null,anexando:false,pendente:null,iniciado:false,assinatura:'',ocupado:false,denovo:false,feito:-1e9,
   recolhido:localStorage.chatRecolhido==='1'}
 const chatBarra=document.createElement('div')
 chatBarra.id='chatBarra';chatBarra.hidden=true
@@ -153,10 +153,10 @@ async function chatLer(canal){
   const e=chatEstado(canal)
   for(let voltas=0;voltas<6;voltas++){
     const r=await socialTransporte.ler(canal,e.cursor)
-    if(r.error){e.erro=r.error;if(r.error==='CANAL')Object.assign(e,{msgs:[],cursor:0,chave:''});return}
+    if(r.error){e.erro=r.error;if(r.error==='CANAL')Object.assign(e,{msgs:[],cursor:0,lido:0,chave:''});return}
     e.erro=''
     // Mudou de aliança ou de província: é outro canal com o mesmo nome. Recomeça.
-    if(e.chave&&r.chave!==e.chave){Object.assign(e,{msgs:[],cursor:0,chave:r.chave});continue}
+    if(e.chave&&r.chave!==e.chave){Object.assign(e,{msgs:[],cursor:0,lido:0,chave:r.chave});continue}
     e.chave=r.chave;e.cursor=r.cursor;e.naoPode=r.naoPode;e.silenciado=r.silenciado
     const fora=new Set(r.removidas),tem=new Set(e.msgs.map(m=>m.id))
     e.msgs=[...e.msgs,...r.msgs.filter(m=>!tem.has(m.id))].filter(m=>!fora.has(m.id)).slice(-RULES.social.chat.historico)
@@ -180,10 +180,10 @@ async function chatAtualizar(){
     if(canal){
       await chatLer(canal)
       const e=chatEstado(canal)
-      if(e.cursor&&!document.hidden)await socialTransporte.lido(canal,e.cursor)
+      if(e.cursor&&e.cursor!==e.lido&&!document.hidden&&!(await socialTransporte.lido(canal,e.cursor))?.error)e.lido=e.cursor
     }
     const r=await socialTransporte.resumo()
-    if(!r.error)chat.resumo=r
+    if(!r.error){chat.resumo=r;chat.feito=performance.now()}
   }catch{ /* sem conexão: tenta na próxima volta */ }
   finally{chat.ocupado=false}
   chatDesenhar()
@@ -416,4 +416,5 @@ gateway.assinarEventos(()=>{
   if(chatBarra.hidden===chatVisivel()){chatDesenhar();chatAtualizar()}
 })
 if(socialTransporte.modo==='servidor')gateway.aoSocial=chatAgendar
-setInterval(()=>{if(!document.hidden&&!window.introAtiva)chatAtualizar()},socialTransporte.modo==='servidor'?4000:6000)
+// Com a conexão viva o servidor avisa cada novidade: perguntar de tempo em tempo é só garantia. Sem ela, volta a perguntar sempre.
+setInterval(()=>{if(!document.hidden&&!window.introAtiva&&!(gateway.avisado?.()&&performance.now()-chat.feito<60000))chatAtualizar()},socialTransporte.modo==='servidor'?4000:6000)

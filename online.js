@@ -5,30 +5,41 @@ const ONLINE=Object.freeze({
   supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
   chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
   retornoApp:'coroasdeferro://auth/callback',
-  versao:80,
+  versao:81,
   ...(typeof window!=='undefined'&&window.coroasOnline||{}),
 })
 const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null
 // Onde a sessão fica: no Android, cifrada com chave do Keystore; no navegador, no armazenamento do próprio endereço.
 const onlineCofre={
-  ler(){try{const p=onlinePonte();return JSON.parse((p?p.cofreLer():localStorage.coroasSessao)||'{}')||{}}catch{return {}}},
+  // Conteúdo estragado vale como cofre vazio: a pessoa entra de novo e nada mais se perde.
+  ler(){try{const p=onlinePonte(),d=JSON.parse((p?p.cofreLer():localStorage.coroasSessao)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch{return {}}},
   gravar(d){const t=JSON.stringify(d),p=onlinePonte();try{if(p)p.cofreGravar(t);else localStorage.coroasSessao=t}catch{}},
 }
 const onlineModo={ler:()=>{try{return localStorage.coroasModo||''}catch{return ''}},gravar:m=>{try{localStorage.coroasModo=m}catch{}}}
+// Recomeça o jogo. No aplicativo quem recarrega é a casca: a recarga pedida só pela página pode ser cancelada em silêncio pelo WebView.
+function jogoReabrir(){const p=typeof window!=='undefined'&&window.Android;if(p&&typeof p.reabrir==='function')p.reabrir();else location.reload()}
+// AbortSignal.timeout só existe em motores de 2022 em diante; sem ele, todo pedido falharia como se não houvesse rede.
+function onlinePrazo(ms,corte){const c=new AbortController(),fim=()=>c.abort();setTimeout(fim,ms)?.unref?.();if(corte){if(corte.aborted)fim();else corte.addEventListener('abort',fim,{once:true})}return c.signal}
 const onlineErro=(codigo,extra={})=>Object.assign(Error(codigo),{codigo,...extra})
 const onlineB64=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
 
 // ---------- identidade ----------
 // `buscar` e `cofre` são trocáveis: online-test.cjs exercita tudo isto sem navegador.
+// Sessão gravada pela metade ou por outra versão não serve: sem os dois tokens e a conta, cada pedido falharia sem explicação.
+const onlineSessaoInteira=(x,agora)=>{
+  if(!x||typeof x!=='object'||![x.conta,x.acesso,x.renova].every(v=>typeof v==='string'&&v))return null
+  // Validade ausente ou absurda (relógio do aparelho mudou): renova já, em vez de confiar nela.
+  return Number.isFinite(x.vence)&&x.vence-agora<=90000000?x:{...x,vence:0}
+}
 function criarSessao({buscar=(...a)=>fetch(...a),cofre=onlineCofre,config=ONLINE,agora=()=>Date.now()}={}){
-  const base=config.supabase+'/auth/v1',mudou=new Set()
-  let atual=cofre.ler().sessao||null,renovando=null
+  const base=config.supabase+'/auth/v1',mudou=new Set(),inteira=x=>onlineSessaoInteira(x,agora())
+  let atual=inteira(cofre.ler().sessao),renovando=null
   const guarda=s=>{atual=s;const d=cofre.ler();if(s)d.sessao=s;else delete d.sessao;cofre.gravar(d);mudou.forEach(f=>f(s))}
   async function pede(rota,{corpo,metodo,token,volta}={}){
     let r,d
     try{
       r=await buscar(base+rota+(volta?(rota.includes('?')?'&':'?')+'redirect_to='+encodeURIComponent(volta):''),{
-        method:metodo||(corpo?'POST':'GET'),signal:AbortSignal.timeout(12000),credentials:'omit',
+        method:metodo||(corpo?'POST':'GET'),signal:onlinePrazo(12000),credentials:'omit',
         headers:{apikey:config.chave,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
         body:corpo&&JSON.stringify(corpo)})
       d=await r.json().catch(()=>({}))
@@ -48,7 +59,7 @@ function criarSessao({buscar=(...a)=>fetch(...a),cofre=onlineCofre,config=ONLINE
     return renovando??=(async()=>{
       const troca=async()=>{
         // Outra aba pode ter renovado enquanto esta esperava.
-        const noCofre=cofre.ler().sessao
+        const noCofre=inteira(cofre.ler().sessao)
         if(noCofre&&noCofre.conta===atual?.conta&&noCofre.renova!==atual.renova&&noCofre.vence-agora()>90000){atual=noCofre;return atual}
         try{return recebe(await pede('/token?grant_type=refresh_token',{corpo:{refresh_token:atual.renova}}))}
         catch(e){if(e.status>=400&&e.status<500&&e.status!==429&&e.status!==408){guarda(null);throw onlineErro('SEM_SESSAO')}throw e}
@@ -100,7 +111,7 @@ function criarSessao({buscar=(...a)=>fetch(...a),cofre=onlineCofre,config=ONLINE
     esquecer(){guarda(null)},
     // Lista pública de reinos: diz em que endereço o servidor atende, sem publicar versão nova do aplicativo.
     async reinos(){
-      let r;try{r=await buscar(config.supabase+'/rest/v1/reinos_publicos?select=id,nome,url,estado,ambiente,versao_minima&order=id',{headers:{apikey:config.chave},signal:AbortSignal.timeout(12000),credentials:'omit'})}catch{throw onlineErro('SEM_REDE')}
+      let r;try{r=await buscar(config.supabase+'/rest/v1/reinos_publicos?select=id,nome,url,estado,ambiente,versao_minima&order=id',{headers:{apikey:config.chave},signal:onlinePrazo(12000),credentials:'omit'})}catch{throw onlineErro('SEM_REDE')}
       if(!r.ok)throw onlineErro(r.status===404||r.status===401?'SEM_REINO':'SEM_REDE')
       return (await r.json()).filter(x=>onlineEndereco(x.url)&&/^[a-z0-9-]{3,40}$/.test(x.id)).map(x=>({id:x.id,nome:String(x.nome).slice(0,40),url:x.url,estado:x.estado,teste:x.ambiente!=='oficial',versao:Number(x.versao_minima)||0}))
     },
@@ -122,7 +133,7 @@ function onlineAplica(base,d){
 }
 
 // ---------- ligação com o reino ----------
-const ONLINE_RITMO=Object.freeze({ligado:20000,desligado:5000,toque:300,falhasAteCobrir:3,ordemVelhaMs:120000})
+const ONLINE_RITMO=Object.freeze({ligado:45000,desligado:5000,toque:300,falhasAteCobrir:3,ordemVelhaMs:120000,lentoMs:4000,despertarMs:150000,reconectarMs:60000,escondidoMs:60000})
 class OnlineGateway{
   online=true
   conta=true
@@ -131,7 +142,7 @@ class OnlineGateway{
   papeis=[]
   pagamentos={ambiente:'',ligado:false}
   constructor(sessao,reino,buscar=(...a)=>fetch(...a)){
-    Object.assign(this,{sessao,reino,buscar,listeners:new Set(),base:null,vista:0,seq:-1,sujo:true,dentro:false,falhas:0,sincEm:0,cedo:0,pending:false,ws:null,wsEspera:1000,wsEm:0})
+    Object.assign(this,{sessao,reino,buscar,listeners:new Set(),base:null,vista:0,seq:-1,sujo:true,dentro:false,falhas:0,sincEm:0,cedo:0,desde:performance.now(),parado:false,pending:false,ws:null,wsEspera:1000,wsEm:0})
     sessao.aoMudar(s=>{if(s&&this.ws?.readyState===1)this.ws.send(s.acesso)})
   }
   adminAllowed(){return this.papeis.length>0}
@@ -144,7 +155,7 @@ class OnlineGateway{
     const token=await this.sessao.token()
     let r
     try{
-      r=await this.buscar(this.reino.url+rota,{method:metodo||(corpo!==undefined||cru?'POST':'GET'),body:cru||(corpo!==undefined?JSON.stringify(corpo):undefined),signal:AbortSignal.timeout(espera),credentials:'omit',
+      r=await this.buscar(this.reino.url+rota,{method:metodo||(corpo!==undefined||cru?'POST':'GET'),body:cru||(corpo!==undefined?JSON.stringify(corpo):undefined),signal:onlinePrazo(espera,this.corte?.signal),credentials:'omit',
         headers:{Authorization:'Bearer '+token,'X-Versao':String(ONLINE.versao),'X-Vista':String(this.vista),...(this.regiao()?{'X-Regiao':this.regiao()}:{}),...(cru?{'Content-Type':tipo}:corpo!==undefined?{'Content-Type':'application/json'}:{})}})
     }catch{throw onlineErro('SEM_REDE')}
     // Token recusado antes da hora (relógio do aparelho mudou, chave trocada): renova uma vez e repete.
@@ -173,7 +184,7 @@ class OnlineGateway{
     const s=onlineAplica(this.base,d)
     this.base=s;this.vista=d.vista;this.seq=d.seq;this.papeis=d.papeis||[];this.pagamentos=d.pagamentos
     this.recebidoEm=performance.now();this.sincEm=performance.now();this.falhas=0
-    if(!this.ready){this.ready=true;this.aoSituacao?.('ligado')}
+    if(!this.ready||this.instavel){this.ready=true;this.instavel=false;this.aoSituacao?.('ligado')}
     this.mostrar(s)
   }
   mostrar(s){this.listeners.forEach(f=>{try{f(s)}catch(e){console.error('Erro de interface',e)}})}
@@ -187,37 +198,72 @@ class OnlineGateway{
     return agora-this.sincEm>900&&this.base.jobs.some(j=>j.end<=t&&j.end>this.base.t)
   }
   async obterEstado(){
-    if(this.pending)return this.base
+    if(this.pending||this.parado)return this.base
     if(performance.now()<this.cedo)return this.base&&this.ready?this.passar():null
     if(!this.precisa())return this.passar()
     this.buscando??=this.sincronizar().finally(()=>{this.buscando=null})
     await this.buscando
     return this.base
   }
+  // Etapas da ligação, para a tela dizer o que está acontecendo. Com a cidade já aberta, tudo isso é uma reconexão só.
+  #fase(codigo){if(!this.ready&&!this.parado)this.aoSituacao?.(this.base?'RECONECTANDO':codigo)}
   async sincronizar(){
+    this.corte=new AbortController()
     try{
-      if(!this.dentro){this.#exige(await this.#pede('/entrar',{corpo:{},espera:30000}));this.dentro=true;await this.#retomar()}
+      if(!this.dentro){
+        this.#fase('AUTENTICANDO');await this.sessao.token();this.#fase('CONECTANDO')
+        // Servidor gratuito suspenso segura o primeiro pedido até acordar: poucos segundos sem resposta já são isso.
+        const lento=setTimeout(()=>this.#fase('ACORDANDO'),ONLINE_RITMO.lentoMs)
+        try{this.#exige(await this.#pede('/entrar',{corpo:{},espera:30000}))}finally{clearTimeout(lento)}
+        this.dentro=true;this.#fase('CARREGANDO');await this.#retomar()
+      }
       this.ouvir()
       this.sujo=false;this.regiaoVista=this.regiao()
       this.apply(this.#exige(await this.#pede('/state')))
     }catch(e){
       this.sujo=true
+      if(this.parado)return
       // Conta recusada com token ainda válido: ou falta confirmar o e-mail, ou ela foi excluída em outro aparelho. O Auth responde qual.
       if(e.codigo==='CONTA')await this.sessao.renovar().catch(x=>{e=x})
+      if(e.codigo==='SEM_REDE'&&!this.base&&this.falhas%5===1)await this.#conferirEndereco()
       this.#falhou(e)
     }
   }
+  // O endereço guardado pode ter mudado. A mesma consulta separa "servidor dormindo" de "aparelho sem internet".
+  async #conferirEndereco(){
+    this.semInternet=false
+    try{
+      const r=(await this.sessao.reinos()).find(x=>x.id===this.reino.id)
+      if(r&&r.url!==this.reino.url){Object.assign(this.reino,r);onlineGuardaReino(r);this.ws?.close();this.ws=null}
+    }catch(e){this.semInternet=e.codigo==='SEM_REDE'}
+  }
   #falhou(e){
-    this.falhas++
+    if(!this.falhas++)this.desde=performance.now()
     // Hospedagem gratuita dorme sem jogadores e leva cerca de um minuto para voltar: isso não é queda.
-    const acorda=e.codigo==='ACORDANDO'||e.codigo==='SEM_REDE'&&!this.base&&this.falhas<8
+    const foi=performance.now()-this.desde,semInternet=typeof navigator!=='undefined'&&navigator.onLine===false||this.semInternet
+    const acorda=e.codigo==='ACORDANDO'||e.codigo==='SEM_REDE'&&!this.base&&!semInternet&&foi<ONLINE_RITMO.despertarMs
     this.cedo=performance.now()+(acorda?3000:Math.min(15000,600*2**Math.min(5,this.falhas)))*(.75+Math.random()/2)
     const final=['SEM_SESSAO','BANIDA','ATUALIZE','REINO_CHEIO','CONTA'].includes(e.codigo)
-    if(final||this.falhas>=ONLINE_RITMO.falhasAteCobrir||!this.base){this.ready=false;this.aoSituacao?.(final?e.codigo:acorda?'ACORDANDO':'SEM_REDE',e)}
+    if(final||this.falhas>=ONLINE_RITMO.falhasAteCobrir||!this.base){
+      this.ready=false
+      this.aoSituacao?.(final?e.codigo:acorda?'ACORDANDO':this.base&&foi<ONLINE_RITMO.reconectarMs?'RECONECTANDO':'SEM_REDE',e)
+    }else this.#instavel()
     if(final)this.cedo=Infinity
   }
-  off(){this.sujo=true;this.#falhou(onlineErro('SEM_REDE'))}
-  tentarAgora(){this.cedo=0;this.sujo=true}
+  // Primeira falha com a cidade aberta: um aviso pequeno, sem cobrir a tela.
+  #instavel(){if(!this.instavel){this.instavel=true;this.aoSituacao?.('INSTAVEL')}}
+  off(){this.sujo=true}
+  tentarAgora(){this.falhas=0;this.desde=performance.now();this.semInternet=false;this.cedo=0;this.sujo=true;if(!this.pending)this.corte?.abort()}
+  // A pessoa saiu desta ligação (campanha, saída, exclusão): nenhum aviso atrasado pode tomar a tela dela.
+  desligar(){this.parado=true;this.ready=false;clearTimeout(this.esconde);const w=this.ws;this.ws=null;w?.close()}
+  // Em segundo plano a conexão é solta: ela gastaria bateria e manteria o servidor gratuito acordado à toa. Na volta, estado novo já.
+  visivel(sim){
+    clearTimeout(this.esconde)
+    if(!sim){this.escondeuEm=Date.now();this.esconde=setTimeout(()=>{const w=this.ws;this.ws=null;w?.close()},ONLINE_RITMO.escondidoMs);return}
+    // Conexão parada há tempo pode estar morta sem ter avisado ninguém.
+    if(Date.now()-(this.escondeuEm||Date.now())>30000){const w=this.ws;this.ws=null;w?.close()}
+    this.wsEm=0;this.wsEspera=1000;this.sujo=true;if(this.cedo!==Infinity)this.cedo=0
+  }
   // ---------- ordens ----------
   #chave(){return 'coroasOrdem_'+this.reino.id+'_'+this.sessao.atual()?.conta}
   // Ordem enviada sem resposta: o identificador garante um só efeito, e o recibo diz se ela já entrou.
@@ -233,7 +279,7 @@ class OnlineGateway{
   }
   async enviarComando(ordem){
     if(!this.ready||this.pending)throw onlineErro('OFFLINE')
-    this.pending=true
+    this.pending=true;this.corte=null
     const chave=this.#chave()
     try{localStorage[chave]=JSON.stringify({em:Date.now(),ordem})}catch{}
     try{
@@ -244,6 +290,7 @@ class OnlineGateway{
           this.apply(d)
           return {r:d.r,s:this.base}
         }catch(e){
+          if(e.codigo==='SEM_REDE'||e.codigo==='ACORDANDO')this.#instavel()
           if(n>=3||!['SEM_REDE','AGUARDE','ACORDANDO'].includes(e.codigo))throw e
           await new Promise(r=>setTimeout(r,e.codigo==='AGUARDE'?2100:500*2**n))
         }
@@ -252,6 +299,7 @@ class OnlineGateway{
     finally{this.pending=false}
   }
   // ---------- avisos ----------
+  avisado(){return !!this.ws?.ouviu&&this.ws.readyState===1}
   ouvir(){
     if(this.ws&&this.ws.readyState<=1||performance.now()<this.wsEm)return
     let ws;try{ws=this.ws=new WebSocket(this.reino.url.replace(/^http/,'ws')+'/events')}catch{return}
@@ -259,6 +307,8 @@ class OnlineGateway{
     ws.onmessage=e=>{
       let d;try{d=JSON.parse(e.data)}catch{return}
       this.wsEspera=1000
+      // Primeira resposta desta conexão: o que o chat recebeu enquanto ela esteve caída não foi avisado.
+      if(!ws.ouviu){ws.ouviu=true;this.aoSocial?.()}
       if(d.social)this.aoSocial?.()
       else if(d.seq>this.seq){this.sujo=true;clearTimeout(this.toque);this.toque=setTimeout(()=>{if(!document.hidden&&!this.pending&&this.ready)this.obterEstado()},ONLINE_RITMO.toque)}
     }
@@ -271,20 +321,22 @@ class OnlineGateway{
   }
   // ---------- conta ----------
   async sair(){
+    this.corte=null
     await this.#pede('/conta/sair',{corpo:{}}).catch(()=>{})
-    this.ws?.close();delete localStorage[this.#chave()]
+    delete localStorage[this.#chave()];this.desligar()
     await this.sessao.sair()
   }
   async excluir(confirmacao){
     const {status,d}=await this.#pede('/conta/excluir',{corpo:{confirmacao},espera:30000})
     if(status!==200)throw onlineErro(d.error||'SEM_REDE')
-    this.ws?.close();delete localStorage[this.#chave()];this.sessao.esquecer()
+    delete localStorage[this.#chave()];this.desligar();this.sessao.esquecer()
   }
 }
 
 // ---------- partida ----------
 // Decidido antes de a tela montar: quem já escolheu o reino online e tem sessão entra direto por ele.
 const onlineSessao=typeof window==='undefined'?null:criarSessao()
+const onlineGuardaReino=r=>{try{localStorage.coroasReino=JSON.stringify({id:r.id,nome:r.nome,url:r.url,teste:r.teste})}catch{}}
 const onlineReino=()=>{try{const r=JSON.parse(localStorage.coroasReino||'null');return r&&onlineEndereco(r.url)?r:null}catch{return null}}
 // A entrada existe no aplicativo e em endereço https. No arquivo aberto do disco e no laboratório local, só quando pedida.
 const onlineDisponivel=typeof window!=='undefined'&&!window.testServer&&(!!onlinePonte()||location.protocol==='https:'||new URLSearchParams(location.search).has('entrada'))

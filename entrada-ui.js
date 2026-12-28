@@ -14,6 +14,7 @@ const entradaErros={
   bad_code_verifier:'Este pedido foi feito em outro aparelho. Comece de novo neste.',retorno:'O endereço de retorno não é válido. Comece de novo.',ENTRE_DE_NOVO:'Por segurança, saia, entre de novo e repita a exclusão em até dez minutos.',
 }
 const entradaErro=e=>entradaErros[e?.codigo]||'Não foi possível concluir. Tente novamente.'
+const entradaCampanhaBotao='<button type="button" class="en-ferro" data-en="campanha"><b>Campanha neste aparelho</b><small>Progresso separado, sem internet.</small></button>'
 const entradaG='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6c4.5-4.2 7.2-10.3 7.2-17.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.1.8-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>'
 let entrada=null
 // Enquanto a pessoa escolhe por onde entrar, a partida não abre.
@@ -31,9 +32,9 @@ function entradaAbrir(tela,aviso=''){
   tela()
   if(aviso)entradaAviso(aviso)
 }
-function entradaFechar(){entrada?.el.remove();entrada=null}
+function entradaFechar(){clearTimeout(entrada?.demora);entrada?.el.remove();entrada=null}
 function entradaTela(titulo,html,envia=null){
-  entrada.envia=envia
+  entrada.envia=envia;entrada.situacao='';clearTimeout(entrada.demora);entrada.el.classList.remove('demora')
   entrada.el.querySelector('.en-quadro').innerHTML='<h1 tabindex="-1">'+esc(titulo)+'</h1><p class="en-aviso" role="alert" hidden></p>'+html
   entrada.el.querySelector('h1').focus({preventScroll:true})
 }
@@ -98,7 +99,7 @@ function entradaNovaSenha(){
     await onlineSessao.novaSenha(String(d.get('senha')));await entradaReinos()
   })
 }
-// Com um reino aberto só, a pessoa entra direto.
+// Com um reino aberto só, a pessoa entra direto. Quem só renovou a sessão volta ao reino em que estava, sem escolher de novo.
 async function entradaReinos(){
   entradaTela('Procurando o reino','<p>Consultando os registros da coroa.</p>')
   let lista
@@ -108,14 +109,22 @@ async function entradaReinos(){
     return entradaAviso(entradaErro(e))
   }
   entrada.reinos=lista
+  const antes=onlineModo.ler()==='online'&&onlineReino(),meu=antes&&lista.find(r=>r.id===antes.id&&r.estado==='aberto')
+  if(meu)return entradaIr(meu)
   if(lista.length===1&&lista[0].estado==='aberto'&&!lista[0].teste)return entradaIr(lista[0])
   entradaTela('Escolha o reino',lista.map((r,i)=>'<button type="button" class="en-ferro" data-en="ir" data-i="'+i+'" '+(r.estado==='aberto'?'':'disabled')+'><b>'+esc(r.nome)+'</b><small>'+(r.estado!=='aberto'?'Fechado no momento':r.teste?'Reino de ensaio: o progresso pode ser apagado':'Temporada oficial')+'</small></button>').join('')+
-    '<button type="button" class="en-ferro" data-en="campanha"><b>Campanha neste aparelho</b><small>Progresso separado, sem internet.</small></button><button type="button" class="en-fio" data-en="sair">Sair da conta</button>')
+    entradaCampanhaBotao+'<button type="button" class="en-fio" data-en="sair">Sair da conta</button>')
 }
 function entradaIr(r){
   if(r.versao>ONLINE.versao)return entradaAviso(entradaErros.ATUALIZE)
-  try{localStorage.coroasReino=JSON.stringify({id:r.id,nome:r.nome,url:r.url,teste:r.teste})}catch{}
-  onlineModo.gravar('online');location.reload()
+  onlineGuardaReino(r);onlineModo.gravar('online')
+  if(onlineModo.ler()!=='online'||onlineReino()?.id!==r.id)return entradaAviso('O aparelho não deixou guardar a escolha. Libere espaço e tente de novo.')
+  entradaFase('CONECTANDO');entradaReabrir()
+}
+// A tela só some quando o jogo recomeça. Se isso não acontecer, a pessoa é avisada em vez de ficar olhando um botão morto.
+function entradaReabrir(){
+  jogoReabrir();clearTimeout(entradaReabrir.vigia)
+  entradaReabrir.vigia=setTimeout(()=>entradaAbrir(()=>entradaTela('O jogo não recomeçou','<p>Sua conta e sua campanha estão guardadas. Tente de novo; se continuar, feche o aplicativo por completo e abra outra vez.</p><button type="button" class="en-ouro" data-en="recarregar">Tentar de novo</button>')),12000)
 }
 // Vai ao Google pelo navegador do sistema. A volta chega em entradaRetorno().
 async function entradaGoogle(){
@@ -127,22 +136,24 @@ async function entradaGoogle(){
 const entradaAcoes={
   inicio:entradaInicio,email:entradaPorEmail,criar:entradaCriar,esqueci:entradaEsqueci,google:()=>entradaFazer(entradaGoogle),reinos:()=>entradaFazer(entradaReinos),
   ir:b=>entradaIr(entrada.reinos[+b.dataset.i]),
-  sair:()=>entradaFazer(async()=>{await onlineSessao.sair();entradaInicio()}),
+  sair:()=>entradaFazer(async()=>{if(gateway.online)gateway.desligar();onlineModo.gravar('');await onlineSessao.sair();entradaInicio()}),
   reenviar:()=>entradaFazer(async()=>{
     const falta=60-Math.floor((Date.now()-entrada.enviadoEm)/1000)
     if(falta>0)return entradaAviso('Espere '+falta+' segundos para pedir outro código.')
     await (entrada.codigo==='signup'?onlineSessao.reenviar:onlineSessao.recuperar)(entrada.email);entrada.enviadoEm=Date.now();entradaAviso('Código enviado.',true)
   }),
-  campanha(){onlineModo.gravar('campanha');if(onlineAtivo)return location.reload();entradaFechar();entradaSolta()},
-  tentar(){gateway.tentarAgora();entradaFechar()},
-  recarregar:()=>location.reload(),
+  campanha(){onlineModo.gravar('campanha');if(onlineAtivo){gateway.desligar();entradaAbrir(()=>entradaTela('Abrindo a campanha','<p>Sua cidade continua no reino.</p>'));return entradaReabrir()}entradaFechar();entradaSolta()},
+  tentar(){entradaFase(gateway.base?'RECONECTANDO':'CONECTANDO');gateway.tentarAgora()},
+  recarregar:()=>entradaReabrir(),
 }
 // O Android avisa que o navegador voltou; o endereço fica com ele até ser pedido, uma única vez.
 async function entradaRetorno(){
   const p=onlinePonte(),endereco=p?p.retornoEntrada():/[?&#](code|error|error_code)=/.test(location.search+location.hash)?location.href:''
   if(!endereco)return false
   if(!p)history.replaceState(null,'',location.pathname+(new URLSearchParams(location.search).has('entrada')?'?entrada':''))
-  entradaAbrir(()=>entradaTela('Abrindo os portões','<p>Conferindo sua conta.</p>'))
+  // O endereço vale uma vez só: se outra ação ainda corre, espera por ela em vez de perdê-lo.
+  for(let n=0;n<200&&entrada?.ocupada;n++)await new Promise(r=>setTimeout(r,100))
+  entradaAbrir(()=>entradaTela('Autenticando a conta','<p>Conferindo sua identidade.</p>'))
   await entradaFazer(async()=>{
     let tipo
     try{tipo=await onlineSessao.retorno(endereco)}catch(e){onlineSessao.atual()?await entradaReinos():entradaInicio();throw e}
@@ -151,17 +162,57 @@ async function entradaRetorno(){
   return true
 }
 
-// ---------- conexão durante o jogo ----------
+// ---------- ligação com o reino ----------
+// Uma tela só para todas as etapas: muda o texto e a marca, sem piscar. Depois de alguns segundos oferece saída.
+const entradaFases={
+  CONECTANDO:['Conectando ao reino','Procurando o caminho até a sua cidade.'],AUTENTICANDO:['Autenticando a conta','Conferindo sua identidade.'],
+  ACORDANDO:['Despertando o servidor','Sem jogadores, o reino descansa. Ele volta em cerca de um minuto, com obras e marchas em dia. O jogo entra sozinho.'],
+  CARREGANDO:['Carregando a cidade','Trazendo muralhas, tropas e armazéns.'],SINCRONIZANDO:['Sincronizando o progresso','Quase lá.'],
+  RECONECTANDO:['Reconectando','A conexão caiu. Sua cidade continua no servidor e o jogo tenta de novo sozinho.'],
+  SEM_REDE:['Erro de conexão','Não houve resposta. Confira a internet. Sua cidade continua no servidor e o jogo segue tentando.'],
+}
+const ENTRADA_PASSOS=['CONECTANDO','AUTENTICANDO','ACORDANDO','CARREGANDO','SINCRONIZANDO']
+function entradaFase(codigo){
+  if(entrada?.situacao===codigo)return
+  const [titulo,texto]=entradaFases[codigo],erro=codigo==='SEM_REDE',n=ENTRADA_PASSOS.indexOf(codigo)
+  if(!entradaFases[entrada?.situacao])entradaAbrir(()=>{
+    entradaTela(titulo,'<p class="en-fase" role="status"></p><ol class="en-passos" aria-hidden="true">'+ENTRADA_PASSOS.map(()=>'<li></li>').join('')+'</ol><div class="en-saidas"><button type="button" class="en-ouro" data-en="tentar">Tentar novamente</button>'+entradaCampanhaBotao+'<button type="button" class="en-fio" data-en="sair">Sair da conta</button></div>')
+    entrada.demora=setTimeout(()=>entrada?.el.classList.add('demora'),8000)
+  })
+  entrada.situacao=codigo;entrada.el.querySelector('h1').textContent=titulo;entrada.el.querySelector('.en-fase').textContent=texto
+  const passos=entrada.el.querySelector('.en-passos');passos.hidden=n<0&&!(codigo==='RECONECTANDO');passos.classList.toggle('volta',n<0)
+  passos.querySelectorAll('li').forEach((li,i)=>{li.className=i<n?'feito':i===n?'agora':''})
+  if(erro)entrada.el.classList.add('demora')
+}
+function entradaInstavel(sim){
+  let el=document.querySelector('#instavel')
+  if(!sim)return el?.remove()
+  if(el)return
+  el=document.createElement('div');el.id='instavel';el.setAttribute('role','status');el.textContent='Reconectando ao reino…';document.body.append(el)
+}
 function entradaSituacao(codigo,e){
-  if(codigo==='ligado')return entradaFechar()
+  // Quem está entrando de novo ou trocando a senha não perde o que digitou por um aviso de rede.
+  if(entrada&&!entrada.situacao&&codigo!=='ligado'&&!onlineSessao.atual())return
+  if(codigo==='INSTAVEL')return entradaInstavel(true)
+  entradaInstavel(false)
+  if(codigo==='ligado'){
+    if(!entrada?.situacao)return
+    // Primeira entrada neste reino: o mapa abre sobre a própria cidade.
+    if(!localStorage[camChave]&&gateway.base)cams[1]=[...project(gateway.base.base),1]
+    // A cortina só abre com a cidade desenhada por baixo.
+    entradaFase('SINCRONIZANDO');const quadro=typeof sceneFrames==='number'?sceneFrames:0,limite=performance.now()+1500
+    const abre=()=>{if(entrada?.situacao!=='SINCRONIZANDO')return;if(!document.hidden&&sceneFrames<=quadro&&performance.now()<limite)return setTimeout(abre,60);entradaFechar()}
+    return abre()
+  }
+  if(entradaFases[codigo])return entradaFase(codigo)
   if(entrada?.situacao===codigo)return
   if(codigo==='SEM_SESSAO')return entradaAbrir(()=>{entradaInicio();entrada.situacao=codigo},entradaErros.SEM_SESSAO)
   entradaAbrir(()=>{
-    entradaTela({BANIDA:'Conta suspensa',ATUALIZE:'Versão antiga',REINO_CHEIO:'Reino cheio',CONTA:'Conta por confirmar',ACORDANDO:'O reino está despertando'}[codigo]||'Sem contato com o reino',
-      (codigo==='ACORDANDO'?'<p>Sem jogadores, o reino descansa. Ele volta em cerca de um minuto, com obras e marchas em dia. O jogo entra sozinho.</p>':codigo==='SEM_REDE'?'<p>Sua cidade continua no servidor. O jogo tenta de novo sozinho.</p>':codigo==='BANIDA'&&e?.ate?'<p>Até '+esc(new Date(e.ate).toLocaleString('pt-BR'))+'.</p>':'')+
-      '<button type="button" class="en-ouro" data-en="recarregar">Tentar agora</button><button type="button" class="en-ferro" data-en="campanha"><b>Campanha neste aparelho</b><small>Progresso separado, sem internet.</small></button><button type="button" class="en-fio" data-en="sair">Sair da conta</button>')
+    entradaTela({BANIDA:'Conta suspensa',ATUALIZE:'Versão antiga',REINO_CHEIO:'Reino cheio',CONTA:'Conta por confirmar'}[codigo]||'Erro de conexão',
+      (codigo==='BANIDA'&&e?.ate?'<p>Até '+esc(new Date(e.ate).toLocaleString('pt-BR'))+'.</p>':'')+
+      '<button type="button" class="en-ouro" data-en="tentar">Tentar novamente</button>'+entradaCampanhaBotao+'<button type="button" class="en-fio" data-en="sair">Sair da conta</button>')
     entrada.situacao=codigo
-  },codigo==='SEM_REDE'||codigo==='ACORDANDO'?'':entradaErros[codigo])
+  },entradaErros[codigo])
 }
 
 // ---------- conta, nos Ajustes ----------
@@ -174,7 +225,8 @@ function contaAjustes(){
 async function contaCampanha(){if(await perguntar({titulo:'Abrir a campanha deste aparelho?',texto:'Sua cidade continua no reino e sua conta segue conectada.',ok:'Abrir'}))entradaAcoes.campanha()}
 async function contaSair(){
   if(!await perguntar({titulo:'Sair da conta?',texto:'Sua cidade continua no reino. Entre de novo para voltar a ela, neste ou em outro aparelho.',ok:'Sair'}))return
-  await gateway.sair();onlineModo.gravar('');location.reload()
+  onlineModo.gravar('');entradaAbrir(()=>entradaTela('Saindo da conta','<p>Fechando a sessão neste aparelho.</p>'))
+  await gateway.sair();entradaReabrir()
 }
 function contaExcluir(){
   show(()=>['Excluir a conta','<p><b>Não há como desfazer.</b> Sua cidade, tropas, itens, mensagens, foto e identidade de acesso são apagados do servidor. A campanha deste aparelho não é tocada.</p>'+
@@ -184,7 +236,7 @@ async function contaExcluirJa(botao){
   const palavra=document.querySelector('#contaPalavra').value.trim().toUpperCase()
   if(palavra!=='EXCLUIR')return toast('Escreva EXCLUIR para confirmar.')
   botao.disabled=true
-  try{await gateway.excluir(palavra);onlineModo.gravar('');location.reload()}
+  try{await gateway.excluir(palavra);onlineModo.gravar('');entradaReabrir()}
   catch(e){botao.disabled=false;toast(entradaErro(e))}
 }
 
@@ -192,7 +244,11 @@ async function contaExcluirJa(botao){
 entradaPronta.then(poll)
 if(!onlineDisponivel)entradaSolta()
 else{
-  if(gateway.online)gateway.aoSituacao=entradaSituacao
+  if(gateway.online){
+    gateway.aoSituacao=entradaSituacao;entradaFase('CONECTANDO')
+    document.addEventListener('visibilitychange',()=>gateway.visivel(!document.hidden))
+    addEventListener('online',()=>gateway.ready||gateway.tentarAgora())
+  }
   // Um retorno do navegador tem prioridade; sem ele, quem já escolheu entra direto no que escolheu.
   entradaRetorno().then(veio=>{
     if(veio)return

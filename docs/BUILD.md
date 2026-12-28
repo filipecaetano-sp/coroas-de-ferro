@@ -1,9 +1,17 @@
 # Build, assinatura e versão
 
+## 0.76.2 · Android 81
+
+- HTML autônomo em `out/Coroas-de-Ferro.html`, 62.723.053 bytes, SHA-256 `990dbb2a7830594c546b9f904cef1c9e858b6b7bd16bc977f2acb3ae3882d4ce`.
+- Motor `8e692ba33b9c9d9ca10cca19277721a333a327f8618edd0cb62fea729cdc30e0`, igual ao da 0.76.1. **Casca nativa nova** (`Main.java`, manifesto e `wrapper.zip`): parte da correção está nela, então é preciso o APK novo. **É esta que deve ser assinada**, com o comando abaixo, e instalada por cima, sem limpar dados nem desinstalar.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File build-win.ps1 -BuildApk -SkipBuild
+```
+
 ## 0.76.1 · Android 80
 
 - HTML autônomo em `out/Coroas-de-Ferro.html`, 62.712.504 bytes, SHA-256 `dfdf4b0ea1232d3683645b14611f8aae43e2f74aa86635b17b14f55150baedeb`.
-- Motor `8e692ba33b9c9d9ca10cca19277721a333a327f8618edd0cb62fea729cdc30e0`, igual ao da 0.76.0. Casca nativa igual; só a versão muda ao empacotar. **É esta que deve ser assinada**, com o mesmo comando da 0.76.0.
+- Motor `8e692ba33b9c9d9ca10cca19277721a333a327f8618edd0cb62fea729cdc30e0`, igual ao da 0.76.0. Casca nativa igual; só a versão muda ao empacotar.
 
 ## 0.76.0 · Android 79
 

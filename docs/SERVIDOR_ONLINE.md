@@ -71,7 +71,7 @@ Deu certo quando o registro (**Logs**) mostra `"evento":"atendendo"` e o endere�
 | `banco_sem_resposta` | o servidor insiste sozinho; veja se o projeto do Supabase está pausado |
 
 #### Como o plano gratuito se comporta
-- **Dorme** depois de cerca de 15 minutos sem ninguém jogando e leva perto de um minuto para voltar. O jogo mostra "O reino está despertando" e entra sozinho. Nada se perde: toda ordem aceita já está no banco.
+- **Dorme** depois de cerca de 15 minutos sem ninguém jogando e leva perto de um minuto para voltar. O jogo mostra "Despertando o servidor" e entra sozinho. Nada se perde: toda ordem aceita já está no banco.
 - **Ao voltar**, põe o mundo em dia: obras, marchas, ataques e rivais acontecem com a hora certa. Medido com 0,1 CPU, 30 cidades: um dia parado leva 14 s; sete dias, 46 s; trinta, 138 s. Enquanto dorme ninguém é avisado de um ataque; o relatório aparece na volta.
 - **Memória:** o servidor usou até 136 MB dos 512, sem depender do disco, que o Render apaga.
 - **Capacidade:** o padrão aqui é 30 vagas. Ver "Capacidade medida".
@@ -205,4 +205,4 @@ Os testes precisam de um PostgreSQL local de ensaio (`TESTE_PG`), nunca o do pro
 ```bash
 bash ferramentas/testar.sh online
 ```
-`entrada-test.cjs` usa o Supabase Auth de verdade, compilado do código aberto, e só roda com `GOTRUE` e `GOTRUE_MIGRACOES` apontando para ele. O ensaio de carga é `node servidor/testes/carga.cjs`.
+`auditoria-test.cjs` exerce por uma conta os sistemas que a interface oferece e reinicia o servidor no fim. `atualizacao-test.cjs` parte de um aparelho com dados antigos. Este e `entrada-test.cjs` usam o Supabase Auth de verdade, compilado do código aberto, e só rodam com `GOTRUE` e `GOTRUE_MIGRACOES` apontando para ele. O ensaio de carga é `node servidor/testes/carga.cjs`.

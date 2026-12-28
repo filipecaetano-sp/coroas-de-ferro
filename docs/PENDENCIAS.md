@@ -1,18 +1,18 @@
-# Problemas conhecidos e pendências (0.76.1)
+# Problemas conhecidos e pendências (0.76.2)
 
 ## 0.76.0 · Reino online
 
 **Depende do dono do projeto** (passo a passo em [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md))
 1. Feito em 28/12/2026: tabelas criadas pelo SQL Editor e conferidas de fora (lista de reinos só para leitura, esquema `jogo` inacessível). Não ativar **Deploy to production** na integração com o GitHub antes de registrar essa migração como já aplicada (`supabase migration repair --status applied 20261228120000`), senão ela seria aplicada de novo e falharia.
-2. Criar o serviço no Render com os valores de [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md). A Oracle foi descartada: não aceitou o cadastro.
-3. Assinar o APK 0.76.1 no Windows com a chave oficial e instalar no POCO X6 Pro.
+2. Feito: serviço no Render publicado e login do Google concluído num aparelho com a 0.76.1.
+3. Assinar o APK 0.76.2 no Windows com a chave oficial e instalar **por cima** da 0.76.1, sem limpar dados. Conferir a escolha do reino, a troca para a campanha e a saída da conta: são os pontos que a casca antiga travava.
 4. Colar os dois modelos de e-mail e, quando houver público, configurar um SMTP. Até lá só o Google serve a quem não é da equipe do projeto. A confirmação de e-mail continua ligada.
 5. Tirar o OAuth do Google de "Testando" antes de abrir ao público: até lá só entram as contas de teste.
 
 **Nunca exercitado de verdade**
-- Aparelho real: abrir o navegador, voltar por `coroasdeferro://auth/callback`, cofre do Keystore, atualização sobre a 0.75.0. O código Java passou num Android 14 simulado; o Keystore não existe nele.
-- Login completo com o Google. O projeto real responde e redireciona corretamente; a volta foi testada com o mesmo Supabase Auth compilado aqui e um provedor de mentira.
-- O próprio Render: os limites, o sono e a troca de versão foram imitados aqui. Falta conferir lá o cabeçalho `cf-connecting-ip`, usado no limite de pedidos por jogador, e o tempo real para acordar.
+- A 0.76.2 em aparelho real. A casca passou num Android 14 simulado (sem WebView nem Keystore de verdade) e o jogo, num Chromium que imita as regras do WebView. O emulador oficial, sem aceleração nesta máquina, derruba o motor do WebView e não serviu de prova.
+- Keystore com falha e memória cheia encerrando a página: tratados, só simulados.
+- No Render publicado, falta conferir o cabeçalho `cf-connecting-ip`, usado no limite de pedidos por jogador, e o tempo real para acordar.
 - Conexão do usuário `coroas_servidor` pelo Session pooler, certificado do Let's Encrypt, máquina ARM da Oracle e systemd de verdade. O instalador rodou inteiro num Ubuntu 24.04 com um systemd de imitação.
 - Carga pela internet e por horas seguidas. Os números publicados são de uma máquina só.
 

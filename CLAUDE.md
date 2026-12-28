@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`out/Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.76.1**, versionCode **80**.
+Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.76.2**, versionCode **81**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -89,7 +89,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Servidor do reino online | `servidor/`: `principal.cjs` (rotas e WebSocket), `mundo.cjs` (relógio, fila, gravação), `identidade.cjs` (tokens do Supabase), `visao.cjs` (o que cada conta recebe), `banco.cjs`, `convivio.cjs`; `config.cjs` só lê variáveis de ambiente |
 | Banco do reino online | `supabase/migrations` (só acrescentar arquivo novo; nunca editar um já enviado), esquema `jogo` fechado ao aplicativo |
 | Entrar e sair de um reino em andamento | `ingresso.ts` (`ingressa`, `desocupa`) |
-| Conta e ligação com o reino no aparelho | `online.js` (sessão PKCE, `OnlineGateway`), `entrada-ui.js`, `entrada.css`; ponte e cofre em `android/Main.java` |
+| Conta e ligação com o reino no aparelho | `online.js` (sessão PKCE, `OnlineGateway`; recarregar só por `jogoReabrir()`, nunca `location.reload()`), `entrada-ui.js`, `entrada.css`; ponte e cofre em `android/Main.java` |
 | Hospedagem no Render Free | `infra/render-montar.sh`, `gerenciado` em `servidor/config.cjs` e `principal.cjs`; `servidor/testes/render-test.cjs` |
 | Instalação, HTTPS, vigia, cópias | `infra/`, `servidor/{conferir,copia,senha}.cjs`; guia em `docs/SERVIDOR_ONLINE.md` |
 | Perfil social e chat | `social.ts` (regras em `RULES.social`), `chat-ui.js`, `perfil-ui.js`, `social.css`, `servidor/social.cjs` |
@@ -129,5 +129,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/CONTINUIDADE.md` (para quem assume o projeto) · `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `SERVIDOR_ONLINE.md` (instalar, cuidar, restaurar) · `TESTES_0.76.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `SERVIDOR_ONLINE.md` (instalar, cuidar, restaurar) · `TESTES_0.76.2.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

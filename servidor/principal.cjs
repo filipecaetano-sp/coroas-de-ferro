@@ -314,10 +314,12 @@ module.exports = async function iniciar(config, opcoes = {}) {
     })
   })
 
+  let vazio = 0
   const relogios = [
     // O mundo anda sozinho: obra, estudo, treino, cura e marcha terminam com a pessoa desconectada.
-    setInterval(() => mundo.rodar().catch((e) => registro('erro', 'relogio', { motivo: String(e.message).slice(0, 200) })), 1000),
-    setInterval(() => { for (const ws of pendentes) if (ws.readyState === 1) ws.send(JSON.stringify({ seq: mundo.rev() })); pendentes.clear() }, 4000),
+    // Sem ninguém ligado basta de três em três segundos; ordem que chega nunca espera por isto.
+    setInterval(() => { if (sockets.clients.size || ++vazio % 3 === 0) mundo.rodar().catch((e) => registro('erro', 'relogio', { motivo: String(e.message).slice(0, 200) })) }, 1000),
+    setInterval(() => { for (const ws of pendentes) if (ws.readyState === 1) ws.send(JSON.stringify({ seq: mundo.rev() })); pendentes.clear() }, 8000),
     setInterval(() => {
       const t = Date.now()
       for (const ws of sockets.clients) { if (!ws.vivo || ws.authenticated && ws.ate < t) ws.terminate(); else { ws.vivo = false; ws.ping() } }

@@ -21,7 +21,7 @@ public class Main extends Activity {
  static final String CHAVE="coroas_sessao",GUARDA="cofre";
  // A página só carrega o que veio com ela; a rede serve apenas para conversar com o Auth e com o reino, sempre cifrada.
  static final String POLITICA="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' data: blob: https: wss:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
- WebView w; String body; ValueCallback<Uri[]> callback; String retorno="";
+ WebView w; String body; ValueCallback<Uri[]> callback; String retorno="";static String guardado;
  protected void onCreate(Bundle b){
   super.onCreate(b); w=new WebView(this);
   final android.widget.FrameLayout root=new android.widget.FrameLayout(this);root.setBackgroundColor(0xff181916);root.addView(w);setContentView(root);
@@ -32,8 +32,11 @@ public class Main extends Activity {
   WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setGeolocationEnabled(false);
   w.addJavascriptInterface(this,"Android");
   w.setWebViewClient(new WebViewClient(){
-   // Nenhuma navegação sai do jogo dentro do WebView.
-   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
+   // Nenhuma navegação sai do jogo dentro do WebView. Recarregar a própria página passa por aqui e precisa seguir: barrada, ela
+   // é cancelada sem erro nenhum, e escolher o reino, trocar de campanha ou sair da conta não faziam nada (0.76.0 e 0.76.1).
+   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return !(r.isForMainFrame()&&PAGINA.equals(r.getUrl().toString()));}
+   // O sistema pode encerrar o motor da página com o jogo em segundo plano (memória). Sem isto, o aplicativo inteiro cai.
+   public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail d){if(v==w){w=null;((ViewGroup)v.getParent()).removeView(v);v.destroy();recreate();}return true;}
    public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
     Uri u=r.getUrl();
     if(PAGINA.equals(u.toString()))try{
@@ -59,8 +62,10 @@ public class Main extends Activity {
   if(u==null||!"coroasdeferro".equals(u.getScheme())||!"auth".equals(u.getHost())||!"/callback".equals(u.getPath())||u.toString().length()>4096)return;
   synchronized(this){retorno=u.toString();}
   // O endereço não entra em código: a página é avisada e vem buscar. Se ainda não carregou, busca ao abrir.
-  w.evaluateJavascript("typeof entradaRetorno==='function'&&void entradaRetorno()",null);
+  if(w!=null)w.evaluateJavascript("typeof entradaRetorno==='function'&&void entradaRetorno()",null);
  }
+ // Reabre o jogo do começo. Carga pedida pelo aplicativo não depende de a página conseguir se recarregar.
+ @JavascriptInterface public void reabrir(){runOnUiThread(new Runnable(){public void run(){if(w!=null)w.loadUrl(PAGINA);}});}
  @JavascriptInterface public synchronized String retornoEntrada(){String r=retorno;retorno="";return r;}
  @JavascriptInterface public boolean abrirEntrada(String endereco){
   if(endereco==null||!endereco.startsWith(ENTRADA)||endereco.length()>4096)return false;
@@ -77,23 +82,29 @@ public class Main extends Activity {
   g.init(new KeyGenParameterSpec.Builder(CHAVE,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build());
   return g.generateKey();
  }
- @JavascriptInterface public synchronized void cofreGravar(String texto){
+ // Chave inutilizada pelo sistema (acontece após restaurar ou atualizar o aparelho): descarta e cria outra. Se nem assim cifrar,
+ // a sessão fica só na memória deste processo: nunca em texto aberto, e a pessoa não volta para a tela de entrada ao recarregar.
+ @JavascriptInterface public synchronized boolean cofreGravar(String texto){
   SharedPreferences p=getSharedPreferences(GUARDA,MODE_PRIVATE);
-  try{
-   if(texto==null||texto.length()>65536)return;
+  if(texto==null||texto.length()>65536)return false;
+  for(int n=0;n<2;n++)try{
    Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,chave());
    byte[] iv=c.getIV(),d=c.doFinal(texto.getBytes("UTF-8")),t=new byte[1+iv.length+d.length];
    t[0]=(byte)iv.length;System.arraycopy(iv,0,t,1,iv.length);System.arraycopy(d,0,t,1+iv.length,d.length);
-   p.edit().putString("s",Base64.encodeToString(t,Base64.NO_WRAP)).commit();
-  }catch(Exception e){p.edit().remove("s").commit();}
+   guardado=null;return p.edit().putString("s",Base64.encodeToString(t,Base64.NO_WRAP)).commit();
+  }catch(Exception e){if(n==0)try{KeyStore k=KeyStore.getInstance("AndroidKeyStore");k.load(null);k.deleteEntry(CHAVE);}catch(Exception outra){}}
+  p.edit().remove("s").commit();guardado=texto;return false;
  }
  @JavascriptInterface public synchronized String cofreLer(){
+  if(guardado!=null)return guardado;
   SharedPreferences p=getSharedPreferences(GUARDA,MODE_PRIVATE);String v=p.getString("s",null);if(v==null)return "";
-  try{
-   byte[] t=Base64.decode(v,Base64.NO_WRAP);int n=t[0];
-   Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,chave(),new GCMParameterSpec(128,t,1,n));
-   return new String(c.doFinal(t,1+n,t.length-1-n),"UTF-8");
-  }catch(Exception e){p.edit().remove("s").commit();return "";}
+  // O cofre do sistema pode estar ocupado por um instante: só depois da segunda falha a sessão é dada por ilegível.
+  for(int n=0;n<2;n++)try{
+   byte[] t=Base64.decode(v,Base64.NO_WRAP);int i=t[0];
+   Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,chave(),new GCMParameterSpec(128,t,1,i));
+   return new String(c.doFinal(t,1+i,t.length-1-i),"UTF-8");
+  }catch(Exception e){if(n==0)SystemClock.sleep(60);}
+  p.edit().remove("s").commit();return "";
  }
  // ---------- exportar e importar a campanha ----------
  @JavascriptInterface public void save(final String data){runOnUiThread(new Runnable(){public void run(){body=data;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE,"Valedouro.json"),1);}});}
@@ -102,7 +113,9 @@ public class Main extends Activity {
   if(id==2&&callback!=null){callback.onReceiveValue(u==null?null:new Uri[]{u});callback=null;}
   if(id==1&&u!=null)try{OutputStream o=getContentResolver().openOutputStream(u);try{o.write(body.getBytes("UTF-8"));}finally{o.close();}}catch(Exception e){android.widget.Toast.makeText(this,"Erro ao exportar",1).show();}
  }
- public void onBackPressed(){w.evaluateJavascript("window.backGame && backGame()",new ValueCallback<String>(){public void onReceiveValue(String r){if(!"true".equals(r))moveTaskToBack(true);}});}
- protected void onPause(){w.onPause();super.onPause();}
- protected void onResume(){super.onResume();w.onResume();}
+ public void onBackPressed(){if(w==null)return;w.evaluateJavascript("window.backGame && backGame()",new ValueCallback<String>(){public void onReceiveValue(String r){if(!"true".equals(r))moveTaskToBack(true);}});}
+ protected void onPause(){if(w!=null)w.onPause();super.onPause();}
+ protected void onResume(){super.onResume();if(w!=null)w.onResume();}
+ // Atividade recriada: a página antiga não pode continuar viva, gravando na mesma campanha e usando a mesma sessão.
+ protected void onDestroy(){if(w!=null){WebView v=w;w=null;((ViewGroup)v.getParent()).removeView(v);v.destroy();}super.onDestroy();}
 }

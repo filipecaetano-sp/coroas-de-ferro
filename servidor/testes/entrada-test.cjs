@@ -2,7 +2,7 @@
 // O jogo montado, num Chromium com a ponte do Android simulada, contra o Supabase Auth real e o servidor do reino.
 // Precisa de GOTRUE e GOTRUE_MIGRACOES (ver auth.cjs), do HTML montado e do PostgreSQL de base.cjs. Imagens em $CAPTURAS.
 const assert = require('node:assert/strict'), path = require('node:path'), fs = require('node:fs')
-const { chromium } = require('playwright'), A = require('./auth.cjs'), B = require('./base.cjs'), iniciar = require('../principal.cjs')
+const abrirAparelhos = require('./aparelhos.cjs'), A = require('./auth.cjs'), B = require('./base.cjs'), iniciar = require('../principal.cjs')
 process.removeAllListeners('warning'); process.on('warning', () => {})
 const w0 = process.stdout.write.bind(process.stdout); process.stdout.write = (x, ...r) => /^\{"em"/.test(x) ? true : w0(x, ...r)
 const passo = (t) => console.log('ok ·', t), raiz = path.join(__dirname, '../..'), fotos = process.env.CAPTURAS
@@ -13,35 +13,8 @@ if (!A.disponivel) { console.log('PULADO: defina GOTRUE e GOTRUE_MIGRACOES'); pr
   const reabre = async (porta) => { s = await iniciar(B.ambiente(auth.banco, auth, { PORTA: String(porta) })) }
   A.reinos = [{ id: 'reino-teste', nome: 'Reino de Valedouro', url: 'http://127.0.0.1:' + s.porta, estado: 'aberto', ambiente: 'oficial', versao_minima: 0 }]
   try {
-    // A página é pública e os serviços do teste são locais: o Chromium separa as duas redes, o que não existe no uso real.
-    navegador = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'] })
-    const erros = [], aparelhos = []
+    const { navegador: n0, erros, aparelhos, aparelho } = await abrirAparelhos({ auth, html }); navegador = n0
     falha = async () => { console.error('erros da página:', erros); for (const [n, p] of aparelhos) { console.error(n, await p.evaluate(() => JSON.stringify({ entrada: document.querySelector('#entrada')?.innerText.slice(0, 300), modo: localStorage.coroasModo, reino: localStorage.coroasReino, ativo: onlineAtivo, pronto: gateway.ready, falhas: gateway.falhas })).catch((e) => e.message)); if (fotos) await p.screenshot({ path: path.join(fotos, 'falha-' + n + '.png') }).catch(() => {}) } }
-    // Um aparelho: página própria, cofre próprio e o "navegador do sistema" ao lado.
-    async function aparelho(nome) {
-      const ctx = await navegador.newContext({ viewport: { width: 393, height: 851 } }), p = await ctx.newPage(), chrome = await (await navegador.newContext()).newPage()
-      ctx.setDefaultTimeout(12000); chrome.setDefaultTimeout(6000)
-      p.on('pageerror', (e) => erros.push(nome + ': ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|WebSocket/.test(m.text())) erros.push(nome + ': ' + m.text()) })
-      // Mesma política de conteúdo que o Android entrega com a página; http só porque o laboratório é local.
-      await p.route('https://game.invalid/**', (r) => r.request().url().includes('/index.html') ? r.fulfill({ contentType: 'text/html', headers: { 'Content-Security-Policy': "default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' data: blob: http://127.0.0.1:* ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'" }, body: html }) : r.fulfill({ status: 204 }))
-      await p.addInitScript((supabase) => {
-        window.coroasOnline = { supabase, local: true }
-        window.Android = { save() {}, cofreLer: () => localStorage.__cofre || '', cofreGravar(t) { localStorage.__cofre = t }, abrirEntrada(u) { window.__aberto = u; return true }, retornoEntrada() { const u = sessionStorage.__volta || ''; delete sessionStorage.__volta; return u } }
-      }, auth.url)
-      const o = { p, chrome, foto: (n) => fotos && p.screenshot({ path: path.join(fotos, n + '.png') }),
-        abrir: () => p.goto('https://game.invalid/index.html'), titulo: (t) => p.locator('.en-quadro h1', { hasText: t }).waitFor({ timeout: 9000 }), clica: (n) => p.locator('[data-en="' + n + '"]').first().click(),
-        // Volta do navegador: o endereço que o Android entregaria à atividade.
-        async google(escolha = '#escolher') {
-          await p.waitForFunction(() => window.__aberto); const u = await p.evaluate(() => { const x = window.__aberto; window.__aberto = null; return x })
-          let volta = null; chrome.on('request', (r) => { if (r.url().startsWith('coroasdeferro:')) volta = r.url() })
-          const alvo = await chrome.goto(u); assert.equal(alvo.status(), 200); chrome.on('response', (r) => { const l = r.headers().location; if (l?.startsWith('coroasdeferro:')) volta = l })
-          await chrome.click(escolha).catch(() => {}); for (let i = 0; i < 60 && !volta; i++) await B.espera(50); assert(volta, 'o Auth devolve ao aplicativo'); return volta },
-        volta: (u) => p.evaluate((x) => { sessionStorage.__volta = x; entradaRetorno() }, u),
-        dentro: () => p.waitForFunction(() => typeof gateway !== 'undefined' && gateway.online && gateway.ready && s, null, { timeout: 15000 }),
-        estado: (f) => p.evaluate(f),
-        async fechar() { aparelhos.splice(aparelhos.findIndex((x) => x[1] === p), 1); await ctx.close(); await chrome.context().close() } }
-      aparelhos.push([nome, p]); return o
-    }
     const a = await aparelho('A')
     await a.abrir(); await a.titulo('Entrar no reino'); await a.foto('entrada')
     assert.equal(await a.estado(() => typeof s === 'undefined' || !s), true, 'nada abre antes da escolha')
@@ -78,10 +51,10 @@ if (!A.disponivel) { console.log('PULADO: defina GOTRUE e GOTRUE_MIGRACOES'); pr
     await ordem(b, 'perfil', { op: 'editar', nome: 'Berengar', faixa: 'adulto' }); const fala = await b.p.evaluate(() => socialTransporte.enviar('global', { texto: 'Salve, vizinha', cid: 'c1' })); assert.equal(fala.id, 1, JSON.stringify(fala))
     assert.equal((await a.p.evaluate(() => socialTransporte.ler('global', 0))).msgs[0].texto, 'Salve, vizinha'); passo('conversa do reino entre dois aparelhos')
     // ---------- queda do servidor ----------
-    const porta = s.porta; await s.parar(); await a.p.locator('.en-quadro h1', { hasText: 'Sem contato' }).waitFor({ timeout: 30000 }); await a.foto('sem-contato')
+    const porta = s.porta; await s.parar(); await a.p.locator('.en-quadro h1', { hasText: 'Reconectando' }).waitFor({ timeout: 30000 }); await a.foto('reconectando')
     // hospedagem gratuita voltando do sono: responde "acordando" até o mundo estar em dia
     const sono = require('node:http').createServer((q, r) => { r.writeHead(q.method === 'OPTIONS' ? 204 : 503, { 'Access-Control-Allow-Origin': q.headers.origin || '*', 'Access-Control-Allow-Headers': 'authorization, content-type, x-vista, x-regiao, x-versao', 'Content-Type': 'application/json' }); r.end(q.method === 'OPTIONS' ? undefined : '{"error":"ACORDANDO"}') })
-    await new Promise((ok) => sono.listen(porta, '127.0.0.1', ok)); await a.titulo('O reino está despertando'); await a.foto('despertando')
+    await new Promise((ok) => sono.listen(porta, '127.0.0.1', ok)); await a.titulo('Despertando o servidor'); await a.foto('despertando')
     sono.closeAllConnections(); await new Promise((ok) => sono.close(ok)); await reabre(porta)
     await a.p.waitForFunction(() => gateway.ready && !document.querySelector('#entrada'), null, { timeout: 15000 }); assert.equal(await a.estado(() => s.perfil.nome), 'Isaura'); assert.equal(await ordem(a, 'perfil', { op: 'editar', reino: 'Pedra Alta' }), true)
     passo('servidor caiu e voltou: o aparelho avisa, reconecta sozinho e segue')
