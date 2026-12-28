@@ -39,6 +39,7 @@ function validBuffs(s){
 const royalTimeFactor=(s,kind)=>royalActive(s)&&s.royalRole===({march:1,train:2,build:3,tech:4})[kind]?.9:1
 const FATORES={
   carga:[
+    {id:'legado_carga',nome:'Estrada dos mercadores',fator:s=>1+legadoBonus(s,'carga')},
     {id:'cargo_real',nome:'Cargo na corte',fator:s=>royalCargo(s)},
     {id:'pesquisa_logistica',nome:'Pesquisa de logística',fator:s=>1+.05*logisticsExtra(s.tech[0])},
     {id:'pesquisa_carrocas',nome:'Carroças reforçadas',fator:s=>1+estudo(s,'carga')},
@@ -54,6 +55,8 @@ function modifierApply(s,chave,base,ctx?){return FATORES[chave].reduce((v,m)=>v*
 function modifierTime(s,kind,sec){
   if(!(sec>0))return sec
   sec=Math.max(1,Math.ceil(sec*studyFactor(s,kind)))
+  const legado=legadoBonus(s,kind)
+  if(legado)sec=Math.max(1,Math.ceil(sec*(1-legado)))
   const real=royalTimeFactor(s,kind)
   return real<1?Math.max(1,Math.ceil(sec*real)):sec
 }
@@ -66,6 +69,7 @@ function activeModifiers(s){
   // Estudos com efeito próprio que não passam pelas listas acima.
   for(const k in ESTUDO_EFEITOS)if(!['producao','carga'].includes(k)){const f=ESTUDO_EFEITOS[k],n=estudo(s,k);if(n&&f.unidade!=='nivel')add(f.texto[0].toUpperCase()+f.texto.slice(1),'estudo_'+k,ACADEMIA[ESTUDO_FONTES[k][0][0]].nome,f.sinal*n)}
   for(const kind in TEMPOS){
+    add('Tempo de '+TEMPOS[kind].toLowerCase(),'legado_'+kind,'Obra do reino',-legadoBonus(s,kind))
     add('Tempo de '+TEMPOS[kind].toLowerCase(),'pesquisa_'+kind,'Estudos da Academia',studyFactor(s,kind)-1)
     add('Tempo de '+TEMPOS[kind].toLowerCase(),'cargo_real','Cargo na corte',royalTimeFactor(s,kind)-1)
   }

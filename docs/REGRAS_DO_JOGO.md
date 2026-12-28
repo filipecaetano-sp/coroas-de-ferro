@@ -1,4 +1,16 @@
-# Regras do jogo (0.60.0, regras 2026-12-24.4)
+# Regras do jogo (0.75.0, regras 2026-12-30.5)
+
+## Abastecimento e Legado
+
+O espaço local de cada material considera o castelo, a próxima obra e a proteção do Armazém. A reserva pendente ocupa espaço. Retiradas de produtores respeitam a capacidade. Pacotes precisam caber por inteiro. Carregamentos usam a produção de base, com até 24 horas por dia. Não há confisco de excedente anterior, de saque ou da carga que volta de uma expedição. A proteção contra saque é calculada à parte.
+
+No castelo 40, o governante pode financiar uma obra por sete dias. A Estrada dos mercadores aumenta a carga em 8%. A Casa dos cirurgiões reduz o tempo de cura em 8%. O Arquivo dos mestres reduz o tempo de pesquisa em 8%. Benefícios não se somam. Cada uma registra até seis marcos. Depois, um novo pagamento voluntário reativa o benefício sem conceder outro marco. Não há renovação automática.
+
+## Escolhas militares e cooperação
+
+Chuva de flechas exige 40% de arqueiros. Eles causam 9% a mais de dano e recebem 8% a mais. A cavalaria causa 6% a menos. Abaixo do requisito, vale a postura equilibrada. [Comparação de composições](0.75.0/RITMO.md).
+
+O mutirão ativa quando três governantes humanos da mesma aliança contribuem na semana. Cada um precisa ter castelo 8 e pelo menos 24 horas de permanência. A primeira doação elegível registra a participação. Repetir a doação não multiplica a ajuda. Quem participa ganha até 60 segundos adicionais por ajuda em cura e pesquisa, respeitando o teto de 20% do tempo restante. Rivais automáticos não assinam.
 
 ## Progressão na 0.73.0
 

@@ -49,7 +49,7 @@ function valid(s, bot = false) {
   if(s.carteira!==undefined&&(rival||!validCarteira(s.carteira)))return false
   if(s.post!==undefined&&(rival||!validPost(s.post)))return false
   if(s.avisoEscudo!==undefined&&!Number.isSafeInteger(s.avisoEscudo))return false
-  if(!Array.isArray(s.jobs)||!validVigor(s)||!validCaca(s)||!bot&&!validCacadas(s))return false
+  if(!validaLegado(s)||!Array.isArray(s.jobs)||!validVigor(s)||!validCaca(s)||!bot&&!validCacadas(s))return false
   try {
     const nat = (n) => Number.isSafeInteger(n) && n >= 0
     if (
@@ -97,7 +97,7 @@ function valid(s, bot = false) {
     )
       return false
     if (
-      !s.region ||
+      !s.region || !mutiraoValido(s.region.mutirao,s.t) ||
       !(s.region.clan===-1||Number.isSafeInteger(s.region.clan)&&s.region.clan>=0) ||
       !Object.keys(district(0)).every((k) =>
         ['xp', 'talents', 'gear'].includes(k)

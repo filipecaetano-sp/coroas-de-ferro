@@ -239,7 +239,7 @@ const GOALS=[
   {nome:'Saber',texto:'Níveis de pesquisa',passos:[1,3,6,10,15,21,28,36,50,70,95,125,160,200],valor:s=>s.tech.reduce((a,b)=>a+b,0)},
 ]
 function goalState(s,i){
-  const g=GOALS[i],n=s.goals?.[i]||0,alvo=g.passos[n],valor=g.valor(s),base=300*(n+1)*(n+1)
+  const g=GOALS[i],n=s.goals?.[i]||0,alvo=g.passos[n],valor=g.valor(s),base=Math.round(300*(n+1)*(n+1)*(RULES.abastecimento.premioMeta[n]??1))
   return {n,alvo,valor,pronta:alvo!==undefined&&valor>=alvo,recursos:[base,base,Math.floor(base/2),Math.floor(base/4)],item:n<4?'speed300':'speed3600',qtd:n<4?2:1+Math.floor((n-4)/3)}
 }
 

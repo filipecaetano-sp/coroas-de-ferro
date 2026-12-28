@@ -470,7 +470,7 @@ function regionOrder(s, type, i, w) {
       spend(s, donationCost(s), 'Contribuição')
       check(i===undefined||[0,1,2].includes(i),'INVALID')
       addMerit(s,Math.round(donationMerit(s)*(1+.1*allyRank(s))))
-      {const a=ensureAlliances(w).alliances.list[c],k=i||0;check(a,'INVALID');a.points[k]=Math.min(20,a.points[k]+1)}
+      {const a=ensureAlliances(w).alliances.list[c],k=i||0;check(a,'INVALID');a.points[k]=Math.min(20,a.points[k]+1);registrarMutirao(w,s,a)}
       s.strategy.donations++;r.given=(r.given||0)+1
       syncAlliance(w)
       r.gift = s.t + 900000
@@ -479,7 +479,7 @@ function regionOrder(s, type, i, w) {
       let j = s.jobs.find((m) => m.id === i)
       check(c >= 0 && j && !j.p && !j.helped && j.end > s.t)
       j.helped = true
-      j.end -= Math.min(helpSeconds(s)*1000, Math.ceil((j.end - s.t) * 0.2))
+      j.end -= Math.min(ajudaFila(w,s,j)*1000, Math.ceil((j.end - s.t) * 0.2))
       advance(s, s.t, w)
       break
     }

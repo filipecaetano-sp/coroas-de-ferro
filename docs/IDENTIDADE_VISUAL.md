@@ -1,5 +1,9 @@
 # Identidade visual
 
+## 0.75.0 · Locais de extração
+
+A matriz original `assets/11-Oficios.png` e os recortes do JSON correspondente geram quatro variações de jazidas ricas. O material escolhe a vegetação, o tom de solo e os objetos de borda. A posição determina a variante, inclusive durante o gesto. Marcas de ocupação e trabalhadores refletem a coleta em curso. A cidade mantém os patamares e distribui ornamentos ao longo da evolução. [Inventário de texturas](0.75.0/ARTE.md) e [comparação no navegador](TESTES_0.75.0.md).
+
 - **Clima:** fantasia medieval realista, pintada, luz quente vinda da esquerda. Sem contorno de desenho animado, sem
   neon, sem emojis. Interface em madeira escura, couro, bronze e ouro envelhecido.
 - **Projeção:** isométrica 2:1, células de 32×20 px. Toda peça nova usa o mesmo ângulo e recebe sombra de contato.

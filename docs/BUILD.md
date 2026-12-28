@@ -1,5 +1,14 @@
 # Build, assinatura e versão
 
+## 0.75.0 · Android 78
+
+- HTML autônomo de distribuição em `out/Coroas-de-Ferro.html`, 62.666.487 bytes, SHA-256 `ee94985d7532db9b3d66c4999e2435ef62ab6569a27b92dfaecd6df1a3f2eee8`.
+- Motor com SHA-256 `2801f334ecc173d78373475593c701794457bd3c92e7e05b1b8a939568cefa85`.
+- Em clone limpo, `node build-win.cjs` recompila o motor e reaproveita os catálogos versionados. `node pacote.cjs --unico` recompõe apenas a distribuição, sem compilar. `node pacote-test.cjs` verifica a equivalência após a montagem.
+- O HTML da raiz funciona com a pasta `pacote/` ao lado. Os catálogos têm até 10 MB cada para não depender do transporte de um único objeto de 60 MiB a cada ajuste de interface. Versionar os gerados juntos. Não enviar apenas a página da raiz ao aparelho.
+- Para refazer os quatro recortes, `node build-win.cjs --oficios`. Para reprocessar toda a arte, `bash build.sh` com ImageMagick. A versão do codificador pode mudar os bytes.
+- O Android recebe um HTML interno único. O empacotador também reconhece a página com catálogos usada pelo workflow. Montagem limpa e entrada do empacotador comparadas sem chave. Sem APK assinado nesta execução. Não substituir o certificado.
+
 ## 0.74.0 (Android 77)
 
 A arte mudou: `bash build.sh`, ou `node build-win.cjs --pack` no Windows com ImageMagick. Sem refazer arte, `node build-win.cjs` chega à mesma soma, conferido em Linux.

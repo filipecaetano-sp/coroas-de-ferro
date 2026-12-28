@@ -20,6 +20,7 @@ function irPara(destino){
   if(tipo==='campanha')return mission(true)
   if(tipo==='pavilhao')return pavilhaoUI(resto||'contratos')
   if(tipo==='caca')return resto?cacaVer(resto.split(',').map(Number)):buscaUI({categoria:'monstros'})
+  if(tipo==='legado')return legadoUI()
   if(tipo==='vigor')return vigorUI()
   if(tipo==='loja')return lojaUI(resto)
   const telas={missao:()=>missionList('desenvolvimento'),cronica:()=>missionList('historia'),missoes:()=>missionList(),mochila:bag,socorro:socorroUI,registro:()=>registroPreciso()?registroAbrir():identidadeUI(),cerimonia:cerimoniaAbrir,perfil:()=>s.perfil?.registrado?perfilUI():identidadeUI(),

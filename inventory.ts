@@ -122,12 +122,14 @@ function itemAvailability(s,d:Item,i?:number){
   if(!owned)return no('Você não possui este item.','ITEM_EMPTY')
   let max=Math.min(1000,owned),reason=''
   if(d.kind==='resource'){
-    const k=d.target,remaining=Number.MAX_SAFE_INTEGER-s.pending[k]+Math.max(0,cap(s)-s.r[k])
-    max=Math.min(max,Math.floor(remaining/d.amount));reason='A reserva de recursos está no limite.'
+    const k=d.target,remaining=espacoLocal(s,k)
+    max=Math.min(max,Math.floor(remaining/d.amount));reason='Use parte do estoque de '+goods[k].toLowerCase()+' antes de abrir o pacote.'
   }
   if(d.kind==='carga'){
     const rende=cargaRende(s,d.amount);if(!sum(rende))return no('Construa uma produção primeiro.')
-    max=Math.min(max,...rende.map((v,k)=>v?Math.floor((Number.MAX_SAFE_INTEGER-s.pending[k])/v):1000));reason='A reserva de recursos está no limite.'
+    const horas=remessasLivres(s),porEspaco=Math.min(...rende.map((v,k)=>v?Math.floor(espacoLocal(s,k)/v):1000))
+    max=Math.min(max,Math.floor(horas/d.amount),porEspaco)
+    if(!max)reason=horas<d.amount?'Cota diária de carregamentos insuficiente.':'Use parte do estoque de '+goods[rende.findIndex((v,k)=>v>espacoLocal(s,k))]?.toLowerCase()+' para receber a carga inteira.'
   }
   if(d.kind==='speed'||d.kind==='march'){
     const j=itemJobs(s,d).find(j=>j.id===i)
@@ -212,7 +214,7 @@ function applyItem(s,id,n=1,i?,w=s,p?,perdaConfirmada?:number) {
       credit(s,d,'Inventário: '+item.name)
       break
     }
-    case 'carga':credit(s,cargaRende(s,amount).map(v=>v*n),'Inventário: '+item.name);break
+    case 'carga':s.remessas={dia:periodDay(s.t),horas:RULES.abastecimento.cargaDiaria-remessasLivres(s)+n*amount};credit(s,cargaRende(s,amount).map(v=>v*n),'Inventário: '+item.name);break
     case 'speed':
     case 'march':{
       let j=itemJobs(s,item).find(j=>j.id===i)

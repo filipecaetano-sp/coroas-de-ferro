@@ -50,6 +50,18 @@ function adminOrder(w,payload) {
     case 'item':
       check(typeof item==='string'&&Object.hasOwn(itemsById,item)&&integer(n,-10000,10000)&&n!==0,'INVALID')
       modifyItem(b,item,n);detail=itemsById[item].name+' '+(n>0?'+':'')+n;break
+    case 'wound': {
+      check(index(i,4)&&integer(n,1,100000)&&n<=b.army[i]&&n<=freeBeds(b),'REQUIREMENT')
+      b.army[i]-=n;b.hurt[i]+=n
+      detail=units[i]+' · '+n+' feridos no hospital';break
+    }
+    case 'provision': {
+      check(b.levels[0]===RULES.legado.castelo&&index(i,RULES.legado.projetos.length),'REQUIREMENT')
+      const falta=legadoPlano(b,i).falta
+      check(sum(falta)>0,'EMPTY')
+      credit(b,falta,'Ensaio de obra do reino')
+      detail='Insumos de teste · '+RULES.legado.projetos[i].nome;break
+    }
     case 'troops':
       check(index(i,4)&&integer(n,-100000,100000)&&n!==0&&b.army[i]+n>=0&&b.army[i]+n<=1000000,'INVALID')
       b.army[i]+=n;detail=units[i]+' '+(n>0?'+':'')+n;break
@@ -76,7 +88,7 @@ function adminOrder(w,payload) {
       check(index(i,3)&&integer(n,-10000,10000)&&n!==0&&b.region.xp[i]+n>=0,'INVALID')
       b.region.xp[i]+=n;detail=officers[i]+' XP '+(n>0?'+':'')+n;break
     case 'research':
-      check(index(i,3)&&integer(n,0,researchLimit(b,i))&&!b.jobs.some(j=>j.kind==='tech'&&j.i===i),'REQUIREMENT')
+      check(index(i,research.length)&&integer(n,0,researchLimit(b,i))&&!b.jobs.some(j=>j.kind==='tech'&&j.i===i),'REQUIREMENT')
       b.tech[i]=n;detail=research[i]+' → '+n;break
     // Moeda de teste: a carteira vira 'ensaio' e nunca mais serve para produção. Em produção o motor recusa.
     case 'vigor':
@@ -98,5 +110,5 @@ function adminOrder(w,payload) {
   return detail
 }
 function adminOverview(w,remote=false) {
-  return {now:w.t,offset:w.clockOffset||0,players:governors(w).map((b,i)=>({id:i,name:b.cityName||(i===0?'Valedouro':remote&&i===1?'Altamar':rivals[i-1]+' · IA'),vigor:vigorInfo(b),producao:goods.map((_,k)=>rate(b,k)),consumo:upkeepPerHour(b),levels:b.levels.slice(),resources:b.r.slice(),pending:b.pending.slice(),troops:b.army.slice(),hurt:b.hurt.slice(),tech:b.tech.slice(),xp:b.region.xp.slice(),shield:b.region.shield,breach:b.region.breach,jobs:b.jobs.length,storage:cap(b),armyCapacity:armyCapacity(b),power:power(b),lordLevel:lordLevel(b),base:b.base.slice(),gear:b.region.gear.slice(),inventory:Object.fromEntries(itemCatalog.map(x=>[x.id,itemCount(b,x.id)]))})),audit:w.audit.slice(0,30),t:w.t}
+  return {now:w.t,offset:w.clockOffset||0,players:governors(w).map((b,i)=>({id:i,name:b.cityName||(i===0?'Valedouro':remote&&i===1?'Altamar':rivals[i-1]+' · IA'),vigor:vigorInfo(b),producao:goods.map((_,k)=>rate(b,k)),consumo:upkeepPerHour(b),levels:b.levels.slice(),resources:b.r.slice(),pending:b.pending.slice(),troops:b.army.slice(),hurt:b.hurt.slice(),tech:b.tech.slice(),xp:b.region.xp.slice(),shield:b.region.shield,breach:b.region.breach,jobs:b.jobs.length,storage:cap(b),giro:goods.map((_,k)=>limiteLocal(b,k)),armyCapacity:armyCapacity(b),power:power(b),lordLevel:lordLevel(b),base:b.base.slice(),gear:b.region.gear.slice(),inventory:Object.fromEntries(itemCatalog.map(x=>[x.id,itemCount(b,x.id)]))})),audit:w.audit.slice(0,30),t:w.t}
 }

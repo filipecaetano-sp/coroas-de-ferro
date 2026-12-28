@@ -12,7 +12,7 @@ const ENTITY_FIELDS:Record<string,string[]>={
 }
 // Campos que descrevem o reino inteiro e moram na raiz da partida.
 const KINGDOM_FIELDS=['t','start','schema','mapRevision','economyRevision','clockOffset','used','veins','goals','cup','imperialHistory','court','audit','pioneer','cacadas']
-function toEntities(state):Entity[]{
+function toEntities(state,copiar=true):Entity[]{
   const out:Entity[]=[],usados=new Set<string>()
   const add=(id:string,type:string,owner:number,data:any)=>{
     let chave=id
@@ -42,7 +42,7 @@ function toEntities(state):Entity[]{
       lands.forEach((land,order)=>add('territory:'+land.p[0]+','+land.p[1],'territory',i,{order,land}))
     }
   })
-  return structuredClone(out)
+  return copiar?structuredClone(out):out
 }
 function fromEntities(list:Entity[]){
   const porId=new Map(list.map(e=>[e.id,e]))

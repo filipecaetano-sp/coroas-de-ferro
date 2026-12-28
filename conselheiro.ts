@@ -17,7 +17,7 @@ const CONSELHO_CASTELO:Record<number,{texto:string,alvo:string,acao:string}>={
   26:{texto:'Há capitães que envelheceram ao seu lado. Dê a eles tropa melhor, não apenas mais tropa.',alvo:'treinar',acao:'Ver Quartel'},
   31:{texto:'Os outros senhores já não perguntam se {o senhor|a senhora} pode. Perguntam se quer. Use isso com calma.',alvo:'mapa',acao:'Abrir mapa'},
   36:{texto:'Poucas casas chegaram a esta altura. O que se decide neste salão agora pesa em províncias inteiras.',alvo:'perfil',acao:'Ver perfil'},
-  40:{texto:'Não há mais pedra a pôr no castelo. Comecei isto com uma raiz no meio do salão. Obrigado por ter ficado, {meu senhor|minha senhora}.',alvo:'perfil',acao:'Ver perfil'},
+  40:{texto:'Havia uma raiz no meio deste salão. Hoje, três guildas esperam à porta. Que obra deixaremos ao reino, {meu senhor|minha senhora}?',alvo:'legado',acao:'Escolher obra'},
 }
 // Último acontecimento do correio que o próprio jogador já recebeu, dentro da janela, e ainda não comentado.
 const conselhoCarta=(w:any,id:string,serve:(m:any)=>any)=>(w.mail||[]).find((m:any)=>w.t-m.t<CONSELHO_RITMO.eventoMs&&m.t>(conselhoVisto(w,id)??-1)&&serve(m))
@@ -55,7 +55,7 @@ function conselhoPonto(w:any){
   for(let dx=-9;dx<=9;dx++)for(let dy=-9;dy<=9;dy++){
     const p=[w.base[0]+dx,w.base[1]+dy];if(!inRealm(p))continue
     const t=tile(p);if(!(t.k>=0&&t.k<4)||nodeStock(w,p,w.t)<nodeCapacity(p)*.6||pontoOcupado(w,p))continue
-    const nota=Math.hypot(dx,dy)-t.l+w.r[t.k]/Math.max(1,cap(w))*6
+    const nota=Math.hypot(dx,dy)-t.l+w.r[t.k]/Math.max(1,limiteLocal(w,t.k))*6
     if(!melhor||nota<melhor.nota)melhor={p,t,nota}
   }
   return melhor
@@ -115,12 +115,15 @@ const CONSELHOS:Conselho[]=[
   {id:'troca',tema:'Recursos',rosto:'neutra',repeteMs:86400000,quando:w=>{
       if(!w.levels[MERCADO]||trocaInfo(w).restante<trocaInfo(w).limite)return null
       const x=nextInvestment(w,0);if(!x||x.inProgress||x.d.req.length)return null
-      const falta=[0,1,2,3].find(k=>x.d.cost[k]>w.r[k]),sobra=[0,1,2,3].find(k=>w.r[k]>x.d.cost[k]*3&&w.r[k]>cap(w)*.3)
+      const falta=[0,1,2,3].find(k=>x.d.cost[k]>w.r[k]),sobra=[0,1,2,3].find(k=>w.r[k]>x.d.cost[k]*3&&w.r[k]>limiteLocal(w,k)*.3)
       return falta===undefined||sobra===undefined?null:{falta,sobra}},
     texto:(w,x)=>'Temos '+goods[x.sobra].toLowerCase()+' de sobra e falta '+goods[x.falta].toLowerCase()+' para a próxima obra. Os mercadores aceitam a troca, com a taxa deles.',alvo:()=>'construcao:'+MERCADO,acao:'Ver Mercado'},
-  {id:'armazem',tema:'Recursos',rosto:'neutra',quando:w=>w.levels[0]>=3&&w.r.findIndex((v:number)=>v>=cap(w)*.95)+1,
-    texto:[(w,x)=>'O armazém não comporta mais '+goods[x-1].toLowerCase()+'. Gaste em obras ou amplie o armazém.',
-      (w,x)=>'Há '+goods[x-1].toLowerCase()+' empilhada do lado de fora. O que não cabe se perde; use ou dê mais espaço a ela.'],alvo:()=>'lote:4',acao:'Ver armazém'},
+  {id:'obra_legado',tema:'Legado',rosto:'solene',repeteMs:604800000,quando:w=>w.levels[0]===40&&RULES.legado.projetos.some((p,i)=>legadoPlano(w,i).disponivel),
+    texto:w=>sum(w.hurt)>0?'Temos feridos na cidade. Se reunirmos o custo da Casa dos cirurgiões, o próximo tratamento terminará mais cedo.':'Há reservas para uma obra da Coroa. Podemos abrir a estrada aos mercadores, acolher os cirurgiões ou chamar os mestres.',
+    alvo:()=>'legado',acao:'Ver as obras'},
+  {id:'armazem',tema:'Recursos',rosto:'neutra',quando:w=>w.levels[0]>=3&&w.r.findIndex((v:number,k:number)=>v>=limiteLocal(w,k)*.95)+1,
+    texto:[(w,x)=>'Quase não há espaço para recolher '+goods[x-1].toLowerCase()+'. Use o estoque nas obras ou amplie o armazém.',
+      (w,x)=>'Os lotes de '+goods[x-1].toLowerCase()+' vão encher. Troque o excedente no mercado antes de recolher mais.'],alvo:()=>'lote:4',acao:'Ver armazém'},
   {id:'recolher',tema:'Recursos',rosto:'neutra',repeteMs:21600000,quando:w=>{const k=[0,1,2,3].find(k=>collectable(w,k)>=Math.max(200,rate(w,k)*3));return k===undefined?null:{k}},
     texto:(w,x)=>'Há '+goods[x.k].toLowerCase()+' pronta nos depósitos faz horas. Recolha antes que o monte pare de crescer.',alvo:(w,x)=>'recolher:'+x.k,acao:'Recolher'},
   {id:'coleta',tema:'Coleta',rosto:'neutra',repeteMs:28800000,quando:conselhoPonto,

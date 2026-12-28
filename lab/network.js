@@ -20,8 +20,10 @@ class RemoteGateway {
 
   constructor() {
     this.listeners = new Set()
-    this.token = location.hash.slice(1) || sessionStorage.keyRealm
-    if (location.hash) {
+    this.conta=location.pathname==='/jogar'
+    this.token = this.conta?sessionStorage.keyRealm:location.hash.slice(1)||sessionStorage.keyRealm
+    if(this.conta&&!this.token)location.replace('/')
+    if (!this.conta&&location.hash) {
       sessionStorage.keyRealm = this.token
       history.replaceState(null, '', '/')
     }
@@ -46,6 +48,17 @@ class RemoteGateway {
       : 'Entre pelo link da sua conta de teste.'
     this.mask.style.display = 'grid'
   }
+  encerrar(){
+    if(this.ws)this.ws.close()
+    delete sessionStorage.keyRealm
+    delete sessionStorage.realmUID
+    location.replace('/')
+  }
+  async sair(){
+    if(this.pending)return toast('Espere a ordem em andamento.')
+    await this.call('/conta/sair',{})
+    this.encerrar()
+  }
   async call(url, data) {
     let r = await fetch(url, {
       method: data ? 'POST' : 'GET',
@@ -53,6 +66,7 @@ class RemoteGateway {
       body: data && JSON.stringify(data),
       signal: AbortSignal.timeout(5000),
     })
+    if(r.status===401&&this.conta)this.encerrar()
     if (!r.ok) throw Error('OFFLINE')
     return r.json()
   }
@@ -90,12 +104,16 @@ class RemoteGateway {
     this.ownerEligible=data.ownerEligible===true
     if(data.pagamentos)this.pagamentos=data.pagamentos
     if (this.seq < 0) {
-      if (next.cityName === 'Altamar') {
-        seats[0] = home.slice()
-        home.splice(0, 2, ...next.base)
-        peerName = 'Valedouro'
-      } else peerName = 'Altamar'
-      cams[1] = [...project(home), 1]
+      // Toda casa começa como a cidade local. Uma transferência muda a base, não
+      // o terreno reservado na geração do reino nem o assento das demais pessoas.
+      const vaga=next.seat
+      if(Number.isInteger(vaga)&&vaga>=0&&vaga<seats.length){
+        const original=seats[vaga]
+        seats[vaga]=home.slice()
+        home.splice(0,2,...original)
+      }
+      peerName=vaga===0?'Valedouro':'Altamar'
+      cams[1] = [...project(next.base), 1]
       document.title = next.cityName + ' · Reino de teste'
     }
     this.seq = data.seq
@@ -113,16 +131,16 @@ class RemoteGateway {
   async readState() {
     if (!this.token) throw Error('NO_TOKEN')
     this.subscribe()
-    let existing = sessionStorage['pending_' + this.token]
+    let existing = sessionStorage['pending_' + (this.conta?sessionStorage.realmUID:this.token)]
     if (existing) {
-      let c;try{c=JSON.parse(existing)}catch{delete sessionStorage['pending_'+this.token]}
+      let c;try{c=JSON.parse(existing)}catch{delete sessionStorage['pending_'+(this.conta?sessionStorage.realmUID:this.token)]}
       if(c&&typeof c.commandId==='string'){
       if(c.type!=='admin'||this.adminAllowed()){
         let previous = await this.call('/receipt/' + c.commandId)
         if (!previous.r) await this.call('/command', c)
       }
       }
-      delete sessionStorage['pending_' + this.token]
+      delete sessionStorage['pending_' + (this.conta?sessionStorage.realmUID:this.token)]
     }
     let data = await this.call('/state')
     this.apply(data)
@@ -131,7 +149,7 @@ class RemoteGateway {
   async enviarComando(c) {
     if (!this.ready || this.pending) throw Error('OFFLINE')
     this.pending = true
-    let key = 'pending_' + this.token
+    let key = 'pending_' + (this.conta?sessionStorage.realmUID:this.token)
     sessionStorage[key] = JSON.stringify(c)
     try {
       let data = await this.call('/command', c)

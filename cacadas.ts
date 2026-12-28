@@ -230,7 +230,7 @@ function cacaEscala(w:any,s:any,m:Alvo,q:any=cacaComandante(s)){
   let melhor:any=null
   for(const f of chefe?[1]:[.15,.25,.4,.55,.7,.85,1]){
     const n=Math.max(1,Math.ceil(teto*f))
-    for(const a of [enche(n,null),...(ordem?[enche(n,ordem)]:[])])for(let k=0;k<4;k++){
+    for(const a of [enche(n,null),...(ordem?[enche(n,ordem)]:[])])for(let k=0;k<formations.length;k++){
       if(k&&activeFormation(a,k)!==k)continue
       const x=cacaPrevia(w,s,m,a,k,q),nota=x.r.win?1000-x.perdas*400:x.parte*500-x.perdas*20
       if(!melhor||nota>melhor.nota+1e-9)melhor={a,formation:k,nota,...x}

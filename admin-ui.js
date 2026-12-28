@@ -2,7 +2,7 @@
 // verifies the key and rechecks authorization on every privileged mutation.
 let adminView=null,adminTarget=0,adminOperation='resource',adminExpiryTimer,adminTab='overview',adminCategory='Todos'
 const adminOps=[
-  ['resource','Recursos'],['item','Itens do inventário'],['troops','Tropas'],
+  ['resource','Recursos'],['item','Itens do inventário'],['troops','Tropas'],['wound','Enviar feridos ao hospital'],['provision','Insumos de obra do reino'],
   ['building','Construções · nível'],['research','Pesquisas · nível'],['xp','Experiência de comandante'],
   ['shield','Proteção · horas'],['complete','Concluir filas internas'],['repair','Reparar muro'],['heal','Recuperar feridos'],['moedas','Moedas Reais de teste'],['vigor','Vigor de teste']
 ]
@@ -51,13 +51,15 @@ function adminPanel(){
   const options=(a,selected)=>a.map(([v,label])=>'<option value="'+esc(v)+'"'+(v===selected?' selected':'')+'>'+esc(label)+'</option>').join('')
   const list=adminOperation==='resource'?goods.map((v,i)=>[i,v+' · '+p.resources[i]+' + reserva '+p.pending[i]]):
     adminOperation==='item'?itemCatalog.filter(d=>adminCategory==='Todos'||d.category===adminCategory).map(d=>[d.id,d.name+' · '+p.inventory[d.id]]):
-    adminOperation==='troops'?units.map((v,i)=>[i,v+' · '+p.troops[i]]):
+    adminOperation==='provision'?RULES.legado.projetos.map((v,i)=>[i,v.nome]):
+    ['wound','troops'].includes(adminOperation)?units.map((v,i)=>[i,v+' · '+p.troops[i]]):
     adminOperation==='building'?names.map((v,i)=>[i,v+' · Nv. '+p.levels[i]]):
     adminOperation==='research'?research.map((v,i)=>[i,v+' · Nv. '+p.tech[i]]):
     adminOperation==='xp'?officers.map((v,i)=>[i,v+' · '+p.xp[i]+' XP']):[]
   const isDelta=['resource','item','troops','xp','moedas'].includes(adminOperation)
-  const withValue=isDelta||['vigor','shield','building','research'].includes(adminOperation)
+  const withValue=isDelta||['vigor','shield','building','research','wound'].includes(adminOperation)
   let min=isDelta?-100000:adminOperation==='building'?1:0,max=adminOperation==='vigor'?VIGOR.maximo:isDelta?100000:adminOperation==='shield'?72:MAX_LEVEL
+  if(adminOperation==='wound'){min=1;max=100000}
   if(['xp','item'].includes(adminOperation)){min=-10000;max=10000}
   const num=n=>Number(n||0).toLocaleString('pt-BR')
   const tab=(key,label)=>btn(label,"adminTab='"+key+"';render()",adminTab===key?'invTab active':'invTab')
@@ -65,10 +67,10 @@ function adminPanel(){
   const selector='<label class="invLabel">Jogador ou cidade</label><select id="adminPlayer" onchange="adminTarget=Number(this.value);render()">'+options(adminView.players.map(v=>[v.id,v.name]),adminTarget)+'</select>'
   const stats='<div class="adminStats"><div><small>Castelo</small><b>Nv. '+p.levels[0]+'</b></div><div><small>Poder</small><b>'+num(p.power)+'</b></div><div><small>Filas</small><b>'+p.jobs+'</b></div></div>'+
     '<div class="adminStats"><div><small>Exército</small><b>'+num(sum(p.troops))+'</b><small>Limite: '+num(p.armyCapacity)+'</small></div><div><small>Feridos</small><b>'+num(sum(p.hurt))+'</b></div><div><small>Jogador</small><b>Nv. '+p.lordLevel+'</b></div></div>'+
-    '<p class="adminResources">'+fmt(p.resources)+'<small>Reserva: '+fmt(p.pending)+'</small><small>Limite do armazém: '+num(p.storage)+' por recurso</small></p>'
+    '<p class="adminResources">'+fmt(p.resources)+'<small>Reserva: '+fmt(p.pending)+'</small><small>Limites locais · '+fmt(p.giro)+'</small></p>'
   const tempo='<h3>Avançar o tempo do mundo</h3><p class="adminNotice">Processa obras, marchas, produção, rivais e capital pelo motor real. Não pode ser desfeito: os rivais também evoluem.</p>'+
     '<small>Hora do mundo: '+new Date(adminView.now).toLocaleString('pt-BR')+(adminView.offset?' · adiantada em '+intervalText(adminView.offset):'')+'</small><div class="adminQuickGrid">'+
-    [[1,'1 min'],[10,'10 min'],[60,'1 h'],[360,'6 h'],[1440,'24 h'],[10080,'7 dias'],[43200,'30 dias']].map(([m,l])=>btn('<b>'+l+'</b>','adminAdvance('+m+')','adminQuick')).join('')+'</div>'+
+    [[1,'1 min'],[10,'10 min'],[60,'1 h'],[360,'6 h'],[1440,'24 h'],[10080,'7 dias'],[43200,'30 dias'],[129600,'90 dias'],[525600,'1 ano']].map(([m,l])=>btn('<b>'+l+'</b>','adminAdvance('+m+')','adminQuick')).join('')+'</div>'+
     '<label class="invLabel">Avanço personalizado</label><div class="devCoordinates"><label>Quantidade<input id="advanceValue" type="number" min="1" value="3" inputmode="numeric"></label><label>Unidade<select id="advanceUnit"><option value="1">minutos</option><option value="60" selected>horas</option><option value="1440">dias</option></select></label></div>'+btn('Avançar','adminAdvanceCustom()')
   let body=''
   if(adminTab==='overview')body=selector+stats+'<h3>Ferramentas rápidas</h3><div class="adminQuickGrid">'+
@@ -80,10 +82,11 @@ function adminPanel(){
     '<label class="invLabel">O que deseja alterar?</label><select id="adminOperation" onchange="adminOperation=this.value;adminCategory=&quot;Todos&quot;;render()">'+options(adminOps,adminOperation)+'</select>'+
     (adminOperation==='item'?'<label class="invLabel">Categoria de itens</label><select onchange="adminCategory=this.value;render()">'+options(itemCategories.map(c=>[c,c]),adminCategory)+'</select>':'')+
     (list.length?'<label class="invLabel">Selecione</label><select id="adminIndex">'+options(list)+'</select>':'')+
-    (withValue?'<label class="invLabel">'+(isDelta?'Quantidade (+ adiciona / − remove)':adminOperation==='shield'?'Horas (0 desativa)':'Novo nível')+'</label><input id="adminValue" type="number" value="'+(isDelta?'100':adminOperation==='shield'?'8':'1')+'" min="'+min+'" max="'+max+'" inputmode="numeric">'+(isDelta?'<div class="adminPresets">'+[10,100,1000].map(n=>btn('+'+n,"document.querySelector('#adminValue').value="+n)).join('')+'</div>':''):'')+
+    (withValue?'<label class="invLabel">'+(adminOperation==='wound'?'Soldados para o hospital':isDelta?'Quantidade (+ adiciona / − remove)':adminOperation==='shield'?'Horas (0 desativa)':'Novo nível')+'</label><input id="adminValue" type="number" value="'+(isDelta?'100':adminOperation==='shield'?'8':'1')+'" min="'+min+'" max="'+max+'" inputmode="numeric">'+(isDelta?'<div class="adminPresets">'+[10,100,1000].map(n=>btn('+'+n,"document.querySelector('#adminValue').value="+n)).join('')+'</div>':''):'')+
     '<p class="adminNotice">As construções e pesquisas respeitam o nível máximo e lotes válidos. Tropas concedidas para testes podem exceder o limite normal.</p>'+
     go('Aplicar alteração','adminSubmit()')
   if(adminTab==='lab')body=selector+
+    (adminView.servidor?'<h3>Servidor local</h3><p>'+adminView.servidor.conexoes+' conexões · '+adminView.servidor.vagas+' vagas · '+Math.round(adminView.servidor.memoria/1048576)+' MiB</p><small>'+adminView.servidor.privadas+' ordens isoladas · '+adminView.servidor.intervalos+' avanços sem evento · '+adminView.servidor.mundos+' cópias completas · '+adminView.servidor.repeticoes+' repetições</small>':'')+
     '<h3>Economia por hora</h3>'+goods.map((v,k)=>'<div class="row">'+esc(v)+'<b>'+Math.round(p.producao[k])+'</b></div>').join('')+
     '<p>Consumo · '+Math.round(p.consumo)+' de comida/h</p><h3>Exército</h3><p>Vigor '+p.vigor.total+' · reserva '+p.vigor.reserva+' · feridos '+sum(p.hurt)+'</p>'+
     btn('Ajustar vigor',"adminOperation='vigor';adminTab='edit';render()")+

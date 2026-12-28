@@ -8,11 +8,11 @@ const { WebSocketServer } = require('./ws')
 const criarSocial = require('./social.cjs'), criarPagamentos = require('./pagamentos.cjs')
 const asset = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8')
 const core = Function(
-  asset('../core.js') + ';return {cercoGrau,simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,watchFlows,ownerSessionMs,valid,compactHistory,beaconIntel,sum,exitAlliance,ensureLayout,suggestParcel,fichaPessoal,same,newcomer,toEntities,fromEntities,diffEntities,ensureAlliances,syncAlliance,allied,'+
+  asset('../core.js') + ';return {size,wakeCup,chefeSino,cercoGrau,simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,watchFlows,ownerSessionMs,valid,compactHistory,beaconIntel,sum,exitAlliance,ensureLayout,suggestParcel,fichaPessoal,same,newcomer,toEntities,fromEntities,diffEntities,ensureAlliances,syncAlliance,allied,'+
     'RULES,perfilPublico,perfilSocial,podeVer,privacidadeDe,codigoGovernador,socialNovo,socialValido,socialAplicar,socialModerar,socialRelacao,socialCurtidas,socialCurtiu,socialBloqueou,socialBarrados,socialAmigos,socialPedidos,chatChave,chatContexto,chatTemAcesso,chatRecusa,textoSocial,cartaoRelatorio,cartaoPerfil,cartaoReuniao,fotoLimpar,DENUNCIA_MOTIVOS,LOJA_VERSAO,lojaPacote,lojaPacoteCabe,lojaEntregaPacote,lojaEstornaPacote,carteiraAmbiente}',
 )()
 const { cercoGrau, simulate, newWorld, act, governors, power, frontierOrder, migrate, adminOrder, adminOverview, watchFlows, ownerSessionMs, valid, compactHistory, beaconIntel, sum, exitAlliance, ensureLayout, suggestParcel, fichaPessoal, same, newcomer, toEntities, fromEntities, diffEntities, ensureAlliances, syncAlliance, allied } = core
-const html = asset('../Coroas-de-Ferro.html').replace(
+const html = require('../pacote.cjs').unir(asset('../Coroas-de-Ferro.html')).replace(
   '<script>',
   () => '<script>\n' + asset('network.js') + '\n',
 )
@@ -21,7 +21,8 @@ const port = Number(process.env.PORT || 8177),
 // Servidor de referência LOCAL: só escuta em 127.0.0.1 e não é uma instalação de produção.
 const PLAYERS = Math.max(2, Math.min(13, Number(process.env.COROAS_PLAYERS) || 2))
 // Ferramentas administrativas só existem quando o ambiente de desenvolvimento é declarado.
-const DEV_ADMIN = process.env.COROAS_DEV_ADMIN === '1'
+const TEST_LINKS = process.env.COROAS_TEST_LINKS === '1'
+const DEV_ADMIN = TEST_LINKS && process.env.COROAS_DEV_ADMIN === '1'
 const db = new DatabaseSync(process.env.REALM_DB || path.join(__dirname, 'test.sqlite'))
 db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
  CREATE TABLE IF NOT EXISTS realm(id INTEGER PRIMARY KEY,seq INTEGER,body TEXT);
@@ -32,12 +33,9 @@ CREATE TABLE IF NOT EXISTS flows(dia INTEGER,causa TEXT,m INTEGER,c INTEGER,p IN
  CREATE TABLE IF NOT EXISTS oplog(n INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,actor INTEGER,cmd TEXT,type TEXT,result TEXT);
  CREATE TABLE IF NOT EXISTS receipts(actor INTEGER,cmd TEXT,body TEXT,reply TEXT,PRIMARY KEY(actor,cmd));
  CREATE TABLE IF NOT EXISTS sessions(actor INTEGER PRIMARY KEY,token TEXT UNIQUE);`)
-// Cada jogador de teste tem um token aleatório próprio; o servidor decide quem é pelo token.
-let sessions = new Map()
-for (let i = 0; i < PLAYERS; i++) {
-  db.prepare('INSERT OR IGNORE INTO sessions VALUES(?,?)').run(i, crypto.randomBytes(32).toString('hex'))
-  sessions.set(db.prepare('SELECT token FROM sessions WHERE actor=?').get(i).token, i)
-}
+const contas = require('./contas.cjs')(db, PLAYERS, TEST_LINKS, id=>{
+  for(const ws of sockets.clients)if(ws.authenticated&&ws.actor===id)ws.terminate()
+})
 // Carrega das entidades; uma partida antiga gravada como um único registro é migrada na primeira
 // execução e o registro original permanece guardado.
 const stored = db.prepare('SELECT * FROM entities').all()
@@ -63,10 +61,22 @@ governors(w).forEach((g, i) => {
 // Todo jogador tem planta de cidade: o cliente mostra a mesma cidade em patamares da versão offline.
 governors(w).forEach((g, i) => { if (i < PLAYERS) { ensureLayout(g); fichaPessoal(g) } })
 const serverNow = (state) => Date.now() + (state.clockOffset || 0)
+const particoes=require('./particoes.cjs')
+const consultarRegiao=particoes.regiao(core,()=>w)
+const medidas={intervalos:0,privadas:0,mundos:0,repeticoes:0}
+const corpos=new Map(stored.map(r=>[r.id,r.body]))
 function persist(state, rev) {
-  const { changed, removed } = diffEntities(persisted, toEntities(state), rev)
+  // A visão sem cópia só existe durante esta transação. Serializar uma vez e isolar somente o que mudou.
+  const changed=[],vistos=new Set()
   const up = db.prepare('INSERT OR REPLACE INTO entities VALUES(?,?,?,?,?)')
-  for (const e of changed) up.run(e.id, e.type, e.owner, e.rev, JSON.stringify(e.data))
+  for(const e of toEntities(state,false)){
+    vistos.add(e.id)
+    const body=JSON.stringify(e.data)
+    if(corpos.get(e.id)===body&&persisted.get(e.id)?.owner===e.owner)continue
+    changed.push({...e,rev,body,data:JSON.parse(body)})
+    up.run(e.id,e.type,e.owner,rev,body)
+  }
+  const removed=[...persisted.keys()].filter(id=>!vistos.has(id))
   const del = db.prepare('DELETE FROM entities WHERE id=?'),
     tomb = db.prepare('INSERT OR REPLACE INTO removed VALUES(?,?,?)'),
     revive = db.prepare('DELETE FROM removed WHERE id=?')
@@ -75,8 +85,8 @@ function persist(state, rev) {
   db.prepare("INSERT OR REPLACE INTO meta VALUES('seq',?)").run(rev)
   // Só vale para a memória depois do COMMIT.
   return () => {
-    for (const e of changed) persisted.set(e.id, e)
-    for (const id of removed) persisted.delete(id)
+    for (const {body,...e} of changed){persisted.set(e.id,e);corpos.set(e.id,body)}
+    for (const id of removed){persisted.delete(id);corpos.delete(id)}
   }
 }
 const sockets = new WebSocketServer({ noServer: true, maxPayload: 256, perMessageDeflate: false })
@@ -135,7 +145,8 @@ function snapshot(id) {
       // Outra pessoa: só a apresentação pública (nome, retrato, brasão e título).
       ...(b.human ? { publico: social.apresentacao(id, governors(w).indexOf(b)) } : {}),
       // Marcas do cerco para todos verem o mesmo castelo ferido: a gravidade vai em quatro graus, nunca o dano exato do muro.
-      region: { clan, wins, shield, peace, golpe, queda, reparo, marca: cercoGrau(b) },
+      region: { clan, wins, shield, peace, golpe, queda, reparo,
+        ...(clan>=0&&me.region.clan===clan&&b.region.mutirao?.cla===clan?{mutirao:b.region.mutirao}:{}), marca: cercoGrau(b) },
       levels: [b.levels[0]],
       estates: {
         lands: b.estates.lands,
@@ -213,7 +224,7 @@ function notify() {
 const allowed = new Set(
   ('build relocate demolish train tech heal trap collect collectUnit cancel boost recall redirect march fav skip reward pending aid finish goal promote specialize ' +
     'signup join support give help tax fortify supply pact offer talent repair useItem dailyItem claimDaily claimWeekly claimLord royalAppoint capitalWithdraw ' +
-    'formation allianceBuy send rallyStart rallyJoin rallyCancel rallyLeave contract wish wishPaid equip unequip forge enhance salvage combine ' +
+    'legado formation allianceBuy send rallyStart rallyJoin rallyCancel rallyLeave contract wish wishPaid equip unequip forge enhance salvage combine ' +
     'allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy agenda agendaCancelar troca caca vip post story perfil loja admin').split(' '),
 )
 // Nestes comandos `i` é a posição de um jogador na visão do cliente.
@@ -257,15 +268,17 @@ function transact(id, c, privileged=false, interno=null) {
   db.exec('BEGIN IMMEDIATE')
   const inicio = fluxo.length
   try {
-    w = clone(w)
-    simulate(w, serverNow(w))
+    const agora=serverNow(w)
+    w=particoes.avanco(core,w,agora,clone,medidas)
+    simulate(w,agora)
     if (c) {
       // Guarda só o resumo do pedido: basta para reconhecer a repetição e recusar o mesmo id com outro conteúdo.
       const texto = JSON.stringify(c), key = c.type === 'admin' ? ADMIN_MARCA + resumo(texto) : resumo(texto),
         old = db.prepare('SELECT * FROM receipts WHERE actor=? AND cmd=?').get(id, c.commandId)
+      if (old) medidas.repeticoes++
       if (old) r = old.body === key || old.body === texto ? JSON.parse(old.reply) : { error: 'REUSED_ID' }
       else {
-        let candidate = clone(w),
+        let candidate = particoes.candidato(w,id,c.type,clone,medidas),
           actor = governors(candidate)[id],
           n = actor.ledger.length,
           m = actor.mail.length
@@ -315,7 +328,7 @@ function transact(id, c, privileged=false, interno=null) {
     // A produção contínua é recalculada pelo motor; grava-se quando há evento ou comando.
     let changed = !saved || governors(w).some((b, i) => b.v !== governors(before)[i].v)
     if (changed) seq++
-    const commit = changed || c ? persist(w, seq) : null
+    const commit = changed || interno ? persist(w, seq) : null
     // O que ainda não foi gravado em disco fica acumulado até a próxima gravação.
     if (commit) { gravarFluxo(w.t); pagamentos.registrar(w) }
     db.exec('COMMIT')
@@ -367,15 +380,22 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.headers.host !== '127.0.0.1:' + port || (req.headers.origin && req.headers.origin !== origin))
     return send(403, {})
-  if (req.url === '/' && req.method === 'GET') return send(200, html, 'text/html')
+  if (req.url === '/' && req.method === 'GET') return send(200, TEST_LINKS?html:asset('entrada.html'), 'text/html')
+  if(!TEST_LINKS&&req.url==='/jogar'&&req.method==='GET')return send(200,html,'text/html')
+  if(req.url==='/conta/criar'||req.url==='/conta/entrar'){
+    if(req.headers.origin!==origin||!req.headers['content-type']?.startsWith('application/json'))return send(403,{})
+    try{return await contas.entrar(req,send,reqJson)}catch{return send(400,{error:'INVALID'})}
+  }
   if (req.url === '/favicon.ico') return send(204, '')
   if (req.url === '/loja/aviso' && req.method === 'POST') return pagamentos.aviso(req, send, reqJson)
-  let id = sessions.get(req.headers.authorization?.startsWith('Bearer ')?req.headers.authorization.slice(7):'')
+  const token = req.headers.authorization?.startsWith('Bearer ')?req.headers.authorization.slice(7):''
+  const id = contas.ator(token)
   if (id === undefined) return send(401, {})
   let times = (hits.get(id) || []).filter((t) => Date.now() - t < 1000)
   if (times.length >= RATE) return send(429, {})
   times.push(Date.now())
   hits.set(id, times)
+  if(req.url==='/conta/sair'&&req.method==='POST'){contas.sair(token);return send(200,{ok:true})}
   social.visto(id)
   try {
     const privileged=DEV_ADMIN&&hasOwner(id,req.headers['x-owner-session'])
@@ -394,7 +414,13 @@ const server = http.createServer(async (req, res) => {
     if(req.url==='/admin/overview'&&req.method==='GET'){
       if(!privileged)return send(403,{error:'FORBIDDEN'})
       transact()
-      return send(200,adminOverview(w,true))
+      return send(200,{...adminOverview(w,true),servidor:{...medidas,memoria:process.memoryUsage().rss,vagas:PLAYERS,conexoes:[...sockets.clients].filter(ws=>ws.authenticated).length}})
+    }
+    if(req.url.startsWith('/regiao?')&&req.method==='GET'){
+      const q=new URL(req.url,origin).searchParams
+      const v=k=>/^\d{1,2}$/.test(q.get(k)||'')?Number(q.get(k)):NaN
+      const dados=consultarRegiao(v('x'),v('y'))
+      return dados?send(200,{...dados,seq}):send(400,{})
     }
     if (req.url === '/state' && req.method === 'GET') return send(200, snapshot(id))
     if (req.url.startsWith('/sync?since=') && req.method === 'GET') {
@@ -418,6 +444,7 @@ const server = http.createServer(async (req, res) => {
       let c = JSON.parse(data)
       if (typeof c.commandId !== 'string' || !/^[-a-zA-Z0-9_]{1,90}$/.test(c.commandId))
         return send(400, {})
+      if(contas.ator(token)!==id)return send(401,{})
       const r = transact(id,c,DEV_ADMIN&&hasOwner(id,req.headers['x-owner-session']))
       return send(200, { r, ...snapshot(id) })
     }
@@ -433,9 +460,11 @@ server.on('upgrade', (req, socket, head) => {
     const timeout = setTimeout(() => ws.terminate(), 2500)
     ws.once('message', (data) => {
       clearTimeout(timeout)
-      if (!sessions.has(String(data))) return ws.terminate()
+      const ator=contas.ator(String(data))
+      if(ator===undefined)return ws.terminate()
+      ws.sessao=String(data)
       ws.authenticated = true
-      ws.actor = sessions.get(String(data))
+      ws.actor = ator
       ws.send(JSON.stringify({ seq }))
     })
   })
@@ -443,10 +472,9 @@ server.on('upgrade', (req, socket, head) => {
 transact()
 // Compra paga que ficou sem entrega numa queda anterior: entrega agora, uma vez.
 if (pagamentos.ligado) pagamentos.conciliar(true)
-const tick=setInterval(()=>{try{transact()}catch(e){console.error('SAVE',e.message)}},1000)
+const tick=setInterval(()=>{try{for(const ws of sockets.clients)if(ws.authenticated&&contas.ator(ws.sessao)!==ws.actor)ws.terminate();transact()}catch(e){console.error('SAVE',e.message)}},1000)
 server.listen(port, '127.0.0.1', () => {
-  for (let [token, id] of sessions)
-    console.log(playerName(id) + ' ' + origin + '/#' + token)
+  contas.anunciar(origin,playerName)
 })
 process.on('SIGTERM', () => {
   clearInterval(tick)

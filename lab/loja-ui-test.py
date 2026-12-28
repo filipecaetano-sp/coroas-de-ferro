@@ -7,7 +7,7 @@ def ok(n,c,x=''):
     if not c:falhas.append(n)
     print('ok' if c else 'FALHA',n,'' if c else str(x)[:400],flush=True)
 with tempfile.TemporaryDirectory() as d:
-    porta='18191';base='http://127.0.0.1:'+porta;srv=subprocess.Popen(['node',str(R/'lab/server.cjs')],env=dict(os.environ,PORT=porta,REALM_DB=d+'/t.sqlite',COROAS_DEV_ADMIN='1',COROAS_PAGAMENTOS='ensaio',COROAS_RATE='600'),stdout=subprocess.PIPE,text=True)
+    porta='18191';base='http://127.0.0.1:'+porta;srv=subprocess.Popen(['node',str(R/'lab/server.cjs')],env=dict(os.environ,COROAS_TEST_LINKS="1",PORT=porta,REALM_DB=d+'/t.sqlite',COROAS_DEV_ADMIN='1',COROAS_PAGAMENTOS='ensaio',COROAS_RATE='600'),stdout=subprocess.PIPE,text=True)
     try:
         tokens=[srv.stdout.readline().strip().split('#')[-1] for _ in range(2)]
         def call(a,p,data=None,dono=None):

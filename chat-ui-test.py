@@ -3,7 +3,7 @@ Uso: python3 chat-ui-test.py [local|servidor|todos]   CAPTURAS=pasta guarda as t
 import io,os,pathlib,random,subprocess,sys,tempfile,threading
 from playwright.sync_api import sync_playwright
 from PIL import Image
-RAIZ=pathlib.Path(__file__).resolve().parent;URL=(RAIZ/'Coroas-de-Ferro.html').as_uri()+'?sem-intro';CAP=os.environ.get('CAPTURAS');falhas=[]
+RAIZ=pathlib.Path(__file__).resolve().parent;URL=(RAIZ/'Coroas-de-Ferro.html').as_uri()+'?sem-intro&laboratorio';CAP=os.environ.get('CAPTURAS');falhas=[]
 # O painel entra deslizando: o toque só vale depois que ele para, como para uma pessoa.
 def assenta(p):p.evaluate('()=>Promise.race([Promise.allSettled(aside.getAnimations().filter(a=>a.effect.getTiming().iterations<9).map(a=>a.finished)),new Promise(f=>setTimeout(f,1200))])')
 def ok(nome,cond,extra=''):
@@ -96,7 +96,7 @@ def local(pl):
 
 def servidor(pl):
     d=tempfile.mkdtemp(prefix='coroas-chat-');porta=str(18900+random.randrange(80))
-    env=dict(os.environ,PORT=porta,REALM_DB=d+'/reino.sqlite',COROAS_PLAYERS='2',COROAS_DEV_ADMIN='1')
+    env=dict(os.environ,COROAS_TEST_LINKS="1",PORT=porta,REALM_DB=d+'/reino.sqlite',COROAS_PLAYERS='2',COROAS_DEV_ADMIN='1')
     srv=subprocess.Popen(['node',str(RAIZ/'lab/server.cjs')],env=env,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
     b=None
     try:

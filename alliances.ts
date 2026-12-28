@@ -211,3 +211,29 @@ function validAlliances(w){
   }
   return [w,...w.bots].every(b=>b.region.clan===-1||!!list[b.region.clan])
 }
+
+// Mutirão das guildas. Cada casa humana sustenta uma só aliança por semana.
+// A contagem deriva da filiação atual. Nunca se entrega um prêmio transferível.
+function mutiraoValido(m,t){
+  return m===undefined||!!m&&Number.isSafeInteger(m.semana)&&m.semana>=0&&m.semana<=periodWeek(t)&&Number.isSafeInteger(m.cla)&&m.cla>=0
+}
+function mutirao(w,s){
+  const cfg=RULES.alianca.mutirao,c=s.region.clan,semana=periodWeek(s.t)
+  const assinou=b=>b.human&&b.region.clan===c&&c>=0&&b.region.mutirao?.semana===semana&&b.region.mutirao.cla===c
+  const n=governors(w).filter(assinou).length
+  const espera=Math.max(0,Math.max(s.start,(s.region.joined||0)-RULES.alianca.trocaMs)+cfg.permanencia-s.t)
+  const usado=s.region.mutirao?.semana===semana
+  return {n,espera,participa:assinou(s),usado,ativo:assinou(s)&&n>=cfg.minimo,
+    pode:s.human&&c>=0&&!usado&&!espera&&s.levels[0]>=cfg.castelo,
+    fim:((semana+1)*7-3)*86400000}
+}
+function registrarMutirao(w,s,a){
+  if(!s.human)return
+  const m=mutirao(w,s)
+  if(!m.pode)return
+  s.region.mutirao={semana:periodWeek(s.t),cla:a.id}
+  chronicle(w,a,rulerName(w,memberIndex(w,s))+' contribuiu no mutirão das guildas')
+}
+function ajudaFila(w,s,j){
+  return helpSeconds(s)+(s.human&&['tech','heal'].includes(j.kind)&&mutirao(w,s).ativo?RULES.alianca.mutirao.segundos:0)
+}

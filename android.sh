@@ -20,7 +20,7 @@ A=${ANDROID_JAR:-../sdk/android-35/android.jar}
 if [ -x "$B/aapt2" ] && [ -x "$B/d8" ] && [ -x "$B/apksigner" ] && [ -x "$B/zipalign" ] && [ -f "$A" ] && [ -f "${ECJ:-../sdk/ecj.jar}" ]; then
   # Full native rebuild when the Android SDK is available.
   mkdir -p out/assets out/classes
-  cp Coroas-de-Ferro.html out/assets/index.html
+  cp out/Coroas-de-Ferro.html out/assets/index.html
   "$B/aapt2" compile --dir android/res -o out/res.zip
   "$B/aapt2" link -I "$A" --manifest android/AndroidManifest.xml -A out/assets -o out/app.apk out/res.zip
   java -jar "${ECJ:-../sdk/ecj.jar}" -nowarn -1.8 -proc:none -bootclasspath "$A:$B/core-lambda-stubs.jar" -d out/classes android/Main.java
@@ -31,5 +31,5 @@ if [ -x "$B/aapt2" ] && [ -x "$B/d8" ] && [ -x "$B/apksigner" ] && [ -x "$B/zipa
   "$B/apksigner" verify --verbose Coroas-de-Ferro.apk
 else
   # Only the game's HTML changes: use our existing compiled native wrapper.
-  python3 android/repack.py build android/wrapper.zip Coroas-de-Ferro.html "$KEY" "$KEY_PASSWORD_FILE" Coroas-de-Ferro.apk --code "$CODE" --version "$VERSION"
+  python3 android/repack.py build android/wrapper.zip out/Coroas-de-Ferro.html "$KEY" "$KEY_PASSWORD_FILE" Coroas-de-Ferro.apk --code "$CODE" --version "$VERSION"
 fi

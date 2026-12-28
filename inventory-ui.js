@@ -44,7 +44,8 @@ function itemDetails(id,prefer=null){
   inventorySelection={id,target:prefer}
   show(()=>{
     const options=itemTargetOptions(d,prefer),needsTarget=['speed','march','xp'].includes(d.kind),selected=options.find(q=>q[0]===inventorySelection?.target)?.[0]??options[0]?.[0],max=itemUseLimit(d,selected)
-    const hint=d.kind==='resource'?'O que exceder a capacidade do armazém vai para a reserva.':
+    const hint=d.kind==='resource'?'Espaço para receber '+goods[d.target].toLowerCase()+' · '+espacoLocal(s,d.target).toLocaleString('pt-BR')+'. O restante fica fechado.':
+      d.kind==='carga'?'Entrega por caixa · '+fmt(cargaRende(s,d.amount))+'. Disponível hoje · '+remessasLivres(s)+' de '+RULES.abastecimento.cargaDiaria+' h. A carga precisa caber inteira.':
       d.kind==='shield'?'Uma invasão iniciada por você remove a proteção. A duração é somada à proteção atual, até o limite de 72 horas.':
       d.kind==='recruit'?'É necessário o edifício militar correspondente e vagas na capacidade total do exército.':
       d.kind==='gear'?'A peça vai para o arsenal. Equipe-a na tela da Ferraria.':

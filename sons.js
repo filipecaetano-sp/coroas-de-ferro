@@ -133,6 +133,19 @@ function ambienteAlvo(){
   const alvo={...nada,vento:.7*baixo,agua:(.12+.6*perto(120,280,700))*baixo,cachoeira:Math.max(perto(560,-560,900),...CITY_FALLS.map(q=>perto(q[4],q[5],760)))*baixo,fogo:(f?perto(...parcelPoint(f[0],f[1],f[2]),620):.10*Math.min(1,z))*baixo,
     // Aves calam com a chuva e à noite; a feira só existe depois que o povo volta, e se ouve de perto.
     chuva:chuva*baixo,aves:.75*dia*(1-chuva)*baixo,feira:cityStage()<2?0:perto(...parcelPoint(0,6,0),760)*.8*(.35+.65*dia)*(1-chuva*.6)*baixo}
+  // No portão, só a coluna mais audível alimenta cada laço, sem sobrepor uma voz por boneco.
+  if(!low&&typeof colunaPonta==='function'&&typeof COLUNA!=='undefined'){
+    const agora=realTime()
+    for(const j of s.jobs){
+      if(!j.p)continue
+      const d=colunaPonta(j,agora);if(d===null)continue
+      const p=trilhaEm(COLUNA,Math.min(COLUNA.n,Math.max(0,d))),l=somLugar(p.x,p.y,.8),a=j.a||zero(),n=sum(a)
+      const por=(id,f)=>{const v=l.vol*f*baixo;if(v>(alvo[id]||0)){alvo[id]=v;alvo[id+'_lado']=l.lado}}
+      if(j.action==='scout'||a[2])por('cascos',j.action==='scout'?.54:.68)
+      if(a[3]||j.action==='gather'||sum(j.loot||zero()))por('rodas',.5)
+      if(n&&a[0]+a[1])por('passos_'+tropaPorte(n),.45)
+    }
+  }
   return alvo
 }
 // Colunas à vista: o maior porte manda nos passos; cavalaria, cerco e carroças somam os seus. Nada disso toca para marcha fora da tela.

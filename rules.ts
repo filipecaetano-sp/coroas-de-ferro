@@ -3,11 +3,27 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-30.4'
+const RULES_VERSION='2026-12-30.5'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
+  abastecimento:{
+    // Estoque de giro. Expedições, saques, cartas e partidas anteriores nunca perdem o excedente.
+    minimo:[18000,18000,10000,8000], obras:[2.2,2.2,4,12], protecao:[4,4,2,2],
+    // Por etapa da meta, não por nível atual. Guardar o resgate não aumenta o prêmio.
+    premioMeta:[.35,.4,.45,.5,.55,.65,.75,.85,.95],
+    pocoMinimo:[180,180,55,30], cargaDiaria:24,
+  },
+  legado:{
+    castelo:40, dias:7, etapas:6, desconto:.08,
+    projetos:[
+      {nome:'Estrada dos mercadores',efeito:'Carga das marchas',alvo:'carga',custo:[22000000,22000000,3200000,1200000]},
+      {nome:'Casa dos cirurgiões',efeito:'Tempo de cura',alvo:'heal',custo:[14000000,29000000,1800000,1700000]},
+      {nome:'Arquivo dos mestres',efeito:'Tempo de pesquisa',alvo:'tech',custo:[19000000,21000000,2800000,2400000]},
+    ],
+  },
   combate:{
+    arqueiros:{minimo:.4,ataque:.09,exposicao:.08,cavalaria:.06},
     // ataque, defesa, vida, velocidade, carga — infantaria, arqueiros, cavalaria, cerco.
     // Valores próprios de Coroas, ajustados pela matriz de confrontos (ferramentas/matriz-combate.js):
     // a custo igual infantaria vence cavalaria, cavalaria vence arqueiros, arqueiros vencem infantaria,
@@ -81,7 +97,7 @@ const RULES=deepFreeze({
   },
   capital:{pontosTorre:.25,bonusTorre:.1,fadigaPorCoroa:.15,fadigaMinima:.55},
   // Reforço enviado por um jogador: cabe 300 × nível da Embaixada do aliado e fica 4 h (ou até ser recolhido).
-  alianca:{reforcoPorEmbaixada:300,reforcoMs:14400000,criarCastelo:8,custo:[20000,20000,0,0],maxMembros:30,maxOficiais:4,trocaMs:3600000,historico:60},
+  alianca:{mutirao:{minimo:3,castelo:8,permanencia:86400000,segundos:60},reforcoPorEmbaixada:300,reforcoMs:14400000,criarCastelo:8,custo:[20000,20000,0,0],maxMembros:30,maxOficiais:4,trocaMs:3600000,historico:60},
   // Vigor: fôlego das expedições contra criaturas. Nada além de caçada e assalto a chefe o consome.
   // Referência de gênero: barra de 100 pontos que se recompõe com o tempo e não aceita poções acima do cheio.
   vigor:{

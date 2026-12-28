@@ -1,5 +1,12 @@
 # Progresso do plano mestre
 
+## 0.75.0 · 28/12/2026 · versionCode 78
+
+- Estoque por material, controle de carregamentos, primeiras metas e Poço. Três projetos no castelo 40 com escolha semanal. Novos conselhos, indicadores e confirmação de investimento.
+- Chuva de flechas, leitura tática e mutirão de três participantes. Viagens pelo portão, atividade hospitalar, evolução dos adornos, sons ligados às colunas e novos entrepostos. Cache do terreno na própria camada exibida.
+- Contas por convite, sessões, permissões, persistência parcial, consulta por região e cópia recuperável dos bancos no laboratório. Android e campanha local seguem independentes do servidor.
+- Catálogos de arte separados no Git, HTML único na distribuição. [Testes, dados de economia e capturas](TESTES_0.75.0.md).
+
 ## Correções visuais, animações e menus (28/12/2026, 0.74.0, versionCode 77)
 
 - **Cores:** o tom de cidade e mapa passou do filtro para a própria textura. Está certo desde o primeiro quadro e não muda com zoom, troca de tela ou retomada; textos e ícones não são tocados.

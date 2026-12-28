@@ -60,7 +60,7 @@ function storageAt(l){
 function protectedAt(l){
   return !l?0:l<=5 ? 2000+1000*l : l<=10 ? Math.floor(7000*1.55**(l-5)) : Math.floor(7000*1.55**5*(1+(l-10)/5)**2)
 }
-// O estoque da cidade não tem teto (como na referência); o armazém define quanto fica protegido.
+// Limite numérico de segurança. limiteLocal rege a retirada dos produtores e a abertura de pacotes.
 const cap = s => 1e12,
   beds = s => Math.floor(slotsOf(3).reduce((a,i)=>a+HOSPITAL_BEDS*(s.levels[i]||0),0)*(1+RULES.maestria.leitosPorNivel*(s.tech?.[14]||0)+estudo(s,'leitos'))),
   rate10 = (s,i) => Math.round(baseRate(s,i)*10*(1+modifierSum(s,'producao',{k:i}))),
@@ -206,7 +206,7 @@ function healMax(s){
   while(lo<hi){const m=Math.ceil((lo+hi)/2);if(healCost(s,m).every((v,k)=>v<=s.r[k]))lo=m;else hi=m-1}
   return lo
 }
-function healPlan(n,s){return {cost:s?healCost(s,n):[0,n*4,0,0],sec:s?Math.ceil(n*2*studyFactor(s,'heal')):n*2}}
+function healPlan(n,s){return {cost:s?healCost(s,n):[0,n*4,0,0],sec:s?modifierTime(s,'heal',n*2):n*2}}
 function stockFullHours(s,i){
   const r=rate(s,i)
   return r>0?Math.max(0,(produceCap(s,i)-s.stock[i]/3600000)/r):Infinity
@@ -286,7 +286,7 @@ function logisticsExtra(n){return Math.max(0,n-2)}
 function castleRank(l){return l<=10?'Fundação':l<=20?'Expansão':l<=30?'Domínio':'Soberania '+(l-30)}
 function talentLimit(s){return Math.min(TALENT_MAX,4+Math.floor(Math.max(0,s.levels[0]-5)/2))}
 function talentXP(rank){return rank<=4?20*rank:80+30*(rank-4)*(rank-3)/2}
-function collectable(s,i) {return Math.max(0,Math.min(Math.floor(s.stock[i]/3600000),cap(s)-s.r[i]))}
+function collectable(s,i) {return Math.max(0,Math.min(Math.floor(s.stock[i]/3600000),espacoLocal(s,i)))}
 function collectableUnit(s,i){const k=PRODUCES[typeOf(i)];return k===undefined?0:Math.max(0,Math.min(Math.floor(s.held[i]/3600000),collectable(s,k)))}
 function compactHistory(s){ s.mail=s.mail.slice(0,200); s.ledger=s.ledger.slice(-300) }
 function quest(s) {
@@ -569,6 +569,7 @@ function act(s: State, type: string, payload: any, w = s) {
     s.jobs.push({ kind, q, i, cost, id: ++s.id, start: s.t, end: s.t + 1000 * sec, ...extra })
   }
   switch (type) {
+    case 'legado': legadoInveste(s,i);break
     case 'formation': check(validFormation(i),'INVALID');s.strategy.formation=i;break
     case 'send': case 'troca': case 'rallyStart': case 'rallyJoin': case 'rallyCancel': case 'rallyLeave': case 'contract': case 'wish': case 'wishPaid':
       structureOrder(w,s,type,payload);break

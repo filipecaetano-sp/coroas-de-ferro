@@ -221,6 +221,7 @@ const errors = {
   AGE:'Compras em dinheiro não são oferecidas a menores de 13 anos.',
   STORE_LIMIT:'Créditos, estoque diário ou requisito de nível insuficientes.',
 }
+if(typeof location!=='undefined'&&!window.testServer)DEV_TOOLS.habilitado=location.protocol==='file:'&&new URLSearchParams(location.search).has('laboratorio')
 let confirmedAt = 0
 let sending = false
 // O que o jogador estava vendo ao decidir. Se só a versão mudou (evento alheio), o toque continua válido.
@@ -256,7 +257,7 @@ async function cmd(type, payload = {}) {
       return false
     }
     somOrdem(type,payload,antes)
-    if ((['agenda','agendaCancelar','troca','fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
+    if ((['legado','agenda','agendaCancelar','troca','fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
     else if(panel||!['finish','vip','post','story','perfil'].includes(type)) closeAll()
     if (type === 'tax' || type === 'pact' || type === 'supply' || type === 'fortify')
       toast(
@@ -474,6 +475,11 @@ function researchBenefit(i,n){
   if(i===0)return n<=2?(1+n)+(n?' marchas simultâneas':' marcha por vez'):'3 marchas · +'+(logisticsExtra(n)*5)+'% carga · +'+(logisticsExtra(n)*3)+'% velocidade'
   return i===1?'+'+br(Math.round(economyBonus(n)*1000)/10)+'% produção':'+'+br(Math.round(doctrineBonus(n)*1000)/10)+'% ataque e defesa'
 }
+function legadoAtalho(){
+  const m=RULES.legado,ativo=s.legado?.ate>s.t
+  return listAction('medal_city','Legado do reino',s.levels[0]<m.castelo?'Conheça as obras do castelo 40':ativo?
+    m.projetos[s.legado.i].nome+' · '+secs(s.legado.ate-s.t):'Escolher a obra dos próximos sete dias','legadoUI()')
+}
 function progressionUI(){
   show(()=>{
     const l=lordLevel(s),xp=s.lordXP,castle=s.levels[0],floor=lordXPFor(l),goal=lordXPFor(Math.min(LORD_MAX,l+1)),next=(s.lordClaimed+1)*5,
@@ -483,7 +489,8 @@ function progressionUI(){
     return ['Evolução do governante',
       menuBanner(avatarDe(s),perfilNome(s),'Governante · Nível '+l+' / '+LORD_MAX+' · '+residentCount(castle).toLocaleString('pt-BR')+' habitantes')+
       '<div class="lord-progress"><div><strong>'+l+'</strong><span>'+fmtNum(xp)+' XP acumulados</span></div><progress max="'+Math.max(1,goal-floor)+'" value="'+(l===LORD_MAX?1:xp-floor)+'"></progress><small>'+(l===LORD_MAX?'Nível máximo alcançado':fmtNum(goal-xp)+' XP até o nível '+(l+1))+'</small></div>'+
-      listAction('hud_wood','Planejamento econômico','Próximo investimento, recursos e previsão','economyUI()')+
+      (s.levels[0]>=RULES.legado.castelo?legadoAtalho():'')+
+    listAction('hud_wood','Planejamento econômico','Próximo investimento, recursos e previsão','economyUI()')+
       statStrip([['Castelo',castle+' / '+MAX_LEVEL],['Obras',s.jobs.filter(j=>j.kind==='build').length+' / '+buildLimit(s)],['Pesquisas',sum(s.tech)]])+
       '<h3 class="subheading">Jornada do castelo</h3><div class="progression-phases">'+phases.map(([name,a,b])=>'<div class="progression-phase '+(castle>=a&&castle<=b?'current':castle>b?'done':'')+'"><strong>'+esc(name)+'</strong><small>Nv. '+a+'–'+b+'</small><progress max="'+(b-a+1)+'" value="'+Math.max(0,Math.min(b-a+1,castle-a+1))+'"></progress></div>').join('')+'</div>'+
       (castle<MAX_LEVEL?'<h3 class="subheading">Próximo objetivo · Castelo '+(castle+1)+'</h3>'+ (req.length?req.map(([i,n])=>listAction(site(i,s.levels[i]||1),names[i]+' · Nv. '+n,'Atual: '+s.levels[i],'buildingUI('+i+')')).join(''):listAction(site(0,castle),'Evoluir o castelo','Requisitos concluídos · '+secs(plan(s,0).sec*1000),'buildingUI(0)')):'<p>Jornada do castelo concluída.</p>')+
@@ -624,8 +631,10 @@ function resources() {
   show(() => [
     'Armazém',
     menuBanner(site(4,s.levels[4]||1),'Estoque do reino','Protegido de saques: '+reserve(s).toLocaleString('pt-BR')+' por recurso')+
+    (s.levels[0]>=RULES.legado.castelo?legadoAtalho():'')+
     listAction('hud_wood','Planejamento econômico','Investimento, previsão e produção','economyUI()')+
-    goods.map((v,k)=>'<div class="resource-card"><div class="resource-head">'+portrait(materials[k])+'<div class="resource-text"><small>'+v+'</small><b>'+s.r[k].toLocaleString('pt-BR')+'</b></div></div><progress max="'+Math.max(1,produceCap(s,k))+'" value="'+Math.min(produceCap(s,k),Math.floor(s.stock[k]/3600000))+'"></progress><small>+'+rate(s,k)+'/h · '+'<span data-stock="'+k+'">'+Math.floor(s.stock[k]/3600000)+'</span> produzidos</small><small>Protegido '+Math.min(s.r[k],reserve(s)).toLocaleString('pt-BR')+' · Exposto a saques '+Math.max(0,s.r[k]-reserve(s)).toLocaleString('pt-BR')+'</small>'+collectButton(k)+'</div>').join('')+
+    '<small>O limite local vale para os lotes e pacotes. Cargas do mapa e recompensas chegam mesmo acima dele.</small>'+
+    goods.map((v,k)=>'<div class="resource-card"><div class="resource-head">'+portrait(materials[k])+'<div class="resource-text"><small>'+v+'</small><b>'+s.r[k].toLocaleString('pt-BR')+'</b></div></div><progress max="'+Math.max(1,produceCap(s,k))+'" value="'+Math.min(produceCap(s,k),Math.floor(s.stock[k]/3600000))+'"></progress><small>+'+rate(s,k)+'/h · '+'<span data-stock="'+k+'">'+Math.floor(s.stock[k]/3600000)+'</span> produzidos</small><small class="giro'+(!espacoLocal(s,k)?' cheio':'')+'">Limite local · '+limiteLocal(s,k).toLocaleString('pt-BR')+(!espacoLocal(s,k)?' · cheio':'')+'</small><small>Protegido '+Math.min(s.r[k],reserve(s)).toLocaleString('pt-BR')+' · Exposto a saques '+Math.max(0,s.r[k]-reserve(s)).toLocaleString('pt-BR')+'</small>'+collectButton(k)+'</div>').join('')+
     (sum(s.pending)?'<div class="presente-dia">'+portrait('item_supplies','')+'<span><b>Reserva de recursos</b><small>'+fmt(s.pending)+'</small></span>'+go('Resgatar',"cmd('pending')")+'</div>':'')+
     '<button id="collectAll" class="go" onclick="cmd(\'collect\')" '+(s.stock.some((v,i)=>collectable(s,i)>0)?'':'disabled')+'>Recolher tudo</button>'+listAction('medal_alliance','Ajuda do reino',s.aid>s.t?'Disponível em '+secs(s.aid-s.t):sum(aidPlan(s))||aidTroops(s)?'Mantimentos prontos para pedir':'Estoque suficiente por enquanto','socorroUI()')+btn('Melhorar armazém','buildingUI(4)')
   ])
@@ -690,7 +699,7 @@ function mission(force = false) {
     overview(first)
     return target(first)
   }
-  if (q === 8) return center(home)
+  if (q === 8) return center(s.base)
   if (i >= 0) buildingUI(i)
   else mail()
 }
@@ -802,8 +811,8 @@ function settings() {
       'Reino de teste',
       crest(-1, s.cityName, 'Conexão local · ' + s.base) +
         '<p>Partida mantida pelo servidor. O progresso offline permanece separado.</p>' +
-        btn('Centralizar cidade', 'center(home)') + (gateway.adminAllowed()?btn('Moderação do chat e denúncias','moderacaoUI()'):'') + (gateway.ownerEligible?btn(gateway.adminAllowed()?'Painel administrativo':'Acesso do proprietário','ownerAccess()'):'') +
-        btn('Voltar', 'closeAll()'),
+        btn('Centralizar cidade', 'center(s.base)') + (gateway.adminAllowed()?btn('Moderação do chat e denúncias','moderacaoUI()'):'') + (gateway.ownerEligible?btn(gateway.adminAllowed()?'Painel administrativo':'Acesso do proprietário','ownerAccess()'):'') +
+        (gateway.conta?btn('Sair da conta', 'gateway.sair()'):'')+btn('Voltar', 'closeAll()'),
     ])
   show(() => [
     'Ajustes',

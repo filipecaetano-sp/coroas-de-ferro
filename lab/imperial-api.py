@@ -9,7 +9,7 @@ const w=Function(fs.readFileSync('core.js','utf8')+
 const db=new DatabaseSync(process.argv[1]);db.exec('CREATE TABLE realm(id INTEGER PRIMARY KEY,seq INTEGER,body TEXT)');db.prepare('INSERT INTO realm VALUES(1,0,?)').run(JSON.stringify(w));db.close()
 """
  subprocess.run(['node','-e',seed,db],check=True,capture_output=True)
- env=dict(os.environ,PORT='18180',REALM_DB=db)
+ env=dict(os.environ,COROAS_TEST_LINKS="1",PORT='18180',REALM_DB=db)
  def boot():
   p=subprocess.Popen(['node','lab/server.cjs'],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
   tok=[p.stdout.readline().strip().split('#')[-1] for _ in range(2)]

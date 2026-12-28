@@ -9,7 +9,7 @@ const core=Function(fs.readFileSync('core.js','utf8')+';return{newWorld,act,vali
   const b=w.bots[0];b.human=true;b.region.shield=0;b.region.peace=0;b.next=Number.MAX_SAFE_INTEGER
   core.act(b,'march',{p:w.base,a:[12,0,0,0],action:'raid',confirm:true},w)
   assert(core.valid(w));db.prepare('INSERT INTO realm VALUES(1,0,?)').run(JSON.stringify(w));db.close()
-  const server=spawn('node',['lab/server.cjs'],{env:{...process.env,PORT:String(port),REALM_DB:dbpath},stdio:['ignore','pipe','pipe']})
+  const server=spawn('node',['lab/server.cjs'],{env:{...process.env,COROAS_TEST_LINKS:"1",PORT:String(port),REALM_DB:dbpath},stdio:['ignore','pipe','pipe']})
   try{
    const links=await new Promise((resolve,reject)=>{
     let buf='',err='';server.stderr.on('data',d=>{err+=d})
@@ -17,7 +17,7 @@ const core=Function(fs.readFileSync('core.js','utf8')+';return{newWorld,act,vali
     server.on('exit',()=>reject(Error(err)));setTimeout(()=>reject(Error('Server timeout '+err)),8000).unref()
    })
    const token=links[0].split('#').at(-1)
-   const r=await fetch('http://127.0.0.1:'+port+'/state',{headers:{Authorization:'Bearer '+token}}),response=await r.json()
+   const r=await fetch('http://127.0.0.1:'+port+'/state',{headers:{Connection:'close',Authorization:'Bearer '+token}}),response=await r.json()
    assert.equal(r.status,200)
    const j=response.s.bots.flatMap(x=>x.jobs).find(x=>x.action==='raid'&&x.kind==='out')
    assert.ok(j&&j.beaconIntel);assert.equal(j.beaconIntel.level,tier)
@@ -25,6 +25,14 @@ const core=Function(fs.readFileSync('core.js','utf8')+';return{newWorld,act,vali
    assert.deepEqual(j.a,tier>=8?[12,0,0,0]:[0,0,0,0])
    assert.equal('bonus' in j.beaconIntel,tier===40)
    console.log('Remote Farol level',tier,'snapshot redaction PASS')
-  }finally{server.kill();await new Promise(resolve=>server.once('exit',resolve));fs.rmSync(dir,{recursive:true,force:true})}
+  }finally{
+   if(server.exitCode===null&&server.signalCode===null){
+    const saida=require('node:events').once(server,'exit')
+    server.kill()
+    const limite=setTimeout(()=>server.kill('SIGKILL'),5000)
+    try{await saida}finally{clearTimeout(limite)}
+   }
+   fs.rmSync(dir,{recursive:true,force:true})
+  }
  }
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -1,5 +1,6 @@
 // Montagem sem bash nem ImageMagick (Windows). A ordem dos arquivos vem do build.sh, fonte única.
 // Uso: node build-win.cjs [--pack] [--no-tests]
+//   --oficios   refaz apenas os quatro entrepostos sobre a arte do HTML versionado (ou ARTE_BASE).
 //   --pack      regrava texturas e geografia a partir de assets/ (exige o `convert` do ImageMagick no PATH;
 //               no Windows, C:\Windows\System32\convert.exe é outro programa).
 //   sem --pack  aproveita out/ ou extrai texturas e geografia do Coroas-de-Ferro.html versionado.
@@ -13,8 +14,9 @@ const ordem = JSON.parse(le('build.sh').match(/for f in (\[[^\]]+\])/)[1].replac
 
 roda('compile-core.cjs')
 if (process.argv.includes('--pack')) for (const f of ['geography-plan.cjs', 'roads-plan.cjs', 'pack.cjs']) roda(f)
-else if (!fs.existsSync(TEX) || !fs.existsSync(GEO) || !fs.existsSync("out/animacoes.js")) {
-  const h = le(HTML), t = h.indexOf('const sources='), c = h.indexOf(CORTE, t), g = h.indexOf('const realmSetores=', c)
+else if (process.argv.includes('--oficios') || !fs.existsSync(TEX) || !fs.existsSync(GEO) || !fs.existsSync("out/animacoes.js")) {
+  const base = process.argv.includes("--oficios") && process.env.ARTE_BASE || HTML
+  const h = require('./pacote.cjs').unir(le(base),path.dirname(path.resolve(base))), t = h.indexOf('const sources='), c = h.indexOf(CORTE, t), g = h.indexOf('const realmSetores=', c)
   const fim = h.indexOf('\nconst ANIMA_DADOS=', g)
   const fimAnim = h.indexOf('\n' + le('setores.js').slice(0,80), fim)
   if(fimAnim<=fim)throw Error('Metadados de animação ausentes. Use --pack.')
@@ -24,6 +26,7 @@ else if (!fs.existsSync(TEX) || !fs.existsSync(GEO) || !fs.existsSync("out/anima
   fs.writeFileSync(TEX, h.slice(t, som > 0 && som < c ? som : c)); fs.writeFileSync(GEO, h.slice(g, fim)); fs.writeFileSync('out/animacoes.js',h.slice(fim+1,fimAnim))
   console.log('[build] texturas e geografia extraídas de ' + HTML + ' (arte alterada em assets/ exige --pack)')
 }
+if(process.argv.includes('--oficios'))execFileSync(process.execPath,['pack.cjs','--oficios'],{stdio:'inherit'})
 // --loja preserva a codificação das texturas que não mudaram.
 if(process.argv.includes('--loja')){
   const frames=JSON.parse(le(TEX).trim().slice('const sources='.length,-1))
@@ -35,8 +38,8 @@ if(process.argv.includes('--loja')){
 const html = le('index.html').replace('/*FONTES*/', () => le('fontes.css')).replace('/*MENUSTYLE*/', () => le('menu.css') + '\n' + le('social.css') + '\n' + le('movimento.css') + '\n' + le('predios.css'))
   .replace('/*SPLASH*/', () => '#loading .ld-arte{background-image:url(data:image/webp;base64,' + fs.readFileSync('assets/narrativa/splash.webp').toString('base64') + ')}.ld-marca .brasao{background-image:url(data:image/webp;base64,' + fs.readFileSync('assets/narrativa/logo.webp').toString('base64') + ')}')
   .replace('/*GAME*/', () => le(TEX) + '\n' + le(SONS) + CORTE + ordem.map(le).join('\n'))
-fs.writeFileSync(HTML, html)
-console.log('[ok] ' + HTML + ' sha256 ' + require('node:crypto').createHash('sha256').update(html).digest('hex'))
+require('./pacote.cjs').publicar(html)
+console.log('[ok] out/' + HTML + ' sha256 ' + require('node:crypto').createHash('sha256').update(html).digest('hex'))
 if (!process.argv.includes('--no-tests')) for (const t of ['lotes-test.js', 'economy-test.js', 'pioneer-test.js', 'war-test.js', 'frontier-test.js']) {
   console.log('[teste] ' + t); execFileSync(process.execPath, ['-'], { input: le('core.js') + '\n' + le(t), stdio: ['pipe', 'ignore', 'inherit'] })
 }

@@ -9,16 +9,43 @@
 //   gratis: só cesta, feitos e eventos. casual: Madeira e Ferro por mês (R$ 10,50). moderado: Ferro, Bronze e Prata (R$ 52,70).
 //   intensivo: um de cada até o Ouro (R$ 115,20). elevado: todos os pacotes até o limite do mês (R$ 303,50).
 //   As moedas vão inteiras para aceleração e recursos, nunca para aparência: é o pior caso para o equilíbrio.
-// Limites: decide por roteiro (joga melhor que um distraído e pior que um especialista), não ataca cidades nem disputa a
-// capital, e cada passada por todas as telas custa 20 s de relógio. Rivais, saques e disputa de pontos são os do jogo.
+// Roteiro automatizado. Apenas o perfil de guerra força ataques a cidades. Nenhum disputa a capital.
+// Decisões a cada 20 a 120 s ou em intervalos de 6 min no ensaio anual. MINUTOS mede só a primeira sessão.
 {
 const PERFIS={
   casual:{horas:[12.5,21],minutos:7,primeira:25,falta:1/7,treina:.55,acampa:1},
   ativo:{horas:[7.2,9.8,12.4,15.2,18.1,20.4,22.6],minutos:12,primeira:75,falta:1/30,treina:.75,acampa:3},
   intensivo:{horas:[6.8,8.2,9.8,11.4,12.9,14.6,16.2,17.8,19.2,20.6,21.9,23.2],minutos:25,primeira:150,falta:0,treina:.85,acampa:6},
 }
-const id=process.env.PERFIL||'casual',P=PERFIS[id],DIAS=+process.env.DIAS||60,SEMENTE=+process.env.SEMENTE||1,MARCOS=[1,7,14,30,60,90,120,180,365].filter(d=>d<=DIAS)
+const id=process.env.PERFIL||'casual',P=PERFIS[id],DIAS=+process.env.DIAS||60,SEMENTE=+process.env.SEMENTE||1,MARCOS=[1,7,14,30,60,90,120,180,365,730].filter(d=>d<=DIAS)
 const modo=process.env.ESTILO
+// A mesma política pode ser executada com o motor anterior, para ter um controle.
+const campanha={incursoes:0,derrotas:0,vitorias:0,projetos:0,gasto:0,niveis:{1:0}}
+let ataqueDia=-1
+function campanhaVisita(){
+  const nivel=w.levels[0],d=periodDay(w.t)
+  if(modo==='guerra'&&nivel>=8&&d!==ataqueDia&&d%3===0&&sum(w.army)>=100){
+    const a=botMarchArmy(w,.48)
+    for(const b of w.bots.filter(b=>sum(b.army)>0).sort((x,y)=>sum(y.army)-sum(x.army))){
+      if(faz('march',{action:'raid',p:b.base.slice(),a,confirm:true})){ataqueDia=d;campanha.incursoes++;break}
+    }
+  }
+  if(nivel===40&&typeof legadoPlano==='function'&&process.env.SEM_PROJETOS!=='1'){
+    for(const i of [0,1,2].sort((a,b)=>(w.legado?.obras[a]||0)-(w.legado?.obras[b]||0))){
+      const p=legadoPlano(w,i)
+      if(!p.disponivel||p.custo.some((v,k)=>v*1.35>w.r[k]))continue
+      if(faz('legado',{i})){campanha.projetos++;campanha.gasto+=sum(p.custo);break}
+    }
+  }
+}
+function mochilaDetalhe(){
+  let recursos=0,horas=0
+  const inclui=(i,n)=>{if(i.kind==='resource')recursos+=i.amount*n
+    if(i.kind==='carga')horas+=i.amount*n
+    if(i.contents)for(const [k,v] of Object.entries(i.contents))inclui(itemsById[k],v*n)}
+  for(const i of itemCatalog)if(itemCount(w,i.id))inclui(i,itemCount(w,i.id))
+  return {recursos,horas,valorAtual:recursos+sum(cargaRende(w,horas))}
+}
 if(modo==='militar')Object.assign(P,{treina:.98,acampa:8})
 if(modo==='economico')Object.assign(P,{treina:.32,acampa:0})
 if(modo==='coleta')Object.assign(P,{treina:.8,acampa:0})
@@ -29,13 +56,13 @@ const w=pioneerWorld(T0);ensureLayout(w)
 const fluxo={},_book=book;let agora=0
 book=function(s,d,c){if(s===w){const f=fluxo[c]??=[0,0];for(const v of d)f[v>0?0:1]+=v}return _book(s,d,c)}
 // Tempo de obra de fato, para medir quanto as filas ficam vazias.
-const _finish=finish;finish=function(s,j,m){if(s===w&&j.kind==='build')conta.obrando+=j.end-j.start;return _finish(s,j,m)}
+const _finish=finish;finish=function(s,j,m){if(s===w&&j.kind==='build'){conta.obrando+=j.end-j.start;if(j.i===0&&!j.demolition)campanha.niveis[s.levels[0]+1]=+((s.t-T0)/D).toFixed(3)}return _finish(s,j,m)}
 // Baixas por tipo de luta: mortos e feridos, o que faltou de leito, vigor gasto, saque trazido e custo de repor e de curar.
 const luta={},_anota=(tipo,mortos,feridos,cheio=0)=>{const l=luta[tipo]??={lutas:0,mortos:0,feridos:0,semLeito:0,repor:0,curar:0,saque:0,vigor:0};l.lutas++;l.mortos+=sum(mortos);l.feridos+=sum(feridos);l.semLeito+=cheio
   mortos.forEach((n,u)=>{if(n)l.repor+=sum(train(w,u,n).cost)});if(sum(feridos))l.curar+=sum(healPlan(sum(feridos),w).cost);return l}
 if(typeof cacaBaixas==='function'){const _b=cacaBaixas;cacaBaixas=function(s,j,left){const a=j.a.slice(),r=_b(s,j,left);if(s===w){const caiu=a.reduce((n,v,i)=>n+v-left[i],0),f=cacaEspecie(j.alvo.e),l=_anota(f.encontro?'chefe':f.covil?'covil':'caçada',j.loss,j.wounds,Math.max(0,sum(j.loss)-(f.encontro?Math.floor(caiu*.03)+4:0)));l.vigor+=j.gasto||f.vigor}return r}}
 {const _h=harm;harm=function(b,a,left){const r=_h(b,a,left);if(b===w)_anota('cidade ou reunião',r.loss,r.w);return r}
-const _r=report;report=function(s,j,titulo){if(s===w&&j.p&&j.battle&&j.action==='attack'&&j.guard&&!j.lado&&[4,5].includes(tile(j.p).k)){const l=_anota('acampamento',j.loss||zero(),j.wounds||zero())}if(s===w&&j.p&&j.loot&&j.alvo){const f=cacaEspecie(j.alvo.e),l=luta[f.encontro?'chefe':f.covil?'covil':'caçada'];if(l)l.saque+=sum(j.loot)}return _r.apply(this,arguments)}}
+const _r=report;report=function(s,j,titulo){if(s===w&&j.action==='raid'&&['Cidade vencida','Ataque repelido'].includes(titulo))campanha[j.battle.win?'vitorias':'derrotas']++;if(s===w&&j.p&&j.battle&&j.action==='attack'&&j.guard&&!j.lado&&[4,5].includes(tile(j.p).k)){const l=_anota('acampamento',j.loss||zero(),j.wounds||zero())}if(s===w&&j.p&&j.loot&&j.alvo){const f=cacaEspecie(j.alvo.e),l=luta[f.encontro?'chefe':f.covil?'covil':'caçada'];if(l)l.saque+=sum(j.loot)}return _r.apply(this,arguments)}}
 let recusa='';const tenta=(tipo,dados={})=>{try{act(w,tipo,dados,w);return true}catch(e){recusa=e.message;return false}}
 const conta={agendadas:0,trocas:0,diasCompletos:0,semanasCompletas:0,sessoes:0,comandos:0,obras:0,estudos:0,treinados:0,acelerado:0,gratis:0,filas:0,obrando:0,relogio:0,saques:0,defesas:0,pontosPerdidos:0,coletas:0,ataques:0,paradas:{},recusas:{}}
 const faz=(tipo,dados)=>{const r=tenta(tipo,dados);if(r)conta.comandos++;return r}
@@ -209,7 +236,7 @@ function alianca(){
   if(w.region.clan>=0&&w.t>=w.region.gift&&w.strategy.donations<(id==='casual'?2:6)&&donationCost(w).every((v,k)=>v*5<=w.r[k]))faz('give',{i:0})
 }
 function passada(){
-  if(w.stock.some(v=>v>=3600000))faz('collect');recebe();lojaReal();usaItens();conclui();mercado();constroi();conclui();if(typeof agendaPlano==='function')agenda();pesquisa();alianca();marchas();treina()
+  if(w.stock.some(v=>v>=3600000))faz('collect');recebe();lojaReal();usaItens();conclui();mercado();constroi();conclui();if(typeof agendaPlano==='function')agenda();pesquisa();alianca();campanhaVisita();marchas();treina()
   if(w.levels[POCO]){const i=wellInfo(w),r=rota();for(let n=0;n<i.restamGratis;n++)faz('wish',{i:r?[0,1,2,3].sort((x,y)=>(w.r[x]-r.d.cost[x])/(1+r.d.cost[x])-(w.r[y]-r.d.cost[y])/(1+r.d.cost[y]))[0]:0})}
   const r=rota(),j=r?.inProgress&&w.jobs.find(j=>j.kind==='build'&&j.i===r.i)
   if(j)acelera(j,w.levels[0]<5?['speed30','speed300']:[...(PAGA?['build3600']:[]),'speed28800','speed3600','build900','speed300','speed30'])
@@ -222,6 +249,7 @@ function anda(t){
   const lim=buildLimit(w),antes=w.t
   conta.filas+=(t-antes)*lim
   conta.relogio+=t-antes
+  compactHistory(w) // Mesma retenção de cartas e lançamentos do aparelho.
   const m=w.mail.length?w.mail[0].t:0,ids=new Set(w.mail.map(x=>x.id+x.title))
   simulate(w,t)
   for(const x of w.mail)if(!ids.has(x.id+x.title)){if(x.title==='Cidade saqueada')conta.saques++;else if(x.title==='Defesa vitoriosa')conta.defesas++;else if(x.title==='Ponto perdido')conta.pontosPerdidos++}
@@ -249,21 +277,59 @@ const gargalo=()=>{const d=Object.entries(conta.paradas).map(([k,n])=>[k,n-(para
 const pontos=[],ficha=d=>{
   const cc=typeof cacaDe==='function'?w.caca:null
   const prod=[0,1,2,3].map(k=>Math.round(rate(w,k))),cp=w.bots.map(b=>b.levels[0]).sort((a,b)=>a-b)
-  return {dia:d,militar:forcaMilitar(w),horasObra:Math.round(conta.obrando/H),gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
+  return {dia:d,campanha:structuredClone(campanha),mochila:mochilaDetalhe(),reserva:sum(w.pending),militar:forcaMilitar(w),horasObra:Math.round(conta.obrando/H),gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
     vip:vipNivel(w)+(vipAtivo(w)?'':' (parado)'),luta:structuredClone(luta),mortos:sum(w.dead),mochilaRecursos:itemCatalog.filter(i=>i.kind==='resource').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0),aceleradorHoras:+(itemCatalog.filter(i=>i.kind==='speed').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0)/3600).toFixed(1),
     caca:cc?{vitorias:cacaTotal(w),abates:cc.abates,vigor:conta.pocoes||0,troféus:Object.fromEntries(CACA_TROFEUS.map(k=>[k,itemCount(w,k)])),mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos}:{mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos},poupadoHoras:Object.fromEntries(Object.entries(poupado).map(([k,v])=>[k,+(v/H).toFixed(1)])),feridosAgora:sum(w.hurt),combate:{a:tropaInteira(),forca:attackSkill(w),kit:combatKit(w)},...(PAGA?{loja:{...structuredClone(loja),reais:loja.centavos/100,saldo:w.carteira.saldo}}:{}),...structuredClone(conta),mortos:sum(w.dead),acelerado:+(conta.acelerado/H).toFixed(1),ocioso:Math.round(100-conta.obrando/Math.max(1,conta.filas)*100),rivais:cp[0]+'/'+cp[6]+'/'+cp[11],fluxo:structuredClone(fluxo)}
 }
 // Marca exata: o reino é medido 24 h x dia depois do início, sem esperar a visita seguinte.
 let m=0
 const visita=(t,min)=>{while(m<MARCOS.length&&T0+MARCOS[m]*D<=t){anda(T0+MARCOS[m]*D);pontos.push(ficha(MARCOS[m]));m++}if(m<MARCOS.length)sessao(t,min)}
-visita(T0,P.primeira)
-for(let dia=0;m<MARCOS.length;dia++){
-  if(modo==='retorno'&&dia>=30&&dia<60)continue
-  const base=Math.floor(T0/D)*D+dia*D
-  if(!(dia>0&&rnd()<P.falta))for(const h of P.horas){const t=base+h*H+rnd()*20*60000;if(t>w.t)visita(t,P.minutos*(.7+rnd()*.6))}
+// Uma ausência atravessa os marcos sem abrir a cidade ou executar comandos.
+const visitaSemSessao=t=>{while(m<MARCOS.length&&T0+MARCOS[m]*D<=t){anda(T0+MARCOS[m]*D);pontos.push(ficha(MARCOS[m++]));}}
+if(process.env.MINUTOS){
+  const min=Number(process.env.MINUTOS)
+  if(!Number.isInteger(min)||min<5||min>1440)throw Error('Duração de sessão inválida')
+  // O ensaio curto parte de um registro real e segue os alvos do guia. O longo mantém a rotina histórica.
+  const ordemInicial=(tipo,dados)=>{
+    if(!faz(tipo,dados))throw Error('Ordem inicial recusada '+tipo+' '+recusa)
+    anda(w.t+2000)
+  }
+  ordemInicial('perfil',{op:'registrar',nome:'Isaura',reino:'Pedra Alta',personagem:'f',retrato:'nara',faixa:'adulto'})
+  ordemInicial('story',{op:'prologo'})
+  if(modo==='pular')ordemInicial('story',{op:'pular'})
+  const limite=T0+min*60000
+  for(let passos=0;w.story.tutorial==='ativo'&&w.t<limite;passos++){
+    const q=storySituacao(w)
+    if(!q||q.bloqueio||passos>100)throw Error('Guia sem saída '+q?.passo)
+    const [alvo,arg]=q.alvo.split(':')
+    if(q.estado==='espera'||alvo==='fila'){anda(Math.min(limite,Math.max(w.t+1,q.fim)));continue}
+    if(q.tipo==='ver')ordemInicial('story',{op:'visto',id:q.passo})
+    else if(alvo==='gratis')ordemInicial('finish',{i:+arg})
+    else if(alvo==='recolher')ordemInicial('collect',{i:+arg})
+    else if(alvo==='missao')ordemInicial('reward',{todas:true})
+    else if(alvo==='mochila'){
+      const item=['wood500','wood100','food500','food100','supplies'].find(id=>itemCount(w,id)&&(id==='supplies'||id.startsWith(q.falta[0]?'wood':'food')))
+      ordemInicial('useItem',{item,n:1})
+    }else if(alvo==='socorro')ordemInicial('aid')
+    else if(alvo==='treinar')ordemInicial('train',{i:0,n:Math.max(1,10-Math.min(w.trained,w.army[0]))})
+    else if(alvo==='marcha')ordemInicial('march',{p:arg.split(',').map(Number),a:[w.army[0],0,0,0],action:q.passo==='acampamento'?'attack':'gather'})
+    else if(alvo==='cerimonia')ordemInicial('story',{op:'premio'})
+    else if(alvo==='lote')ordemInicial('build',{i:+arg,lot:w.layout&&!w.levels[+arg]?suggestParcel(w,+arg):undefined})
+    else throw Error('Etapa desconhecida '+alvo)
+  }
+  if(w.t<limite)sessao(w.t,(limite-w.t)/60000)
+  if(w.t!==limite)throw Error('Marco de sessão incorreto')
+  pontos.push({...ficha(min/1440),min,tutorial:w.story.tutorial,premio:w.story.premio})
+}else{
+  visita(T0,P.primeira)
+  for(let dia=0;m<MARCOS.length;dia++){
+    if(modo==='retorno'&&dia>=30&&dia<60||modo==='pausa'&&dia>=30&&dia<180||modo==='inativo'&&dia>=7){visitaSemSessao(T0+(dia+1)*D);continue}
+    const base=Math.floor(T0/D)*D+dia*D
+    if(!(dia>0&&rnd()<P.falta))for(const h of P.horas){const t=base+h*H+rnd()*20*60000;if(t>w.t)visita(t,P.minutos*(.7+rnd()*.6))}
+  }
 }
 if(!valid(w))throw Error('estado inválido no fim da simulação')
-if(process.env.JSON)console.log(JSON.stringify({id,semente:SEMENTE,pontos}))
+if(process.env.JSON)console.log(JSON.stringify({id,modo,semente:SEMENTE,pontos}))
 else if(process.env.CURTO)for(const p of pontos)console.log([id,'d'+p.dia,'castelo '+p.castelo,'soma '+p.somaNiveis,'poder '+p.poder,'senhor '+p.senhor,'pesq '+p.pesquisa,'exer '+p.exercito+'/'+p.capacidade,'rec '+p.recursos.map(v=>Math.round(v/1000)+'k').join(' '),'prod '+p.producaoHora.map(v=>(v/1000).toFixed(1)).join(' '),'mapa '+Math.round((p.fluxo.Retorno?.[0]||0)/Math.max(1,(p.fluxo.Coleta?.[0]||0)+(p.fluxo.Retorno?.[0]||0))*100)+'%','ocioso '+p.ocioso+'%','saques '+p.saques+' defesas '+p.defesas+' pontos '+p.pontosPerdidos,'dias '+p.diasCompletos+' sem '+p.semanasCompletas,'vip '+p.vip,'mortos '+p.mortos+' curados '+p.curados,'saque -'+Math.round(-Object.entries(p.fluxo).filter(([k])=>k.startsWith('Saque')).reduce((n,x)=>n+x[1][1],0)/1000)+'k','agendadas '+p.agendadas+' trocas '+p.trocas,'rivais '+p.rivais,p.gargalo].join(' | '))
 else for(const p of pontos){
   const {fluxo:f,paradas,recusas,...x}=p;console.log(JSON.stringify(x))

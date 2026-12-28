@@ -49,7 +49,7 @@ function pdTopo(i){
 // ---------- função de cada prédio ----------
 function pdFuncao(i){
   const l=s.levels[i],t=typeOf(i),u=schools.indexOf(i)
-  if(!i)return '<small class="pd-nota">'+shieldText(s)+'</small>'
+  if(!i)return '<small class="pd-nota">'+shieldText(s)+'</small>'+(l>=28?legadoAtalho():'')
   if(!l)return s.pioneer&&[1,5].includes(i)?'<small class="pd-nota">A produção começa ao fim da obra e segue com o jogo fechado.</small>':''
   if([1,5,6,7].includes(t))return unitCollect(i)
   if(u>=0){
@@ -138,4 +138,28 @@ function hospitalCura(){
   const n=healMax(s);if(!n)return cost(healPlan(1,s))+pdBotao('Obter recursos','resources()','hud_wood')
   const lim=vipAtivo(s)?vipGratis(s)*RULES.gratis.filas.heal.fator:0;let g=0;if(lim&&healPlan(n,s).sec>lim){let a=0,b=n;while(a<b){const m=Math.ceil((a+b)/2);if(healPlan(m,s).sec<=lim)a=m;else b=m-1}g=a}
   return cost(healPlan(n,s))+go('Curar '+n+(n<total?' de '+total:''),"cmd('heal',{n:"+n+'})')+(g?pdBotao('Curar '+g+' no tempo grátis',"cmd('heal',{n:"+g+'})','item_medkit'):'')+(n<total?pdBotao('Obter recursos','resources()','hud_wood'):'')
+}
+
+// Câmara do Legado. Uma decisão por vez, inclusive quando todas as seis etapas estiverem prontas.
+function legadoUI(){
+  show(()=>{
+    const m=RULES.legado,l=s.legado,ativo=l?.ate>s.t,feitas=sum(l?.obras||zero()),max=m.projetos.length*m.etapas
+    const cab=feitas===max?'Patrimônio imperial':feitas>=12?'Domínio real':feitas>=6?'Sede ducal':'Obras da Coroa'
+    return ['Legado do reino',
+      '<div class="lg-capa">'+portrait(castle(40),'')+'<div><strong>'+cab+'</strong><small>'+feitas+' de '+max+' etapas concluídas</small><progress max="'+max+'" value="'+feitas+'"></progress></div></div>'+
+      (ativo?'<div class="lg-ativo"><b>'+m.projetos[l.i].nome+'</b><span data-clock="'+l.ate+'">'+secs(l.ate-s.t)+'</span></div>':'')+
+      '<p class="lg-texto">'+(s.levels[0]<m.castelo?'Ao alcançar o castelo 40, escolha':'Escolha')+' uma obra por sete dias. O benefício vale para novas ordens. Cada investimento completa uma etapa. Depois da sexta, você pode renovar o serviço pelo mesmo custo.</p>'+
+      m.projetos.map((p,i)=>{
+        const a=legadoPlano(s,i),vigente=ativo&&l.i===i,cheio=a.etapa===m.etapas
+        return '<section class="lg-obra'+(vigente?' vigente':'')+'"><div class="lg-nome">'+portrait(['medal_troca','item_medkit','medal_book'][i],'')+'<div><b>'+p.nome+'</b><small>'+p.efeito+' '+(i?'−':'+')+Math.round(m.desconto*100)+'%</small></div></div>'+
+          '<div class="lg-etapas" aria-label="'+a.etapa+' de '+m.etapas+' etapas">'+Array.from({length:m.etapas},(_,j)=>'<i class="'+(j<a.etapa?'pronta':'')+'"></i>').join('')+'</div>'+(vigente?'<small>Investimento já pago</small>':cost({cost:a.custo},false))+
+          (a.disponivel?go(cheio?'Renovar por sete dias':'Financiar etapa '+(1+a.etapa),'legadoEscolher('+i+')'):ativo?'<small>'+(vigente?'Em serviço':'Aguarde o fim da obra atual')+'</small>':s.levels[0]<m.castelo?'<small>Castelo 40 necessário</small>':btn('Ver recursos em falta','resources()'))+'</section>'
+      }).join('')]
+  })
+}
+async function legadoEscolher(i){
+  const p=RULES.legado.projetos[i]
+  if(await perguntar({titulo:p.nome,texto:'Investir '+fmt(p.custo)+' por sete dias? A escolha vale até o fim do prazo e não se renova sozinha.',ok:'Financiar'})){
+    if(await cmd('legado',{i})){tocar('obra');toast('A obra está a serviço do reino.')}
+  }
 }

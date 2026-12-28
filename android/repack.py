@@ -206,7 +206,16 @@ def generate(keyfile,passfile):
     passfile.write_bytes(password+b'\n')
     os.chmod(keyfile,0o600);os.chmod(passfile,0o600)
     print('New encrypted signing identity:',cert.fingerprint(hashes.SHA256()).hex())
+def standalone(html):
+    page=html.read_bytes()
+    if b'/*PACOTE:' in page:
+        import subprocess
+        tool=Path(__file__).resolve().parent.parent/'pacote.cjs'
+        return subprocess.check_output(['node',str(tool),'--stdout',str(html.resolve())])
+    return page
+
 def build(template,html,keyfile,passfile,out,code,version):
+    page=standalone(html)
     key,cert,other=pkcs12.load_key_and_certificates(keyfile.read_bytes(),passfile.read_bytes().strip())
     if key is None or cert is None:raise ValueError('Incomplete signing identity')
     buf=io.BytesIO()
@@ -216,14 +225,14 @@ def build(template,html,keyfile,passfile,out,code,version):
         # Ícone adaptativo: imagens já comprimidas vão sem compressão; os XML, comprimidos.
         for nome in sorted(n for n in src.namelist() if n.startswith('res/')):add_aligned(z,nome,src.read(nome),nome.endswith('.webp'))
         add_aligned(z,'classes.dex',src.read('classes.dex'),True)
-        add_aligned(z,'assets/index.html',html.read_bytes())
+        add_aligned(z,'assets/index.html',page)
     signed=sign(buf.getvalue(),key,cert);verify(signed)
     out.write_bytes(signed)
     with zipfile.ZipFile(out) as z:
         info=manifest_info(z.read('AndroidManifest.xml'))
         assert info['manifest']['package']==PACKAGE and info['manifest']['versionCode']==code and info['manifest']['versionName']==version
         assert info['activity']['name']==ACTIVITY and info['uses-sdk']['minSdkVersion']==26
-        assert z.read('assets/index.html')==html.read_bytes()
+        assert z.read('assets/index.html')==page
         assert z.read('classes.dex')[:4]==b'dex\n' and b'Lbr/com/valedouro/coroas/Main;' in z.read('classes.dex')
         for entry in z.infolist():
             if entry.compress_type==0:

@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
+const {unir}=require('./pacote.cjs')
+const nome='Coroas-de-Ferro.html'
+const raiz=fs.readFileSync(nome,'utf8'),pagina=unir(raiz)
+assert.equal(pagina,fs.readFileSync(path.join('out',nome),'utf8'))
+assert.ok(!pagina.includes('/*PACOTE:')&&!pagina.includes('src="pacote/arte-'))
+assert.equal(unir(pagina),pagina)
+const partes=[...raiz.matchAll(/src="(pacote\/arte-\d\d\.js)"/g)].map(m=>m[1])
+assert.ok(partes.length>0)
+for(const p of partes)assert.ok(fs.statSync(p).size<10500000)
+assert.throws(()=>unir(raiz.replace(partes[0],'pacote/arte-00.js')),/incompleto/)
+assert.throws(()=>unir(raiz.replace(/(\/\*PACOTE:\d+:)([a-f0-9])/,(_,a,b)=>a+(b==='a'?'b':'a'))),/divergentes/)
+console.log('Catálogos íntegros e HTML único idêntico. Arquivo ausente e mistura de versões rejeitados.')

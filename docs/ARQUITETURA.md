@@ -1,4 +1,8 @@
-# Arquitetura atual (0.70.0)
+# Arquitetura atual (0.75.0)
+
+A distribuição abaixo é o HTML autônomo de `out/`. O HTML da raiz carrega seis catálogos JS locais antes dos sons. `pacote.cjs` recompõe o mesmo objeto na ordem original e verifica sua soma antes da distribuição e do uso no servidor. A divisão no Git facilita a transferência. Ela não implica carregamento sob demanda no WebView.
+
+`legado.ts` centraliza limites, permissões e contratação de obras. A camada de terreno exibida é a própria superfície de cache. Somente a câmera move a imagem por CSS. Movimento, rótulos e seleção mantêm camadas próprias. Na volta à cidade, a inatividade libera as superfícies e as miniaturas do reino. O relógio visual absorve pequenas diferenças entre leituras. O motor continua decidindo a posição e o resultado de cada missão.
 
 ```
 index.html + menu.css

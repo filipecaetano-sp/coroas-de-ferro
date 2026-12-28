@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
-MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.74.0**, versionCode **77**.
+MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`out/Coroas-de-Ferro.html`) dentro de um WebView
+Android. O mesmo motor TypeScript roda no aparelho e no servidor local (`lab/`). Versão atual: **0.75.0**, versionCode **78**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -37,6 +37,8 @@ bash ferramentas/testar.sh motor     # motor|navegador|saves|servidor|tudo  (tud
 cat core.js X-test.js | node         # um teste de motor
 node X-test.cjs                      # um teste de arte, interface ou domínio
 ```
+O HTML da raiz usa `pacote/arte-*.js`. Todos são gerados e devem ser versionados juntos. `node pacote.cjs --unico` remonta o arquivo de distribuição em `out/`.
+
 Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node compile-core.cjs`; depois de editar `*.js`, `build.sh`.
 
 ## Mapa do código
@@ -119,5 +121,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/CONTINUIDADE.md` (para quem assume o projeto) · `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.74.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `TESTES_0.75.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

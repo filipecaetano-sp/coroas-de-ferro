@@ -246,6 +246,7 @@ function cacaRelatorio(m){
   const baixas=sum(m.original)-sum(m.a),cai=sum(m.guard)-sum(b.enemy)
   return [m.title,'<div class="rl-partes"><div>'+brasaoImg(brasaoDe(s,s),'',96,true)+'<b>'+esc(reinoNome(s))+'</b><small>'+esc(m.q)+'</small></div><i>×</i><div>'+portrait(cacaArte(m.alvo.e),'')+'<b>'+esc(nome)+'</b><small>Nível '+m.alvo.n+(chefe&&m.fase>=0?' · '+esc(f.fases[m.fase].nome):'')+'</small></div></div>'+
     '<div class="cc-resultado '+(b.win?'ok':'ruim')+'"><b>'+(chefe?fmtNumero(m.dano)+' de dano':b.win?(f.covil?'Covil destruído':'Vitória'):'Derrota')+'</b><small>'+clock(m.t)+' · '+b.rounds+(b.rounds===1?' rodada':' rodadas')+' · vigor gasto: '+(m.gasto||0)+'</small></div>'+
+    leituraTatica(m)+
     (m.primeira?'<div class="cc-primeira"><b>Primeira vitória contra '+esc(nome)+'</b></div>':'')+
     '<div class="stat-strip"><div><small>Baixas</small><b>'+fmtNumero(baixas)+' · '+cacaPct(baixas/Math.max(1,sum(m.original)))+'</b></div><div><small>Feridos</small><b>'+fmtNumero(sum(m.wounds))+'</b></div><div><small>Mortos</small><b>'+fmtNumero(sum(m.loss))+'</b></div></div>'+
     '<p>Enviados · '+fmt(m.original,units)+'<br>'+(chefe?'Frente do chefe':'Bando')+' · '+fmt(m.guard,units)+'<br>Abatidos · '+fmtNumero(cai)+'</p>'+

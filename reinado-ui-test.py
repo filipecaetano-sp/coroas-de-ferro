@@ -3,6 +3,7 @@ import runpy
 from playwright.sync_api import sync_playwright
 base=runpy.run_path('cacadas-ui-test.py')
 with sync_playwright() as p:
+    base['Jogo'].abrir.__globals__['URL']+='&laboratorio'
     j=base['Jogo'](p)
     j.estado(base['BASE'].replace('w.jobs=[]','w.jobs=[];w.vigor={n:93,t:w.t};for(const d of itemCatalog)modifyItem(w,d.id,4-itemCount(w,d.id))'))
     def tela(js,n):

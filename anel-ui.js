@@ -12,11 +12,11 @@ function ringActions(i){
   }
   else if(d&&!freeBuildQueue(s)&&ag&&!ag.erro)out.push(['Agendar','medal_agenda',painel,'ok','Nível '+ag.alvo])
   else if(d)out.push(['Melhorar','medal_build',painel,d.req.length||d.cost.some((v,n)=>v>s.r[n])||!freeBuildQueue(s)?'dim':'ok',d.req.length?names[d.req[0][0]]+' '+d.req[0][1]:d.cost.some((v,n)=>v>s.r[n])?'Sem recursos':!freeBuildQueue(s)?'Fila ocupada':shortTime(d.sec*1000)])
-  if(k>=0&&l){const n=collectableUnit(s,i);out.push(['Recolher','medal_collect',n>0?"cmd('collectUnit',{i:"+i+'})':painel,n>0?'ok':'dim',n>0?compactNumber(n):'Vazio'])}
+  if(k>=0&&l){const n=collectableUnit(s,i);out.push(['Recolher','medal_collect',n>0?"cmd('collectUnit',{i:"+i+'})':painel,n>0?'ok':'dim',n>0?compactNumber(n):espacoLocal(s,k)?'Vazio':'Cheio'])}
   if(u>=0&&l){const m=s.jobs.find(x=>x.q==='train'+u);out.push(['Treinar',soldiers[u],m?'job('+m.id+')':painel,'',m?shortTime(m.end-s.t):compactNumber(s.army[u])])}
   if(t===8&&l){const m=s.jobs.find(x=>x.kind==='tech');out.push(['Pesquisar','medal_book',m?'job('+m.id+')':painel,'',m?shortTime(m.end-s.t):''])}
   if(t===3&&l&&sum(s.hurt))out.push(['Curar','item_medkit',painel,'ok',compactNumber(sum(s.hurt))])
-  if(i===0){out.push(['Governante','medal_crown','progressionUI()','','']);out.push(['Construir','medal_grid','construction()','',''])}
+  if(i===0){if(l===MAX_LEVEL)out.push(['Legado','medal_city','legadoUI()','ok','']);out.push(['Governante','medal_crown','progressionUI()','','']);out.push(['Construir','medal_grid','construction()','',''])}
   if(i===14&&l)out.push(['Diplomacia','medal_alliance','diplomacyUI()','',''])
   if(i===15&&l)out.push(['Exército','medal_army','army()','',''])
   if(i===12&&l)out.push(['Defesa','medal_defesa','defense()','',''])

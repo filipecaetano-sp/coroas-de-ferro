@@ -552,6 +552,41 @@ function drawRoadProps(cx,cy,r,b){
   for(let x=Math.floor((cx-r)/640);x<=Math.floor((cx+r)/640);x++)for(let y=Math.floor((cy-b)/640);y<=Math.floor((cy+b)/640);y++)
     for(const [id,px,py,w] of roadPropIndex.get(x+','+y)||[])if(Math.abs(px-cx)<r&&Math.abs(py-cy)<b&&!nearNewCastle(px,py)&&!castleRoadEntries.some(f=>{for(let i=2;i<f.p.length;i+=2)if(segmentRect(f.p.slice(i-2,i),f.p.slice(i,i+2),[px-w/2-7,py-w/3-7,px+w/2+7,py+10]))return true;return false}))stamp(id,px,py,w)
 }
+// A cor e as margens pertencem à jazida, antes da estrada e da copa. Quatro pequenas
+// manchas reutilizáveis, sem gradientes por célula e sem desenhar fora da vista próxima.
+const leitosColeta=[]
+function leitoColeta(k){
+  if(leitosColeta[k])return leitosColeta[k]
+  const a=document.createElement('canvas');a.width=192;a.height=96
+  const c=a.getContext('2d'),tom=['29,58,29','173,121,40','137,127,101','72,57,45'][k]
+  c.translate(96,48);c.scale(1,.5)
+  const q=c.createRadialGradient(0,0,8,0,0,93)
+  for(const [x,f] of [[0,.72],[.42,.55],[.72,.21],[1,0]])q.addColorStop(x,'rgba('+tom+','+f+')')
+  c.fillStyle=q;c.fillRect(-96,-96,192,192)
+  if(k===1){
+    // Sulcos isométricos nas franjas do campo.
+    c.lineWidth=2.3
+    for(let i=-3;i<=3;i++){
+      const u=i*6
+      c.strokeStyle='rgba(102,66,17,.42)';c.beginPath();c.moveTo(u-42,u+42);c.lineTo(u+42,u-42);c.stroke()
+      c.strokeStyle='rgba(247,199,84,.54)';c.beginPath();c.moveTo(u-40,u+44);c.lineTo(u+44,u-40);c.stroke()
+    }
+  }
+  leitosColeta[k]=a;return a
+}
+const margensColeta=[['sub_bosque','samambaias'],['capim_baixo','trevo_flor_amarela'],['piso_rochoso','rochas_plana'],['solo_gasto','pedras_musgo']]
+function soloDosPontos(itens){
+  if(z<.24)return
+  for(const {k,x,y,h,l,empty} of itens){
+    if(!(k>=0&&k<4))continue
+    const w=138+l*11,u=x+h%19-9,v=y+((h>>>13)%11)-5
+    g.drawImage(leitoColeta(k),u-w/2,v-w*.23,w,w*.5)
+    if(z<.42||empty)continue
+    const lado=h&1?1:-1
+    stamp('terrain_'+margensColeta[k][0],u+lado*33,v+17,66,!!(h&2),.75)
+    stamp('terrain_'+margensColeta[k][1],u-lado*34,v+4,45,!!(h&4),.84)
+  }
+}
 function kingdom() {
   let [cx,cy]=cams[1],r=W/2/z+200,b=H/2/z+240
   const corners=[inverse(cx-r,cy-b),inverse(cx+r,cy-b),inverse(cx-r,cy+b),inverse(cx+r,cy+b)]
@@ -563,14 +598,17 @@ function kingdom() {
   const items=[],markers=[],criaturas=typeof cacaParaPintar==='function'?cacaParaPintar(x0,y0,x1,y1):[],covas=new Set(criaturas.map(m=>String(m.p)))
   if(z>=.18)for(const c of covisVencidos(x0,y0,x1,y1)){const [x,y]=cacaPe(c);if(Math.abs(x-cx)<=r+120&&Math.abs(y-cy)<=b+160)items.push({x,y,resto:c})}
   for(const m of criaturas){const [x,y]=cacaPe(m);if(Math.abs(x-cx)<=r+120&&Math.abs(y-cy)<=b+160)items.push({x,y,m})}
+  const ocupados=new Map()
+  for(const b of governors(s))for(const j of b.jobs)if(j.kind==='hold'&&j.action==='gather')ocupados.set(String(j.p),b)
   // Strict realm bounds, no out-of-range chunks, no scenery in the protected district.
   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
     const p=[x,y],[u,v]=project(p)
     if(Math.abs(u-cx)>r||Math.abs(v-cy)>b||capitalDistrict(p))continue
-    const {k,l,name}=realmTile(p),h=terrainHash(x,y),empty=k<4?k>=0&&nodeStock(s,p,s.t)<50&&!pontoOcupado(s,p):k!==5&&s.used[p]>s.t
+    const {k,l,name}=realmTile(p),h=terrainHash(x,y),empty=k<4?k>=0&&nodeStock(s,p,s.t)<50&&!ocupados.has(String(p)):k!==5&&s.used[p]>s.t
     if(k===6||k===9||k===7&&covas.has(x+','+y))continue
     items.push({x:u,y:v,p,k,l,name,h,empty})
   }
+  soloDosPontos(items)
   drawRoadNetwork(cx,cy,r,b)
   provinciaDivisas(cx,cy,r,b)
   const features=natureForView(cx,cy,r,b)
@@ -601,6 +639,17 @@ function kingdom() {
       let id = worldArt(k,l),
         w = [78, 72, 73, 75, 92, 96, 128][k],
         style = 'plain'
+      if(k>=0&&k<4){
+        // Um entreposto nos veios ricos. A mesma variante permanece durante gestos e recargas.
+        const oficina=l>=2&&(h>>>5)%5<Math.min(3,l-1)
+        if(oficina)id='map_'+['wood','food','stone','iron'][k]+'_4'
+        w=Math.round(w*(.91+.043*Math.min(6,l)))+(oficina?8:0)
+        const b=ocupados.get(String(p))
+        if(b){
+          style=b===s?'mine':allied(s,b)?'ally':'enemy'
+          name+=(b===s?' · Coleta':style==='ally'?' · Aliado':' · Ocupado')
+        }
+      }
       if (k === -1 || k === 8) {
         let t = town(s,p),me=t===s
         if(!t)return

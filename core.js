@@ -1,11 +1,96 @@
-const RULES_VERSION = '2026-12-30.4';
+const RULES_VERSION = '2026-12-30.5';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
 };
 const RULES = deepFreeze({
     versao: RULES_VERSION,
+    abastecimento: {
+        minimo: [
+            18000,
+            18000,
+            10000,
+            8000
+        ],
+        obras: [
+            2.2,
+            2.2,
+            4,
+            12
+        ],
+        protecao: [
+            4,
+            4,
+            2,
+            2
+        ],
+        premioMeta: [
+            .35,
+            .4,
+            .45,
+            .5,
+            .55,
+            .65,
+            .75,
+            .85,
+            .95
+        ],
+        pocoMinimo: [
+            180,
+            180,
+            55,
+            30
+        ],
+        cargaDiaria: 24
+    },
+    legado: {
+        castelo: 40,
+        dias: 7,
+        etapas: 6,
+        desconto: .08,
+        projetos: [
+            {
+                nome: 'Estrada dos mercadores',
+                efeito: 'Carga das marchas',
+                alvo: 'carga',
+                custo: [
+                    22000000,
+                    22000000,
+                    3200000,
+                    1200000
+                ]
+            },
+            {
+                nome: 'Casa dos cirurgiões',
+                efeito: 'Tempo de cura',
+                alvo: 'heal',
+                custo: [
+                    14000000,
+                    29000000,
+                    1800000,
+                    1700000
+                ]
+            },
+            {
+                nome: 'Arquivo dos mestres',
+                efeito: 'Tempo de pesquisa',
+                alvo: 'tech',
+                custo: [
+                    19000000,
+                    21000000,
+                    2800000,
+                    2400000
+                ]
+            }
+        ]
+    },
     combate: {
+        arqueiros: {
+            minimo: .4,
+            ataque: .09,
+            exposicao: .08,
+            cavalaria: .06
+        },
         atributos: [
             [
                 10,
@@ -226,6 +311,12 @@ const RULES = deepFreeze({
         fadigaMinima: .55
     },
     alianca: {
+        mutirao: {
+            minimo: 3,
+            castelo: 8,
+            permanencia: 86400000,
+            segundos: 60
+        },
         reforcoPorEmbaixada: 300,
         reforcoMs: 14400000,
         criarCastelo: 8,
@@ -3892,7 +3983,7 @@ const GOALS = [
     }
 ];
 function goalState(s, i) {
-    const g = GOALS[i], n = s.goals?.[i] || 0, alvo = g.passos[n], valor = g.valor(s), base = 300 * (n + 1) * (n + 1);
+    const g = GOALS[i], n = s.goals?.[i] || 0, alvo = g.passos[n], valor = g.valor(s), base = Math.round(300 * (n + 1) * (n + 1) * (RULES.abastecimento.premioMeta[n] ?? 1));
     return {
         n,
         alvo,
@@ -5827,6 +5918,63 @@ function embassyHelp(l) {
         times: 0,
         sec: 0
     };
+}
+const giroPorCastelo = Array.from({
+    length: MAX_LEVEL + 1
+}, (_, nivel)=>{
+    const a = RULES.abastecimento, obra = levelCost(0, Math.min(MAX_LEVEL, nivel + 1)).cost;
+    return a.minimo.map((v, k)=>v + Math.ceil(obra[k] * a.obras[k]));
+});
+function limiteLocal(s, k) {
+    return giroPorCastelo[s.levels[0]][k] + protectedAt(s.levels[4] || 0) * RULES.abastecimento.protecao[k];
+}
+function espacoLocal(s, k) {
+    return Math.max(0, limiteLocal(s, k) - s.r[k] - (s.pending?.[k] || 0));
+}
+function remessasLivres(s) {
+    return RULES.abastecimento.cargaDiaria - (s.remessas?.dia === periodDay(s.t) ? s.remessas.horas : 0);
+}
+function legadoBonus(s, alvo) {
+    const l = s.legado, m = RULES.legado;
+    return l && s.t < l.ate && m.projetos[l.i]?.alvo === alvo ? m.desconto : 0;
+}
+function legadoPlano(s, i) {
+    const m = RULES.legado, p = m.projetos[i], obras = s.legado?.obras || [
+        0,
+        0,
+        0
+    ], custo = p.custo.slice();
+    const falta = custo.map((v, k)=>Math.max(0, v - s.r[k]));
+    const espera = Math.max(0, (s.legado?.ate || 0) - s.t);
+    return {
+        custo,
+        falta,
+        espera,
+        etapa: obras[i],
+        disponivel: s.levels[0] >= m.castelo && !espera && !sum(falta)
+    };
+}
+function legadoInveste(s, i) {
+    const m = RULES.legado;
+    check(Number.isInteger(i) && i >= 0 && i < m.projetos.length, 'INVALID');
+    const p = legadoPlano(s, i);
+    check(s.levels[0] >= m.castelo, 'REQUIREMENT');
+    check(!p.espera, 'QUEUE_BUSY');
+    check(!sum(p.falta), 'INSUFFICIENT_RESOURCES');
+    const obras = s.legado?.obras.slice() || m.projetos.map(()=>0);
+    obras[i] = Math.min(m.etapas, obras[i] + 1);
+    book(s, p.custo.map((v)=>-v), 'Legado · ' + m.projetos[i].nome);
+    s.legado = {
+        versao: 1,
+        i,
+        ate: s.t + m.dias * 86400000,
+        obras
+    };
+}
+function validaLegado(s) {
+    const l = s?.legado, m = RULES.legado, r = s?.remessas;
+    if (r !== undefined && (!r || !Number.isSafeInteger(r.dia) || r.dia < 0 || r.dia > periodDay(s.t) || !Number.isSafeInteger(r.horas) || r.horas < 1 || r.horas > RULES.abastecimento.cargaDiaria)) return false;
+    return l === undefined || !!l && l.versao === 1 && s.levels?.[0] === m.castelo && Number.isInteger(l.i) && l.i >= 0 && l.i < m.projetos.length && Number.isSafeInteger(l.ate) && l.ate >= 0 && l.ate <= s.t + m.dias * 86400000 && Array.isArray(l.obras) && l.obras.length === m.projetos.length && m.projetos.every((_, i)=>Number.isInteger(l.obras[i]) && l.obras[i] >= 0 && l.obras[i] <= m.etapas) && l.obras[l.i] > 0;
 }
 const CITY_PLAN = {
     "quadro": [
@@ -8956,6 +9104,7 @@ function regionOrder(s, type, i, w) {
                 const a = ensureAlliances(w).alliances.list[c], k = i || 0;
                 check(a, 'INVALID');
                 a.points[k] = Math.min(20, a.points[k] + 1);
+                registrarMutirao(w, s, a);
             }
             s.strategy.donations++;
             r.given = (r.given || 0) + 1;
@@ -8967,7 +9116,7 @@ function regionOrder(s, type, i, w) {
                 let j = s.jobs.find((m)=>m.id === i);
                 check(c >= 0 && j && !j.p && !j.helped && j.end > s.t);
                 j.helped = true;
-                j.end -= Math.min(helpSeconds(s) * 1000, Math.ceil((j.end - s.t) * 0.2));
+                j.end -= Math.min(ajudaFila(w, s, j) * 1000, Math.ceil((j.end - s.t) * 0.2));
                 advance(s, s.t, w);
                 break;
             }
@@ -9775,6 +9924,41 @@ function validAlliances(w) {
         w,
         ...w.bots
     ].every((b)=>b.region.clan === -1 || !!list[b.region.clan]);
+}
+function mutiraoValido(m, t) {
+    return m === undefined || !!m && Number.isSafeInteger(m.semana) && m.semana >= 0 && m.semana <= periodWeek(t) && Number.isSafeInteger(m.cla) && m.cla >= 0;
+}
+function mutirao(w, s) {
+    const cfg = RULES.alianca.mutirao, c = s.region.clan, semana = periodWeek(s.t);
+    const assinou = (b)=>b.human && b.region.clan === c && c >= 0 && b.region.mutirao?.semana === semana && b.region.mutirao.cla === c;
+    const n = governors(w).filter(assinou).length;
+    const espera = Math.max(0, Math.max(s.start, (s.region.joined || 0) - RULES.alianca.trocaMs) + cfg.permanencia - s.t);
+    const usado = s.region.mutirao?.semana === semana;
+    return {
+        n,
+        espera,
+        participa: assinou(s),
+        usado,
+        ativo: assinou(s) && n >= cfg.minimo,
+        pode: s.human && c >= 0 && !usado && !espera && s.levels[0] >= cfg.castelo,
+        fim: ((semana + 1) * 7 - 3) * 86400000
+    };
+}
+function registrarMutirao(w, s, a) {
+    if (!s.human) return;
+    const m = mutirao(w, s);
+    if (!m.pode) return;
+    s.region.mutirao = {
+        semana: periodWeek(s.t),
+        cla: a.id
+    };
+    chronicle(w, a, rulerName(w, memberIndex(w, s)) + ' contribuiu no mutirão das guildas');
+}
+function ajudaFila(w, s, j) {
+    return helpSeconds(s) + (s.human && [
+        'tech',
+        'heal'
+    ].includes(j.kind) && mutirao(w, s).ativo ? RULES.alianca.mutirao.segundos : 0);
 }
 const cycle = 3600000, registration = 900000, finalBell = 2700000;
 const prize = [
@@ -10995,15 +11179,16 @@ function itemAvailability(s, d, i) {
     if (!owned) return no('Você não possui este item.', 'ITEM_EMPTY');
     let max = Math.min(1000, owned), reason = '';
     if (d.kind === 'resource') {
-        const k = d.target, remaining = Number.MAX_SAFE_INTEGER - s.pending[k] + Math.max(0, cap(s) - s.r[k]);
+        const k = d.target, remaining = espacoLocal(s, k);
         max = Math.min(max, Math.floor(remaining / d.amount));
-        reason = 'A reserva de recursos está no limite.';
+        reason = 'Use parte do estoque de ' + goods[k].toLowerCase() + ' antes de abrir o pacote.';
     }
     if (d.kind === 'carga') {
         const rende = cargaRende(s, d.amount);
         if (!sum(rende)) return no('Construa uma produção primeiro.');
-        max = Math.min(max, ...rende.map((v, k)=>v ? Math.floor((Number.MAX_SAFE_INTEGER - s.pending[k]) / v) : 1000));
-        reason = 'A reserva de recursos está no limite.';
+        const horas = remessasLivres(s), porEspaco = Math.min(...rende.map((v, k)=>v ? Math.floor(espacoLocal(s, k) / v) : 1000));
+        max = Math.min(max, Math.floor(horas / d.amount), porEspaco);
+        if (!max) reason = horas < d.amount ? 'Cota diária de carregamentos insuficiente.' : 'Use parte do estoque de ' + goods[rende.findIndex((v, k)=>v > espacoLocal(s, k))]?.toLowerCase() + ' para receber a carga inteira.';
     }
     if (d.kind === 'speed' || d.kind === 'march') {
         const j = itemJobs(s, d).find((j)=>j.id === i);
@@ -11109,6 +11294,10 @@ function applyItem(s, id, n = 1, i, w = s, p, perdaConfirmada) {
                 break;
             }
         case 'carga':
+            s.remessas = {
+                dia: periodDay(s.t),
+                horas: RULES.abastecimento.cargaDiaria - remessasLivres(s) + n * amount
+            };
             credit(s, cargaRende(s, amount).map((v)=>v * n), 'Inventário: ' + item.name);
             break;
         case 'speed':
@@ -11810,6 +11999,12 @@ const formations = [
         desc: 'Com pelo menos 15% de máquinas de cerco: cerco causa 20% mais dano contra muros; máquinas recebem 10% mais dano.',
         unit: 3,
         ratio: .15
+    },
+    {
+        name: 'Chuva de flechas',
+        desc: 'Com pelo menos 40% de arqueiros, eles causam 9% mais dano e recebem 8% mais. A cavalaria de escolta causa 6% menos dano.',
+        unit: 1,
+        ratio: RULES.combate.arqueiros.minimo
     }
 ];
 function validFormation(i) {
@@ -11820,10 +12015,10 @@ function activeFormation(a, i) {
     return f && sum(a) > 0 && (i === 0 || a[f.unit] >= sum(a) * f.ratio) ? i : 0;
 }
 function formationDamage(f, i, wall) {
-    return f === 1 && i === 2 ? .92 : f === 2 && i === 2 ? 1.1 : f === 2 && i === 0 ? .95 : f === 3 && i === 3 && wall > 0 ? 1.2 : 1;
+    return f === 4 && i === 1 ? 1 + RULES.combate.arqueiros.ataque : f === 4 && i === 2 ? 1 - RULES.combate.arqueiros.cavalaria : f === 1 && i === 2 ? .92 : f === 2 && i === 2 ? 1.1 : f === 2 && i === 0 ? .95 : f === 3 && i === 3 && wall > 0 ? 1.2 : 1;
 }
 function formationReceived(f, i) {
-    return f === 1 && i === 0 ? .94 : f === 2 && i === 2 ? 1.05 : f === 3 && i === 3 ? 1.1 : 1;
+    return f === 4 && i === 1 ? 1 + RULES.combate.arqueiros.exposicao : f === 1 && i === 0 ? .94 : f === 2 && i === 2 ? 1.05 : f === 3 && i === 3 ? 1.1 : 1;
 }
 const allianceStore = [
     {
@@ -12216,6 +12411,11 @@ const royalTimeFactor = (s, kind)=>royalActive(s) && s.royalRole === ({
 const FATORES = {
     carga: [
         {
+            id: 'legado_carga',
+            nome: 'Estrada dos mercadores',
+            fator: (s)=>1 + legadoBonus(s, 'carga')
+        },
+        {
             id: 'cargo_real',
             nome: 'Cargo na corte',
             fator: (s)=>royalCargo(s)
@@ -12261,6 +12461,8 @@ function modifierApply(s, chave, base, ctx) {
 function modifierTime(s, kind, sec) {
     if (!(sec > 0)) return sec;
     sec = Math.max(1, Math.ceil(sec * studyFactor(s, kind)));
+    const legado = legadoBonus(s, kind);
+    if (legado) sec = Math.max(1, Math.ceil(sec * (1 - legado)));
     const real = royalTimeFactor(s, kind);
     return real < 1 ? Math.max(1, Math.ceil(sec * real)) : sec;
 }
@@ -12297,6 +12499,7 @@ function activeModifiers(s) {
         if (n && f.unidade !== 'nivel') add(f.texto[0].toUpperCase() + f.texto.slice(1), 'estudo_' + k, ACADEMIA[ESTUDO_FONTES[k][0][0]].nome, f.sinal * n);
     }
     for(const kind in TEMPOS){
+        add('Tempo de ' + TEMPOS[kind].toLowerCase(), 'legado_' + kind, 'Obra do reino', -legadoBonus(s, kind));
         add('Tempo de ' + TEMPOS[kind].toLowerCase(), 'pesquisa_' + kind, 'Estudos da Academia', studyFactor(s, kind) - 1);
         add('Tempo de ' + TEMPOS[kind].toLowerCase(), 'cargo_real', 'Cargo na corte', royalTimeFactor(s, kind) - 1);
     }
@@ -13101,6 +13304,23 @@ function adminOrder(w, payload) {
             modifyItem(b, item, n);
             detail = itemsById[item].name + ' ' + (n > 0 ? '+' : '') + n;
             break;
+        case 'wound':
+            {
+                check(index(i, 4) && integer(n, 1, 100000) && n <= b.army[i] && n <= freeBeds(b), 'REQUIREMENT');
+                b.army[i] -= n;
+                b.hurt[i] += n;
+                detail = units[i] + ' · ' + n + ' feridos no hospital';
+                break;
+            }
+        case 'provision':
+            {
+                check(b.levels[0] === RULES.legado.castelo && index(i, RULES.legado.projetos.length), 'REQUIREMENT');
+                const falta = legadoPlano(b, i).falta;
+                check(sum(falta) > 0, 'EMPTY');
+                credit(b, falta, 'Ensaio de obra do reino');
+                detail = 'Insumos de teste · ' + RULES.legado.projetos[i].nome;
+                break;
+            }
         case 'troops':
             check(index(i, 4) && integer(n, -100000, 100000) && n !== 0 && b.army[i] + n >= 0 && b.army[i] + n <= 1000000, 'INVALID');
             b.army[i] += n;
@@ -13160,7 +13380,7 @@ function adminOrder(w, payload) {
             detail = officers[i] + ' XP ' + (n > 0 ? '+' : '') + n;
             break;
         case 'research':
-            check(index(i, 3) && integer(n, 0, researchLimit(b, i)) && !b.jobs.some((j)=>j.kind === 'tech' && j.i === i), 'REQUIREMENT');
+            check(index(i, research.length) && integer(n, 0, researchLimit(b, i)) && !b.jobs.some((j)=>j.kind === 'tech' && j.i === i), 'REQUIREMENT');
             b.tech[i] = n;
             detail = research[i] + ' → ' + n;
             break;
@@ -13223,6 +13443,7 @@ function adminOverview(w, remote = false) {
                 breach: b.region.breach,
                 jobs: b.jobs.length,
                 storage: cap(b),
+                giro: goods.map((_, k)=>limiteLocal(b, k)),
                 armyCapacity: armyCapacity(b),
                 power: power(b),
                 lordLevel: lordLevel(b),
@@ -13906,7 +14127,7 @@ function wellInfo(s) {
         chances
     };
 }
-const wishYield = (s, k)=>Math.max(500, Math.floor(rate(s, k) / 2));
+const wishYield = (s, k)=>Math.max(RULES.abastecimento.pocoMinimo[k], Math.floor(rate(s, k) / 2));
 function wish(s, k) {
     const info = wellInfo(s);
     check(info.nivel > 0 && info.restamGratis > 0, 'REQUIREMENT');
@@ -15330,7 +15551,7 @@ function cacaEscala(w, s, m, q = cacaComandante(s)) {
             ...ordem ? [
                 enche(n, ordem)
             ] : []
-        ])for(let k = 0; k < 4; k++){
+        ])for(let k = 0; k < formations.length; k++){
             if (k && activeFormation(a, k) !== k) continue;
             const x = cacaPrevia(w, s, m, a, k, q), nota = x.r.win ? 1000 - x.perdas * 400 : x.parte * 500 - x.perdas * 20;
             if (!melhor || nota > melhor.nota + 1e-9) melhor = {
@@ -18171,7 +18392,7 @@ const KINGDOM_FIELDS = [
     'pioneer',
     'cacadas'
 ];
-function toEntities(state) {
+function toEntities(state, copiar = true) {
     const out = [], usados = new Set();
     const add = (id, type, owner, data)=>{
         let chave = id;
@@ -18232,7 +18453,7 @@ function toEntities(state) {
                 }));
         }
     });
-    return structuredClone(out);
+    return copiar ? structuredClone(out) : out;
 }
 function fromEntities(list) {
     const porId = new Map(list.map((e)=>[
@@ -18606,7 +18827,7 @@ function healPlan(n, s) {
             0,
             0
         ],
-        sec: s ? Math.ceil(n * 2 * studyFactor(s, 'heal')) : n * 2
+        sec: s ? modifierTime(s, 'heal', n * 2) : n * 2
     };
 }
 function stockFullHours(s, i) {
@@ -18765,7 +18986,7 @@ function talentXP(rank) {
     return rank <= 4 ? 20 * rank : 80 + 30 * (rank - 4) * (rank - 3) / 2;
 }
 function collectable(s, i) {
-    return Math.max(0, Math.min(Math.floor(s.stock[i] / 3600000), cap(s) - s.r[i]));
+    return Math.max(0, Math.min(Math.floor(s.stock[i] / 3600000), espacoLocal(s, i)));
 }
 function collectableUnit(s, i) {
     const k = PRODUCES[typeOf(i)];
@@ -19382,6 +19603,9 @@ function act(s, type, payload, w = s) {
         });
     }
     switch(type){
+        case 'legado':
+            legadoInveste(s, i);
+            break;
         case 'formation':
             check(validFormation(i), 'INVALID');
             s.strategy.formation = i;
@@ -20928,6 +21152,15 @@ function repairGovernor(w, b, notes, bk = null) {
             note('item ' + k);
         }
     }
+    if (!validaLegado(b)) {
+        delete b.legado;
+        delete b.remessas;
+        if (bk && validaLegado(bk)) {
+            if (bk.legado) b.legado = structuredClone(bk.legado);
+            if (bk.remessas) b.remessas = structuredClone(bk.remessas);
+        }
+        note('legado');
+    }
     if (!validStrategy(b)) {
         b.strategy = validStrategy({
             ...b,
@@ -20964,6 +21197,10 @@ function repairGovernor(w, b, notes, bk = null) {
                 1
             ].includes(spare?.clan) ? spare.clan : -1;
         } else if (!count(region[k])) region[k] = whole(region[k], spare?.[k]);
+    }
+    if (!mutiraoValido(region.mutirao, b.t)) {
+        delete region.mutirao;
+        note("mutirão");
     }
     if (region.given !== undefined && !count(region.given)) region.given = whole(region.given);
     for (const k of [
@@ -25537,9 +25774,9 @@ const CONSELHO_CASTELO = {
         acao: 'Ver perfil'
     },
     40: {
-        texto: 'Não há mais pedra a pôr no castelo. Comecei isto com uma raiz no meio do salão. Obrigado por ter ficado, {meu senhor|minha senhora}.',
-        alvo: 'perfil',
-        acao: 'Ver perfil'
+        texto: 'Havia uma raiz no meio deste salão. Hoje, três guildas esperam à porta. Que obra deixaremos ao reino, {meu senhor|minha senhora}?',
+        alvo: 'legado',
+        acao: 'Escolher obra'
     }
 };
 const conselhoCarta = (w, id, serve)=>(w.mail || []).find((m)=>w.t - m.t < CONSELHO_RITMO.eventoMs && m.t > (conselhoVisto(w, id) ?? -1) && serve(m));
@@ -25610,7 +25847,7 @@ function conselhoPonto(w) {
         if (!inRealm(p)) continue;
         const t = tile(p);
         if (!(t.k >= 0 && t.k < 4) || nodeStock(w, p, w.t) < nodeCapacity(p) * .6 || pontoOcupado(w, p)) continue;
-        const nota = Math.hypot(dx, dy) - t.l + w.r[t.k] / Math.max(1, cap(w)) * 6;
+        const nota = Math.hypot(dx, dy) - t.l + w.r[t.k] / Math.max(1, limiteLocal(w, t.k)) * 6;
         if (!melhor || nota < melhor.nota) melhor = {
             p,
             t,
@@ -25850,7 +26087,7 @@ const CONSELHOS = [
                 1,
                 2,
                 3
-            ].find((k)=>w.r[k] > x.d.cost[k] * 3 && w.r[k] > cap(w) * .3);
+            ].find((k)=>w.r[k] > x.d.cost[k] * 3 && w.r[k] > limiteLocal(w, k) * .3);
             return falta === undefined || sobra === undefined ? null : {
                 falta,
                 sobra
@@ -25861,13 +26098,23 @@ const CONSELHOS = [
         acao: 'Ver Mercado'
     },
     {
+        id: 'obra_legado',
+        tema: 'Legado',
+        rosto: 'solene',
+        repeteMs: 604800000,
+        quando: (w)=>w.levels[0] === 40 && RULES.legado.projetos.some((p, i)=>legadoPlano(w, i).disponivel),
+        texto: (w)=>sum(w.hurt) > 0 ? 'Temos feridos na cidade. Se reunirmos o custo da Casa dos cirurgiões, o próximo tratamento terminará mais cedo.' : 'Há reservas para uma obra da Coroa. Podemos abrir a estrada aos mercadores, acolher os cirurgiões ou chamar os mestres.',
+        alvo: ()=>'legado',
+        acao: 'Ver as obras'
+    },
+    {
         id: 'armazem',
         tema: 'Recursos',
         rosto: 'neutra',
-        quando: (w)=>w.levels[0] >= 3 && w.r.findIndex((v)=>v >= cap(w) * .95) + 1,
+        quando: (w)=>w.levels[0] >= 3 && w.r.findIndex((v, k)=>v >= limiteLocal(w, k) * .95) + 1,
         texto: [
-            (w, x)=>'O armazém não comporta mais ' + goods[x - 1].toLowerCase() + '. Gaste em obras ou amplie o armazém.',
-            (w, x)=>'Há ' + goods[x - 1].toLowerCase() + ' empilhada do lado de fora. O que não cabe se perde; use ou dê mais espaço a ela.'
+            (w, x)=>'Quase não há espaço para recolher ' + goods[x - 1].toLowerCase() + '. Use o estoque nas obras ou amplie o armazém.',
+            (w, x)=>'Os lotes de ' + goods[x - 1].toLowerCase() + ' vão encher. Troque o excedente no mercado antes de recolher mais.'
         ],
         alvo: ()=>'lote:4',
         acao: 'Ver armazém'
@@ -26797,6 +27044,30 @@ function jornadaView(s) {
         ir: 'alianca',
         acao: 'Ver alianças'
     });
+    if (s.levels[0] >= RULES.legado.castelo) {
+        const l = s.legado, ativo = l?.ate > s.t, max = RULES.legado.etapas * RULES.legado.projetos.length;
+        add('desenvolvimento', {
+            id: 'legado',
+            titulo: 'Legado do reino',
+            detalhe: ativo ? RULES.legado.projetos[l.i].nome + ' em serviço' : 'Financie uma obra para os próximos sete dias',
+            atual: sum(l?.obras || []),
+            alvo: max,
+            ir: 'legado',
+            acao: 'Ver obras'
+        });
+    }
+    if (s.human && s.region.clan >= 0 && governors(s).filter((b)=>b.human).length >= RULES.alianca.mutirao.minimo) {
+        const m = mutirao(s, s), c = RULES.alianca.mutirao;
+        add('aliancas', {
+            id: 'mutirao',
+            titulo: 'Mutirão das guildas',
+            detalhe: m.ativo ? 'Ajuda ampliada em pesquisa e cura' : 'Juntem contribuições de ' + c.minimo + ' casas nesta semana',
+            atual: Math.min(c.minimo, m.n),
+            alvo: c.minimo,
+            ir: 'alianca',
+            acao: 'Ver aliança'
+        });
+    }
     const estilo = perfilItem('estilos', s.perfil?.estilo);
     if (estilo) estilo.ordens.forEach((o, k)=>{
         const atual = Math.min(o.alvo, o.valor(s));
@@ -27237,7 +27508,7 @@ function valid(s, bot = false) {
     if (s.carteira !== undefined && (rival || !validCarteira(s.carteira))) return false;
     if (s.post !== undefined && (rival || !validPost(s.post))) return false;
     if (s.avisoEscudo !== undefined && !Number.isSafeInteger(s.avisoEscudo)) return false;
-    if (!Array.isArray(s.jobs) || !validVigor(s) || !validCaca(s) || !bot && !validCacadas(s)) return false;
+    if (!validaLegado(s) || !Array.isArray(s.jobs) || !validVigor(s) || !validCaca(s) || !bot && !validCacadas(s)) return false;
     try {
         const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
         if (!s || !Array.isArray(s.bots) || s.bots.length !== (bot ? 0 : 12) || !s.bots.every((b)=>valid(b, true) && b.next > s.t)) return false;
@@ -27269,7 +27540,7 @@ function valid(s, bot = false) {
         if (!bot && s.bots.some((b)=>b.t > s.t)) return false;
         if (!bot && cup.towers !== undefined && !(Array.isArray(cup.towers) && cup.towers.length === 2 && cup.towers.every((t, p)=>nat(t.since) && Number.isInteger(t.owner) && t.owner >= -1 && t.owner <= 12 && (t.owner < 0 || governors(s)[t.owner].jobs.some((j)=>j.action === 'capital' && j.kind === 'hold' && j.post === p + 1))))) return false;
         if (!bot && cup.owner >= 0 && !governors(s)[cup.owner].jobs.some((j)=>j.action === 'capital' && j.kind === 'hold' && !j.post)) return false;
-        if (!s.region || !(s.region.clan === -1 || Number.isSafeInteger(s.region.clan) && s.region.clan >= 0) || !Object.keys(district(0)).every((k)=>[
+        if (!s.region || !mutiraoValido(s.region.mutirao, s.t) || !(s.region.clan === -1 || Number.isSafeInteger(s.region.clan) && s.region.clan >= 0) || !Object.keys(district(0)).every((k)=>[
                 'xp',
                 'talents',
                 'gear'

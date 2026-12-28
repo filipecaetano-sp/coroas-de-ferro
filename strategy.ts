@@ -3,12 +3,13 @@ const formations=[
   {name:'Equilibrada',desc:'Sem requisitos ou modificadores. Adequada a qualquer exército.',unit:-1,ratio:0},
   {name:'Muralha de escudos',desc:'Com pelo menos 35% de infantaria: infantaria recebe 6% menos dano; cavaleiros causam 8% menos dano. Segura investidas.',unit:0,ratio:.35},
   {name:'Investida montada',desc:'Com pelo menos 25% de cavalaria: cavaleiros causam 10% mais dano e recebem 5% mais; infantaria causa 5% menos dano.',unit:2,ratio:.25},
-  {name:'Linha de cerco',desc:'Com pelo menos 15% de máquinas de cerco: cerco causa 20% mais dano contra muros; máquinas recebem 10% mais dano.',unit:3,ratio:.15}
+  {name:'Linha de cerco',desc:'Com pelo menos 15% de máquinas de cerco: cerco causa 20% mais dano contra muros; máquinas recebem 10% mais dano.',unit:3,ratio:.15},
+  {name:'Chuva de flechas',desc:'Com pelo menos 40% de arqueiros, eles causam 9% mais dano e recebem 8% mais. A cavalaria de escolta causa 6% menos dano.',unit:1,ratio:RULES.combate.arqueiros.minimo}
 ]
 function validFormation(i){return Number.isInteger(i)&&i>=0&&i<formations.length}
 function activeFormation(a,i){const f=formations[i];return f&&sum(a)>0&&(i===0||a[f.unit]>=sum(a)*f.ratio)?i:0}
-function formationDamage(f,i,wall){return f===1&&i===2?.92:f===2&&i===2?1.1:f===2&&i===0?.95:f===3&&i===3&&wall>0?1.2:1}
-function formationReceived(f,i){return f===1&&i===0?.94:f===2&&i===2?1.05:f===3&&i===3?1.1:1}
+function formationDamage(f,i,wall){return f===4&&i===1?1+RULES.combate.arqueiros.ataque:f===4&&i===2?1-RULES.combate.arqueiros.cavalaria:f===1&&i===2?.92:f===2&&i===2?1.1:f===2&&i===0?.95:f===3&&i===3&&wall>0?1.2:1}
+function formationReceived(f,i){return f===4&&i===1?1+RULES.combate.arqueiros.exposicao:f===1&&i===0?.94:f===2&&i===2?1.05:f===3&&i===3?1.1:1}
 const allianceStore=[
   {id:'supplies',price:12,limit:4,level:1},
   {id:'speed300',price:15,limit:4,level:1},

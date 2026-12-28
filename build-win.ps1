@@ -72,7 +72,11 @@ if ($SkipBuild) {
   }
 }
 
-$htmlPath = Join-Path $Root "Coroas-de-Ferro.html"
+if ($SkipBuild) {
+  & $nodeExe pacote.cjs --unico
+  if ($LASTEXITCODE -ne 0) { throw "Falha ao recompor as texturas." }
+}
+$htmlPath = Join-Path $Root "out/Coroas-de-Ferro.html"
 $deliveryDir = Join-Path $env:USERPROFILE "Downloads\Coroas de Ferro"
 $historyDir = Join-Path $deliveryDir "Histórico"
 $deliveredApkPath = $null
@@ -109,7 +113,7 @@ if ($BuildApk) {
     if (Test-Path $tempApkPath) { Remove-Item -Force $tempApkPath }
 
     Write-Host "[apk] Gerando APK temporario package=$pkg version=$version code=$code..."
-    $pyArgs = @("android/repack.py", "build", "android/wrapper.zip", "Coroas-de-Ferro.html", $keyFile, $passFile, $tempApkPath, "--code", $code, "--version", $version)
+    $pyArgs = @("android/repack.py", "build", "android/wrapper.zip", $htmlPath, $keyFile, $passFile, $tempApkPath, "--code", $code, "--version", $version)
     if ((Split-Path -Leaf $pythonExe) -eq "py.exe") {
       & $pythonExe -3 @pyArgs
     } else {

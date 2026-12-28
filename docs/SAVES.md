@@ -1,5 +1,9 @@
 # Compatibilidade de partidas salvas
 
+## 0.75.0 · Continuidade
+
+Mantém as coordenadas e o formato de partida. Sem `legado`, `remessas` ou `region.mutirao`, começa sem contrato, sem carga diária usada e sem contribuição semanal. A migração não reduz estoque antigo. A formação nova foi acrescentada ao final da lista para preservar os índices. A amostra `save-074-remessas.json.gz` entra na rotina de 39 partidas. As contas do laboratório ficam fora dos dados de campanha e os backups não restauram sessões.
+
 | Item | Valor na 0.71.0 | Onde |
 |---|---|---|
 | Banco | IndexedDB `CoroasVale` v1, coleção `data` (campanha clássica: `Valedouro1`) | `gateway.ts` |

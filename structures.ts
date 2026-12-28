@@ -314,7 +314,7 @@ function wellInfo(s){
   const desvio=Math.floor(l/5),chances=[m.chances[0]-5*desvio,m.chances[1]+2*desvio,m.chances[2]+2*desvio,m.chances[3]+desvio,m.chances[4]]
   return {nivel:l,uso:w,gratis,restamGratis:Math.max(0,gratis-w.free),restamPagos:l?m.pagosPorDia-w.paid:0,custo,chances}
 }
-const wishYield=(s,k)=>Math.max(500,Math.floor(rate(s,k)/2))   // meia hora de produção: no máximo +10% por dia
+const wishYield=(s,k)=>Math.max(RULES.abastecimento.pocoMinimo[k],Math.floor(rate(s,k)/2))   // meia hora de produção: no máximo +10% por dia
 function wish(s,k){
   const info=wellInfo(s)
   check(info.nivel>0&&info.restamGratis>0,'REQUIREMENT')

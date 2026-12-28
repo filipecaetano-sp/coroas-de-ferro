@@ -2,7 +2,7 @@
 // nunca deixam a partida inválida nem levam ao modo de recuperação.
 {
 const ok=(c,m)=>{if(!c)throw Error(m)}
-const acoes=['allItems','allResources','resource','item','troops','building','complete','shield','repair','heal','xp','research','nada']
+const acoes=['allItems','allResources','resource','item','troops','wound','provision','building','complete','shield','repair','heal','xp','research','nada']
 const valores=[-100001,-100000,-10000,-5,-1,0,1,2,5,25,26,72,73,1000,10000,100000,100001,1e12,NaN,1.5,'3',null,undefined]
 let total=0,aceitas=0
 for(let jogo=0;jogo<+(process.env.JOGOS||3);jogo++){

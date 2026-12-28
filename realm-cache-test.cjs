@@ -84,6 +84,7 @@ const exactRender=()=>{g=sceneContext;z=cams[1][2];g.setTransform(dpr,0,0,dpr,0,
  for(const scale of [.65,.24,.13,.12,.075,.04,.012,.0047,4.5]) {
    run(cur,`cams[1]=[...project(capital),${scale}];drawRealmFrame(4000);drawRealmFrame(4300)`)
    assert.ok(run(cur,'hitSprites.every(h=>h.slice(0,4).every(Number.isFinite))'))
+   assert.equal(run(cur,'realmCache.canvas===mapStatic'),true)
    assert.equal(run(cur,'realmCache.canvas.width*realmCache.canvas.height<=3610000'),true)
  }
  run(cur,'cams[1]=[...project([0,0]),.8];drawRealmFrame(5000);drawRealmFrame(5300)')

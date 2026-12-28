@@ -96,7 +96,7 @@ function marchaEstado(j){
 }
 const marchaMemo=new WeakMap()
 function marchaFiguras(j){
-  const nivel=ANIMA_NIVEIS[animaNivel()],est=marchaEstado(j),chave=est+'|'+(j.a||[]).join()+'|'+(j.loot||[]).join()+'|'+nivel.tropas;let m=marchaMemo.get(j);if(m?.chave===chave)return m
+  const nivel=ANIMA_NIVEIS[animaNivel()],est=marchaEstado(j),chave=est+'|'+j.formation+'|'+(j.a||[]).join()+'|'+(j.loot||[]).join()+'|'+nivel.tropas;let m=marchaMemo.get(j);if(m?.chave===chave)return m
   const l=[],a=j.a||zero(),n=sum(a),teto=nivel.tropas>40?9:nivel.tropas>20?6:4,carga=j.loot||zero(),total=sum(carga),k=carga.indexOf(Math.max(...carga)),capacidade=Math.max(1,typeof cargo==='function'?cargo(s,j):total),cheia=total/capacidade
   let lon=0;const linha=(itens,passo)=>{const m=(itens.length-1)/2;itens.forEach((q,i)=>l.push({...q,lat:(i-m)*(q.larga||15),lon:lon+(i%2)*3}));lon+=passo}
   const tropa=(v,por=3)=>{for(let i=0;i<v.length;){const c=v[i],cabe=c===3?1:c===2?2:por,q=[];while(i<v.length&&v[i]===c&&q.length<cabe){q.push({folha:TROPA_FOLHAS[c],larga:c===2?21:14});i++}linha(q,c===3?46:c===2?34:20)}}
@@ -114,7 +114,10 @@ function marchaFiguras(j){
     linha([{folha:'cavalo_cansado'}],34);tropa(poucos,2);linha(teto>5?[{folha:'ferido'},{folha:'ferido'}]:[{folha:'ferido'}],20)
     if(ferida>0)lon+=10,linha([{folha:'maca'}],32);if(est!=='custosa')carroca('quebrada',1);if(teto>6)linha([{folha:'ferido'}],18);if(total)carroca(CARGA_FOLHAS[k],1)
   }else{
-    tropa(tropaReparte(a,teto),3)
+    const t=activeFormation(a,j.formation||0),armas=tropaReparte(a,teto)
+    // A arma que conduz a manobra vem à frente. Os escudos formam uma frente mais larga.
+    if(t)armas.sort((x,y)=>Number(y===formations[t].unit)-Number(x===formations[t].unit))
+    tropa(armas,t===1||t===4?4:3)
     if(j.kind==='back'){if(total)carroca(CARGA_FOLHAS[k],carrocas);if(sum(j.wounds||zero())>n*.06){lon+=10,linha([{folha:'maca'}],32);if(teto>5)linha([{folha:'ferido'}],18)}}
     else if(j.alvo&&teto>5)carroca('vazia',1)
   }
@@ -213,10 +216,23 @@ function marchaVisivel(a,b){
   const [cx,cy]=cams[1],rx=W/2/z+100,ry=H/2/z+100
   return !(a[0]<cx-rx&&b[0]<cx-rx||a[0]>cx+rx&&b[0]>cx+rx||a[1]<cy-ry&&b[1]<cy-ry||a[1]>cy+ry&&b[1]>cy+ry)
 }
-let marchasDoQuadro=[]
+let marchasDoQuadro=[], amostraDasMarchas=null
+// O tempo do callback de animação pode anteceder uma reconstrução custosa do terreno.
+// Entre leituras do servidor, absorve pequenos desvios sem fazer o cavalo recuar.
+// A pausa, o salto de relógio e a troca de reino sincronizam de imediato. Só a pintura interpola.
+function relogioDaMarcha(destino,instante,anterior){
+  const dt=anterior?instante-anterior.instante:Infinity
+  if(dt>=0&&dt<250){
+    const previsto=anterior.t+dt,erro=destino-previsto
+    if(Math.abs(erro)<=45)destino=previsto+Math.min(dt*.15,Math.max(-dt*.15,erro))
+  }
+  return {t:destino,instante}
+}
 // Primeira passada: o que está na estrada e as linhas, por baixo de castelos, criaturas e tropas.
 function marchasLinhas(){
-  const agora=s.t+Math.max(0,time-confirmedAt),l=marchasDoQuadro=[]
+  const instante=performance.now()
+  amostraDasMarchas=relogioDaMarcha(s.t+Math.max(0,instante-confirmedAt),instante,marchasDoQuadro.length?amostraDasMarchas:null)
+  const agora=amostraDasMarchas.t,l=marchasDoQuadro=[]
   for(const b of [...s.bots,s])for(const j of b.jobs){
     if(!j.p)continue
     if(j.kind==='hold'){if(j.action==='gather')coletaNoMapa(b,j);continue}
@@ -242,7 +258,7 @@ function marchaAro(x,y){
 }
 function convoys(){
   if(z<.13)return
-  const nivel=ANIMA_NIVEIS[animaNivel()],vista={n:nivel.tropas,fx:nivel.efeitos},agora=s.t+Math.max(0,time-confirmedAt),l=marchasDoQuadro
+  const nivel=ANIMA_NIVEIS[animaNivel()],vista={n:nivel.tropas,fx:nivel.efeitos},agora=amostraDasMarchas.t,l=marchasDoQuadro
   l.sort((a,b)=>(a.b===s)-(b.b===s)||a.y-b.y)
   for(const m of l){
     const {b,j,de,ate}=m

@@ -25,7 +25,7 @@ const abrir=w=>{const l=porLer(w);if(l.length)storyOrder(w,{op:'lidas',ids:l});r
   const w=reino(6);w.hurt=[10,0,0,0];A.ok(ids(w).includes('feridos'));w.hurt=zero();A.ok(!ids(w).includes('feridos'))
   w.r=w.r.map(()=>cap(w));A.ok(ids(w).includes('armazem'));w.r=[0,0,0,0];A.ok(!ids(w).includes('armazem')&&!ids(w).includes('obra'))
   for(let c=1;c<=MAX_LEVEL;c++){const x=reino(c);x.r=x.r.map(()=>cap(x));x.army=[200,0,0,0];x.hurt=[9,0,0,0]
-    for(const k of conselhosAgora(x)){A.ok(k.texto.length<=150,k.texto.length+': '+k.texto);A.ok(!/[{}]|undefined|NaN/.test(k.texto),k.texto);A.match(k.alvo,/^(protecao|marchas|pesquisa|mapa|treinar|lote:\d+|recolher:\d|marcha:\d+,\d+|caca:\d+,\d+|vigor|hospital|correio|perfil|alianca|busca|recursos|construcao:\d+|pavilhao:(invasao|chefes))$/);if(/^(lote|construcao):/.test(k.alvo)){const i=+k.alvo.split(':')[1];A.ok(names[i]&&(x.levels[i]>0||UNLOCKS[i].nivel<=c),'conselho sobre algo bloqueado: '+names[i])}}}
+    for(const k of conselhosAgora(x)){A.ok(k.texto.length<=150,k.texto.length+': '+k.texto);A.ok(!/[{}]|undefined|NaN/.test(k.texto),k.texto);A.match(k.alvo,/^(protecao|marchas|pesquisa|mapa|treinar|lote:\d+|recolher:\d|marcha:\d+,\d+|caca:\d+,\d+|vigor|hospital|correio|perfil|legado|alianca|busca|recursos|construcao:\d+|pavilhao:(invasao|chefes))$/);if(/^(lote|construcao):/.test(k.alvo)){const i=+k.alvo.split(':')[1];A.ok(names[i]&&(x.levels[i]>0||UNLOCKS[i].nivel<=c),'conselho sobre algo bloqueado: '+names[i])}}}
 }
 { // caçadas: só depois que abrem, com criatura vencível de verdade; a apresentação some na primeira vitória
   const w=reino(3);w.army=[400,100,60,0];A.ok(!ids(w).some(i=>['caca_estreia','vigor','chefe','invasao'].includes(i)),'caçada antes da hora')

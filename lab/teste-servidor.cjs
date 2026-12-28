@@ -5,7 +5,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spa
 const root=path.join(__dirname,'..')
 const core=Function(fs.readFileSync(path.join(root,'core.js'),'utf8')+';return{tile,seats,home,capital,nodeCapacity,fromEntities,valid,migrate,sum,same,governors,cycle,registration,monstrosEntre,cacaBloqueio,cacaEspecie,vigorTotal,vigorLivre,distance,RULES,MARKET:CIVIC_TYPES[0],HALL:CIVIC_TYPES[1],provinciaDe,size,RULES_SOCIAL:RULES.social}')()
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'coroas-srv-')),port=18300+Math.floor(Math.random()*500),base='http://127.0.0.1:'+port,N=4
-const env={...process.env,PORT:String(port),REALM_DB:path.join(dir,'reino.sqlite'),COROAS_PLAYERS:String(N),COROAS_DEV_ADMIN:'1'}
+const env={...process.env,COROAS_TEST_LINKS:'1',PORT:String(port),REALM_DB:path.join(dir,'reino.sqlite'),COROAS_PLAYERS:String(N),COROAS_DEV_ADMIN:'1'}
 let server,tokens,admin=''
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 function boot(extra={}){

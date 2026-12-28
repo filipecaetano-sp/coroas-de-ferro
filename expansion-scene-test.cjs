@@ -8,10 +8,10 @@ const worldMap=art.slice(art.indexOf('let visibleNature='),art.indexOf('function
 vm.runInContext(fs.readFileSync('core.js','utf8')+'\n'+fs.readFileSync('out/geography.js','utf8')+`
 let s=newWorld(100000),W=412,H=915,z=1,dpr=1,focusId=0,world=0,fold=false,hitSprites=[],hitLabels=[],overlay=[],seen=[]
 let cams=[[0,0,1],[...project(home),1]]
-let g={save(){},translate(){},scale(){},quadraticCurveTo(){},fillText(){},fillRect(){},restore(){},beginPath(){},closePath(){},moveTo(){},lineTo(){},ellipse(){},fill(){},stroke(){},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}},measureText(x){return {width:String(x).length*8}}}
+let g={drawImage(img,x,y,w,h){assert.ok(img.width>0&&img.height>0&&[x,y,w,h].every(Number.isFinite)&&w>0&&h>0)},save(){},translate(){},scale(){},quadraticCurveTo(){},fillText(){},fillRect(){},restore(){},beginPath(){},closePath(){},moveTo(){},lineTo(){},ellipse(){},fill(){},stroke(){},createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}},measureText(x){return {width:String(x).length*8}}}
 const low=false,graphicMode='eco',time=0,confirmedAt=0,pi=Math.PI,textures=new Map();let realmOverlayDirty=false
 const oval=()=>{},ground=()=>{},capitalUI=()=>{},civic=[],clearing=()=>{},roadNetwork=()=>{},buildingUI=()=>{},target=()=>{},grass=()=>{},path=()=>{},poly=()=>{},lane=()=>{},rect=()=>{},banner=()=>40,secs=x=>String(x),workFraction=()=>.4,site=(i,l)=>i===0?'cast_base_16':'arq_serraria_1',castle=l=>'cast_base_16'
-const document={querySelectorAll:()=>[]}
+const document={querySelectorAll:()=>[],createElement:tipo=>{assert.equal(tipo,"canvas");return {getContext:()=>g}}}
 const screen=(x,y)=>[W/2+(x-cams[world][0])*z,H/2+(y-cams[world][1])*z]
 function stamp(id,x,y,w){assert.ok(sources[id],id);assert.ok([x,y,w].every(Number.isFinite),id+' invalid dimension');seen.push(id);return w}
 const place=stamp,mapaEstandarte=(b,x,y,w)=>assert.ok(brasaoDe(s,b).simbolo&&[x,y,w].every(Number.isFinite)),mapaBrasao=b=>brasaoDe(s,b).simbolo

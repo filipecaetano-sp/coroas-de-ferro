@@ -100,3 +100,17 @@ aside .invSummary{padding:0;border:0;background:none;box-shadow:none;min-height:
 .pd-depois .agenda-cartao{margin:0;padding:0;border:0;background:none}
 @media(max-height:620px){.pd-obra .agenda-cartao small{display:none}.pd-obra .agenda-cartao small:only-child,.pd-ocupa:not(.duas) .agenda-cartao small{display:block}}
 .pd-obra .pd-passo>small{color:#a6d79d;font-weight:700}
+
+/* Câmara do Legado e leitura do combate */
+.lg-obra,.lg-capa,.bt-leitura{padding:12px;border-radius:9px;border:1px solid #8c693e91;background:linear-gradient(135deg,#352c20bb,#17191be6);margin:9px 0;color:#f9e5bd}
+.lg-capa,.lg-nome,.lg-ativo,.bt-dados{display:flex;align-items:center;gap:10px}
+.lg-capa{margin-top:0;background:linear-gradient(105deg,#50432b,#23362f);border-color:#b29455}
+.lg-capa>img{width:32%;max-height:90px;object-fit:contain}.lg-capa div,.lg-nome div{flex:1;min-width:0}
+.lg-capa strong,.lg-nome b,.bt-leitura strong{font-family:"Coroas Serifa",serif;font-size:17px;line-height:1.22;color:#ffe5ab}
+.lg-capa progress{width:100%;height:6px;accent-color:#dfb967}.lg-nome img{width:44px;height:44px;object-fit:contain}
+.lg-obra small,.lg-capa small,.bt-leitura small{display:block;font-size:13px;line-height:1.45;color:#dfd1b6;margin:4px 0}
+.lg-obra small:first-of-type,.lg-ativo{color:#b5e4bf}.lg-ativo{justify-content:space-between;flex-wrap:wrap}
+.lg-etapas,.bt-barra{display:flex;gap:3px;margin:9px 0}.lg-etapas i{height:5px;flex:1;background:#090e12;border:1px solid #9579576b;border-radius:2px}
+.lg-etapas i.pronta{background:#e5b55e}.lg-obra.vigente{border-color:#86bd93}.lg-texto{font-size:14px;line-height:1.45}
+.giro.cheio{color:#ffd68f}.bt-barra{gap:0;overflow:hidden;border-radius:4px}.bt-barra i{height:7px;background:#73b692}.bt-barra i:nth-child(2){background:#e7b459}.bt-barra i:last-child{background:#bc6356}
+.bt-dados{font-size:12px;justify-content:space-around;text-align:center}.bt-dados b{display:block;font-size:15px}

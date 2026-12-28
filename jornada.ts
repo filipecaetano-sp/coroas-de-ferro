@@ -55,6 +55,14 @@ function jornadaView(s:any){
   if(activityReady(s))add('opcionais',{id:'baus',titulo:'Baús de eventos',detalhe:activityReady(s)+' prontos para receber',atual:1,alvo:1,ir:'eventos',acao:'Ver baús'})
   if(s.pioneer&&!s.won&&s.levels[2])add('exploracao',{id:'acampamento',titulo:'Vença o acampamento próximo',detalhe:'Guarda de 8 soldados, perto da estrada',ir:'marcha:'+first.join(','),acao:'Ir'})
   if(s.region.clan<0&&s.levels[0]>=2)add('aliancas',{id:'entrar',titulo:'Entre em uma aliança',detalhe:'Opcional: ajuda em obras e reforços',ir:'alianca',acao:'Ver alianças'})
+  if(s.levels[0]>=RULES.legado.castelo){
+    const l=s.legado,ativo=l?.ate>s.t,max=RULES.legado.etapas*RULES.legado.projetos.length
+    add('desenvolvimento',{id:'legado',titulo:'Legado do reino',detalhe:ativo?RULES.legado.projetos[l.i].nome+' em serviço':'Financie uma obra para os próximos sete dias',atual:sum(l?.obras||[]),alvo:max,ir:'legado',acao:'Ver obras'})
+  }
+  if(s.human&&s.region.clan>=0&&governors(s).filter(b=>b.human).length>=RULES.alianca.mutirao.minimo){
+    const m=mutirao(s,s),c=RULES.alianca.mutirao
+    add('aliancas',{id:'mutirao',titulo:'Mutirão das guildas',detalhe:m.ativo?'Ajuda ampliada em pesquisa e cura':'Juntem contribuições de '+c.minimo+' casas nesta semana',atual:Math.min(c.minimo,m.n),alvo:c.minimo,ir:'alianca',acao:'Ver aliança'})
+  }
   const estilo=perfilItem('estilos',s.perfil?.estilo)
   if(estilo)estilo.ordens.forEach((o:any,k:number)=>{const atual=Math.min(o.alvo,o.valor(s));add('opcionais',{id:'ordem'+k,titulo:o.texto,detalhe:'Sugestão do estilo '+estilo.nome+' · sem prêmio',atual,alvo:o.alvo,recebida:atual>=o.alvo,ir:o.ir,acao:'Ir'})})
   return JORNADA_CATEGORIAS.map(c=>{const l=itens.filter(x=>x.cat===c.id);return {...c,itens:l,prontas:l.filter(x=>x.pronta).length}}).filter(c=>c.itens.length)

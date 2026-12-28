@@ -3,9 +3,10 @@ const fs = require('node:fs'),
   { execFileSync } = require('node:child_process')
 fs.mkdirSync('out/textures', { recursive: true })
 const frames = {}
+const oficios = process.argv.includes('--oficios')
 for (const json of fs
   .readdirSync('assets')
-  .filter((x) => x.endsWith('.json'))
+  .filter((x) => oficios ? x==='11-Oficios.json' : x.endsWith('.json'))
   .sort()) {
   const atlas = JSON.parse(fs.readFileSync('assets/' + json)),
     source = 'assets/' + atlas.meta.image
@@ -16,7 +17,7 @@ for (const json of fs
     },
   ] of Object.entries(atlas.frames)) {
     const dst = 'out/textures/' + key + '.webp'
-    const bound = key.startsWith('castelo')
+    const bound = /^map_(wood|food|stone|iron)_4$/.test(key) ? 224 : key.startsWith('castelo')
       ? 576
       : key === 'capital'
         ? 500
@@ -46,7 +47,15 @@ for (const json of fs
     frames[key] = 'data:image/webp;base64,' + fs.readFileSync(dst).toString('base64')
   }
 }
-if (Object.keys(frames).length !== 40) throw Error('Atlas incompleto')
+if(oficios){
+  if(Object.keys(frames).length!==4)throw Error('Entrepostos incompletos')
+  const arquivo='out/textures.js',base=JSON.parse(fs.readFileSync(arquivo,'utf8').trim().slice('const sources='.length,-1))
+  require('./tom.cjs').aplicaTom(frames,'out/tom-oficios').then(()=>{
+    fs.writeFileSync(arquivo,'const sources='+JSON.stringify({...base,...frames})+';')
+  })
+  return
+}
+if (Object.keys(frames).length !== 44) throw Error('Atlas incompleto')
 for (const id of ['Vale', 'Pioneiro'])
   frames[id] =
     'data:image/webp;base64,' +

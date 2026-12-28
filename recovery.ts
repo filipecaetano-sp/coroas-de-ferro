@@ -144,6 +144,14 @@ function repairGovernor(w,b,notes,bk:any=null){
     if(!Object.hasOwn(itemsById,k)||k==='speed30'||!(n>0&&n<=itemLimit)){delete b.inventory[k];note('item '+k)}
     else if(n!==v){b.inventory[k]=n;note('item '+k)}
   }
+  if(!validaLegado(b)){
+    delete b.legado;delete b.remessas
+    if(bk&&validaLegado(bk)){
+      if(bk.legado)b.legado=structuredClone(bk.legado)
+      if(bk.remessas)b.remessas=structuredClone(bk.remessas)
+    }
+    note('legado')
+  }
   if(!validStrategy(b)){b.strategy=validStrategy({...b,strategy:bk?.strategy})?structuredClone(bk.strategy):strategyState(b.t);note('strategy')}
   try{if(!validActivity(b))throw 0}catch{b.activity=activityState(b.t,b.levels[0]);note('activity')}
   const base=district(b.t),region=b.region&&typeof b.region==='object'?b.region:structuredClone(bk?.region||base),spare:any=bk?.region
@@ -154,6 +162,7 @@ function repairGovernor(w,b,notes,bk:any=null){
     else if(k==='clan'){if(![-1,0,1].includes(region[k]))region[k]=[-1,0,1].includes(spare?.clan)?spare.clan:-1}
     else if(!count(region[k]))region[k]=whole(region[k],spare?.[k])
   }
+  if(!mutiraoValido(region.mutirao,b.t)){delete region.mutirao;note("mutirão")}
   if(region.given!==undefined&&!count(region.given))region.given=whole(region.given)
   for(const k of ['golpe','queda','reparo'])if(region[k]!==undefined&&!count(region[k]))delete region[k]
   const troca=(r:any)=>{try{return validStructures({region:r})}catch{return false}}

@@ -1,5 +1,11 @@
 # Continuidade: como assumir o projeto
 
+## 0.75.0 · Legado do reino · Android 78
+
+Base `c5be7d7`, regras `2026-12-30.5`. Leia [a entrega](TESTES_0.75.0.md), [a classificação por sistema](0.75.0/AUDITORIA.md) e [a operação do laboratório](0.75.0/SERVIDOR.md). A prioridade seguinte é medir no aparelho e concluir a recuperação de contas antes de qualquer teste remoto. HTML validado no Chromium. APK oficial pendente.
+
+O clone abre pelo HTML da raiz junto dos catálogos em `pacote/`. O arquivo para distribuição e Android fica em `out/Coroas-de-Ferro.html`. Um clone limpo com Node 24 reproduz o jogo com `node build-win.cjs`. A geração seletiva de arte dos quatro entrepostos usa `--oficios`. O laboratório escuta somente em 127.0.0.1 e exige um convite por conta. Os links antigos são exclusivos de ensaios isolados.
+
 ## 0.74.0 · Android 77
 
 Base 1560dc7. Cores, fogo, portão, batedor a cavalo, menus de construção, recompensas, inventário e central de Sir Aldric. Leia [a validação](TESTES_0.74.0.md) e [pendências](PENDENCIAS.md). Monte com `bash build.sh`
@@ -14,7 +20,7 @@ Base 375e9c4. Leia [etapas e evidências](0.73.0/ETAPAS.md) e [pendências](PEND
 Atualização de 27/12/2026, 0.72.0 (versionCode 75). A referência anterior é 0acae54. Leia [a validação com capturas](TESTES_0.72.0.md) antes de retomar o trabalho.
 
 ## Estado
-- O desenvolvimento segue na main. Os relatos do POCO X6 Pro referem-se à versão anterior. A 0.72.0 foi exercitada em Chromium.
+- O desenvolvimento segue na main. Os relatos do POCO X6 Pro referem-se à versão anterior. A 0.75.0 foi exercitada em Chromium.
 - O HTML passou na comparação SHA-256. A assinatura no Actions parou por configuração ausente. Use o Windows com a chave oficial ou os segredos do workflow manual. Não substituir a chave.
 - Pagamentos reais desligados. O fluxo só existe em ensaio, no servidor local.
 - Não há servidor publicado: multiplayer, chat e perfil social entre contas funcionam só em `lab/`, na rede local.
@@ -33,7 +39,7 @@ bash ferramentas/testar.sh motor       # confere que o clone está são
 2. Editar os fontes. `*.ts` são o motor; `*.js`, a tela.
 3. Remontar: `node compile-core.cjs` se só mudou `*.ts`; `build.sh` ou `build-win.cjs` se mudou `*.js`, CSS ou arte.
 4. `node ferramentas/testes-relevantes.cjs`; antes de fechar versão, `bash ferramentas/testar.sh tudo`.
-5. Registrar em `PROGRESSO.md` e `PENDENCIAS.md`. O HTML e o `core.js` montados são versionados junto do código.
+5. Registrar em `PROGRESSO.md` e `PENDENCIAS.md`. O HTML da raiz, os catálogos de arte e o `core.js` montados são versionados junto do código.
 
 No Claude Code, ganchos em `.claude/hooks` fazem parte disso sozinhos (barram edição de gerado e `force push`, conferem sintaxe e determinismo, rodam os testes ligados à mudança). **Outros agentes não têm esses ganchos: precisam cumprir os passos por conta própria.** As
 receitas por tipo de tarefa em `.claude/skills/*/SKILL.md` são texto comum e servem a qualquer um.
@@ -42,7 +48,7 @@ receitas por tipo de tarefa em `.claude/skills/*/SKILL.md` são texto comum e se
 | Arquivo | Vem de |
 |---|---|
 | `core.js` | `*.ts`, por `compile-core.cjs` |
-| `Coroas-de-Ferro.html` | tudo, por `build.sh` ou `build-win.cjs` |
+| `Coroas-de-Ferro.html` e `pacote/arte-*.js` | fontes do cliente e arte por `build.sh` ou `build-win.cjs`, distribuídos por `pacote.cjs` |
 | `plano.ts` | `assets/cidade/plano.py` |
 | `cidade-fx.js`, `cidade-copas.js` | scripts de `assets/cidade` |
 | `arquitetura-geom.js` | scripts de `assets/arquitetura` |

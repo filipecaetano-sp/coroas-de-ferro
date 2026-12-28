@@ -217,6 +217,16 @@ function visual(id, label, sub = '') {
 }
 const worldMipCache=new Map()
 let worldMipPixels=0
+// Mantém as miniaturas mais consultadas durante o gesto. A troca de mundo
+// devolve as superfícies ao navegador depois da mesma espera das outras camadas.
+function worldMipTrim(max){
+  while(worldMipPixels>max&&worldMipCache.size){
+    const id=worldMipCache.keys().next().value,c=worldMipCache.get(id)
+    worldMipPixels-=c.width*c.height
+    worldMipCache.delete(id)
+    c.width=c.height=0
+  }
+}
 function worldMip(id,img,w){
   if(!world||typeof z!=='number'||typeof dpr!=='number')return img
   const need=w*z*dpr
@@ -224,9 +234,12 @@ function worldMip(id,img,w){
   const target=need<=24?24:need<=48?48:need<=96?96:need<=192?192:384
   if(target>=img.width*.8)return img
   const key=id+':'+target
-  if(worldMipCache.has(key))return worldMipCache.get(key)
+  const pronta=worldMipCache.get(key)
+  if(pronta){worldMipCache.delete(key);worldMipCache.set(key,pronta);return pronta}
   const h=Math.max(1,Math.round(img.height*target/img.width))
-  if(worldMipPixels+target*h>1800000){worldMipCache.clear();worldMipPixels=0}
+  const max=typeof graphicMode!=='undefined'&&graphicMode==='eco'?900000:1800000
+  if(target*h>max)return img
+  worldMipTrim(max-target*h)
   const c=document.createElement('canvas');c.width=target;c.height=h
   const c2=c.getContext('2d');c2.imageSmoothingQuality='high';c2.drawImage(img,0,0,target,h)
   worldMipCache.set(key,c);worldMipPixels+=target*h;return c

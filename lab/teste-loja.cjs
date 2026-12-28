@@ -7,7 +7,7 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'coroas-loja-')),port=18900+Math.
 let server,tokens,admin=''
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const boot=(extra={})=>new Promise((ok,no)=>{
-  let out='',err='';server=spawn('node',[path.join(root,'lab/server.cjs')],{env:{...process.env,PORT:String(port),REALM_DB:banco,COROAS_PLAYERS:String(N),COROAS_DEV_ADMIN:'1',COROAS_RATE:'400',COROAS_PAGAMENTOS:'ensaio',...extra},stdio:['ignore','pipe','pipe']})
+  let out='',err='';server=spawn('node',[path.join(root,'lab/server.cjs')],{env:{...process.env,COROAS_TEST_LINKS:'1',PORT:String(port),REALM_DB:banco,COROAS_PLAYERS:String(N),COROAS_DEV_ADMIN:'1',COROAS_RATE:'400',COROAS_PAGAMENTOS:'ensaio',...extra},stdio:['ignore','pipe','pipe']})
   server.stderr.on('data',d=>{err+=d});server.stdout.on('data',d=>{out+=d;const l=out.trim().split('\n');if(l.length>=N&&l[N-1].includes('#'))ok(l.map(x=>x.split('#').at(-1)))});server.on('exit',c=>no(Error('servidor saiu '+c+' '+err)))
 })
 const stop=(sig='SIGTERM')=>new Promise(r=>{server.removeAllListeners('exit');server.once('exit',r);server.kill(sig)})

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coroas de Ferro · Entrada</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff2d4;background:radial-gradient(ellipse at top,#334139,#122023 60%,#0c1215);font:16px/1.45 system-ui;min-height:100svh;display:grid;place-items:center;padding:18px}
+main{max-width:400px;width:100%;border:1px solid #967449;box-shadow:0 16px 50px #0006,inset 0 0 0 4px #101618,inset 0 0 0 5px #645037;background:linear-gradient(#283330,#151c1f);padding:26px}
+h1,h2{text-align:center;font-family:Georgia,serif;font-weight:400}h1{font-size:16px;color:#e6bf7b;text-transform:uppercase;letter-spacing:3px}h2{font-size:28px;margin:.4em 0}
+label,small{display:block;margin-top:18px}input,button{display:block;margin-top:6px;padding:12px;width:100%;font:inherit;border:1px solid #887353;border-radius:5px;color:inherit;background:#081315}
+button{cursor:pointer;margin-top:20px;background:linear-gradient(#40765b,#205042);border-color:#c49f60;color:#fff2d4;font-weight:bold}button:disabled{opacity:.6}small{color:#c9c7b8}output{color:#ffbc9c}
+</style>
+<main><h1>Coroas de Ferro</h1><h2>Entrar no reino</h2>
+<form method="post"><label>Usuário<input name="login" required autocomplete="username" pattern="[A-Za-z0-9_\-]{3,24}" maxlength="24"></label>
+<label>Senha<input type="password" name="senha" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+<small id="nota">Use a conta deste reino local. Para criar uma conta, abra o convite da sua cidade.</small>
+<button>Entrar</button><output role="alert"></output></form></main>
+<script>
+const f=document.querySelector('form'),b=f.querySelector('button'),o=f.querySelector('output')
+const convite=new URLSearchParams(location.hash.slice(1)).get('convite')
+history.replaceState(null,'','/')
+if(convite){
+  document.querySelector('h2').textContent='Fundar sua casa'
+  f.senha.autocomplete='new-password'
+  document.querySelector('#nota').textContent='Usuário de 3 a 24 letras sem acento, números, traço ou sublinhado. Senha de 12 a 128 caracteres. Guarde-a para voltar ao reino.'
+  b.textContent='Criar conta'
+}
+f.onsubmit=async e=>{
+  e.preventDefault();b.disabled=true;o.textContent=''
+  try{
+    const r=await fetch(convite?'/conta/criar':'/conta/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:f.login.value,senha:f.senha.value,convite})})
+    if(!r.ok){o.textContent=r.status===429?'Aguarde um minuto e tente de novo.':convite?'Confira o usuário e a validade do convite.':'Confira o usuário e a senha.';return}
+    const d=await r.json()
+    sessionStorage.keyRealm=d.token;sessionStorage.realmUID=d.uid
+    location.replace('/jogar')
+  }catch{o.textContent='Não foi possível entrar. Confira a conexão.'}finally{b.disabled=false}
+}
+</script></html>

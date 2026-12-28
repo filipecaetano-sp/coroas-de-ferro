@@ -26,18 +26,13 @@ function realmDescanso(t){
 }
 const realmParado=()=>low?110:graphicMode==='eco'?66:realmVivoMs>13?50:33
 const realmMetrics={bakes:0,reuses:0,presents:0,overlayFrames:0,bakeMs:0,lastBakeMs:0,cachePixels:0}
-function realmSurface(w,h){
-  // Modern Android WebView uses OffscreenCanvas when available. A normal
-  // detached canvas is the fully functional fallback, not a second engine.
-  try{if(typeof OffscreenCanvas==='function'){const c=new OffscreenCanvas(w,h);if(c.getContext('2d',{alpha:false}))return c}}catch{}
-  const c=document.createElement('canvas');c.width=w;c.height=h;return c
-}
 function realmContentSignature(){
   if(realmContentState===s&&realmContentVersion===s.v&&realmContentTime===s.t&&realmDevEpoch===devMapEpoch)return realmContentKey
   realmContentState=s;realmContentVersion=s.v;realmContentTime=s.t;realmDevEpoch=devMapEpoch
   realmContentKey=[
     devMapEpoch,s.cityName,brasaoChave(brasaoDe(s,s)),s.base,typeof peerName==='undefined'?'':peerName,s.region.clan,capitalWarOpen(s),s.cup.owner,
     ...governors(s).map(b=>[b.seat,brasaoChave(brasaoDe(s,b)),visualVe(b).estandarte,b.base,b.region.clan,b.region.shield>s.t,b.levels[0],b.estates.lands.map(d=>d.p.join('_')).join('-')]),
+    ...governors(s).flatMap(b=>(b.jobs||[]).filter(j=>j.kind==='hold'&&j.action==='gather').map(j=>'campo'+b.seat+'_'+j.p)),
     ...Object.keys(s.used).filter(k=>s.used[k]>s.t).sort(),'c',typeof cacaAssina==='function'?cacaAssina():'',casteloAssina(),'v',...Object.keys(s.veins||{}).filter(k=>nodeStock(s,k.split(',').map(Number),s.t)<50).sort()
   ].join('|')
   return realmContentKey
@@ -124,9 +119,10 @@ function realmBake(cx,cy,scale,content,rascunho=false){
   // Durante o gesto, em aparelho lento, a cena sai em rascunho (menos pontos, mesma composição); parado o dedo, volta nítida.
   const cheio=Math.max(.65,Math.min(dpr,Math.sqrt(3600000/(w*h)))),ratio=rascunho?Math.max(.65,cheio*.62):cheio
   const pw=Math.max(1,Math.ceil(w*ratio)),ph=Math.max(1,Math.ceil(h*ratio))
-  const canvas=realmCache?.canvas||realmSurface(pw,ph)
-  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
-  const context=canvas.getContext('2d',{alpha:false}),rx=pw/w,ry=ph/h
+  // A camada exibida já é o cache. Evita manter e copiar uma segunda superfície de até 3,6 Mpx.
+  const canvas=mapStatic,context=mapContext,rx=pw/w,ry=ph/h
+  if(canvas.width!==pw)canvas.width=pw
+  if(canvas.height!==ph)canvas.height=ph
   try{
     W=w;H=h;z=scale;cams[1]=[cx,cy,scale];g=context
     g.setTransform(rx,0,0,ry,0,0);g.translate(w/2,h/2);g.scale(scale,scale);g.translate(-cx,-cy)
@@ -152,7 +148,17 @@ function realmEnsureCache(t,cx,cy,scale,content,settled){
     ||ratio>1.38||ratio<.79
     ||settled&&(c.rascunho||Math.abs(ratio-1)>.004||c.detail!==realmDetail(scale))
     ||!c.rascunho&&Math.abs(c.rx-Math.min(dpr,Math.sqrt(3600000/(c.w*c.h))))>.22
-  if(needs)return realmBake(cx,cy,scale,content,!!c&&!settled&&c.content===content&&realmPeso>(Math.abs(ratio-1)>.075?45:90))
+  if(needs){
+    const arraste=c&&!settled&&c.content===content&&scale>=.24&&Math.abs(ratio-1)<.015
+    let x=cx,y=cy
+    if(arraste){
+      // Usa parte da borda extra à frente, mantendo folga de 6% atrás mesmo em inversões.
+      const avanca=(d,l)=>Math.sign(d)*Math.min(Math.abs(d)*.72,l*.185/scale)
+      x+=avanca(cx-c.cx,W);y+=avanca(cy-c.cy,H)
+    }
+    return realmBake(x,y,scale,content,!!c&&!settled&&c.content===content&&
+      (arraste?realmPeso>26||c.rascunho:realmPeso>(Math.abs(ratio-1)>.075?45:90)))
+  }
   realmMetrics.reuses++;return c
 }
 function realmReproject(c,cx,cy,scale){
@@ -166,15 +172,9 @@ function realmReproject(c,cx,cy,scale){
   return c.markers.map(m=>({...m,u:shiftX+m.u*f,v:shiftY+m.v*f}))
 }
 function realmPresent(c,cx,cy,scale){
-  // Upload the overscanned static canvas ONCE per bake. CSS transform moves
-  // the existing composited surface during pan/pinch, avoiding a full-frame
-  // Canvas drawImage copy at each pointer event. Labels retain their own
-  // fixed-size viewport canvas and precise interactive hit boxes.
+  // A câmera move a camada pronta com CSS. Os rótulos e o toque seguem no espaço da tela.
   const factor=scale/c.scale,shiftX=W/2+(c.cx-cx)*scale-c.w*factor/2,shiftY=H/2+(c.cy-cy)*scale-c.h*factor/2
-  if(realmUploadedBake!==realmMetrics.bakes||mapStatic.width!==c.canvas.width||mapStatic.height!==c.canvas.height){
-    if(mapStatic.width!==c.canvas.width)mapStatic.width=c.canvas.width
-    if(mapStatic.height!==c.canvas.height)mapStatic.height=c.canvas.height
-    mapContext.setTransform(1,0,0,1,0,0);mapContext.drawImage(c.canvas,0,0)
+  if(realmUploadedBake!==realmMetrics.bakes){
     mapStatic.style.width=c.w+'px';mapStatic.style.height=c.h+'px'
     realmUploadedBake=realmMetrics.bakes
   }
@@ -251,7 +251,7 @@ function realmQuadro(t,start,bakesAntes,switched){
     const inicio=performance.now();animaConta.figuras=animaConta.efeitos=mapaRecortes=0
     if(natureza)kingdomNatureMotion()
     const nivel=ANIMA_NIVEIS[animaNivel()]
-    if(hasConvoys||prova)marchasLinhas()
+    if(hasConvoys||prova){time=performance.now();marchasLinhas()}
     if(foco)buscaDestaque()
     if(castelos)castelosVivos(t,realmCache.castelos,{n:nivel.tropas,fx:nivel.efeitos})
     if(vivos)criaturasVivas(t,realmCache.criaturas,{n:nivel.bichos,fx:nivel.efeitos})

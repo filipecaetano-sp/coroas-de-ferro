@@ -4,10 +4,10 @@ Nada foi excluído. "Obsoleto" é indicação para uma limpeza futura, com aprov
 ## Essenciais
 | Grupo | Arquivos |
 |---|---|
-| Motor | os 45 `*.ts` listados em `compile-core.cjs` |
+| Motor | os `*.ts` listados em `compile-core.cjs` |
 | Telas e desenho | `index.html`, `menu.css`, `fontes.css` e os `*.js` escritos à mão listados em `build.sh` |
-| Gerados e versionados | `core.js`, `Coroas-de-Ferro.html`, `plano.ts`, `cidade-fx.js`, `cidade-copas.js`, `arquitetura-geom.js`, `fontes.css`, `sons-dados.js`, `docs/CREDITOS.md`: não editar à mão |
-| Build | `build.sh`, `build-win.cjs`, `build-win.ps1`, `compile-core.cjs`, `pack.cjs`, `ground-pack.cjs`, `geography-plan.cjs`, `roads-plan.cjs`, `arte-fora.cjs`, `android.sh`, `android/{wrapper.zip,repack.py,AndroidManifest.xml,Main.java,res}` |
+| Gerados e versionados | `core.js`, `Coroas-de-Ferro.html`, `pacote/arte-*.js`, `plano.ts`, `cidade-fx.js`, `cidade-copas.js`, `arquitetura-geom.js`, `fontes.css`, `sons-dados.js`, `docs/CREDITOS.md`: não editar à mão |
+| Build | `build.sh`, `build-win.cjs`, `build-win.ps1`, `pacote.cjs`, `compile-core.cjs`, `pack.cjs`, `ground-pack.cjs`, `geography-plan.cjs`, `roads-plan.cjs`, `arte-fora.cjs`, `android.sh`, `android/{wrapper.zip,repack.py,AndroidManifest.xml,Main.java,res}` |
 | Assets do pacote | tudo o que `pack.cjs` e `ground-pack.cjs` leem em `assets/`, incluindo `imagens-fixas` e `cidade/frames` |
 | Testes | `*-test.{js,cjs,py}` (exceto os da lista abaixo), `e2e.py`, `inicio-test.py` (início do jogo por toques reais), `polimento-test.py` (agrupamento, indicadores, arraste, saves e interrupção), `cacadas-ui-test.py` (vigor, caçada, chefe e os 40 castelos), `reino-test.py` (mover, coleta e disputa, requisitos, sons, etapas, treino grátis, agenda e troca), `referencias-test.cjs` (nenhuma tela lê número de regra que não existe), `ui-audit.py`, `assets-audit.py`, `ferramentas/`, `lab/` |
 

@@ -11,7 +11,8 @@ const normal=fight([60,40,0,0],[70,20,0,0]),shield=fight([60,40,0,0],[70,20,0,0]
 A.ok(sum(shield.left)>=sum(normal.left));A.equal(shield.formation,1)
 A.equal(fight([0,30,0,0],[30,0,0,0],0,0,0,1).formation,0)
 success('formation',{i:1});A.equal(w.strategy.formation,1)
-fail('formation',{i:4},'INVALID')
+success('formation',{i:4});A.equal(w.strategy.formation,4)
+fail('formation',{i:5},'INVALID')
 fail('allianceBuy',{i:0,n:1},'STORE_LIMIT')
 success('join',{i:0})
 w.region.points[0]=20

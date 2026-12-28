@@ -1,9 +1,18 @@
-# Problemas conhecidos e pendências (0.74.0)
+# Problemas conhecidos e pendências (0.75.0)
+
+## 0.75.0 · Ordem de trabalho
+
+1. Assinar com o certificado oficial em ambiente autorizado. Medir a atualização sobre uma partida preservada, gestos de 15 minutos, memória, bateria e temperatura no POCO X6 Pro e num aparelho de entrada. O arraste do reino é o maior gargalo medido em Chromium.
+2. Investigar o pico do minuto 60, o valor futuro das cargas guardadas, aceleradores sem uso, o intervalo para recompor tropas e o benefício do mercado em contas relacionadas. Os números anuais são de automação. Testar novas escolhas após os dezoito marcos.
+3. Migrar o cliente para a projeção regional e medir mais identidades independentes. Tratar a fila de escrita, recuperação de acesso, política de moderação e cópias externas. Não publicar este laboratório.
+4. Concluir estágios de pontes e bairros, poses direcionais dos chefes, formações por objetivo, clareza do HUD, talentos, fortalezas e temporadas. Ver [auditoria e critérios por etapa](0.75.0/AUDITORIA.md).
+
+Os apontamentos abaixo são históricos. A avaliação atual prevalece.
 
 **Entrega da 0.74.0**
 - Aparelho real: conferir no POCO X6 Pro as cores na abertura, o portão, os menus novos e o consumo de memória. Tudo foi medido em Chromium.
 - APK oficial: só onde está a chave `048df817…430b`. O pacote de teste usa outra chave e não atualiza a instalação; exportar a partida antes.
-- O portão abre para povo e carroças da cidade. Marchas do jogador saem pelo mapa do reino e não têm saída desenhada na cidade.
+- Resolvido na 0.75.0 o trânsito das marchas pelo portão. Conferir o cruzamento com caravanas civis no aparelho.
 - Na fortaleza abandonada (castelo 1 a 3) só a fogueira acende; os braseiros entram com os primeiros reparos (`ETAPAS_CIDADE`).
 
 ## 0.73.0 em validação
@@ -94,7 +103,7 @@
 - O GRÁTIS menor do VIP 1 (de 5 para 2 min, como pedido) rende menos ações por visita: jogadores simulados vencem de 9% a 20% menos caçadas. Castelo e poder não atrasam (`BALANCEAMENTO.md`).
 
 **Multiplayer** (detalhes em `ARQUITETURA_MMO.md`)
-- O servidor copia o mundo inteiro por comando e atende num processo só; satura perto de 350 pedidos/s. Falta processar por entidade.
+- O caminho compartilhado ainda copia o mundo. Onze ordens privadas e intervalos sem vencimentos já usam cópia parcial. A capacidade atual está em [SERVIDOR](0.75.0/SERVIDOR.md). Falta processar por entidade.
 - Faltam contas e autenticação, TLS, divisão por regiões e capital de temporada. Capacidade para milhares de jogadores não foi demonstrada.
 
 **Repositório**

@@ -12,6 +12,7 @@ async def main():
         await cdp.send('HeapProfiler.collectGarbage')
         heap=(await cdp.send('Runtime.getHeapUsage'))['usedSize']/1048576
         r=await pg.evaluate("""()=>({textos:Object.values(sources).reduce((n,v)=>n+v.length,0),blocos:Math.max(...[...document.scripts].map(s=>s.textContent.length)),mips:worldMipPixels,artes:textures.size})""")
+        assert await pg.evaluate('''()=>{mundoDe=0;mundoDesde=0;mundoSolto=false;mundoMemoria(26000);return !realmCache&&worldMipPixels===0&&worldMipCache.size===0}''')
         await b.close()
     assert not erros,erros
     assert heap<20,('heap JS (MB)',heap)

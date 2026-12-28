@@ -1,7 +1,7 @@
 import os, subprocess,tempfile,time,urllib.request,urllib.error,json
 from playwright.sync_api import sync_playwright
 with tempfile.TemporaryDirectory() as d, sync_playwright() as pl:
- env=dict(os.environ,PORT='18177',REALM_DB=d+'/sandbox.sqlite')
+ env=dict(os.environ,COROAS_TEST_LINKS="1",PORT='18177',REALM_DB=d+'/sandbox.sqlite')
  def boot():
   global server
   server=subprocess.Popen(['node','lab/server.cjs'],env=env,stdout=subprocess.PIPE,text=True)

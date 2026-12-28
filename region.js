@@ -97,6 +97,12 @@ function rankText() {
   return '<div class="strategy-panel"><b>Seu posto: ' + ALLY_RANKS[k][0] + '</b><small>' + given + ' contribuições' + (next ? ' · ' + next[0] + ' com ' + next[1] : ' · posto máximo') +
     '</small><small>Benefícios: +' + k * 10 + '% créditos · +' + k * 15 + ' s na ajuda · reforço de ' + ALLY_SUPPORT[k] + ' soldados</small></div>'
 }
+function quadroMutirao(){
+  if(!s.human||governors(s).filter(b=>b.human).length<RULES.alianca.mutirao.minimo)return ''
+  const m=mutirao(s,s),c=RULES.alianca.mutirao
+  const aviso=m.ativo?'Sua casa tem o benefício':m.participa?'Sua casa já contribuiu':m.usado?'Sua casa já apoiou outra aliança':s.levels[0]<c.castelo?'Requer castelo '+c.castelo:m.espera?'Permanência necessária · '+secs(m.espera):'Faça uma contribuição abaixo para participar'
+  return '<div class="strategy-panel"><b>Mutirão das guildas · '+m.n+' / '+c.minimo+'</b><progress max="'+c.minimo+'" value="'+Math.min(m.n,c.minimo)+'"></progress><small>Com '+c.minimo+' casas de jogadores na aliança, quem contribuiu ganha até '+c.segundos+' s a mais de ajuda em cura e pesquisa. Continua valendo o teto de 20%.</small><small>'+aviso+' · Termina em '+secs(m.fim-s.t)+'</small></div>'
+}
 function alliance() {
   show(() => {
     let c = s.region.clan,
@@ -110,7 +116,7 @@ function alliance() {
         : crest(c, allianceName(s,c), 'Sua cidade e ' + friends.length + ' aliados') +
           '<p>' +
           friends.map((b) => lordOf(b).split(' ·')[0]).join(' · ') +
-          '</p>'+rankText()+
+          '</p>'+rankText()+quadroMutirao()+
           '<div class="strategy-panel"><div class="strategy-stat"><div><small>Créditos da aliança</small><b>'+s.strategy.merit.toLocaleString('pt-BR')+'</b></div><div><small>Contribuições hoje</small><b>'+s.strategy.donations+' / 6</b></div></div>'+
           (r.gift>s.t?'<small>Próxima contribuição às '+clock(r.gift)+'</small>':s.strategy.donations>=6?'<small>Limite diário atingido.</small>':'<small>Cada contribuição custa '+fmt(donationCost(s))+' e rende '+Math.round(donationMerit(s)*(1+.1*allyRank(s)))+' créditos.</small>')+'</div>'+
           ALLY_TECH.map(([name,effect,step],k)=>{const p=allyPoints(s,c,k),n=allyLevel(s,c,k);return '<b>'+name+' · Nível '+n+'</b><progress max="20" value="'+p+'"></progress><small>'+p+' / 20 · '+(step<0?'−':'+')+n*Math.abs(step)+'% '+effect+'</small>'+(r.gift>s.t||s.strategy.donations>=6?'':btn('Contribuir em '+name,"cmd('give',{i:"+k+"})"))}).join('')+
@@ -417,8 +423,10 @@ function combatInfo(m) {
           ' protegidos por recurso</p>'
         : '') +
       (scout&&m.intel?'<div class="strategy-panel"><b>Inteligência militar</b><small>'+spyText(m.intel)+'</small><small>Castelo nível '+m.intel.castle+' · '+formations[m.intel.formation].name+'</small>'+(m.intel.perfil?'<small>Perfil: '+esc(m.intel.perfil)+'</small>':'')+(m.intel.traps===undefined?'':'<small>Armadilhas: '+Number(m.intel.traps)+'</small>')+'<small>Recursos expostos: '+fmt(m.intel.loot)+'</small></div>':'')+
+      (b?leituraTatica(m):'')+
       (m.challenge?'<p>Desafio de campanha · nível '+m.challenge+'</p>':'')+
       (m.found?'<p>Encontrado no local · '+m.found.n+' × '+materialName(m.found.id)+'</p>':'')+
+      (b?'<details class="battle-log"><summary>Formações, bônus e baixas por classe</summary>':'')+
       (b&&b.formation!==undefined?'<div class="strategy-panel"><small>Formação atacante: '+formations[b.formation].name+'</small><small>Formação defensora: '+formations[b.defenderFormation||0].name+'</small></div>':'')+
       (b&&b.trapped?'<p>Armadilhas acionadas: '+Number(b.trapped)+'</p>':'')+
       (b&&b.log?.length?'<details class="battle-log"><summary>Rodada a rodada</summary>'+b.log.map((r,n)=>'<small>Rodada '+(n+1)+': atacantes '+Number(r[0])+' · defensores '+Number(r[1])+'</small>').join('')+'</details>':'')+
@@ -443,7 +451,7 @@ function combatInfo(m) {
           fmt(m.wounds, units) +
           '<br>Mortos · ' +
           fmt(m.loss, units) +
-          '</p>'
+          '</p></details>'
         : '') +
       '<hr><b>' +
       (side ? 'Recursos perdidos' : 'Sua carga') +
@@ -454,7 +462,7 @@ function combatInfo(m) {
       (side
         ? '<p>Uma trégua temporária foi concedida após a defesa.</p>'
         : sum(m.loot || zero())
-          ? '<p>Entrega no retorno. O excedente fica na reserva do inventário.</p>'
+          ? '<p>A carga chega inteira quando a tropa voltar.</p>'
           : '') +
       (!sum(s.army) && !sum(s.hurt) && !s.jobs.some((j) => j.p)
         ? go('Pedir ajuda no inventário', 'bag()')
@@ -558,7 +566,7 @@ function capitalUI(initialTab='court') {
   })
 }
 
-const FORMACAO_ARTE=['formacao_equilibrada','formacao_escudos','formacao_investida','formacao_cerco']
+const FORMACAO_ARTE=['formacao_equilibrada','formacao_escudos','formacao_investida','formacao_cerco','arqueiro']
 function strategyUI(){
   show(()=>['Formações e campanhas',
     menuBanner('hero_lia','Conselho de guerra','Treine, organize e comande suas tropas')+
@@ -580,4 +588,27 @@ function campaignFinder(){
       (targets.length?targets.slice(0,12).map(o=>'<article class="campaign-target">'+portrait(worldArt(4,o.l),'store-art')+'<div><b>Acampamento nível '+o.l+'</b><small>'+o.p.join(' · ')+' · '+o.d.toFixed(1)+' de distância</small><small>'+(challengeMax(s,o.p)?'Desafio até nível '+challengeMax(s,o.p):'Combate normal')+'</small></div>'+btn('Preparar',"dispatchUI('attack',["+o.p+"])")+'</article>').join(''):'<p>Nenhum acampamento disponível nas proximidades.</p>')+
       btn('Ver mapa do reino','center(s.base);closeAll()')]
   })
+}
+
+// Usa os dados registrados no choque. Nunca reconstitui bônus antigos pelo estado atual.
+function leituraTatica(m){
+  const b=m.battle
+  if(!b||!m.a||!m.original)return ''
+  const lado=!!m.defending,f=lado?b.defenderFormation:b.formation
+  const nossa=m.original,rival=m.guard||zero(),total=sum(nossa)
+  if(!total)return ''
+  const partes=[sum(m.a),sum(m.wounds||zero()),sum(m.loss||zero())]
+  const barra=partes.reduce((a,n)=>a+n,0)===total?'<div class="bt-barra">'+partes.map(n=>'<i style="width:'+100*n/total+'%"></i>').join('')+'</div><div class="bt-dados">'+partes.map((n,i)=>'<span>'+['Aptos','Feridos','Mortos'][i]+'<b>'+numero(n)+'</b></span>').join('')+'</div>':''
+  const fatos=[]
+  if(f)fatos.push(formations[f].name+' em ação.')
+  else if(!lado&&m.formation)fatos.push('A tropa saiu sem a proporção exigida e lutou em formação equilibrada.')
+  if(b.wall>0&&nossa[3]===0&&!lado)fatos.push('Sem máquinas de cerco, todas as suas tropas enfrentaram a proteção do muro.')
+  if(b.trapped)fatos.push('A muralha usou '+numero(b.trapped)+' armadilhas, contando as desarmadas.')
+  const maior=a=>a.indexOf(Math.max(...a)),k=maior(nossa),r=maior(rival)
+  if(sum(rival)&&nossa[k]>=total*.5&&rival[r]>=sum(rival)*.5){
+    if(COMBATE.contra[k]===r)fatos.push(units[k]+' tiveram vantagem contra '+units[r].toLowerCase()+'.')
+    if(COMBATE.contra[r]===k)fatos.push(units[r]+' do adversário tiveram vantagem contra '+units[k].toLowerCase()+'.')
+  }
+  if(!fatos.length&&sum(rival))fatos.push('Força inicial em campo · '+numero(total)+' contra '+numero(sum(rival))+'.')
+  return '<section class="bt-leitura"><strong>'+numero(total)+(lado?' na defesa':' enviados')+'</strong>'+barra+fatos.map(x=>'<small>'+esc(x)+'</small>').join('')+'</section>'
 }

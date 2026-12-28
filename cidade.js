@@ -44,7 +44,14 @@ const ETAPAS_CIDADE=[
   {ate:99,nome:'Cidade restaurada',decor:null,fogos:null,panos:null,guardas:null,rondas:null,fonte:true},
 ]
 const cityStage=()=>ETAPAS_CIDADE.findIndex(e=>Math.max(1,s?.levels?.[0]||1)<=e.ate)
-const etapaTem=(campo,n)=>{const v=ETAPAS_CIDADE[cityStage()][campo];return !v||v.includes(n)}
+// A pintura de fundo e os pontos de fogo continuam casados. As peças de primeiro plano
+// avançam em marcos próprios, sem ocupar lotes ou alterar a posição das construções.
+const REFORMA_DECOR={1:16,2:20,3:8,5:32,8:12,9:24,10:28}
+const etapaTem=(campo,n)=>{
+  const v=ETAPAS_CIDADE[cityStage()][campo]
+  if(v&&!v.includes(n))return false
+  return campo!=='decor'||(s.levels[0]||1)>=(REFORMA_DECOR[n]||1)
+}
 const cityFundo=(r,c,e=cityStage())=>textures.get('cidade_e'+e+'_'+r+'_'+c)||textures.get('cidade_'+r+'_'+c)
 const cityGeral=(e=cityStage())=>textures.get('cidade_e'+e+'_geral')||textures.get('cidade_geral')
 let cityItems=[],cityKey='',cityState=null,cityAt=0,cityTiles=[],cityMoved=true,cityBakes=0,chosenLot=null,lotPick=null
@@ -518,7 +525,7 @@ function mundoMemoria(t){
   if(mundoSolto||t-mundoDesde<25000)return
   mundoSolto=true
   if(world)for(const q of cityTiles){if(q.cv&&!tileVisible(q,160,cams[0][2])){q.cv.width=q.cv.height=0;q.cv=null;q.chave=null;q.res=0}}
-  else{animaLimpa(t,true);if(realmCache)realmCache.canvas.width=realmCache.canvas.height=0;realmCache=null;mapStatic.width=mapStatic.height=0}
+  else{animaLimpa(t,true);realmCache=null;mapStatic.width=mapStatic.height=0;worldMipTrim(0);realmContentState=null}
 }
 function draw(t){
   proximoQuadro(t)

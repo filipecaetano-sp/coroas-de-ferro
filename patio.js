@@ -195,19 +195,28 @@ function patioCenaVive(atores,t){
 const COLUNA_VEL=36,COLUNA=trilha([...PATIO_RUA.slice(0,2).reverse().map(([u,v])=>[u,v,PATIO_H]),...gatePath().slice(5),STREET_NODES[STREET_NODES.findIndex(n=>n[0]===26)]].map(pathPoint))
 const colunaMemo=new WeakMap()
 function colunaFiguras(j){
-  const a=j.a||zero(),carga=sum(j.loot||zero()),feridos=sum(j.wounds||zero()),chave=a.join()+carga+'/'+feridos+animaNivel();let m=colunaMemo.get(j);if(m?.chave===chave)return m
+  const a=j.a||zero(),carga=sum(j.loot||zero()),feridos=sum(j.wounds||zero()),chave=j.action+'|'+j.kind+'|'+j.formation+'|'+a.join()+'|'+carga+'/'+feridos+animaNivel();let m=colunaMemo.get(j);if(m?.chave===chave)return m
   const l=[],q=tropaPorte(sum(a)),teto={p:3,m:6,g:10}[q]||0,nivel=animaNivel();let lon=0
+  if(j.action==='scout'){m={chave,l:[{tipo:'batedor',lon:0,lat:0}],n:0};colunaMemo.set(j,m);return m}
   if(q&&q!=='p'){l.push({tipo:'pest',lon,lat:0});lon+=20}
-  const gente=tropaReparte(a,nivel?teto:Math.ceil(teto*.6)).map(c=>['pinf','parq','pcav','catapulta'][c]);for(let i=0;i<gente.length;){const c=gente[i],par=c==='pinf'||c==='parq'?2:1,n=Math.min(par,gente.slice(i).filter(x=>x===c).length);for(let k=0;k<n;k++)l.push({tipo:c,lon:lon+k*2,lat:n>1?k*2-1:0});i+=n;lon+=c==='pcav'?44:c==='catapulta'?62:19}
+  const armas=tropaReparte(a,nivel?teto:Math.ceil(teto*.6)),form=activeFormation(a,j.formation||0)
+  if(form)armas.sort((x,y)=>Number(y===formations[form].unit)-Number(x===formations[form].unit))
+  const gente=armas.map(c=>['pinf','parq','pcav','catapulta'][c]);for(let i=0;i<gente.length;){const c=gente[i],par=c==='pinf'||c==='parq'?2:1,n=Math.min(par,gente.slice(i).filter(x=>x===c).length);for(let k=0;k<n;k++)l.push({tipo:c,lon:lon+k*2,lat:n>1?k*2-1:0});i+=n;lon+=c==='pcav'?44:c==='catapulta'?62:19}
   if(j.kind==='back'){if(carga){lon+=36;l.push({tipo:'carroca_'+['madeira','comida','pedra','ferro'][j.loot.indexOf(Math.max(...j.loot))],lon,lat:0});lon+=46}if(feridos){lon+=12;l.push({tipo:'maca',lon,lat:0});lon+=30;if(q!=='p')l.push({tipo:'ferido',lon,lat:0})}}
   else if(j.action==='gather'){lon+=36;l.push({tipo:'carroca_vazia',lon,lat:0})}
   m={chave,l,n:lon};colunaMemo.set(j,m);return m
 }
 // Distância da ponta da coluna desde o pátio; null quando ela já passou do portão ou ainda não chegou a ele.
 function colunaPonta(j,agora){
-  if(!j.p||j.start>agora)return null
-  if(j.kind==='back'){const falta=(j.end-agora)/1000*COLUNA_VEL;return falta>COLUNA.n?null:falta}
-  const d=((agora-j.start)/1000-1.5)*COLUNA_VEL;return d<0||d>COLUNA.n+colunaFiguras(j).n?null:d
+  if(!j.p||!['out','back'].includes(j.kind)||j.start>agora||j.end<=agora)return null
+  // Missão curta também precisa cruzar o arco. Comprimir o trecho observado, sem mexer na ordem.
+  const volta=j.kind==='back',cauda=colunaFiguras(j).n,total=COLUNA.n+cauda
+  const vel=COLUNA_VEL*(j.action==='scout'?2.5:1)
+  const dur=Math.min(total/vel*1000,j.end-j.start)
+  const t=volta?j.end-agora:agora-j.start
+  if(t>dur)return null
+  const d=total*t/dur
+  return volta?d-cauda:d
 }
 function colunaEvento(){
   if(low)return null
@@ -226,8 +235,8 @@ function colunasVivas(atores){
       const dist=volta?ponta+f.lon:ponta-f.lon;if(dist<0||dist>COLUNA.n)continue
       const p=trilhaEm(COLUNA,dist),dir=volta?(p.dir+4)&7:p.dir,s_=COLUNA.s[p.i],l=Math.hypot(s_.dx,s_.dy),x=p.x-s_.dy/l*f.lat*5,y=p.y+s_.dx/l*f.lat*3.4
       // Curva: o corpo gira pelo rumo do meio em vez de saltar de uma direção para a outra.
-      const antes=trilhaEm(COLUNA,dist-9),depois=trilhaEm(COLUNA,dist+9),meio=antes.i!==depois.i?viraPara(antes.dir,depois.dir):p.dir,d=tropaDados(f.tipo,'andar');if(!d)continue
-      gentePinta(atores,f.tipo,'andar',volta?(meio+4)&7:meio,passoMs(d,volta?COLUNA.n*2-dist:dist)+f.lon*7,x,y,p.d+f.lat*.05,{cor,sombra:f.tipo==='pcav'?22:/carroca|catapulta/.test(f.tipo)?30:9,k:/carroca/.test(f.tipo)?.80:1})
+      const antes=trilhaEm(COLUNA,dist-9),depois=trilhaEm(COLUNA,dist+9),meio=antes.i!==depois.i?viraPara(antes.dir,depois.dir):p.dir,acao=f.tipo==='batedor'?'galope':'andar',d=tropaDados(f.tipo,acao);if(!d)continue
+      gentePinta(atores,f.tipo,acao,volta?(meio+4)&7:meio,passoMs(d,volta?COLUNA.n*2-dist:dist)+f.lon*7,x,y,p.d+f.lat*.05,{cor,sombra:f.tipo==='pcav'||f.tipo==='batedor'?22:/carroca|catapulta/.test(f.tipo)?30:9,k:/carroca/.test(f.tipo)?.80:1})
     }
   }
 }
@@ -269,9 +278,19 @@ function servicoVivo(atores,t){
     gentePinta(atores,quem,acao,p.dir,p.anda?passoMs(d,p.dist):0,p.x,p.y,p.d,{cor:tropaCor(s)});vozAlguem('s'+j.id,pedra?'mineiro':'lenhador',p.x,p.y,{parado:!p.anda})
   }
   // Feridos reais: enquanto houver quem tratar, macas sobem até um hospital.
-  const feridos=sum(s.hurt),casa=feridos?slotsOf(3).find(i=>s.levels[i]>0&&s.layout?.[i]>0):undefined,rua=casa===undefined?null:ruaAte(casa)
-  if(rua){
-    const tr=trilhaDe('ferido'+s.layout[casa],rua.map(pathPoint)),vel=15,ciclo=tr.n/vel+26,q=(t/1000)%ciclo,l=[['maca',0],...(feridos>40?[['ferido',34]]:[]),...(feridos>300?[['ferido',56]]:[])]
+  const feridos=sum(s.hurt),tratando=s.jobs.find(j=>j.kind==='heal')
+  if(!feridos&&!tratando)return
+  const casas=slotsOf(3).filter(i=>s.levels[i]>0&&s.layout?.[i]>0)
+  // Cada rota mantém seu próprio ciclo, sem trocar de hospital no meio da rua.
+  const filas=feridos>300&&animaNivel()>1?2:1
+  for(const casa of casas.slice(0,filas)){
+    const rua=ruaAte(casa);if(!rua)continue
+    if(!feridos){
+      const tr=trilhaDe('ferido'+s.layout[casa],rua.map(pathPoint)),p=rondaPose(tr,t/1000+(tratando.id%31),19,6),f=p.volta?'andar':'carregar',d=tropaDados('lenhador',f)
+      if(d)gentePinta(atores,'lenhador',f,p.dir,p.anda?passoMs(d,p.dist):0,p.x,p.y,p.d,{cor:tropaCor(s)})
+      continue
+    }
+    const tr=trilhaDe('ferido'+s.layout[casa],rua.map(pathPoint)),vel=15,ciclo=tr.n/vel+(feridos>300?12:26),q=(t/1000+casas.indexOf(casa)*17)%ciclo,l=[['maca',0],...(feridos>40?[['ferido',34]]:[]),...(feridos>300?[['ferido',56]]:[])]
     for(const [f,lon] of l){const dist=q*vel-lon,d=tropaDados(f,'andar');if(!d||dist<0||dist>=tr.n)continue;const p=trilhaEm(tr,dist);gentePinta(atores,f,'andar',p.dir,passoMs(d,dist)+lon*9,p.x,p.y,p.d,{cor:tropaCor(s),sombra:f==='maca'?18:9})}
   }
 }

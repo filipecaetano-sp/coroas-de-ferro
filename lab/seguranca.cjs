@@ -5,7 +5,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http
 const root=path.join(__dirname,'..'),N=3,TOTAL=Number(process.argv[2]||3000)
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'coroas-seg-')),port=19300+Math.floor(Math.random()*400),base='http://127.0.0.1:'+port
 let server,tokens
-const boot=()=>new Promise((ok,no)=>{server=spawn('node',[path.join(root,'lab/server.cjs')],{env:{...process.env,PORT:String(port),REALM_DB:path.join(dir,'r.sqlite'),COROAS_PLAYERS:String(N),COROAS_DEV_ADMIN:'1',COROAS_RATE:'1000000'},stdio:['ignore','pipe','pipe']});let out=''
+const boot=()=>new Promise((ok,no)=>{server=spawn('node',[path.join(root,'lab/server.cjs')],{env:{...process.env,COROAS_TEST_LINKS:'1',PORT:String(port),REALM_DB:path.join(dir,'r.sqlite'),COROAS_PLAYERS:String(N),COROAS_DEV_ADMIN:'1',COROAS_RATE:'1000000'},stdio:['ignore','pipe','pipe']});let out=''
   server.stdout.on('data',d=>{out+=d;const l=out.trim().split('\n');if(l.length>=N&&l[N-1].includes('#'))ok(l.map(x=>x.split('#').at(-1)))});server.on('exit',c=>no(Error('servidor saiu '+c)))})
 const call=async(a,url,body,headers={})=>{const r=await fetch(base+url,{method:body!==undefined?'POST':'GET',headers:{Authorization:'Bearer '+(tokens[a]??a),...headers},body});return {status:r.status,body:await r.json().catch(()=>({}))}}
 const state=async a=>(await call(a,'/state')).body.s

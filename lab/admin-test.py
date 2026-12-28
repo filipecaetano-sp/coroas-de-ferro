@@ -1,6 +1,6 @@
 import os, subprocess,tempfile,urllib.request,urllib.error,json,time,uuid
 with tempfile.TemporaryDirectory() as d:
- env=dict(os.environ,PORT='18178',REALM_DB=d+'/test.sqlite',COROAS_DEV_ADMIN='1',COROAS_RATE='60')
+ env=dict(os.environ,COROAS_TEST_LINKS="1",PORT='18178',REALM_DB=d+'/test.sqlite',COROAS_DEV_ADMIN='1',COROAS_RATE='60')
  server=subprocess.Popen(['node','lab/server.cjs'],env=env,stdout=subprocess.PIPE,text=True)
  try:
   tokens=[server.stdout.readline().strip().split('#')[-1] for _ in range(2)]

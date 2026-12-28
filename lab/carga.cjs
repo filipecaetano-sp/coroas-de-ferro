@@ -7,7 +7,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http
 const root=path.join(__dirname,'..'),N=13
 const niveis=(process.argv[2]||'10,50,100,250,500,1000').split(',').map(Number),SEG=Number(process.argv[3]||20),PENSA=Number(process.env.PENSA??1000)
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'coroas-carga-')),port=18800+Math.floor(Math.random()*400)
-const env={...process.env,PORT:String(port),REALM_DB:path.join(dir,'reino.sqlite'),COROAS_PLAYERS:String(N),COROAS_DEV_ADMIN:'1',COROAS_RATE:'1000000'}
+const env={...process.env,COROAS_TEST_LINKS:'1',PORT:String(port),REALM_DB:path.join(dir,'reino.sqlite'),COROAS_PLAYERS:String(N),COROAS_DEV_ADMIN:'1',COROAS_RATE:'1000000'}
 let server,tokens
 function boot(){return new Promise((ok,no)=>{server=spawn('node',[...(process.env.PERFIL?['--cpu-prof','--cpu-prof-dir='+process.env.PERFIL]:[]),path.join(root,'lab/server.cjs')],{env,stdio:['ignore','pipe','pipe']});let out='',err=''
   server.stderr.on('data',d=>{err+=d});server.stdout.on('data',d=>{out+=d;const l=out.trim().split('\n');if(l.length>=N&&l[N-1].includes('#'))ok(l.map(x=>x.split('#').at(-1)))});server.on('exit',c=>no(Error('saiu '+c+' '+err.slice(-500))))})}
@@ -28,9 +28,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms))
   const estado=async a=>{const r=await req(a,'/state');versao[a]=r.body.s.v;return r.body.s}
   const cmd=async(a,type,payload,op={})=>{const r=await req(a,'/command',{worldId:'vale-01',commandId:crypto.randomUUID(),expectedVersion:versao[a],type,payload},op);if(r.body.r?.version!==undefined)versao[a]=r.body.r.version;return r}
   await estado(0)
-  for(let i=0;i<N;i++){const adm=async d=>{await estado(0);await cmd(0,'admin',{target:i,...d},{owner})}
+  for(let i=0;i<N;i++){const adm=async d=>{await estado(0);const r=await cmd(0,'admin',{target:i,...d},{owner});if(r.status!==200||r.body.r?.error)throw Error("Preparação "+d.action+" "+(r.body.r?.error||r.status))}
     await adm({action:'building',i:0,n:12});for(const b of [2,14])await adm({action:'building',i:b,n:8})
-    await adm({action:'troops',i:0,n:500});for(let k=0;k<4;k++)await adm({action:'resource',i:k,n:200000});await adm({action:'item',item:'wood100',n:1000})}
+    await adm({action:'troops',i:0,n:500});for(let k=0;k<4;k++)await adm({action:'resource',i:k,n:100000});await adm({action:'item',item:'wood100',n:1000})}
   for(let i=0;i<N;i++){const s=await estado(i);bases[i]=s.base}
   const sorte=()=>Math.random()
   // mistura: consultas, construção, treino, coleta/marcha, ataque, comércio, aliança, inventário, reconexão

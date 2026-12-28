@@ -1,4 +1,11 @@
-# Balanceamento e escala (regras 2026-12-28.1)
+# Balanceamento e escala (regras 2026-12-30.5)
+
+## 0.75.0 · Estoque, gastos e recuperação
+
+As nove primeiras etapas das metas usam 35%, 40%, 45%, 50%, 55%, 65%, 75%, 85% e 95% da base. O piso do Poço por material passou a 180, 180, 55 e 30. A capacidade local soma uma base e múltiplos do custo da próxima obra e da proteção. Valores em `RULES.abastecimento`. Não houve reajuste geral de custos, de vigor ou da janela inicial de 120 segundos do VIP.
+
+[Primeira sessão](0.75.0/INICIO.md) · [Oito horizontes e controle sem projetos](0.75.0/ECONOMIA.md) · [Combate](0.75.0/COMBATE.md) · [Vigor, distâncias e formações](0.75.0/RITMO.md). Ao fim do primeiro ano, o saldo mediano do ativo com projetos é 76.979.635. Sem investir, 153.964.470. A riqueza fechada e os aceleradores continuam fora dessa soma. Os números abaixo são séries históricas.
+
 As seções estão em ordem cronológica; quando divergirem, vale a mais recente e, acima dela, `rules.ts`.
 
 **0.60.0:** sem mudança de números. Com 48 lotes (eram 66), a partida simulada de fila única chega ao castelo 25 em 413 dias

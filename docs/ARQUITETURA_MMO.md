@@ -1,8 +1,10 @@
-# Arquitetura e migração para o jogo online (0.60.0, regras 2026-12-24.4)
+# Arquitetura e migração para o jogo online (0.75.0)
 
 ## Situação
-O jogo ainda é local: o próprio aparelho decide. Não há servidor, conta, autenticação nem proteção contra um jogador que
-altere o arquivo salvo. O que está pronto é a separação que permite mover a decisão para um servidor.
+
+O WebView e o HTML autônomo mantêm a campanha no aparelho. O modo de várias contas roda em um processo separado, restrito a 127.0.0.1. O laboratório possui convites, autenticação, relógio e validação no servidor, sessões revogáveis, sincronização, isolamento de comandos administrativos e restauração de dois bancos. A campanha local não constitui prova de propriedade para uma temporada online.
+
+[Operação, limites de carga e migração regional](0.75.0/SERVIDOR.md). A cópia parcial cobre onze ordens privadas e o avanço sem vencimentos. A rota regional ainda não substitui a leitura principal. As seções datadas registram os passos históricos.
 
 ## Camadas
 | Camada | Arquivos | Usa tela ou armazenamento? |
@@ -54,15 +56,15 @@ Nada disso foi contratado ou publicado.
 
 ## Servidor local de referência (etapa 9, `lab/server.cjs`)
 - `node lab/server.cjs`: só `127.0.0.1`, mesmo motor do jogo, SQLite com tabelas de entidades, registro de operações, recibos (idempotência) e sessões. Relógio do servidor. Grava só o que mudou, em transação.
-- `COROAS_PLAYERS=2..13`: quantos jogadores humanos de teste. `COROAS_DEV_ADMIN=1`: habilita a administração sem senha (só o jogador 0). Sem a variável, todo comando administrativo é recusado.
+- De 2 a 13 vagas por `COROAS_PLAYERS`. Só bancos descartáveis de teste com `COROAS_TEST_LINKS=1` e `COROAS_DEV_ADMIN=1` concedem acesso de proprietário ao jogador 0.
 - `GET /sync?since=N`: entidades alteradas desde a versão N, sem dados privados de outros jogadores.
-- Testes: `node lab/teste-servidor.cjs` (21 cenários, entre eles: ataques simultâneos, coleta no mesmo ponto, ataque conjunto, reforços, envios, comandos repetidos e fora de ordem, reconexão, queda por SIGKILL, item usado duas vezes).
+- Testes: `node lab/teste-servidor.cjs` (35 cenários, entre eles: ataques simultâneos, coleta no mesmo ponto, ataque conjunto, reforços, envios, comandos repetidos e fora de ordem, reconexão, queda por SIGKILL, item usado duas vezes).
 
-**Não é produção:** um processo, sem autenticação real, sem TLS, sem teste de capacidade. A concorrência testada são requisições HTTP simultâneas atendidas em fila por um processo.
+**Não é produção:** um processo, autenticação local por convite, sem TLS. A carga é sintética. As requisições simultâneas passam por uma fila de escrita.
 
 ## Limites de arquitetura conhecidos
 - Posição e identidade são separadas: `base` muda (só por `relocateCity`), `seat` não. A validação recusa duas cidades na mesma casa e o servidor serializa os comandos, então só um ocupa um lote.
-- `town()` e a checagem de destino percorrem todos os governadores (suficiente para 13; para milhares, índice espacial mantido por `relocateCity`). O mapa tem 512×512 casas.
+- `town()` e a checagem de destino percorrem todos os governadores (suficiente para 13; para milhares, índice espacial mantido por `relocateCity`). O mapa tem 384×384 casas.
 - O motor percorre todos os governadores a cada evento; para milhares de jogadores, processar por entidade afetada.
 - As simulações de 5.000 jogadores medem a economia do motor num processo, não a capacidade de um servidor.
 
@@ -109,14 +111,14 @@ nem jogadores simulados.
 - **Ordem:** chegadas são eventos de `simulate`, em ordem de tempo; quem chega primeiro ocupa. O segundo coletor volta sem carga (`lab/multiplayer.py`, duas contas no mesmo bosque).
 - **Uma vez só:** o ataque vira `back` ou `hold` ao ser resolvido, então reabrir, reenviar o comando (mesmo `commandId`) ou reiniciar o servidor não repete combate nem entrega.
 - **Informação:** quem ocupa um ponto é visível a todos desde a 0.66.0 (posição e horário, com tropa e carga zeradas); quantas tropas há só aparece por batedor ou combate, nas faixas de `pontoIntel`. Quem tem tropa no ponto recebe o aviso do ataque a caminho, com o detalhe que a própria Torre de vigia alcança. O relatório de cada lado é montado no servidor com o que aquele lado pode saber.
-- **Falta:** contas, transporte seguro, processamento por ponto (hoje o mundo inteiro é copiado por comando) e teste com muitas chegadas simultâneas ao mesmo ponto.
+- **Falta:** recuperação de contas, transporte seguro, processamento por ponto (o caminho dos comandos compartilhados ainda copia o mundo) e teste com muitas chegadas simultâneas ao mesmo ponto.
 
 ## Contas e registros do servidor local (0.66.0)
 - **Ficha por conta:** cada jogador humano tem tutorial, perfil, VIP e correio próprios (`fichaPessoal`), criados na primeira execução e gravados na entidade `player:N`. Outras contas recebem só o que `visible()` libera.
 - **Comandos aceitos** agora incluem `agenda`, `agendaCancelar`, `troca`, `vip`, `post`, `story` e `perfil`, com a mesma validação do aparelho.
 - **Recibos:** 512 por conta, com o resumo SHA-256 do pedido no lugar do texto; registro de operações com as últimas 20 mil linhas. Um comando mais velho que isso não tem recibo, mas é recusado por
   `STALE_VERSION`, porque a versão esperada já passou.
-- **O que ainda falta para o online:** contas e autenticação de verdade, TLS, limite de pedidos antes da autenticação, estado por entidade com transação por operação (hoje o mundo inteiro é copiado por
+- **O que ainda falta para o online:** recuperação de contas, TLS, limite de pedidos antes da autenticação, estado por entidade com transação por operação (hoje o mundo inteiro é copiado por
   comando, num processo), recuperação automática de um banco danificado e cópia de segurança, mais de 13 governadores e migração de esquema do banco. Nada disso foi contratado ou publicado.
 
 ## Perfil social, chat e cerco no servidor local (0.68.0)
