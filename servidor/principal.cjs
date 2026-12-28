@@ -27,7 +27,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
     core, dados, mundo: mundo.mundo, sockets, nomePadrao: (i) => core.governors(mundo.mundo())[i]?.human ? 'Governante ' + (i + 1) : nome(i),
     pessoas: () => [...donosVaga.keys()], ehPessoa: (i) => donosVaga.has(i), posicao: visao.posicao, naPosicao: visao.naPosicao,
     gravarLinhas: (l) => mundo.linhas(l),
-    aoFalhar: (e) => { if (!vivo) return; registro('erro', 'convivio_perdido', { motivo: String(e.message).slice(0, 200) }); (opcoes.aoPerder || (() => process.exit(75)))(e) },
+    aoFalhar: (e) => { if (!vivo) return; registro('erro', 'convivio_perdido', { motivo: String(e.message).slice(0, 200) }); (opcoes.aoPerder || (() => process.exit(70)))(e) },
   })
   if (dados.inicial) await mundo.semear()
   await social.descarregar()
