@@ -121,6 +121,7 @@ function rallyJob(s,a,extra){
 // Quem participa de um ataque abre mão da própria proteção, como no saque individual.
 function declareWar(b){b.region.shield=0;b.region.peace=0;b.region.hostil=b.t;b.region.raids++}
 function startRally(w,s,p,a,minutes,formation=0,post=0,confirmado=false){
+  check(Array.isArray(a),'INVALID')
   check(s.levels[SALAO]>0&&s.region.clan>=0,'REQUIREMENT')
   check(RULES.salao.preparoMin.includes(minutes),'INVALID')
   check(!rallyOf(s),'QUEUE_BUSY')

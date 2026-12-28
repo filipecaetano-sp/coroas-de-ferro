@@ -17,7 +17,8 @@ module.exports = function banco({ banco: url, bancoCa, reino, nome, ambiente }) 
       ler('select id, tipo type, dono owner, rev, corpo::text body from jogo.entidades where reino=$1'),
       ler('select v.vaga, v.conta, v.encerrada_em is not null encerrada, c.exclusao_pedida_em is not null excluir from jogo.vagas v left join jogo.contas c on c.id=v.conta where v.reino=$1'),
       ler('select canal,id,autor,t,cid,pedido,texto,resposta,cartao,apagada from jogo.mensagens where reino=$1 order by canal,id'),
-      ler('select autor,cid,pedido,canal,id from jogo.envios where reino=$1'),
+      // Do mais antigo ao mais novo: a poda da memória descarta os primeiros.
+      ler('select e.autor,e.cid,e.pedido,e.canal,e.id from jogo.envios e left join jogo.mensagens m on m.reino=e.reino and m.canal=e.canal and m.id=e.id where e.reino=$1 order by m.t nulls first, e.id'),
       ler('select autor,v,tipo,bytes from jogo.fotos where reino=$1'),
       ler('select campo,chave,valor from jogo.vinculos where reino=$1'),
       ler('select corpo from jogo.denuncias where reino=$1 order by id'),

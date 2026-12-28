@@ -2,12 +2,26 @@
 // O que cada conta pode saber do mundo. Usado pelo laboratório e pelo servidor online: uma regra de privacidade só.
 // Cada cliente se vê como o governador 0. A numeração do servidor nunca chega crua a ele.
 module.exports = function criarVisao({ core, mundo, social, nome, alheias }) {
-  const { governors, power, cercoGrau, same, allied, beaconIntel, sum } = core
+  const { governors, power, cercoGrau, same, allied, beaconIntel, sum, tratoCom, holdsGrudge, rankValue, emFaixa, privacidadeDe, RULES } = core
   // Posição, na tela de `eu`, do governador `i` do servidor; e o caminho de volta.
   const posicao = (eu, i) => i < 0 ? i : i === eu ? 0 : i < eu ? i + 1 : i
   const naPosicao = (eu, k) => k === 0 ? eu : k <= eu ? k - 1 : k
   const ordem = (eu) => governors(mundo()).map((_, k) => naPosicao(eu, k))
-  function retrato(id, regiao) {
+  // O aplicativo 0.77.0 (82) fazia contas com estas listas e quebrava o painel da cidade alheia e a classificação sem elas. Vão vazias,
+  // só para ele, e não dizem nada sobre ninguém. Sai quando a versão mínima subir.
+  const VAZIO = { army: [0, 0, 0, 0], hurt: [0, 0, 0, 0], tech: [] }
+  // Pontos de classificação de cada governador: iguais para quem olha, calculados uma vez por versão do mundo.
+  let doMundo = null, pontos = new Map()
+  function classificacao(w, b) {
+    if (doMundo !== w) { doMundo = w; pontos = new Map() }
+    let p = pontos.get(b)
+    if (!p) pontos.set(b, p = b.human && privacidadeDe(b.perfil, 'numeros') !== 'todos' ? { reservado: true } : {
+      stats: { honra: rankValue(w, b, 'abates'), coleta: rankValue(w, b, 'coleta'), conquistas: rankValue(w, b, 'conquistas') },
+      aprox: { forca: emFaixa(rankValue(w, b, 'forca')), desenvolvimento: emFaixa(rankValue(w, b, 'desenvolvimento')) },
+    })
+    return p
+  }
+  function retrato(id, regiao, antigo = false) {
     const w = mundo(), all = governors(w), me = all[id], order = ordem(id), perm = (n) => posicao(id, n), byView = (list) => order.map((i) => list[i])
     const cup = {
       ...w.cup,
@@ -48,8 +62,13 @@ module.exports = function criarVisao({ core, mundo, social, nome, alheias }) {
         human: b.human,
         // Outra pessoa: só a apresentação pública (nome, retrato, brasão e título).
         ...(b.human ? { publico: social.apresentacao(id, i) } : {}),
+        // Reino do jogo: o que se percebe dele, calculado aqui porque os dados de origem são segredo.
+        ...(!b.human && i > 0 && !allied(me, b) ? { trato: tratoCom(w, me, b), ...(holdsGrudge(b, me, w.t) ? { grudge: b.grudge } : {}) } : {}),
+        ...classificacao(w, b), ...(antigo ? VAZIO : {}),
         // Marcas do cerco para todos verem o mesmo castelo ferido: a gravidade vai em quatro graus, nunca o dano exato do muro.
         region: { clan, wins, shield, peace, golpe, queda, reparo,
+          // Quem atacou há pouco perde a proteção de iniciante, e a tela precisa saber para oferecer o ataque.
+          ...(b.region.hostil > w.t - RULES.protecao.agressaoMs ? { hostil: b.region.hostil } : {}),
           ...(clan >= 0 && me.region.clan === clan && b.region.mutirao?.cla === clan ? { mutirao: b.region.mutirao } : {}), marca: cercoGrau(b) },
         levels: [b.levels[0]],
         estates: {

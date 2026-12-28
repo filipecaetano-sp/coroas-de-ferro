@@ -8,6 +8,7 @@ const socialErros={
   LONGA:'Mensagem longa demais.',VAZIA:'Escreva a mensagem.',IMPROPRIA:'Essa mensagem tem palavras ofensivas.',CARTAO:'Não há o que compartilhar aqui.',
   OFFLINE:'Sem conexão com o reino. Tente de novo.',LIMITE:'Limite atingido.',SEM_PEDIDO:'Esse pedido não existe mais.',FOTO:'A imagem não foi aceita.',
   CANAL:'Você não tem mais acesso a este canal.',REUSED_ID:'Esse envio já tinha sido usado.',
+  AGUARDE:'Muitos pedidos seguidos. Espere um instante e tente de novo.',ACORDANDO:'O reino está voltando. Tente de novo em instantes.',DESCONHECIDO:'Este governante não está mais no reino.',
 }
 const socialErro=r=>socialErros[r?.error]||'Não foi possível concluir. Tente novamente.'
 

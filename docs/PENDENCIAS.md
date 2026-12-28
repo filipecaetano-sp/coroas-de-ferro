@@ -1,8 +1,14 @@
-# Problemas conhecidos e pendências (0.77.0)
+# Problemas conhecidos e pendências (0.77.1)
+
+## 0.77.1 · Auditoria do multiplayer
+
+- **Assinar o APK 0.77.1 no Windows** com a chave oficial e instalar por cima, sem limpar dados. O reino publicado aceita o aplicativo 82 e o 83; as correções de tela só chegam com o 83.
+- **Várias pessoas ao mesmo tempo no reino publicado** e o aparelho real continuam sem prova. O que existe é ensaio com contas distintas num servidor igual, e Chromium.
+- Os limites de conexão por endereço dependem do cabeçalho `cf-connecting-ip`, ainda não conferido no Render.
 
 ## 0.77.0 · Territórios
 
-- **Assinar o APK 0.77.0 no Windows** com a chave oficial e instalar por cima, sem limpar dados. O reino publicado já exige a versão 82: até lá, o aplicativo 0.76.2 mostra "atualize" ao entrar no reino online. A campanha do aparelho continua abrindo nele.
+- O APK 0.77.0 foi substituído pelo 0.77.1 (acima). O reino publicado exige a versão 82: até lá, o aplicativo 0.76.2 mostra "atualize" ao entrar no reino online. A campanha do aparelho continua abrindo nele.
 - **Nunca visto em aparelho real.** Névoa, cena e som foram medidos no Chromium. Conferir no POCO X6 Pro a fluidez ao arrastar e dar zoom na beira da névoa e o volume do som da expansão.
 - Conta antiga com muitas obras entre os castelos 1 e 9 pode ficar com anexos até o território abrir. Funcionam normalmente; só dividem o lote.
 
@@ -11,7 +17,7 @@
 **Depende do dono do projeto** (passo a passo em [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md))
 1. Feito em 28/12/2026: tabelas criadas pelo SQL Editor e conferidas de fora (lista de reinos só para leitura, esquema `jogo` inacessível). Não ativar **Deploy to production** na integração com o GitHub antes de registrar essa migração como já aplicada (`supabase migration repair --status applied 20261228120000`), senão ela seria aplicada de novo e falharia.
 2. Feito: serviço no Render publicado e login do Google concluído num aparelho com a 0.76.1.
-3. Substituído pelo APK 0.77.0 (acima). Conferir a escolha do reino, a troca para a campanha e a saída da conta: são os pontos que a casca antiga travava.
+3. Substituído pelo APK 0.77.1 (acima). Conferir a escolha do reino, a troca para a campanha e a saída da conta: são os pontos que a casca antiga travava.
 4. Colar os dois modelos de e-mail e, quando houver público, configurar um SMTP. Até lá só o Google serve a quem não é da equipe do projeto. A confirmação de e-mail continua ligada.
 5. Tirar o OAuth do Google de "Testando" antes de abrir ao público: até lá só entram as contas de teste.
 

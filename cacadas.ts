@@ -41,7 +41,7 @@ function cacaNivelDe(forca:number){
 function forcaDeMarcha(b:any){
   const kit=combatKit(b),tropa=militaryLedger(b).map((x:any)=>x.home+x.away+x.hurt),total=sum(tropa);if(!total)return 0
   const ataque=1+attackSkill(b),cabe=Math.min(total,marchSize(b))
-  return tropa.reduce((n:number,v:number,u:number)=>n+v*CACA.pesoClasse[u]*Math.sqrt(kitPower(kit,u,0)*ataque*kitPower(kit,u,2)*(10+stats[u][1]*kitPower(kit,u,1))/(10+stats[u][1])),0)/total*cabe
+  return tropa.reduce((n:number,v:number,u:number)=>v?n+v*CACA.pesoClasse[u]*Math.sqrt(kitPower(kit,u,0)*ataque*kitPower(kit,u,2)*(10+stats[u][1]*kitPower(kit,u,1))/(10+stats[u][1])):n,0)/total*cabe
 }
 // Patamar militar: um número inteiro por cidade, que é o que o reino inteiro percebe dela. Nunca abaixo do que o castelo sugere.
 const patamarForca=(n:number)=>CACA.forca[0]*n**CACA.forca[1]
@@ -50,7 +50,8 @@ const patamarDe=(b:any)=>Math.min(LOCAL.patamarMaximo,Math.max(1,Math.round((for
 function retratoReino(w:any,t=w.t){
   const c=w.cacadas??={},l=c.retratos??=[],antes=l.at(-1)?.l
   const atual=governors(w).map((b:any,i:number)=>{
-    const n=patamarDe({...b,t}),v=antes?.[i]
+    // A força na hora do retrato: trocar a hora e devolver custa muito menos que copiar o governador inteiro.
+    const hora=b.t;b.t=t;const n=patamarDe(b),v=antes?.[i];b.t=hora
     const gente=+(i===0||!!b.human),fica=(patamar:number,desde:number)=>[b.base[0],b.base[1],patamar,b.levels[0],desde,gente]
     return !v||n>=v[2]?fica(n,t):t-v[4]>=LOCAL.memoriaMs?fica(v[2]-1,t):fica(v[2],v[4])
   })

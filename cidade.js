@@ -427,6 +427,7 @@ function activity(){
 function townBaseScale(){return Math.max(cityCover(),Math.min(W/740,H/1150,1.1))}
 const cityCover=()=>Math.max(W/CITY_W,H/CITY_H)
 // Menor zoom: a pintura cobre a tela inteira, sem nenhuma área vazia. Maior: até onde a arte aguenta.
+function vistaDaCidade(){closeAll();if(world)switchMap(0);glideTo(...townHome(),700)}
 function cityFitZoom(){return cityCover()/townBaseScale()}
 const CITY_ZOOM_MAX=1.95
 // Enquadramento inicial em qualquer proporção de tela: o castelo logo abaixo do topo, a cidade descendo até a base.

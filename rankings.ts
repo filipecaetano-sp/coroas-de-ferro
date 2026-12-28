@@ -41,7 +41,11 @@ function forcaMilitar(b){
   const kit=combatKit(b),aptas=[b.army,...b.jobs.filter(j=>j.p&&j.a).map(j=>j.a)]
   return Math.round(aptas.reduce((n,a)=>n+a.reduce((m,q,u)=>m+q*(stats[u][0]*kitPower(kit,u,0)+stats[u][1]*kitPower(kit,u,1)),0),0))
 }
+// Online, força e desenvolvimento dos outros chegam em faixas de 15%: o número exato entregaria as tropas que só um batedor revela.
+const emFaixa=(n:number)=>n>0?Math.round(1.15**Math.round(Math.log(n)/Math.log(1.15))/10)*10:0
+const RANKING_RESERVADO=['forca','desenvolvimento','abates','coleta','conquistas']
 function rankValue(w,b,id:string){
+  if(b.aprox&&Object.hasOwn(b.aprox,id))return b.aprox[id]
   if(id==='poder')return power(b)
   if(id==='forca')return forcaMilitar(b)
   if(id==='desenvolvimento')return sum(b.levels)*100+sum(b.tech)*70
@@ -55,4 +59,5 @@ function rankValue(w,b,id:string){
   return 0
 }
 // Empates mantêm a ordem de fundação das cidades.
-const rankTable=(w,id:string)=>governors(w).map((b,i)=>({i,b,value:rankValue(w,b,id)})).sort((a,b)=>b.value-a.value||a.i-b.i)
+// Quem escondeu os próprios números não aparece nas listas que os mostrariam.
+const rankTable=(w,id:string)=>governors(w).map((b,i)=>({i,b})).filter(x=>!x.b.reservado||!RANKING_RESERVADO.includes(id)).map(x=>({...x,value:rankValue(w,x.b,id)})).sort((a,b)=>b.value-a.value||a.i-b.i)

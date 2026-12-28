@@ -1,7 +1,7 @@
 // Central de busca do reino. Quem procura é busca.ts (só lê e só mostra o que o mapa já mostra a todos);
 // aqui ficam os filtros, a lista, o destaque no mapa e os atalhos. Nada neste arquivo envia tropa sozinho.
 let buscaF=null,buscaRes={total:0,lista:[]},buscaAba='alvos',buscaFoco=null,buscaMais=false,buscaCache=null
-const buscaMemoria=()=>'coroasBusca_'+(window.testServer?s.cityName||'reino':s.pioneer?'pioneer':'classic')
+const buscaMemoria=()=>'coroasBusca_'+(contaMarca?'reino'+contaMarca:window.testServer?s.cityName||'reino':s.pioneer?'pioneer':'classic')
 function buscaFiltros(){
   if(!buscaF){let g=null;try{g=JSON.parse(localStorage[buscaMemoria()]||'null')}catch{};buscaF=buscaFiltro(g||{categoria:cacaLiberada()?'monstros':'madeira'});buscaF.limite=12;buscaF.nome=''}
   return buscaF

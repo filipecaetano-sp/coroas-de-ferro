@@ -477,7 +477,7 @@ function perfilApresentacao(w:any,b:any,ver:any={}){
     foto:foto&&perfilSocial(p)&&p.social?.foto&&podeVer(p,'foto',ver.relacao||(b===w?'eu':'outro'))?foto:0}
 }
 function perfilPublico(w:any,b:any,ver:any={}){
-  const p=b.perfil,i=w.bots.indexOf(b),eu=b===w
+  const p=b.perfil,i=lugarDe(w,b),eu=b===w
   const base={castelo:b.levels[0],nivel:lordLevel(b),brasao:{...brasaoDe(w,b)}}
   // Pessoa de outra conta vista pelo aparelho: o servidor já mandou a apresentação pronta.
   if(!eu&&!p&&b.publico)return {...base,estilo:'',descricao:'',destaques:[],humano:true,...b.publico}

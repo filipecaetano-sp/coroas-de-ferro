@@ -1,7 +1,7 @@
 // Enquadramento inicial: castelo no terço de cima, praça, escadarias e primeiros bairros abaixo.
 const TOWN_ZOOM=1,CITY_CAMERA=12
 // O reino online e a campanha do aparelho são mundos diferentes: cada um guarda o próprio enquadramento.
-const camChave=typeof onlineAtivo!=='undefined'&&onlineAtivo?'parcelCameraReino':'parcelCamera'
+const camChave=typeof onlineAtivo!=='undefined'&&onlineAtivo?'parcelCameraReino'+contaMarca:'parcelCamera'
 function defaultCamera(){return [[-30,-400,TOWN_ZOOM],[...project(home),1]]}
 function readCamera(){
   const fallback=defaultCamera()

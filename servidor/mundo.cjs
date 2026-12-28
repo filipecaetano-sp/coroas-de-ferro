@@ -144,7 +144,7 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
     if (r.error === 'STALE_VERSION') return { w: base, r, chave }
     ctx.novos.set(vaga + ' ' + c.commandId, { resumo: chave, resposta: r })
     ctx.recibos.push({ vaga, comando: c.commandId, resumo: chave, resposta: r })
-    ctx.operacoes.push({ t: base.t, vaga, comando: c.commandId, tipo: String(c.type).slice(0, 40), resultado: r.error || 'OK' })
+    ctx.operacoes.push({ t: base.t, vaga, comando: c.commandId, tipo: permitidos.has(c.type) ? c.type : 'desconhecida', resultado: r.error || 'OK' })
     return { w: saida, r }
   }
   // Decide um lote inteiro sem gravar nada. Devolve o mundo novo, as respostas e o que vai para o banco.
@@ -229,9 +229,13 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
     // Gravação inicial de um reino novo, antes de atender alguém.
     async semear() { const { carga, aplicar } = montarCarga(w, {}, true); await gravar(carga); aplicar(); rev = carga.rev },
     async comando(vaga, c) {
-      const { r, chave } = await pedir({ tipo: 'comando', vaga, c })
-      if (r.error !== 'STALE_VERSION') return r
+      let r, chave
+      try { ({ r, chave } = await pedir({ tipo: 'comando', vaga, c })) }
+      // Identificador já usado, cujo recibo saiu da memória: o banco recusou a repetição e guarda a resposta verdadeira.
+      catch (e) { if (e.code !== '23505') throw e; chave = resumo(JSON.stringify(c)) }
+      if (r && r.error !== 'STALE_VERSION') return r
       const velho = await banco.recibo(vaga, c.commandId)
+      if (!velho && !r) throw Error('OFFLINE')
       return !velho ? r : velho.resumo === chave ? velho.resposta : { error: 'REUSED_ID' }
     },
     recibo: async (vaga, comando) => (recibos.get(vaga)?.get(comando) || await banco.recibo(vaga, comando))?.resposta || null,

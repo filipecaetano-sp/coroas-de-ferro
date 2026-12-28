@@ -1,5 +1,12 @@
 # Build, assinatura e versão
 
+## 0.77.1 · Android 83
+
+- HTML autônomo em `out/Coroas-de-Ferro.html`, 63.133.903 bytes, SHA-256 `6433f5af3cf875785e5070adfee86b1659e910293cdbde58624c5d626f024250`.
+- Motor `6eb852afb50adf4b52925e2601d01972ebe00dcc55901664c122abe6acf09d4e`, regras `2027-01-05.2`. Casca nativa igual à da 0.77.0; `wrapper.zip` recompilado só pela versão.
+- `VERSAO_DO_REINO` continua 82: o aplicativo 0.77.0 entra no servidor novo.
+- Empacotado, alinhado e conferido pelo `apksigner` com chave descartável, já apagada. **APK oficial: só na máquina com a chave**, com o mesmo comando da 0.77.0, instalado por cima e sem limpar dados.
+
 ## 0.77.0 · Android 82
 
 - HTML autônomo em `out/Coroas-de-Ferro.html`, 63.131.165 bytes, SHA-256 `68629bed9bb5155ba00625eaa4d97e2cb2a999b803351390fcd1f734aa19baa8`.

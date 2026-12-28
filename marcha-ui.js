@@ -234,7 +234,7 @@ function marchasUI(){
   })
 }
 // As últimas missões ficam neste aparelho: são só um atalho e não fazem parte da partida.
-const marchaMemoria=()=>'coroasMissoes_'+(window.testServer?s.cityName||'reino':s.pioneer?'pioneer':'classic')+'-'+s.start
+const marchaMemoria=()=>'coroasMissoes_'+(contaMarca?'reino'+contaMarca:window.testServer?s.cityName||'reino':s.pioneer?'pioneer':'classic')+'-'+s.start
 function marchaFeitas(){try{const l=JSON.parse(localStorage[marchaMemoria()]||'[]');return Array.isArray(l)?l.filter(r=>r&&Array.isArray(r.p)&&inRealm(r.p)&&MISSAO_NOME[r.action]&&(!r.alvo||cacaEspecie(r.alvo.e))).slice(0,5):[]}catch{return []}}
 function marchaRegistra(antes,depois){
   if(!antes||antes.start!==depois.start)return

@@ -7,7 +7,9 @@ const PERSONALITIES=[
   {id:'saqueador',nome:'Saqueador',texto:'Prefere saques e ofensiva.',ramos:[2,1,1],armadilhas:.3},
 ]
 const personalityAt=i=>PERSONALITIES[((i%4)+4)%4]
-function personalityOf(w,b){const i=w.bots.indexOf(b);return i<0?null:personalityAt(i)}
+// Vale o assento gravado: no reino online a lista de cada conta tem outra ordem. Pessoa não tem personalidade.
+const lugarDe=(w,b)=>Number.isInteger(b.seat)?b.seat:w.bots.indexOf(b)
+function personalityOf(w,b){const i=lugarDe(w,b);return i<0||b.human||b===w?null:personalityAt(i)}
 // Estados: reunião → indo → (coletando | em posição | dominando a capital) → voltando.
 const MARCH_STATES={reuniao:'Reunião',indo:'Indo ao destino',coletando:'Coletando recursos',posicao:'Reforço em posição',capital:'Domínio da capital',guerra:'Reunião de guerra',voltando:'Voltando',combate:'Em combate'}
 function marchState(s,j){
@@ -78,8 +80,11 @@ function goalOf(w,b){
   if(b.region.breach)return 'Reparar a muralha'
   if(sum(b.hurt)>sum(b.army)*.3)return 'Recuperar os feridos'
   if(b.grudge?.until>w.t)return 'Revidar um ataque'
-  return ['Enriquecer e negociar','Fortalecer a defesa','Conquistar fortalezas','Buscar saques'][w.bots.indexOf(b)%4]
+  return ['Enriquecer e negociar','Fortalecer a defesa','Conquistar fortalezas','Buscar saques'][lugarDe(w,b)%4]
 }
+// O que um governante percebe de um reino do jogo: relação, objetivo e condições de pacto. O servidor calcula, porque os dados
+// de origem (tropas, estudos, muro) são segredo do rival; a tela da campanha usa a mesma função.
+function tratoCom(w,s,b){return b.trato||{relacao:standingOf(b,w.t),objetivo:goalOf(w,b),pacto:pactTerms(w,s,b)}}
 // Enquanto se recupera, o rival não inicia ataques.
 const recovering=b=>sum(b.hurt)>sum(b.army)*.3||b.region.breach>0
 const SPY_FRESH_MS=PVP.espiaoValidoMs

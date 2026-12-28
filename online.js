@@ -5,7 +5,7 @@ const ONLINE=Object.freeze({
   supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
   chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
   retornoApp:'coroasdeferro://auth/callback',
-  versao:82,
+  versao:83,
   ...(typeof window!=='undefined'&&window.coroasOnline||{}),
 })
 const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null
@@ -195,7 +195,7 @@ class OnlineGateway{
     const agora=performance.now(),t=this.base.t+agora-this.recebidoEm
     if(agora-this.sincEm>(this.ws?.readyState===1?ONLINE_RITMO.ligado:ONLINE_RITMO.desligado))return true
     // Uma fila ou marcha acabou de vencer: buscar o resultado já.
-    return agora-this.sincEm>900&&this.base.jobs.some(j=>j.end<=t&&j.end>this.base.t)
+    return agora-this.sincEm>900&&this.base.jobs.some(j=>j.end<=t&&j.end>=this.base.t)
   }
   async obterEstado(){
     if(this.pending||this.parado)return this.base
@@ -215,7 +215,8 @@ class OnlineGateway{
         // Servidor gratuito suspenso segura o primeiro pedido até acordar: poucos segundos sem resposta já são isso.
         const lento=setTimeout(()=>this.#fase('ACORDANDO'),ONLINE_RITMO.lentoMs)
         try{this.#exige(await this.#pede('/entrar',{corpo:{},espera:30000}))}finally{clearTimeout(lento)}
-        this.dentro=true;this.#fase('CARREGANDO');await this.#retomar()
+        // Só está dentro depois de resolver a ordem que ficou sem resposta: se a rede cair no meio, a próxima ligação tenta de novo.
+        this.#fase('CARREGANDO');await this.#retomar();this.dentro=true
       }
       this.ouvir()
       this.sujo=false;this.regiaoVista=this.regiao()
@@ -273,7 +274,7 @@ class OnlineGateway{
     if(!c)return
     if(Date.now()-c.em<ONLINE_RITMO.ordemVelhaMs){
       const x=this.#exige(await this.#pede('/receipt/'+encodeURIComponent(c.ordem.commandId)))
-      if(!x.r){const r=await this.#pede('/command',{corpo:c.ordem});if(r.status===200)this.vista=0}
+      if(!x.r){const r=await this.#pede('/command',{corpo:c.ordem});if(r.status===200)this.vista=0;else if(r.status===429||r.status>=500)this.#exige(r)}
     }
     delete localStorage[chave]
   }
@@ -285,7 +286,10 @@ class OnlineGateway{
     try{
       for(let n=0;;n++){
         try{
-          const d=this.#exige(await this.#pede('/command',{corpo:ordem}))
+          const x=await this.#pede('/command',{corpo:ordem})
+          // Pedido que o servidor não aceita ler nunca vai entrar: é recusa, não queda. Repetir só faria a pessoa esperar.
+          if(x.status===400||x.status===413){delete localStorage[chave];return {r:{version:ordem.expectedVersion,error:'INVALID'},s:this.base}}
+          const d=this.#exige(x)
           delete localStorage[chave]
           this.apply(d)
           return {r:d.r,s:this.base}
@@ -342,3 +346,6 @@ const onlineReino=()=>{try{const r=JSON.parse(localStorage.coroasReino||'null');
 const onlineDisponivel=typeof window!=='undefined'&&!window.testServer&&(!!onlinePonte()||location.protocol==='https:'||new URLSearchParams(location.search).has('entrada'))
 const onlineAtivo=onlineDisponivel&&onlineModo.ler()==='online'&&!!onlineSessao.atual()&&!!onlineReino()
 if(onlineAtivo)window.testServer=true
+// Todas as contas de um reino têm a mesma data de início e podem ter o mesmo nome de cidade: o que o aparelho lembra (câmera, relatórios
+// lidos, busca, avisos) leva a conta no nome, para uma não herdar o que é da outra.
+const contaMarca=onlineAtivo?'_'+onlineSessao.atual().conta:''

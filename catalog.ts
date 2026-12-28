@@ -91,10 +91,11 @@ function hash(x, y, s = seed) {
 }
 function terrainHash(x,y){return hash(x-legacyOffset[0],y-legacyOffset[1])}
 function capitalDistrict(p){
-  const [u,v]=project([p[0]-capital[0],p[1]-capital[1]])
+  // Mesma conta de project(), sem criar listas: tile() passa aqui milhares de vezes por turno.
+  const a=p[0]-capital[0],b=p[1]-capital[1],u=(a-b)*80,v=(a+b)*40
   return u>=imperialBounds.left&&u<=imperialBounds.right&&v>=imperialBounds.top&&v<=imperialBounds.bottom
 }
-function inRealm(p){return Array.isArray(p)&&p.length===2&&p.every(n=>Number.isInteger(n)&&n>=0&&n<size)}
+function inRealm(p){return Array.isArray(p)&&p.length===2&&Number.isInteger(p[0])&&Number.isInteger(p[1])&&p[0]>=0&&p[1]>=0&&p[0]<size&&p[1]<size}
 // Dois acampamentos nunca ficam colados: entre vizinhos fica o de menor número sorteado pelo mapa, conta local e igual para todos.
 // Forte encostado e cidade fundadora por perto também tomam o lugar. O primeiro acampamento, do tutorial, nunca sai.
 const ACAMPA_VIZINHOS=Array.from({length:25},(_,i)=>[(i/5|0)-2,i%5-2]).filter(([a,b])=>(a||b)&&Math.abs(a)+Math.abs(b)<REINO.acampamentos.folga)

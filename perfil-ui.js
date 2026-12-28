@@ -449,7 +449,6 @@ function idadeTexto(input){input.value=input.value.replace(/\D/g,'');rascunho.id
 async function idadeSalvar(nenhuma=false){
   const d=nenhuma?{dia:'',mes:'',ano:''}:rascunho.idade,r=idadeFaixa(d.dia,d.mes,d.ano,hojeData())
   if(r.erro||!nenhuma&&!idadeCompleta(d)){$('#idadeErro').textContent=idadeMensagem(d)||'Preencha dia, mês e ano.';return}
-  rascunho=null
   if(await perfilSalvar({faixa:r.faixa},gateway.online?'Faixa de idade guardada':'Faixa de idade guardada neste aparelho'))prev()
 }
 

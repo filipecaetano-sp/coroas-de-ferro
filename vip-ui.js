@@ -28,7 +28,7 @@ function vipComparar(a,b){
     x.map((l,i)=>'<tr><th scope="row">'+l.nome+'</th><td>'+l.txt.replace('até ','')+'</td><td'+(y[i].v>l.v?' class="sobe"':'')+'>'+y[i].txt.replace('até ','')+'</td></tr>').join('')+'</tbody></table>'
 }
 // Benefícios recém-chegados ficam marcados por três dias neste aparelho.
-const vipNovidade=()=>{try{const x=JSON.parse(localStorage['coroasVipNovo_'+s.start]||'null');return x&&s.t-x.t<259200000&&x.n===vipView(s).nivel?x:null}catch{return null}}
+const vipNovidade=()=>{try{const x=JSON.parse(localStorage['coroasVipNovo_'+s.start+contaMarca]||'null');return x&&s.t-x.t<259200000&&x.n===vipView(s).nivel?x:null}catch{return null}}
 let vipPrevia=0
 function vipVer(n){vipPrevia=n;render()}
 const vipDias=ms=>{const h=Math.ceil(ms/3600000),d=Math.floor(h/24);return d>=2?d+' dias':h>1?h+' horas':Math.max(1,Math.ceil(ms/60000))+' min'}
@@ -78,11 +78,11 @@ function vipSelo(){
 // Subida de nível: compara com o último nível já comemorado neste aparelho.
 function vipConferir(){
   if(!vipPronto()||window.introAtiva||document.querySelector('#loading,#cerimonia,#registro'))return
-  const chave='coroasVip_'+s.start,antes=Number(localStorage[chave]??-1),n=vipView(s).nivel
+  const chave='coroasVip_'+s.start+contaMarca,antes=Number(localStorage[chave]??-1),n=vipView(s).nivel
   if(n===antes)return
   localStorage[chave]=n
   if(antes<1||n<antes)return
-  localStorage['coroasVipNovo_'+s.start]=JSON.stringify({n,antes,t:s.t})
+  localStorage['coroasVipNovo_'+s.start+contaMarca]=JSON.stringify({n,antes,t:s.t})
   document.querySelector('#vipsubiu')?.remove()
   const el=document.createElement('div');el.id='vipsubiu';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label','Nível VIP '+n)
   el.innerHTML='<div class="quadro"><div class="raios"></div>'+(fxReduzido()?vipEmblema(n,'vip-grande sobe'):'<canvas class="vip-forja" role="img" aria-label="VIP '+n+'"></canvas>')+'<div class="vip-depois"><h2>VIP '+n+' alcançado</h2>'+vipBeneficios(n,antes)+'<button type="button" class="go">Continuar</button></div></div>'

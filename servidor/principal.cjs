@@ -124,9 +124,9 @@ module.exports = async function iniciar(config, opcoes = {}) {
   // ---------- estado ----------
   // Última vista enviada a cada conta e sessão, para mandar só a diferença. Perder isto custa apenas uma resposta inteira.
   const vistas = new Map(), VISTAS = 3
-  function estado(vaga, sessao, marca, regiao) {
+  function estado(vaga, sessao, marca, regiao, versao) {
     const porSessao = vistas.get(vaga) || vistas.set(vaga, new Map()).get(vaga), antes = porSessao.get(sessao)
-    const s = visao.retrato(vaga, regiao)
+    const s = visao.retrato(vaga, regiao, versao < 83)
     const d = diferenca(antes && antes.n === marca ? antes.partes : null, s), n = (antes?.n || 0) + 1 + (antes ? 0 : Math.floor(Math.random() * 1e6))
     porSessao.delete(sessao); porSessao.set(sessao, { n, partes: d.novas, em: Date.now() })
     if (porSessao.size > VISTAS) porSessao.delete(porSessao.keys().next().value)
@@ -183,7 +183,8 @@ module.exports = async function iniciar(config, opcoes = {}) {
     if (!porIp(ipDe(req))) return send(429, { error: 'AGUARDE' })
     if (rota === '/reino' && m === 'GET') return send(200, resumoReino())
     if (jogo && jogo(req, res)) return
-    if (Number(req.headers['x-versao'] || 1e9) < config.versaoMinima) return send(426, { error: 'ATUALIZE' })
+    const versao = Number(req.headers['x-versao'] || 1e9)
+    if (versao < config.versaoMinima) return send(426, { error: 'ATUALIZE' })
     // As fotos do chat são conferidas com cabeçalho também: nenhuma rota aceita credencial no endereço.
     const pessoa = await quem(req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.slice(7) : '')
     if (!pessoa) return send(401, { error: 'SESSAO' })
@@ -221,7 +222,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
     if (rota.startsWith('/admin/')) return administrar(rota, req, { conta, vaga, meus, res, url, m, send })
     if (/^\/(social|chat|foto)(\/|$)/.test(rota)) return social.rota(req, res, { id: vaga, privileged: false, send })
     if (/^\/loja(\/|$)/.test(rota)) return send(403, { error: 'PAGAMENTOS_DESLIGADOS' })
-    if (rota === '/state' && m === 'GET') return send(200, estado(vaga, sessao, Number(req.headers['x-vista']) || 0, regiaoDe(req.headers['x-regiao'])))
+    if (rota === '/state' && m === 'GET') return send(200, estado(vaga, sessao, Number(req.headers['x-vista']) || 0, regiaoDe(req.headers['x-regiao']), versao))
     if (rota === '/regiao' && m === 'GET') {
       const v = (k) => /^\d{1,2}$/.test(url.searchParams.get(k) || '') ? Number(url.searchParams.get(k)) : NaN, d = regioes(v('x'), v('y'))
       return d ? send(200, { ...d, seq: mundo.rev() }) : send(400, { error: 'INVALID' })
@@ -235,7 +236,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
       const c = await lerJson(req)
       if (typeof c.commandId !== 'string' || !/^[-a-zA-Z0-9_]{1,90}$/.test(c.commandId) || typeof c.type !== 'string') return send(400, { error: 'INVALID' })
       const r = await mundo.comando(vaga, c)
-      return send(200, { r, ...estado(vaga, sessao, Number(req.headers['x-vista']) || 0, regiaoDe(req.headers['x-regiao'])) })
+      return send(200, { r, ...estado(vaga, sessao, Number(req.headers['x-vista']) || 0, regiaoDe(req.headers['x-regiao']), versao) })
     }
     return send(404, { error: 'ROTA' })
   }
@@ -302,7 +303,10 @@ module.exports = async function iniciar(config, opcoes = {}) {
       ws.on('error', () => ws.terminate())
       ws.on('pong', () => (ws.vivo = true))
       // A primeira mensagem é o token; as seguintes são o token renovado, da mesma conta.
+      // O token é renovado uma vez por hora: quem insiste está só gastando a conferência.
+      const mensagem = criarLimite(.1, 6)
       ws.on('message', async (bruto) => {
+        if (!mensagem('')) return ws.close(4008)
         const p = await quem(String(bruto)).catch(() => null), vaga = p && !banido(p.conta) ? contas.get(p.conta) : undefined
         clearTimeout(prazo)
         if (vaga === undefined || ws.conta && ws.conta !== p.conta) return ws.close(4001)
@@ -314,6 +318,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
     })
   })
 
+  const podar = () => banco.podar().catch((e) => registro('erro', 'poda', { motivo: String(e.message).slice(0, 200) }))
   let vazio = 0
   const relogios = [
     // O mundo anda sozinho: obra, estudo, treino, cura e marcha terminam com a pessoa desconectada.
@@ -326,7 +331,9 @@ module.exports = async function iniciar(config, opcoes = {}) {
       for (const [s, ate] of encerradas) if (ate < t) encerradas.delete(s)
       for (const m of vistas.values()) for (const [s, x] of m) if (t - x.em > 900000) m.delete(s)
     }, 30000),
-    setInterval(() => banco.podar().catch((e) => registro('erro', 'poda', { motivo: String(e.message).slice(0, 200) })), 3600000),
+    setInterval(podar, 3600000),
+    // O serviço gratuito quase nunca passa uma hora acordado: sem esta, o banco só cresceria.
+    setTimeout(podar, opcoes.podarMs ?? 180000),
     setInterval(() => { const s = mundo.situacao(), n = mundo.medidas; registro('info', 'medidas', { ...s, ...resumoReino(), ...n, memoriaMb: Math.round(process.memoryUsage().rss / 1048576) }) }, 300000),
   ]
   for (const r of relogios) r.unref?.()

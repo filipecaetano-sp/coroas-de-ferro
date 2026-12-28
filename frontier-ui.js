@@ -164,9 +164,9 @@ function diplomacyUI() {
               30 * s.levels[14] +
               ' min. O preço depende do perfil do reino.</p>' +
               s.bots
-                .filter((b) => !b.human && !allied(b, s) && !(b.estates.treaty?.until > s.t))
+                .filter((b) => personalityOf(s, b) && !allied(b, s) && !(b.estates.treaty?.until > s.t))
                 .map((b) => {
-                  let t = pactTerms(s, s, b),
+                  let t = tratoCom(s, s, b).pacto,
                     name = (personalityOf(s, b)?.nome || '') + ' · '
                   return t.motivo
                     ? '<p><small>' + lordOf(b) + ' · ' + t.motivo + '</small></p>'

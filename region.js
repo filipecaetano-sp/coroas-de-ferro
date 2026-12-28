@@ -2,8 +2,10 @@ const intervalText = (ms) => {
   let minutes = Math.ceil(ms / 60000)
   return minutes >= 60 ? Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min' : minutes + ' min'
 }
+// A cidade neutra do reino online tem escudo sem fim.
 const shieldText = (b) =>
-  safeUntil(b) > s.t
+  safeUntil(b) - s.t > 31536000000 ? 'Cidade neutra · sob proteção do reino'
+    : safeUntil(b) > s.t
     ? (b.region.shield > b.region.peace ? 'Escudo da Paz' : 'Trégua') +
       ' · ' +
       intervalText(safeUntil(b) - s.t)
@@ -145,8 +147,8 @@ function alliance() {
   })
 }
 function relationText(b) {
-  const v = standingOf(b, s.t)
-  return '<div class="strategy-panel"><b>Relação: ' + relationName(v) + ' (' + (v > 0 ? '+' : '') + v + ')</b><small>Objetivo observado: ' + goalOf(s, b) + '</small>' +
+  const t = tratoCom(s, s, b), v = t.relacao
+  return '<div class="strategy-panel"><b>Relação: ' + relationName(v) + ' (' + (v > 0 ? '+' : '') + v + ')</b><small>Objetivo observado: ' + t.objetivo + '</small>' +
     (b.clashes || []).slice(0, 3).map((c) => '<small>' + clock(c.t) + ' · ' + esc(c.texto) + '</small>').join('') + '</div>'
 }
 function cityTarget(p) {
@@ -160,11 +162,11 @@ function cityTarget(p) {
       perfilCartao(perfilPublico(s,b),governorArt(b),'<small>Castelo '+b.levels[0]+' · '+power(b).toLocaleString('pt-BR')+' de poder</small><button type="button" class="pf-ver" onclick="governanteUI(town(s,['+p+']))">Ver perfil</button>')+crest(
         b.region.clan,
         b.region.clan<0?'Independente':allianceName(s,b.region.clan),
-        (friendly ? 'Aliado' : 'Rival') + (b.human ? ' · Conta de teste' : ' · Conduzido pelo jogo'),
+        (friendly ? 'Aliado' : 'Rival') + (b.human ? gateway.online ? ' · Governante do reino' : ' · Conta de teste' : ' · Conduzido pelo jogo'),
       ) +
         (personalityOf(s,b)?'<p><b>'+personalityOf(s,b).nome+'</b> · '+personalityOf(s,b).texto+'</p>':'')+
-        (!b.human&&!friendly?relationText(b):'')+
-        (holdsGrudge(b,s,s.t)&&s.bots.indexOf(b)%4>=2?'<p><small>Este reino lembra do seu ataque e prefere revidar em você até '+clock(b.grudge.until)+'.</small></p>':'')+
+        (personalityOf(s,b)&&!friendly?relationText(b):'')+
+        (holdsGrudge(b,s,s.t)&&lugarDe(s,b)%4>=2?'<p><small>Este reino lembra do seu ataque e prefere revidar em você até '+clock(b.grudge.until)+'.</small></p>':'')+
         '<p>Coordenadas · ' + p + '</p><small>' +
         route(p,s.base).len.toFixed(1).replace('.',',') +
         ' casas em linha reta · ' +
@@ -364,7 +366,7 @@ function ranks(mode = 'poder') {
       (aliancas?'Soma do poder dos membros.':info.desc)+'</small></div>'
     const rows=aliancas
       ?allianceRanking(s,power).map((a,j)=>'<div class="court-rank"><b>'+(j+1)+'</b><span>'+esc(a.name)+' ['+esc(a.tag)+'] · '+a.members+' membros</span><strong>'+a.power.toLocaleString('pt-BR')+'</strong></div>').join('')
-      :rankTable(s,mode).map(({b,value},j)=>btn('<span class="rank-position">'+(j+1)+'</span>'+avatarHtml(avatarDe(b),'governor-thumb')+brasaoImg(brasaoDe(s,b),'rank-brasao',72,true)+'<span class="list-text"><span class="list-title">'+esc(lordOf(b))+'</span><small>'+esc(b.region.clan<0?'Independente':allianceName(s,b.region.clan))+' · Nv. '+lordLevel(b)+' · Castelo '+b.levels[0]+'</small></span><b class="rank-score">'+value.toLocaleString('pt-BR')+'</b>','target(['+b.base+'])','menu-list ranking-entry')).join('')
+      :rankTable(s,mode).map(({b,value},j)=>btn('<span class="rank-position">'+(j+1)+'</span>'+avatarHtml(avatarDe(b),'governor-thumb')+brasaoImg(brasaoDe(s,b),'rank-brasao',72,true)+'<span class="list-text"><span class="list-title">'+esc(lordOf(b))+'</span><small>'+esc(b.region.clan<0?'Independente':allianceName(s,b.region.clan))+' · Nv. '+lordLevel(b)+' · Castelo '+b.levels[0]+'</small></span><b class="rank-score">'+(b.aprox&&Object.hasOwn(b.aprox,mode)?'~ ':'')+value.toLocaleString('pt-BR')+'</b>','target(['+b.base+'])','menu-list ranking-entry')).join('')
     return ['Classificação',picker+(aliancas?'':'<small>Toque em uma cidade para abrir as ações.</small>')+rows]
   })
 }

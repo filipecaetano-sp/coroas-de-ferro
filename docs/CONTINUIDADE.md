@@ -1,5 +1,14 @@
 # Continuidade: como assumir o projeto
 
+## 0.77.1 · Auditoria do multiplayer · Android 83
+
+Leia [os achados](TESTES_0.77.1.md).
+
+- **A tela online recebe um mundo recortado** (`servidor/visao.cjs`). Função do motor usada na tela não pode supor `army`, `tech`, `goals` ou `grudge` dos outros: usar `tratoCom` e os campos que a visão envia. `telas-test.cjs` abre as telas com contas de verdade e acusa o que faltar.
+- `auditoria-test.cjs` e `convivencia-test.cjs` juntos precisam cobrir todas as ordens de `servidor/comandos.cjs`. Ordem nova sem prova derruba o segundo.
+- O que o aparelho guarda sobre a partida leva `contaMarca` no nome.
+- O formato do mundo não mudou: `VERSAO_DO_REINO` segue em 82. O servidor completa com listas vazias o que o aplicativo 82 espera; isso pode sair quando o piso passar a 83.
+
 ## 0.77.0 · Territórios · Android 82
 
 Leia [a entrega](TESTES_0.77.0.md) e a seção de territórios em [REGRAS_DO_JOGO.md](REGRAS_DO_JOGO.md).

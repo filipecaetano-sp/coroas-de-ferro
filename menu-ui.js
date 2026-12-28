@@ -70,7 +70,7 @@ function pulseResourceChanges(previous,next){
 // long-press labels. Detailed transactional controls keep readable text.
 const navMedals={progressionUI:'medal_crown',activityUI:'medal_event',missionList:'medal_book',construction:'medal_build',resources:'medal_collect',economyUI:'medal_collect',army:'medal_army',strategyUI:'medal_target',officersUI:'hero_lia',defense:'medal_alliance',bag:'medal_bag',mail:'medal_mail',alliance:'medal_alliance',landUI:'medal_target',capitalUI:'medal_crown',ranks:'medal_event',searchMap:'medal_search',ownerAccess:'medal_settings',settings:'medal_settings'}
 function navArt(action,fallback){const cmd=action.split('(')[0];return navMedals[cmd]||fallback}
-function toggleIconLabels(){localStorage.iconLabels=localStorage.iconLabels==='1'?'0':'1';document.body.classList.toggle('show-icon-labels',localStorage.iconLabels==='1');cacheKey='';realmViewKey='';realmBlockerKey='';render()}
+function toggleIconLabels(){localStorage.iconLabels=localStorage.iconLabels==='1'?'0':'1';document.body.classList.toggle('show-icon-labels',localStorage.iconLabels==='1');cityKey='';realmViewKey='';realmBlockerKey='';render()}
 function decorateVisualMenus(){
   // Convert browsing-only list entries to a pictorial grid. Do not iconize
   // confirm/cancel, network forms, settings sliders or financial quantities.

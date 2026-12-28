@@ -27,6 +27,11 @@ const lista=toEntities(w);A.deepEqual(limpo(fromEntities(lista)),limpo(w));A.thr
 {
   const b=novos[5],outro=novos[6];A.equal(jornadaDestino(b,9).ir,'marcha:'+b.posto.join(','))
   A.ok(sum(guard(b.posto,b))<=8&&sum(guard(b.posto,outro))>8)
+  // Em qualquer província valem os dez soldados que o tutorial promete: a dificuldade da região não pesa neste posto.
+  {const z=structuredClone(w);let provincias=new Set
+    for(const x of governors(z).filter(x=>x.human)){const n=governors(z).indexOf(x);provincias.add(provinciaDe(x.posto));A.equal(sum(challengeGuard(x.posto,0,x)),8,'posto da vaga '+n)
+      x.army=[10,0,0,0];act(x,'march',{a:[10,0,0,0],p:x.posto,action:'attack'},z)}
+    A.ok(provincias.size>3);simulate(z,z.t+3600000);A.ok(governors(z).filter(x=>x.human).every(x=>x.won),'dez soldados vencem o primeiro acampamento')}
   b.army=[40,0,0,0];act(b,'march',{a:[40,0,0,0],p:b.posto,action:'attack'},w);A.ok(valid(w))
   simulate(w,b.jobs.find(j=>j.kind==='out').end);A.ok(b.won,'primeiro acampamento vencido');A.ok(sum(guard(b.posto,b))>8)
   simulate(w,b.jobs.find(j=>j.kind==='back').end);A.ok(b.returned&&valid(w))

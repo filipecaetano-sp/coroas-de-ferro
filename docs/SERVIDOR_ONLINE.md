@@ -205,4 +205,4 @@ Os testes precisam de um PostgreSQL local de ensaio (`TESTE_PG`), nunca o do pro
 ```bash
 bash ferramentas/testar.sh online
 ```
-`auditoria-test.cjs` exerce por uma conta os sistemas que a interface oferece e reinicia o servidor no fim. `atualizacao-test.cjs` parte de um aparelho com dados antigos. Este e `entrada-test.cjs` usam o Supabase Auth de verdade, compilado do código aberto, e só rodam com `GOTRUE` e `GOTRUE_MIGRACOES` apontando para ele. O ensaio de carga é `node servidor/testes/carga.cjs`.
+`auditoria-test.cjs` exerce por uma conta os sistemas que a interface oferece e reinicia o servidor no fim. `convivencia-test.cjs` põe quatro contas em disputa e exige que toda ordem do servidor tenha prova. `telas-test.cjs` e `tutorial-test.py` usam a tela de verdade contra o servidor. `atualizacao-test.cjs` parte de um aparelho com dados antigos. Este e `entrada-test.cjs` usam o Supabase Auth de verdade, compilado do código aberto, e só rodam com `GOTRUE` e `GOTRUE_MIGRACOES` apontando para ele. O ensaio de carga é `node servidor/testes/carga.cjs`.

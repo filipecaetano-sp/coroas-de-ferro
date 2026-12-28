@@ -65,6 +65,8 @@ function challengeMax(s,p){return tile(p).k===4&&!same(p,first)&&s.levels[0]>=5?
 function challengeValid(s,p,n){return Number.isInteger(n)&&(n===0||n>=5&&n<=challengeMax(s,p))}
 function challengeGuard(p,n,quem:any=null){
   const regiao=regionInfo(p).guarda
+  // O primeiro acampamento de cada governante é o mesmo em toda província: o tutorial promete que dez soldados bastam.
+  if(!n&&postoFacil(quem,p))return guard(p,quem)
   if(!n)return guard(p,quem).map(v=>Math.round(v*regiao))
   const lvl=tile(p).l,scale=1+(lvl-1)*.045
   return [12,3.4,3,1].map(v=>Math.round(v*n*scale*regiao))

@@ -1,4 +1,4 @@
-const RULES_VERSION = '2027-01-05.1';
+const RULES_VERSION = '2027-01-05.2';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -3611,14 +3611,11 @@ function terrainHash(x, y) {
     return hash(x - legacyOffset[0], y - legacyOffset[1]);
 }
 function capitalDistrict(p) {
-    const [u, v] = project([
-        p[0] - capital[0],
-        p[1] - capital[1]
-    ]);
+    const a = p[0] - capital[0], b = p[1] - capital[1], u = (a - b) * 80, v = (a + b) * 40;
     return u >= imperialBounds.left && u <= imperialBounds.right && v >= imperialBounds.top && v <= imperialBounds.bottom;
 }
 function inRealm(p) {
-    return Array.isArray(p) && p.length === 2 && p.every((n)=>Number.isInteger(n) && n >= 0 && n < size);
+    return Array.isArray(p) && p.length === 2 && Number.isInteger(p[0]) && Number.isInteger(p[1]) && p[0] >= 0 && p[1] >= 0 && p[0] < size && p[1] < size;
 }
 const ACAMPA_VIZINHOS = Array.from({
     length: 25
@@ -12609,6 +12606,7 @@ function challengeValid(s, p, n) {
 }
 function challengeGuard(p, n, quem = null) {
     const regiao = regionInfo(p).guarda;
+    if (!n && postoFacil(quem, p)) return guard(p, quem);
     if (!n) return guard(p, quem).map((v)=>Math.round(v * regiao));
     const lvl = tile(p).l, scale = 1 + (lvl - 1) * .045;
     return [
@@ -13261,9 +13259,10 @@ const PERSONALITIES = [
     }
 ];
 const personalityAt = (i)=>PERSONALITIES[(i % 4 + 4) % 4];
+const lugarDe = (w, b)=>Number.isInteger(b.seat) ? b.seat : w.bots.indexOf(b);
 function personalityOf(w, b) {
-    const i = w.bots.indexOf(b);
-    return i < 0 ? null : personalityAt(i);
+    const i = lugarDe(w, b);
+    return i < 0 || b.human || b === w ? null : personalityAt(i);
 }
 const MARCH_STATES = {
     reuniao: 'Reunião',
@@ -13502,7 +13501,14 @@ function goalOf(w, b) {
         'Fortalecer a defesa',
         'Conquistar fortalezas',
         'Buscar saques'
-    ][w.bots.indexOf(b) % 4];
+    ][lugarDe(w, b) % 4];
+}
+function tratoCom(w, s, b) {
+    return b.trato || {
+        relacao: standingOf(b, w.t),
+        objetivo: goalOf(w, b),
+        pacto: pactTerms(w, s, b)
+    };
 }
 const recovering = (b)=>sum(b.hurt) > sum(b.army) * .3 || b.region.breach > 0;
 const SPY_FRESH_MS = PVP.espiaoValidoMs;
@@ -14171,6 +14177,7 @@ function declareWar(b) {
     b.region.raids++;
 }
 function startRally(w, s, p, a, minutes, formation = 0, post = 0, confirmado = false) {
+    check(Array.isArray(a), 'INVALID');
     check(s.levels[SALAO] > 0 && s.region.clan >= 0, 'REQUIREMENT');
     check(RULES.salao.preparoMin.includes(minutes), 'INVALID');
     check(!rallyOf(s), 'QUEUE_BUSY');
@@ -14985,7 +14992,16 @@ function forcaMilitar(b) {
     ];
     return Math.round(aptas.reduce((n, a)=>n + a.reduce((m, q, u)=>m + q * (stats[u][0] * kitPower(kit, u, 0) + stats[u][1] * kitPower(kit, u, 1)), 0), 0));
 }
+const emFaixa = (n)=>n > 0 ? Math.round(1.15 ** Math.round(Math.log(n) / Math.log(1.15)) / 10) * 10 : 0;
+const RANKING_RESERVADO = [
+    'forca',
+    'desenvolvimento',
+    'abates',
+    'coleta',
+    'conquistas'
+];
 function rankValue(w, b, id) {
+    if (b.aprox && Object.hasOwn(b.aprox, id)) return b.aprox[id];
     if (id === 'poder') return power(b);
     if (id === 'forca') return forcaMilitar(b);
     if (id === 'desenvolvimento') return sum(b.levels) * 100 + sum(b.tech) * 70;
@@ -15003,8 +15019,10 @@ function rankValue(w, b, id) {
 }
 const rankTable = (w, id)=>governors(w).map((b, i)=>({
             i,
-            b,
-            value: rankValue(w, b, id)
+            b
+        })).filter((x)=>!x.b.reservado || !RANKING_RESERVADO.includes(id)).map((x)=>({
+            ...x,
+            value: rankValue(w, x.b, id)
         })).sort((a, b)=>b.value - a.value || a.i - b.i);
 const mapDistance = (p)=>Math.hypot(p[0] - capital[0], p[1] - capital[1]);
 function regiaoFaixa(p) {
@@ -15643,17 +15661,17 @@ function forcaDeMarcha(b) {
     const kit = combatKit(b), tropa = militaryLedger(b).map((x)=>x.home + x.away + x.hurt), total = sum(tropa);
     if (!total) return 0;
     const ataque = 1 + attackSkill(b), cabe = Math.min(total, marchSize(b));
-    return tropa.reduce((n, v, u)=>n + v * CACA.pesoClasse[u] * Math.sqrt(kitPower(kit, u, 0) * ataque * kitPower(kit, u, 2) * (10 + stats[u][1] * kitPower(kit, u, 1)) / (10 + stats[u][1])), 0) / total * cabe;
+    return tropa.reduce((n, v, u)=>v ? n + v * CACA.pesoClasse[u] * Math.sqrt(kitPower(kit, u, 0) * ataque * kitPower(kit, u, 2) * (10 + stats[u][1] * kitPower(kit, u, 1)) / (10 + stats[u][1])) : n, 0) / total * cabe;
 }
 const patamarForca = (n)=>CACA.forca[0] * n ** CACA.forca[1];
 const patamarDe = (b)=>Math.min(LOCAL.patamarMaximo, Math.max(1, Math.round((forcaDeMarcha(b) / CACA.forca[0]) ** (1 / CACA.forca[1])), Math.round(b.levels[0] * LOCAL.pisoCastelo)));
 function retratoReino(w, t = w.t) {
     const c = w.cacadas ??= {}, l = c.retratos ??= [], antes = l.at(-1)?.l;
     const atual = governors(w).map((b, i)=>{
-        const n = patamarDe({
-            ...b,
-            t
-        }), v = antes?.[i];
+        const hora = b.t;
+        b.t = t;
+        const n = patamarDe(b), v = antes?.[i];
+        b.t = hora;
         const gente = +(i === 0 || !!b.human), fica = (patamar, desde)=>[
                 b.base[0],
                 b.base[1],
@@ -23976,7 +23994,7 @@ function perfilApresentacao(w, b, ver = {}) {
     };
 }
 function perfilPublico(w, b, ver = {}) {
-    const p = b.perfil, i = w.bots.indexOf(b), eu = b === w;
+    const p = b.perfil, i = lugarDe(w, b), eu = b === w;
     const base = {
         castelo: b.levels[0],
         nivel: lordLevel(b),

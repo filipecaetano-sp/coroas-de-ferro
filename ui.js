@@ -160,6 +160,7 @@ onkeydown = (e) => {
 }
 // Vale VIP e correio: o mesmo código de erro, dito no contexto da tela.
 const errosTela={
+  allyCreate:{INVALID:'Confira o nome (3 a 24 letras) e a sigla (2 a 4 letras maiúsculas ou números).'},
   vip:{REQUIREMENT:'A presença de hoje já foi registrada.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. Use alguns e tente de novo.',INVALID:'Não foi possível registrar a presença.'},
   caca:{REQUIREMENT:'Esta recompensa ainda não está pronta.',LIMIT:'Limite desta troca atingido nesta semana.',ITEM_EMPTY:'Faltam troféus para esta troca.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. Use alguns e tente de novo.',EMPTY:'Nenhuma recompensa pronta.'},
   post:{REQUIREMENT:'Colete o presente antes de apagar esta mensagem.',EMPTY:'Não há nada aqui para esta ação.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. O presente continua guardado no correio.',INVALID:'Esta mensagem não está mais disponível.'}
@@ -221,7 +222,8 @@ const errors = {
   AGE:'Compras em dinheiro não são oferecidas a menores de 13 anos.',
   STORE_LIMIT:'Créditos, estoque diário ou requisito de nível insuficientes.',
 }
-if(typeof location!=='undefined'&&!window.testServer)DEV_TOOLS.habilitado=location.protocol==='file:'&&new URLSearchParams(location.search).has('laboratorio')
+// No reino online a área do desenvolvedor não existe: o servidor recusa e o botão nem aparece.
+if(typeof location!=='undefined'&&(!window.testServer||onlineAtivo))DEV_TOOLS.habilitado=!onlineAtivo&&location.protocol==='file:'&&new URLSearchParams(location.search).has('laboratorio')
 let confirmedAt = 0
 let sending = false
 // O que o jogador estava vendo ao decidir. Se só a versão mudou (evento alheio), o toque continua válido.
@@ -248,8 +250,10 @@ async function cmd(type, payload = {}) {
     payload={...payload,confirm:true}
   }
   sending = true
+  let confirmada = false
   try {
     const antes=s,r = await sendCommand(type, payload)
+    confirmada = !r.error
     medirComando(type,payload,r.error)
     if (r.error) {
       if (panel && !$('#estimate')) render()
@@ -285,6 +289,8 @@ async function cmd(type, payload = {}) {
     return true
   } catch (e) {
     console.error('Comando '+type+': '+(e?.stack||e))
+    // A ordem já foi aceita e gravada: defeito ao redesenhar a tela não é falta de resposta.
+    if (confirmada) { closeAll(); return true }
     failure()
     return false
   } finally {
@@ -775,10 +781,10 @@ function postoPrevia(p,k){
 let mailPage=0, seenReports=new Set(), seenCampaign=''
 function reportKey(m){return [m.id,m.t,m.title,m.kind].join('|')}
 function readReportSet(){
-  const campaign=(window.testServer?(s.cityName||'realm'):(s.pioneer?'pioneer':'classic'))+'-'+s.start
+  const antiga=(window.testServer?(s.cityName||'realm'):(s.pioneer?'pioneer':'classic'))+'-'+s.start,campaign=contaMarca?'reino'+contaMarca:antiga
   if(campaign===seenCampaign)return
   seenCampaign=campaign
-  try{const old=JSON.parse(localStorage['coroasRead_'+campaign]||'[]');seenReports=new Set(Array.isArray(old)?old.filter(x=>typeof x==='string'):[])}catch{seenReports=new Set()}
+  try{const old=JSON.parse(localStorage['coroasRead_'+campaign]||localStorage['coroasRead_'+antiga]||'[]');seenReports=new Set(Array.isArray(old)?old.filter(x=>typeof x==='string'):[])}catch{seenReports=new Set()}
 }
 function markReport(m){
   readReportSet();seenReports.add(reportKey(m))

@@ -1,5 +1,14 @@
 # Progresso do plano mestre
 
+## 0.77.1 · Auditoria do multiplayer · 28/12/2026 · versionCode 83
+
+- **Telas que não funcionavam no reino online:** cidade de reino do jogo, embaixada, pacto e classificações. A tela pedia dados que o servidor não envia; agora recebe só o que pode mostrar.
+- **Tutorial online:** o primeiro acampamento cai com os dez soldados prometidos em qualquer província.
+- **Ordens:** recusa não parece mais queda, ordem aceita não vira "sem resposta" e nada se perde numa reconexão.
+- **Contas no mesmo aparelho** não herdam câmera, relatórios lidos nem avisos uma da outra.
+- **Servidor:** limpeza do banco também no Render Free, limite de mensagens por conexão, tempo parado cerca de 20% mais rápido de calcular.
+- Aplicativo 82 continua aceito. [Achados, testes e limites](TESTES_0.77.1.md)
+
 ## 0.77.0 · Territórios e novo tutorial · 28/12/2026 · versionCode 82
 
 - **Cidade em três territórios:** recinto do castelo (18 lotes, desde o 1), Terraços do Carvalho (mais 11, no 8) e Baixada dos Lagos (mais 27, no 10). São 56 lotes, oito novos no recinto. Tudo o que se libera até o 7 cabe nele.

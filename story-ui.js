@@ -122,7 +122,7 @@ function alvoFocar(destino){
 // Depois da cerimônia o cartão só aparece quando há o que fazer agora. Recolhido, não volta para a mesma lição: ela fica no topo
 // da central de Sir Aldric. Enquanto uma obra ou marcha corre, a tela é do jogador.
 const licaoVisivel=q=>!q||!q.cronica?q:q.estado==='andamento'||q.estado==='fila'||q.chave==='espera'||q.chave==='volta'||localStorage.licaoGuardada===licaoChave(q)?null:q
-const licaoChave=q=>(s.cityName||'')+'|'+q.passo
+const licaoChave=q=>(s.cityName||'')+contaMarca+'|'+q.passo
 function licaoGuardar(q){localStorage.licaoGuardada=licaoChave(q);guiaRemover();storyTick()}
 function licaoMostrar(){localStorage.removeItem('licaoGuardada');closeAll();storyTick();const q=storyLicao(s);if(q&&!guia)alvoFocar(q.alvo)}
 function licaoResumo(){
