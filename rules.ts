@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2026-12-30.5'
+const RULES_VERSION='2026-12-31.1'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -89,6 +89,9 @@ const RULES=deepFreeze({
     // Premissas da estimativa de lotação (ferramentas/reino-medidas.js): casas livres em volta de cada cidade, pontos de coleta e criaturas
     // por cidade e quanto do espaço possível pode virar cidade sem fechar o campo. São estimativas, não limites do jogo.
     cidade:{folga:4,pontos:30,criaturas:8,campo:.5},
+    // Reino online: teto de governadores que o estado aceita (não é promessa de capacidade) e como se escolhe o lugar de quem chega.
+    vagas:600,
+    ingresso:{folga:6,posto:9,bosque:8,vizinhanca:26,vizinhos:3,candidatos:14,tentativas:6000},
   },
   mapa:{
     // Raio em casas a partir da capital e a partir da sede de cada província (vale a faixa mais mansa). As cidades fundadoras ficam na primeira.

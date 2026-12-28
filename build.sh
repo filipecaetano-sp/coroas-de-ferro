@@ -1,6 +1,6 @@
 set -eu
 if [ -f "${TS:-../sdk/package/bin/tsc}" ]; then
-  node "${TS:-../sdk/package/bin/tsc}" --target es2022 --lib es2022,dom --outFile core.js rules.ts academia.ts catalog.ts provincias.ts economy.ts legado.ts plano.ts lotes.ts ruas.ts frontier.ts war.ts alliances.ts capital.ts inventory.ts activities.ts strategy.ts modifiers.ts military.ts combat.ts realm-ai.ts owner.ts admin.ts structures.ts equipment.ts rankings.ts mapa.ts marcha.ts coleta.ts vigor.ts relevo.ts cacadas.ts busca.ts loja-catalogo.ts relocation.ts entities.ts domain.ts agenda.ts recovery.ts perfil.ts loja.ts social.ts story.ts conselheiro.ts jornada.ts commands.ts gateway.ts
+  node "${TS:-../sdk/package/bin/tsc}" --target es2022 --lib es2022,dom --outFile core.js rules.ts academia.ts catalog.ts provincias.ts economy.ts legado.ts plano.ts lotes.ts ruas.ts frontier.ts war.ts alliances.ts capital.ts inventory.ts activities.ts strategy.ts modifiers.ts military.ts combat.ts realm-ai.ts owner.ts admin.ts structures.ts equipment.ts rankings.ts mapa.ts marcha.ts coleta.ts vigor.ts relevo.ts cacadas.ts busca.ts loja-catalogo.ts relocation.ts ingresso.ts entities.ts domain.ts agenda.ts recovery.ts perfil.ts loja.ts social.ts story.ts conselheiro.ts jornada.ts commands.ts gateway.ts
 else
   node compile-core.cjs
 fi

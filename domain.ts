@@ -376,10 +376,10 @@ function credit(s, d, cause) {
   book(s, a, cause)
   a.forEach((v, i) => (s.pending[i] += d[i] - v))
 }
-function guard(p) {
+function guard(p, quem: any = null) {
   let a = tile(p)
   // Menos arqueiros que antes do ajuste da classe: o acampamento mantém a mesma força contra infantaria.
-  return same(p, first) ? [8, 0, 0, 0] : [10 * a.l, 2 * a.l, a.l - 1, 0]
+  return postoFacil(quem, p) ? [8, 0, 0, 0] : [10 * a.l, 2 * a.l, a.l - 1, 0]
 }
 function distance(p, base = home) {
   return Math.hypot(p[0] - base[0], p[1] - base[1])
@@ -449,7 +449,7 @@ function concluir(s, j, w) {
     }
     if(tile(p).k===6){j.original=a.slice();j.loot=zero();j.wounds=zero();j.loss=zero();back(s,j,voltaDe(j));report(s,j,'Distrito imperial · retirada segura');return}
     if(tile(p).k<4&&(j.action==='attack'||j.action==='scout'&&pontoOcupado(w,p))){disputaPonto(w,s,j);return}
-    let special = same(p, first),
+    let special = postoFacil(s, p),
       target = tile(p),
       title = 'Exploração concluída',
       ms = voltaDe(j)
@@ -457,7 +457,7 @@ function concluir(s, j, w) {
     j.wounds = zero()
     j.loss = zero()
     j.original = a.slice()
-    j.guard = target.k === 5 ? fortGuard(w, p) : challengeGuard(p,j.challenge||0)
+    j.guard = target.k === 5 ? fortGuard(w, p) : challengeGuard(p,j.challenge||0,s)
     if (special && s.human && !s.won && j.action === 'attack') delete w.used[String(p)]
     if (
       target.k === 5 &&
@@ -522,7 +522,7 @@ function concluir(s, j, w) {
     if(j.frac===undefined && (j.guard||j.battle||sum(j.loot||zero())) && j.action!=='assist'){recordActivity(s,4,1);if(j.battle?.win||j.venceu)recordActivity(s,5,1);if(j.action==='gather'&&sum(j.loot||zero()))recordActivity(s,7,sum(j.loot))}
     if (j.battle?.win && !j.alvo && itemCount(s,'xp20')<itemLimit) modifyItem(s,'xp20',1)
     challengeReward(s,j)
-    if (same(p, first) && j.battle?.win) s.returned = true
+    if (same(p, primeiroPosto(s)) && j.battle?.win) s.returned = true
     if (!j.alvo) report(s, j, 'Retorno à cidade')
   }
 }
@@ -1189,7 +1189,7 @@ function simulate(s, t, safe=false) {
     if (at === bell) {
       if (!s.cup.done) settleCup(s)
       else {
-        s.cup = season(at)
+        s.cup = season(at, all.length)
         s.v++
       }
     }
@@ -1232,7 +1232,7 @@ function simulate(s, t, safe=false) {
   }
   advance(s, t)
   if (clockCapital(s) >= cycle) {
-    s.cup = season(s.start + Math.floor((t - s.start) / cycle) * cycle)
+    s.cup = season(s.start + Math.floor((t - s.start) / cycle) * cycle, all.length)
     if (clockCapital(s) >= finalBell) s.cup.done = true
   }
   for (let b of bots) {

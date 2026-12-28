@@ -86,7 +86,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Castelos vivos, cerco, incêndio e reparo | `castelo-vida.js`; marcas em `war.ts` (`marcaCerco`, `cercoGrau`), regras em `RULES.cerco` |
 | Brilho de VIP, molduras e poder | `prestigio.js`, `movimento.css` |
 | Abertura de painéis, nuvens, prêmios, desfile | `movimento.js`, `movimento.css` |
-| Perfil social e chat | `social.ts` (regras em `RULES.social`), `chat-ui.js`, `perfil-ui.js`, `social.css`, `lab/social.cjs` |
+| Perfil social e chat | `social.ts` (regras em `RULES.social`), `chat-ui.js`, `perfil-ui.js`, `social.css`, `servidor/social.cjs` |
 | Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` (variáveis do sistema visual no `:root` final), `fontes.css`; confirmação sempre por `perguntar`/`pedirCmd`, nunca `confirm()` |
 | Perfil, heráldica, estilos, privacidade | `perfil.ts` (catálogo e regras), `perfil-ui.js`, `registro-ui.js`, `heraldica.js` (cache de brasões), `ferramentas/arte-identidade.py` → `assets/identidade` |
 | Abertura, tutorial por objetivos, capítulos | `story.ts` (textos e regras; narrador único: Sir Aldric), `intro.js`, `story-ui.js` |

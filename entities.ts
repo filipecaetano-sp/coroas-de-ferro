@@ -59,7 +59,8 @@ function fromEntities(list:Entity[]){
     else Object.assign(g,d)
   }
   // every() pula posições vazias: cada governador é conferido pelo índice.
-  check(governantes.length===13&&Array.from({length:13},(_,i)=>governantes[i]).every(Boolean),'SAVE')
+  const lugares=reino.cup?.totals?.length
+  check(lugaresOk(lugares)&&governantes.length===lugares&&Array.from({length:lugares},(_,i)=>governantes[i]).every(Boolean),'SAVE')
   governantes.forEach((g,i)=>{
     g.jobs=(filas[i]||[]).sort((a,b)=>a.order-b.order).map(x=>x.job)
     if(g.estates)g.estates.lands=(terras[i]||[]).sort((a,b)=>a.order-b.order).map(x=>x.land)

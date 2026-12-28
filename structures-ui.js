@@ -2,7 +2,7 @@
 Object.assign(errors,{NOT_ALLY:'O destino precisa ser da sua aliança.',NEW_ALLY:'Membros novos na aliança só transferem depois de 24 horas.',
   MARKET_LIMIT:'Acima da capacidade da caravana ou do limite de hoje.',NO_RALLY:'Não há reunião de guerra ativa.',RALLY_FULL:'A reunião não comporta mais tropas.',
   TOO_FAR:'Sua tropa não chegaria antes da partida.',INVALID_TARGET:'Alvo inválido para ataque conjunto.',ITEM_LIMIT:'O inventário está cheio para este item.'})
-const cityName=b=>b===s?'Sua cidade':(rivals[s.bots.indexOf(b)]||'Aliado')
+const cityName=b=>b===s?'Sua cidade':(rivals[seatOf(b)]||lordOf(b))
 const materialName=id=>itemsById[id]?.name||id
 const rewardText=r=>Object.entries(r).map(([id,n])=>n+'× '+materialName(id)).join(' · ')
 function structurePanel(t){

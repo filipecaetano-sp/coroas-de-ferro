@@ -1,7 +1,7 @@
 'use strict'
 // A simulação deve preservar o mundo original até COMMIT, inclusive em caso de recusa.
 const assert=require('node:assert/strict'),fs=require('node:fs')
-const p=require('./lab/particoes.cjs')
+const p=require('./servidor/particoes.cjs')
 const core=Function(fs.readFileSync('core.js','utf8')+';return {wakeCup,chefeSino,governors,simulate,newWorld,act,valid,compactHistory,ensureLayout,day}')()
 const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.freeze(x);Object.values(x).forEach(freeze)}return x}
 const m={intervalos:0,mundos:0,privadas:0},clone=structuredClone

@@ -1,0 +1,3 @@
+# Só o necessário para a CLI e a integração com o GitHub reconhecerem a pasta. As migrações ficam em supabase/migrations.
+# Autenticação, provedores e URLs são configurados no painel. Não usar `supabase config push`: ele trocaria o que está lá.
+project_id = "coroas-de-ferro"

@@ -691,13 +691,13 @@ function mission(force = false) {
       (m) =>
         (m.kind === 'build' && m.i === i && [0, 2, 6].includes(q)) ||
         (q === 3 && m.q === 'train0') ||
-        ([4, 5].includes(q) && m.p && same(m.p, first)) ||
+        ([4, 5].includes(q) && m.p && same(m.p, primeiroPosto(s))) ||
         (q === 7 && m.kind === 'heal'),
     )
   if (j) return job(j.id)
   if (q === 4) {
-    overview(first)
-    return target(first)
+    overview(primeiroPosto(s))
+    return target(primeiroPosto(s))
   }
   if (q === 8) return center(s.base)
   if (i >= 0) buildingUI(i)

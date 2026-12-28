@@ -275,7 +275,7 @@ function storyPassoEstado(s:any,p:any):any{
   const treinar=(n:number,chave?:string)=>treino?{estado:'andamento',chave:'treino',alvo:'fila:'+treino.id,fim:treino.end}:storyApoio(s,train(s,0,n).cost)||{estado:chave?'falta':'pronto',alvo:'treinar',...(chave?{chave}:{})}
   if(p.tipo==='treinar')return treinar(Math.max(1,p.minimo-s.trained))
   // marcha
-  const alvo=p.acao==='attack'?first:storyColeta(s),colunas=storyMarchas(s),minha=colunas.find((j:any)=>j.kind!=='back'&&(p.acao!=='attack'||same(j.p,first)))||colunas[0]
+  const posto=primeiroPosto(s),alvo=p.acao==='attack'?posto:storyColeta(s),colunas=storyMarchas(s),minha=colunas.find((j:any)=>j.kind!=='back'&&(p.acao!=='attack'||same(j.p,posto)))||colunas[0]
   if(minha)return {estado:'andamento',chave:minha.kind==='back'?'voltando':minha.kind==='hold'?'coletando':'indo',alvo:'fila:'+minha.id,fim:minha.end}
   const minimo=p.minimo||1
   if(sum(s.army)<minimo)return treinar(minimo-sum(s.army),'semTropa')

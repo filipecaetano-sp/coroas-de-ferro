@@ -5,7 +5,7 @@ const { DatabaseSync } = require('node:sqlite'),
   crypto = require('node:crypto'),
   path = require('node:path')
 const { WebSocketServer } = require('./ws')
-const criarSocial = require('./social.cjs'), criarPagamentos = require('./pagamentos.cjs')
+const criarSocial = require('../servidor/social.cjs'), criarPagamentos = require('./pagamentos.cjs')
 const asset = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8')
 const core = Function(
   asset('../core.js') + ';return {size,wakeCup,chefeSino,cercoGrau,simulate,newWorld,act,governors,power,frontierOrder,migrate,adminOrder,adminOverview,watchFlows,ownerSessionMs,valid,compactHistory,beaconIntel,sum,exitAlliance,ensureLayout,suggestParcel,fichaPessoal,same,newcomer,toEntities,fromEntities,diffEntities,ensureAlliances,syncAlliance,allied,'+
@@ -61,7 +61,7 @@ governors(w).forEach((g, i) => {
 // Todo jogador tem planta de cidade: o cliente mostra a mesma cidade em patamares da versão offline.
 governors(w).forEach((g, i) => { if (i < PLAYERS) { ensureLayout(g); fichaPessoal(g) } })
 const serverNow = (state) => Date.now() + (state.clockOffset || 0)
-const particoes=require('./particoes.cjs')
+const particoes=require('../servidor/particoes.cjs')
 const consultarRegiao=particoes.regiao(core,()=>w)
 const medidas={intervalos:0,privadas:0,mundos:0,repeticoes:0}
 const corpos=new Map(stored.map(r=>[r.id,r.body]))
@@ -93,7 +93,7 @@ const sockets = new WebSocketServer({ noServer: true, maxPayload: 256, perMessag
 // Perfil social e chat: estado próprio, fora do mundo do jogo.
 const social = criarSocial({
   core, arquivo: process.env.SOCIAL_DB || (process.env.REALM_DB || path.join(__dirname, 'test.sqlite')) + '.social.sqlite',
-  mundo: () => w, jogadores: PLAYERS, sockets, nomePadrao: (i) => playerName(i), viewOrder: (i) => viewOrder(i),
+  mundo: () => w, jogadores: PLAYERS, sockets, nomePadrao: (i) => playerName(i), posicao: (eu, i) => viewOrder(eu).indexOf(i), naPosicao: (eu, k) => viewOrder(eu)[k],
 })
 // Pacotes Reais: COROAS_PAGAMENTOS=ensaio liga o fluxo de teste, sem cobrança. Sem a variável, a loja mostra os pacotes e não vende.
 const pagamentos = criarPagamentos({ core, db, modo: process.env.COROAS_PAGAMENTOS || '', mundo: () => w, jogadores: PLAYERS, interno: (fn) => transact(undefined, undefined, false, fn) })

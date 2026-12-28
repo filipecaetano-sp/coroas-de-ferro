@@ -214,29 +214,30 @@ function repairGovernor(w,b,notes,bk:any=null){
 }
 
 // Torneio e corte de um governador: conserta o campo ruim antes de pensar em reiniciar o torneio.
-function repairCup(b,notes){
-  let ok=false;try{ok=validImperial(b)&&cupShape(b.cup)&&b.cup.start<=b.t}catch{}
-  if(ok&&towersShape(b.cup.towers))return
-  const c=b.cup&&typeof b.cup==='object'?b.cup:season(b.t),id=i=>Number.isInteger(i)&&i>=0&&i<13
+function repairCup(b,notes,bot=true){
+  const lugares=bot?REINO_FUNDADOR:b.bots.length+1
+  let ok=false;try{ok=validImperial(b,bot)&&cupShape(b.cup,bot?b.cup.totals.length:lugares)&&b.cup.start<=b.t}catch{}
+  if(ok&&towersShape(b.cup.towers,bot?b.cup.totals.length:lugares))return
+  const c=b.cup&&typeof b.cup==='object'?b.cup:season(b.t,lugares),id=i=>Number.isInteger(i)&&i>=0&&i<lugares
   c.start=Math.min(whole(c.start,b.t),b.t)
   c.entries=Array.isArray(c.entries)?[...new Set(c.entries.filter(id))]:[]
   c.attempts=Array.isArray(c.attempts)?c.attempts.filter(i=>id(i)&&c.entries.includes(i)):[]
-  c.totals=wholeList(c.totals,13)
-  c.lastDispatch=wholeList(c.lastDispatch,13).map(v=>Math.min(v,b.t))
+  c.totals=wholeList(c.totals,lugares)
+  c.lastDispatch=wholeList(c.lastDispatch,lugares).map(v=>Math.min(v,b.t))
   c.events=Array.isArray(c.events)?c.events.filter(e=>e&&imperialEventTypes.includes(e.type)&&id(e.actor)&&(id(e.other)||e.other===-1)&&count(e.t)&&e.t>=c.start&&e.t<=b.t&&(e.post===undefined||e.post===1||e.post===2)).slice(-40):[]
   for(const k of ['owner','winner'])if(!(id(c[k])||c[k]===-1))c[k]=-1
   if(!count(c.since))c.since=whole(c.since)
-  if(!towersShape(c.towers))c.towers=towerState().map((t,p)=>({owner:Number.isInteger(c.towers?.[p]?.owner)&&c.towers[p].owner>=-1&&c.towers[p].owner<=12?c.towers[p].owner:-1,since:whole(c.towers?.[p]?.since,c.since)}))
+  if(!towersShape(c.towers,lugares))c.towers=towerState().map((t,p)=>({owner:Number.isInteger(c.towers?.[p]?.owner)&&c.towers[p].owner>=-1&&c.towers[p].owner<lugares?c.towers[p].owner:-1,since:whole(c.towers?.[p]?.since,c.since)}))
   b.cup=c
-  b.imperialHistory=Array.isArray(b.imperialHistory)?b.imperialHistory.filter(h=>h&&count(h.start)&&h.start<=b.t&&(id(h.winner)||h.winner===-1)&&Array.isArray(h.entries)&&new Set(h.entries).size===h.entries.length&&h.entries.every(id)&&isWholeList(h.totals,13))
+  b.imperialHistory=Array.isArray(b.imperialHistory)?b.imperialHistory.filter(h=>h&&count(h.start)&&h.start<=b.t&&(id(h.winner)||h.winner===-1)&&Array.isArray(h.entries)&&new Set(h.entries).size===h.entries.length&&h.entries.every(id)&&isWholeList(h.totals,lugares))
     .filter((h,i,all)=>all.findIndex(x=>x.start===h.start)===i).slice(0,imperialHistoryLimit):[]
-  try{if(!validImperial(b))throw 0}catch{b.cup=season(b.t);b.imperialHistory=[]}
+  try{if(!validImperial(b,bot))throw 0}catch{b.cup=season(b.t,lugares);b.imperialHistory=[]}
   notes.push('torneio')
 }
 // Partidas anteriores às torres não têm o campo.
-const towersShape=t=>t===undefined||Array.isArray(t)&&t.length===2&&[0,1].every(p=>t[p]&&count(t[p].since)&&Number.isInteger(t[p].owner)&&t[p].owner>=-1&&t[p].owner<=12)
-const cupShape=c=>!!c&&count(c.start)&&Array.isArray(c.entries)&&Array.isArray(c.attempts)&&isWholeList(c.totals,13)&&
-  [c.owner,c.winner,...c.entries,...c.attempts].every(i=>Number.isInteger(i)&&i>=-1&&i<=12)
+const towersShape=(t,lugares=REINO_FUNDADOR)=>t===undefined||Array.isArray(t)&&t.length===2&&[0,1].every(p=>t[p]&&count(t[p].since)&&Number.isInteger(t[p].owner)&&t[p].owner>=-1&&t[p].owner<lugares)
+const cupShape=(c,lugares=REINO_FUNDADOR)=>!!c&&count(c.start)&&Array.isArray(c.entries)&&Array.isArray(c.attempts)&&isWholeList(c.totals,lugares)&&
+  [c.owner,c.winner,...c.entries,...c.attempts].every(i=>Number.isInteger(i)&&i>=-1&&i<lugares)
 
 // Devolve uma cópia reparada e válida, ou null quando o reparo não é possível. "backup" é a cópia
 // anterior da partida e só fornece valores para os campos que estiverem ilegíveis.
@@ -283,7 +284,7 @@ function repairSave(original,backup:any=null){
         if(source)try{const x=fix(structuredClone(source),i);if(label)notes.push(label);return x}catch{}
       notes.push('rival '+i+' reiniciado');return fresh(i)
     })
-    repairGovernor(w,w,notes,spare);repairCup(w,notes)
+    repairGovernor(w,w,notes,spare);repairCup(w,notes,false)
     if(w.veins!==undefined){
       if(!w.veins||typeof w.veins!=='object'){delete w.veins;notes.push('jazidas')}
       else for(const [k,n] of Object.entries(w.veins) as any)if(!(count(n?.left)&&count(n.t))){delete w.veins[k];notes.push('jazida')}

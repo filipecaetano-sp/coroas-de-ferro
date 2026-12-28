@@ -73,13 +73,14 @@ function withdrawCapital(w,b){
   report(b,j,'Capital · retirada estratégica')
   cupEvent(w,'withdraw',i)
 }
-function season(start) {
+// `lugares`: quantos governadores o reino tem. A campanha local segue com treze; o reino online cresce com os ingressos.
+function season(start, lugares = REINO_FUNDADOR) {
   return {
     start,
     entries: [] as number[],
     attempts: [] as number[],
-    lastDispatch:Array(13).fill(0),events:[] as any[],
-    totals: Array(13).fill(0),
+    lastDispatch:Array(lugares).fill(0),events:[] as any[],
+    totals: Array(lugares).fill(0),
     since: 0,
     owner: -1,
     towers: towerState(),
@@ -223,7 +224,7 @@ const royalRoles = [
   {name:'Ministro de recursos',bonus:'+10% capacidade de carga'},
   {name:'Ministro da defesa',bonus:'+5% defesa'},
 ]
-function courtState(){return {holders:Array(royalRoles.length).fill(-1),influence:Array(13).fill(0),crownedAt:0}}
+function courtState(lugares=REINO_FUNDADOR){return {holders:Array(royalRoles.length).fill(-1),influence:Array(lugares).fill(0),crownedAt:0}}
 function royalInfluence(b,held=0){return Math.min(Number.MAX_SAFE_INTEGER,power(b)+100*b.region.wins+250*b.estates.lands.length+2*Math.floor(held/1000))}
 function royalTie(w,i){return 1+seatOf(governors(w)[i])}
 function courtRank(w){return w.court.influence.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v||royalTie(w,a.i)-royalTie(w,b.i)).map(x=>x.i)}
@@ -260,9 +261,9 @@ function royalOrder(w,b,role,p,n){
   w.v++
 }
 function validCourt(s,bot){
-  const c=s.court,nat=n=>Number.isSafeInteger(n)&&n>=0
-  if(!c||!Array.isArray(c.holders)||c.holders.length!==royalRoles.length||!c.holders.every(n=>Number.isInteger(n)&&n>=-1&&n<13)
-    ||!Array.isArray(c.influence)||c.influence.length!==13||!c.influence.every(nat)||!nat(c.crownedAt)||c.crownedAt>s.t
+  const c=s.court,nat=n=>Number.isSafeInteger(n)&&n>=0,lugares=bot?c?.influence?.length:governors(s).length
+  if(!c||!Array.isArray(c.holders)||c.holders.length!==royalRoles.length||!lugaresOk(lugares)||!c.holders.every(n=>Number.isInteger(n)&&n>=-1&&n<lugares)
+    ||!Array.isArray(c.influence)||c.influence.length!==lugares||!c.influence.every(nat)||!nat(c.crownedAt)||c.crownedAt>s.t
     ||!Number.isInteger(s.royalRole)||s.royalRole < -1||s.royalRole>=royalRoles.length)return false
   const taken=c.holders.filter(n=>n>=0)
   if(new Set(taken).size!==taken.length||c.holders[0]<0&&taken.length)return false
@@ -271,11 +272,12 @@ function validCourt(s,bot){
   return true
 }
 
-function validImperial(s){
-  const c=s.cup, nat=n=>Number.isSafeInteger(n)&&n>=0, id=n=>Number.isInteger(n)&&n>=0&&n<13
-  if(!Array.isArray(c.lastDispatch)||c.lastDispatch.length!==13||!c.lastDispatch.every(n=>nat(n)&&n<=s.t)
+function validImperial(s,bot=false){
+  const c=s.cup, nat=n=>Number.isSafeInteger(n)&&n>=0,lugares=bot?c?.totals?.length:governors(s).length, id=n=>Number.isInteger(n)&&n>=0&&n<lugares
+  if(!lugaresOk(lugares))return false
+  if(!Array.isArray(c.lastDispatch)||c.lastDispatch.length!==lugares||!c.lastDispatch.every(n=>nat(n)&&n<=s.t)
     ||!Array.isArray(c.events)||c.events.length>40||!c.events.every(e=>e&&imperialEventTypes.includes(e.type)&&id(e.actor)&&(id(e.other)||e.other===-1)&&nat(e.t)&&e.t>=c.start&&e.t<=s.t&&(e.post===undefined||e.post===1||e.post===2))
     ||!Array.isArray(s.imperialHistory)||s.imperialHistory.length>imperialHistoryLimit)return false
   if(new Set(c.entries).size!==c.entries.length||!c.entries.every(id)||!c.attempts.every(i=>id(i)&&c.entries.includes(i))||c.entries.some(i=>cupAttempts(c,i)>capitalAttempts))return false
-  return new Set(s.imperialHistory.map(h=>h.start)).size===s.imperialHistory.length&&s.imperialHistory.every(h=>h&&nat(h.start)&&h.start<=s.t&&(id(h.winner)||h.winner===-1)&&Array.isArray(h.entries)&&new Set(h.entries).size===h.entries.length&&h.entries.every(id)&&Array.isArray(h.totals)&&h.totals.length===13&&h.totals.every(nat))
+  return new Set(s.imperialHistory.map(h=>h.start)).size===s.imperialHistory.length&&s.imperialHistory.every(h=>h&&nat(h.start)&&h.start<=s.t&&(id(h.winner)||h.winner===-1)&&Array.isArray(h.entries)&&new Set(h.entries).size===h.entries.length&&h.entries.every(id)&&Array.isArray(h.totals)&&h.totals.length===lugares&&h.totals.every(nat))
 }

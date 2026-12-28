@@ -1,4 +1,4 @@
-const RULES_VERSION = '2026-12-30.5';
+const RULES_VERSION = '2026-12-31.1';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -271,6 +271,16 @@ const RULES = deepFreeze({
             pontos: 30,
             criaturas: 8,
             campo: .5
+        },
+        vagas: 600,
+        ingresso: {
+            folga: 6,
+            posto: 9,
+            bosque: 8,
+            vizinhanca: 26,
+            vizinhos: 3,
+            candidatos: 14,
+            tentativas: 6000
         }
     },
     mapa: {
@@ -10095,14 +10105,14 @@ function withdrawCapital(w, b) {
     report(b, j, 'Capital · retirada estratégica');
     cupEvent(w, 'withdraw', i);
 }
-function season(start) {
+function season(start, lugares = REINO_FUNDADOR) {
     return {
         start,
         entries: [],
         attempts: [],
-        lastDispatch: Array(13).fill(0),
+        lastDispatch: Array(lugares).fill(0),
         events: [],
-        totals: Array(13).fill(0),
+        totals: Array(lugares).fill(0),
         since: 0,
         owner: -1,
         towers: towerState(),
@@ -10365,10 +10375,10 @@ const royalRoles = [
         bonus: '+5% defesa'
     }
 ];
-function courtState() {
+function courtState(lugares = REINO_FUNDADOR) {
     return {
         holders: Array(royalRoles.length).fill(-1),
-        influence: Array(13).fill(0),
+        influence: Array(lugares).fill(0),
         crownedAt: 0
     };
 }
@@ -10452,19 +10462,20 @@ function royalOrder(w, b, role, p, n) {
     w.v++;
 }
 function validCourt(s, bot) {
-    const c = s.court, nat = (n)=>Number.isSafeInteger(n) && n >= 0;
-    if (!c || !Array.isArray(c.holders) || c.holders.length !== royalRoles.length || !c.holders.every((n)=>Number.isInteger(n) && n >= -1 && n < 13) || !Array.isArray(c.influence) || c.influence.length !== 13 || !c.influence.every(nat) || !nat(c.crownedAt) || c.crownedAt > s.t || !Number.isInteger(s.royalRole) || s.royalRole < -1 || s.royalRole >= royalRoles.length) return false;
+    const c = s.court, nat = (n)=>Number.isSafeInteger(n) && n >= 0, lugares = bot ? c?.influence?.length : governors(s).length;
+    if (!c || !Array.isArray(c.holders) || c.holders.length !== royalRoles.length || !lugaresOk(lugares) || !c.holders.every((n)=>Number.isInteger(n) && n >= -1 && n < lugares) || !Array.isArray(c.influence) || c.influence.length !== lugares || !c.influence.every(nat) || !nat(c.crownedAt) || c.crownedAt > s.t || !Number.isInteger(s.royalRole) || s.royalRole < -1 || s.royalRole >= royalRoles.length) return false;
     const taken = c.holders.filter((n)=>n >= 0);
     if (new Set(taken).size !== taken.length || c.holders[0] < 0 && taken.length) return false;
     if (!bot && !governors(s).every((b, i)=>b.royalRole === c.holders.indexOf(i))) return false;
     if (!bot && c.holders[0] >= 0 && !c.holders.slice(1).every((i)=>i < 0 || courtCandidates(s).includes(i))) return false;
     return true;
 }
-function validImperial(s) {
-    const c = s.cup, nat = (n)=>Number.isSafeInteger(n) && n >= 0, id = (n)=>Number.isInteger(n) && n >= 0 && n < 13;
-    if (!Array.isArray(c.lastDispatch) || c.lastDispatch.length !== 13 || !c.lastDispatch.every((n)=>nat(n) && n <= s.t) || !Array.isArray(c.events) || c.events.length > 40 || !c.events.every((e)=>e && imperialEventTypes.includes(e.type) && id(e.actor) && (id(e.other) || e.other === -1) && nat(e.t) && e.t >= c.start && e.t <= s.t && (e.post === undefined || e.post === 1 || e.post === 2)) || !Array.isArray(s.imperialHistory) || s.imperialHistory.length > imperialHistoryLimit) return false;
+function validImperial(s, bot = false) {
+    const c = s.cup, nat = (n)=>Number.isSafeInteger(n) && n >= 0, lugares = bot ? c?.totals?.length : governors(s).length, id = (n)=>Number.isInteger(n) && n >= 0 && n < lugares;
+    if (!lugaresOk(lugares)) return false;
+    if (!Array.isArray(c.lastDispatch) || c.lastDispatch.length !== lugares || !c.lastDispatch.every((n)=>nat(n) && n <= s.t) || !Array.isArray(c.events) || c.events.length > 40 || !c.events.every((e)=>e && imperialEventTypes.includes(e.type) && id(e.actor) && (id(e.other) || e.other === -1) && nat(e.t) && e.t >= c.start && e.t <= s.t && (e.post === undefined || e.post === 1 || e.post === 2)) || !Array.isArray(s.imperialHistory) || s.imperialHistory.length > imperialHistoryLimit) return false;
     if (new Set(c.entries).size !== c.entries.length || !c.entries.every(id) || !c.attempts.every((i)=>id(i) && c.entries.includes(i)) || c.entries.some((i)=>cupAttempts(c, i) > capitalAttempts)) return false;
-    return new Set(s.imperialHistory.map((h)=>h.start)).size === s.imperialHistory.length && s.imperialHistory.every((h)=>h && nat(h.start) && h.start <= s.t && (id(h.winner) || h.winner === -1) && Array.isArray(h.entries) && new Set(h.entries).size === h.entries.length && h.entries.every(id) && Array.isArray(h.totals) && h.totals.length === 13 && h.totals.every(nat));
+    return new Set(s.imperialHistory.map((h)=>h.start)).size === s.imperialHistory.length && s.imperialHistory.every((h)=>h && nat(h.start) && h.start <= s.t && (id(h.winner) || h.winner === -1) && Array.isArray(h.entries) && new Set(h.entries).size === h.entries.length && h.entries.every(id) && Array.isArray(h.totals) && h.totals.length === lugares && h.totals.every(nat));
 }
 const itemCatalog = [
     {
@@ -12191,9 +12202,9 @@ function challengeMax(s, p) {
 function challengeValid(s, p, n) {
     return Number.isInteger(n) && (n === 0 || n >= 5 && n <= challengeMax(s, p));
 }
-function challengeGuard(p, n) {
+function challengeGuard(p, n, quem = null) {
     const regiao = regionInfo(p).guarda;
-    if (!n) return guard(p).map((v)=>Math.round(v * regiao));
+    if (!n) return guard(p, quem).map((v)=>Math.round(v * regiao));
     const lvl = tile(p).l, scale = 1 + (lvl - 1) * .045;
     return [
         12,
@@ -13245,7 +13256,7 @@ const DEV_TOOLS = {
 };
 const auditLimit = 150;
 function validAudit(s) {
-    return Array.isArray(s.audit) && s.audit.length <= auditLimit && s.audit.every((x)=>x && Number.isSafeInteger(x.t) && Number.isSafeInteger(x.target) && x.target >= 0 && x.target < 13 && typeof x.action === 'string' && x.action.length < 30 && typeof x.detail === 'string' && x.detail.length <= 200);
+    return Array.isArray(s.audit) && s.audit.length <= auditLimit && s.audit.every((x)=>x && Number.isSafeInteger(x.t) && Number.isSafeInteger(x.target) && x.target >= 0 && x.target < RULES.reino.vagas && typeof x.action === 'string' && x.action.length < 30 && typeof x.detail === 'string' && x.detail.length <= 200);
 }
 function adminOrder(w, payload) {
     check(DEV_TOOLS.habilitado, 'FORBIDDEN');
@@ -16302,11 +16313,11 @@ function validCaca(s) {
     ].every(nat) && rec(w.especies) && marcas(w.pagos, 4) && marcas(w.invasao, 3) && !!w.loja && Object.entries(w.loja).every(([k, n])=>CACA.loja.some((x)=>x.id === k && nat(n) && n <= x.semana));
 }
 function validCacadas(w) {
-    const c = w.cacadas, nat = (n)=>Number.isSafeInteger(n) && n >= 0, mapa = (o)=>!!o && typeof o === 'object' && Object.entries(o).every(([k, n])=>+k >= 0 && +k < 13 && nat(n));
+    const c = w.cacadas, nat = (n)=>Number.isSafeInteger(n) && n >= 0, mapa = (o)=>!!o && typeof o === 'object' && Object.entries(o).every(([k, n])=>+k >= 0 && +k < RULES.reino.vagas && nat(n));
     if (c === undefined) return true;
     if (!c || typeof c !== 'object') return false;
     if (c.vagas !== undefined && !(c.vagas && Object.entries(c.vagas).every(([k, r])=>/^\d+\.\d+\.[0-3]$/.test(k) && r && nat(r.e) && nat(r.g) && nat(r.ate) && (r.v === undefined || isWholeList(r.v, 4))))) return false;
-    if (c.retratos !== undefined && !(Array.isArray(c.retratos) && c.retratos.length <= Math.ceil(CACA.cicloMs / LOCAL.retratoMs) + 3 && c.retratos.every((r, i)=>r && nat(r.t) && (!i || r.t > c.retratos[i - 1].t) && Array.isArray(r.l) && r.l.length <= 60 && r.l.every((x)=>isWholeList(x, 6) && x[2] >= 1 && x[2] <= LOCAL.patamarMaximo)))) return false;
+    if (c.retratos !== undefined && !(Array.isArray(c.retratos) && c.retratos.length <= Math.ceil(CACA.cicloMs / LOCAL.retratoMs) + 3 && c.retratos.every((r, i)=>r && nat(r.t) && (!i || r.t > c.retratos[i - 1].t) && Array.isArray(r.l) && r.l.length <= RULES.reino.vagas && r.l.every((x)=>isWholeList(x, 6) && x[2] >= 1 && x[2] <= LOCAL.patamarMaximo)))) return false;
     if (c.marca !== undefined && !(c.marca && Object.entries(c.marca).every(([k, n])=>CACA_CHEFES.includes(k) && Number.isSafeInteger(n) && n >= -1))) return false;
     return (c.chefes === undefined || Array.isArray(c.chefes) && new Set(c.chefes.map((x)=>x?.id)).size === c.chefes.length && c.chefes.every((x)=>x && CACA_CHEFES.includes(x.e) && nat(x.n) && x.n >= 1 && x.n <= MAX_LEVEL && point(x.p) && (x.prov === undefined || nat(x.prov) && x.prov > 0 && x.prov < PROVINCIAS.length) && nat(x.nasce) && nat(x.vai) && nat(x.total) && nat(x.vida) && x.vida <= x.total && mapa(x.dano) && mapa(x.golpes) && sum(Object.values(x.dano)) === x.total - x.vida)) && (c.historico === undefined || Array.isArray(c.historico) && c.historico.length <= CACA.chefe.historico && c.historico.every((x)=>x && cacaEspecie(x.e) && nat(x.t) && nat(x.total) && mapa(x.dano)));
 }
@@ -18206,8 +18217,8 @@ const seatOf = (b)=>Number.isInteger(b.seat) ? b.seat : seats.findIndex((x)=>sam
 function lordOf(b) {
     const i = seatOf(b);
     if (i < 0) return 'Valedouro';
-    if (b.human) return i === 0 ? 'Altamar' : 'Jogador ' + (i + 2);
-    return rivals[i] + ' · IA';
+    if (b.human) return i === 0 ? 'Altamar' : i >= rivals.length && (b.perfil?.nome || b.publico?.nome) || 'Jogador ' + (i + 2);
+    return rivals[i] ? rivals[i] + ' · IA' : 'Cidade abandonada';
 }
 function landForCity(p) {
     if (!inRealm(p) || capitalDistrict(p) || same(p, first) || same(p, starterWood)) return false;
@@ -18334,6 +18345,161 @@ function validPositions(w) {
         vistos.add(k);
         return true;
     });
+}
+const REINO_FUNDADOR = 13;
+const lugaresOk = (n)=>Number.isInteger(n) && n >= REINO_FUNDADOR && n <= RULES.reino.vagas;
+const primeiroPosto = (s)=>s?.posto || first;
+const postoFacil = (s, p)=>s?.posto ? same(p, s.posto) && !s.won : same(p, first);
+const validPosto = (s)=>s.posto === undefined || Array.isArray(s.posto) && s.posto.length === 2 && inRealm(s.posto) && tile(s.posto).k === 4;
+function pertoDe(p, raio, serve) {
+    let melhor = null, d = Infinity;
+    for(let dx = -raio; dx <= raio; dx++)for(let dy = -raio; dy <= raio; dy++){
+        const n = Math.hypot(dx, dy);
+        if (!n || n > raio || n >= d) continue;
+        const q = [
+            p[0] + dx,
+            p[1] + dy
+        ];
+        if (inRealm(q) && serve(tile(q), q)) {
+            melhor = q;
+            d = n;
+        }
+    }
+    return melhor;
+}
+function lugarNovo(w, b) {
+    const r = RULES.reino.ingresso, todos = governors(w).filter((g)=>g !== b), n = todos.length, gente = PROVINCIAS.map(()=>0);
+    for (const g of todos)if (g.human) gente[provinciaDe(g.base)]++;
+    let melhor = null, nota = Infinity, achados = 0;
+    for(let k = 0; k < r.tentativas && achados < r.candidatos; k++){
+        const p = [
+            hash(k, n, seed + 1709) % size,
+            hash(n, k, seed + 2903) % size
+        ];
+        if (regionInfo(p).material > 2 || !provinciaDe(p) || cityBlock(w, b, p, 'aleatorio')) continue;
+        if (todos.some((g)=>cityGap(g.base, p) < r.folga)) continue;
+        const posto = pertoDe(p, r.posto, (t, q)=>t.k === 4 && t.l === 1 && !(w.used[String(q)] > w.t));
+        if (!posto || !pertoDe(p, r.bosque, (t)=>t.k === 0)) continue;
+        achados++;
+        const viz = todos.filter((g)=>cityGap(g.base, p) <= r.vizinhanca).length;
+        const v = Math.abs(viz - r.vizinhos) + gente[provinciaDe(p)] * .5;
+        if (v < nota) {
+            nota = v;
+            melhor = {
+                p,
+                posto
+            };
+        }
+    }
+    return melhor;
+}
+function ingressa(w) {
+    const i = w.bots.length + 1;
+    check(lugaresOk(i + 1), 'REINO_CHEIO');
+    const b = initial(w.t);
+    b.seat = i - 1;
+    b.human = true;
+    b.pioneer = true;
+    b.next = Number.MAX_SAFE_INTEGER;
+    b.levels = names.map((_, k)=>+[
+            0,
+            13
+        ].includes(k));
+    b.army = zero();
+    b.r = [
+        200,
+        0,
+        0,
+        0
+    ];
+    b.boost = 0;
+    b.inventory = {
+        supplies: 1,
+        tpStart: 1
+    };
+    b.region.shield = w.t + day * 3;
+    b.region.clan = -1;
+    b.used = {};
+    const lugar = lugarNovo(w, b);
+    check(lugar, 'REINO_CHEIO');
+    b.base = lugar.p;
+    b.posto = lugar.posto;
+    b.story = storyNew();
+    b.perfil = perfilNew();
+    vipIniciar(b);
+    ensureLayout(b);
+    fichaPessoal(b);
+    w.bots.push(b);
+    for (const l of [
+        w.cup.totals,
+        w.cup.lastDispatch,
+        w.court.influence,
+        ...w.imperialHistory.map((h)=>h.totals)
+    ])l.push(0);
+    return i;
+}
+function desocupa(w, i) {
+    const b = governors(w)[i];
+    check(i >= REINO_FUNDADOR && b?.human, 'INVALID');
+    for (const j of b.jobs.slice()){
+        if (!b.jobs.includes(j)) continue;
+        if (j.kind === 'hold' && j.rallyHost) {
+            cancelRally(w, b);
+            continue;
+        }
+        b.jobs.splice(b.jobs.indexOf(j), 1);
+        if (j.rally && j.kind === 'out') releaseRally(w, b, j.rally);
+        if (j.partner) restorePartner(w, j);
+    }
+    b.jobs = [];
+    tally(w);
+    for (const post of [
+        0,
+        1,
+        2
+    ])if (postOwner(w.cup, post) === i) setPostOwner(w, post, garrisonJobs(w, post)[0]?.i ?? -1);
+    const h = w.court.holders, cargo = h.indexOf(i);
+    if (cargo === 0) h.fill(-1);
+    else if (cargo > 0) h[cargo] = -1;
+    syncCourt(w);
+    for (const g of governors(w))for (const j of g.jobs.slice())if (g !== b && j.kind === 'hold' && j.action === 'assist' && same(j.p, b.base)) {
+        g.jobs.splice(g.jobs.indexOf(j), 1);
+        back(g, j, j.duration);
+        g.v++;
+    }
+    if (b.region.clan >= 0) exitAlliance(w, i, 'deixou o reino');
+    for (const a of Object.values(w.alliances?.list || {})){
+        a.requests = a.requests.filter((k)=>k !== i);
+        a.invites = a.invites.filter((k)=>k !== i);
+    }
+    for (const k of [
+        'story',
+        'perfil',
+        'vip',
+        'post',
+        'carteira',
+        'avisoEscudo',
+        'cityName',
+        'posto',
+        'spy',
+        'grudge',
+        'goals'
+    ])delete b[k];
+    b.human = false;
+    b.next = Number.MAX_SAFE_INTEGER;
+    b.army = zero();
+    b.hurt = zero();
+    b.r = zero();
+    b.pending = zero();
+    b.stock = zero();
+    b.held = names.map(()=>0);
+    b.mail = [];
+    b.ledger = [];
+    b.fav = [];
+    b.inventory = {};
+    b.estates = estates();
+    b.region.shield = Number.MAX_SAFE_INTEGER;
+    b.v++;
 }
 const ENTITY_SCHEMA = 1;
 const ENTITY_FIELDS = {
@@ -18475,8 +18641,9 @@ function fromEntities(list) {
         };
         else Object.assign(g, d);
     }
-    check(governantes.length === 13 && Array.from({
-        length: 13
+    const lugares = reino.cup?.totals?.length;
+    check(lugaresOk(lugares) && governantes.length === lugares && Array.from({
+        length: lugares
     }, (_, i)=>governantes[i]).every(Boolean), 'SAVE');
     governantes.forEach((g, i)=>{
         g.jobs = (filas[i] || []).sort((a, b)=>a.order - b.order).map((x)=>x.job);
@@ -19319,9 +19486,9 @@ function credit(s, d, cause) {
     book(s, a, cause);
     a.forEach((v, i)=>s.pending[i] += d[i] - v);
 }
-function guard(p) {
+function guard(p, quem = null) {
     let a = tile(p);
-    return same(p, first) ? [
+    return postoFacil(quem, p) ? [
         8,
         0,
         0,
@@ -19456,12 +19623,12 @@ function concluir(s, j, w) {
             disputaPonto(w, s, j);
             return;
         }
-        let special = same(p, first), target = tile(p), title = 'Exploração concluída', ms = voltaDe(j);
+        let special = postoFacil(s, p), target = tile(p), title = 'Exploração concluída', ms = voltaDe(j);
         j.loot = zero();
         j.wounds = zero();
         j.loss = zero();
         j.original = a.slice();
-        j.guard = target.k === 5 ? fortGuard(w, p) : challengeGuard(p, j.challenge || 0);
+        j.guard = target.k === 5 ? fortGuard(w, p) : challengeGuard(p, j.challenge || 0, s);
         if (special && s.human && !s.won && j.action === 'attack') delete w.used[String(p)];
         if (target.k === 5 && j.action !== 'scout' && (protectedFort(w, s, p) || j.previous !== undefined && j.previous !== String(owner(w, p)?.base || ''))) title = 'Bandeira alterada · retirada';
         else if (target.k < 4 && j.action === 'gather' && pontoOcupado(w, p)) title = 'Ponto ocupado · retorno';
@@ -19534,7 +19701,7 @@ function concluir(s, j, w) {
         }
         if (j.battle?.win && !j.alvo && itemCount(s, 'xp20') < itemLimit) modifyItem(s, 'xp20', 1);
         challengeReward(s, j);
-        if (same(p, first) && j.battle?.win) s.returned = true;
+        if (same(p, primeiroPosto(s)) && j.battle?.win) s.returned = true;
         if (!j.alvo) report(s, j, 'Retorno à cidade');
     }
 }
@@ -20565,7 +20732,7 @@ function simulate(s, t, safe = false) {
         if (at === bell) {
             if (!s.cup.done) settleCup(s);
             else {
-                s.cup = season(at);
+                s.cup = season(at, all.length);
                 s.v++;
             }
         }
@@ -20616,7 +20783,7 @@ function simulate(s, t, safe = false) {
     }
     advance(s, t);
     if (clockCapital(s) >= cycle) {
-        s.cup = season(s.start + Math.floor((t - s.start) / cycle) * cycle);
+        s.cup = season(s.start + Math.floor((t - s.start) / cycle) * cycle, all.length);
         if (clockCapital(s) >= finalBell) s.cup.done = true;
     }
     for (let b of bots){
@@ -21349,50 +21516,51 @@ function repairGovernor(w, b, notes, bk = null) {
     }
     b.estates = e;
 }
-function repairCup(b, notes) {
+function repairCup(b, notes, bot = true) {
+    const lugares = bot ? REINO_FUNDADOR : b.bots.length + 1;
     let ok = false;
     try {
-        ok = validImperial(b) && cupShape(b.cup) && b.cup.start <= b.t;
+        ok = validImperial(b, bot) && cupShape(b.cup, bot ? b.cup.totals.length : lugares) && b.cup.start <= b.t;
     } catch  {}
-    if (ok && towersShape(b.cup.towers)) return;
-    const c = b.cup && typeof b.cup === 'object' ? b.cup : season(b.t), id = (i)=>Number.isInteger(i) && i >= 0 && i < 13;
+    if (ok && towersShape(b.cup.towers, bot ? b.cup.totals.length : lugares)) return;
+    const c = b.cup && typeof b.cup === 'object' ? b.cup : season(b.t, lugares), id = (i)=>Number.isInteger(i) && i >= 0 && i < lugares;
     c.start = Math.min(whole(c.start, b.t), b.t);
     c.entries = Array.isArray(c.entries) ? [
         ...new Set(c.entries.filter(id))
     ] : [];
     c.attempts = Array.isArray(c.attempts) ? c.attempts.filter((i)=>id(i) && c.entries.includes(i)) : [];
-    c.totals = wholeList(c.totals, 13);
-    c.lastDispatch = wholeList(c.lastDispatch, 13).map((v)=>Math.min(v, b.t));
+    c.totals = wholeList(c.totals, lugares);
+    c.lastDispatch = wholeList(c.lastDispatch, lugares).map((v)=>Math.min(v, b.t));
     c.events = Array.isArray(c.events) ? c.events.filter((e)=>e && imperialEventTypes.includes(e.type) && id(e.actor) && (id(e.other) || e.other === -1) && count(e.t) && e.t >= c.start && e.t <= b.t && (e.post === undefined || e.post === 1 || e.post === 2)).slice(-40) : [];
     for (const k of [
         'owner',
         'winner'
     ])if (!(id(c[k]) || c[k] === -1)) c[k] = -1;
     if (!count(c.since)) c.since = whole(c.since);
-    if (!towersShape(c.towers)) c.towers = towerState().map((t, p)=>({
-            owner: Number.isInteger(c.towers?.[p]?.owner) && c.towers[p].owner >= -1 && c.towers[p].owner <= 12 ? c.towers[p].owner : -1,
+    if (!towersShape(c.towers, lugares)) c.towers = towerState().map((t, p)=>({
+            owner: Number.isInteger(c.towers?.[p]?.owner) && c.towers[p].owner >= -1 && c.towers[p].owner < lugares ? c.towers[p].owner : -1,
             since: whole(c.towers?.[p]?.since, c.since)
         }));
     b.cup = c;
-    b.imperialHistory = Array.isArray(b.imperialHistory) ? b.imperialHistory.filter((h)=>h && count(h.start) && h.start <= b.t && (id(h.winner) || h.winner === -1) && Array.isArray(h.entries) && new Set(h.entries).size === h.entries.length && h.entries.every(id) && isWholeList(h.totals, 13)).filter((h, i, all)=>all.findIndex((x)=>x.start === h.start) === i).slice(0, imperialHistoryLimit) : [];
+    b.imperialHistory = Array.isArray(b.imperialHistory) ? b.imperialHistory.filter((h)=>h && count(h.start) && h.start <= b.t && (id(h.winner) || h.winner === -1) && Array.isArray(h.entries) && new Set(h.entries).size === h.entries.length && h.entries.every(id) && isWholeList(h.totals, lugares)).filter((h, i, all)=>all.findIndex((x)=>x.start === h.start) === i).slice(0, imperialHistoryLimit) : [];
     try {
-        if (!validImperial(b)) throw 0;
+        if (!validImperial(b, bot)) throw 0;
     } catch  {
-        b.cup = season(b.t);
+        b.cup = season(b.t, lugares);
         b.imperialHistory = [];
     }
     notes.push('torneio');
 }
-const towersShape = (t)=>t === undefined || Array.isArray(t) && t.length === 2 && [
+const towersShape = (t, lugares = REINO_FUNDADOR)=>t === undefined || Array.isArray(t) && t.length === 2 && [
         0,
         1
-    ].every((p)=>t[p] && count(t[p].since) && Number.isInteger(t[p].owner) && t[p].owner >= -1 && t[p].owner <= 12);
-const cupShape = (c)=>!!c && count(c.start) && Array.isArray(c.entries) && Array.isArray(c.attempts) && isWholeList(c.totals, 13) && [
+    ].every((p)=>t[p] && count(t[p].since) && Number.isInteger(t[p].owner) && t[p].owner >= -1 && t[p].owner < lugares);
+const cupShape = (c, lugares = REINO_FUNDADOR)=>!!c && count(c.start) && Array.isArray(c.entries) && Array.isArray(c.attempts) && isWholeList(c.totals, lugares) && [
         c.owner,
         c.winner,
         ...c.entries,
         ...c.attempts
-    ].every((i)=>Number.isInteger(i) && i >= -1 && i <= 12);
+    ].every((i)=>Number.isInteger(i) && i >= -1 && i < lugares);
 function repairSave(original, backup = null) {
     try {
         const w = structuredClone(original), notes = [];
@@ -21512,7 +21680,7 @@ function repairSave(original, backup = null) {
             return fresh(i);
         });
         repairGovernor(w, w, notes, spare);
-        repairCup(w, notes);
+        repairCup(w, notes, false);
         if (w.veins !== undefined) {
             if (!w.veins || typeof w.veins !== 'object') {
                 delete w.veins;
@@ -25362,7 +25530,7 @@ function storyPassoEstado(s, p) {
             } : {}
         };
     if (p.tipo === 'treinar') return treinar(Math.max(1, p.minimo - s.trained));
-    const alvo = p.acao === 'attack' ? first : storyColeta(s), colunas = storyMarchas(s), minha = colunas.find((j)=>j.kind !== 'back' && (p.acao !== 'attack' || same(j.p, first))) || colunas[0];
+    const posto = primeiroPosto(s), alvo = p.acao === 'attack' ? posto : storyColeta(s), colunas = storyMarchas(s), minha = colunas.find((j)=>j.kind !== 'back' && (p.acao !== 'attack' || same(j.p, posto))) || colunas[0];
     if (minha) return {
         estado: 'andamento',
         chave: minha.kind === 'back' ? 'voltando' : minha.kind === 'hold' ? 'coletando' : 'indo',
@@ -26827,7 +26995,7 @@ function jornadaDestino(s, q) {
         acao: s.levels[2] ? 'Treinar' : 'Construir'
     };
     if (q === 9) return {
-        ir: 'marcha:' + first.join(','),
+        ir: 'marcha:' + primeiroPosto(s).join(','),
         acao: 'Ir'
     };
     if (q === 10) return {
@@ -27034,7 +27202,7 @@ function jornadaView(s) {
         id: 'acampamento',
         titulo: 'Vença o acampamento próximo',
         detalhe: 'Guarda de 8 soldados, perto da estrada',
-        ir: 'marcha:' + first.join(','),
+        ir: 'marcha:' + primeiroPosto(s).join(','),
         acao: 'Ir'
     });
     if (s.region.clan < 0 && s.levels[0] >= 2) add('aliancas', {
@@ -27508,10 +27676,10 @@ function valid(s, bot = false) {
     if (s.carteira !== undefined && (rival || !validCarteira(s.carteira))) return false;
     if (s.post !== undefined && (rival || !validPost(s.post))) return false;
     if (s.avisoEscudo !== undefined && !Number.isSafeInteger(s.avisoEscudo)) return false;
-    if (!validaLegado(s) || !Array.isArray(s.jobs) || !validVigor(s) || !validCaca(s) || !bot && !validCacadas(s)) return false;
+    if (!validPosto(s) || !validaLegado(s) || !Array.isArray(s.jobs) || !validVigor(s) || !validCaca(s) || !bot && !validCacadas(s)) return false;
     try {
         const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
-        if (!s || !Array.isArray(s.bots) || s.bots.length !== (bot ? 0 : 12) || !s.bots.every((b)=>valid(b, true) && b.next > s.t)) return false;
+        if (!s || !Array.isArray(s.bots) || (bot ? s.bots.length !== 0 : !lugaresOk(s.bots.length + 1)) || !s.bots.every((b)=>valid(b, true) && b.next > s.t)) return false;
         if (![
             s.t,
             s.start,
@@ -27526,19 +27694,20 @@ function valid(s, bot = false) {
         if (!Array.isArray(s.base) || s.base.length !== 2 || !s.base.every((n)=>nat(n) && n < size)) return false;
         if (!bot && !validPositions(s)) return false;
         let cup = s.cup;
-        if (!cup || !nat(cup.start) || cup.start > s.t || !Array.isArray(cup.entries) || !Array.isArray(cup.attempts) || !Array.isArray(cup.totals) || cup.totals.length !== 13 || !cup.totals.every(nat) || ![
+        const lugares = bot ? cup?.totals?.length : s.bots.length + 1;
+        if (!cup || !nat(cup.start) || cup.start > s.t || !Array.isArray(cup.entries) || !Array.isArray(cup.attempts) || !Array.isArray(cup.totals) || !lugaresOk(lugares) || cup.totals.length !== lugares || !cup.totals.every(nat) || ![
             cup.owner,
             cup.winner,
             ...cup.entries,
             ...cup.attempts
-        ].every((i)=>Number.isInteger(i) && i >= -1 && i <= 12)) return false;
-        if (!validImperial(s)) return false;
+        ].every((i)=>Number.isInteger(i) && i >= -1 && i < lugares)) return false;
+        if (!validImperial(s, bot)) return false;
         if (!bot) {
             let ids = governors(s).flatMap((b)=>b.estates.lands.map((d)=>String(d.p)));
             if (new Set(ids).size !== ids.length) return false;
         }
         if (!bot && s.bots.some((b)=>b.t > s.t)) return false;
-        if (!bot && cup.towers !== undefined && !(Array.isArray(cup.towers) && cup.towers.length === 2 && cup.towers.every((t, p)=>nat(t.since) && Number.isInteger(t.owner) && t.owner >= -1 && t.owner <= 12 && (t.owner < 0 || governors(s)[t.owner].jobs.some((j)=>j.action === 'capital' && j.kind === 'hold' && j.post === p + 1))))) return false;
+        if (!bot && cup.towers !== undefined && !(Array.isArray(cup.towers) && cup.towers.length === 2 && cup.towers.every((t, p)=>nat(t.since) && Number.isInteger(t.owner) && t.owner >= -1 && t.owner < lugares && (t.owner < 0 || governors(s)[t.owner].jobs.some((j)=>j.action === 'capital' && j.kind === 'hold' && j.post === p + 1))))) return false;
         if (!bot && cup.owner >= 0 && !governors(s)[cup.owner].jobs.some((j)=>j.action === 'capital' && j.kind === 'hold' && !j.post)) return false;
         if (!s.region || !mutiraoValido(s.region.mutirao, s.t) || !(s.region.clan === -1 || Number.isSafeInteger(s.region.clan) && s.region.clan >= 0) || !Object.keys(district(0)).every((k)=>[
                 'xp',

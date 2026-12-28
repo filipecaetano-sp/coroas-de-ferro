@@ -10,7 +10,7 @@ const obraRotulo=(s:any,i:number)=>s.levels[i]?'Melhorar':'Construir'
 function jornadaDestino(s:any,q:number){
   if(q===1)return {ir:s.levels[1]?'recolher:0':'lote:1',acao:s.levels[1]?'Recolher':'Construir'}
   if(q===7)return {ir:s.levels[2]?'treinar':'lote:2',acao:s.levels[2]?'Treinar':'Construir'}
-  if(q===9)return {ir:'marcha:'+first.join(','),acao:'Ir'}
+  if(q===9)return {ir:'marcha:'+primeiroPosto(s).join(','),acao:'Ir'}
   if(q===10)return {ir:'marchas',acao:'Acompanhar'}
   return {ir:'lote:'+guidance[q],acao:obraRotulo(s,guidance[q])}
 }
@@ -53,7 +53,7 @@ function jornadaView(s:any){
     add(cats[i],{id:'dia'+i,titulo:d[0],detalhe:'Tarefa do dia · '+d[2]+' pontos',atual,alvo,recebida:atual>=alvo,ir:ir[i],acao:'Ir',diaria:true})
   })
   if(activityReady(s))add('opcionais',{id:'baus',titulo:'Baús de eventos',detalhe:activityReady(s)+' prontos para receber',atual:1,alvo:1,ir:'eventos',acao:'Ver baús'})
-  if(s.pioneer&&!s.won&&s.levels[2])add('exploracao',{id:'acampamento',titulo:'Vença o acampamento próximo',detalhe:'Guarda de 8 soldados, perto da estrada',ir:'marcha:'+first.join(','),acao:'Ir'})
+  if(s.pioneer&&!s.won&&s.levels[2])add('exploracao',{id:'acampamento',titulo:'Vença o acampamento próximo',detalhe:'Guarda de 8 soldados, perto da estrada',ir:'marcha:'+primeiroPosto(s).join(','),acao:'Ir'})
   if(s.region.clan<0&&s.levels[0]>=2)add('aliancas',{id:'entrar',titulo:'Entre em uma aliança',detalhe:'Opcional: ajuda em obras e reforços',ir:'alianca',acao:'Ver alianças'})
   if(s.levels[0]>=RULES.legado.castelo){
     const l=s.legado,ativo=l?.ate>s.t,max=RULES.legado.etapas*RULES.legado.projetos.length

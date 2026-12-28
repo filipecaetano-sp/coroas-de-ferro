@@ -5,8 +5,8 @@ const seatOf=b=>Number.isInteger(b.seat)?b.seat:seats.findIndex(x=>same(x,b.base
 function lordOf(b){
   const i=seatOf(b)
   if(i<0)return 'Valedouro'
-  if(b.human)return i===0?'Altamar':'Jogador '+(i+2)
-  return rivals[i]+' · IA'
+  if(b.human)return i===0?'Altamar':i>=rivals.length&&(b.perfil?.nome||b.publico?.nome)||'Jogador '+(i+2)
+  return rivals[i]?rivals[i]+' · IA':'Cidade abandonada'
 }
 // Terreno que pode receber uma cidade (independe de quem está no mapa).
 function landForCity(p){

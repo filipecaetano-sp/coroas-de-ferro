@@ -232,7 +232,7 @@ function dispatchUI(action,p=selected) {
     if (joint) army[0] += 10
     let test = fight(
         army,
-        raid && intel ? intel.guard : tile(p).k === 5 ? fortGuard(s, p) : challengeGuard(p,challenge),
+        raid && intel ? intel.guard : tile(p).k === 5 ? fortGuard(s, p) : challengeGuard(p,challenge,s),
         attackSkill(s, { q: officer }),
         raid && intel ? Math.ceil((intel.fort || 0) / 40) : tile(p).k === 5 ? 5 : 0,
         raid&&intel?.intel?intel.intel.defense||0:0,formation,raid&&intel?.intel?intel.intel.formation:0,combatKit(s),raid&&intel?.intel?.tiers||BASE_TIERS,raid&&intel?.intel?.traps||0,raid&&intel?.intel?.armadilha||1
@@ -265,11 +265,11 @@ function dispatchUI(action,p=selected) {
       '</p>' +
       (action==='gather'?coletaPrevisao(p,a,officer):'')+
       (tactical?'<div class="strategy-estimate"><small>'+formations[activeFormation(a,formation)].name+(formation&&!activeFormation(a,formation)?' · requisitos da formação não atingidos':'')+'</small>'+(action!=='capital'&&(!raid||intel)?'<small>Baixas estimadas: '+Math.max(0,sum(army)-sum(test.left))+' de '+sum(army)+'</small>':'')+'</div>':'')+
-      (challenge?'<small>Desafio nível '+challenge+' · '+fmt(challengeGuard(p,challenge),units)+' · recuperação do local '+secs(challengeCooldown(challenge))+'. As primeiras 8 vitórias por dia concedem experiência extra e itens.</small>':'')+
+      (challenge?'<small>Desafio nível '+challenge+' · '+fmt(challengeGuard(p,challenge,s),units)+' · recuperação do local '+secs(challengeCooldown(challenge))+'. As primeiras 8 vitórias por dia concedem experiência extra e itens.</small>':'')+
       (raid&&intel&&s.t-intel.t>=1800000?'<small>Espionagem com mais de 30 min: estimativa desatualizada.</small>':'')+
       (action==='capital'&&cupStatus(s,s,sec,post)!=='ready'?'<p class="'+(cupStatus(s,s,sec,post)==='reinforce'?'small':'alert')+'">'+cupLabels[cupStatus(s,s,sec,post)]+'</p>':'')+
       (action === 'attack' || joint || raid
-        ? same(p, first)
+        ? postoFacil(s, p)
           ? '<small>Primeiro posto · atendimento provisório garantido.</small>'
           : (raid && !intel ? sum(a) : sum(a) - sum(test.left)) > freeBeds(s)
             ? '<small>Risco de exceder os ' + freeBeds(s) + ' leitos livres.</small>'

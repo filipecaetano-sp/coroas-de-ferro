@@ -1,18 +1,20 @@
 'use strict'
-// Perfil social e chat do servidor de referência LOCAL. O estado fica fora do mundo do jogo, em banco próprio, com
-// gravação atômica e histórico limitado por canal. As regras são as de social.ts; aqui só identidade, armazenamento e
+// Perfil social e chat, usados pelo laboratório local (lab/server.cjs, arquivo SQLite) e pelo servidor online
+// (convivio.cjs, espelho em memória gravado no PostgreSQL). O estado fica fora do mundo do jogo, com gravação atômica e histórico limitado por canal. As regras são as de social.ts; aqui só identidade, armazenamento e
 // autorização, conferida a cada envio E a cada leitura. Nada vindo do cliente decide autor, canal, cartão ou relógio.
 const { DatabaseSync } = require('node:sqlite'),
   crypto = require('node:crypto')
 
-module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePadrao, viewOrder, sockets }) {
-  const db = new DatabaseSync(arquivo)
+// `pessoas()` devolve as posições que são contas. No laboratório são as primeiras `jogadores`; online, só quem ingressou.
+module.exports = function criarSocial({ core, arquivo, banco, semear, mundo, jogadores, pessoas = () => [...Array(jogadores).keys()], ehPessoa = (i) => i < jogadores, nomePadrao, posicao, naPosicao, sockets }) {
+  const db = banco || new DatabaseSync(arquivo)
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
    CREATE TABLE IF NOT EXISTS estado(id INTEGER PRIMARY KEY, body TEXT);
    CREATE TABLE IF NOT EXISTS mensagens(canal TEXT, id INTEGER, autor INTEGER, t INTEGER, cid TEXT, pedido TEXT, texto TEXT, resposta INTEGER, cartao TEXT, apagada INTEGER DEFAULT 0, PRIMARY KEY(canal,id));
    CREATE INDEX IF NOT EXISTS mensagens_autor ON mensagens(autor,t);
    CREATE TABLE IF NOT EXISTS envios(autor INTEGER, cid TEXT, pedido TEXT, canal TEXT, id INTEGER, PRIMARY KEY(autor,cid));
    CREATE TABLE IF NOT EXISTS fotos(autor INTEGER PRIMARY KEY, v INTEGER, tipo TEXT, bytes BLOB);`)
+  semear?.(db)
   const limites = core.RULES.social
   const sql = (q) => db.prepare(q)
   const linha = sql('SELECT body FROM estado WHERE id=1').get()
@@ -35,14 +37,15 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
       return r
     })
   }
-  mudar((x) => { for (let i = 0; i < jogadores; i++) x.ingresso[i] ??= Date.now() })
+  const semData = pessoas().filter((i) => !e.ingresso[i])
+  if (semData.length) mudar((x) => { for (const i of semData) x.ingresso[i] = Date.now() })
 
   const negar = (status, erro) => Object.assign(Error(erro), { status, erro })
   const governante = (i) => core.governors(mundo())[i]
   const codigo = (i) => core.codigoGovernador(mundo().start, i)
   // Só contas (pessoas) têm ações sociais; rivais do jogo não.
   function conta(c, eu) {
-    for (let i = 0; i < jogadores; i++) if (codigo(i) === c) { if (i === eu) throw negar(400, 'INVALID'); return i }
+    for (const i of pessoas()) if (codigo(i) === c) { if (i === eu) throw negar(400, 'INVALID'); return i }
     throw negar(404, 'DESCONHECIDO')
   }
   const visto = new Map()
@@ -55,7 +58,7 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
   function perfil(eu, alvo) {
     return core.perfilPublico(mundo(), governante(alvo), {
       relacao: core.socialRelacao(e, eu, alvo), curtidas: core.socialCurtidas(e, alvo), ingresso: e.ingresso[alvo],
-      atividade: alvo < jogadores ? atividade(alvo) : null, fotoV: fotoVersao(alvo), codigo: codigo(alvo),
+      atividade: ehPessoa(alvo) ? atividade(alvo) : null, fotoV: fotoVersao(alvo), codigo: codigo(alvo),
       nomeReserva: nomePadrao(alvo), reinoReserva: nomePadrao(alvo),
     })
   }
@@ -63,7 +66,7 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
   function cartaoDe(eu, alvo) {
     const p = perfil(eu, alvo), barrado = eu !== alvo && core.socialBarrados(e, eu, alvo)
     return { c: codigo(alvo), nome: p.nome, titulo: p.titulo, sigla: p.alianca?.sigla || '', retrato: p.retrato, moldura: p.moldura, visual: p.visual,
-      brasao: p.brasao, foto: barrado ? 0 : p.foto || 0, eu: eu === alvo, pos: viewOrder(eu).indexOf(alvo) }
+      brasao: p.brasao, foto: barrado ? 0 : p.foto || 0, eu: eu === alvo, pos: posicao(eu, alvo) }
   }
   function apresentacao(eu, alvo) {
     const p = perfil(eu, alvo), barrado = eu !== alvo && core.socialBarrados(e, eu, alvo)
@@ -132,7 +135,7 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
     const chaves = sql("SELECT DISTINCT canal FROM mensagens WHERE canal LIKE 'privado:%'").all().map((m) => m.canal)
     for (const chave of chaves) {
       const [, a, b] = chave.split(':').map(Number)
-      if ((a === eu || b === eu) && (a === eu ? b : a) < jogadores) nomes.push('privado:' + codigo(a === eu ? b : a))
+      if ((a === eu || b === eu) && ehPessoa(a === eu ? b : a)) nomes.push('privado:' + codigo(a === eu ? b : a))
     }
     const canais = nomes.map((nome) => {
       const c = canalDe(eu, nome)
@@ -183,9 +186,9 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
 
   // ---------- ações sociais ----------
   const ACOES = ['curtir', 'descurtir', 'pedir', 'aceitar', 'recusar', 'desfazer', 'bloquear', 'desbloquear', 'denunciar']
-  const ficha = (eu, alvo) => ({ perfil: perfil(eu, alvo), pos: viewOrder(eu).indexOf(alvo), conta: alvo < jogadores,
+  const ficha = (eu, alvo) => ({ perfil: perfil(eu, alvo), pos: posicao(eu, alvo), conta: ehPessoa(alvo),
     relacao: core.socialRelacao(e, eu, alvo), curtiu: core.socialCurtiu(e, eu, alvo), bloqueado: core.socialBloqueou(e, eu, alvo),
-    podeMensagem: alvo < jogadores && alvo !== eu && !impedimento(eu, { chave: core.chatChave('privado', contexto(eu), alvo), par: alvo }) })
+    podeMensagem: ehPessoa(alvo) && alvo !== eu && !impedimento(eu, { chave: core.chatChave('privado', contexto(eu), alvo), par: alvo }) })
   function acao(eu, d) {
     if (!ACOES.includes(d.op) || typeof d.c !== 'string') throw negar(400, 'INVALID')
     const alvo = conta(d.c, eu), dados = { aceitaPedidos: core.privacidadeDe(governante(alvo).perfil, 'pedidos') !== 'ninguem' }
@@ -205,10 +208,10 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
     return ficha(eu, alvo)
   }
   function contatos(eu) {
-    const cartoes = (l) => l.filter((i) => i < jogadores).map((i) => cartaoDe(eu, i))
+    const cartoes = (l) => l.filter(ehPessoa).map((i) => cartaoDe(eu, i))
     return { codigo: codigo(eu), amigos: cartoes(core.socialAmigos(e, eu)), recebidos: cartoes(core.socialPedidos(e, eu, true)),
       enviados: cartoes(core.socialPedidos(e, eu, false)), bloqueados: cartoes(e.bloqueios[eu] || []),
-      pessoas: cartoes([...Array(jogadores).keys()].filter((i) => i !== eu)) }
+      pessoas: cartoes(pessoas().filter((i) => i !== eu).slice(0, 200)) }
   }
 
   // ---------- moderação (somente administração local) ----------
@@ -230,10 +233,10 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
       return { ok: true }
     }
     const dados = { horas: d.horas, id: d.id }
-    if (d.c !== undefined) { for (let i = 0; i < jogadores; i++) if (codigo(i) === d.c) dados.i = i; if (dados.i === undefined) return { error: 'DESCONHECIDO' } }
+    if (d.c !== undefined) { for (const i of pessoas()) if (codigo(i) === d.c) dados.i = i; if (dados.i === undefined) return { error: 'DESCONHECIDO' } }
     try { mudar((x) => core.socialModerar(x, d.op, dados, Date.now())) }
     catch (x) { if (/^[A-Z_]+$/.test(x.message)) return { error: x.message }; throw x }
-    avisar(null, [...Array(jogadores).keys()])
+    avisar(null, pessoas())
     return { ok: true }
   }
 
@@ -268,8 +271,8 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
         if (c === 'eu') alvo = eu
         else if (c !== null) alvo = codigo(eu) === c ? eu : conta(c, eu)
         else {
-          alvo = /^\d{1,2}$/.test(i) ? viewOrder(eu)[+i] : undefined
-          if (alvo === undefined) throw negar(400, 'INVALID')
+          alvo = /^\d{1,4}$/.test(i) ? naPosicao(eu, +i) : undefined
+          if (alvo === undefined || !governante(alvo)) throw negar(400, 'INVALID')
         }
         return send(200, ficha(eu, alvo))
       }
@@ -316,5 +319,21 @@ module.exports = function criarSocial({ core, arquivo, mundo, jogadores, nomePad
       return send(x.status || 400, { error: x.erro || 'INVALID' })
     }
   }
-  return { rota, apresentacao, visto: (i) => visto.set(i, Date.now()), fechar: () => db.close() }
+  // Conta excluída: saem mensagens, foto e vínculos. Denúncias ficam para a moderação, que as vê só pelo código da cidade.
+  function esquecer(i) {
+    const chaves = sql('SELECT DISTINCT canal FROM mensagens WHERE autor=? OR canal LIKE ? OR canal LIKE ?').all(i, 'privado:' + i + ':%', 'privado:%:' + i).map((m) => m.canal)
+    mudar((x) => {
+      for (const campo of ['curtidas', 'bloqueios', 'silencio', 'silenciados', 'lidos', 'ingresso', 'fotoOculta']) delete x[campo][i]
+      for (const campo of ['curtidas', 'bloqueios']) for (const k in x[campo]) x[campo][k] = x[campo][k].filter((n) => n !== i)
+      for (const campo of ['amigos', 'pedidos']) for (const k in x[campo]) if (k.split(':').map(Number).includes(i)) delete x[campo][k]
+    }, () => {
+      sql('DELETE FROM mensagens WHERE autor=? OR canal LIKE ? OR canal LIKE ?').run(i, 'privado:' + i + ':%', 'privado:%:' + i)
+      sql('DELETE FROM envios WHERE autor=?').run(i)
+      sql('DELETE FROM fotos WHERE autor=?').run(i)
+    })
+    visto.delete(i)
+    for (const c of chaves) avisar(c)
+  }
+  const ingressar = (i) => mudar((x) => { x.ingresso[i] = Date.now() })
+  return { rota, apresentacao, esquecer, ingressar, estado: () => e, codigo, contaDe: (c) => pessoas().find((i) => codigo(i) === c), visto: (i) => visto.set(i, Date.now()), fechar: () => db.close() }
 }

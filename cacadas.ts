@@ -571,11 +571,11 @@ function validCaca(s:any){
     !!w.loja&&Object.entries(w.loja).every(([k,n]:any)=>CACA.loja.some(x=>x.id===k&&nat(n)&&n<=x.semana))
 }
 function validCacadas(w:any){
-  const c=w.cacadas,nat=(n:any)=>Number.isSafeInteger(n)&&n>=0,mapa=(o:any)=>!!o&&typeof o==='object'&&Object.entries(o).every(([k,n])=>+k>=0&&+k<13&&nat(n))
+  const c=w.cacadas,nat=(n:any)=>Number.isSafeInteger(n)&&n>=0,mapa=(o:any)=>!!o&&typeof o==='object'&&Object.entries(o).every(([k,n])=>+k>=0&&+k<RULES.reino.vagas&&nat(n))
   if(c===undefined)return true
   if(!c||typeof c!=='object')return false
   if(c.vagas!==undefined&&!(c.vagas&&Object.entries(c.vagas).every(([k,r]:any)=>/^\d+\.\d+\.[0-3]$/.test(k)&&r&&nat(r.e)&&nat(r.g)&&nat(r.ate)&&(r.v===undefined||isWholeList(r.v,4)))))return false
-  if(c.retratos!==undefined&&!(Array.isArray(c.retratos)&&c.retratos.length<=Math.ceil(CACA.cicloMs/LOCAL.retratoMs)+3&&c.retratos.every((r:any,i:number)=>r&&nat(r.t)&&(!i||r.t>c.retratos[i-1].t)&&Array.isArray(r.l)&&r.l.length<=60&&
+  if(c.retratos!==undefined&&!(Array.isArray(c.retratos)&&c.retratos.length<=Math.ceil(CACA.cicloMs/LOCAL.retratoMs)+3&&c.retratos.every((r:any,i:number)=>r&&nat(r.t)&&(!i||r.t>c.retratos[i-1].t)&&Array.isArray(r.l)&&r.l.length<=RULES.reino.vagas&&
     r.l.every((x:any)=>isWholeList(x,6)&&x[2]>=1&&x[2]<=LOCAL.patamarMaximo))))return false
   if(c.marca!==undefined&&!(c.marca&&Object.entries(c.marca).every(([k,n])=>CACA_CHEFES.includes(k)&&Number.isSafeInteger(n)&&(n as number)>=-1)))return false
   return (c.chefes===undefined||Array.isArray(c.chefes)&&new Set(c.chefes.map((x:any)=>x?.id)).size===c.chefes.length&&c.chefes.every((x:any)=>x&&CACA_CHEFES.includes(x.e)&&nat(x.n)&&x.n>=1&&x.n<=MAX_LEVEL&&point(x.p)&&(x.prov===undefined||nat(x.prov)&&x.prov>0&&x.prov<PROVINCIAS.length)&&nat(x.nasce)&&nat(x.vai)&&nat(x.total)&&nat(x.vida)&&x.vida<=x.total&&mapa(x.dano)&&mapa(x.golpes)&&sum(Object.values(x.dano) as number[])===x.total-x.vida))&&

@@ -49,13 +49,13 @@ function valid(s, bot = false) {
   if(s.carteira!==undefined&&(rival||!validCarteira(s.carteira)))return false
   if(s.post!==undefined&&(rival||!validPost(s.post)))return false
   if(s.avisoEscudo!==undefined&&!Number.isSafeInteger(s.avisoEscudo))return false
-  if(!validaLegado(s)||!Array.isArray(s.jobs)||!validVigor(s)||!validCaca(s)||!bot&&!validCacadas(s))return false
+  if(!validPosto(s)||!validaLegado(s)||!Array.isArray(s.jobs)||!validVigor(s)||!validCaca(s)||!bot&&!validCacadas(s))return false
   try {
     const nat = (n) => Number.isSafeInteger(n) && n >= 0
     if (
       !s ||
       !Array.isArray(s.bots) ||
-      s.bots.length !== (bot ? 0 : 12) ||
+      (bot ? s.bots.length !== 0 : !lugaresOk(s.bots.length + 1)) ||
       !s.bots.every((b) => valid(b, true) && b.next > s.t)
     )
       return false
@@ -68,6 +68,7 @@ function valid(s, bot = false) {
     if (!Array.isArray(s.base) || s.base.length!==2 || !s.base.every(n=>nat(n)&&n<size)) return false
     if (!bot && !validPositions(s)) return false
     let cup = s.cup
+    const lugares = bot ? cup?.totals?.length : s.bots.length + 1
     if (
       !cup ||
       !nat(cup.start) ||
@@ -75,20 +76,20 @@ function valid(s, bot = false) {
       !Array.isArray(cup.entries) ||
       !Array.isArray(cup.attempts) ||
       !Array.isArray(cup.totals) ||
-      cup.totals.length !== 13 ||
+      !lugaresOk(lugares) || cup.totals.length !== lugares ||
       !cup.totals.every(nat) ||
       ![cup.owner, cup.winner, ...cup.entries, ...cup.attempts].every(
-        (i) => Number.isInteger(i) && i >= -1 && i <= 12,
+        (i) => Number.isInteger(i) && i >= -1 && i < lugares,
       )
     )
       return false
-    if (!validImperial(s))return false
+    if (!validImperial(s, bot))return false
     if (!bot) {
       let ids = governors(s).flatMap((b) => b.estates.lands.map((d) => String(d.p)))
       if (new Set(ids).size !== ids.length) return false
     }
     if (!bot && s.bots.some((b) => b.t > s.t)) return false
-    if(!bot&&cup.towers!==undefined&&!(Array.isArray(cup.towers)&&cup.towers.length===2&&cup.towers.every((t,p)=>nat(t.since)&&Number.isInteger(t.owner)&&t.owner>=-1&&t.owner<=12&&
+    if(!bot&&cup.towers!==undefined&&!(Array.isArray(cup.towers)&&cup.towers.length===2&&cup.towers.every((t,p)=>nat(t.since)&&Number.isInteger(t.owner)&&t.owner>=-1&&t.owner<lugares&&
       (t.owner<0||governors(s)[t.owner].jobs.some(j=>j.action==='capital'&&j.kind==='hold'&&j.post===p+1)))))return false
     if (
       !bot &&
