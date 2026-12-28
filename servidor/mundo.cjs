@@ -1,0 +1,243 @@
+'use strict'
+// Um reino, um escritor. As ordens entram numa fila, são decididas em lote sobre uma cópia do mundo e só valem depois que o
+// PostgreSQL confirma: quem recebe "aceito" tem a garantia de que está gravado. Enquanto o banco não responde, ninguém vê o
+// resultado e o mesmo lote é reenviado; se outro processo assumiu o reino, este para.
+const crypto = require('node:crypto')
+const particoes = require('./particoes.cjs'), { permitidos, miraMembro } = require('./comandos.cjs')
+
+function clone(v, seen = new Map()) {
+  if (v === null || typeof v !== 'object') return v
+  let r = seen.get(v)
+  if (r !== undefined) return r
+  r = Array.isArray(v) ? new Array(v.length) : {}
+  seen.set(v, r)
+  for (const k in v) r[k] = clone(v[k], seen)
+  return r
+}
+const resumo = (texto) => crypto.createHash('sha256').update(texto).digest('base64url')
+const inteiroOuVazio = (n) => n === undefined || Number.isSafeInteger(n), listaOuVazio = (l) => l === undefined || Array.isArray(l)
+const LOTE = 48, FILA_MAX = 2000, RECIBOS = 96
+
+module.exports = function criarMundo({ core, banco, config, registro, aoMudar = () => {}, aoPerder = () => process.exit(75), agora = Date.now, esperar = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  const { simulate, newWorld, act, governors, power, migrate, valid, compactHistory, ensureLayout, suggestParcel, fichaPessoal, toEntities, fromEntities, ingressa, desocupa, watchFlows, RULES_VERSION, RULES } = core
+  const escritor = crypto.randomUUID()
+  let w = null, rev = 0, parado = false, ocupado = false, ultimaGravacao = 0, atraso = 0
+  const corpos = new Map(), donos = new Map(), fila = [], recibos = new Map(), cidades = new Map()
+  const medidas = { intervalos: 0, privadas: 0, mundos: 0, repeticoes: 0, lotes: 0, comandos: 0, recusas: 0, reenvios: 0, maiorLote: 0, esperaBancoMs: 0, calculoMs: 0 }
+  let fluxo = []
+  watchFlows((d, causa) => fluxo.push([String(causa).replace(/ (por|de|para) .*/, '').slice(0, 80), d]))
+
+  const guardaRecibo = (vaga, comando, r) => {
+    const m = recibos.get(vaga) || recibos.set(vaga, new Map()).get(vaga)
+    m.set(comando, r)
+    if (m.size > RECIBOS) m.delete(m.keys().next().value)
+  }
+  const projecao = (b, i) => ({ vaga: i, x: b.base[0], y: b.base[1], castelo: b.levels[0], poder: Math.round(power(b)), alianca: b.region.clan, humana: !!b.human })
+
+  // ---------- partida ----------
+  async function abrir() {
+    rev = await banco.assumir(escritor, RULES_VERSION)
+    const d = await banco.carregar()
+    let inicial = null
+    if (d.entidades.length) {
+      w = migrate(fromEntities(d.entidades.map((e) => ({ id: e.id, type: e.type, owner: e.owner, data: JSON.parse(e.body) }))))
+      for (const e of d.entidades) { corpos.set(e.id, e.body); donos.set(e.id, e.owner) }
+    } else {
+      // Reino novo: a cidade 0 é neutra, sem dono e protegida; as doze seguintes são da IA; contas começam na posição 13.
+      w = newWorld(agora())
+      w.region.shield = Number.MAX_SAFE_INTEGER
+      ensureLayout(w); fichaPessoal(w)
+      inicial = 'reino criado'
+    }
+    if (!valid(w)) throw Error('Estado do reino inválido; nada foi alterado no banco.')
+    registro('info', 'reino_aberto', { rev, governadores: governors(w).length, regras: RULES_VERSION })
+    return { ...d, inicial }
+  }
+
+  // ---------- gravação ----------
+  function montarCarga(candidato, extra, tudo) {
+    const carga = { rev: rev + 1, ...extra }, entidades = [], vistos = new Set(), confirma = []
+    if (tudo) {
+      for (const e of toEntities(candidato, false)) {
+        vistos.add(e.id)
+        const corpo = JSON.stringify(e.data)
+        if (corpos.get(e.id) === corpo && donos.get(e.id) === e.owner) continue
+        entidades.push({ id: e.id, tipo: e.type, dono: e.owner, corpo: e.data })
+        confirma.push([e.id, corpo, e.owner])
+      }
+      const removidas = [...corpos.keys()].filter((id) => !vistos.has(id)), lista = [], proj = []
+      governors(candidato).forEach((b, i) => { const c = projecao(b, i), t = JSON.stringify(c); if (cidades.get(i) !== t) { lista.push(c); proj.push([i, t]) } })
+      if (entidades.length) carga.entidades = entidades
+      if (removidas.length) carga.removidas = removidas
+      if (lista.length) carga.cidades = lista
+      const soma = new Map()
+      for (const [causa, d] of fluxo) { const v = soma.get(causa) || [0, 0, 0, 0]; d.forEach((n, i) => (v[i] += n)); soma.set(causa, v) }
+      if (soma.size) carga.fluxos = [...soma].map(([causa, v]) => ({ dia: Math.floor(candidato.t / 86400000), causa, m: Math.round(v[0]), c: Math.round(v[1]), p: Math.round(v[2]), f: Math.round(v[3]) }))
+      return { carga, mudadas: entidades, aplicar() {
+        for (const [id, corpo, dono] of confirma) { corpos.set(id, corpo); donos.set(id, dono) }
+        for (const id of removidas) { corpos.delete(id); donos.delete(id) }
+        for (const [i, t] of proj) cidades.set(i, t)
+        fluxo = []
+      } }
+    }
+    return { carga, mudadas: [], aplicar() {} }
+  }
+  async function gravar(carga) {
+    const lote = crypto.randomUUID(), t0 = performance.now()
+    for (let n = 0; ; n++) {
+      try { await banco.gravar(escritor, rev, lote, carga); medidas.esperaBancoMs += performance.now() - t0; atraso = 0; ultimaGravacao = agora(); return }
+      catch (e) {
+        if (e.code === 'CF001' || e.code === 'CF002') { parado = true; registro('erro', 'escrita_perdida', { codigo: e.code }); aoPerder(e); throw e }
+        if (!banco.transitorio(e)) throw e
+        medidas.reenvios++; atraso = performance.now() - t0
+        if (n % 10 === 0) registro('erro', 'banco_sem_resposta', { codigo: e.code || 'rede', tentativa: n + 1 })
+        await esperar(Math.min(5000, 100 * 2 ** Math.min(n, 6)))
+        if (parado) throw e
+      }
+    }
+  }
+
+  // ---------- decisão ----------
+  function comando(base, op, ctx) {
+    const { vaga, c } = op, texto = JSON.stringify(c), chave = resumo(texto)
+    const velho = recibos.get(vaga)?.get(c.commandId) || ctx.novos.get(vaga + ' ' + c.commandId)
+    if (velho) { medidas.repeticoes++; return { w: base, r: velho.resumo === chave ? velho.resposta : { error: 'REUSED_ID' } } }
+    let r, saida = base
+    const dono = governors(base)[vaga]
+    const marca = fluxo.length
+    try {
+      if (!dono?.human) throw Error('SEM_CIDADE')
+      if (c.worldId !== 'vale-01' || !permitidos.has(c.type) || !c.payload || typeof c.payload !== 'object' || Array.isArray(c.payload)) throw Error(c.type === 'admin' ? 'FORBIDDEN' : 'INVALID')
+      if (c.expectedVersion !== dono.v) throw Error('STALE_VERSION')
+      const { a, p, i, n: qtd } = c.payload
+      if (!inteiroOuVazio(i) || !listaOuVazio(a) || !listaOuVazio(p) || !inteiroOuVazio(qtd)) throw Error('INVALID')
+      const candidato = particoes.candidato(base, vaga, c.type, clone, medidas), ator = governors(candidato)[vaga], n = ator.ledger.length, m = ator.mail.length
+      let payload = miraMembro.has(c.type) && Number.isSafeInteger(i) ? { ...c.payload, i: ctx.naPosicao(vaga, i) } : c.payload
+      // Pedido de obra sem lote: o servidor escolhe o mesmo lugar que a tela sugeriria.
+      if (c.type === 'build' && (payload.lot === undefined || payload.lot === null) && ator.layout && Number.isSafeInteger(i) && !ator.levels[i]) {
+        const lot = suggestParcel(ator, i)
+        if (lot === null) throw Error('PARCEL')
+        payload = { ...payload, lot }
+      }
+      act(ator, c.type, payload, candidato)
+      // Ordem privada só mexe no próprio reino; as demais têm o mundo inteiro conferido.
+      if (particoes.privada(c.type) ? !(valid(ator, true) && ator.next > candidato.t) : !valid(candidato)) throw Error('SAVE')
+      r = { version: ator.v, t: base.t, changes: ator.ledger.slice(n), events: ator.mail.slice(0, ator.mail.length - m) }
+      saida = candidato
+    } catch (e) {
+      fluxo.length = marca; medidas.recusas++
+      r = { version: dono?.v ?? 0, t: base.t, error: /^[A-Z_]+$/.test(e.message) ? e.message : 'INVALID' }
+    }
+    medidas.comandos++
+    // Resposta velha não prova que a ordem nunca entrou: o recibo pode só ter saído da memória. Quem chama confere no banco.
+    if (r.error === 'STALE_VERSION') return { w: base, r, chave }
+    ctx.novos.set(vaga + ' ' + c.commandId, { resumo: chave, resposta: r })
+    ctx.recibos.push({ vaga, comando: c.commandId, resumo: chave, resposta: r })
+    ctx.operacoes.push({ t: base.t, vaga, comando: c.commandId, tipo: String(c.type).slice(0, 40), resultado: r.error || 'OK' })
+    return { w: saida, r }
+  }
+  // Decide um lote inteiro sem gravar nada. Devolve o mundo novo, as respostas e o que vai para o banco.
+  function decidir(ops) {
+    const antes = w, t = Math.max(agora(), w.t), ctx = { novos: new Map(), recibos: [], operacoes: [], vagas: [], encerradas: [], auditoria: [], linhas: {}, naPosicao: (eu, k) => k === 0 ? eu : k <= eu ? k - 1 : k }
+    let novo = particoes.avanco(core, antes, t, clone, medidas)
+    const eventos = medidas.mundos
+    simulate(novo, t)
+    const respostas = ops.map((op) => {
+      try {
+        if (op.tipo === 'comando') { const x = comando(novo, op, ctx); novo = x.w; return { valor: { r: x.r, chave: x.chave } } }
+        if (op.tipo === 'mundo') {
+          // Ingresso e saída: operação do servidor sobre uma cópia.
+          const candidato = clone(novo), valor = op.fazer(candidato, ctx)
+          if (!valid(candidato)) throw Error('SAVE')
+          novo = candidato
+          return { valor }
+        }
+        if (op.tipo === 'linhas') {
+          for (const [tabela, l] of Object.entries(op.linhas)) { const d = (ctx.linhas[tabela] ??= { grava: [], apaga: [] }); d.grava.push(...l.grava); d.apaga.push(...l.apaga) }
+          return { valor: true }
+        }
+        if (op.tipo === 'auditoria') { ctx.auditoria.push(op.linha); return { valor: true } }
+        throw Error('INVALID')
+      } catch (erro) { return { erro } }
+    })
+    for (const b of governors(novo)) compactHistory(b)
+    const versoes = governors(antes), tudo = governors(novo).some((b, i) => b.v !== versoes[i]?.v)
+    if ((tudo || eventos !== medidas.mundos) && !valid(novo)) throw Error('SAVE')
+    const extra = {}
+    for (const k of ['recibos', 'operacoes', 'vagas', 'encerradas', 'auditoria']) if (ctx[k].length) extra[k] = ctx[k]
+    if (Object.keys(ctx.linhas).length) extra.linhas = ctx.linhas
+    return { novo, respostas, ctx, tudo, extra, grava: tudo || Object.keys(extra).length > 0 }
+  }
+  async function executar(ops) {
+    const t0 = performance.now(), marca = fluxo.length
+    let d
+    try { d = decidir(ops) } catch (e) { fluxo.length = marca; throw e }
+    medidas.calculoMs += performance.now() - t0
+    if (!d.grava) { w = d.novo; return d.respostas }
+    const { carga, aplicar, mudadas } = montarCarga(d.novo, d.extra, d.tudo)
+    if (!d.tudo) carga.rev = rev
+    try { await gravar(carga) } catch (e) { fluxo.length = marca; throw e }
+    // Daqui em diante está gravado: a memória só acompanha.
+    aplicar()
+    rev = carga.rev; w = d.novo; medidas.lotes++; medidas.maiorLote = Math.max(medidas.maiorLote, ops.length)
+    for (const x of d.ctx.recibos) guardaRecibo(x.vaga, x.comando, x)
+    if (d.tudo) aoMudar(mudadas)
+    return d.respostas
+  }
+  async function rodar() {
+    if (ocupado || parado || !w) return
+    ocupado = true
+    try {
+      do {
+        const ops = fila.splice(0, LOTE)
+        let respostas
+        try { respostas = await executar(ops) }
+        catch (e) {
+          if (parado) respostas = ops.map(() => ({ erro: Error('PARADO') }))
+          else {
+            // Um lote que não fecha é refeito ordem por ordem: só a culpada é recusada.
+            registro('erro', 'lote_recusado', { motivo: String(e.message).slice(0, 200), codigo: e.code, ordens: ops.length, tipos: [...new Set(ops.map((o) => o.c?.type || o.tipo))] })
+            respostas = []
+            for (const op of ops.length > 1 ? ops : []) respostas.push((await executar([op]).catch((erro) => [{ erro }]))[0])
+            if (ops.length === 1) respostas.push({ erro: e })
+          }
+        }
+        ops.forEach((op, i) => respostas[i].erro ? op.nao(respostas[i].erro) : op.sim(respostas[i].valor))
+      } while (fila.length && !parado)
+    } finally { ocupado = false }
+    if (parado) for (const op of fila.splice(0)) op.nao(Error('PARADO'))
+  }
+  function pedir(op) {
+    if (parado) return Promise.reject(Error('PARADO'))
+    if (fila.length >= FILA_MAX) return Promise.reject(Object.assign(Error('CHEIO'), { status: 503 }))
+    return new Promise((sim, nao) => { fila.push({ ...op, sim, nao }); setImmediate(rodar) })
+  }
+  return {
+    abrir, rodar, medidas, escritor,
+    mundo: () => w, rev: () => rev,
+    // Gravação inicial de um reino novo, antes de atender alguém.
+    async semear() { const { carga, aplicar } = montarCarga(w, {}, true); await gravar(carga); aplicar(); rev = carga.rev },
+    async comando(vaga, c) {
+      const { r, chave } = await pedir({ tipo: 'comando', vaga, c })
+      if (r.error !== 'STALE_VERSION') return r
+      const velho = await banco.recibo(vaga, c.commandId)
+      return !velho ? r : velho.resumo === chave ? velho.resposta : { error: 'REUSED_ID' }
+    },
+    recibo: async (vaga, comando) => (recibos.get(vaga)?.get(comando) || await banco.recibo(vaga, comando))?.resposta || null,
+    ingressar: (conta) => pedir({ tipo: 'mundo', fazer(candidato, ctx) {
+      if (governors(candidato).filter((g) => g.human).length >= config.vagas || governors(candidato).length >= RULES.reino.vagas) throw Object.assign(Error('REINO_CHEIO'), { status: 409 })
+      const vaga = ingressa(candidato)
+      ctx.vagas.push({ vaga, conta })
+      return vaga
+    } }),
+    desocupar: (vaga, conta) => pedir({ tipo: 'mundo', fazer(candidato, ctx) {
+      if (governors(candidato)[vaga]?.human) desocupa(candidato, vaga)
+      ctx.encerradas.push(vaga)
+      ctx.auditoria.push({ ator: conta, acao: 'conta_excluida', alvo: 'cidade ' + vaga })
+    } }),
+    linhas: (linhas) => pedir({ tipo: 'linhas', linhas }),
+    auditar: (linha) => pedir({ tipo: 'auditoria', linha }),
+    situacao: () => ({ parado, rev, fila: fila.length, atrasoMs: Math.round(atraso), ultimaGravacao, t: w?.t || 0 }),
+    async parar() { while (ocupado || fila.length) await esperar(5); parado = true },
+  }
+}

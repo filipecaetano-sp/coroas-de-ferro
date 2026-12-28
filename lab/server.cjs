@@ -93,104 +93,16 @@ const sockets = new WebSocketServer({ noServer: true, maxPayload: 256, perMessag
 // Perfil social e chat: estado próprio, fora do mundo do jogo.
 const social = criarSocial({
   core, arquivo: process.env.SOCIAL_DB || (process.env.REALM_DB || path.join(__dirname, 'test.sqlite')) + '.social.sqlite',
-  mundo: () => w, jogadores: PLAYERS, sockets, nomePadrao: (i) => playerName(i), posicao: (eu, i) => viewOrder(eu).indexOf(i), naPosicao: (eu, k) => viewOrder(eu)[k],
+  mundo: () => w, jogadores: PLAYERS, sockets, nomePadrao: (i) => playerName(i), posicao: (eu, i) => visao.posicao(eu, i), naPosicao: (eu, k) => visao.naPosicao(eu, k),
 })
 // Pacotes Reais: COROAS_PAGAMENTOS=ensaio liga o fluxo de teste, sem cobrança. Sem a variável, a loja mostra os pacotes e não vende.
 const pagamentos = criarPagamentos({ core, db, modo: process.env.COROAS_PAGAMENTOS || '', mundo: () => w, jogadores: PLAYERS, interno: (fn) => transact(undefined, undefined, false, fn) })
 pagamentos.preparar(w)
-// Cada cliente se vê como o governador 0. `order` traduz a posição do cliente para a do servidor.
-const viewOrder = (id) => [id, ...governors(w).map((_, i) => i).filter((i) => i !== id)]
+// Regra de privacidade única, em servidor/visao.cjs: cada cliente se vê como o governador 0.
+const visao = require('../servidor/visao.cjs')({ core, mundo: () => w, social, nome: (id) => playerName(id) })
+const viewOrder = visao.ordem
 function snapshot(id) {
-  let all = governors(w),
-    me = all[id],
-    order = viewOrder(id),
-    perm = (n) => (n < 0 ? n : order.indexOf(n)),
-    byView = (list) => order.map((i) => list[i])
-  let cup = {
-    ...w.cup,
-    entries: w.cup.entries.map(perm),
-    attempts: w.cup.attempts.map(perm),
-    owner: perm(w.cup.owner),
-    winner: perm(w.cup.winner),
-    ...(w.cup.towers ? { towers: w.cup.towers.map((t) => ({ ...t, owner: perm(t.owner) })) } : {}),
-    totals: byView(w.cup.totals),
-    lastDispatch: byView(w.cup.lastDispatch),
-    events: w.cup.events.map(e=>({...e,actor:perm(e.actor),other:perm(e.other)})),
-  }
-  // Criaturas e chefes são do reino inteiro; na partilha do dano, cada casa é numerada pela ordem de quem está olhando.
-  const casas = (o) => Object.fromEntries(Object.entries(o || {}).map(([i, n]) => [perm(+i), n])), encontro = (c) => ({ ...c, dano: casas(c.dano), golpes: casas(c.golpes) })
-  const cacadas = w.cacadas && { ...w.cacadas, chefes: (w.cacadas.chefes || []).map(encontro), historico: (w.cacadas.historico || []).map(encontro) }
-  const alliances = w.alliances && {
-    next: w.alliances.next,
-    list: Object.fromEntries(Object.entries(w.alliances.list).map(([k, a]) => {
-      const member = me.region.clan === a.id
-      return [k, { ...a, leader: perm(a.leader), officers: a.officers.map(perm),
-        ...(a.pactOffers ? { pactOffers: member ? a.pactOffers : a.pactOffers.filter((x) => x === me.region.clan) } : {}),
-        requests: member ? a.requests.map(perm) : a.requests.filter((i) => i === id).map(perm),
-        invites: member ? a.invites.map(perm) : a.invites.filter((i) => i === id).map(perm),
-        history: member ? a.history : [] }]
-    })),
-  }
-  const colhendo = (j) => j.kind === 'hold' && j.action === 'gather', meus = me.jobs.filter(colhendo)
-  const disputaMinha = (j) => j.kind === 'out' && j.action === 'attack' && meus.some((m) => same(m.p, j.p))
-  let bots = order.slice(1).map((i) => all[i]).map((b) => {
-    let { clan, wins, shield, peace, golpe, queda, reparo } = b.region
-    return {
-      base: b.base,
-      seat: b.seat,
-      publicPower: power(b),
-      lordXP:b.lordXP,
-      royalRole:b.royalRole,
-      human: b.human,
-      // Outra pessoa: só a apresentação pública (nome, retrato, brasão e título).
-      ...(b.human ? { publico: social.apresentacao(id, governors(w).indexOf(b)) } : {}),
-      // Marcas do cerco para todos verem o mesmo castelo ferido: a gravidade vai em quatro graus, nunca o dano exato do muro.
-      region: { clan, wins, shield, peace, golpe, queda, reparo,
-        ...(clan>=0&&me.region.clan===clan&&b.region.mutirao?.cla===clan?{mutirao:b.region.mutirao}:{}), marca: cercoGrau(b) },
-      levels: [b.levels[0]],
-      estates: {
-        lands: b.estates.lands,
-        treaty: b.estates.treaty?.until > w.t ? { until: b.estates.treaty.until } : null,
-        requests: clan >= 0 && me.region.clan === clan ? b.estates.requests : [],
-      },
-      // Marchas alheias visíveis: as que vêm à minha cidade, a mobilização aliada, quem ocupa um ponto de coleta e quem
-      // vem disputar um ponto onde há tropa minha. Tropas e carga só pelo que a Torre de vigia ou o batedor revelam.
-      jobs: b.jobs
-        .filter((j) => j.p && (same(j.p, me.base) || (j.rallyHost && allied(me, b)) || colhendo(j) || disputaMinha(j)))
-        .map((j) => colhendo(j) && !same(j.p, me.base) ? { id: j.id, kind: j.kind, action: j.action, p: j.p, start: j.start, end: j.end, a: [0, 0, 0, 0], loot: [0, 0, 0, 0], q: '' } : ({
-          id: j.id,
-          kind: j.kind,
-          action: j.action,
-          p: j.p,
-          start: j.start,
-          end: j.end,
-          route: j.route,
-          ...(j.rallyHost ? { rallyHost: true, rally: j.rally } : {}),
-          frac: j.frac,
-          ...((j.action==='raid'||disputaMinha(j))&&j.kind==='out'?{beaconIntel:beaconIntel(me,b,j)}:{}),
-          a:j.action==='assist'||me.levels[13]>=8?j.a:me.levels[13]>=6?[sum(j.a),0,0,0]:[0,0,0,0],
-        })),
-    }
-  })
-  return {
-    s: {
-      ...me,
-      audit:[],
-      bots,
-      cup,
-      imperialHistory:w.imperialHistory.map(h=>({...h,winner:perm(h.winner),entries:h.entries.map(perm),totals:byView(h.totals)})),
-      court:{...w.court,holders:w.court.holders.map(perm),influence:byView(w.court.influence)},
-      alliances,
-      veins: w.veins,
-      ...(cacadas ? { cacadas } : {}),
-      cityName: playerName(id),
-      region: { ...me.region, points: w.region.points },
-      used: w.used,
-    },
-    seq,
-    pagamentos: { ambiente: pagamentos.ambiente, ligado: pagamentos.ligado },
-    ownerEligible:DEV_ADMIN&&id===0,
-  }
+  return { s: visao.retrato(id), seq, pagamentos: { ambiente: pagamentos.ambiente, ligado: pagamentos.ligado }, ownerEligible: DEV_ADMIN && id === 0 }
 }
 const playerName = (id) => (id === 0 ? 'Valedouro' : id === 1 ? 'Altamar' : 'Jogador ' + (id + 1))
 // Sincronização por revisão: só o que mudou depois de `since`, sem expor dados privados de outros.

@@ -55,4 +55,4 @@ function regiao(core,mundo){
     }))}
   }
 }
-module.exports={avanco,candidato,regiao}
+module.exports={avanco,candidato,regiao,privada:t=>privadas.has(t)}

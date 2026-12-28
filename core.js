@@ -18441,6 +18441,7 @@ function ingressa(w) {
 function desocupa(w, i) {
     const b = governors(w)[i];
     check(i >= REINO_FUNDADOR && b?.human, 'INVALID');
+    const nome = b.perfil?.nome;
     for (const j of b.jobs.slice()){
         if (!b.jobs.includes(j)) continue;
         if (j.kind === 'hold' && j.rallyHost) {
@@ -18471,6 +18472,20 @@ function desocupa(w, i) {
     for (const a of Object.values(w.alliances?.list || {})){
         a.requests = a.requests.filter((k)=>k !== i);
         a.invites = a.invites.filter((k)=>k !== i);
+    }
+    if (nome) {
+        const troca = (t)=>typeof t === 'string' ? (' ' + t + ' ').split(' ' + nome + ' ').join(' Antigo membro ').slice(1, -1) : t;
+        for (const a of Object.values(w.alliances?.list || {}))a.history = a.history.map((h)=>({
+                ...h,
+                text: troca(h.text)
+            }));
+        for (const g of governors(w))if (g !== b && g.mail.some((m)=>m.who === nome)) {
+            g.mail = g.mail.map((m)=>m.who === nome ? {
+                    ...m,
+                    who: 'Cidade abandonada'
+                } : m);
+            g.v++;
+        }
     }
     for (const k of [
         'story',
