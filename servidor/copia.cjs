@@ -1,6 +1,6 @@
 'use strict'
 // Cópia de segurança do esquema `jogo` e restauração. Não depende da versão do pg_dump instalado.
-//   node servidor/copia.cjs gravar <pasta> [dias]      com BANCO_URL do servidor
+//   node servidor/copia.cjs gravar <pasta> [dias]      com BANCO_URL e BANCO_SENHA do servidor
 //   node servidor/copia.cjs conferir <arquivo>
 //   node servidor/copia.cjs restaurar <arquivo> [--substituir] [--aceitar-contas-ausentes]   com RESTAURAR_URL do dono do banco
 // A identidade (e-mail, Google) mora no Supabase Auth e não entra aqui: a cópia guarda só o identificador da conta.
@@ -86,9 +86,9 @@ async function restaurar({ url, ca, arquivo, substituir, aceitarAusentes }) {
 }
 module.exports = { gravar, conferir, restaurar, TABELAS }
 if (require.main === module) {
-  const [op, alvo, ...resto] = process.argv.slice(2), env = process.env, precisa = (v) => { if (!env[v]) throw Error('Falta ' + v); return env[v] }
-  const faz = { gravar: async () => gravar({ url: precisa('BANCO_URL'), ca: env.BANCO_CA, pasta: alvo, dias: Number(resto[0] || 14) }), conferir: async () => conferir(alvo),
-    restaurar: async () => restaurar({ url: precisa('RESTAURAR_URL'), ca: env.BANCO_CA, arquivo: alvo, substituir: resto.includes('--substituir'), aceitarAusentes: resto.includes('--aceitar-contas-ausentes') }) }[op]
+  const { conexao, certificado } = require('./config.cjs'), [op, alvo, ...resto] = process.argv.slice(2), env = process.env, precisa = (v) => { if (!env[v]) throw Error('Falta ' + v); return env[v] }
+  const faz = { gravar: async () => gravar({ url: conexao(env), ca: certificado(env, env.BANCO_URL), pasta: alvo, dias: Number(resto[0] || 14) }), conferir: async () => conferir(alvo),
+    restaurar: async () => restaurar({ url: precisa('RESTAURAR_URL'), ca: certificado(env, env.RESTAURAR_URL), arquivo: alvo, substituir: resto.includes('--substituir'), aceitarAusentes: resto.includes('--aceitar-contas-ausentes') }) }[op]
   if (!faz || !alvo) { console.error('Uso: copia.cjs gravar <pasta> [dias] | conferir <arquivo> | restaurar <arquivo> [--substituir]'); process.exit(2) }
   faz().then((r) => console.log(JSON.stringify(r)), (e) => { console.error('FALHOU: ' + e.message); process.exit(1) })
 }

@@ -6,7 +6,7 @@ Guia para colocar o reino no ar sem gastar nada e para cuidar dele depois. Os no
 | Parte | Onde roda | Função |
 |---|---|---|
 | Aplicativo | celular do jogador | mostra o jogo e envia ordens; não decide nada |
-| Servidor (`servidor/`) | máquina Linux gratuita | relógio, regras, combate, chat e gravação |
+| Servidor (`servidor/`) | Render, plano Free (ou máquina Linux própria) | relógio, regras, combate, chat e gravação |
 | Banco | Supabase, esquema `jogo` | guarda o reino; o aplicativo não tem acesso a ele |
 | Identidade | Supabase Auth | e-mail, senha e Google |
 
@@ -28,8 +28,71 @@ O projeto está ligado ao GitHub. Se a opção **Deploy to production** estiver 
 2. **Authentication**, **Emails**: em **Confirm signup** e **Reset password**, cole o conteúdo de `supabase/templates/confirmacao.html` e `recuperacao.html`. Eles mostram o código de 8 dígitos que o jogo pede.
 3. Sem SMTP próprio, o Supabase só envia e-mail para pessoas da equipe do projeto. Até configurar um, o cadastro por e-mail não serve ao público: use o Google. Não desligue a confirmação de e-mail.
 
-### 3. Máquina gratuita
-A opção indicada é a Oracle Cloud Always Free: máquina sempre ligada, sem depender do seu computador. A conta pede cartão para conferir identidade.
+### 3. Render (hospedagem escolhida)
+No Render, **New**, **Web Service**, ligue o repositório `filipecaetano-sp/coroas-de-ferro` e preencha:
+
+| Campo | Valor |
+|---|---|
+| Language | `Node` |
+| Branch | `main` |
+| Region | `Virginia (US East)`: a mais próxima do banco, que fica em São Paulo |
+| Root Directory | vazio: o servidor usa o `core.js`, que fica na raiz |
+| Build Command | `bash infra/render-montar.sh` |
+| Start Command | `node --max-old-space-size=320 servidor/principal.cjs` |
+| Instance Type | `Free` |
+| Health Check Path | `/saude` |
+
+| Environment Variable | Valor |
+|---|---|
+| `NODE_VERSION` | `24.24.0` |
+| `AMBIENTE` | `teste` |
+| `SUPABASE_URL` | `https://bnfpmlyxfrcfcabwtijs.supabase.co` |
+| `SUPABASE_CHAVE_PUBLICA` | a chave `sb_publishable_` do projeto |
+| `BANCO_URL` | Supabase, **Connect**, **Session pooler**: a linha como aparece, sem trocar `[YOUR-PASSWORD]` |
+| `BANCO_SENHA` | a senha criada pelo comando abaixo |
+
+A senha do servidor nasce no seu computador, na pasta do projeto atualizada:
+```bash
+node servidor/senha.cjs --passos
+```
+Ele mostra uma linha para o SQL Editor do Supabase, que leva só o resumo, e a senha para `BANCO_SENHA`. O servidor troca sozinho o usuário `postgres` pelo `coroas_servidor`, que só alcança o jogo. Rodar de novo cria outra senha: repita os dois passos.
+
+Não crie `PORT`, `URL_PUBLICA`, `ESCUTA` nem `BANCO_CA`: o Render e o servidor cuidam deles. Não cadastre a senha do `postgres`, a `service_role` nem o Client Secret do Google.
+
+Em **Settings**, **Build Filters**, **Included Paths**, coloque `core.js`, `servidor/**` e `infra/**`. Assim, mudar só arte ou documento não reinicia o reino.
+
+Deu certo quando o registro (**Logs**) mostra `"evento":"atendendo"` e o endereço do serviço seguido de `/saude` responde `"ok":true`. O reino publica o próprio endereço para o aplicativo.
+
+| No registro | O que fazer |
+|---|---|
+| `Falta a variável ...` | criar a variável com esse nome |
+| `BANCO_URL precisa ser a linha do Session pooler` | copiar a linha certa, porta 5432 |
+| `password authentication failed` ou `Tenant or user not found` | refazer os dois passos da senha |
+| `banco_sem_resposta` | o servidor insiste sozinho; veja se o projeto do Supabase está pausado |
+
+#### Como o plano gratuito se comporta
+- **Dorme** depois de cerca de 15 minutos sem ninguém jogando e leva perto de um minuto para voltar. O jogo mostra "O reino está despertando" e entra sozinho. Nada se perde: toda ordem aceita já está no banco.
+- **Ao voltar**, põe o mundo em dia: obras, marchas, ataques e rivais acontecem com a hora certa. Medido com 0,1 CPU, 30 cidades: um dia parado leva 14 s; sete dias, 46 s; trinta, 138 s. Enquanto dorme ninguém é avisado de um ataque; o relatório aparece na volta.
+- **Memória:** o servidor usou até 136 MB dos 512, sem depender do disco, que o Render apaga.
+- **Capacidade:** o padrão aqui é 30 vagas. Ver "Capacidade medida".
+- **Atualização:** cada envio à `main` publica de novo. O servidor novo assume o reino, e o antigo fica quieto até ser desligado.
+- **Horas:** 750 por mês, somadas entre os serviços gratuitos da conta. Um serviço só cabe mesmo ligado o mês todo. Não cadastre cartão nem mude de plano.
+
+**Cópias no Render.** Não há disco nem tarefa agendada no plano gratuito. De tempos em tempos, no seu computador, na pasta do projeto, com o PowerShell:
+```powershell
+npm ci --prefix servidor --omit=dev
+```
+```powershell
+$env:BANCO_URL='LINHA_DO_SESSION_POOLER'; $env:BANCO_SENHA=(Read-Host 'BANCO_SENHA'); node servidor/copia.cjs gravar "$HOME\Copias-Coroas" 60
+```
+Guarde a pasta fora do projeto. Para restaurar, suspenda o serviço no Render e siga "Cópias e recuperação".
+
+As etapas 4 e 5 e a tabela de comandos adiante são só para máquina própria. No Render, vá direto à etapa 6.
+
+### 3b. Alternativa: máquina própria
+O cadastro gratuito da Oracle não foi aceito para pessoa física no Brasil em 28/12/2026. O caminho abaixo segue válido para qualquer Ubuntu.
+
+A Oracle Cloud Always Free oferece uma máquina sempre ligada, sem depender do seu computador. A conta pede cartão para conferir identidade.
 1. Crie a conta e escolha a região **Brazil East (São Paulo)**. A região não pode ser trocada depois.
 2. Fique na conta gratuita. Não aceite **Upgrade to Pay As You Go**.
 3. **Compute**, **Instances**, **Create instance**. Imagem: **Canonical Ubuntu 24.04**. Formato: **VM.Standard.A1.Flex**, 1 OCPU e 6 GB, com a etiqueta **Always Free-eligible**. Sem vaga nesse formato, tente mais tarde.
@@ -56,7 +119,7 @@ Ele pergunta o endereço, a linha **Session pooler** (Supabase, botão **Connect
 ### 6. Entrar
 Instale o aplicativo assinado, toque em **Entrar com Google** e escolha a conta de teste. O reino aparece sozinho na lista.
 
-## Cuidar do reino
+## Cuidar do reino em máquina própria
 | Para | Comando na máquina |
 |---|---|
 | Ver o que está certo e o que falta | `sudo bash /opt/coroas/jogo/infra/conferir.sh` |
@@ -95,17 +158,18 @@ Não existe comando de administração no jogo online nem senha no aplicativo. O
 ```sql
 insert into jogo.papeis (conta, papel) select id, 'administrador' from auth.users where email = 'E-MAIL_DA_CONTA';
 ```
-Depois, religue o serviço. `moderador` trata denúncias; `administrador` também bane e libera. Tudo fica em `jogo.auditoria`.
+Depois, religue o serviço (no Render, **Manual Deploy**, **Restart service**). `moderador` trata denúncias; `administrador` também bane e libera. Tudo fica em `jogo.auditoria`.
 
-## Variáveis (`/etc/coroas/servidor.env`)
+## Variáveis (painel do Render ou `/etc/coroas/servidor.env`)
 | Nome | Uso |
 |---|---|
 | `AMBIENTE` | `teste` ou `oficial`; um reino criado de um jeito não abre do outro |
 | `REINO`, `REINO_NOME` | identificador e nome mostrado; com espaço, entre aspas |
 | `SUPABASE_URL`, `SUPABASE_CHAVE_PUBLICA` | projeto e chave pública |
+| `BANCO_SENHA` | senha à parte, para colar `BANCO_URL` como o Supabase mostra |
 | `BANCO_URL`, `BANCO_CA` | conexão do usuário `coroas_servidor` e certificado raiz do Supabase |
 | `URL_PUBLICA`, `ENDERECO` | endereço com `https://` e só o nome |
-| `VAGAS` | cidades de jogadores abertas a novos, padrão 60 |
+| `VAGAS` | cidades de jogadores abertas a novos, padrão 60 (30 no Render) |
 | `VERSAO_MINIMA` | versão do aplicativo abaixo da qual o jogo pede atualização |
 | `AVISO_URL`, `COPIA_URL`, `COPIA_DIAS` | opcionais |
 
@@ -119,6 +183,17 @@ Ensaio de `servidor/testes/carga.cjs` numa máquina de 4 núcleos, com o gerador
 | 120 | 4 ms | 170 ms | 69% |
 | 200 | 110 ms | 700 ms | 107% |
 | 300 | 317 ms | 1,7 s | 142% |
+
+No molde do Render Free (0,1 CPU e 512 MB impostos ao processo), com o mesmo ritmo:
+
+| Contas ao mesmo tempo | Consulta p50 | Ordem p50 | Memória |
+|---:|---:|---:|---:|
+| 5 | 3 ms | 13 ms | 84 MB |
+| 15 | 5 ms | 104 ms | 116 MB |
+| 30 | 155 ms | 600 ms | 122 MB |
+| 60 | 0,9 s | 2,3 s, com consultas passando de 14 s | 136 MB |
+
+O limite é o processador, não a memória. Some a isso a viagem até o banco, que no Render atravessa o continente.
 
 Não vale como promessa: a máquina ARM gratuita, a internet e o plano gratuito do banco (500 MB) não foram medidos. Por isso o padrão é 60 vagas. Suba só depois de medir no lugar.
 

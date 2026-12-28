@@ -1,10 +1,13 @@
 'use strict'
-// Servidor do reino online. Um processo, um reino. Atrás dele fica um proxy HTTPS na mesma máquina (infra/Caddyfile).
+// Servidor do reino online. Um processo, um reino. À frente dele fica quem cuida do HTTPS: o Caddy na mesma máquina (infra/Caddyfile)
+// ou o roteador da hospedagem gerenciada (Render).
 //   identidade.cjs  quem é a pessoa        mundo.cjs     fila, decisão e gravação
 //   visao.cjs       o que ela pode saber   convivio.cjs  chat, perfil social e fotos
 const http = require('node:http'), { WebSocketServer } = require('ws')
 const core = require('./motor.cjs'), registro = require('./registro.cjs'), criarLimite = require('./limites.cjs'), criarVisao = require('./visao.cjs')
 const { diferenca } = criarVisao
+
+const PREVIA = { 'Access-Control-Allow-Methods': 'GET, POST, DELETE', 'Access-Control-Allow-Headers': 'authorization, content-type, x-vista, x-regiao, x-versao', 'Access-Control-Max-Age': '7200' }
 
 module.exports = async function iniciar(config, opcoes = {}) {
   const { governors, REINO_FUNDADOR, codigoGovernador } = core
@@ -12,10 +15,45 @@ module.exports = async function iniciar(config, opcoes = {}) {
   const identidade = require('./identidade.cjs')(config, opcoes)
   const contas = new Map(), donosVaga = new Map(), encerradas = new Map(), banidos = new Map(), papeis = new Map()
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: false })
-  let vivo = true, social = null
+  let vivo = true, social = null, pronto = false, preparando = false, substituido = false
+  const sair = opcoes.sair || ((codigo) => process.exit(codigo))
 
-  const mundo = require('./mundo.cjs')({ core, banco, config, registro, aoMudar, ...(opcoes.relogio ? { agora: opcoes.relogio } : {}), ...(opcoes.aoPerder ? { aoPerder: opcoes.aoPerder } : {}) })
-  const dados = await mundo.abrir()
+  // ---------- porta ----------
+  // A porta abre antes de o mundo ser lido: quem acorda o serviço recebe "acordando" na hora, em vez de esperar sem resposta.
+  const servidor = http.createServer({ maxHeaderSize: 16384, requestTimeout: 20000, headersTimeout: 10000, keepAliveTimeout: 65000 }, (req, res) => {
+    if (!pronto) {
+      if (preparando && req.url === '/saude') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end('{"ok":true,"acordando":true}') }
+      const o = req.headers.origin
+      res.writeHead(req.method === 'OPTIONS' && config.origens.has(o) ? 204 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Retry-After': '3', Vary: 'Origin', ...(config.origens.has(o) ? { 'Access-Control-Allow-Origin': o, ...PREVIA } : {}) })
+      return res.end(req.method === 'OPTIONS' ? undefined : '{"error":"ACORDANDO"}')
+    }
+    atender(req, res).catch((e) => falhou(req, res, e))
+  })
+  await new Promise((ok, no) => { servidor.once('error', no); servidor.listen(config.porta, config.escuta, () => { servidor.off('error', no); ok() }) })
+  opcoes.aoAbrirPorta?.(servidor.address().port)
+  registro('info', 'porta_aberta', { porta: servidor.address().port })
+  // Outro processo assumiu o reino. Em máquina própria este encerra e o systemd não o religa (75). Na hospedagem gerenciada isso é
+  // a troca de versão: sair faria a plataforma religar este e tomar o reino de volta. Ele fica quieto até ser desligado; se
+  // ninguém o desligar, a versão nova não vingou e ele volta a assumir.
+  function aoPerder(e) {
+    if (opcoes.aoPerder) return opcoes.aoPerder(e)
+    if (!config.gerenciado) return sair(75)
+    substituido = true
+    registro('info', 'substituido', {})
+    for (const ws of sockets.clients) ws.close(1012)
+    setTimeout(() => { if (vivo) sair(70) }, opcoes.esperaTroca ?? 180000).unref?.()
+  }
+
+  const mundo = require('./mundo.cjs')({ core, banco, config, registro, aoMudar, ...(opcoes.relogio ? { agora: opcoes.relogio } : {}), aoPerder })
+  // Banco dormindo ou rede ainda subindo: insiste. Senha errada ou tabela ausente não é passageiro e encerra com o motivo.
+  let dados
+  for (let n = 0; !dados; n++) {
+    try { dados = await mundo.abrir() } catch (e) {
+      if (!banco.transitorio(e)) throw e
+      if (n % 5 === 0) registro('erro', 'banco_sem_resposta', { codigo: e.code || 'rede', tentativa: n + 1 })
+      await new Promise((r) => setTimeout(r, Math.min(10000, 500 * 2 ** Math.min(n, 5))))
+    }
+  }
   for (const v of dados.vagas) if (v.conta && !v.encerrada) { contas.set(v.conta, v.vaga); donosVaga.set(v.vaga, v.conta) }
   for (const s of dados.sessoes) encerradas.set(s.sessao, s.ate.getTime())
   for (const b of dados.banidos) banidos.set(b.conta, b.ate ? b.ate.getTime() : Infinity)
@@ -27,9 +65,12 @@ module.exports = async function iniciar(config, opcoes = {}) {
     core, dados, mundo: mundo.mundo, sockets, nomePadrao: (i) => core.governors(mundo.mundo())[i]?.human ? 'Governante ' + (i + 1) : nome(i),
     pessoas: () => [...donosVaga.keys()], ehPessoa: (i) => donosVaga.has(i), posicao: visao.posicao, naPosicao: visao.naPosicao,
     gravarLinhas: (l) => mundo.linhas(l),
-    aoFalhar: (e) => { if (!vivo) return; registro('erro', 'convivio_perdido', { motivo: String(e.message).slice(0, 200) }); (opcoes.aoPerder || (() => process.exit(70)))(e) },
+    aoFalhar: (e) => { if (!vivo || substituido) return; registro('erro', 'convivio_perdido', { motivo: String(e.message).slice(0, 200) }); (opcoes.aoPerder || (() => sair(70)))(e) },
   })
   if (dados.inicial) await mundo.semear()
+  // Daqui em diante banco e configuração estão certos: a plataforma pode dar o serviço por bom enquanto o tempo parado é posto em dia.
+  preparando = true
+  await mundo.recuperar()
   await social.descarregar()
 
   // ---------- exclusão de conta ----------
@@ -113,6 +154,8 @@ module.exports = async function iniciar(config, opcoes = {}) {
   }
   const ipDe = (req) => {
     const direto = req.socket.remoteAddress || ''
+    // No Render todo pedido passa pela borda da Cloudflare, que reescreve este cabeçalho. O x-forwarded-for lá aceita o que vier do cliente.
+    if (config.gerenciado) return String(req.headers['cf-connecting-ip'] || direto).slice(0, 64)
     // O cabeçalho só vale quando quem fala é o proxy da própria máquina, e só o último salto, que é o que ele escreveu.
     return /^(::ffff:)?127\.|^::1$/.test(direto) ? String(req.headers['x-forwarded-for'] || direto).split(',').at(-1).trim().slice(0, 64) : direto
   }
@@ -130,9 +173,13 @@ module.exports = async function iniciar(config, opcoes = {}) {
       res.end(texto)
     }
     if (origem !== undefined && !permitida) return send(403, { error: 'ORIGEM' })
-    if (req.method === 'OPTIONS') return res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST, DELETE', 'Access-Control-Allow-Headers': 'authorization, content-type, x-vista, x-regiao, x-versao', 'Access-Control-Max-Age': '7200' }).end()
+    if (req.method === 'OPTIONS') return res.writeHead(204, PREVIA).end()
     const url = new URL(req.url, 'http://local'), rota = url.pathname, m = req.method
-    if (rota === '/saude') { const s = mundo.situacao(), ok = vivo && !s.parado && s.atrasoMs < 15000; return send(ok ? 200 : 503, { ok, rev: s.rev, fila: s.fila, atrasoMs: s.atrasoMs }) }
+    if (rota === '/saude') { const s = mundo.situacao(), ok = vivo && !s.parado && s.atrasoMs < 15000
+      // A plataforma gerenciada religa quem responde mal, e religar não conserta banco fora do ar nem troca de versão.
+      return send(ok || config.gerenciado && vivo && (substituido || !s.parado) ? 200 : 503, { ok, ...(substituido ? { substituido } : {}), rev: s.rev, fila: s.fila, atrasoMs: s.atrasoMs }) }
+    // Quem perdeu o reino não responde com memória velha.
+    if (mundo.situacao().parado) return send(503, { error: 'ACORDANDO' }, { 'Retry-After': '3' })
     if (!porIp(ipDe(req))) return send(429, { error: 'AGUARDE' })
     if (rota === '/reino' && m === 'GET') return send(200, resumoReino())
     if (jogo && jogo(req, res)) return
@@ -239,18 +286,16 @@ module.exports = async function iniciar(config, opcoes = {}) {
     return send(404, { error: 'ROTA' })
   }
 
-  const servidor = http.createServer({ maxHeaderSize: 16384, requestTimeout: 20000, headersTimeout: 10000, keepAliveTimeout: 65000 }, (req, res) => {
-    atender(req, res).catch((e) => {
-      const interno = e.message === 'PARADO' || e.message === 'CHEIO' || e.indisponivel || !(e instanceof SyntaxError) && !/^[A-Z_]+$/.test(e.message)
-      if (interno && e.message !== 'PARADO') registro('erro', 'rota', { rota: req.url.split('?')[0].slice(0, 60), motivo: String(e.message).slice(0, 200) })
-      if (res.headersSent) return res.destroy()
-      res.writeHead(e.status || (interno ? 503 : 400), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
-      res.end(JSON.stringify({ error: interno ? 'OFFLINE' : e.message === 'CONTA' || e.message === 'REINO_CHEIO' || e.message === 'GRANDE' ? e.message : 'INVALID' }))
-    })
-  })
+  function falhou(req, res, e) {
+    const interno = e.message === 'PARADO' || e.message === 'CHEIO' || e.indisponivel || !(e instanceof SyntaxError) && !/^[A-Z_]+$/.test(e.message)
+    if (interno && e.message !== 'PARADO') registro('erro', 'rota', { rota: req.url.split('?')[0].slice(0, 60), motivo: String(e.message).slice(0, 200) })
+    if (res.headersSent) return res.destroy()
+    res.writeHead(e.status || (interno ? 503 : 400), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+    res.end(JSON.stringify({ error: interno ? 'OFFLINE' : e.message === 'CONTA' || e.message === 'REINO_CHEIO' || e.message === 'GRANDE' ? e.message : 'INVALID' }))
+  }
   servidor.on('upgrade', (req, socket, cabeca) => {
     socket.on('error', () => socket.destroy())
-    if (!config.origens.has(req.headers.origin) || req.url !== '/events' || !porIp(ipDe(req)) || sockets.clients.size > config.vagas * 4 + 50) return socket.destroy()
+    if (!pronto || substituido || !config.origens.has(req.headers.origin) || req.url !== '/events' || !porIp(ipDe(req)) || sockets.clients.size > config.vagas * 4 + 50) return socket.destroy()
     sockets.handleUpgrade(req, socket, cabeca, (ws) => {
       const prazo = setTimeout(() => ws.terminate(), 5000)
       ws.vivo = true
@@ -283,11 +328,11 @@ module.exports = async function iniciar(config, opcoes = {}) {
     setInterval(() => { const s = mundo.situacao(), n = mundo.medidas; registro('info', 'medidas', { ...s, ...resumoReino(), ...n, memoriaMb: Math.round(process.memoryUsage().rss / 1048576) }) }, 300000),
   ]
   for (const r of relogios) r.unref?.()
-  // Exclusões interrompidas terminam antes de abrir a porta.
+  // Exclusões interrompidas terminam antes de atender alguém.
   for (const v of dados.vagas) if (v.excluir && !v.encerrada) await excluir(v.conta)
   // Conta que sumiu do Auth por fora (painel do Supabase): a cidade fica sem dono e é desocupada.
   for (const v of dados.vagas) if (!v.conta && !v.encerrada) { await mundo.desocupar(v.vaga, null); social.esquecer(v.vaga); await social.descarregar() }
-  await new Promise((ok, no) => { servidor.once('error', no); servidor.listen(config.porta, config.escuta, ok) })
+  pronto = true
   if (config.publica.startsWith('https:')) await banco.publicar(config.publica, 'aberto', config.versaoMinima)
   registro('info', 'atendendo', { porta: servidor.address().port, ...resumoReino() })
   async function parar() {

@@ -1,9 +1,11 @@
 'use strict'
 // Carga sintética: N contas consultando e dando ordens num só reino. Mede esta máquina, não promete capacidade em outra.
 // Uso: node servidor/testes/carga.cjs [contas=60] [segundos=20]. Servidor em processo separado dos clientes.
+// CARGA_CGROUP=arquivo1:arquivo2 põe o servidor em grupos do Linux já criados, para imitar uma máquina pequena (cgroup.procs de cpu e de memória).
 const { fork } = require('node:child_process'), B = require('./base.cjs')
 const N = Number(process.argv[2] || 60), S = Number(process.argv[3] || 20)
 if (process.env.CARGA_FILHO) {
+  for (const f of (process.env.CARGA_CGROUP || '').split(':').filter(Boolean)) require('node:fs').writeFileSync(f, String(process.pid))
   const cfg = JSON.parse(process.env.CARGA_FILHO)
   require('../principal.cjs')(B.ambiente(cfg.banco, cfg.emissor, { VAGAS: String(Math.max(60, N)) })).then((s) => {
     process.send({ porta: s.porta })

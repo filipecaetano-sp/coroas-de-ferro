@@ -1,5 +1,10 @@
 # Build, assinatura e versão
 
+## 0.76.1 · Android 80
+
+- HTML autônomo em `out/Coroas-de-Ferro.html`, 62.712.504 bytes, SHA-256 `dfdf4b0ea1232d3683645b14611f8aae43e2f74aa86635b17b14f55150baedeb`.
+- Motor `8e692ba33b9c9d9ca10cca19277721a333a327f8618edd0cb62fea729cdc30e0`, igual ao da 0.76.0. Casca nativa igual; só a versão muda ao empacotar. **É esta que deve ser assinada**, com o mesmo comando da 0.76.0.
+
 ## 0.76.0 · Android 79
 
 - HTML autônomo em `out/Coroas-de-Ferro.html`, 62.712.022 bytes, SHA-256 `0f432f9121a9c769eeb9ca0bce331825928a58d751c6198c98ac9d7ad869d600`.

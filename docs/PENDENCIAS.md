@@ -1,21 +1,24 @@
-# Problemas conhecidos e pendências (0.76.0)
+# Problemas conhecidos e pendências (0.76.1)
 
 ## 0.76.0 · Reino online
 
 **Depende do dono do projeto** (passo a passo em [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md))
 1. Feito em 28/12/2026: tabelas criadas pelo SQL Editor e conferidas de fora (lista de reinos só para leitura, esquema `jogo` inacessível). Não ativar **Deploy to production** na integração com o GitHub antes de registrar essa migração como já aplicada (`supabase migration repair --status applied 20261228120000`), senão ela seria aplicada de novo e falharia.
-2. Criar a máquina gratuita, o endereço e rodar o instalador. Sem isso não há reino no ar.
-3. Assinar o APK 0.76.0 no Windows com a chave oficial e instalar no POCO X6 Pro.
+2. Criar o serviço no Render com os valores de [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md). A Oracle foi descartada: não aceitou o cadastro.
+3. Assinar o APK 0.76.1 no Windows com a chave oficial e instalar no POCO X6 Pro.
 4. Colar os dois modelos de e-mail e, quando houver público, configurar um SMTP. Até lá só o Google serve a quem não é da equipe do projeto. A confirmação de e-mail continua ligada.
 5. Tirar o OAuth do Google de "Testando" antes de abrir ao público: até lá só entram as contas de teste.
 
 **Nunca exercitado de verdade**
 - Aparelho real: abrir o navegador, voltar por `coroasdeferro://auth/callback`, cofre do Keystore, atualização sobre a 0.75.0. O código Java passou num Android 14 simulado; o Keystore não existe nele.
 - Login completo com o Google. O projeto real responde e redireciona corretamente; a volta foi testada com o mesmo Supabase Auth compilado aqui e um provedor de mentira.
+- O próprio Render: os limites, o sono e a troca de versão foram imitados aqui. Falta conferir lá o cabeçalho `cf-connecting-ip`, usado no limite de pedidos por jogador, e o tempo real para acordar.
 - Conexão do usuário `coroas_servidor` pelo Session pooler, certificado do Let's Encrypt, máquina ARM da Oracle e systemd de verdade. O instalador rodou inteiro num Ubuntu 24.04 com um systemd de imitação.
 - Carga pela internet e por horas seguidas. Os números publicados são de uma máquina só.
 
 **Limites conhecidos**
+- No Render Free o reino dorme sem jogadores: nenhum aviso de ataque nesse período, e a primeira entrada espera cerca de um minuto. Cópia de segurança só à mão.
+- Reino sem ninguém por meses demora mais para acordar, porque o tempo parado é calculado na volta. Sete dias sem uso também podem pausar o projeto gratuito do Supabase; aí é preciso reativá-lo no painel.
 - Cada reino comporta 600 posições já usadas, contando rivais e cidades abandonadas: vaga de conta excluída não é reaproveitada. Reino cheio pede outro reino, com outro processo.
 - Acima de cerca de 200 contas em ação ao mesmo tempo, um núcleo não basta e a espera cresce.
 - O plano gratuito do Supabase tem 500 MB e pausa projetos parados. Fotos e conversas são podadas, mas o tamanho deve ser acompanhado.

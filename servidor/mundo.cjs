@@ -21,7 +21,7 @@ const LOTE = 48, FILA_MAX = 2000, RECIBOS = 96
 module.exports = function criarMundo({ core, banco, config, registro, aoMudar = () => {}, aoPerder = () => process.exit(75), agora = Date.now, esperar = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   const { simulate, newWorld, act, governors, power, migrate, valid, compactHistory, ensureLayout, suggestParcel, fichaPessoal, toEntities, fromEntities, ingressa, desocupa, watchFlows, RULES_VERSION, RULES } = core
   const escritor = crypto.randomUUID()
-  let w = null, rev = 0, parado = false, ocupado = false, ultimaGravacao = 0, atraso = 0
+  let w = null, rev = 0, parado = false, ocupado = false, ultimaGravacao = 0, atraso = 0, teto = Infinity
   const corpos = new Map(), donos = new Map(), fila = [], recibos = new Map(), cidades = new Map()
   const medidas = { intervalos: 0, privadas: 0, mundos: 0, repeticoes: 0, lotes: 0, comandos: 0, recusas: 0, reenvios: 0, maiorLote: 0, esperaBancoMs: 0, calculoMs: 0 }
   let fluxo = []
@@ -52,6 +52,17 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
     if (!valid(w)) throw Error('Estado do reino inválido; nada foi alterado no banco.')
     registro('info', 'reino_aberto', { rev, governadores: governors(w).length, regras: RULES_VERSION })
     return { ...d, inicial }
+  }
+
+  // Tempo passado com o serviço desligado ou dormindo. Vai em fatias gravadas uma a uma: a máquina pequena continua respondendo
+  // entre elas e, se for desligada no meio, recomeça de onde parou.
+  async function recuperar() {
+    const inicio = w.t, falta = agora() - inicio, fatia = Math.max(24 * 3600000, Math.ceil(falta / 30))
+    if (falta < 60000) return 0
+    ocupado = true
+    try { for (let n = 0; n < 40 && !parado && agora() - w.t > 1000; n++) { const de = w.t; teto = de + fatia; await executar([]); if (w.t <= de) break; await new Promise(setImmediate) } } finally { teto = Infinity; ocupado = false }
+    registro('info', 'tempo_recuperado', { horas: Math.round(falta / 3600000), levouMs: Math.round(agora() - inicio - falta) })
+    return falta
   }
 
   // ---------- gravação ----------
@@ -138,7 +149,7 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
   }
   // Decide um lote inteiro sem gravar nada. Devolve o mundo novo, as respostas e o que vai para o banco.
   function decidir(ops) {
-    const antes = w, t = Math.max(agora(), w.t), ctx = { novos: new Map(), recibos: [], operacoes: [], vagas: [], encerradas: [], auditoria: [], linhas: {}, naPosicao: (eu, k) => k === 0 ? eu : k <= eu ? k - 1 : k }
+    const antes = w, t = Math.max(Math.min(agora(), teto), w.t), ctx = { novos: new Map(), recibos: [], operacoes: [], vagas: [], encerradas: [], auditoria: [], linhas: {}, naPosicao: (eu, k) => k === 0 ? eu : k <= eu ? k - 1 : k }
     let novo = particoes.avanco(core, antes, t, clone, medidas)
     const eventos = medidas.mundos
     simulate(novo, t)
@@ -213,7 +224,7 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
     return new Promise((sim, nao) => { fila.push({ ...op, sim, nao }); setImmediate(rodar) })
   }
   return {
-    abrir, rodar, medidas, escritor,
+    abrir, recuperar, rodar, medidas, escritor,
     mundo: () => w, rev: () => rev,
     // Gravação inicial de um reino novo, antes de atender alguém.
     async semear() { const { carga, aplicar } = montarCarga(w, {}, true); await gravar(carga); aplicar(); rev = carga.rev },

@@ -1,10 +1,10 @@
 # Continuidade: como assumir o projeto
 
-## 0.76.0 · Reino online · Android 79
+## 0.76.1 · Reino online · Android 80
 
 O jogo tem dois modos separados: a campanha do aparelho, igual à 0.75.0, e o reino online. Leia [a arquitetura](ARQUITETURA_MMO.md), [a operação](SERVIDOR_ONLINE.md), [os testes](TESTES_0.76.0.md) e [o que falta](PENDENCIAS.md).
 
-- **Código pronto, reino ainda não publicado.** Falta a máquina gratuita, o APK assinado e a prova no aparelho.
+- **Código pronto, reino ainda não publicado.** Hospedagem escolhida: Render Free. Falta criar o serviço, o APK assinado e a prova no aparelho.
 - Produção é `servidor/`. `lab/` é só ensaio local; não expor.
 - Migração já enviada não se edita: criar outro arquivo em `supabase/migrations`. Enviar à `main` pode aplicá-la no projeto real.
 - Mudou `android/Main.java`, manifesto ou ícone: `android/casca.sh` recompila o `wrapper.zip`, e `android/teste/testar.sh` confere. HTML e JS não precisam disso.

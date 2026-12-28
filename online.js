@@ -5,7 +5,7 @@ const ONLINE=Object.freeze({
   supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
   chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
   retornoApp:'coroasdeferro://auth/callback',
-  versao:79,
+  versao:80,
   ...(typeof window!=='undefined'&&window.coroasOnline||{}),
 })
 const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null
@@ -162,7 +162,7 @@ class OnlineGateway{
   #exige({status,d}){
     if(status===200)return d
     if(d.error==='SEM_CIDADE')this.dentro=false
-    throw onlineErro({BANIDA:'BANIDA',ATUALIZE:'ATUALIZE',REINO_CHEIO:'REINO_CHEIO',CONTA:'CONTA',SESSAO:'SEM_SESSAO'}[d.error]||(status===429?'AGUARDE':'SEM_REDE'),{ate:d.ate})
+    throw onlineErro({BANIDA:'BANIDA',ATUALIZE:'ATUALIZE',REINO_CHEIO:'REINO_CHEIO',CONTA:'CONTA',SESSAO:'SEM_SESSAO',ACORDANDO:'ACORDANDO'}[d.error]||(status===429?'AGUARDE':'SEM_REDE'),{ate:d.ate})
   }
   // Parte do mapa que está na tela, em células de 24 casas: o servidor inclui as marchas que passam por ela.
   regiao(){return typeof world!=='undefined'&&world&&typeof inverse==='function'?inverse(cams[1][0],cams[1][1]).map(n=>Math.max(0,Math.min(15,Math.floor(n/24)))).join(','):''}
@@ -196,7 +196,7 @@ class OnlineGateway{
   }
   async sincronizar(){
     try{
-      if(!this.dentro){this.#exige(await this.#pede('/entrar',{corpo:{}}));this.dentro=true;await this.#retomar()}
+      if(!this.dentro){this.#exige(await this.#pede('/entrar',{corpo:{},espera:30000}));this.dentro=true;await this.#retomar()}
       this.ouvir()
       this.sujo=false;this.regiaoVista=this.regiao()
       this.apply(this.#exige(await this.#pede('/state')))
@@ -209,9 +209,11 @@ class OnlineGateway{
   }
   #falhou(e){
     this.falhas++
-    this.cedo=performance.now()+Math.min(15000,600*2**Math.min(5,this.falhas))*(.75+Math.random()/2)
+    // Hospedagem gratuita dorme sem jogadores e leva cerca de um minuto para voltar: isso não é queda.
+    const acorda=e.codigo==='ACORDANDO'||e.codigo==='SEM_REDE'&&!this.base&&this.falhas<8
+    this.cedo=performance.now()+(acorda?3000:Math.min(15000,600*2**Math.min(5,this.falhas)))*(.75+Math.random()/2)
     const final=['SEM_SESSAO','BANIDA','ATUALIZE','REINO_CHEIO','CONTA'].includes(e.codigo)
-    if(final||this.falhas>=ONLINE_RITMO.falhasAteCobrir||!this.base){this.ready=false;this.aoSituacao?.(final?e.codigo:'SEM_REDE',e)}
+    if(final||this.falhas>=ONLINE_RITMO.falhasAteCobrir||!this.base){this.ready=false;this.aoSituacao?.(final?e.codigo:acorda?'ACORDANDO':'SEM_REDE',e)}
     if(final)this.cedo=Infinity
   }
   off(){this.sujo=true;this.#falhou(onlineErro('SEM_REDE'))}
@@ -242,7 +244,7 @@ class OnlineGateway{
           this.apply(d)
           return {r:d.r,s:this.base}
         }catch(e){
-          if(n>=3||!['SEM_REDE','AGUARDE'].includes(e.codigo))throw e
+          if(n>=3||!['SEM_REDE','AGUARDE','ACORDANDO'].includes(e.codigo))throw e
           await new Promise(r=>setTimeout(r,e.codigo==='AGUARDE'?2100:500*2**n))
         }
       }

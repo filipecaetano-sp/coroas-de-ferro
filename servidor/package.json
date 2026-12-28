@@ -1,6 +1,6 @@
 {
   "name": "coroas-de-ferro-servidor",
-  "version": "0.76.0",
+  "version": "0.76.1",
   "private": true,
   "description": "Servidor autoritativo do reino online",
   "engines": { "node": ">=22.13" },

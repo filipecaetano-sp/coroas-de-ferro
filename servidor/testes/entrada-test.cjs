@@ -78,7 +78,11 @@ if (!A.disponivel) { console.log('PULADO: defina GOTRUE e GOTRUE_MIGRACOES'); pr
     await ordem(b, 'perfil', { op: 'editar', nome: 'Berengar', faixa: 'adulto' }); const fala = await b.p.evaluate(() => socialTransporte.enviar('global', { texto: 'Salve, vizinha', cid: 'c1' })); assert.equal(fala.id, 1, JSON.stringify(fala))
     assert.equal((await a.p.evaluate(() => socialTransporte.ler('global', 0))).msgs[0].texto, 'Salve, vizinha'); passo('conversa do reino entre dois aparelhos')
     // ---------- queda do servidor ----------
-    const porta = s.porta; await s.parar(); await a.p.locator('.en-quadro h1', { hasText: 'Sem contato' }).waitFor({ timeout: 30000 }); await a.foto('sem-contato'); await reabre(porta)
+    const porta = s.porta; await s.parar(); await a.p.locator('.en-quadro h1', { hasText: 'Sem contato' }).waitFor({ timeout: 30000 }); await a.foto('sem-contato')
+    // hospedagem gratuita voltando do sono: responde "acordando" até o mundo estar em dia
+    const sono = require('node:http').createServer((q, r) => { r.writeHead(q.method === 'OPTIONS' ? 204 : 503, { 'Access-Control-Allow-Origin': q.headers.origin || '*', 'Access-Control-Allow-Headers': 'authorization, content-type, x-vista, x-regiao, x-versao', 'Content-Type': 'application/json' }); r.end(q.method === 'OPTIONS' ? undefined : '{"error":"ACORDANDO"}') })
+    await new Promise((ok) => sono.listen(porta, '127.0.0.1', ok)); await a.titulo('O reino está despertando'); await a.foto('despertando')
+    sono.closeAllConnections(); await new Promise((ok) => sono.close(ok)); await reabre(porta)
     await a.p.waitForFunction(() => gateway.ready && !document.querySelector('#entrada'), null, { timeout: 15000 }); assert.equal(await a.estado(() => s.perfil.nome), 'Isaura'); assert.equal(await ordem(a, 'perfil', { op: 'editar', reino: 'Pedra Alta' }), true)
     passo('servidor caiu e voltou: o aparelho avisa, reconecta sozinho e segue')
     // ---------- sessão ----------

@@ -1,5 +1,13 @@
 # Progresso do plano mestre
 
+## 0.76.1 · Servidor no Render Free · 28/12/2026 · versionCode 80
+
+- Porta, endereço e HTTPS da hospedagem gerenciada; `BANCO_URL` colada como o Supabase mostra, com a senha à parte e o usuário limitado.
+- A porta abre antes de o mundo ser lido, a partida insiste se o banco estiver fora e o tempo parado é recuperado em fatias gravadas. Sem isso, uma semana de sono travaria o processo por 38 s.
+- Troca de versão sem disputa pelo reino. Servidor substituído não responde com memória velha.
+- O jogo avisa que o reino está despertando.
+- Montagem do Render reduz a máquina a cerca de 7 MB. [Como publicar](SERVIDOR_ONLINE.md)
+
 ## 0.76.0 · Reino online · 28/12/2026 · versionCode 79
 
 - **Conta:** tela de entrada, Google e e-mail pelo Supabase Auth com PKCE, código de confirmação, recuperação de senha, sessão renovada sozinha, saída e exclusão de conta. Outro aparelho com a mesma conta volta à mesma cidade.

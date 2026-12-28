@@ -157,11 +157,11 @@ function entradaSituacao(codigo,e){
   if(entrada?.situacao===codigo)return
   if(codigo==='SEM_SESSAO')return entradaAbrir(()=>{entradaInicio();entrada.situacao=codigo},entradaErros.SEM_SESSAO)
   entradaAbrir(()=>{
-    entradaTela({BANIDA:'Conta suspensa',ATUALIZE:'Versão antiga',REINO_CHEIO:'Reino cheio',CONTA:'Conta por confirmar'}[codigo]||'Sem contato com o reino',
-      (codigo==='SEM_REDE'?'<p>Sua cidade continua no servidor. O jogo tenta de novo sozinho.</p>':codigo==='BANIDA'&&e?.ate?'<p>Até '+esc(new Date(e.ate).toLocaleString('pt-BR'))+'.</p>':'')+
+    entradaTela({BANIDA:'Conta suspensa',ATUALIZE:'Versão antiga',REINO_CHEIO:'Reino cheio',CONTA:'Conta por confirmar',ACORDANDO:'O reino está despertando'}[codigo]||'Sem contato com o reino',
+      (codigo==='ACORDANDO'?'<p>Sem jogadores, o reino descansa. Ele volta em cerca de um minuto, com obras e marchas em dia. O jogo entra sozinho.</p>':codigo==='SEM_REDE'?'<p>Sua cidade continua no servidor. O jogo tenta de novo sozinho.</p>':codigo==='BANIDA'&&e?.ate?'<p>Até '+esc(new Date(e.ate).toLocaleString('pt-BR'))+'.</p>':'')+
       '<button type="button" class="en-ouro" data-en="recarregar">Tentar agora</button><button type="button" class="en-ferro" data-en="campanha"><b>Campanha neste aparelho</b><small>Progresso separado, sem internet.</small></button><button type="button" class="en-fio" data-en="sair">Sair da conta</button>')
     entrada.situacao=codigo
-  },codigo==='SEM_REDE'?'':entradaErros[codigo])
+  },codigo==='SEM_REDE'||codigo==='ACORDANDO'?'':entradaErros[codigo])
 }
 
 // ---------- conta, nos Ajustes ----------

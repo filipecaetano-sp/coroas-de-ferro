@@ -28,3 +28,19 @@ Tudo rodou num contêiner Linux de 4 núcleos, com Chromium, Node 22.24 e Postgr
 - A bateria de navegador rodou na montagem que difere da final apenas no número da versão. Caçadas, entrada online, início ao fim (`e2e.py`) e partidas salvas foram repetidos na final.
 
 Nenhuma asserção foi afrouxada. `expansion-art-test.cjs` acompanhou o número da versão.
+
+## Acréscimo da 0.76.1: Render Free
+
+Imitação do Render nesta máquina: clone sem as pastas de arte, montado por `infra/render-montar.sh`, Node 24, `RENDER=true`, processo limitado a 0,1 CPU e 512 MB, PostgreSQL local. **O Render de verdade ainda não foi usado.**
+
+| O que foi conferido | Resultado |
+|---|---|
+| Variáveis do painel, recusa de linha errada do banco, usuário limitado | passou |
+| Banco fora na partida: porta aberta, "acordando", entrada sozinha depois | passou |
+| Desligamento por sinal e morte sem aviso: nada do que foi aceito se perde | passou |
+| 60 dias dormindo, com queda no meio da recuperação | passou, recomeça de onde parou |
+| Troca de versão com os dois processos no ar | passou, sem disputa |
+| Endereço forjado em `x-forwarded-for` não escapa do limite | passou |
+| Tela "O reino está despertando" e entrada sozinha | passou no navegador |
+
+Partida com 30 cidades: porta aberta em 1,5 s e reino atendendo em 2,5 s, mais o tempo de recuperar a ausência: 14 s para um dia, 46 s para sete, 138 s para trinta. Encerra em até 0,2 s.

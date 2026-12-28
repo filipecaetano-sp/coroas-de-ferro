@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`out/Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.76.0**, versionCode **79**.
+Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.76.1**, versionCode **80**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -90,6 +90,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Banco do reino online | `supabase/migrations` (só acrescentar arquivo novo; nunca editar um já enviado), esquema `jogo` fechado ao aplicativo |
 | Entrar e sair de um reino em andamento | `ingresso.ts` (`ingressa`, `desocupa`) |
 | Conta e ligação com o reino no aparelho | `online.js` (sessão PKCE, `OnlineGateway`), `entrada-ui.js`, `entrada.css`; ponte e cofre em `android/Main.java` |
+| Hospedagem no Render Free | `infra/render-montar.sh`, `gerenciado` em `servidor/config.cjs` e `principal.cjs`; `servidor/testes/render-test.cjs` |
 | Instalação, HTTPS, vigia, cópias | `infra/`, `servidor/{conferir,copia,senha}.cjs`; guia em `docs/SERVIDOR_ONLINE.md` |
 | Perfil social e chat | `social.ts` (regras em `RULES.social`), `chat-ui.js`, `perfil-ui.js`, `social.css`, `servidor/social.cjs` |
 | Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` (variáveis do sistema visual no `:root` final), `fontes.css`; confirmação sempre por `perguntar`/`pedirCmd`, nunca `confirm()` |
