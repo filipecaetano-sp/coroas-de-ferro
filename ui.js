@@ -110,10 +110,14 @@ function render() {
   const land=textures.get('Vale')
   // A paisagem tem cerca de 1 MB em texto: recolocá-la a cada redesenho fazia o navegador reler e recalcular o painel inteiro.
   if(land&&aside.paisagem!==land.src){aside.paisagem=land.src;aside.style.setProperty('--landscape','url("'+land.src+'")')}
+  const ficha=aside.querySelector(':scope > .pd')
+  const deslocamento=ficha?.painel===panel?ficha.scrollTop:0
   const faixas=faixasRoladas()
   const abertos=[...aside.querySelectorAll('details[data-persistir][open]')].map(d=>d.dataset.persistir)
   aside.innerHTML=cabecalhoTela(title,panel.tela,contexto)+html
   for(const d of aside.querySelectorAll('details[data-persistir]'))d.open=abertos.includes(d.dataset.persistir)
+  const novaFicha=aside.querySelector(':scope > .pd')
+  if(novaFicha){novaFicha.painel=panel;novaFicha.scrollTop=deslocamento}
   faixasRoladas(faixas)
   decorateVisualMenus()
   orientaPainel()
@@ -147,8 +151,8 @@ function closeAll() {
 syncMenuMotion()
 document.addEventListener('keydown',e=>{
   if(e.key!=='Tab'||document.querySelector('dialog[open]'))return
-  const sobre=document.querySelector('.sobretela.pergunta')
-  if(!sobre&&(!panel||document.querySelector('.sobretela')))return
+  const sobre=[...document.querySelectorAll('.sobretela')].at(-1)
+  if(sobre?!sobre.matches('.pergunta,.celebracao'):!panel)return
   const raiz=sobre||(cenaParada?central:aside)
   const nodes=[...raiz.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,a[href],[tabindex="0"]')].filter(el=>el.getClientRects().length)
   if(!nodes.length){e.preventDefault();raiz.focus();return}

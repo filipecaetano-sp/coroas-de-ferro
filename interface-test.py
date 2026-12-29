@@ -70,6 +70,12 @@ with sync_playwright() as pl:
     assert p.locator('.pergunta [data-nao]').evaluate('e=>e===document.activeElement')
     p.locator('.pergunta [data-nao]').tap()
     assert p.evaluate('()=>!!panel&&!perguntaAberta')
+    p.evaluate('''()=>{aside.scrollTop=100;fxResumo({recursos:[100,300,0,0]},'Recompensa')}''')
+    conferir('recompensa','#resumo')
+    assert p.locator('aside').is_hidden()
+    p.locator('#resumo .go').tap()
+    assert p.locator('aside').is_visible()
+    assert p.evaluate("()=>aside.scrollTop===100&&aside.dataset.tela==='settings'")
     p.evaluate('closeAll()')
     assert p.evaluate('()=>!cenaCoberta&&!cenaParada')
     for funcao in ['entradaInicio','entradaPorEmail','entradaCriar','entradaEsqueci']:

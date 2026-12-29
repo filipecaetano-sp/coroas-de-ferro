@@ -179,7 +179,7 @@ body.placing header{pointer-events:none}
 .invSummary>div:first-child{display:flex;align-items:center;gap:10px;min-width:0}
 .invChest{width:68px;height:65px;flex:0 0 68px}
 .invSummary b{font:700 27px/1 var(--texto);color:var(--ouro)}.invSummary small{font-size:11px;color:var(--text);margin:3px 0 0}
-.invSummary .invToggle{font-size:11px;padding:7px;min-height:40px;margin:0;line-height:1.2;background:var(--surface)}
+.invSummary .invToggle{font-size:12px;padding:7px;min-height:var(--toque);margin:0;line-height:1.2;background:var(--surface)}
 .itemGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .itemGrid .itemCard,.itemDetail{--rarity:#a8bfb1;--rarity-bg:#475e56;--rarity-dark:#2c3f38;border:1px solid var(--rarity);background:radial-gradient(ellipse at 50% 29%,var(--rarity-bg),var(--rarity-dark) 66%,#1c2b26)}
 .itemGrid .itemCard.uncommon,.itemDetail.uncommon{--rarity:#7fc9a6;--rarity-bg:#397e6a;--rarity-dark:#264e4c}
@@ -1185,7 +1185,8 @@ aside .activity-hero.cena{position:relative;display:block;padding:0;overflow:hid
 .ct-dupla{display:grid;grid-template-columns:1fr 18px 1fr;align-items:center;gap:4px;margin:6px 0 0}.ct-dupla figure{margin:0;min-width:0}.ct-dupla span{display:flex;align-items:flex-end;justify-content:center;height:150px}.ct-dupla img{height:auto;max-height:150px;object-fit:contain;margin:0}.ct-dupla i{font-style:normal;color:var(--ouro);font-size:20px}.ct-dupla figcaption{font-size:12px;color:var(--muted)}.ct-dupla figure:last-child figcaption{color:var(--ouro);font-weight:700}
 .ct-quadro{display:flex;align-items:flex-end;justify-content:center;min-height:300px;padding:10px 6px;border-radius:10px;background:var(--surface)}.ct-quadro img{height:auto;margin:0}
 .ct-passo{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;margin:10px 0 6px;text-align:center}.ct-passo .peca{min-height:52px;font-size:26px;color:var(--text)}.ct-passo .peca:disabled{opacity:.35}.ct-passo b{display:block;font:700 18px/1.2 var(--texto);color:var(--text)}.ct-passo small{margin:0}.ct-folha p{text-align:center}
-aside .invTabs{flex-wrap:nowrap;gap:4px}aside .invTabs .invTab{flex:1 1 0;min-width:0;padding:4px 2px}
+aside .invTabs{gap:4px;flex-wrap:wrap}aside .invTabs .invTab{flex:1 1 var(--toque);min-width:var(--toque);padding:4px 2px}
+@media(max-width:365px){aside .invTabs .invTab{flex-basis:22%}}
 #mini canvas{position:absolute;left:0;top:0;width:100%;height:51px}
 #mini #mini-current{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:none}
 .pv-mapa{margin:0 -4px;border-radius:8px;overflow:hidden;background:var(--surface)}.pv-mapa img{display:block;width:100%;height:auto}
@@ -1572,7 +1573,7 @@ aside .pd-dobra>summary{display:flex;align-items:center;justify-content:space-be
 .pd-dobra>div{display:grid;gap:9px;padding:0 0 10px}.pd-dobra+.pd-dobra{margin-top:-12px}
 .pd-proxima{display:flex;align-items:center;gap:12px}.pd-proxima img{width:86px;height:70px;object-fit:contain;margin:0}.pd-proxima small{display:block;margin:0}.pd-proxima b{font:700 15px/1.2 var(--texto);color:var(--ouro-claro)}
 /* Barra da melhoria: encosta no pé da folha e fica lá enquanto o resto rola. */
-.pd-obra{position:sticky;bottom:0;z-index:3;display:grid;gap:8px;margin:0 -20px;padding:10px 20px max(14px,env(safe-area-inset-bottom));background:var(--surface)}
+.pd-obra{display:grid;gap:8px;margin:0 -20px;padding:10px 20px max(14px,env(safe-area-inset-bottom));background:var(--surface)}
 .pd-passo b{font:700 16.5px/1.2 var(--texto);color:var(--ouro-claro)}.pd-passo small{margin:0;color:var(--ouro)}.pd-ocupado{font-size:13px}
 .pd-acao{display:flex;gap:8px}.pd-acao .go{flex:1.7}.pd-acao .pd-botao{flex:1}
 .custo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:34px;margin:0}
@@ -1630,7 +1631,7 @@ aside .invSummary{padding:0;border:0;background:none;min-height:0}.invSummary .i
 .al-topo p{margin:0;font:600 16px/1.35 var(--texto);color:var(--text)}.al-topo small{color:var(--muted)}
 .al-lista{display:block}.al-grupo h3{display:flex;align-items:center;gap:8px;margin:14px 0 2px;font:700 15px/1.2 var(--texto);color:var(--ouro)}.al-grupo h3 img{width:26px;height:26px;object-fit:contain}
 .al-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;margin:0;padding:10px 0;border:0;border-radius:0;background:none}
-.al-item p{margin:0;line-height:1.42;color:var(--text)}.al-item>small{grid-column:1/-1;color:var(--muted)}.al-item .al-ir{min-height:42px;max-width:128px;margin:0;padding:6px 12px;font-size:14px;line-height:1.15}
+.al-item p{margin:0;line-height:1.42;color:var(--text)}.al-item>small{grid-column:1/-1;color:var(--muted)}.al-item .al-ir{min-height:var(--toque);max-width:128px;margin:0;padding:6px 12px;font-size:14px;line-height:1.15}
 .al-item.alerta{padding-left:10px}.al-item .rt-lista{grid-column:1/-1;margin:4px 0 0}.al-recentes .al-item p{color:var(--text)}
 .pd-ocupa{display:grid;gap:7px}.pd-ocupa.duas{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.pd-obra .pd-ocupa .agenda-cartao{display:contents}.pd-ocupa small,.pd-ocupa .custo{grid-column:1/-1}.pd-ocupa .go,.pd-ocupa .pd-botao,.pd-ocupa button{margin:0;min-width:0}
 .pd-depois .agenda-cartao{margin:0;padding:0;border:0;background:none}
@@ -1905,7 +1906,7 @@ aside .illustration{min-height:98px;padding:10px;border:0;background:transparent
 .estoque-linha summary{cursor:pointer;padding:10px 0;margin:-10px 0}
 .estoque-linha summary.cheio{color:var(--erro)}
 #shade .estoque-linha .resource-collect{margin:0;padding:6px 10px;font-size:12.5px;width:auto;min-height:44px}
-#shade .estoque-rodape,.pd-obra{position:sticky;bottom:0;z-index:3;margin:0 calc(-1 * var(--margem));padding:10px var(--margem) var(--pe);background:var(--panel)}
+#shade .estoque-rodape{position:sticky;bottom:0;z-index:3;margin:0 calc(-1 * var(--margem));padding:10px var(--margem) var(--pe);background:var(--panel)}
 .estoque-rodape button,.xp-premio>.go{width:100%;margin:0}
 #shade aside:is([data-tela=resources],[data-tela=buildingUI]){padding-bottom:0}
 .lord-progress>div{display:flex;justify-content:space-between;align-items:center;font-size:13px}
@@ -1967,6 +1968,14 @@ body #cartaoMapa{background:var(--panel);border-radius:14px}
 body #chatGaveta{background:var(--ink)}
 body #notice,.anuncio{background:#253831f7;color:var(--text);border-radius:10px;box-shadow:none}
 body .sobretela{background:#040c0ab8}
+/* O prêmio ocupa a cena inteira. A lista por baixo conserva a posição ao voltar. */
+body:has(>.celebracao) #shade{visibility:hidden}
+body .celebracao{background:radial-gradient(ellipse at 50% 35%,#284133ef,#0a110ffd 72%)}
+.sobretela.celebracao .quadro{background:transparent;box-shadow:none}
+.sobretela.celebracao .quadro>header{background:none}
+.celebracao .premio-grade{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+.celebracao .premio-grade .anexo{background:transparent;box-shadow:none}
+.celebracao .anexo:active{background:var(--acao)}
 .sobretela .quadro,dialog.info-real{border-radius:16px;background:var(--panel);color:var(--text);border:0}
 .sobretela .quadro h2{font:700 18px/1.22 var(--titulo)}
 .sobretela .acoes button{min-height:46px}
@@ -2042,6 +2051,13 @@ body .sobretela{background:#040c0ab8}
 #shade .ac-abas b{white-space:normal}
 #shade .ac-req{padding-block:6px}
 #shade .ac-req i,#shade .ac-efeito b{font-size:12px}
+/* O corpo da ficha rola entre o título e o custo, sem passar por baixo deles. */
+#shade aside[data-tela=buildingUI]{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;scroll-padding:0
+}
+#shade aside>.pd{align-content:start;overflow:auto;overscroll-behavior:contain;scroll-padding-block:8px}
+#shade aside>.pd-obra{position:static}
 #shade .pd-obra{margin-inline:calc(-1 * var(--margem));padding-inline:var(--margem);box-shadow:none}
 #shade .pd-obra :is(button:not(.go),.pd-botao){background:#293832}
 #shade .pd-obra .pd-passo>b{color:var(--text)}
@@ -37936,7 +37952,7 @@ function fxResumo(premio,titulo,nota='Guardado na sua mochila'){
   const lista=premioLista(premio)
   if(!lista.length)return
   document.querySelector('#resumo')?.remove()
-  const el=document.createElement('div');el.id='resumo';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label',titulo)
+  const el=document.createElement('div');el.id='resumo';el.className='sobretela celebracao';el.setAttribute('aria-modal','true');el.setAttribute('role','dialog');el.setAttribute('aria-label',titulo)
   el.innerHTML='<div class="quadro"><header><h2>'+esc(titulo)+'</h2><small>'+esc(nota)+'</small></header><div class="rolagem">'+premioGrade(lista)+'</div><button type="button" class="go">Continuar</button></div>'
   el.aoVoltar=()=>{el.remove();fxVoar(lista.map(p=>p.art),fxMochila())}
   el.querySelector('.go').onclick=el.aoVoltar
@@ -38872,10 +38888,14 @@ function render() {
   const land=textures.get('Vale')
   // A paisagem tem cerca de 1 MB em texto: recolocá-la a cada redesenho fazia o navegador reler e recalcular o painel inteiro.
   if(land&&aside.paisagem!==land.src){aside.paisagem=land.src;aside.style.setProperty('--landscape','url("'+land.src+'")')}
+  const ficha=aside.querySelector(':scope > .pd')
+  const deslocamento=ficha?.painel===panel?ficha.scrollTop:0
   const faixas=faixasRoladas()
   const abertos=[...aside.querySelectorAll('details[data-persistir][open]')].map(d=>d.dataset.persistir)
   aside.innerHTML=cabecalhoTela(title,panel.tela,contexto)+html
   for(const d of aside.querySelectorAll('details[data-persistir]'))d.open=abertos.includes(d.dataset.persistir)
+  const novaFicha=aside.querySelector(':scope > .pd')
+  if(novaFicha){novaFicha.painel=panel;novaFicha.scrollTop=deslocamento}
   faixasRoladas(faixas)
   decorateVisualMenus()
   orientaPainel()
@@ -38909,8 +38929,8 @@ function closeAll() {
 syncMenuMotion()
 document.addEventListener('keydown',e=>{
   if(e.key!=='Tab'||document.querySelector('dialog[open]'))return
-  const sobre=document.querySelector('.sobretela.pergunta')
-  if(!sobre&&(!panel||document.querySelector('.sobretela')))return
+  const sobre=[...document.querySelectorAll('.sobretela')].at(-1)
+  if(sobre?!sobre.matches('.pergunta,.celebracao'):!panel)return
   const raiz=sobre||(cenaParada?central:aside)
   const nodes=[...raiz.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,a[href],[tabindex="0"]')].filter(el=>el.getClientRects().length)
   if(!nodes.length){e.preventDefault();raiz.focus();return}
@@ -43834,10 +43854,10 @@ setInterval(()=>{if(s&&!cenaParada&&!guia&&s.story&&!window.introAtiva&&!semIntr
 // ---------- capítulos ----------
 // Conclusão de capítulo: lembrança e prêmio já entregue pelo comando.
 function storyConclusion(i){
-  const d=STORY.capitulos[i],el=document.createElement('div');el.id='conclusao';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label','Capítulo concluído')
+  const d=STORY.capitulos[i],el=document.createElement('div');el.id='conclusao';el.className='sobretela celebracao';el.setAttribute('aria-modal','true');el.setAttribute('role','dialog');el.setAttribute('aria-label','Capítulo concluído')
   el.innerHTML='<div class="quadro"><header>'+portrait('capitulo_'+d.arte,'cap-cena')+'<small>Capítulo concluído</small><h2>'+esc(d.titulo)+'</h2></header><div class="rolagem"><div class="aj-fala">'+aldricImg(d.conclusao.rosto)+'<div><b>'+esc(STORY.conselheiro.nome)+'</b><p>'+esc(tratar(s,d.conclusao.texto))+'</p></div></div>'+premioGrade(premioLista({recursos:d.premio.recursos,aceleradores:d.premio.acelerador,vip:VIP.fontes.capitulo.pontos[i]}))+'</div><button type="button" class="go">Continuar</button></div>'
   el.querySelector('.go').onclick=()=>el.remove()
-  document.body.appendChild(el);tocar('evolucao')
+  document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true});tocar('evolucao')
 }
 function storySettings(){
   if(typeof STORY==='undefined'||!s.story)return ''
@@ -43971,10 +43991,10 @@ function vipConferir(){
   if(antes<1||n<antes)return
   localStorage['coroasVipNovo_'+s.start+contaMarca]=JSON.stringify({n,antes,t:s.t})
   document.querySelector('#vipsubiu')?.remove()
-  const el=document.createElement('div');el.id='vipsubiu';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label','Nível VIP '+n)
+  const el=document.createElement('div');el.id='vipsubiu';el.className='sobretela celebracao';el.setAttribute('aria-modal','true');el.setAttribute('role','dialog');el.setAttribute('aria-label','Nível VIP '+n)
   el.innerHTML='<div class="quadro"><div class="raios"></div>'+(fxReduzido()?vipEmblema(n,'vip-grande sobe'):'<canvas class="vip-forja" role="img" aria-label="VIP '+n+'"></canvas>')+'<div class="vip-depois"><h2>VIP '+n+' alcançado</h2>'+vipBeneficios(n,antes)+'<button type="button" class="go">Continuar</button></div></div>'
   el.querySelector('.go').onclick=el.aoVoltar=()=>el.remove()
-  document.body.appendChild(el)
+  document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true})
   const forja=el.querySelector('.vip-forja');if(!forja){fxFanfarra();return}
   // O escudo antigo racha e o novo se forma; tocar pula a cena.
   el.classList.add('forjando');vipForja(forja,antes,n,()=>{el.classList.remove('forjando');fxFanfarra()});el.addEventListener('click',()=>forja.pular())

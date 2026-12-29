@@ -84,10 +84,10 @@ function vipConferir(){
   if(antes<1||n<antes)return
   localStorage['coroasVipNovo_'+s.start+contaMarca]=JSON.stringify({n,antes,t:s.t})
   document.querySelector('#vipsubiu')?.remove()
-  const el=document.createElement('div');el.id='vipsubiu';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label','Nível VIP '+n)
+  const el=document.createElement('div');el.id='vipsubiu';el.className='sobretela celebracao';el.setAttribute('aria-modal','true');el.setAttribute('role','dialog');el.setAttribute('aria-label','Nível VIP '+n)
   el.innerHTML='<div class="quadro"><div class="raios"></div>'+(fxReduzido()?vipEmblema(n,'vip-grande sobe'):'<canvas class="vip-forja" role="img" aria-label="VIP '+n+'"></canvas>')+'<div class="vip-depois"><h2>VIP '+n+' alcançado</h2>'+vipBeneficios(n,antes)+'<button type="button" class="go">Continuar</button></div></div>'
   el.querySelector('.go').onclick=el.aoVoltar=()=>el.remove()
-  document.body.appendChild(el)
+  document.body.appendChild(el);el.querySelector('.go').focus({preventScroll:true})
   const forja=el.querySelector('.vip-forja');if(!forja){fxFanfarra();return}
   // O escudo antigo racha e o novo se forma; tocar pula a cena.
   el.classList.add('forjando');vipForja(forja,antes,n,()=>{el.classList.remove('forjando');fxFanfarra()});el.addEventListener('click',()=>forja.pular())

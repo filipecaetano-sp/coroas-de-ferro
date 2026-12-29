@@ -171,7 +171,7 @@ body.placing header{pointer-events:none}
 .invSummary>div:first-child{display:flex;align-items:center;gap:10px;min-width:0}
 .invChest{width:68px;height:65px;flex:0 0 68px}
 .invSummary b{font:700 27px/1 var(--texto);color:var(--ouro)}.invSummary small{font-size:11px;color:var(--text);margin:3px 0 0}
-.invSummary .invToggle{font-size:11px;padding:7px;min-height:40px;margin:0;line-height:1.2;background:var(--surface)}
+.invSummary .invToggle{font-size:12px;padding:7px;min-height:var(--toque);margin:0;line-height:1.2;background:var(--surface)}
 .itemGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .itemGrid .itemCard,.itemDetail{--rarity:#a8bfb1;--rarity-bg:#475e56;--rarity-dark:#2c3f38;border:1px solid var(--rarity);background:radial-gradient(ellipse at 50% 29%,var(--rarity-bg),var(--rarity-dark) 66%,#1c2b26)}
 .itemGrid .itemCard.uncommon,.itemDetail.uncommon{--rarity:#7fc9a6;--rarity-bg:#397e6a;--rarity-dark:#264e4c}
@@ -1177,7 +1177,8 @@ aside .activity-hero.cena{position:relative;display:block;padding:0;overflow:hid
 .ct-dupla{display:grid;grid-template-columns:1fr 18px 1fr;align-items:center;gap:4px;margin:6px 0 0}.ct-dupla figure{margin:0;min-width:0}.ct-dupla span{display:flex;align-items:flex-end;justify-content:center;height:150px}.ct-dupla img{height:auto;max-height:150px;object-fit:contain;margin:0}.ct-dupla i{font-style:normal;color:var(--ouro);font-size:20px}.ct-dupla figcaption{font-size:12px;color:var(--muted)}.ct-dupla figure:last-child figcaption{color:var(--ouro);font-weight:700}
 .ct-quadro{display:flex;align-items:flex-end;justify-content:center;min-height:300px;padding:10px 6px;border-radius:10px;background:var(--surface)}.ct-quadro img{height:auto;margin:0}
 .ct-passo{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;margin:10px 0 6px;text-align:center}.ct-passo .peca{min-height:52px;font-size:26px;color:var(--text)}.ct-passo .peca:disabled{opacity:.35}.ct-passo b{display:block;font:700 18px/1.2 var(--texto);color:var(--text)}.ct-passo small{margin:0}.ct-folha p{text-align:center}
-aside .invTabs{flex-wrap:nowrap;gap:4px}aside .invTabs .invTab{flex:1 1 0;min-width:0;padding:4px 2px}
+aside .invTabs{gap:4px;flex-wrap:wrap}aside .invTabs .invTab{flex:1 1 var(--toque);min-width:var(--toque);padding:4px 2px}
+@media(max-width:365px){aside .invTabs .invTab{flex-basis:22%}}
 #mini canvas{position:absolute;left:0;top:0;width:100%;height:51px}
 #mini #mini-current{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:none}
 .pv-mapa{margin:0 -4px;border-radius:8px;overflow:hidden;background:var(--surface)}.pv-mapa img{display:block;width:100%;height:auto}

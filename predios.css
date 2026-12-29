@@ -37,7 +37,7 @@ aside .pd-dobra>summary{display:flex;align-items:center;justify-content:space-be
 .pd-dobra>div{display:grid;gap:9px;padding:0 0 10px}.pd-dobra+.pd-dobra{margin-top:-12px}
 .pd-proxima{display:flex;align-items:center;gap:12px}.pd-proxima img{width:86px;height:70px;object-fit:contain;margin:0}.pd-proxima small{display:block;margin:0}.pd-proxima b{font:700 15px/1.2 var(--texto);color:var(--ouro-claro)}
 /* Barra da melhoria: encosta no pé da folha e fica lá enquanto o resto rola. */
-.pd-obra{position:sticky;bottom:0;z-index:3;display:grid;gap:8px;margin:0 -20px;padding:10px 20px max(14px,env(safe-area-inset-bottom));background:var(--surface)}
+.pd-obra{display:grid;gap:8px;margin:0 -20px;padding:10px 20px max(14px,env(safe-area-inset-bottom));background:var(--surface)}
 .pd-passo b{font:700 16.5px/1.2 var(--texto);color:var(--ouro-claro)}.pd-passo small{margin:0;color:var(--ouro)}.pd-ocupado{font-size:13px}
 .pd-acao{display:flex;gap:8px}.pd-acao .go{flex:1.7}.pd-acao .pd-botao{flex:1}
 .custo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:34px;margin:0}
@@ -95,7 +95,7 @@ aside .invSummary{padding:0;border:0;background:none;min-height:0}.invSummary .i
 .al-topo p{margin:0;font:600 16px/1.35 var(--texto);color:var(--text)}.al-topo small{color:var(--muted)}
 .al-lista{display:block}.al-grupo h3{display:flex;align-items:center;gap:8px;margin:14px 0 2px;font:700 15px/1.2 var(--texto);color:var(--ouro)}.al-grupo h3 img{width:26px;height:26px;object-fit:contain}
 .al-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;margin:0;padding:10px 0;border:0;border-radius:0;background:none}
-.al-item p{margin:0;line-height:1.42;color:var(--text)}.al-item>small{grid-column:1/-1;color:var(--muted)}.al-item .al-ir{min-height:42px;max-width:128px;margin:0;padding:6px 12px;font-size:14px;line-height:1.15}
+.al-item p{margin:0;line-height:1.42;color:var(--text)}.al-item>small{grid-column:1/-1;color:var(--muted)}.al-item .al-ir{min-height:var(--toque);max-width:128px;margin:0;padding:6px 12px;font-size:14px;line-height:1.15}
 .al-item.alerta{padding-left:10px}.al-item .rt-lista{grid-column:1/-1;margin:4px 0 0}.al-recentes .al-item p{color:var(--text)}
 .pd-ocupa{display:grid;gap:7px}.pd-ocupa.duas{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.pd-obra .pd-ocupa .agenda-cartao{display:contents}.pd-ocupa small,.pd-ocupa .custo{grid-column:1/-1}.pd-ocupa .go,.pd-ocupa .pd-botao,.pd-ocupa button{margin:0;min-width:0}
 .pd-depois .agenda-cartao{margin:0;padding:0;border:0;background:none}

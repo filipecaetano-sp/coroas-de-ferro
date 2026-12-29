@@ -65,7 +65,7 @@ function fxResumo(premio,titulo,nota='Guardado na sua mochila'){
   const lista=premioLista(premio)
   if(!lista.length)return
   document.querySelector('#resumo')?.remove()
-  const el=document.createElement('div');el.id='resumo';el.className='sobretela';el.setAttribute('role','dialog');el.setAttribute('aria-label',titulo)
+  const el=document.createElement('div');el.id='resumo';el.className='sobretela celebracao';el.setAttribute('aria-modal','true');el.setAttribute('role','dialog');el.setAttribute('aria-label',titulo)
   el.innerHTML='<div class="quadro"><header><h2>'+esc(titulo)+'</h2><small>'+esc(nota)+'</small></header><div class="rolagem">'+premioGrade(lista)+'</div><button type="button" class="go">Continuar</button></div>'
   el.aoVoltar=()=>{el.remove();fxVoar(lista.map(p=>p.art),fxMochila())}
   el.querySelector('.go').onclick=el.aoVoltar
