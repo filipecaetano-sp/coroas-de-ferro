@@ -68,8 +68,15 @@ function setGraphicMode(mode){
 let cenaParada=false,cenaRedim=false
 const cenaFila=new Set()
 // Telas do jogo continuam recebendo dados e atualizando os relógios.
-let cenaCoberta=false
-const cenaEspera=f=>(cenaParada||(cenaCoberta&&f===draw))&&!!cenaFila.add(f)
+let cenaCoberta=false,cenaDigitando=false
+// O Android redimensiona a WebView várias vezes enquanto o teclado desliza.
+// Mantém o último quadro e aplica somente o tamanho final ao voltar ao jogo.
+function cenaTeclado(ativo){
+  if(cenaDigitando===ativo)return
+  cenaDigitando=ativo
+  if(!ativo&&!cenaParada&&!cenaCoberta)retomaCena()
+}
+const cenaEspera=f=>(cenaParada||((cenaCoberta||cenaDigitando)&&f===draw))&&!!cenaFila.add(f)
 function cobreCena(sim){
   if(cenaCoberta===sim)return
   cenaCoberta=sim
@@ -88,7 +95,7 @@ function retomaCena(){
 }
 function resize() {
   // Com a cena coberta (o teclado abriu, por exemplo), refazer as telas da cidade espera ela voltar.
-  if(cenaParada||cenaCoberta){cenaRedim=true;return}
+  if(cenaParada||cenaCoberta||cenaDigitando){cenaRedim=true;return}
   W = innerWidth
   H = innerHeight
   dpr=graphicRatio(W,H)

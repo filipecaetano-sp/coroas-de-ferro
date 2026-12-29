@@ -252,7 +252,7 @@ function chatAvisoTexto(canal){
   if(chat.aba==='alianca')return s.region.clan>=0?'Só membros de '+allianceName(s,s.region.clan)+'.':''
   return canal?'Só vocês dois leem esta conversa.':''
 }
-function chatListaHtml(canal){
+function chatListaVazia(canal){
   if(chat.aba==='privado'&&!canal){
     if(socialTransporte.modo==='local')return '<div class="cg-vazio"><b>Sem outros jogadores conectados</b><span>Conversas privadas existem entre contas do mesmo reino.</span></div>'
     const l=(chat.resumo?.canais||[]).filter(c=>c.canal.startsWith('privado:')&&c.com)
@@ -262,7 +262,32 @@ function chatListaHtml(canal){
   if(chat.aba==='alianca'&&s.region.clan<0)return '<div class="cg-vazio"><b>Sem aliança</b><span>Entre em uma para conversar aqui.</span><button type="button" class="cg-largo" data-a="aliancas">Ver alianças</button></div>'
   const e=chatEstado(canal)
   if(e.erro)return '<div class="cg-vazio"><b>'+esc(socialErros[e.erro]||socialErros.OFFLINE)+'</b></div>'
-  return e.msgs.length?e.msgs.map(chatMensagemHtml).join(''):'<div class="cg-vazio"><b>Silêncio por aqui</b><span>'+(socialTransporte.modo==='local'?'Quando algo acontecer no reino, aparece aqui.':'Seja o primeiro a falar.')+'</span></div>'
+  return '<div class="cg-vazio"><b>Silêncio por aqui</b><span>'+(socialTransporte.modo==='local'?'Quando algo acontecer no reino, aparece aqui.':'Seja o primeiro a falar.')+'</span></div>'
+}
+// Preserva os nós e as imagens de mensagens intactas quando chega uma fala,
+// muda uma foto ou a moderação remove uma mensagem do histórico.
+function chatListaAtualizar(lista,canal,e,moderador){
+  if(!e?.msgs.length||e.erro||(chat.aba==='alianca'&&s.region.clan<0)){
+    lista.innerHTML=chatListaVazia(canal)
+    return
+  }
+  const anteriores=new Map([...lista.children].map(el=>[el.dataset.msg,el]))
+  const linhas=e.msgs.map(m=>{
+    const a=m.autor, foto=fotosUrl.get((a.c||a.codigo)+':'+a.foto)
+    const chave=JSON.stringify([canal,m,chat.menu===m.id,moderador,foto])
+    const el=anteriores.get(String(m.id))
+    if(el&&el.chaveChat===chave){anteriores.delete(String(m.id));return el}
+    const modelo=document.createElement('template')
+    modelo.innerHTML=chatMensagemHtml(m)
+    const nova=modelo.content.firstElementChild
+    nova.chaveChat=chave
+    return nova
+  })
+  for(const el of anteriores.values())el.remove()
+  for(let i=0;i<linhas.length;i++){
+    const atual=lista.children[i]
+    if(atual!==linhas[i])lista.insertBefore(linhas[i],atual||null)
+  }
 }
 function chatDesenhar(){
   chatDesenharBarra()
@@ -277,11 +302,12 @@ function chatDesenhar(){
   if(cg('.cg-sub').innerHTML!==sub)cg('.cg-sub').innerHTML=sub
   const aviso=chatAvisoTexto(canal);cg('.cg-aviso').textContent=aviso;cg('.cg-aviso').hidden=!aviso
   // A lista só é refeita quando muda, para não roubar o toque nem a rolagem.
-  const assinatura=JSON.stringify([chat.aba,canal,chat.menu,e?.erro,e?.msgs.map(m=>[m.id,m.autor.nome,m.autor.foto,m.resposta?.texto]),!canal&&chat.resumo?.canais,s.region.clan,servidor&&socialTransporte.moderador()])
+  const assinatura=JSON.stringify([chat.aba,canal,chat.menu,e?.erro,e?.msgs.map(m=>[m.id,m.autor.nome,m.autor.foto,m.autor.moldura,m.autor.retrato,m.resposta?.texto]),!canal&&chat.resumo?.canais,s.region.clan,servidor&&socialTransporte.moderador()])
   const lista=cg('.cg-lista')
   if(assinatura!==chat.assinatura){
     const fim=lista.scrollHeight-lista.scrollTop-lista.clientHeight<60||!chat.assinatura
-    chat.assinatura=assinatura;lista.innerHTML=chatListaHtml(canal)
+    chatListaAtualizar(lista,canal,e,servidor&&socialTransporte.moderador())
+    chat.assinatura=assinatura
     if(fim)lista.scrollTop=lista.scrollHeight
   }
   chatDesenharCompor(canal,e)
@@ -404,6 +430,16 @@ chatBarra.addEventListener('click',e=>{
 })
 chatGaveta.addEventListener('click',chatClique)
 cg('.cg-compor').addEventListener('submit',e=>{e.preventDefault();chatEnviar()})
+// Aguarda o recolhimento do teclado. Um novo foco cancela a retomada pendente.
+let chatRetomar=0
+cg('textarea').addEventListener('focus',()=>{
+  clearTimeout(chatRetomar)
+  if(matchMedia('(pointer: coarse)').matches||window.Android)cenaTeclado(true)
+})
+cg('textarea').addEventListener('blur',()=>{
+  clearTimeout(chatRetomar)
+  if(cenaDigitando)chatRetomar=setTimeout(()=>cenaTeclado(false),250)
+})
 cg('textarea').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatEnviar()}})
 // Voltar do Android e Esc fecham a gaveta antes de qualquer outra coisa.
 const chatVoltarAntes=window.backGame

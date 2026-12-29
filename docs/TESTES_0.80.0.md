@@ -71,3 +71,13 @@ A Central foi medida com `node servidor/testes/central-desempenho.cjs 6`, em dua
 | Dez trocas de aba, nova primeiro | 45,5 FPS | 42,0 FPS |
 | Diagnóstico parado, base primeiro | 55,4 FPS | 50,7 FPS |
 | Diagnóstico parado, nova primeiro | 59,5 FPS | 57,2 FPS |
+
+## Correção local posterior à 0.80.0 · digitação no chat
+
+Na base `7e6d773`, cada mensagem com moldura animada recebia um canvas, inclusive fora da área visível. As mudanças de altura da WebView podiam repintar a cidade a cada etapa da abertura do teclado. O histórico também era reconstruído ao receber mensagens ou fotos.
+
+A correção mantém as molduras do histórico estáticas e preserva as linhas intactas. No toque e no Android, o campo em foco suspende o desenho do cenário e os brilhos. A partida e a rede continuam. A cena retoma 250 ms após a perda de foco, usando as dimensões finais.
+
+`python3 chat-desempenho.py` simula 50 mensagens com moldura imperial, teclado em dez etapas e digitação de “teste”. Verifica também troca da moldura de uma mensagem, reaproveitamento das demais linhas, rascunho e retomada do desenho. Para comparar, passe os dois HTMLs autônomos em ordem como argumentos.
+
+No Chromium com toque simulado em 393 × 850 e escala 2,75, a comparação dos HTMLs autônomos registrou 44 e 58 FPS da interface, com intervalo máximo de 133 e 50 ms. Repinturas da cidade durante o ensaio passaram de nove para zero e os canvas de brilho no histórico de 50 para zero. Os testes de chat local e com duas contas, de interface e de prestígio passaram. A queda a 1–3 FPS não foi reproduzida nesta máquina. Falta conferir no POCO X6 Pro físico.

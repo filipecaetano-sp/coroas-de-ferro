@@ -94,6 +94,9 @@ function brilhoId(img){
 function brilhoVeste(){
   brilhoVivos=brilhoVivos.filter(b=>b.c.isConnected&&b.el.isConnected&&(b.el.dataset.brilho===b.id||(b.c.remove(),false)))
   for(const el of document.querySelectorAll('.vip-arte:not(.zero):not(.apagado)>img,img.retrato-moldura,.pf-titulo img,img[data-titulo-arte]')){
+    // Retratos repetidos no histórico usam a arte estática. Não decodificar a
+    // URL nem criar uma camada de animação para cada mensagem ou menu fechado.
+    if(el.closest('#chatGaveta,[hidden]'))continue
     const id=brilhoId(el)
     if(BRILHO_ARTE[id]===undefined||el.dataset.brilho===id&&brilhoVivos.some(b=>b.el===el))continue
     if(el.closest('.inativo,.parado-vip'))continue
@@ -115,7 +118,7 @@ let brilhoAntes=0
 function brilhoQuadro(t){
   if(cenaEspera(brilhoQuadro))return
   requestAnimationFrame(brilhoQuadro)
-  if(document.hidden||t-brilhoAntes<42||window.introAtiva)return
+  if(document.hidden||cenaDigitando||t-brilhoAntes<42||window.introAtiva)return
   brilhoAntes=t
   if(fxReduzido()){if(brilhoVivos.length){for(const b of brilhoVivos){b.c.remove();delete b.el.dataset.brilho}brilhoVivos=[]}return}
   if(t-brilhoBusca>320){brilhoBusca=t;brilhoVeste()}

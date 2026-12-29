@@ -33191,8 +33191,15 @@ function setGraphicMode(mode){
 let cenaParada=false,cenaRedim=false
 const cenaFila=new Set()
 // Telas do jogo continuam recebendo dados e atualizando os relógios.
-let cenaCoberta=false
-const cenaEspera=f=>(cenaParada||(cenaCoberta&&f===draw))&&!!cenaFila.add(f)
+let cenaCoberta=false,cenaDigitando=false
+// O Android redimensiona a WebView várias vezes enquanto o teclado desliza.
+// Mantém o último quadro e aplica somente o tamanho final ao voltar ao jogo.
+function cenaTeclado(ativo){
+  if(cenaDigitando===ativo)return
+  cenaDigitando=ativo
+  if(!ativo&&!cenaParada&&!cenaCoberta)retomaCena()
+}
+const cenaEspera=f=>(cenaParada||((cenaCoberta||cenaDigitando)&&f===draw))&&!!cenaFila.add(f)
 function cobreCena(sim){
   if(cenaCoberta===sim)return
   cenaCoberta=sim
@@ -33211,7 +33218,7 @@ function retomaCena(){
 }
 function resize() {
   // Com a cena coberta (o teclado abriu, por exemplo), refazer as telas da cidade espera ela voltar.
-  if(cenaParada||cenaCoberta){cenaRedim=true;return}
+  if(cenaParada||cenaCoberta||cenaDigitando){cenaRedim=true;return}
   W = innerWidth
   H = innerHeight
   dpr=graphicRatio(W,H)
@@ -38236,6 +38243,9 @@ function brilhoId(img){
 function brilhoVeste(){
   brilhoVivos=brilhoVivos.filter(b=>b.c.isConnected&&b.el.isConnected&&(b.el.dataset.brilho===b.id||(b.c.remove(),false)))
   for(const el of document.querySelectorAll('.vip-arte:not(.zero):not(.apagado)>img,img.retrato-moldura,.pf-titulo img,img[data-titulo-arte]')){
+    // Retratos repetidos no histórico usam a arte estática. Não decodificar a
+    // URL nem criar uma camada de animação para cada mensagem ou menu fechado.
+    if(el.closest('#chatGaveta,[hidden]'))continue
     const id=brilhoId(el)
     if(BRILHO_ARTE[id]===undefined||el.dataset.brilho===id&&brilhoVivos.some(b=>b.el===el))continue
     if(el.closest('.inativo,.parado-vip'))continue
@@ -38257,7 +38267,7 @@ let brilhoAntes=0
 function brilhoQuadro(t){
   if(cenaEspera(brilhoQuadro))return
   requestAnimationFrame(brilhoQuadro)
-  if(document.hidden||t-brilhoAntes<42||window.introAtiva)return
+  if(document.hidden||cenaDigitando||t-brilhoAntes<42||window.introAtiva)return
   brilhoAntes=t
   if(fxReduzido()){if(brilhoVivos.length){for(const b of brilhoVivos){b.c.remove();delete b.el.dataset.brilho}brilhoVivos=[]}return}
   if(t-brilhoBusca>320){brilhoBusca=t;brilhoVeste()}
@@ -44357,7 +44367,7 @@ function chatAvisoTexto(canal){
   if(chat.aba==='alianca')return s.region.clan>=0?'Só membros de '+allianceName(s,s.region.clan)+'.':''
   return canal?'Só vocês dois leem esta conversa.':''
 }
-function chatListaHtml(canal){
+function chatListaVazia(canal){
   if(chat.aba==='privado'&&!canal){
     if(socialTransporte.modo==='local')return '<div class="cg-vazio"><b>Sem outros jogadores conectados</b><span>Conversas privadas existem entre contas do mesmo reino.</span></div>'
     const l=(chat.resumo?.canais||[]).filter(c=>c.canal.startsWith('privado:')&&c.com)
@@ -44367,7 +44377,32 @@ function chatListaHtml(canal){
   if(chat.aba==='alianca'&&s.region.clan<0)return '<div class="cg-vazio"><b>Sem aliança</b><span>Entre em uma para conversar aqui.</span><button type="button" class="cg-largo" data-a="aliancas">Ver alianças</button></div>'
   const e=chatEstado(canal)
   if(e.erro)return '<div class="cg-vazio"><b>'+esc(socialErros[e.erro]||socialErros.OFFLINE)+'</b></div>'
-  return e.msgs.length?e.msgs.map(chatMensagemHtml).join(''):'<div class="cg-vazio"><b>Silêncio por aqui</b><span>'+(socialTransporte.modo==='local'?'Quando algo acontecer no reino, aparece aqui.':'Seja o primeiro a falar.')+'</span></div>'
+  return '<div class="cg-vazio"><b>Silêncio por aqui</b><span>'+(socialTransporte.modo==='local'?'Quando algo acontecer no reino, aparece aqui.':'Seja o primeiro a falar.')+'</span></div>'
+}
+// Preserva os nós e as imagens de mensagens intactas quando chega uma fala,
+// muda uma foto ou a moderação remove uma mensagem do histórico.
+function chatListaAtualizar(lista,canal,e,moderador){
+  if(!e?.msgs.length||e.erro||(chat.aba==='alianca'&&s.region.clan<0)){
+    lista.innerHTML=chatListaVazia(canal)
+    return
+  }
+  const anteriores=new Map([...lista.children].map(el=>[el.dataset.msg,el]))
+  const linhas=e.msgs.map(m=>{
+    const a=m.autor, foto=fotosUrl.get((a.c||a.codigo)+':'+a.foto)
+    const chave=JSON.stringify([canal,m,chat.menu===m.id,moderador,foto])
+    const el=anteriores.get(String(m.id))
+    if(el&&el.chaveChat===chave){anteriores.delete(String(m.id));return el}
+    const modelo=document.createElement('template')
+    modelo.innerHTML=chatMensagemHtml(m)
+    const nova=modelo.content.firstElementChild
+    nova.chaveChat=chave
+    return nova
+  })
+  for(const el of anteriores.values())el.remove()
+  for(let i=0;i<linhas.length;i++){
+    const atual=lista.children[i]
+    if(atual!==linhas[i])lista.insertBefore(linhas[i],atual||null)
+  }
 }
 function chatDesenhar(){
   chatDesenharBarra()
@@ -44382,11 +44417,12 @@ function chatDesenhar(){
   if(cg('.cg-sub').innerHTML!==sub)cg('.cg-sub').innerHTML=sub
   const aviso=chatAvisoTexto(canal);cg('.cg-aviso').textContent=aviso;cg('.cg-aviso').hidden=!aviso
   // A lista só é refeita quando muda, para não roubar o toque nem a rolagem.
-  const assinatura=JSON.stringify([chat.aba,canal,chat.menu,e?.erro,e?.msgs.map(m=>[m.id,m.autor.nome,m.autor.foto,m.resposta?.texto]),!canal&&chat.resumo?.canais,s.region.clan,servidor&&socialTransporte.moderador()])
+  const assinatura=JSON.stringify([chat.aba,canal,chat.menu,e?.erro,e?.msgs.map(m=>[m.id,m.autor.nome,m.autor.foto,m.autor.moldura,m.autor.retrato,m.resposta?.texto]),!canal&&chat.resumo?.canais,s.region.clan,servidor&&socialTransporte.moderador()])
   const lista=cg('.cg-lista')
   if(assinatura!==chat.assinatura){
     const fim=lista.scrollHeight-lista.scrollTop-lista.clientHeight<60||!chat.assinatura
-    chat.assinatura=assinatura;lista.innerHTML=chatListaHtml(canal)
+    chatListaAtualizar(lista,canal,e,servidor&&socialTransporte.moderador())
+    chat.assinatura=assinatura
     if(fim)lista.scrollTop=lista.scrollHeight
   }
   chatDesenharCompor(canal,e)
@@ -44509,6 +44545,16 @@ chatBarra.addEventListener('click',e=>{
 })
 chatGaveta.addEventListener('click',chatClique)
 cg('.cg-compor').addEventListener('submit',e=>{e.preventDefault();chatEnviar()})
+// Aguarda o recolhimento do teclado. Um novo foco cancela a retomada pendente.
+let chatRetomar=0
+cg('textarea').addEventListener('focus',()=>{
+  clearTimeout(chatRetomar)
+  if(matchMedia('(pointer: coarse)').matches||window.Android)cenaTeclado(true)
+})
+cg('textarea').addEventListener('blur',()=>{
+  clearTimeout(chatRetomar)
+  if(cenaDigitando)chatRetomar=setTimeout(()=>cenaTeclado(false),250)
+})
 cg('textarea').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatEnviar()}})
 // Voltar do Android e Esc fecham a gaveta antes de qualquer outra coisa.
 const chatVoltarAntes=window.backGame
