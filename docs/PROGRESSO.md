@@ -1,5 +1,15 @@
 # Progresso do plano mestre
 
+## 0.78.0 · Central administrativa, feedback e monitoramento · 29/12/2026 · versionCode 84
+
+- **Feedback no reino online:** medalha na cidade e no mapa, oito categorias, nota e imagem opcionais, protocolo, histórico e resposta. O rascunho sobrevive a queda e a fechar o jogo; repetir o envio devolve o mesmo protocolo.
+- **Convite de Sir Aldric** uma única vez depois do tutorial, lembrado pelo servidor.
+- **Contador verde** de pessoas no reino, uma por conta, pela conexão que já existia. Sem conexão mostra um traço, nunca zero.
+- **Central Administrativa** em Ajustes, só para administradores: visão geral, feedbacks, jogadores, saúde, comunicação e configurações.
+- **Chaves remotas** ligam e desligam cada novidade sem APK novo.
+- **Diagnóstico** agrupado por versão, sem identidade; recusa de regra não conta como falha.
+- Migração nova: `20261229120000_central.sql`. Sem ela o reino funciona e a central avisa. Aplicativos 82 e 83 continuam aceitos. [Testes e limites](TESTES_0.78.0.md)
+
 ## 0.77.1 · Auditoria do multiplayer · 28/12/2026 · versionCode 83
 
 - **Telas que não funcionavam no reino online:** cidade de reino do jogo, embaixada, pacto e classificações. A tela pedia dados que o servidor não envia; agora recebe só o que pode mostrar.

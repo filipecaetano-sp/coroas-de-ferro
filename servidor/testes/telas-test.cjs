@@ -8,7 +8,7 @@ const w0 = process.stdout.write.bind(process.stdout); process.stdout.write = (x,
 const passo = (t) => console.log('ok ·', t), raiz = path.join(__dirname, '../..'), fotos = process.env.CAPTURAS, { governors, sum } = core
 let adianto = 0
 ;(async () => {
-  const html = require('../../pacote.cjs').unir(fs.readFileSync(process.env.HTML || path.join(raiz, 'Coroas-de-Ferro.html'), 'utf8'), raiz)
+  const html = require('../../pacote.cjs').unir(fs.readFileSync(process.env.HTML || path.join(raiz, 'Coroas-de-Ferro.html'), 'utf8'), process.env.HTML ? path.dirname(path.resolve(process.env.HTML)) : raiz)
   const banco = await B.novoBanco(), em = await B.novoEmissor(banco.dono), s = await iniciar(B.ambiente({ url: banco.url }, em), { relogio: () => Date.now() + adianto })
   const nav = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'] }), erros = [], G = () => governors(s.mundo.mundo())
   const avancar = async (min) => { for (let m = min; m > 0; m -= 30) { adianto += Math.min(m, 30) * 60000; await s.mundo.rodar() } }

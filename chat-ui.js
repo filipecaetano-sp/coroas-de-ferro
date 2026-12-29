@@ -33,7 +33,7 @@ const socialServidor={
   contatos:()=>gateway.pedir('/social/eu'),
   moderacao:()=>gateway.pedir('/admin/social'),
   moderar:d=>gateway.pedir('/admin/social',{corpo:d}),
-  moderador:()=>gateway.adminAllowed(),
+  moderador:()=>gateway.moderador?gateway.moderador():gateway.adminAllowed(),
   fotoEnviar:(bytes,tipo)=>gateway.pedir('/foto',{cru:bytes,tipo}),
   fotoRemover:()=>gateway.pedir('/foto',{metodo:'DELETE'}),
   fotoBuscar:(codigo,v)=>gateway.pedir('/foto/'+codigo+'?v='+v,{binario:true}),

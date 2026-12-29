@@ -1,6 +1,6 @@
 # Coroas de Ferro
 
-**0.77.1 · Reino online · Android 83**
+**0.78.0 · Central do reino · Android 84**
 
 MMORTS medieval isométrico em desenvolvimento. O motor TypeScript serve à campanha individual e ao [servidor local com contas](docs/0.75.0/SERVIDOR.md). O serviço ainda não está publicado. Pagamentos reais permanecem desligados.
 

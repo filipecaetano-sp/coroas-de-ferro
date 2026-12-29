@@ -48,6 +48,13 @@ public class MainTest{
   m.w.loadUrl("about:blank");m.reabrir();Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
   assertEquals(jogo,Shadows.shadowOf(m.w).getLastLoadedUrl());
  }
+ @Test public void exportar(){
+  Main m=Robolectric.buildActivity(Main.class).create().get();
+  for(String n:new String[]{null,"","x.apk","../x.json","a/b.csv","x.json.html","x"}){m.salvar(n,"1");Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();assertNull(n,Shadows.shadowOf(m).getNextStartedActivity());}
+  String[][] casos={{"coroas-relatos-2026-12-29.csv","text/csv"},{"coroas-relatos-2026-12-29.json","application/json"}};
+  for(String[] k:casos){m.salvar(k[0],"dados");Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();Intent i=Shadows.shadowOf(m).getNextStartedActivity();assertEquals(Intent.ACTION_CREATE_DOCUMENT,i.getAction());assertEquals(k[1],i.getType());assertEquals(k[0],i.getStringExtra(Intent.EXTRA_TITLE));}
+  m.save("{}");Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();assertEquals("Valedouro.json",Shadows.shadowOf(m).getNextStartedActivity().getStringExtra(Intent.EXTRA_TITLE));
+ }
  @Test public void atividadeRecriadaNaoDeixaPaginaViva(){
   ActivityController<Main> c=Robolectric.buildActivity(Main.class).create().start().resume();android.webkit.WebView w=c.get().w;
   c.pause().stop().destroy();assertTrue(Shadows.shadowOf(w).wasDestroyCalled());assertNull(c.get().w);

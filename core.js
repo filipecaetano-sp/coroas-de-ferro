@@ -24830,8 +24830,8 @@ function socialModerar(e, op, d, agora) {
         x.resolvida = true;
     } else check(false, 'INVALID');
 }
-function fotoLimpar(b) {
-    const r = RULES.social.foto, falhar = ()=>check(false, 'FOTO');
+function fotoLimpar(b, livre) {
+    const r = livre || RULES.social.foto, lado = (n)=>livre ? n >= 16 && n <= r.lado : n === r.lado, falhar = ()=>check(false, 'FOTO');
     check(b instanceof Uint8Array && b.length >= 100 && b.length <= r.bytes, 'FOTO');
     const partes = [];
     const junto = ()=>{
@@ -24864,7 +24864,7 @@ function fotoLimpar(b) {
             }
             if (m === 0xc0 || m === 0xc1 || m === 0xc2) {
                 const canais = b[i + 9];
-                if (quadro || b[i + 4] !== 8 || (b[i + 5] << 8 | b[i + 6]) !== r.lado || (b[i + 7] << 8 | b[i + 8]) !== r.lado || canais !== 1 && canais !== 3 || n !== 8 + 3 * canais) falhar();
+                if (quadro || b[i + 4] !== 8 || !lado(b[i + 5] << 8 | b[i + 6]) || !lado(b[i + 7] << 8 | b[i + 8]) || canais !== 1 && canais !== 3 || n !== 8 + 3 * canais) falhar();
                 quadro = true;
             } else if (m !== 0xc4 && m !== 0xdb && m !== 0xdd && m !== 0xda) falhar();
             partes.push(b.subarray(i, fim));
@@ -24881,6 +24881,7 @@ function fotoLimpar(b) {
             bytes: junto()
         };
     }
+    if (livre) falhar();
     const ascii = (o, n)=>String.fromCharCode(...b.subarray(o, o + n));
     const u32 = (o)=>(b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] * 16777216) >>> 0;
     if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP' && u32(4) === b.length - 8) {
@@ -25063,6 +25064,190 @@ function falasDoReino(w) {
         if (d === 2 && cabe('guerra')) fala('guerra:' + clan + ':' + b.region.clan + ':' + i, 'guerra', i, null);
     });
     return saida;
+}
+const RELATO = {
+    categorias: [
+        {
+            id: 'bug',
+            nome: 'Bugs e erros',
+            arte: 'medal_build'
+        },
+        {
+            id: 'conexao',
+            nome: 'Multiplayer e conexão',
+            arte: 'medal_map'
+        },
+        {
+            id: 'desempenho',
+            nome: 'Desempenho e travamentos',
+            arte: 'medal_queue'
+        },
+        {
+            id: 'visual',
+            nome: 'Problemas visuais',
+            arte: 'medal_city'
+        },
+        {
+            id: 'tutorial',
+            nome: 'Tutorial e dificuldade',
+            arte: 'medal_book'
+        },
+        {
+            id: 'economia',
+            nome: 'Economia e balanceamento',
+            arte: 'medal_collect'
+        },
+        {
+            id: 'sugestao',
+            nome: 'Sugestões',
+            arte: 'medal_crown'
+        },
+        {
+            id: 'outro',
+            nome: 'Outros',
+            arte: 'medal_event'
+        }
+    ],
+    estados: {
+        novo: 'Novo',
+        analise: 'Em análise',
+        confirmado: 'Confirmado',
+        corrigido: 'Corrigido',
+        duplicado: 'Duplicado',
+        arquivado: 'Arquivado'
+    },
+    prioridades: [
+        'Sem prioridade',
+        'Baixa',
+        'Média',
+        'Alta'
+    ],
+    texto: {
+        min: 5,
+        max: 2000
+    },
+    resposta: 1000,
+    nota: 2000,
+    imagem: {
+        bytes: 122880,
+        lado: 1280
+    },
+    esperaMs: 15000,
+    porHora: 5,
+    porDia: 15
+};
+const AVISO_TIPOS = {
+    manutencao: 'Manutenção',
+    problema: 'Problema conhecido',
+    correcao: 'Correção',
+    novidade: 'Novidade',
+    evento: 'Evento',
+    atualizacao: 'Atualização obrigatória'
+};
+const AJUSTES = [
+    {
+        id: 'feedback',
+        nome: 'Botão de feedback',
+        nota: 'Medalha na cidade e no mapa'
+    },
+    {
+        id: 'convite',
+        nome: 'Convite após o tutorial',
+        nota: 'Sir Aldric convida uma única vez'
+    },
+    {
+        id: 'pesquisa',
+        nome: 'Pesquisa de satisfação',
+        nota: 'Uma nota por conta a cada versão'
+    },
+    {
+        id: 'presenca',
+        nome: 'Contador de jogadores online',
+        nota: 'Quantas pessoas estão no reino'
+    },
+    {
+        id: 'avisos',
+        nome: 'Avisos administrativos',
+        nota: 'Manutenções, correções e novidades'
+    }
+];
+const ajusteLigado = (bits, id)=>!!(bits >> AJUSTES.findIndex((a)=>a.id === id) & 1);
+const FALHA_TIPOS = {
+    tela: 'Erro de interface',
+    sincronia: 'Falha de sincronização',
+    comando: 'Ordem com defeito técnico',
+    conexao: 'Desconexão e reconexão',
+    travamento: 'Travamento',
+    lentidao: 'Carregamento demorado',
+    servidor: 'Erro no servidor'
+};
+const RELATO_SISTEMA = /^(Android|iOS|Windows|macOS|Linux|Outro)( \d{1,3})?$/;
+const FALHA_COMANDO = [
+    'SAVE',
+    'REUSED_ID'
+];
+function falhaLimpar(v, max = 240) {
+    return String(v ?? '').normalize('NFKC').replace(/eyJ[\w-]+(\.[\w-]*)*|sb_\w+|Bearer\s+\S+/gi, '[credencial]').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email]').replace(/\b(?:https?|wss?|data|blob|file|postgres(?:ql)?|coroasdeferro):\S+/gi, '[endereço]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{20,}\b|\b[\w-]{32,}\b/gi, '[id]').replace(/"[^"]*"|“[^”]*”|'[^']{25,}'/g, '[texto]').replace(/\d+/g, '#').replace(/[\u0000-\u001f\u007f-\u009f<>]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+function falhaMarca(tipo, resumo) {
+    let a = 2166136261, b = 5381;
+    for (const c of tipo + '|' + resumo){
+        const n = c.codePointAt(0);
+        a = Math.imul(a ^ n, 16777619);
+        b = Math.imul(b, 33) ^ n;
+    }
+    return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+const RELATO_COMUNS = new Set('para como mais quando onde esse essa este esta isso aqui muito está estão pode poderia fazer tem tenho não nao sim uma uns umas dos das com sem por que quem qual meu minha seus suas jogo depois antes sempre ainda também tambem fica ficou'.split(' '));
+function relatoPalavras(t) {
+    return [
+        ...new Set(String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((p)=>p.length > 3 && !RELATO_COMUNS.has(p)).map((p)=>p.slice(0, 6)))
+    ].slice(0, 60);
+}
+function relatoSemelhanca(a, b) {
+    if (!a.length || !b.length) return 0;
+    const m = new Set(b);
+    let n = 0;
+    for (const p of a)if (m.has(p)) n++;
+    return n / Math.min(a.length, b.length) * Math.min(1, n / 3);
+}
+function relatoAgrupar(l, corte = .6) {
+    const grupos = [], de = new Map();
+    for (const r of l.slice().sort((a, b)=>a.id - b.id)){
+        const p = relatoPalavras(r.texto), dono = r.principal ? de.get(r.principal) : null;
+        const g = dono || grupos.find((g)=>g.categoria === r.categoria && relatoSemelhanca(p, g.palavras) >= corte);
+        if (g) {
+            g.ids.push(r.id);
+            de.set(r.id, g);
+        } else {
+            const n = {
+                chave: r.id,
+                categoria: r.categoria,
+                palavras: p,
+                ids: [
+                    r.id
+                ]
+            };
+            grupos.push(n);
+            de.set(r.id, n);
+        }
+    }
+    return grupos.filter((g)=>g.ids.length > 1).sort((a, b)=>b.ids.length - a.ids.length || b.chave - a.chave).map(({ chave, categoria, ids })=>({
+            chave,
+            categoria,
+            ids
+        }));
+}
+function tabelaCsv(colunas, linhas) {
+    const celula = (v)=>{
+        let t = v === null || v === undefined ? '' : String(v);
+        if (typeof v === 'string' && /^[\s]*[=+\-@]|^[\t\r]/.test(t)) t = "'" + t;
+        return /[",;\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    };
+    return '\ufeff' + [
+        colunas,
+        ...linhas.map((l)=>colunas.map((c)=>l[c]))
+    ].map((l)=>l.map(celula).join(',')).join('\r\n') + '\r\n';
 }
 const storyObra = (i, n)=>(s)=>Math.min(n, s.levels[i]);
 const storyCastelo = (n, texto = 'Castelo no nível ' + n)=>({

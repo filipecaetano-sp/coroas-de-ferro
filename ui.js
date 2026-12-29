@@ -256,6 +256,7 @@ async function cmd(type, payload = {}) {
     confirmada = !r.error
     medirComando(type,payload,r.error)
     if (r.error) {
+      if(FALHA_COMANDO.includes(r.error))diagnosticar('comando',type+' '+r.error)
       if (panel && !$('#estimate')) render()
       fxRecusa()
       toast((errosTela[type]||{})[r.error] || errors[r.error] || 'Não foi possível concluir esta ação. Tente novamente.')
@@ -289,6 +290,7 @@ async function cmd(type, payload = {}) {
     return true
   } catch (e) {
     console.error('Comando '+type+': '+(e?.stack||e))
+    if(!e?.codigo&&e?.message!=='OFFLINE')diagnosticar('tela',e)
     // A ordem já foi aceita e gravada: defeito ao redesenhar a tela não é falta de resposta.
     if (confirmada) { closeAll(); return true }
     failure()
@@ -514,7 +516,7 @@ function hud(){
   const q=quest(s),cur=inverse(cams[1][0],cams[1][1]),ready=activityReady(s),stock=sum(s.stock.map((v,i)=>collectable(s,i)))
   const tickVigor=document.querySelector?.('.vg-rec')
   if(tickVigor){const v=vigorInfo(s);tickVigor.value=v.cheio?1:1-v.proximoMs/VIGOR.regeneraMs}
-  const key=[world?vigorLivre(s):'',cacaLiberada()?vigorLivre(s)+'.'+cacaProntas(s):'',s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).ativo,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
+  const key=[hudReinoChave(),world?vigorLivre(s):'',cacaLiberada()?vigorLivre(s)+'.'+cacaProntas(s):'',s.cityName,JSON.stringify(s.perfil||0),newcomer(s,s.t),typeof correioPendente==='function'?correioPendente():0,typeof vipPronto==='function'&&vipPronto()?[vipView(s).nivel,vipView(s).ativo,vipView(s).diarioDisponivel].join():'',Math.floor((s.t-s.start)/day),warning(),unreadMail(),s.v,world,fold,...s.jobs.map(j=>secs(Math.max(0,(j.start>s.t?j.start:j.end)-s.t))),stock].join()
   if(key===lastHud){if(world)updateRealmCoordinates();updateJobMeters();return}
   lastHud=key
   focusId=s.skip?-1:s.pioneer?guidance[q]:[1,1,0,2,-1,-1,3,3][q]
@@ -538,8 +540,8 @@ function hud(){
       (!world?(obras.length?obras.slice(0,2).map(j=>relogio(j,'medal_build')).join(''):'')+(freeBuildQueue(s)?iconControl('Construir','medal_build','construction()','<span class="medal-clock idle">Livre</span>','buildMenu'):''):'')+
       (fold?'':outras.slice(0,2).map(j=>relogio(j,j.kind==='tech'?'medal_book':j.kind==='heal'?'item_medkit':j.kind==='forge'?'item_build900':j.kind==='trap'?'medal_alliance':'item_train900')).join(''))+
       (s.jobs.length>0?iconControl('Filas de atividades','medal_queue','queueCenter()',navCount(s.jobs.length),'queue-medal'):'')+
-      (marchas.length?iconControl('Marchas ativas','item_march25','marchasUI()',navCount(marchas.length),'marchas-medal'):'')+iconControl('Exército','medal_army','army()','','army-medal'))
-  let right=world?
+      (marchas.length?iconControl('Marchas ativas','item_march25','marchasUI()',navCount(marchas.length),'marchas-medal'):'')+iconControl('Exército','medal_army','army()','','army-medal')+hudFeedback())
+  let right=hudPessoas()+(world?
       '<button id="mini" onclick="provinciasUI()" aria-label="Províncias e coordenadas" title="Províncias e coordenadas" data-hint="Províncias e coordenadas"><i id="mini-current" style="left:'+reinoMiniNo(cur)[0]+'%;top:'+reinoMiniNo(cur)[1]*.654+'%"></i><b>'+cur.join(' · ')+'</b></button>'+
       iconControl('Buscar no reino','busca_lupa','buscaUI()','','busca-medal')+iconControl('Voltar ao meu castelo','medal_city','buscaCasa()')+(cacaLiberada()?iconControl('Pavilhão de caça','medal_caca','pavilhaoUI()',navCount(cacaProntas(s),true),'caca-medal'):'')+iconControl('Fortes e territórios','medal_target','landUI()')+iconControl('Capital Imperial','medal_crown','focusCapital()')+
       iconControl('Reino inteiro','medal_map','focusRealm()','','realm-overview')+
@@ -548,7 +550,7 @@ function hud(){
       (stock>=20?iconControl('Recolher '+stock.toLocaleString('pt-BR')+' recursos','medal_collect',"cmd('collect')",'<span class="medal-clock ok">'+compactNumber(stock)+'</span>','collect-medal'):'')+
       iconControl('Metas do reino','medal_crown','goalsUI()',(n=>n?navCount(n):'')(GOALS.filter((_,i)=>goalState(s,i).pronta).length))+
       (s.carteira?iconControl('Loja Real','moeda_real','lojaUI()',navCount(lojaAvisos(s),true),'loja-medal'):'')+
-      (s.layout?'<div class="town-tools">'+iconControl('Centralizar salão do trono','medal_target','recenterTown()','','maptool')+'</div><div class="maptools town-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>':'')
+      (s.layout?'<div class="town-tools">'+iconControl('Centralizar salão do trono','medal_target','recenterTown()','','maptool')+'</div><div class="maptools town-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>':''))
   $('#region').classList.toggle('realm-tools',!!world)
   setHud($('#region'),right)
   if(world)miniAtualiza()

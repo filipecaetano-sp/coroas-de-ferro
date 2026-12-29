@@ -156,9 +156,37 @@ A restauração é tudo ou nada. Se faltarem contas no projeto de destino, ela r
 ## Moderação e administração
 Não existe comando de administração no jogo online nem senha no aplicativo. O papel é dado por SQL, no painel, a uma conta que já entrou no reino:
 ```sql
-insert into jogo.papeis (conta, papel) select id, 'administrador' from auth.users where email = 'E-MAIL_DA_CONTA';
+insert into jogo.papeis (conta, papel) select id, 'administrador' from auth.users where email = 'E-MAIL_DA_CONTA' on conflict do nothing;
 ```
-Depois, religue o serviço (no Render, **Manual Deploy**, **Restart service**). `moderador` trata denúncias; `administrador` também bane e libera. Tudo fica em `jogo.auditoria`.
+Vale em até um minuto, sem religar nada; feche e abra o jogo para o botão aparecer. Para retirar: `delete from jogo.papeis where conta = (select id from auth.users where email = 'E-MAIL_DA_CONTA');`. `moderador` trata denúncias do chat; `administrador` também abre a central, bane e libera. Nenhum aplicativo ou rota concede papel. Tudo fica em `jogo.auditoria`.
+
+### Central Administrativa
+No aplicativo 84 ou maior: **Ajustes**, **Central Administrativa**. O servidor confere o papel em cada pedido; mostrar o botão à força não abre nada.
+
+| Aba | Para quê |
+|---|---|
+| Visão geral | pessoas online, contas, atividade, vagas, castelos, tutorial, satisfação |
+| Feedbacks | ler, classificar, responder, juntar repetidos, exportar JSON ou CSV |
+| Jogadores | procurar, advertir, suspender com prazo ou sem, desfazer |
+| Saúde | memória, tempos, fila, conexões, banco, erros e falhas por versão |
+| Comunicação | publicar aviso, agendar, dar validade, cancelar |
+| Configurações | ligar e desligar feedback, convite, pesquisa, contador e avisos, sem APK novo |
+
+As tabelas vêm de `supabase/migrations/20261229120000_central.sql`. A ordem não importa: sem elas o reino funciona igual e a central avisa o que falta; até um minuto depois de aplicadas, tudo liga sozinho. O arquivo pode ser rodado de novo sem dano.
+
+**O que se guarda e por quanto tempo**
+
+| Dado | Limite |
+|---|---|
+| Relatos | 5 por hora e 15 por dia por conta; encerrados saem depois de 365 dias |
+| Imagem do relato | uma, até 120 KB, reduzida no aparelho e sem metadados; 60 dias, ou 14 depois de o relato ser encerrado; no máximo 300 |
+| Falhas técnicas | somadas por versão, sem dizer de quem vieram; 30 dias e no máximo 400 linhas |
+| Avisos | 365 dias depois de encerrados |
+| Última atividade | dia e hora, versão e sistema de cada conta |
+
+Nenhum texto de conversa, e-mail, senha ou token entra nessas tabelas. Quem exclui a conta leva junto os próprios relatos. O jogador pode desligar o envio de falhas em Ajustes.
+
+"Abandonado", no tutorial, é uma definição nossa: em andamento e sem voltar há 3 dias. O aviso **Atualização obrigatória** só informa; quem barra versão antiga é `VERSAO_MINIMA`.
 
 ## Variáveis (painel do Render ou `/etc/coroas/servidor.env`)
 | Nome | Uso |

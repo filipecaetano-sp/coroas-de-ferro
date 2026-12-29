@@ -107,7 +107,12 @@ public class Main extends Activity {
   p.edit().remove("s").commit();return "";
  }
  // ---------- exportar e importar a campanha ----------
- @JavascriptInterface public void save(final String data){runOnUiThread(new Runnable(){public void run(){body=data;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE,"Valedouro.json"),1);}});}
+ @JavascriptInterface public void save(final String data){salvar("Valedouro.json",data);}
+ // Exportação com nome próprio: só JSON ou CSV, e quem escolhe a pasta é a pessoa, no seletor do Android.
+ @JavascriptInterface public void salvar(final String nome,final String data){
+  if(nome==null||data==null||!nome.matches("[A-Za-z0-9-]{1,60}\\.(json|csv)"))return;
+  runOnUiThread(new Runnable(){public void run(){body=data;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(nome.endsWith(".csv")?"text/csv":"application/json").putExtra(Intent.EXTRA_TITLE,nome),1);}});
+ }
  protected void onActivityResult(int id,int result,Intent d){
   super.onActivityResult(id,result,d);Uri u=result==RESULT_OK&&d!=null?d.getData():null;
   if(id==2&&callback!=null){callback.onReceiveValue(u==null?null:new Uri[]{u});callback=null;}

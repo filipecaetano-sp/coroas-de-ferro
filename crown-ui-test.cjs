@@ -18,6 +18,8 @@ const avatarHtml=(a,cls)=>retratoMoldura(a.retrato,a.moldura,cls),avatarDe=b=>({
 `+cut(fs.readFileSync('heraldica.js','utf8'),'function retratoMoldura','// ---------- panos')+`
 const sat=x=>Math.max(0,Math.min(1,x)),TOWN_ZOOM=1
 `+fs.readFileSync('cacada-ui.js','utf8').match(/^const cacaLiberada=.*$|^function vigorHud[\s\S]*?^}$/gm).join('\n')+'\n'+cut(ui,'function shortTime','function jobMeter(')+cut(sprites,'const soldiers','// Desenho de cada construção')+fs.readFileSync('catalogo-arte.js','utf8')+fs.readFileSync('castelo-arte.js','utf8')+cut(sprites,'const beaconNames','// Contextual assets')+cut(sprites,'function governorArt','function worldArt')+cut(ui,'function compactNumber','function researchBenefit')+cut(ui,'function iconControl','function padlock(')+cut(ui,'// Situação dos lotes, em palavras','function recenterTown()')+cut(fs.readFileSync('inventory-ui.js','utf8'),'let inventoryCategory','function itemDetails(')+`
+const gateway={}
+`+fs.readFileSync('feedback-ui.js','utf8').match(/^const reino(Ligado)?=.*$|^function hudPessoas[\s\S]*?^}$|^const hud(Feedback|ReinoChave)=.*$/gm).join('\n')+`
 const navCount=n=>n?'<b>'+n+'</b>':''
 hud();assert.equal(($('header').innerHTML.match(/class="icon-control /g)||[]).length,5);assert.equal(($('header').innerHTML.match(/class="governor-hud"/g)||[]).length,1)
 assert.match($('#settlement').innerHTML,/powerAmount/);assert.match($('#tasks').innerHTML,/Exército/);assert.match($('#tasks').innerHTML,/Construir/)

@@ -1,5 +1,15 @@
 # Build, assinatura e versão
 
+## 0.78.0 · Android 84
+
+- HTML autônomo em `out/Coroas-de-Ferro.html`, 63.227.118 bytes, SHA-256 `8e189e0d9e7138ba6e79b833ab6da446bc059a279e16c11405a2892ce9f90657`.
+- Motor `48b933363e68684b403cd277f959d7cbc8e5b20c266584240a5d925507695c1c`, regras `2027-01-05.2`. **Casca nativa nova**: `Main.java` ganhou `salvar`, que exporta JSON ou CSV pelo seletor do Android.
+- `VERSAO_DO_REINO` continua 82: os aplicativos 82 e 83 entram no servidor novo.
+- Empacotado, alinhado e conferido pelo `apksigner` com chave descartável, já apagada. **APK oficial: só na máquina com a chave**, instalado por cima e sem limpar dados.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File build-win.ps1 -BuildApk -SkipBuild
+```
+
 ## 0.77.1 · Android 83
 
 - HTML autônomo em `out/Coroas-de-Ferro.html`, 63.133.903 bytes, SHA-256 `6433f5af3cf875785e5070adfee86b1659e910293cdbde58624c5d626f024250`.

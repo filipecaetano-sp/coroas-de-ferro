@@ -219,7 +219,10 @@ function entradaSituacao(codigo,e){
 function contaAjustes(){
   const c=gateway.sessao.atual()||{}
   return '<div class="settings-group"><h3>Conta</h3><p class="nota-ajuste">'+esc(c.email||'')+' · '+(c.via==='google'?'Google':'e-mail e senha')+'<br>'+esc(gateway.reino.nome)+(gateway.reino.teste?' · reino de ensaio':'')+'</p>'+
-    (gateway.adminAllowed()?btn('Moderação do chat e denúncias','moderacaoUI()'):'')+btn('Restaurar câmera','cams=defaultCamera();saveCam();closeAll()')+
+    (gateway.administrador()?listAction('medal_crown','Central Administrativa','Relatos, jogadores, avisos e saúde do servidor','centralUI()'):'')+(gateway.moderador()?btn('Moderação do chat e denúncias','moderacaoUI()'):'')+
+    (reinoLigado('feedback')?btn('Enviar feedback e meus relatos','feedbackUI()'):'')+(reinoLigado('avisos')?btn('Avisos do reino','avisosUI()'):'')+
+    chave('Enviar falhas técnicas','Só o tipo da falha, a tela, a versão e o sistema. Nunca conta, conversa ou texto digitado',diagnosticoLigado(),"localStorage.diagnostico=diagnosticoLigado()?'0':'1';render()")+
+    btn('Restaurar câmera','cams=defaultCamera();saveCam();closeAll()')+
     btn('Ir para a campanha deste aparelho','contaCampanha()')+btn('Sair da conta','contaSair()')+btn('Excluir a conta','contaExcluir()','destructive')+'</div>'
 }
 async function contaCampanha(){if(await perguntar({titulo:'Abrir a campanha deste aparelho?',texto:'Sua cidade continua no reino e sua conta segue conectada.',ok:'Abrir'}))entradaAcoes.campanha()}

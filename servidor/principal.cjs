@@ -4,7 +4,7 @@
 //   identidade.cjs  quem é a pessoa        mundo.cjs     fila, decisão e gravação
 //   visao.cjs       o que ela pode saber   convivio.cjs  chat, perfil social e fotos
 const http = require('node:http'), { WebSocketServer } = require('ws')
-const core = require('./motor.cjs'), registro = require('./registro.cjs'), criarLimite = require('./limites.cjs'), criarVisao = require('./visao.cjs')
+const core = require('./motor.cjs'), escrever = require('./registro.cjs'), criarLimite = require('./limites.cjs'), criarVisao = require('./visao.cjs')
 const { diferenca } = criarVisao
 // Dita em /saude: sem isto não dava para saber de fora se a implantação nova já respondia.
 const VERSAO = require('./package.json').version
@@ -13,6 +13,9 @@ const PREVIA = { 'Access-Control-Allow-Methods': 'GET, POST, DELETE', 'Access-Co
 
 module.exports = async function iniciar(config, opcoes = {}) {
   const { governors, REINO_FUNDADOR, codigoGovernador } = core
+  let central = null
+  // Todo erro registrado também aparece na central de administração.
+  const registro = (nivel, evento, dados) => { escrever(nivel, evento, dados); if (nivel === 'erro') central?.erroServidor(evento, dados) }
   const banco = (opcoes.criarBanco || require('./banco.cjs'))(config)
   const identidade = require('./identidade.cjs')(config, opcoes)
   const contas = new Map(), donosVaga = new Map(), encerradas = new Map(), banidos = new Map(), papeis = new Map()
@@ -46,7 +49,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
     setTimeout(() => { if (vivo) sair(70) }, opcoes.esperaTroca ?? 180000).unref?.()
   }
 
-  const mundo = require('./mundo.cjs')({ core, banco, config, registro, aoMudar, ...(opcoes.relogio ? { agora: opcoes.relogio } : {}), aoPerder })
+  const mundo = require('./mundo.cjs')({ core, banco, config, registro, aoMudar, ...(opcoes.relogio ? { agora: opcoes.relogio } : {}), aoPerder, aoDefeito: (tipo, motivo) => central?.erroServidor('ordem_defeito', { rota: tipo, motivo }) })
   // Banco dormindo ou rede ainda subindo: insiste. Senha errada ou tabela ausente não é passageiro e encerra com o motivo.
   let dados
   for (let n = 0; !dados; n++) {
@@ -69,11 +72,13 @@ module.exports = async function iniciar(config, opcoes = {}) {
     gravarLinhas: (l) => mundo.linhas(l),
     aoFalhar: (e) => { if (!vivo || substituido) return; registro('erro', 'convivio_perdido', { motivo: String(e.message).slice(0, 200) }); (opcoes.aoPerder || (() => sair(70)))(e) },
   })
+  central = require('./central.cjs')({ config, banco, core, mundo, registro, sockets, contas, donosVaga, banidos, papeis, contaDe: social.contaDe, VERSAO, ...(opcoes.relogio ? { agora: opcoes.relogio } : {}), opcoes: opcoes.central })
   if (dados.inicial) await mundo.semear()
   // Daqui em diante banco e configuração estão certos: a plataforma pode dar o serviço por bom enquanto o tempo parado é posto em dia.
   preparando = true
   await mundo.recuperar()
   await social.descarregar()
+  await central.conferir(true)
 
   // ---------- exclusão de conta ----------
   // Três passos que podem ser retomados: marcar no banco, desocupar a cidade, apagar a identidade. A queda no meio é resolvida na partida.
@@ -87,6 +92,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
       social.esquecer(vaga)
       await social.descarregar()
     }
+    central.esquecer(conta)
     if (!await banco.apagarIdentidade(conta)) throw Error('IDENTIDADE')
     registro('info', 'conta_excluida', { vaga })
   }
@@ -176,7 +182,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
     }
     if (origem !== undefined && !permitida) return send(403, { error: 'ORIGEM' })
     if (req.method === 'OPTIONS') return res.writeHead(204, PREVIA).end()
-    const url = new URL(req.url, 'http://local'), rota = url.pathname, m = req.method
+    const url = new URL(req.url, 'http://local'), rota = url.pathname, m = req.method, chegou = performance.now()
     if (rota === '/saude') { const s = mundo.situacao(), ok = vivo && !s.parado && s.atrasoMs < 15000
       // A plataforma gerenciada religa quem responde mal, e religar não conserta banco fora do ar nem troca de versão.
       return send(ok || config.gerenciado && vivo && (substituido || !s.parado) ? 200 : 503, { ok, ...(substituido ? { substituido } : {}), versao: VERSAO, rev: s.rev, fila: s.fila, atrasoMs: s.atrasoMs }) }
@@ -184,6 +190,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
     if (mundo.situacao().parado) return send(503, { error: 'ACORDANDO' }, { 'Retry-After': '3' })
     if (!porIp(ipDe(req))) return send(429, { error: 'AGUARDE' })
     if (rota === '/reino' && m === 'GET') return send(200, resumoReino())
+    res.once('finish', () => central.medir(rota, performance.now() - chegou, res.statusCode))
     if (jogo && jogo(req, res)) return
     const versao = Number(req.headers['x-versao'] || 1e9)
     if (versao < config.versaoMinima) return send(426, { error: 'ATUALIZE' })
@@ -220,8 +227,9 @@ module.exports = async function iniciar(config, opcoes = {}) {
     const vaga = contas.get(conta)
     if (vaga === undefined) return send(409, { error: 'SEM_CIDADE' })
     social.visto(vaga)
-    const meus = papeis.get(conta) || new Set()
-    if (rota.startsWith('/admin/')) return administrar(rota, req, { conta, vaga, meus, res, url, m, send })
+    central.atividade(conta, versao)
+    if (/^\/(central|relatos|diagnostico|convite|pesquisa|advertencia)(\/|$)/.test(rota)) return daCentral(res, send, () => central.rota(rota, { conta, vaga, versao, req, url, m, lerJson }))
+    if (rota.startsWith('/admin/')) return administrar(rota, req, { conta, vaga, res, url, m, send })
     if (/^\/(social|chat|foto)(\/|$)/.test(rota)) return social.rota(req, res, { id: vaga, privileged: false, send })
     if (/^\/loja(\/|$)/.test(rota)) return send(403, { error: 'PAGAMENTOS_DESLIGADOS' })
     if (rota === '/state' && m === 'GET') return send(200, estado(vaga, sessao, Number(req.headers['x-vista']) || 0, regiaoDe(req.headers['x-regiao']), versao))
@@ -256,9 +264,17 @@ module.exports = async function iniciar(config, opcoes = {}) {
     return abrindo.get(conta)
   }
 
+  // Recusa com motivo conhecido volta como resposta; o resto segue para falhou().
+  async function daCentral(res, send, fazer) {
+    try { const r = await fazer(); if (r) send(200, r) } catch (e) { if (!e.negado) throw e; send(e.status, { error: e.message }) }
+  }
   // ---------- administração ----------
   // Papel vem só da tabela jogo.papeis. Nenhuma rota cria recurso, tropa, nível ou tempo.
-  async function administrar(rota, req, { conta, vaga, meus, res, m, send }) {
+  //   moderador      /admin/social (chat e denúncias)
+  //   administrador  também a central, o banimento e as medidas do servidor
+  async function administrar(rota, req, { conta, vaga, res, url, m, send }) {
+    await central.lerPapeis(5000)
+    const meus = papeis.get(conta) || new Set()
     const moderador = meus.has('moderador') || meus.has('administrador'), administrador = meus.has('administrador')
     if (!moderador) return send(403, { error: 'FORBIDDEN' })
     if (rota === '/admin/social') {
@@ -267,9 +283,10 @@ module.exports = async function iniciar(config, opcoes = {}) {
       await mundo.auditar({ ator: conta, acao: 'moderacao:' + String(d.op).slice(0, 40), alvo: String(d.c ?? d.id ?? '').slice(0, 60), detalhe: { op: d.op, c: d.c, id: d.id, chave: d.chave, horas: d.horas } })
       return social.rota(Object.assign(Readable.from([Buffer.from(JSON.stringify(d))]), { url: '/admin/social', method: 'POST', headers: {} }), res, { id: vaga, privileged: true, send })
     }
+    if (!administrador) return send(403, { error: 'FORBIDDEN' })
+    if (rota.startsWith('/admin/central/')) return daCentral(res, send, () => central.administrar(rota.slice(14), { conta, req, res, url, m, lerJson }))
     if (rota === '/admin/visao' && m === 'GET') return send(200, { ...resumoReino(), situacao: mundo.situacao(), medidas: { ...mundo.medidas }, memoria: process.memoryUsage().rss, ligadoHa: Math.round(process.uptime()) })
     if ((rota === '/admin/banir' || rota === '/admin/liberar') && m === 'POST') {
-      if (!administrador) return send(403, { error: 'FORBIDDEN' })
       const d = await lerJson(req), alvo = typeof d.c === 'string' ? social.contaDe(d.c) : undefined, outra = donosVaga.get(alvo)
       if (!outra) return send(404, { error: 'DESCONHECIDO' })
       if (outra === conta || papeis.get(outra)?.has('administrador')) return send(403, { error: 'FORBIDDEN' })
@@ -312,15 +329,16 @@ module.exports = async function iniciar(config, opcoes = {}) {
         const p = await quem(String(bruto)).catch(() => null), vaga = p && !banido(p.conta) ? contas.get(p.conta) : undefined
         clearTimeout(prazo)
         if (vaga === undefined || ws.conta && ws.conta !== p.conta) return ws.close(4001)
+        const nova = !ws.authenticated
         Object.assign(ws, { authenticated: true, actor: vaga, conta: p.conta, sessao: p.sessao, ate: p.ate })
         const meus = [...sockets.clients].filter((x) => x.conta === p.conta && x !== ws)
         if (meus.length >= 4) meus[0].close(4002)
-        ws.send(JSON.stringify({ seq: mundo.rev() }))
+        ws.send(JSON.stringify({ seq: mundo.rev(), ...central.entrou(ws, nova) }))
       })
     })
   })
 
-  const podar = () => banco.podar().catch((e) => registro('erro', 'poda', { motivo: String(e.message).slice(0, 200) }))
+  const podar = () => banco.podar().then(() => central.podar()).catch((e) => registro('erro', 'poda', { motivo: String(e.message).slice(0, 200) }))
   let vazio = 0
   const relogios = [
     // O mundo anda sozinho: obra, estudo, treino, cura e marcha terminam com a pessoa desconectada.
@@ -329,10 +347,10 @@ module.exports = async function iniciar(config, opcoes = {}) {
     setInterval(() => { for (const ws of pendentes) if (ws.readyState === 1) ws.send(JSON.stringify({ seq: mundo.rev() })); pendentes.clear() }, 8000),
     setInterval(() => {
       const t = Date.now()
-      for (const ws of sockets.clients) { if (!ws.vivo || ws.authenticated && ws.ate < t) ws.terminate(); else { ws.vivo = false; ws.ping() } }
+      for (const ws of sockets.clients) { if (!ws.vivo || ws.authenticated && ws.ate < t) { ws.expirou = ws.vivo; ws.terminate() } else { ws.vivo = false; ws.ping() } }
       for (const [s, ate] of encerradas) if (ate < t) encerradas.delete(s)
       for (const m of vistas.values()) for (const [s, x] of m) if (t - x.em > 900000) m.delete(s)
-    }, 30000),
+    }, opcoes.pingMs ?? 30000),
     setInterval(podar, 3600000),
     // O serviço gratuito quase nunca passa uma hora acordado: sem esta, o banco só cresceria.
     setTimeout(podar, opcoes.podarMs ?? 180000),
@@ -352,6 +370,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
     for (const r of relogios) clearInterval(r)
     for (const ws of sockets.clients) ws.close(1012)
     servidor.close(); servidor.closeIdleConnections()
+    await central.fechar()
     await mundo.parar()
     await banco.fechar()
     social.fechar(); servidor.closeAllConnections()

@@ -6,7 +6,9 @@
 // A identidade (e-mail, Google) mora no Supabase Auth e não entra aqui: a cópia guarda só o identificador da conta.
 const fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib'), readline = require('node:readline'), { pipeline } = require('node:stream/promises'), { Readable } = require('node:stream'), { Client } = require('pg')
 // Ordem das dependências entre as tabelas.
-const TABELAS = ['contas', 'papeis', 'banimentos', 'sessoes_encerradas', 'reinos', 'vagas', 'entidades', 'cidades', 'recibos', 'operacoes', 'fluxos', 'mensagens', 'envios', 'fotos', 'vinculos', 'denuncias', 'auditoria']
+const TABELAS = ['contas', 'papeis', 'banimentos', 'sessoes_encerradas', 'reinos', 'vagas', 'entidades', 'cidades', 'recibos', 'operacoes', 'fluxos', 'mensagens', 'envios', 'fotos', 'vinculos', 'denuncias', 'auditoria',
+  // Da migração da central. Cópia de um banco sem ela sai com estas vazias.
+  ...['atividade', 'feedbacks', 'feedback_imagens', 'pesquisas', 'advertencias', 'avisos', 'ajustes', 'falhas']]
 const liga = async (url, ca) => { const c = new Client({ connectionString: url, ...(/@(127\.0\.0\.1|localhost)[:/]/.test(url) ? {} : { ssl: { rejectUnauthorized: true, ...(ca ? { ca: fs.readFileSync(ca, 'utf8') } : {}) } }) }); await c.connect(); return c }
 
 async function gravar({ url, ca, pasta, dias = 14, agora = new Date() }) {
@@ -21,6 +23,7 @@ async function gravar({ url, ca, pasta, dias = 14, agora = new Date() }) {
     async function* linhas() {
       yield JSON.stringify({ formato: 1, em: agora.toISOString() }) + '\n'
       for (const t of TABELAS) {
+        if (!existem.includes(t)) { contagem[t] = 0; continue }
         await c.query(`declare x cursor for select row_to_json(linha_)::text l from jogo.${t} linha_`); contagem[t] = 0
         for (;;) { const r = (await c.query('fetch 500 from x')).rows; if (!r.length) break; for (const { l } of r) { contagem[t]++; yield t + '\t' + l + '\n' } }
         await c.query('close x')
@@ -46,16 +49,20 @@ async function conferir(arquivo) {
     const i = l.indexOf('\t'), t = l.slice(0, i)
     if (t === 'fim') fim = JSON.parse(l.slice(i + 1)); else { if (!TABELAS.includes(t)) throw Error('Tabela desconhecida'); vistas[t] = (vistas[t] || 0) + 1 }
   }
-  if (!fim || TABELAS.some((t) => (vistas[t] || 0) !== fim[t])) throw Error('Cópia incompleta')
+  if (!fim || TABELAS.some((t) => (vistas[t] || 0) !== (fim[t] || 0))) throw Error('Cópia incompleta')
   return fim
 }
 async function restaurar({ url, ca, arquivo, substituir, aceitarAusentes }) {
   const contagem = await conferir(arquivo), c = await liga(url, ca)
   try {
     await c.query('begin')
+    // Um relato pode apontar para outro que ainda vem na cópia.
+    await c.query('set constraints all deferred')
+    const tabelas = (await c.query("select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='jogo' and relkind='r'")).rows.map((r) => r.relname)
+    if (TABELAS.some((t) => contagem[t] && !tabelas.includes(t))) throw Error('Aplique antes todos os arquivos de supabase/migrations neste banco.')
     if (Number((await c.query('select count(*) n from jogo.reinos')).rows[0].n)) {
       if (!substituir) throw Error('O banco já tem um reino. Para trocar tudo pela cópia, repita com --substituir.')
-      await c.query('truncate ' + TABELAS.map((t) => 'jogo.' + t).join(',') + ' cascade')
+      await c.query('truncate ' + tabelas.map((t) => 'jogo.' + t).join(',') + ' cascade')
     }
     let ausentes = 0, lote = [], atual = null
     const despeja = async () => {
@@ -63,7 +70,8 @@ async function restaurar({ url, ca, arquivo, substituir, aceitarAusentes }) {
       const t = atual, dados = '[' + lote.join(',') + ']'; lote = []
       const fonte = `json_populate_recordset(null::jogo.${t}, $1::json) x`
       if (t === 'contas') { const r = await c.query(`insert into jogo.contas select x.* from ${fonte} where exists (select 1 from auth.users u where u.id=x.id)`, [dados]); ausentes += JSON.parse(dados).length - r.rowCount }
-      else if (t === 'papeis' || t === 'banimentos') await c.query(`insert into jogo.${t} overriding system value select x.* from ${fonte} where exists (select 1 from jogo.contas u where u.id=x.conta)`, [dados])
+      else if (['papeis', 'banimentos', 'atividade', 'feedbacks', 'pesquisas', 'advertencias'].includes(t)) await c.query(`insert into jogo.${t} overriding system value select x.* from ${fonte} where exists (select 1 from jogo.contas u where u.id=x.conta)`, [dados])
+      else if (t === 'feedback_imagens') await c.query(`insert into jogo.feedback_imagens select x.* from ${fonte} where exists (select 1 from jogo.feedbacks f where f.id=x.feedback)`, [dados])
       else if (t === 'vagas') await c.query(`insert into jogo.vagas select x.reino,x.vaga,(select id from jogo.contas u where u.id=x.conta),x.criada_em,x.encerrada_em from ${fonte}`, [dados])
       else await c.query(`insert into jogo.${t} overriding system value select x.* from ${fonte}`, [dados])
     }
@@ -77,7 +85,7 @@ async function restaurar({ url, ca, arquivo, substituir, aceitarAusentes }) {
     }
     await despeja()
     if (ausentes && !aceitarAusentes) throw Error(ausentes + ' conta(s) da cópia não existem neste projeto do Supabase. As cidades delas ficariam sem dono e seriam desocupadas. Restaure antes a identidade, ou repita com --aceitar-contas-ausentes.')
-    for (const [t, k] of [['banimentos', 'id'], ['operacoes', 'n'], ['auditoria', 'n']]) await c.query(`select setval(pg_get_serial_sequence('jogo.${t}','${k}'), coalesce((select max(${k}) from jogo.${t}),0)+1, false)`)
+    for (const [t, k] of [['banimentos', 'id'], ['operacoes', 'n'], ['auditoria', 'n'], ...['feedbacks', 'advertencias', 'avisos'].filter((t) => tabelas.includes(t)).map((t) => [t, 'id'])]) await c.query(`select setval(pg_get_serial_sequence('jogo.${t}','${k}'), coalesce((select max(${k}) from jogo.${t}),0)+1, false)`)
     // Quem estiver ligado perde o direito de gravar: o servidor precisa partir de novo, já da cópia.
     await c.query('update jogo.reinos set escritor=null')
     await c.query('commit')

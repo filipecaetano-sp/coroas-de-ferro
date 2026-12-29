@@ -160,8 +160,9 @@ function socialModerar(e:any,op:string,d:any,agora:number){
 // Aceita só JPEG ou WebP pelo conteúdo real, no tamanho e nas dimensões certas, e devolve a imagem remontada apenas com
 // os blocos necessários para mostrá-la: metadados (EXIF, XMP, perfis, comentários) não sobrevivem, e sobra depois do
 // fim do arquivo é recusada. SVG, PNG, GIF e qualquer outra coisa não passam.
-function fotoLimpar(b:Uint8Array):{tipo:string,bytes:Uint8Array}{
-  const r=RULES.social.foto, falhar=()=>check(false,'FOTO')
+// `livre` troca o quadrado do perfil por um teto de lado, só para JPEG: é a imagem anexada a um relato.
+function fotoLimpar(b:Uint8Array,livre?:{bytes:number,lado:number}):{tipo:string,bytes:Uint8Array}{
+  const r=livre||RULES.social.foto, lado=(n:number)=>livre?n>=16&&n<=r.lado:n===r.lado, falhar=()=>check(false,'FOTO')
   check(b instanceof Uint8Array&&b.length>=100&&b.length<=r.bytes,'FOTO')
   const partes:Uint8Array[]=[]
   const junto=()=>{const s=new Uint8Array(partes.reduce((n,p)=>n+p.length,0));let o=0;for(const p of partes){s.set(p,o);o+=p.length}return s}
@@ -179,7 +180,7 @@ function fotoLimpar(b:Uint8Array):{tipo:string,bytes:Uint8Array}{
       if(m>=0xe0&&m<=0xef||m===0xfe){i=fim;continue}
       if(m===0xc0||m===0xc1||m===0xc2){
         const canais=b[i+9]
-        if(quadro||b[i+4]!==8||(b[i+5]<<8|b[i+6])!==r.lado||(b[i+7]<<8|b[i+8])!==r.lado||canais!==1&&canais!==3||n!==8+3*canais)falhar()
+        if(quadro||b[i+4]!==8||!lado(b[i+5]<<8|b[i+6])||!lado(b[i+7]<<8|b[i+8])||canais!==1&&canais!==3||n!==8+3*canais)falhar()
         quadro=true
       }else if(m!==0xc4&&m!==0xdb&&m!==0xdd&&m!==0xda)falhar()
       partes.push(b.subarray(i,fim));i=fim
@@ -193,6 +194,7 @@ function fotoLimpar(b:Uint8Array):{tipo:string,bytes:Uint8Array}{
     }
     return {tipo:'image/jpeg',bytes:junto()}
   }
+  if(livre)falhar()
   const ascii=(o:number,n:number)=>String.fromCharCode(...b.subarray(o,o+n))
   const u32=(o:number)=>(b[o]|b[o+1]<<8|b[o+2]<<16|b[o+3]*16777216)>>>0
   if(ascii(0,4)==='RIFF'&&ascii(8,4)==='WEBP'&&u32(4)===b.length-8){

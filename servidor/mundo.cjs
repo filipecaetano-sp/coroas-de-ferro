@@ -18,12 +18,12 @@ const resumo = (texto) => crypto.createHash('sha256').update(texto).digest('base
 const inteiroOuVazio = (n) => n === undefined || Number.isSafeInteger(n), listaOuVazio = (l) => l === undefined || Array.isArray(l)
 const LOTE = 48, FILA_MAX = 2000, RECIBOS = 96
 
-module.exports = function criarMundo({ core, banco, config, registro, aoMudar = () => {}, aoPerder = () => process.exit(75), agora = Date.now, esperar = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+module.exports = function criarMundo({ core, banco, config, registro, aoMudar = () => {}, aoDefeito, aoPerder = () => process.exit(75), agora = Date.now, esperar = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   const { simulate, newWorld, act, governors, power, migrate, valid, compactHistory, ensureLayout, suggestParcel, fichaPessoal, toEntities, fromEntities, ingressa, desocupa, watchFlows, RULES_VERSION, RULES } = core
   const escritor = crypto.randomUUID()
   let w = null, rev = 0, parado = false, ocupado = false, ultimaGravacao = 0, atraso = 0, teto = Infinity
   const corpos = new Map(), donos = new Map(), fila = [], recibos = new Map(), cidades = new Map()
-  const medidas = { intervalos: 0, privadas: 0, mundos: 0, repeticoes: 0, lotes: 0, comandos: 0, recusas: 0, reenvios: 0, maiorLote: 0, esperaBancoMs: 0, calculoMs: 0 }
+  const medidas = { intervalos: 0, privadas: 0, mundos: 0, repeticoes: 0, lotes: 0, comandos: 0, recusas: 0, defeitos: 0, reenvios: 0, maiorLote: 0, esperaBancoMs: 0, calculoMs: 0 }
   let fluxo = []
   watchFlows((d, causa) => fluxo.push([String(causa).replace(/ (por|de|para) .*/, '').slice(0, 80), d]))
 
@@ -137,6 +137,8 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
       saida = candidato
     } catch (e) {
       fluxo.length = marca; medidas.recusas++
+      // Recusa de regra tem código; exceção sem código é defeito do jogo, ainda que a pessoa só veja "indisponível".
+      if (!/^[A-Z_]+$/.test(e.message) || e.message === 'SAVE') { medidas.defeitos++; aoDefeito?.(c.type, String(e.message).slice(0, 200)) }
       r = { version: dono?.v ?? 0, t: base.t, error: /^[A-Z_]+$/.test(e.message) ? e.message : 'INVALID' }
     }
     medidas.comandos++

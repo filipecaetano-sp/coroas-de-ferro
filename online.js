@@ -5,7 +5,7 @@ const ONLINE=Object.freeze({
   supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
   chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
   retornoApp:'coroasdeferro://auth/callback',
-  versao:83,
+  versao:84,
   ...(typeof window!=='undefined'&&window.coroasOnline||{}),
 })
 const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null
@@ -17,7 +17,9 @@ const onlineCofre={
 }
 const onlineModo={ler:()=>{try{return localStorage.coroasModo||''}catch{return ''}},gravar:m=>{try{localStorage.coroasModo=m}catch{}}}
 // Recomeça o jogo. No aplicativo quem recarrega é a casca: a recarga pedida só pela página pode ser cancelada em silêncio pelo WebView.
-function jogoReabrir(){const p=typeof window!=='undefined'&&window.Android;if(p&&typeof p.reabrir==='function')p.reabrir();else location.reload()}
+// O registro de falhas vem depois na página e não existe nos testes desta ligação.
+const onlineFalha=(tipo,causa)=>{if(typeof diagnosticar==='function')diagnosticar(tipo,causa)}
+function jogoReabrir(){try{delete localStorage.coroasVivo}catch{}const p=typeof window!=='undefined'&&window.Android;if(p&&typeof p.reabrir==='function')p.reabrir();else location.reload()}
 // AbortSignal.timeout só existe em motores de 2022 em diante; sem ele, todo pedido falharia como se não houvesse rede.
 function onlinePrazo(ms,corte){const c=new AbortController(),fim=()=>c.abort();setTimeout(fim,ms)?.unref?.();if(corte){if(corte.aborted)fim();else corte.addEventListener('abort',fim,{once:true})}return c.signal}
 const onlineErro=(codigo,extra={})=>Object.assign(Error(codigo),{codigo,...extra})
@@ -145,7 +147,12 @@ class OnlineGateway{
     Object.assign(this,{sessao,reino,buscar,listeners:new Set(),base:null,vista:0,seq:-1,sujo:true,dentro:false,falhas:0,sincEm:0,cedo:0,desde:performance.now(),parado:false,pending:false,ws:null,wsEspera:1000,wsEm:0})
     sessao.aoMudar(s=>{if(s&&this.ws?.readyState===1)this.ws.send(s.acesso)})
   }
-  adminAllowed(){return this.papeis.length>0}
+  // Ferramentas de desenvolvedor não existem no reino online. Os papéis só escolhem que botões aparecem: quem decide é o servidor.
+  adminAllowed(){return false}
+  moderador(){return this.papeis.length>0}
+  administrador(){return this.papeis.includes('administrador')}
+  // Pessoas ligadas ao reino agora: número do servidor, null quando desligado lá, undefined sem aviso em tempo real.
+  pessoas(){return this.avisado()?this.ligadas:undefined}
   async adminLogin(){return false}
   async adminLogout(){}
   async adminData(){throw Error('FORBIDDEN')}
@@ -187,7 +194,7 @@ class OnlineGateway{
     if(!this.ready||this.instavel){this.ready=true;this.instavel=false;this.aoSituacao?.('ligado')}
     this.mostrar(s)
   }
-  mostrar(s){this.listeners.forEach(f=>{try{f(s)}catch(e){console.error('Erro de interface',e)}})}
+  mostrar(s){this.listeners.forEach(f=>{try{f(s)}catch(e){console.error('Erro de interface',e);onlineFalha('tela',e)}})}
   // Entre uma sincronização e outra só o relógio anda; nada é calculado no aparelho.
   passar(){const s={...this.base,t:this.base.t+Math.round(performance.now()-this.recebidoEm)};this.mostrar(s);return s}
   precisa(){
@@ -213,7 +220,7 @@ class OnlineGateway{
       if(!this.dentro){
         this.#fase('AUTENTICANDO');await this.sessao.token();this.#fase('CONECTANDO')
         // Servidor gratuito suspenso segura o primeiro pedido até acordar: poucos segundos sem resposta já são isso.
-        const lento=setTimeout(()=>this.#fase('ACORDANDO'),ONLINE_RITMO.lentoMs)
+        const lento=setTimeout(()=>{this.acordou=true;this.#fase('ACORDANDO')},ONLINE_RITMO.lentoMs)
         try{this.#exige(await this.#pede('/entrar',{corpo:{},espera:30000}))}finally{clearTimeout(lento)}
         // Só está dentro depois de resolver a ordem que ficou sem resposta: se a rede cair no meio, a próxima ligação tenta de novo.
         this.#fase('CARREGANDO');await this.#retomar();this.dentro=true
@@ -249,6 +256,7 @@ class OnlineGateway{
       this.ready=false
       this.aoSituacao?.(final?e.codigo:acorda?'ACORDANDO':this.base&&foi<ONLINE_RITMO.reconectarMs?'RECONECTANDO':'SEM_REDE',e)
     }else this.#instavel()
+    if(!final&&!acorda&&!semInternet&&this.falhas===ONLINE_RITMO.falhasAteCobrir)onlineFalha('sincronia','O reino deixou de responder: '+(e.codigo||e.name))
     if(final)this.cedo=Infinity
   }
   // Primeira falha com a cidade aberta: um aviso pequeno, sem cobrir a tela.
@@ -313,11 +321,15 @@ class OnlineGateway{
       this.wsEspera=1000
       // Primeira resposta desta conexão: o que o chat recebeu enquanto ela esteve caída não foi avisado.
       if(!ws.ouviu){ws.ouviu=true;this.aoSocial?.()}
+      if('online' in d)this.ligadas=d.online
+      if(d.central||d.meu||'online' in d)this.aoCentral?.(d)
       if(d.social)this.aoSocial?.()
       else if(d.seq>this.seq){this.sujo=true;clearTimeout(this.toque);this.toque=setTimeout(()=>{if(!document.hidden&&!this.pending&&this.ready)this.obterEstado()},ONLINE_RITMO.toque)}
     }
     ws.onclose=e=>{
       if(ws!==this.ws)return
+      this.ligadas=undefined;this.aoCentral?.({})
+      if(ws.ouviu&&e.code!==1000&&e.code!==1005)onlineFalha('conexao','Aviso em tempo real encerrado: '+({1006:'queda da rede',1012:'servidor reiniciando',4001:'sessão recusada',4002:'aparelhos demais',4003:'conta suspensa',4008:'mensagens demais'}[e.code]||'outro motivo'))
       this.wsEm=performance.now()+this.wsEspera*(.7+Math.random()*.6);this.wsEspera=Math.min(30000,this.wsEspera*2)
       if(e.code===4001)this.sujo=true
       if(e.code===4003){this.cedo=0;this.sujo=true}

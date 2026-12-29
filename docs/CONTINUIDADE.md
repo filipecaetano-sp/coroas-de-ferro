@@ -1,5 +1,16 @@
 # Continuidade: como assumir o projeto
 
+## 0.78.0 · Central administrativa · Android 84
+
+Leia [a entrega](TESTES_0.78.0.md) e a seção de administração em [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md).
+
+- Três portas separadas: **administração** (`central-ui.js`, papel `administrador`), **moderação do chat** (`perfil-ui.js`, papel `moderador` ou `administrador`) e **ferramentas de desenvolvedor** (`admin-ui.js`, só no aparelho com `DEV_TOOLS`). `gateway.adminAllowed()` é sempre falso no online.
+- Papel é relido do banco antes de cada uso administrativo. Rota nova de administração entra em `servidor/central.cjs`, atrás da mesma conferência, e grava em `jogo.auditoria`.
+- Novidade que se queira esconder depois: acrescentar no **fim** de `AJUSTES` (`relatos.ts`). A posição é o bit enviado ao aparelho; não reordenar.
+- O que o reino manda sobre a central vai na mesma mensagem do WebSocket que abre a conexão. Aplicativo antigo ignora campo que não conhece.
+- O servidor tem de funcionar sem as tabelas novas: o Render implanta no push, e a migração é aplicada à mão.
+- `VERSAO_DO_REINO` segue em 82.
+
 ## 0.77.1 · Auditoria do multiplayer · Android 83
 
 Leia [os achados](TESTES_0.77.1.md).
