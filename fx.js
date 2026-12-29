@@ -141,9 +141,23 @@ function fxChegada(j,guiado){
     nota:[trouxe,volta?fmtNumero(volta)+' de pé':'',feridos?fmtNumero(feridos)+' no hospital':''].filter(Boolean).join(' · ')||'Ninguém mais resta na estrada'})
 }
 const fmtNumero=n=>n.toLocaleString('pt-BR')
-// Ação recusada: tremor curto no botão tocado, sem travar nada.
-let fxTocado=null
-document.addEventListener('pointerdown',e=>{fxTocado=e.target.closest?.('button')||null},{passive:true,capture:true})
+// O toque usa scale independente de transform e translate. Mantém a posição do
+// anel no mapa e o tremor de recusa. Um toque novo substitui o impulso anterior.
+let fxTocado=null,impulsoBotao=null
+function fxBotao(e){
+  fxTocado=e.target.closest?.('button,[role="button"]')||null
+  if(!fxTocado||fxTocado.matches(':disabled,[aria-disabled=true]')||fxReduzido()||!fxTocado.animate)return
+  impulsoBotao?.cancel()
+  impulsoBotao=fxTocado.animate([
+    {scale:'1'}, {scale:'.958',offset:.28}, {scale:'1.007',offset:.72}, {scale:'1'}
+  ],{id:'toque-real',duration:240,easing:'ease-out'})
+}
+document.addEventListener('pointerdown',e=>{
+  if(e.isPrimary&&e.button===0)fxBotao(e)
+},{passive:true,capture:true})
+document.addEventListener('keydown',e=>{
+  if(!e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest?.('button,[role="button"]'))fxBotao(e)
+},true)
 function fxRecusa(){
   vibrar([12,40,12]);if(fxTocado?.isConnected&&!fxReduzido())fxTocado.animate([0,-4,4,-3,2,0].map(x=>({translate:x+'px 0'})),{duration:260,easing:'ease-out'})
 }

@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## 0.81.1 · Botões do reino · Android 90
+
+Padronizados os comandos principais e secundários, os seletores e os atalhos das janelas. O toque produz uma pressão breve seguida de retorno. As ações principais refletem a luz ao soltar. O treino preserva as espadas quando muda a quantidade. [Testes da versão](TESTES_0.81.1.md).
+
 ## 0.81.0 · Interface medieval cinematográfica · Android 89
 
 HUD com atalhos recolhíveis e quatro destinos, fichas ilustradas por tipo de construção, abas de estoque e produção, busca de itens, recursos no topo dos prédios e novo acabamento de botões, menus, chat, entrada e janelas. O fluxo de entrega inclui os cenários no HTML único. Veja [verificações](TESTES_0.81.0.md).

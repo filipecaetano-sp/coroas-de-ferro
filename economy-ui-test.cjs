@@ -2,7 +2,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const context=vm.createContext({console,structuredClone,window:{}})
 const ui=fs.readFileSync('ui.js','utf8'),helper=ui.slice(ui.indexOf('function duration('),ui.indexOf('// Situação dos lotes, em palavras'))
 const panels=ui.slice(ui.indexOf('function padlock('),ui.indexOf('function mission(force')),fim=(f,re)=>fs.readFileSync(f,'utf8').match(re)[0],hud=ui.slice(ui.indexOf('function shortTime'),ui.indexOf('function iconControl'))
-vm.runInContext(fs.readFileSync('core.js','utf8')+`
+const controles=fim('menu-ui.js',/const vistaPredio=[^]*?(?=const vistasMenu)/)+fim('menu-ui.js',/function abasReais[^]*?(?=function faixaRecursos)/)
+vm.runInContext(fs.readFileSync('core.js','utf8')+'\n'+controles+`
 let s=pioneerWorld(100000),panel,title='',html='',selected
 const soldiers=['infantaria','arqueiro','cavalaria','catapulta'], materials=['madeira','comida','pedra','ferro']
 const esc=String,portrait=(id,cls='')=>'<img class="'+cls+'" data-art="'+id+'">',btn=(name,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+name+'</button>',go=(name,action)=>btn(name,action,'go'),row=(...a)=>a.join('')
@@ -16,6 +17,8 @@ const show=fn=>{panel=fn;render()},render=()=>{[title,html]=panel()},$=()=>null,
 const run=x=>vm.runInContext(x,context)
 run('resources()')
 assert.match(run('html'),/Planejamento econômico/)
+assert.match(run('html'),/glifo-bau/)
+assert.match(run('html'),/aria-pressed="true"[^>]*>Estoque</)
 run('economyUI()')
 assert.match(run('html'),/Produção e capacidade/)
 assert.match(run('html'),/Sem produção/)

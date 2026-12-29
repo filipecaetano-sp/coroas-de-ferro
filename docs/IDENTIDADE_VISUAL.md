@@ -1,5 +1,13 @@
 # Identidade visual
 
+## 0.81.1 · Botões do reino · Android 90
+
+A ação principal usa esmalte rubi com um filete de ouro. A secundária usa vinho escuro e ouro fosco. Ambas usam Source Serif 4. Mantenha os detalhes e os números de apoio em Inter. O losango marca as extremidades das ações largas de melhoria, treino e coleta. Ajuda, retorno e saída usam o mesmo selo circular.
+
+Use `btn` ou `go` para novas ações. O botão nativo já recebe o estilo secundário de `interface.css`. Aplique `premio-real` ao resgate e `perigo` às ações destrutivas. Preserve o desenho de medalhas, retratos, itens, interruptores e a marca de entrada do Google. O estado ativo das abas usa ouro sobre vinho.
+
+A pressão e o retorno usam a propriedade `scale` em `fxBotao`, independente de `transform`. O brilho das ações principais acompanha a soltura do botão. Não use reflexos em ciclo. As preferências do aparelho e do jogo mantêm a resposta de cor sem o movimento.
+
 ## 0.81.0 · Interface medieval cinematográfica · Android 89
 
 A direção segue a opção 09 com botões simétricos. Use vinho imperial (#650D20), rubi (#941C32) e um filete ouro (#E8B95F) nas ações principais. Reserve ouro claro (#FFE1A3) para destaques, marfim (#F8EBD2) para leitura e esmeralda (#69BC91) para ganhos. Os fundos variam de carvão (#171619) a obsidiana (#0D0C10).

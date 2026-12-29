@@ -109,7 +109,7 @@ function pdObra(i){
   // Faltou recurso: o caminho para consegui-lo vem no lugar do botão que não funcionaria.
   const colher=falta&&s.stock.some(v=>v>=3600000),premio=falta&&s.pioneer&&s.reward<(quest(s)<0?chapters.length:quest(s))
   return barra(titulo+(colher||premio?'<div class="pd-dupla">'+(colher?pdBotao('Recolher produção',"cmd('collect')",'medal_collect'):'')+(premio?pdBotao('Receber missão',"cmd('reward')",'medal_book'):'')+'</div>':'')+
-    '<div class="pd-acao">'+(falta?'<button type="button" class="go" disabled>'+(l?'Melhorar':'Construir')+'</button>'+pdBotao('Obter recursos','resources()','hud_wood'):go(glifoReal('martelo')+(l?'Melhorar':'Construir'),'buildAction('+i+')'))+
+    '<div class="pd-acao">'+(falta?'<button type="button" class="go" disabled>'+glifoReal('martelo')+(l?'Melhorar':'Construir')+'</button>'+pdBotao('Obter recursos','resources()','hud_wood'):go(glifoReal('martelo')+(l?'Melhorar':'Construir'),'buildAction('+i+')'))+
     (!l&&!falta&&s.layout&&i&&i!==12&&!storyGuiding()?pdBotao('Escolher local','startPlacement('+i+')'):'')+'</div>')
 }
 // Fila cheia: agendar e ver a obra lado a lado; sem agenda possível, um botão só.

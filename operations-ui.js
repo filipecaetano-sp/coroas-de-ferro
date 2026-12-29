@@ -43,7 +43,7 @@ function trainingControls(u,quantity){
   return '<div class="training-box" data-unit="'+u+'"><small>Até '+limit.toLocaleString('pt-BR')+' por vez · '+armySpace(s).toLocaleString('pt-BR')+' vagas no exército</small>'+
     '<div class="training-controls"><button aria-label="Diminuir" onclick="trainQuantity(Number(document.querySelector(\'#trainQty\').value)-1)">−</button><input id="trainQty" aria-label="Quantidade de soldados" type="number" min="1" max="'+limit+'" value="'+n+'" oninput="trainQuantity(this.value,true)" inputmode="numeric"><button aria-label="Aumentar" onclick="trainQuantity(Number(document.querySelector(\'#trainQty\').value)+1)">+</button><button onclick="trainQuantity(Math.max(1,trainMax('+u+')))">Máx.</button></div>'+
     '<input id="trainSlider" aria-label="Quantidade de soldados" type="range" min="1" max="'+limit+'" value="'+n+'" oninput="trainQuantity(this.value)"><div id="trainCost">'+cost(train(s,u,n))+'</div>'+
-    '<button class="go" id="trainSubmit" onclick="trainSelected('+u+')" '+(n>trainMax(u)?'disabled':'')+'>Treinar '+n+' soldados</button></div>'
+    '<button class="go" id="trainSubmit" onclick="trainSelected('+u+')" '+(n>trainMax(u)?'disabled':'')+'><i class="glifo-real glifo-exercito" aria-hidden="true"></i><span>Treinar '+n+' soldados</span></button></div>'
 }
 function trainQuantity(value,editing=false){
   const box=$('.training-box'),input=$('#trainQty')
@@ -57,7 +57,8 @@ function trainQuantity(value,editing=false){
   }
   const button=$('#trainSubmit')
   button.disabled=!ok||n>trainMax(u)||s.jobs.some(j=>j.q==='train'+u)
-  button.textContent=ok?'Treinar '+n+' soldados':'Quantidade inválida'
+  const rotulo=$('#trainSubmit span')||button
+  rotulo.textContent=ok?'Treinar '+n+' soldados':'Quantidade inválida'
 }
 function trainSelected(u){
   const n=Number($('#trainQty')?.value)

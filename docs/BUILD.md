@@ -1,5 +1,9 @@
 # Build, assinatura e versão
 
+## 0.81.1 · Botões do reino · Android 90
+
+A casca foi recompilada com `bash android/casca.sh`. A versão do cliente online acompanha o código 90. O pacote reutiliza as fontes, os cenários e os ícones locais da versão anterior. Confira o toque em `python3 botoes-test.py` depois de montar o HTML.
+
 ## 0.81.0 · Interface medieval cinematográfica · Android 89
 
 A casca foi recompilada para o código 89. Os dois montadores usam `cenarios.cjs` para incorporar a Source Serif 4, os ícones e os fundos WebP antes de `interface.css`. A capa vertical em `assets/narrativa/splash.webp` é independente do gerador das cenas do prólogo. Não é preciso acessar a rede para carregar a interface.

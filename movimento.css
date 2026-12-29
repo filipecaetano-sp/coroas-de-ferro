@@ -7,13 +7,6 @@ canvas.vip-forja{position:relative;inset:auto;display:block;width:300px;height:3
 .power-plate{position:relative}
 .power-plate.pg-0 b{color:var(--text)}.power-plate.pg-1 b{color:var(--ouro)}.power-plate.pg-2 b{color:var(--text)}.power-plate.pg-3 b{color:var(--ouro)}.power-plate.pg-4 b{color:var(--text);text-shadow:0 0 7px #ffb63d99,0 1px 2px #000}
 .power-plate.pg-0 .settlement-medal{filter:grayscale(.8)}.power-plate.pg-1 .settlement-medal{filter:sepia(.5) saturate(1.2)}
-/* Ação principal: afunda de verdade ao toque e recebe um reflexo de metal de tempos em tempos. */
-.go{position:relative;overflow:hidden}
-.go:not(:disabled):before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:34%;pointer-events:none;background:linear-gradient(100deg,transparent,#fff8dc8c 45%,#fff8dcb3 52%,transparent);transform:translateX(-160%) skewX(-14deg);animation:mv-metal 6.4s ease-in-out 1.1s infinite}
-@keyframes mv-metal{0%,78%{transform:translateX(-160%) skewX(-14deg)}100%{transform:translateX(420%) skewX(-14deg)}}
-button:active:not(:disabled){transform:translateY(2px) scale(.972);transition-duration:.05s}
-aside .go:active:not(:disabled),.sobretela .go:active:not(:disabled){box-shadow:inset 0 -2px var(--ouro)}
-.icon-control:active:not(:disabled) .medal-art{transform:scale(.9)}.icon-control .medal-art{transition:transform .14s cubic-bezier(.2,.8,.3,1.5)}
 /* Barras: a luz corre no sentido do avanço. */
 progress{position:relative}progress::-webkit-progress-value{transition:width .7s cubic-bezier(.2,.8,.25,1)}
 .barra-viva{position:relative;overflow:hidden}
@@ -32,9 +25,9 @@ canvas.an-tropa{position:relative;inset:auto;display:block;width:250px;height:92
 #passagem{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
 #passagem i{position:absolute;left:50%;top:50%;width:96vmax;height:60vmax;margin:-30vmax -48vmax;background:center/100% 100% no-repeat;will-change:transform,opacity}
 #shade.saindo{pointer-events:none}
-body.fx-reduzido .go:before,body.reduced-motion .go:before,body.fx-reduzido .xp-bar i:after,body.reduced-motion .xp-bar i:after{display:none}
+body.fx-reduzido .xp-bar i:after,body.reduced-motion .xp-bar i:after{display:none}
 body.fx-reduzido .peca.legendary:before{animation:none}
-@media(prefers-reduced-motion:reduce){.go:before,.xp-bar i:after{display:none}}
+@media(prefers-reduced-motion:reduce){.xp-bar i:after{display:none}}
 .cc-farta{font:600 12.5px/1.2 var(--texto);font-style:normal;color:var(--ouro);background:var(--surface);border-radius:9px;padding:2px 8px;margin-left:6px;white-space:nowrap}
 .cc-fartura{margin:8px 0;padding:8px 11px;background:var(--surface);font:500 13.5px/1.4 var(--texto);color:var(--text)}.cc-fartura b{color:var(--ouro);margin-right:4px}
 

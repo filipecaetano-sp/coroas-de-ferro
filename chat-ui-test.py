@@ -90,7 +90,10 @@ def local(pl):
         p.locator('.pf-recorte [data-sim]').tap();ok(f'{w}: foto em uso',ate(p,"s.perfil.social?.foto===true&&!document.querySelector('.pf-recorte')"))
         dados=p.evaluate("async()=>{const b=await socialTransporte.fotoBuscar();return [...new Uint8Array(await b.arrayBuffer())]}");bruto=bytes(dados)
         im=Image.open(io.BytesIO(bruto));ok(f'{w}: 256×256 JPEG até 40 KB, sem EXIF nem comentário',im.size==(256,256) and im.format=='JPEG' and len(bruto)<=40960 and b'Exif' not in bruto and b'SECRETO' not in bruto and not im.getexif(),[im.size,len(bruto)])
-        ok(f'{w}: a foto não entra na partida',p.evaluate('JSON.stringify(s).length')-antes<200)
+        delta=p.evaluate('JSON.stringify(s).length')-antes
+        print(f'{w}: JPEG separado de {len(bruto)} bytes, variação da partida de {delta} caracteres',flush=True)
+        ok(f'{w}: a foto não entra na partida',delta<200)
+        ok(f'{w}: só o indicador da foto no perfil',p.evaluate("typeof s.perfil.social.foto==='boolean' && !JSON.stringify(s).includes('data:image/jpeg')"))
         p.evaluate('closeAll();perfilUI()');ok(f'{w}: perfil mostra a foto',ate(p,"!!document.querySelector('aside img.pf-foto')"));foto(p,f'{w}-local-perfil-foto')
         ok(f'{w}: sem erro de console',not p.erros,p.erros);p.context.close()
     b.close()

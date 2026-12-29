@@ -21,7 +21,7 @@ if [[ $alvo =~ ^(motor|tudo)$ ]]; then
   OK=0; for t in *-test.js; do corre "$t" 300 bash -c "set -o pipefail; cat core.js $t | node"; done; echo "*-test.js: $OK sem falha"
 fi
 if [[ $alvo =~ ^(navegador|tudo)$ ]]; then
-  OK=0; for t in interface-test.py evolucao-test.py e2e.py stale-test.py recovery-test.py diplomacy-ui-test.py "ui-audit.py 320x568,360x740" "ui-audit.py 393x851,412x860" "ui-audit.py 860x412,1366x768" assets-audit.py leak-test.py memoria-test.py cidade-test.py territorio-ui-test.py inicio-test.py polimento-test.py reino-test.py cacadas-ui-test.py mundo-vivo-test.py loja-ui-test.py camera-ui-test.py estrategia-ui-test.py percurso-test.py batedor-test.py cena-viva-test.py predios-test.py "chat-ui-test.py local" "chat-ui-test.py servidor"; do corre "${t// /-}" 500 "$PY" $t; done; echo "navegador: $OK sem falha"
+  OK=0; for t in interface-test.py botoes-test.py evolucao-test.py e2e.py stale-test.py recovery-test.py diplomacy-ui-test.py "ui-audit.py 320x568,360x740" "ui-audit.py 393x851,412x860" "ui-audit.py 860x412,1366x768" assets-audit.py leak-test.py memoria-test.py cidade-test.py territorio-ui-test.py inicio-test.py polimento-test.py reino-test.py cacadas-ui-test.py mundo-vivo-test.py loja-ui-test.py camera-ui-test.py estrategia-ui-test.py percurso-test.py batedor-test.py cena-viva-test.py predios-test.py "chat-ui-test.py local" "chat-ui-test.py servidor"; do corre "${t// /-}" 500 "$PY" $t; done; echo "navegador: $OK sem falha"
 fi
 if [[ $alvo =~ ^(saves|tudo)$ ]]; then sh ferramentas/compat-saves.sh || F=1; fi
 if [[ $alvo =~ ^(servidor|tudo)$ ]]; then

@@ -1,5 +1,11 @@
 # Continuidade: como assumir o projeto
 
+## 0.81.1 · Botões do reino · Android 90
+
+Base 0.81.0 (`ddcecca`). Leia [identidade visual](IDENTIDADE_VISUAL.md) e [verificações](TESTES_0.81.1.md). As superfícies estão em `interface.css` e o toque delegado em `fx.js`. Evite criar eventos por botão ao redesenhar o painel. Preserve os gestos de pressionar para ler a ajuda e a posição dos comandos no mapa.
+
+Sem alteração do motor, custos ou partidas. A validação no POCO X6 Pro físico segue pendente.
+
 ## 0.81.0 · Interface medieval cinematográfica · Android 89
 
 A base foi a 0.80.1 (`2221e1b`). Veja [identidade visual](IDENTIDADE_VISUAL.md) e [testes](TESTES_0.81.0.md).
