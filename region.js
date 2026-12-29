@@ -80,7 +80,7 @@ function supportText() {
         j.a[0] +
         ' aliados<br>' +
         (j.kind === 'hold' ? 'Defendem até ' : 'Chegam às ') +
-        clock(j.end) +
+        horaMarcada(j.end) +
         '</p>',
     )
     .join('')
@@ -260,11 +260,7 @@ function dispatchUI(action,p=selected) {
       marchSize(s) +
       ' soldados · Carga ' +
       cargo(s, { q: officer, a }) +
-      '</b><p>Ida ' +
-      sec +
-      ' s · Risco ' +
-      risk +
-      '</p>' +
+      '</b><p>Ida ' + secs(sec*1000) + ' · chega às ' + horaMarcada(s.t+sec*1000+(joint?rallyDelay(s)*1000:0)) + ' · volta ' + secs(sec*1000) + '</p><p>'+(joint?'Parte em '+secs(rallyDelay(s)*1000)+' · ':'')+'Risco ' + risk + '</p>' +
       (action==='gather'?coletaPrevisao(p,a,officer):'')+
       (tactical?'<div class="strategy-estimate"><small>'+formations[activeFormation(a,formation)].name+(formation&&!activeFormation(a,formation)?' · requisitos da formação não atingidos':'')+'</small>'+(action!=='capital'&&(!raid||intel)?'<small>Baixas estimadas: '+Math.max(0,sum(army)-sum(test.left))+' de '+sum(army)+'</small>':'')+'</div>':'')+
       (challenge?'<small>Desafio nível '+challenge+' · '+fmt(challengeGuard(p,challenge,s),units)+' · recuperação do local '+secs(challengeCooldown(challenge))+'. As primeiras 8 vitórias por dia concedem experiência extra e itens.</small>':'')+
@@ -403,7 +399,7 @@ function combatInfo(m) {
     m.title,
     relatorioPartes(m,side)+menuBanner(side?avatarDe(m.p):marchArt(m),side?'Invasor · '+(m.who||lord(m.p,s)):esc(m.q)+' · '+tile(m.p).name,'Coordenadas · '+m.p)+'<small>' +
       clock(m.t) +
-      (side ? '' : m.kind === 'hold' ? (m.action==='rally'?' · Reunião até ':' · Defesa até ') + clock(m.end) : ' · Retorno ' + clock(m.end)) +
+      (side ? '' : m.kind === 'hold' ? (m.action==='rally'?' · Reunião até ':' · Defesa até ') + clock(m.end) : ' · De volta às ' + horaMarcada(m.end)) +
       '</small>' +
       '<p>' +
       (side ? 'Tropas de defesa' : 'Enviados') +

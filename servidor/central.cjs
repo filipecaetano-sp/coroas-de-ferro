@@ -1,6 +1,7 @@
 'use strict'
 // Relatos dos jogadores, presença, avisos, ajustes remotos, diagnóstico e a central de administração.
-// Nada daqui passa pelo motor: nenhuma rota muda recurso, tropa, nível, tempo ou papel de alguém. O papel vem só de jogo.papeis.
+// Nenhuma rota muda recurso, tropa, nível, tempo ou papel de uma pessoa. O papel vem só de jogo.papeis. A única ordem que chega ao motor
+// é a dos castelos de IA (castelos-ia.ts), que recusa qualquer cidade de conta.
 // As tabelas são da migração 20261229120000_central.sql. Sem ela o reino funciona igual, e estes recursos ficam indisponíveis até ela chegar.
 const crypto = require('node:crypto'), { monitorEventLoopDelay } = require('node:perf_hooks')
 const DIA = 86400000, PAGINA = 30, LETRAS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
@@ -247,7 +248,7 @@ module.exports = function criarCentral({ config, banco, core, mundo, registro, s
       else if (ultima && agora() - ultima > 3 * DIA) tutorial.parado++; else tutorial.andamento++
     }
     const { ultimas, ...r } = resumoPronto
-    return { ...r, disponivel, versao: VERSAO, online: conectadas().size, vagas: config.vagas, ocupadas: donosVaga.size, castelos, tutorial, reino: config.reino, nome: config.nome, ambiente: config.ambiente }
+    return { ...r, disponivel, versao: VERSAO, online: conectadas().size, vagas: config.vagas, ocupadas: donosVaga.size, castelosIa: core.iaTodos(mundo.mundo()).filter(({ b }) => !b.fora).length, castelos, tutorial, reino: config.reino, nome: config.nome, ambiente: config.ambiente }
   }
   let tamanho = null, tamanhoEm = -Infinity
   async function saude() {
@@ -336,6 +337,41 @@ module.exports = function criarCentral({ config, banco, core, mundo, registro, s
     papeis.clear(); for (const [k, x] of novos) papeis.set(k, x)
     papeisEm = agora()
   }).finally(() => (lendoPapeis = null))
+  // ---------- castelos de IA ----------
+  const castelosIa = () => { const w = mundo.mundo(); return { limite: core.RULES.reino.castelosIa, castelos: core.iaTodos(w).map(({ i }) => core.iaFicha(w, i)) } }
+  const ACOES_IA = ['criar', 'configurar', 'mover', 'ativar', 'desativar', 'remover']
+  // Só o que está nesta lista segue para o motor, com tipo e faixa conferidos.
+  function pedidoIa(d) {
+    const ruim = () => { throw negar(400, 'INVALID') }, r = { acao: d.acao }
+    if (!ACOES_IA.includes(d.acao)) ruim()
+    const um = d.acao === 'criar' ? d.quantidade === 1 : d.alvos?.length === 1
+    if (d.acao === 'criar') {
+      if (!inteiro(d.quantidade, 1, 20) || !inteiro(d.nivel, 1, 30) || !(d.nivelAte === undefined || inteiro(d.nivelAte, d.nivel, 30))) ruim()
+      r.quantidade = d.quantidade; r.nivel = d.nivel; r.nivelAte = d.nivelAte ?? d.nivel
+    } else {
+      if (!Array.isArray(d.alvos) || !inteiro(d.alvos.length, 1, 120) || !d.alvos.every((i) => inteiro(i, 1, 1e4)) || new Set(d.alvos).size !== d.alvos.length) ruim()
+      r.alvos = d.alvos
+      if (d.acao === 'configurar' && d.nivel !== undefined) { if (!inteiro(d.nivel, 1, 30)) ruim(); r.nivel = d.nivel }
+    }
+    if (d.acao === 'criar' || d.acao === 'configurar') {
+      if (d.perfil !== undefined) { if (!inteiro(d.perfil, 0, 3)) ruim(); r.perfil = d.perfil }
+      if (d.nome !== undefined) { const n = typeof d.nome === 'string' ? d.nome.normalize('NFC').trim() : ''; if (!um || !core.iaNomeOk(n)) throw negar(400, 'NOME_INVALIDO'); r.nome = n }
+      if (d.acao === 'configurar' && r.nivel === undefined && r.perfil === undefined && r.nome === undefined) ruim()
+    }
+    if (d.acao === 'criar' || d.acao === 'mover') {
+      if (d.provincia !== undefined) { if (!inteiro(d.provincia, -1, 9)) ruim(); r.provincia = d.provincia }
+      if (d.p !== undefined) { if (!um || !Array.isArray(d.p) || d.p.length !== 2 || !d.p.every(Number.isInteger) || !core.inRealm(d.p)) ruim(); r.p = d.p }
+    }
+    return r
+  }
+  async function ordemIa(conta, d) {
+    const r = pedidoIa(d)
+    try {
+      const feitos = await mundo.castelosIa(conta, r, (w, l) => ({ acao: 'central:ia_' + r.acao, alvo: l.length === 1 ? core.governors(w)[l[0]].ia?.nome || 'castelo ' + l[0] : l.length + ' castelos', detalhe: { ...r, alvos: undefined, lugares: l } }))
+      resumoEm = -Infinity
+      return { ok: true, feitos, ...castelosIa() }
+    } catch (e) { if (Object.hasOwn(core.IA_ERROS, e.message)) throw negar(409, e.message); if (e.message === 'INVALID') throw negar(409, 'MUDOU'); throw e }
+  }
   const auditar = (conta, acao, alvo, detalhe) => mundo.auditar({ ator: conta, acao: 'central:' + acao, alvo: String(alvo ?? '').slice(0, 60), detalhe })
 
   async function administrar(caminho, { conta, req, res, url, m, lerJson }) {
@@ -344,7 +380,9 @@ module.exports = function criarCentral({ config, banco, core, mundo, registro, s
     if (caminho === '/saude' && ler) { await conferir(); return saude() }
     if (caminho === '/jogadores' && ler) return jogadores(p)
     if (caminho === '/jogador' && ler) return jogador(p.get('c'))
-    if (caminho === '/ajustes' && ler) { await conferir(); return { disponivel, ajustes: { ...ajustes }, acoes: (await q("select em,acao,alvo,detalhe,ator from jogo.auditoria where reino=$1 and (acao like 'central:%' or acao like 'moderacao:%' or acao in ('banir','liberar')) order by n desc limit 30", [R])).map((a) => ({ em: ms(a.em), acao: a.acao, alvo: a.alvo, detalhe: a.detalhe, por: contas.has(a.ator) ? nome(contas.get(a.ator)) : null })) } }
+    if (caminho === '/ajustes' && ler) { await conferir(); return { disponivel, ajustes: { ...ajustes }, acoes: (await q("select em,acao,alvo,detalhe,ator from jogo.auditoria where reino=$1 and (acao like 'central:%' or acao like 'moderacao:%' or acao in ('banir','liberar','sistema:rivais_retirados')) order by n desc limit 30", [R])).map((a) => ({ em: ms(a.em), acao: a.acao, alvo: a.alvo, detalhe: a.detalhe, por: contas.has(a.ator) ? nome(contas.get(a.ator)) : null })) } }
+    if (caminho === '/castelos' && ler) return castelosIa()
+    if (caminho === '/castelos' && m === 'POST') return ordemIa(conta, await lerJson(req, 4096))
     await exige()
     if (caminho === '/relatos' && ler) return relatos(p)
     if (caminho === '/imagem' && ler) {

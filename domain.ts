@@ -170,7 +170,8 @@ function legacyLordXP(s){
 }
 function lordPrize(level){
   const n=Math.max(1,Math.floor(level/5))
-  return {wood500:n*n,food500:n*n,stone250:n*n,iron125:n*n,speed3600:n,...(level%10===0?{shield8:1}:{})}
+  const horas=RULES.senhor.aceleracaoInicial[n-1]??n
+  return {wood500:n*n,food500:n*n,stone250:n*n,iron125:n*n,...(horas>=1?{speed3600:Math.floor(horas)}:{}),...(horas%1?{speed300:Math.round(horas%1*12)}:{}),...(level%10===0?{shield8:1}:{})}
 }
 function claimLord(s){
   const level=(s.lordClaimed+1)*5
@@ -962,7 +963,7 @@ function newWorld(t) {
 }
 // One decision per governor every 15 minutes. Only public targets, no tutorial attacks.
 function turnBot(s, b, i, ativo=true) {
-  let role = i % 4,
+  let role = papelDe(b,i),
     rank = [1, 5, 6, 3, 0, 7, 8, 2, 4, 9, 12]
   if (role === 1) rank = [1, 3, 5, 6, 0, 2, 7, 8, 4, 12]
   if(b.levels[0]>=4)rank.push(10,11,13,14,15)
@@ -1025,7 +1026,7 @@ function turnBot(s, b, i, ativo=true) {
       // Enquanto junta para a próxima obra, o rival amplia a produção do que falta (e a comida do exército).
       if(!busyBot(b,'build')){
         const falta=[0,1,2,3].filter(k=>target.d.cost[k]>b.r[k])
-        const p=bestProducer(b,[...new Set([...falta,...(rate(b,1)*.7<armyCapacity(b)*ARMY_SHARE[personalityAt(i).nome]?[1]:[])])])
+        const p=bestProducer(b,[...new Set([...falta,...(rate(b,1)*.7<armyCapacity(b)*ARMY_SHARE[personalityAt(papelDe(b,i)).nome]?[1]:[])])])
         if(p)send('build',{i:p.i})
       }
     }
@@ -1034,7 +1035,7 @@ function turnBot(s, b, i, ativo=true) {
   botCivic(b,send,i,faminto,reserveCost)
   const afford=d=>d.cost.every((v,k)=>v<=Math.max(0,b.r[k]-reserveCost[k]))
   if(b.levels[12]&&!faminto&&!b.jobs.some(j=>j.q==='trap')){
-    const n=Math.min(20,Math.floor(trapCapacity(b)*personalityAt(i).armadilhas)-b.traps)
+    const n=Math.min(20,Math.floor(trapCapacity(b)*personalityAt(papelDe(b,i)).armadilhas)-b.traps)
     if(n>0&&trapPlan(b,n).cost.every((v,k)=>v*4<=Math.max(0,b.r[k]-reserveCost[k])))send('trap',{n})
   }
   if(sum(b.hurt)&&b.levels[3]&&healMax(b))send('heal')
@@ -1045,7 +1046,7 @@ function turnBot(s, b, i, ativo=true) {
   botAlliance(s,b,i)
   if(!faminto)for(let u=0;u<4;u++){const d=promotionPlan(b,u)
     if(!d.block&&b.army[u]>=20&&d.cost.every((v,k)=>v*3<=Math.max(0,b.r[k]-reserveCost[k]))){send('promote',{i:u,n:d.tier});break}}
-  if(!faminto)for(let u=0;u<3;u++){const x=personalityAt(i).ramos[u]
+  if(!faminto)for(let u=0;u<3;u++){const x=personalityAt(papelDe(b,i)).ramos[u]
     if(!x||b.branch[u])continue
     const d=branchPlan(b,u,x)
     if(!d.block&&b.army[u]>=20&&d.cost.every((v,k)=>v*3<=Math.max(0,b.r[k]-reserveCost[k]))){send('specialize',{i:u,n:x});break}}
@@ -1118,7 +1119,7 @@ function botCivic(b,send,i,faminto,reserva){
   if(b.levels[FERRARIA])botForge(b,send,i,reserva)
 }
 function botForge(b,send,i,reserva){
-  const e=RULES.equipamento,level=b.levels[FERRARIA],line=[2,1,0,0][i%4],g=gearState(b)
+  const e=RULES.equipamento,level=b.levels[FERRARIA],line=[2,1,0,0][papelDe(b,i)],g=gearState(b)
   const sobra=(cost,vezes)=>cost.every((v,k)=>v*vezes<=Math.max(0,b.r[k]-reserva[k]))||cost.every((v,k)=>v*vezes*4<=b.r[k]),livre=!b.jobs.some(j=>j.p)
   if(livre)for(const x of g.items){
     const atual=gearItem(b,g.worn[x.slot])

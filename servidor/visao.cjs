@@ -60,10 +60,12 @@ module.exports = function criarVisao({ core, mundo, social, nome, alheias }) {
         lordXP: b.lordXP,
         royalRole: b.royalRole,
         human: b.human,
+        // Castelo de IA posto pela Central (nome e jeito) e quem está fora do mapa: telas e listas não o mostram.
+        ...(b.ia && !b.fora ? { ia: { nome: b.ia.nome, perfil: b.ia.perfil } } : {}), ...(b.fora ? { fora: b.fora } : {}),
         // Outra pessoa: só a apresentação pública (nome, retrato, brasão e título).
         ...(b.human ? { publico: social.apresentacao(id, i) } : {}),
         // Reino do jogo: o que se percebe dele, calculado aqui porque os dados de origem são segredo.
-        ...(!b.human && i > 0 && !allied(me, b) ? { trato: tratoCom(w, me, b), ...(holdsGrudge(b, me, w.t) ? { grudge: b.grudge } : {}) } : {}),
+        ...(!b.human && !b.fora && i > 0 && !allied(me, b) ? { trato: tratoCom(w, me, b), ...(holdsGrudge(b, me, w.t) ? { grudge: b.grudge } : {}) } : {}),
         ...classificacao(w, b), ...(antigo ? VAZIO : {}),
         // Marcas do cerco para todos verem o mesmo castelo ferido: a gravidade vai em quatro graus, nunca o dano exato do muro.
         region: { clan, wins, shield, peace, golpe, queda, reparo,

@@ -263,10 +263,12 @@ function applyItem(s,id,n=1,i?,w=s,p?,perdaConfirmada?:number) {
   modifyItem(s,id,-n)
 }
 // Itens das próximas n recompensas da campanha, somados: a tela mostra antes o que será pago.
-function missionItemsAhead(s,n){const r:Record<string,number>={};for(let k=0;k<n;k++){const id=missionItems[(s.reward+k)%missionItems.length];r[id]=(r[id]||0)+1}return r}
+function missionItemsAhead(s,n){const r:Record<string,number>={};for(let k=0;k<n;k++){const id=missionItem(s.reward+k);r[id]=(r[id]||0)+1}return r}
+// Na primeira volta, que se cumpre na abertura do reino, a hora de aceleração do fim da lista é um quarto de hora de treino.
+const missionItem=(n:number)=>n<missionItems.length&&missionItems[n]==='speed3600'?'train900':missionItems[n%missionItems.length]
 const missionItems=['wood100','food100','stone50','speed300','build900','supplies','recruit0','military','medkit','xp20','shield1','research900','royal','speed3600']
 function rewardItem(s) {
-  const id=missionItems[(s.reward-1)%missionItems.length]
+  const id=missionItem(s.reward-1)
   if(itemCount(s,id)<itemLimit)modifyItem(s,id,1)
 }
 

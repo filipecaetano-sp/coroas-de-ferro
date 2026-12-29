@@ -67,7 +67,9 @@ const relogio = () => Date.now() + adianto, passo = (t) => console.log('ok ·', 
     const depois = governors(s.mundo.mundo())[a.vaga], m = K.monstrosEntre(w, x0 - 25, y0 - 25, x0 + 25, y0 + 25).filter((m) => !K.cacaBloqueio(depois, m)).map((m) => ({ m, e: K.cacaEscala(w, depois, m) })).filter((x) => x.e?.r.win).sort((p, q) => K.distance(p.m.p, a.s.base) - K.distance(q.m.p, a.s.base))[0]
     assert(m, 'há criatura ao alcance'); await faz(a, 'march', { p: m.m.p, a: m.e.a, action: 'cacar', formation: m.e.formation || 0, alvo: m.m.id }, (d, x) => d.jobs.length > x.jobs.length && d.vigor?.n < 200, 'caçada com vigor')
     const j = a.s.jobs.find((j) => j.action === 'gather'); await avancar(1); await a.estado(); const ainda = a.s.jobs.find((x) => x.id === j?.id && x.kind !== 'back'); if (ainda) await faz(a, 'recall', { i: j.id }, mudou('jobs'), 'recuo da marcha')
-    const rival = a.s.bots.filter((q) => !q.human).sort((p, q) => K.distance(p.base, a.s.base) - K.distance(q.base, a.s.base))[0]; await faz(a, 'march', { p: rival.base, a: [1, 0, 0, 0], action: 'scout' }, mudou('jobs'), 'espionagem')
+    // 0.79: o reino online nasce sem rivais; os alvos do jogo são castelos de IA postos pela administração.
+    await s.mundo.castelosIa(null, { acao: 'criar', quantidade: 12, nivel: 5, nivelAte: 9 }, () => ({ acao: 'ensaio:ia', alvo: 'castelos' })); await a.estado()
+    const rival = a.s.bots.filter((q) => !q.human && !q.fora).sort((p, q) => K.distance(p.base, a.s.base) - K.distance(q.base, a.s.base))[0]; await faz(a, 'march', { p: rival.base, a: [1, 0, 0, 0], action: 'scout' }, mudou('jobs'), 'espionagem')
     await avancar(400); await a.estado()
     assert(a.s.mail.some((x) => x.action === 'scout'), 'relatório da espionagem'); assert(a.s.mail.some((x) => x.action === 'cacar' || /ca[çc]a/i.test(x.title)), 'relatório da caçada')
     { const c = K.cacaContratos(a.s).findIndex((c) => c.pronto); if (c >= 0) await faz(a, 'caca', { op: 'contrato', i: c }, mudou('inventory'), 'contrato de caça') }
@@ -77,7 +79,10 @@ const relogio = () => Date.now() + adianto, passo = (t) => console.log('ok ·', 
     await faz(a, 'allyCreate', { name: 'Guarda do Vale', tag: 'GDV' }, (d) => d.region.clan >= 0, 'fundar aliança'); await b.estado(); await faz(b, 'allyRequest', { n: a.s.region.clan }, null, 'pedir entrada')
     const vi = (eu, o) => eu.s.bots.findIndex((q) => String(q.base) === String(o.s.base)) + 1; await a.estado(); await faz(a, 'allyAccept', { i: vi(a, b) }, null, 'aceitar'); await b.estado(); assert.equal(b.s.region.clan, a.s.region.clan)
     await avancar(90); await faz(a, 'give', { i: 0 }, mudou('strategy'), 'contribuição'); await faz(b, 'build', { i: 1 }, mudou('jobs'), 'obra do aliado'); await faz(b, 'help', { i: b.s.jobs.find((j) => j.kind === 'build')?.id }, mudou('jobs'), 'ajuda da aliança')
-    await avancar(1500); await b.estado(); await faz(a, 'send', { p: b.s.base, a: [1000, 0, 0, 0] }, (d, x) => d.jobs.length > x.jobs.length, 'caravana ao aliado'); { const outra = Object.keys(a.s.alliances.list).map(Number).find((n) => n !== a.s.region.clan); await faz(a, 'allyDiplomacy', { n: outra, stance: 1 }, mudou('alliances'), 'diplomacia') }
+    await avancar(1500); await b.estado(); await faz(a, 'send', { p: b.s.base, a: [1000, 0, 0, 0] }, (d, x) => d.jobs.length > x.jobs.length, 'caravana ao aliado')
+    // 0.79: sem os rivais fundadores, a outra aliança é de outra pessoa.
+    const c = await cli(); await prepara(c, (q) => { q.levels = q.levels.map(() => 12); q.levels[0] = 14; delete q.layout; core.ensureLayout(q); q.r = q.r.map(() => 4e6) }); await faz(c, 'allyCreate', { name: 'Vigia do Norte', tag: 'VDN' }, (d) => d.region.clan >= 0, 'segunda aliança'); await a.estado()
+    { const outra = Object.keys(a.s.alliances.list).map(Number).find((n) => n !== a.s.region.clan); await faz(a, 'allyDiplomacy', { n: outra, stance: 1 }, mudou('alliances'), 'diplomacia') }
     await b.estado(); assert.equal(b.s.region.clan, a.s.region.clan)
     passo('aliança: fundação, entrada, contribuição, ajuda, caravana e diplomacia')
     // ---------- o que tem de estar fechado ----------

@@ -512,7 +512,7 @@ function stationed(w, s) {
 }
 function cityArrival(w, s, j) {
   let b = town(w, j.p),
-    ms = travelDuration(j)
+    ms = voltaDe(j)
   j.original = j.a.slice()
   j.loot = zero()
   j.wounds = zero()
@@ -693,7 +693,7 @@ function botWar(w, b, i) {
     b.region.gift <= w.t
   )
     act(b, 'give', { i: i % 3 }, w)
-  if (i % 4 < 2 || phase < 2 || b.army[0] < 25 || !b.levels[3] || recovering(b)) return false
+  if (papelDe(b,i) < 2 || phase < 2 || b.army[0] < 25 || !b.levels[3] || recovering(b)) return false
   const spy = b.spy && !b.spy.done && w.t - b.spy.t < SPY_FRESH_MS + (turnSpan-1)*RULES.mundo.turnoMs ? b.spy : null
   // Novos reconhecimentos seguem o ritmo de guerra; um relatório recém-chegado é avaliado na decisão seguinte.
   if (!spy && !slotDue(phase,8,(8-i%8)%8)) return false

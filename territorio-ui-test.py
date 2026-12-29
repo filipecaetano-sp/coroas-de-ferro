@@ -53,7 +53,10 @@ async def main():
             if n==3:assert await pg.evaluate("!nevoa||nevoa.el.hidden"),'cidade inteira sem névoa'
             await pg.context.close();return f'expansão {n}'
         async def guia():
-            pg=await nova(7,'',True);await pg.wait_for_selector('.gd-cartao',timeout=40000);q=await pg.evaluate("(()=>{const q=storyGuia(s);return [q.cronica,q.texto.length,!!document.querySelector('.gd-pular')]})()");assert q[0] and q[1]<200 and q[2],q
+            # 0.79: do castelo 4 em diante nenhum cartão aparece; o próximo objetivo fica na central de Sir Aldric, com botão que leva até ele.
+            pg=await nova(7,'',True);await pg.wait_for_timeout(3000);assert await pg.evaluate("!storyGuia(s)&&!!storyObjetivo(s)&&!document.querySelector('.gd-cartao')"),'cartão depois do castelo 4'
+            assert await pg.evaluate("/Objetivo opcional/.test(aldricPainel()[1])&&!/licaoMostrar/.test(aldricPainel()[1])");await pg.context.close()
+            pg=await nova(7,'w.levels=w.levels.map((l,i)=>i?(UNLOCKS[i].nivel<=2?Math.min(l,2):0):2);w.story.capitulos=[];w.jobs=[];delete w.agenda;w.tech=w.tech.map(()=>0);delete w.layout;delete w.cityLayoutRevision;ensureLayout(w)',True);await pg.wait_for_selector('.gd-cartao',timeout=40000);q=await pg.evaluate("(()=>{const q=storyGuia(s);return [q.cronica,q.texto.length,!!document.querySelector('.gd-pular')]})()");assert q[0] and q[1]<200 and q[2],q
             assert await pg.evaluate("document.querySelector('.gd-pular').textContent")=='Dispensar orientação'
             # Recolher guarda a mesma orientação; dispensar cala de vez e não prende nada; retomar traz de volta.
             await pg.evaluate("()=>{storySkip()}");await pg.wait_for_timeout(500);await pg.evaluate("[...document.querySelectorAll('.pergunta button')].find(b=>/Dispensar|Pular|Sim/.test(b.textContent)).click()")

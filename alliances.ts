@@ -180,13 +180,13 @@ function botAlliance(w,b,i){
   }
   if(allyRole(a,k)===2){
     // Líder rival responde propostas de pacto: Mercadores e Guardiões aceitam, os demais recusam.
-    const paz=['Mercador','Guardião'].includes(personalityAt(i).nome)
+    const paz=['Mercador','Guardião'].includes(personalityAt(papelDe(b,i)).nome)
     for(const id of (a.pactOffers||[]).slice())if(paz&&w.alliances.list[id])try{allianceOrder(w,b,'allyDiplomacy',{n:id,stance:1})}catch{}else dropOffers(a,id)
     return
   }
   for(const x of Object.values(w.alliances.list) as any[])if(x.invites.includes(k)){
     // Mercadores e Guardiões aceitam convites; os demais só quando estão sem aliança.
-    const aceita=b.region.clan<0||personalityAt(i).nome==='Mercador'||personalityAt(i).nome==='Guardião'
+    const aceita=b.region.clan<0||personalityAt(papelDe(b,i)).nome==='Mercador'||personalityAt(papelDe(b,i)).nome==='Guardião'
     if(!aceita||!moveBlock(w,b))try{allianceOrder(w,b,'allyAnswer',{n:x.id,accept:aceita?1:0})}catch{}
   }
 }

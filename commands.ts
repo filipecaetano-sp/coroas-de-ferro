@@ -65,7 +65,7 @@ function valid(s, bot = false) {
       typeof s.used !== 'object'
     )
       return false
-    if (!Array.isArray(s.base) || s.base.length!==2 || !s.base.every(n=>nat(n)&&n<size)) return false
+    if (!validIa(s) || !s.fora&&(!Array.isArray(s.base) || s.base.length!==2 || !s.base.every(n=>nat(n)&&n<size))) return false
     if (!bot && !validPositions(s)) return false
     let cup = s.cup
     const lugares = bot ? cup?.totals?.length : s.bots.length + 1

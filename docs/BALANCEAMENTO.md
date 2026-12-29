@@ -1,4 +1,15 @@
-# Balanceamento e escala (regras 2027-01-05.1)
+# Balanceamento e escala (regras 2027-01-06.1)
+
+## 0.79.0 · Menos aceleração no começo e GRÁTIS menor
+
+| VIP | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GRÁTIS antes (min) | 2 | 3 | 4 | 5 | 7 | 9 | 11 | 14 | 17 | 20 |
+| GRÁTIS agora (min) | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 14 |
+
+- Boas-vindas: 62 min de aceleração em vez de 112. Aceleradores dos capítulos, da subida de nível do governante e das missões do começo também caíram.
+- Simulação (`ferramentas/progressao.js`), perfil ativo: castelo 4 e castelo 8 no mesmo tempo de antes (cerca de 1,5 h até o 4); castelo 9 em 0,68 dia em vez de 0,49. Horas aceleradas: 15,9 → 13 no primeiro dia, 50,3 → 42,3 na primeira semana. Perfil intensivo: castelo 10 em 0,94 dia em vez de 0,46.
+- O que já está na mochila não muda.
 
 ## 0.77.0 · Territórios
 

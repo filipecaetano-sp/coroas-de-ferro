@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`out/Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.78.1**, versionCode **85**.
+Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.79.0**, versionCode **86**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -92,6 +92,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Servidor do reino online | `servidor/`: `principal.cjs` (rotas e WebSocket), `mundo.cjs` (relógio, fila, gravação), `identidade.cjs` (tokens do Supabase), `visao.cjs` (o que cada conta recebe), `banco.cjs`, `convivio.cjs`; `config.cjs` só lê variáveis de ambiente |
 | Banco do reino online | `supabase/migrations` (só acrescentar arquivo novo; nunca editar um já enviado), esquema `jogo` fechado ao aplicativo |
 | Entrar e sair de um reino em andamento | `ingresso.ts` (`ingressa`, `desocupa`) |
+| Castelos de IA do reino online | `castelos-ia.ts` (`iaOrdem`, `iaAposenta`; `b.ia` marca, `b.fora` tira do mapa, `noMapa(b)` filtra), limite em `RULES.reino.castelosIa`; `mundo.castelosIa`, `/admin/central/castelos`, telas `ceIa*` em `central-ui.js` |
 | Conta e ligação com o reino no aparelho | `online.js` (sessão PKCE, `OnlineGateway`; recarregar só por `jogoReabrir()`, nunca `location.reload()`), `entrada-ui.js`, `entrada.css`; ponte e cofre em `android/Main.java` |
 | Hospedagem no Render Free | `infra/render-montar.sh`, `gerenciado` em `servidor/config.cjs` e `principal.cjs`; `servidor/testes/render-test.cjs` |
 | Instalação, HTTPS, vigia, cópias | `infra/`, `servidor/{conferir,copia,senha}.cjs`; guia em `docs/SERVIDOR_ONLINE.md` |
@@ -102,7 +103,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Falhas técnicas do aplicativo | `diagnostico.js` (só no reino online, limpa por `falhaLimpar`); recusa de regra nunca vira falha |
 | Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` (variáveis do sistema visual no `:root` final), `fontes.css`; confirmação sempre por `perguntar`/`pedirCmd`, nunca `confirm()` |
 | Perfil, heráldica, estilos, privacidade | `perfil.ts` (catálogo e regras), `perfil-ui.js`, `registro-ui.js`, `heraldica.js` (cache de brasões), `ferramentas/arte-identidade.py` → `assets/identidade` |
-| Abertura, tutorial por objetivos, capítulos | `story.ts` (textos e regras; `storyLicao`/`storyGuia` conduzem as crônicas até o castelo 10; narrador único: Sir Aldric), `intro.js`, `story-ui.js` |
+| Abertura, tutorial por objetivos, capítulos | `story.ts` (textos e regras; `storyLicao`/`storyGuia` conduzem só até o castelo `STORY_GUIA_ATE` = 4; depois, objetivos opcionais por `storyObjetivo`; prova em `tutorial-test.js`; narrador único: Sir Aldric), `intro.js`, `story-ui.js` |
 | Missões, proteção, ajuda, retorno | `jornada.ts` (regras), `jornada-ui.js` (`irPara(destino)` é a navegação única) |
 | Medições locais | `telemetria.js` (nada sai do aparelho; nunca nome ou idade) |
 | VIP, correio, botão GRÁTIS, efeitos | `inventory.ts` (regras), `vip-ui.js`, `correio-ui.js`, `ancoras-ui.js`, `fx.js` (`premioGrade`: grade única de recompensas; `fxAnunciar`: fila única de anúncios), simulação em `ferramentas/simular-vip.js` |
@@ -136,5 +137,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/CONTINUIDADE.md` (para quem assume o projeto) · `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `SERVIDOR_ONLINE.md` (instalar, cuidar, restaurar) · `TESTES_0.78.1.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `SERVIDOR_ONLINE.md` (instalar, cuidar, restaurar) · `TESTES_0.79.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

@@ -52,7 +52,7 @@ function miniChart(points) {
     160 + 6 * (p[0] - home[0] - p[1] + home[1]),
     82 + 3 * (p[0] - home[0] + p[1] - home[1]),
   ]
-  for (let b of s.bots) {
+  for (let b of s.bots.filter(noMapa)) {
     let [x, y] = xy(b.base)
     a +=
       '<circle cx="' +
@@ -164,7 +164,7 @@ function diplomacyUI() {
               30 * s.levels[14] +
               ' min. O preço depende do perfil do reino.</p>' +
               s.bots
-                .filter((b) => personalityOf(s, b) && !allied(b, s) && !(b.estates.treaty?.until > s.t))
+                .filter((b) => noMapa(b) && personalityOf(s, b) && !allied(b, s) && !(b.estates.treaty?.until > s.t))
                 .map((b) => {
                   let t = tratoCom(s, s, b).pacto,
                     name = (personalityOf(s, b)?.nome || '') + ' · '

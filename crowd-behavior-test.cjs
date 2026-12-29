@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
 const read=f=>fs.readFileSync(f,'utf8'),amb=read('ambience.js'),cut=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b))
 const context=vm.createContext({textures:new Map(),assert,structuredClone,console})
 vm.runInContext(read('core.js')+'\n'+`const vozAlguem=()=>{};let s=pioneerWorld(100000),W=1050,H=1575,z=1,world=0,time=0,low=false,graphicMode='auto',cams=[[0,0,1]],villageRoutes=new Map(),populationRoutes=[],motionStats={};const mod1=n=>((n%1)+1)%1;const onCamera=(x,y,m)=>Math.abs(x-cams[0][0])<=W/(2*z)+m&&Math.abs(y-cams[0][1])<=H/(2*z)+m;`+
-'const pathPoint=p=>parcelPoint(p[0],p[1],p[2]);let cartRoutes=[];'+cut(amb,'// The population is presentation-only','const night=')+cut(amb,'const populationArt=','function villageMotion()')+`
+'const pathPoint=p=>[...parcelPoint(p[0],p[1],p[2]),p[0]+p[1]];let cartRoutes=[];'+cut(amb,'// The population is presentation-only','const night=')+cut(amb,'const populationArt=','function villageMotion()')+`
 function configure(l){
  s.levels=names.map((_,i)=>i>15?0:i===0?l:l===1?0:l<5?([1,4,5].includes(i)?1:0):Math.min(l,40))
  s.jobs=[];delete s.layout;ensureLayout(s);assert(validLayout(s));rebuildRoutes()
@@ -47,3 +47,6 @@ run('cams[0]=[0,0,1]')
 assert.equal(run('crowdAllocation(populationRoutes,3200).flatMap(r=>Array.from({length:r.count},(_,i)=>crowdPose(r.route,r.index,i,1200,false))).length'),3200)
 console.log('Crowd: all 40 levels, 6→3200 residents, free-cell routes, all 16 pose indices & 4 roles (guards live in patio.js), complete cull, render caps, frozen reduced motion OK')
 console.log([1,2,5,10,20,30,40].map(l=>[l,values[l-1]]))
+// 0.79: ninguém pula nas esquinas, na ida ou na volta, e a profundidade acompanha os pés.
+run(`{let passos=0;for(const [index,route] of populationRoutes.entries())for(let p=0;p<6;p++){let a=null;for(let t=0;t<90000;t+=60){const b=crowdPose(route,index,p,t,false);if(a){assert(Math.hypot(b.x-a.x,b.y-a.y)<3.4,'morador pulou '+Math.hypot(b.x-a.x,b.y-a.y));assert(Math.abs(b.d-a.d)<.45,'profundidade pulou');passos++}a=b}}assert(passos>1000)}`)
+console.log('Moradores sem salto nas esquinas OK')

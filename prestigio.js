@@ -17,8 +17,11 @@ const BRILHO_PEDRAS={
 }
 // Por grau: intervalo do reflexo (ms), força do metal, brilho das pedras, partículas, aura, louros e coroa viva.
 const BRILHO_GRAU=[{per:9000,metal:.34},{per:7000,metal:.42},{per:5600,metal:.62},{per:4600,metal:.74,pedra:.8},{per:4000,metal:.85,pedra:1,ouro:5},{per:3600,metal:.95,pedra:1,ouro:7,aura:.55,louro:1},{per:3000,metal:1,pedra:1,ouro:11,aura:1,louro:1,coroa:1}]
-const BRILHO_ARTE={vip_1:0,vip_2:1,vip_3:2,vip_4:2,vip_5:3,vip_6:3,vip_7:4,vip_8:4,vip_9:5,vip_10:6,moldura_ferro:0,moldura_bronze:1,moldura_prata:3,moldura_ouro:3,moldura_louros:4,moldura_imperial:5,moldura_muralha:1,moldura_cacador:2,moldura_colheita:3,moldura_erudito:3,
+const BRILHO_ARTE={vip_1:0,vip_2:1,vip_3:2,vip_4:2,vip_5:3,vip_6:3,vip_7:4,vip_8:4,vip_9:5,vip_10:6,moldura_bronze:1,moldura_prata:3,moldura_ouro:3,moldura_louros:4,moldura_imperial:5,moldura_muralha:1,moldura_cacador:2,moldura_colheita:3,moldura_erudito:3,
   titulo_restaurador:1,titulo_castelao:1,titulo_desbravador:1,titulo_patrono:1,titulo_marechal:2,titulo_conde:2,titulo_duque:3,titulo_coroado:4}
+// A moldura de ferro, com que todo reino começa, é parada de propósito: fica fora desta lista.
+// As molduras foram afinadas por ferramentas/molduras-finas.py: a mesma conta leva cada pedra ao lugar novo.
+const molduraFina=v=>{const u=Math.min(v,1-v),f=u<=.07?u:u<.175?.07+(u-.07)*.7:.1435+(u-.175)*(.3565/.325);return v<.5?f:1-f}
 const BRILHO_COR={s:'150,196,255',r:'255,132,120',o:'255,232,164'}
 let brilhoFonte=null,brilhoVivos=[],brilhoBusca=0,brilhoTmp=null
 const brilhoMascaras=new Map()
@@ -58,9 +61,9 @@ function brilhoAura(g,id,t,x,y,w,h,forca=1){
 // Desenha o brilho de uma arte na caixa (x,y,w,h) da tela. t em ms; forca reduz tudo (cerimônia, entrada).
 function brilhoPinta(g,id,t,x,y,w,h,sem=0,forca=1,cena=false){
   const n=BRILHO_ARTE[id];if(n===undefined||w<8)return
-  const G=BRILHO_GRAU[n],T=BRILHO_TEMA[id],im=textures.get(id),pedras=BRILHO_PEDRAS[id]||[],vip=id.startsWith('vip_'),cx=x+w/2,cy=y+h*.52
+  const G=BRILHO_GRAU[n],T=BRILHO_TEMA[id],im=textures.get(id),pedras=BRILHO_PEDRAS[id]||[],vip=id.startsWith('vip_'),mold=id.startsWith('moldura_'),cx=x+w/2,cy=y+h*.52
   // A aura fica atrás: o próprio desenho recorta a frente.
-  if(G.aura&&w>30&&!cena){brilhoAura(g,id,t,x,y,w,h,forca);g.save();g.globalCompositeOperation='destination-out';g.drawImage(im,x,y,w,h);if(id.startsWith('moldura_'))g.fillRect(x+w*.17,y+h*.17,w*.66,h*.66);g.restore()}
+  if(G.aura&&w>30&&!cena){brilhoAura(g,id,t,x,y,w,h,forca);g.save();g.globalCompositeOperation='destination-out';g.drawImage(im,x,y,w,h);if(id.startsWith('moldura_'))g.fillRect(x+w*.145,y+h*.145,w*.71,h*.71);g.restore()}
   // Coroa viva: respira presa ao aro, sem abrir fresta.
   if(G.coroa&&w>40){const c=.285,e=1+.022*(1+Math.sin(t/1100))*forca,W=im.naturalWidth,H=im.naturalHeight;g.drawImage(im,0,0,W,H*c,cx-w*e/2,y+h*c-h*c*e,w*e,h*c*e)}
   // Reflexo que corre pelo metal, inclinado; os graus altos têm um segundo fio de luz logo atrás.
@@ -76,7 +79,7 @@ function brilhoPinta(g,id,t,x,y,w,h,sem=0,forca=1,cena=false){
   }
   g.save();g.globalCompositeOperation='lighter'
   // Pedras: luz de dentro que respira e, de vez em quando, uma cintilação.
-  if(G.pedra||pedras.length)pedras.forEach(([cor,a,b,r],i)=>{const X=x+a*w,Y=y+b*h,s_=Math.max(0,Math.sin(t/(1300+i*140)+i*1.9+sem)),pisca=s_**10,f=(G.pedra||.5)*forca;brilhoLuz(g,X,Y,Math.max(2.5,r*w*2.3),BRILHO_COR[cor],(.26+.40*s_)*f);if(w>34)brilhoEstrela(g,X-r*w*.25,Y-r*w*.3,r*w*3.1*pisca,'255,255,255',.9*pisca*f)})
+  if(G.pedra||pedras.length)pedras.forEach(([cor,a,b,r],i)=>{const X=x+(mold?molduraFina(a):a)*w,Y=y+(mold?molduraFina(b):b)*h,s_=Math.max(0,Math.sin(t/(1300+i*140)+i*1.9+sem)),pisca=s_**10,f=(G.pedra||.5)*forca;brilhoLuz(g,X,Y,Math.max(2.5,r*w*2.3),BRILHO_COR[cor],(.26+.40*s_)*f);if(w>34)brilhoEstrela(g,X-r*w*.25,Y-r*w*.3,r*w*3.1*pisca,'255,255,255',.9*pisca*f)})
   // Louros: a luz sobe folha a folha, dos dois lados.
   if(G.louro&&vip&&w>34){const f=((t+sem*900)%2600)/1700;if(f<1)for(const l of [-1,1])for(let i=0;i<3;i++){const u=f-i*.07;if(u<0)continue;const a=2.62-u*1.72,X=cx+l*Math.sin(a)*w*.44,Y=y+h*.60-Math.cos(a)*h*.30;brilhoLuz(g,X,Y,w*.10,'255,238,170',(.62-i*.17)*Math.sin(u*Math.PI)*forca)}}
   // Partículas nobres que sobem em volta.

@@ -44,14 +44,9 @@ const ETAPAS_CIDADE=[
   {ate:99,nome:'Cidade restaurada',decor:null,fogos:null,panos:null,guardas:null,rondas:null,fonte:true},
 ]
 const cityStage=()=>ETAPAS_CIDADE.findIndex(e=>Math.max(1,s?.levels?.[0]||1)<=e.ate)
-// A pintura de fundo e os pontos de fogo continuam casados. As peças de primeiro plano
-// avançam em marcos próprios, sem ocupar lotes ou alterar a posição das construções.
-const REFORMA_DECOR={1:16,2:20,3:8,5:32,8:12,9:24,10:28}
-const etapaTem=(campo,n)=>{
-  const v=ETAPAS_CIDADE[cityStage()][campo]
-  if(v&&!v.includes(n))return false
-  return campo!=='decor'||(s.levels[0]||1)>=(REFORMA_DECOR[n]||1)
-}
+// A pintura de fundo, os pontos de fogo e as peças de primeiro plano andam casados: na pedra refeita a pintura já conta com a peça, e sem
+// ela sobrava um buraco escuro na praça, no largo e no memorial até o castelo 32 (0.75 a 0.78).
+const etapaTem=(campo,n)=>{const v=ETAPAS_CIDADE[cityStage()][campo];return !v||v.includes(n)}
 const cityFundo=(r,c,e=cityStage())=>textures.get('cidade_e'+e+'_'+r+'_'+c)||textures.get('cidade_'+r+'_'+c)
 const cityGeral=(e=cityStage())=>textures.get('cidade_e'+e+'_geral')||textures.get('cidade_geral')
 let cityItems=[],cityKey='',cityState=null,cityAt=0,cityTiles=[],cityMoved=true,cityBakes=0,chosenLot=null,lotPick=null
@@ -412,7 +407,7 @@ function cityWater(){
 const CITY_GUARDS=[[-10.93,-11.35,232],[-12.85,-9.43,232],[-7.0,-7.55,112],[-9.05,-5.5,112],[3.3,-1.95,112],[3.35,.75,112],[11.4,-1.5,0],[11.4,.78,0],[23.7,-1.05,-3],[23.7,.55,-3],[-16.0,-.95,112],[21.35,22.60,76],[21.95,10.55,76],[-7.85,21.95,76]]
 // Sentinelas no caminho da muralha, duplas na praça e na avenida, e o treino no pátio das armas: trajetos curtos.
 const CITY_PATROLS=[[[20.95,4.6,28],[20.95,9.0,28]],[[20.95,12.4,28],[20.95,19.8,28]],[[19.6,20.95,28],[9.0,20.95,28]],[[6.5,20.95,28],[-5.6,20.95,28]],[[-9.9,20.95,28],[-19.6,20.95,28]],[[20.95,-4.6,28],[20.95,-13.0,28]],
- [[-6.4,-4.2,112],[-4.3,-1.2,112],[.75,-.55,112]],[[8.2,-.25,0],[12.6,-.25,0]],[[-15.6,6.2,112],[-12.4,6.4,112]],[[-12.2,4.2,112],[-14.6,3.9,112]]]
+ [[-6.4,-4.2,112],[-4.3,-1.2,112],[.75,-.55,112]],[[8.2,-.25,0],[12.6,-.25,0]],[[-13.7,-.35,112],[-16.7,-.35,112]],[[-12.2,4.2,112],[-14.6,3.9,112]]]
 const PATROL_ROUTES=CITY_PATROLS.map(p=>p.map(pathPoint))
 function activity(){
   const atores=[]

@@ -36,7 +36,7 @@ function allianceRoster(){
   }).join('')
   if(role>0){
     if(a.requests.length)html+='<b>Pedidos de entrada</b>'+a.requests.map(k=>'<div class="strategy-panel"><b>'+esc(allyIndexName(k))+'</b><small>Castelo '+memberCity(s,k).levels[0]+'</small>'+row(btn('Aceitar',"cmd('allyAccept',{i:"+k+'})'),btn('Recusar',"cmd('allyReject',{i:"+k+'})'))+'</div>').join('')
-    const fora=[...s.bots.keys()].map(i=>i+1).filter(k=>memberCity(s,k).region.clan!==a.id&&!a.invites.includes(k))
+    const fora=[...s.bots.keys()].map(i=>i+1).filter(k=>noMapa(memberCity(s,k))&&memberCity(s,k).region.clan!==a.id&&!a.invites.includes(k))
     if(fora.length)html+='<div class="strategy-panel"><label>Convidar governante<select id="allyGuest">'+fora.map(k=>'<option value="'+k+'">'+esc(allyIndexName(k))+' · '+esc(allianceName(s,memberCity(s,k).region.clan))+'</option>').join('')+'</select></label>'+go('Enviar convite',"cmd('allyInvite',{i:+$('#allyGuest').value})")+'</div>'
   }
   html+=row(...(role===2?[btn(a.open?'Entrada só por pedido':'Abrir a entrada',"cmd('allyOpen')")]:[]),btn('Sair da aliança',"pedirCmd('Sair da aliança?','Uma nova entrada só é liberada depois de uma hora.','Sair','allyLeave')"))

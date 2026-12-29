@@ -263,7 +263,7 @@ function falasDoReino(w:any){
   const cabe=(tipo:string)=>(conta[tipo]=(conta[tipo]||0)+1)<=3
   w.bots.forEach((b:any,k:number)=>{
     const i=k+1,c=b.clashes?.[0]
-    if(b.human)return
+    if(b.human||b.fora)return
     if(c){
       const tipo=/^Você saqueou/.test(c.texto)?'saqueado':/^Seu ataque a um ponto|^Você tomou um ponto/.test(c.texto)?'ponto':/^Seu ataque/.test(c.texto)?'repelido':/saqueou você/.test(c.texto)?'invadiu':/^Você repeliu/.test(c.texto)?'barrado':''
       if(tipo&&cabe(tipo))fala('choque:'+i+':'+c.t,tipo,i,c.t)

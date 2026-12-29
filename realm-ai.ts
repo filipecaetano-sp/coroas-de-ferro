@@ -8,7 +8,8 @@ const PERSONALITIES=[
 ]
 const personalityAt=i=>PERSONALITIES[((i%4)+4)%4]
 // Vale o assento gravado: no reino online a lista de cada conta tem outra ordem. Pessoa não tem personalidade.
-const lugarDe=(w,b)=>Number.isInteger(b.seat)?b.seat:w.bots.indexOf(b)
+// Castelo posto pela Central tem personalidade escolhida: devolve o assento do mesmo grupo de quatro que a representa.
+const lugarDe=(w,b)=>{const i=Number.isInteger(b.seat)?b.seat:w.bots.indexOf(b);return b.ia?i-i%4+b.ia.perfil:i}
 function personalityOf(w,b){const i=lugarDe(w,b);return i<0||b.human||b===w?null:personalityAt(i)}
 // Estados: reunião → indo → (coletando | em posição | dominando a capital) → voltando.
 const MARCH_STATES={reuniao:'Reunião',indo:'Indo ao destino',coletando:'Coletando recursos',posicao:'Reforço em posição',capital:'Domínio da capital',guerra:'Reunião de guerra',voltando:'Voltando',combate:'Em combate'}
@@ -44,7 +45,7 @@ function botTarget(w,b,i,cities){
   const inimigo=cities.find(d=>b.wars?.includes(d.region.clan))
   if(inimigo)return inimigo
   const perto=cities.slice().sort((a,c)=>distance(a.base,b.base)-distance(c.base,b.base))
-  const nome=personalityAt(i).nome
+  const nome=personalityAt(papelDe(b,i)).nome
   if(cities.includes(w)&&standingOf(b,w.t)<=-30)return w
   if(nome==='Conquistador'&&cities.includes(w))return w
   if(nome==='Saqueador'){
@@ -58,7 +59,7 @@ function botTarget(w,b,i,cities){
 // Ordem de pesquisa de cada perfil. Se o primeiro da lista exige outro estudo, ele é feito antes.
 const RESEARCH_PLAN={Mercador:[1,16,17,8,0,3,22,18,42,6,21,19,26,7,23,45,20,25,24,46,15,14,10,11,12,13],Guardião:[2,9,36,5,1,16,8,3,39,28,24,37,40,38,29,41,27,17,14,11,13,10,12,15],Conquistador:[2,28,4,0,7,30,5,1,29,32,35,44,31,33,34,48,47,10,12,11,13,15,14],Saqueador:[0,7,2,42,4,32,1,43,3,45,33,44,28,48,12,10,15,11,13,14]}
 function nextResearch(b,i){
-  for(let k of RESEARCH_PLAN[personalityAt(i).nome]){
+  for(let k of RESEARCH_PLAN[personalityAt(papelDe(b,i)).nome]){
     for(let n=0;n<8;n++){const need=researchMissing(b,k)[0];if(!need)break;k=need[0]}
     if(b.tech[k]<researchLimit(b,k)&&!researchMissing(b,k).length)return k
   }
@@ -95,7 +96,7 @@ function raidAssessment(w,b,i,spy){
   const a=botMarchArmy(b,RAID_SHARE),intel=spy.intel||{}
   const r=fight(a,spy.guard,attackSkill(b),Math.ceil((spy.fort||0)/40),intel.defense||0,activeFormation(a,1),intel.formation||0,combatKit(b),intel.tiers||BASE_TIERS,intel.traps||0,intel.armadilha||1)
   const perdas=sum(a)?1-sum(r.left)/sum(a):1,saque=sum(intel.loot||[])
-  const ousado=personalityAt(i).nome==='Conquistador'
+  const ousado=personalityAt(papelDe(b,i)).nome==='Conquistador'
   return {win:r.win,perdas,saque,vale:r.win&&perdas<=(ousado?.65:.4)&&(ousado||saque>=100)}
 }
 // Ritmo de cada reino: há governantes muito ativos, regulares e casuais, como entre jogadores.
@@ -125,7 +126,7 @@ function requestReinforcement(w,alvo,ataque){
 // Mercador e Guardião propõem pactos ao jogador quando a relação não é hostil.
 const OFFER_MS=3600000
 function proposePact(w,b,i){
-  if(w.human||i%4>1||!b.levels[14]||allied(w,b)||standingOf(b,w.t)<0||distance(w.base,b.base)>=24)return false
+  if(w.human||w.fora||papelDe(b,i)>1||!b.levels[14]||allied(w,b)||standingOf(b,w.t)<0||distance(w.base,b.base)>=24)return false
   if(!slotDue(Math.floor((w.t-w.start)/900000),8,(i+1)%8))return false
   if(w.estates.treaty?.until>w.t||b.estates.treaty?.until>w.t)return false
   const vivos=(w.offers||[]).filter(o=>o.until>w.t)
@@ -166,12 +167,12 @@ function recruitOrder(b,u,alvo,reserva){
 }
 // Efetivo que o rival tenta manter: parte da capacidade conforme o perfil, limitada ao que a comida sustenta.
 const ARMY_SHARE={Mercador:.2,Guardião:.4,Conquistador:.45,Saqueador:.35}
-const armyFloor=(b,i)=>Math.max(i%4===1?120:60,b.levels[0]*25)
+const armyFloor=(b,i)=>Math.max(papelDe(b,i)===1?120:60,b.levels[0]*25)
 // Até o Castelo 8 nada muda (começo acessível); o efetivo maior entra aos poucos até o nível 14.
 function armyGoal(b,i){
   const ritmo=Math.min(1,Math.max(0,(b.levels[0]-8)/6))
   const sustento=Math.floor(rate(b,1)*.7/BALANCE.upkeep[0])
-  const desejado=Math.floor(armyCapacity(b)*ARMY_SHARE[personalityAt(i).nome]*ritmo)
+  const desejado=Math.floor(armyCapacity(b)*ARMY_SHARE[personalityAt(papelDe(b,i)).nome]*ritmo)
   return Math.min(armyCapacity(b),Math.max(armyFloor(b,i),Math.min(desejado,sustento)))
 }
 // Produtor (novo ou melhoria) que se paga mais rápido entre os recursos pedidos, se couber no estoque.

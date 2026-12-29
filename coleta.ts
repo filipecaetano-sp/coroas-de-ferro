@@ -138,7 +138,7 @@ function ataquesAosPontos(w,s=w){
 // Rivais de guerra disputam pontos próximos. Supõem a guarda pelo castelo do ocupante: não leem o que não espionaram.
 function botPonto(w,b,i){
   const fase=Math.floor((w.t-w.start)/RULES.mundo.turnoMs),ia=COLETA.ia
-  if(i%4<2||fase<4||!slotDue(fase,8,(4+i)%8)||b.levels[0]<PVP.casteloMinimo||!b.levels[3]||recovering(b)||b.jobs.some(j=>j.p))return false
+  if(papelDe(b,i)<2||fase<4||!slotDue(fase,8,(4+i)%8)||b.levels[0]<PVP.casteloMinimo||!b.levels[3]||recovering(b)||b.jobs.some(j=>j.p))return false
   const alvos=[]
   for(const d of governors(w))if(d!==b)for(const j of d.jobs)if(j.kind==='hold'&&j.action==='gather'&&distance(j.p,b.base)<=ia.alcance&&!disputaBloqueio(w,b,d)&&raidableBy(w,b,d)&&!spurned(b,d,w.t))alvos.push({d,j,l:distance(j.p,b.base)})
   alvos.sort((x,y)=>x.l-y.l)

@@ -2,6 +2,8 @@
 // Toda marcha é uma reta. Quem muda de destino vai em reta de onde está até o novo alvo, e volta em reta de lá para casa.
 // `parte` guarda o ponto de onde saiu o trecho em curso (em casas, com centésimos); `voltaMs`, o tempo da volta quando ele não é o da ida.
 const voltaDe=(j:any)=>j.voltaMs??travelDuration(j)
+// Quanto dura a volta para casa quando a tropa cumprir o que foi fazer: o que as telas mostram é o mesmo que o motor usa.
+const marchaVolta=(s:any,j:any)=>j.kind==='back'?Math.max(0,j.end-s.t):j.kind==='hold'?j.duration:voltaDe(j)
 const entre=(a:number[],b:number[],f:number)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]
 // O trecho que a marcha percorre agora: de onde para onde, em casas.
 function marchaTrecho(b:any,j:any){

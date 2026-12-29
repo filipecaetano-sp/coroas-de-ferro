@@ -4,6 +4,7 @@ const cityGap=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))
 const seatOf=b=>Number.isInteger(b.seat)?b.seat:seats.findIndex(x=>same(x,b.base))
 function lordOf(b){
   const i=seatOf(b)
+  if(b.ia)return b.ia.nome+' · IA'
   if(i<0)return 'Valedouro'
   if(b.human)return i===0?'Altamar':i>=rivals.length&&(b.perfil?.nome||b.publico?.nome)||'Jogador '+(i+2)
   return rivals[i]?rivals[i]+' · IA':'Cidade abandonada'
@@ -63,6 +64,8 @@ function allySpot(w,b){
 // Move a cidade. Quem vinha para o endereço antigo volta; acordos e lembranças passam a apontar o novo.
 function relocateCity(w,b,destino){
   const antes=b.base.slice(),p=destino.slice()
+  // Quem ainda não venceu o acampamento do tutorial recebe outro, fácil, perto da casa nova.
+  if(!b.won&&(b===w||b.human)&&b.story){const q=pertoDe(p,40,(t,q)=>t.k===4&&t.l===1&&!(w.used[String(q)]>w.t));if(q)b.posto=q}
   for(const g of governors(w)){
     let mexeu=false
     for(const j of g.jobs.slice()){
@@ -104,6 +107,7 @@ function useTeleport(w,s,mode,p){
 function validPositions(w){
   const vistos=new Set()
   return governors(w).every((b,i)=>{
+    if(b.fora)return validIa(b)&&b.base[1]===i&&(!i||b.seat===i-1)
     if(!inRealm(b.base)||capitalDistrict(b.base))return false
     if(b.seat!==undefined&&b.seat!==i-1)return false
     if(b.moved!==undefined&&!(Number.isSafeInteger(b.moved)&&b.moved>=0&&b.moved<=b.t))return false

@@ -133,7 +133,7 @@ function livroUI(){
     const v=storyView(s),livro=storyLivro(s),t=v.tutorial
     return ['Livro do reinado',
       '<div class="aj-fala">'+aldricImg('solene')+'<div><p>'+esc(tratar(s,'Aqui guardo o que fizemos por {reino}, {meu senhor|minha senhora}. Leia quando quiser.'))+'</p></div></div>'+
-      (t==='pulado'?go('Retomar o tutorial','storyResume()'):s.story?.semGuia?go('Retomar a orientação','storyResume()'):'')+
+      (t==='pulado'?go('Retomar o tutorial','storyResume()'):s.story?.semGuia&&s.levels[0]<STORY_GUIA_ATE?go('Retomar a orientação','storyResume()'):'')+
       '<h3 class="subheading">O começo do reinado</h3><ol class="lv-lista">'+livro.map(c=>'<li class="'+(c.feitos===c.total?'feito':c.feitos?'atual':'')+'"><i>'+c.numero+'</i><span><b>'+esc(c.titulo)+'</b><small>'+esc(c.texto)+'</small></span><em>'+c.feitos+' / '+c.total+'</em></li>').join('')+'</ol>'+
       '<h3 class="subheading">Crônicas</h3>'+v.capitulos.map((c,i)=>{
         const d=STORY.capitulos[i],pronto=c.liberado&&c.completo&&!c.resgatado,feitos=c.objetivos.filter(o=>o.atual>=o.alvo).length

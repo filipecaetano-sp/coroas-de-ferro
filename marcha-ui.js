@@ -139,7 +139,7 @@ function marchaFaixa(){
     const {b,j}=m;marchaUltima=j.id
     cartaoMapa(()=>marchaCartao(b,j),b===s?'ma-minha':marchaContra(b,j)?'ma-ameaca':'ma-alheia',[marchaSel.dono,j.id,j.kind,j.end,j.start,j.p,s.v,!!camSegue,j.start>s.t].join('|'))
     const el=document.querySelector('#cartaoMapa'),t=marchaAgora(),falta=Math.max(0,(j.start>s.t?j.start:j.end)-t),poe=(k,v)=>{const x=el.querySelector('[data-ma="'+k+'"]');if(x&&x.textContent!==v)x.textContent=v}
-    poe('falta',(j.start>s.t?'Parte em ':j.kind==='hold'?'Termina em ':'Chega em ')+secs(falta));poe('chega','às '+clock(j.end));poe('casas',j.kind==='hold'?'':Math.ceil(marchaFalta(b,j,t))+' casas')
+    poe('falta',(j.start>s.t?'Parte em ':j.kind==='hold'?'Termina em ':j.kind==='back'?'Em casa em ':'Chega em ')+secs(falta));poe('chega','às '+horaMarcada(j.start>s.t?j.start:j.end));poe('casas',j.kind==='hold'?'':Math.ceil(marchaFalta(b,j,t))+' casas')
     if(b===s&&j.kind==='hold'){const c=marchaCarga(j);poe('carga',compactNumber(c.atual)+' / '+compactNumber(c.maximo))}
     const barra=el.querySelector('[data-ma-barra]');if(barra)barra.value=marchProgress(j,t)
     return
@@ -163,7 +163,7 @@ function marchaAcelerarUI(id){
     const c=marchaAcelerada(s,j,marchaQtd),k=allianceStore.findIndex(d=>d.id==='march25'),d=allianceStore[k],pode=storeAvailability(s,k),caca=cacaLiberada()&&cacaLoja(s).find(x=>x.id==='march25')
     const quadro=(rotulo,v,nota,cls='')=>'<div class="'+cls+'"><small>'+rotulo+'</small><b>'+v+'</b><small>'+nota+'</small></div>'
     return ['Acelerar marcha','<div class="ma-item">'+portrait('item_march25','')+'<div><b>'+esc(itemsById.march25.name)+'</b><small>Reduz em 25% o tempo do caminho que falta. A tropa continua de onde está.</small></div></div>'+
-      '<div class="ma-conta">'+quadro('Falta agora',secs(c.falta),'chega às '+clock(j.end))+'<i></i>'+quadro('Depois do item',secs(c.depois),'chega às '+clock(c.chega),'depois')+'</div><p class="ma-ganho">Ganho de '+secs(c.corta)+' nesta '+(j.kind==='back'?'volta':'ida')+(j.kind==='out'&&j.action!=='send'?'. O tempo da volta não muda.':'.')+'</p>'+
+      '<div class="ma-conta">'+quadro('Falta agora',secs(c.falta),'chega às '+horaMarcada(j.end))+'<i></i>'+quadro('Depois do item',secs(c.depois),'chega às '+horaMarcada(c.chega),'depois')+'</div><p class="ma-ganho">Ganho de '+secs(c.corta)+' nesta '+(j.kind==='back'?'volta':'ida')+(j.kind==='out'&&j.action!=='send'?'. O tempo da volta não muda.':'.')+'</p>'+
       (n?'<div class="ct-passo"><button aria-label="Menos" '+(marchaQtd===1?'disabled':'')+' onclick="marchaQtd--;render()">−</button><b>'+marchaQtd+' / '+n+'</b><button aria-label="Mais" '+(marchaQtd>=max?'disabled':'')+' onclick="marchaQtd++;render()">+</button></div>'+go('Usar '+marchaQtd+' · você tem '+n,'marchaAcelera('+id+')'):atalhosLoja([itemsById.march25],'Marcha')+
         (s.region.clan>=0?(pode?go('Comprar 1 na loja da aliança · '+d.price+' créditos',"marchaCompra('alianca',"+k+')'):'<p class="ma-nota">Loja da aliança: '+d.price+' créditos, até '+d.limit+' por dia. Você tem '+s.strategy.merit.toLocaleString('pt-BR')+' créditos'+(s.strategy.bought[k]>=d.limit?' e já comprou o limite de hoje':'')+'.</p>'):'')+
         (caca?(caca.restam>0&&!caca.falta.length?btn('Trocar '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e '),"marchaCompra('caca')"):'<p class="ma-nota">Pavilhão de caça: '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e ')+(caca.restam>0?'.':'. Limite da semana atingido.')+'</p>'):''))+btn('Voltar','prev()')]
@@ -179,8 +179,8 @@ function marchaEstandarteUI(id){
     const j=s.jobs.find(x=>x.id===id),motivo=j?marchaAcoes(s,s,j).estandarte:'Esta marcha já terminou.';if(motivo)return ['Reforçar','<p>'+motivo+'</p>'+btn('Voltar','prev()')]
     const e=marchaEstandarte(s,j),n=itemCount(s,'buffAtk1'),pct=Math.round(e.bonus*100),caca=cacaLiberada()&&cacaLoja(s).find(x=>x.id==='buffAtk1'),cheio=e.depois-s.t>RULES.bonus.ataque.tetoHoras*3600000
     return ['Reforçar','<div class="ma-item">'+portrait('item_buffAtk1','')+'<div><b>'+esc(itemsById.buffAtk1.name)+'</b><small>+'+pct+'% de ataque para todas as tropas do seu reino, não só para esta marcha.</small></div></div>'+
-      '<div class="ma-lista"><div><span>Situação</span><b>'+(e.ativo?'Ativo até '+clock(e.ate)+' · '+secs(e.ate-s.t):'Inativo')+'</b></div><div><span>Chegada desta marcha</span><b>'+clock(j.end)+'</b></div>'+
-      '<div class="'+(e.cobreAgora&&e.ativo?'ok':'falta')+'"><span>Cobre o combate hoje</span><b>'+(e.cobreAgora&&e.ativo?'Sim':'Não')+'</b></div>'+(cheio?'':'<div class="'+(e.cobreDepois?'ok':'falta')+'"><span>Com mais 1 hora</span><b>Até '+clock(e.depois)+(e.cobreDepois?' · cobre':' · não cobre')+'</b></div>')+'</div>'+
+      '<div class="ma-lista"><div><span>Situação</span><b>'+(e.ativo?'Ativo até '+horaMarcada(e.ate)+' · '+secs(e.ate-s.t):'Inativo')+'</b></div><div><span>Chegada desta marcha</span><b>'+horaMarcada(j.end)+'</b></div>'+
+      '<div class="'+(e.cobreAgora&&e.ativo?'ok':'falta')+'"><span>Cobre o combate hoje</span><b>'+(e.cobreAgora&&e.ativo?'Sim':'Não')+'</b></div>'+(cheio?'':'<div class="'+(e.cobreDepois?'ok':'falta')+'"><span>Com mais 1 hora</span><b>Até '+horaMarcada(e.depois)+(e.cobreDepois?' · cobre':' · não cobre')+'</b></div>')+'</div>'+
       '<p class="ma-nota">O bônus vale no momento da luta. Não altera batalhas já decididas. Usar de novo soma tempo, até '+RULES.bonus.ataque.tetoHoras+' horas; a porcentagem não aumenta.</p>'+
       (cheio?'<div class="alert">O estandarte já está perto do limite de duração.</div>':n?go('Erguer o estandarte · você tem '+n,'marchaErgue()'):atalhosLoja([itemsById.buffAtk1],'Marcha')+(caca?(caca.restam>0&&!caca.falta.length?btn('Trocar '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e ')+' no Pavilhão',"cacaTrocar('buffAtk1')"):'<p class="ma-nota">Pavilhão de caça: '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e ')+'.</p>'):''))+btn('Voltar','prev()')]
   })
@@ -188,7 +188,7 @@ function marchaEstandarteUI(id){
 async function marchaErgue(){if(await cmd('useItem',{item:'buffAtk1',n:1})){toast('Estandarte de Guerra erguido · ataque do reino +'+Math.round(RULES.bonus.ataque.pct*100)+'%');marchaFaixa()}}
 async function marchaRecuar(id){
   const j=s.jobs.find(x=>x.id===id),motivo=j&&marchaAcoes(s,s,j).recuar;if(!j||motivo)return toast(motivo||'Esta marcha já terminou.')
-  const parada=j.kind==='hold',ms=parada?voltaDe(j):marchaRetirada(s,j).ms
+  const parada=j.kind==='hold',ms=parada?j.duration:marchaRetirada(s,j).ms
   if(await perguntar({titulo:'Recuar a tropa?',texto:(parada?'Ela volta com a carga que já recolheu':'Ela dá meia-volta de onde está, com todos os soldados'+(j.saque?' e a carga':''))+'. Chega em casa em '+secs(ms)+(j.conjunta||marchaAcoes(s,s,j).conjunta?'. O ataque conjunto perde esta tropa.':'.'),ok:'Recuar'})&&await cmd('recall',{i:id})){if(world)marchaFaixa()}
 }
 // ---------- mudança de destino ----------
@@ -213,8 +213,8 @@ function marchaUI(id){
   show(()=>{
     const j=s.jobs.find(x=>x.id===id&&x.p);if(!j)return ['Marcha concluída','<p>A tropa já está em casa.</p>'+btn('Marchas','marchasUI()')]
     const a=marchaAcoes(s,s,j),r=marchaRisco(j),bonus=marchaBonus(j),carga=marchaCarga(j),fav=s.fav.some(p=>same(p,j.p)),t=marchaTrecho(s,j)
-    return [marchaMissao(j),'<div class="ma-item">'+portrait(marchaArte(j),'')+'<div><b>'+esc(marchaAlvoNome(j))+'</b><small>'+esc(jobEstado(s,j))+(j.start>s.t&&!j.alvo?' · parte às '+clock(j.start)+(j.partner?' · '+lord(j.partner,s):''):'')+'</small></div><b class="job-clock" data-job-time="'+id+'">'+secs((j.start>s.t?j.start:j.end)-s.t)+'</b></div>'+jobMeter(j)+
-      '<div class="ma-lista"><div><span>Caminho</span><b>'+t.de.map(Math.round).join(', ')+' até '+(j.kind==='hold'?j.p:t.ate).map(Math.round).join(', ')+'</b></div><div><span>Falta percorrer</span><b>'+(j.kind==='hold'?'No destino':Math.ceil(marchaFalta(s,j))+' casas')+'</b></div><div><span>Chegada</span><b>'+dataHora(j.end)+'</b></div>'+
+    return [marchaMissao(j),'<div class="ma-item">'+portrait(marchaArte(j),'')+'<div><b>'+esc(marchaAlvoNome(j))+'</b><small>'+esc(jobEstado(s,j))+(j.start>s.t&&!j.alvo?' · parte às '+horaMarcada(j.start)+(j.partner?' · '+lord(j.partner,s):''):'')+'</small></div><b class="job-clock" data-job-time="'+id+'">'+secs((j.start>s.t?j.start:j.end)-s.t)+'</b></div>'+jobMeter(j)+
+      '<div class="ma-lista"><div><span>Caminho</span><b>'+t.de.map(Math.round).join(', ')+' até '+(j.kind==='hold'?j.p:t.ate).map(Math.round).join(', ')+'</b></div><div><span>Falta percorrer</span><b>'+(j.kind==='hold'?'No destino':Math.ceil(marchaFalta(s,j))+' casas')+'</b></div><div><span>'+(j.kind==='back'?'Em casa':j.kind==='hold'?'Fim da estadia':'Chegada')+'</span><b>às '+horaMarcada(j.end)+'</b></div>'+(j.kind==='back'||j.action==='send'?'':'<div><span>Tempo de volta</span><b>'+secs(marchaVolta(s,j))+'</b></div>')+
       '<div><span>Comandante</span><b>'+esc(j.q||'Sem comandante')+'</b></div><div><span>Formação</span><b>'+esc(formations[j.formation||0]?.name||'Padrão')+'</b></div><div><span>Tropa</span><b>'+esc(fmt(j.a,units)||'—')+'</b></div><div><span>Poder</span><b>'+(sum(j.a)*10).toLocaleString('pt-BR')+'</b></div>'+
       '<div><span>Carga</span><b>'+carga.atual.toLocaleString('pt-BR')+' de '+carga.maximo.toLocaleString('pt-BR')+'</b></div><div><span>Risco</span><b>'+esc(r[0])+'</b></div></div><p class="ma-nota">'+esc(r[1])+'</p>'+
       (j.kind==='hold'&&j.action==='gather'?coletaMedidor(j):'')+

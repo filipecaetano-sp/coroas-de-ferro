@@ -17,18 +17,18 @@ VIP.niveis.forEach((l,i)=>{
   if(i>1){const d=k=>VIP.niveis[k].pontos-VIP.niveis[k-1].pontos;assert.ok(d(i)>d(i-1)*1.4&&d(i)<d(i-1)*1.6,'degrau '+l.n)}
   assert.ok(l.pontos<=[0,500,1500,3500,7500,13000,21000,32000,46000,65000][i],'nível antigo mantido '+l.n)
 })
-assert.deepEqual(VIP.niveis.map(l=>l.gratisSeg/60),[2,3,4,5,7,9,11,14,17,20])
+assert.deepEqual(VIP.niveis.map(l=>l.gratisSeg/60),[1,2,3,4,5,6,8,10,12,14])
 assert.deepEqual(Object.entries(RULES.gratis.filas).map(([k,f])=>k+':'+f.vip),['build:nivel','tech:nivel','train:ativo','heal:ativo'])
-assert.ok(VIP.niveis[0].gratisSeg===RULES.gratis.segundosBase&&VIP.niveis[9].gratisSeg<=1200&&VIP.niveis[9].producao<=.12)
+assert.ok(VIP.niveis[0].gratisSeg===RULES.gratis.segundosBase&&VIP.niveis[9].gratisSeg<=900&&VIP.niveis[9].producao<=.12)
 for(const id in RULES.boasVindas)assert.ok(itemsById[id],id)
 
 // Reino novo: VIP 1, nenhum ponto, 30 dias de ativação; rivais sem VIP
 const DIA=86400000,w=pioneerWorld(T0)
 {
   const v=vipView(w)
-  assert.deepEqual([v.nivel,v.pontos,v.ativo,v.venceEm,v.restante,v.gratisSeg,v.producao,v.diarioDisponivel],[1,0,true,T0+30*DIA,30*DIA,120,.02,true])
+  assert.deepEqual([v.nivel,v.pontos,v.ativo,v.venceEm,v.restante,v.gratisSeg,v.producao,v.diarioDisponivel],[1,0,true,T0+30*DIA,30*DIA,60,.02,true])
   assert.deepEqual(v.historico,[{t:T0,pontos:0,origem:'Ativação inicial',ms:30*DIA}])
-  assert.deepEqual([vipView(w.bots[0]).nivel,vipView(w.bots[0]).ativo,vipView(w.bots[0]).gratisSeg],[0,false,120])
+  assert.deepEqual([vipView(w.bots[0]).nivel,vipView(w.bots[0]).ativo,vipView(w.bots[0]).gratisSeg],[0,false,60])
 }
 ok(w,'story',{op:'pular'})
 assert.equal(vipView(w).nivel,1);assert.equal(vipView(w).pontos,0);assert.equal(vipView(w).proximo,400)
@@ -111,12 +111,12 @@ erro(w,'REQUIREMENT','vip',{op:'diario'})
 // Vencimento: nível, pontos e conclusão grátis ficam; produção e itens param; a carta sai uma vez
 {
   const s=structuredClone(w);s.vip.pontos=1200;s.levels[1]=5;s.levels[0]=5;s.vip.concessoes['conquista:fundacao']=1
-  assert.deepEqual([vipView(s).nivel,vipView(s).producao,vipView(s).gratisSeg],[3,.04,240])
+  assert.deepEqual([vipView(s).nivel,vipView(s).producao,vipView(s).gratisSeg],[3,.04,180])
   const fim=s.vip.ativoAte,partes=structuredClone(s)
   simulate(s,fim+2*DIA);for(let t=partes.t+DIA*.7;t<fim+2*DIA;t+=DIA*.7)simulate(partes,t);simulate(partes,fim+2*DIA)
   assert.deepEqual(s.held,partes.held,'produção dividida no vencimento não depende do passo')
   const v=vipView(s)
-  assert.deepEqual([v.nivel,v.pontos,v.ativo,v.restante,v.producao,v.gratisSeg,v.diario],[3,1200,false,0,0,240,{}])
+  assert.deepEqual([v.nivel,v.pontos,v.ativo,v.restante,v.producao,v.gratisSeg,v.diario],[3,1200,false,0,0,180,{}])
   assert.equal(s.post.filter(m=>m.id==='vip-fim-'+fim).length,1);assert.ok(valid(s))
   const antes=JSON.stringify(s.inventory);ok(s,'vip',{op:'diario'})
   assert.equal(JSON.stringify(s.inventory),antes,'sem itens com o VIP vencido');assert.equal(vipView(s).pontos,1210,'a presença ainda soma pontos')
@@ -135,7 +135,7 @@ for(const p of [{op:'ativar'},{op:'pontos',n:1000},{op:'diario2'},{}])erro(struc
 }
 
 // Conclusão grátis por nível e fila encerrada
-for(const [pontos,seg] of [[0,120],[400,180],[30800,1200]]){
+for(const [pontos,seg] of [[0,60],[400,120],[30800,840]]){
   const s=structuredClone(w);s.vip.pontos=pontos
   s.jobs=[{kind:'build',q:'build',i:1,id:++s.id,start:s.t,end:s.t+seg*1000,cost:zero()}]
   const j=s.jobs[0]
@@ -148,7 +148,7 @@ for(const [pontos,seg] of [[0,120],[400,180],[30800,1200]]){
 }
 
 // Treinamento (0.65): a mesma conclusão grátis, mas só com o VIP ativo; cada fila conclui sozinha e entrega as tropas uma única vez
-for(const [pontos,seg] of [[0,120],[1000,240]]){
+for(const [pontos,seg] of [[0,60],[1000,180]]){
   const s=structuredClone(w);s.vip.pontos=pontos;assert.ok(vipAtivo(s))
   const treino=(i,ms)=>({kind:'train',q:'train'+i,i,a:[0,1,2,3].map(u=>u===i?20:0),id:++s.id,start:s.t,end:s.t+ms,cost:zero()})
   s.army=zero();s.jobs=[treino(0,seg*1000),treino(1,seg*1000+1000)]
@@ -164,7 +164,7 @@ for(const [pontos,seg] of [[0,120],[1000,240]]){
 }
 
 // Cura (0.70): mesma regra do treino, com as palavras do hospital, e os soldados voltam uma única vez
-for(const [pontos,seg] of [[0,120],[30800,1200]]){
+for(const [pontos,seg] of [[0,60],[30800,840]]){
   const s=structuredClone(w);s.vip.pontos=pontos;s.army=zero();s.hurt=[0,0,0,0]
   const cura=ms=>({kind:'heal',q:'heal',a:[30,0,0,0],id:++s.id,start:s.t,end:s.t+ms,cost:zero()})
   s.jobs=[cura(seg*1000+500)];const id=s.jobs[0].id
@@ -178,7 +178,7 @@ for(const [pontos,seg] of [[0,120],[30800,1200]]){
 }
 // Fôlego: o tempo poupado num lote desconta do seguinte da mesma fila, volta com o relógio e não toca nas outras filas
 {
-  const s=structuredClone(w),lim=120000,fila=(kind,q,i,ms)=>({kind,q,i,a:[5,0,0,0],id:++s.id,start:s.t,end:s.t+ms,cost:zero()});s.army=zero()
+  const s=structuredClone(w),lim=60000,fila=(kind,q,i,ms)=>({kind,q,i,a:[5,0,0,0],id:++s.id,start:s.t,end:s.t+ms,cost:zero()});s.army=zero()
   s.jobs=[fila('heal','heal',undefined,lim)];ok(s,'finish',{i:s.jobs[0].id});simulate(s,s.t)
   assert.equal(s.vip.folego.heal,s.t+lim)
   s.jobs=[fila('heal','heal',undefined,lim),fila('train','train0',0,lim),{...fila('build','build',1,lim)}]

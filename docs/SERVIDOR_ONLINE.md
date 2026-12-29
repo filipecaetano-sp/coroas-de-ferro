@@ -173,6 +173,8 @@ No aplicativo 84 ou maior: **Ajustes**, **Central Administrativa**. O servidor c
 | Moderação | denúncias do chat, contas silenciadas e fotos ocultas |
 | Ajustes | últimas ações da equipe; ligar e desligar feedback, convite, pesquisa, contador e avisos, sem APK novo |
 
+**Castelos de IA** (aplicativo 86): em **Início**, linha **Castelos de IA**. Criar de 1 a 20 por vez, com nível, jeito de jogar, província ou posição; marcar um ou vários para ativar, desativar, editar, mover ou remover. Só administradores, com confirmação, e cada ordem fica em **Ajustes**, últimas ações. O reino publicado perde os castelos de campanha na primeira partida da versão 0.79.0; nenhuma cidade de jogador é tocada.
+
 As tabelas vêm de `supabase/migrations/20261229120000_central.sql`. A ordem não importa: sem elas o reino funciona igual e a central avisa o que falta; até um minuto depois de aplicadas, tudo liga sozinho. O arquivo pode ser rodado de novo sem dano.
 
 **O que se guarda e por quanto tempo**

@@ -145,7 +145,7 @@ def tutorial(pl):
         k=e['passo']
         if k in nomes and (k not in('treinar','missoes') or e['painel']):j.foto(nomes.pop(k))
     vistos=j.jogar(olhar=olhar);dur=time.time()-j.t0
-    ok('todos os passos, em ordem',vistos==['castelo','recinto','serraria','madeira','fazenda','missoes','tenda','muralha','nivel2','quartel','treinar','marcha','acampamento','cerimonia'],vistos)
+    ok('todos os passos, em ordem',vistos==['castelo','serraria','madeira','fazenda','missoes','tenda','muralha','nivel2','quartel','treinar','marcha','acampamento','cerimonia'],vistos)
     ok('a coleta mostra envio, permanência e retorno',fases==['indo','coletando','voltando'],fases)
     ok('layout ao longo do tutorial',not maus,sorted(set(maus)));print('duração com toques automáticos:',round(dur),'s; registro',round(reg),'s')
     p.wait_for_selector('#cerimonia .ce-proximo',timeout=15000);p.wait_for_timeout(300);j.foto('12-conclusao')

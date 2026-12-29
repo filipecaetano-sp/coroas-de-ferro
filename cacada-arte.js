@@ -66,7 +66,7 @@ function covisVencidos(x0,y0,x1,y1){
 function covilVencidoPinta(c,x,y){
   const w=INIMIGO_LARGURA[c.e],lar=COVIL_ARTE[c.e];ground(x,y,w*.9);const h=stamp('covilr_'+lar,x,y,w)
   if(cacaViva())cacaPintadas.push({resto:true,x,y,w,h,falta:c.falta,sem:terrainHash(...c.p)%9973,cx:x,cy:y,cw:w,lar,e:c.e})
-  hitSprites.push([...screen(x,y+6),w*z,(h+10)*z,'',()=>toast(cacaNome(c.e)+' destruído. O lugar se reergue em '+clock(c.ate-s.t)+'.')])
+  hitSprites.push([...screen(x,y+6),w*z,(h+10)*z,'',()=>toast(cacaNome(c.e)+' destruído. O lugar se reergue em '+secs(c.ate-s.t)+'.')])
 }
 
 // ---------- vida dos covis ----------

@@ -76,6 +76,9 @@ module.exports = async function iniciar(config, opcoes = {}) {
   if (dados.inicial) await mundo.semear()
   // Daqui em diante banco e configuração estão certos: a plataforma pode dar o serviço por bom enquanto o tempo parado é posto em dia.
   preparando = true
+  // Antes de pôr o tempo em dia: quem saiu do mapa não joga as horas em que o serviço dormiu.
+  const retirados = await mundo.aposentarRivais()
+  if (retirados) registro('info', 'rivais_retirados', { quantos: retirados })
   await mundo.recuperar()
   await social.descarregar()
   await central.conferir(true)
@@ -132,13 +135,15 @@ module.exports = async function iniciar(config, opcoes = {}) {
   // ---------- estado ----------
   // Última vista enviada a cada conta e sessão, para mandar só a diferença. Perder isto custa apenas uma resposta inteira.
   const vistas = new Map(), VISTAS = 3
+  // `relogio` vai em toda resposta: é por ele que o aparelho conta marchas e filas, nunca pela hora do próprio aparelho.
+  const relogio = opcoes.relogio || Date.now
   function estado(vaga, sessao, marca, regiao, versao) {
     const porSessao = vistas.get(vaga) || vistas.set(vaga, new Map()).get(vaga), antes = porSessao.get(sessao)
     const s = visao.retrato(vaga, regiao, versao < 83)
     const d = diferenca(antes && antes.n === marca ? antes.partes : null, s), n = (antes?.n || 0) + 1 + (antes ? 0 : Math.floor(Math.random() * 1e6))
     porSessao.delete(sessao); porSessao.set(sessao, { n, partes: d.novas, em: Date.now() })
     if (porSessao.size > VISTAS) porSessao.delete(porSessao.keys().next().value)
-    return { ...d.corpo, ...(d.corpo.inteiro ? {} : { de: marca }), vista: n, seq: mundo.rev(), pagamentos: { ambiente: '', ligado: false }, papeis: [...(papeis.get(donosVaga.get(vaga)) || [])] }
+    return { ...d.corpo, relogio: relogio(), ...(d.corpo.inteiro ? {} : { de: marca }), vista: n, seq: mundo.rev(), pagamentos: { ambiente: '', ligado: false }, papeis: [...(papeis.get(donosVaga.get(vaga)) || [])] }
   }
 
   // ---------- HTTP ----------
@@ -232,6 +237,8 @@ module.exports = async function iniciar(config, opcoes = {}) {
     if (rota.startsWith('/admin/')) return administrar(rota, req, { conta, vaga, res, url, m, send })
     if (/^\/(social|chat|foto)(\/|$)/.test(rota)) return social.rota(req, res, { id: vaga, privileged: false, send })
     if (/^\/loja(\/|$)/.test(rota)) return send(403, { error: 'PAGAMENTOS_DESLIGADOS' })
+    // Marcha ou fila que acabou de vencer: o mundo anda antes de responder, para ninguém ver "0s" parado.
+    if (rota === '/state' && m === 'GET' && governors(mundo.mundo())[vaga]?.jobs.some((j) => j.end <= relogio())) await mundo.rodar().catch(() => {})
     if (rota === '/state' && m === 'GET') return send(200, estado(vaga, sessao, Number(req.headers['x-vista']) || 0, regiaoDe(req.headers['x-regiao']), versao))
     if (rota === '/regiao' && m === 'GET') {
       const v = (k) => /^\d{1,2}$/.test(url.searchParams.get(k) || '') ? Number(url.searchParams.get(k)) : NaN, d = regioes(v('x'), v('y'))

@@ -1,5 +1,15 @@
 # Progresso do plano mestre
 
+## 0.79.0 · Tutorial curto, cidade viva e castelos de IA · 29/12/2026 · versionCode 86
+
+- **Tutorial até o castelo 4.** Depois disso nada aparece sozinho: os capítulos seguintes viram objetivos opcionais com prêmio, e Sir Aldric só dá dicas a quem tocar nele. Sem o passo do recinto. Quem perde a tropa sem quartel, enche o exército ou muda a cidade de lugar antes da primeira vitória não trava mais.
+- **Tempos de marcha:** "45s", "2m 30s", "1h 15m"; ida, chegada e volta contadas pelo relógio do servidor. O contador sobre a tropa no mapa estava errado no fuso do Brasil.
+- **Cidade:** ninguém mais pula de lado nas esquinas, monta guarda ou passeia dentro da névoa, nem fica escondido atrás de prédio. Sumiram os buracos escuros na praça, no largo e no memorial entre os castelos 8 e 31.
+- **Molduras** mais finas, e a inicial sem animação.
+- **Economia e VIP:** menos aceleradores no começo e minutos gratuitos menores em todos os níveis. [Números](BALANCEAMENTO.md)
+- **Castelos de IA** saem do reino online na primeira partida do servidor novo; a Central cria, configura, move, ativa, desativa e remove, um a um ou em lote. A campanha do aparelho não muda.
+- Sem migração nova no banco. Aplicativos 82 a 85 continuam aceitos. [Testes e limites](TESTES_0.79.0.md)
+
 ## 0.78.1 · Central Administrativa fluida e redesenhada · 29/12/2026 · versionCode 85
 
 - **Causa da lentidão:** a cidade continuava sendo desenhada inteira por baixo da central, com mais dois laços de animação, e cada resposta refazia a tela toda. Agora a cena para enquanto a central está aberta; conexão, partida e alertas seguem.

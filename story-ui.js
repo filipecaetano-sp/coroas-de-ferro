@@ -1,5 +1,5 @@
 // Orientação de Sir Aldric: cartão do passo atual, destaque e seta sobre o alvo real, dicas contextuais, capítulos e cerimônia.
-// O que fazer e por quê vem pronto de storyGuia(s): o roteiro da primeira sessão e, depois, uma lição por vez das crônicas; aqui só se mostra onde tocar. Nada bloqueia o toque: destaque e
+// O que fazer e por quê vem pronto de storyGuia(s): o roteiro da primeira sessão e, até o castelo 4, uma lição por vez das crônicas; aqui só se mostra onde tocar. Nada bloqueia o toque: destaque e
 // seta ignoram o ponteiro e o cartão ocupa só o próprio espaço.
 let guia=null,asideToques=0,ringAntes=false
 for(const e of ['touchmove','wheel'])aside.addEventListener(e,()=>asideToques++,{passive:true})
@@ -125,9 +125,10 @@ const licaoVisivel=q=>!q||!q.cronica?q:q.estado==='andamento'||q.estado==='fila'
 const licaoChave=q=>(s.cityName||'')+contaMarca+'|'+q.passo
 function licaoGuardar(q){localStorage.licaoGuardada=licaoChave(q);guiaRemover();storyTick()}
 function licaoMostrar(){localStorage.removeItem('licaoGuardada');closeAll();storyTick();const q=storyLicao(s);if(q&&!guia)alvoFocar(q.alvo)}
+// Depois do castelo 4 é só um objetivo opcional, para quem abrir a central: o botão leva até ele e nada aparece na cidade.
 function licaoResumo(){
-  const q=storyLicao(s);if(!q)return ''
-  return '<section class="al-grupo al-licao"><h3>'+portrait('medal_book','')+'<span>'+esc(q.capitulo.numero+' · '+q.capitulo.titulo)+'</span></h3><article class="al-item"><p>'+esc(q.texto)+'</p><small>'+esc(q.objetivo)+(q.fim?' · '+secs(Math.max(0,q.fim-s.t)):'')+'</small><button type="button" class="al-ir" onclick="licaoMostrar()">Mostrar</button></article></section>'
+  const guiada=storyLicao(s),q=guiada||storyObjetivo(s);if(!q)return ''
+  return '<section class="al-grupo al-licao"><h3>'+portrait('medal_book','')+'<span>'+(guiada?'':'Objetivo opcional · ')+esc(q.capitulo.numero+' · '+q.capitulo.titulo)+'</span></h3><article class="al-item"><p>'+esc(q.texto)+'</p><small>'+esc(q.objetivo)+(q.fim?' · '+secs(Math.max(0,q.fim-s.t)):'')+'</small>'+(guiada?'<button type="button" class="al-ir" onclick="licaoMostrar()">Mostrar</button>':aldricBotao(q.alvo,'Ir'))+'</article></section>'
 }
 // ---------- cartão ----------
 const GUIA_ACAO={missao:'Abrir jornada',cronica:'Ver capítulo',mochila:'Abrir mochila',socorro:'Pedir socorro',registro:'Apresentar-se',cerimonia:'Ir ao pátio',construir:'Ver construções',busca:'Procurar',fila:'Localizar',gratis:'Mostrar'}
@@ -349,7 +350,7 @@ function storySettings(){
   if(typeof STORY==='undefined'||!s.story)return ''
   const v=storyView(s),t=v.tutorial
   return '<div class="settings-group"><h3>Sir Aldric</h3>'+conselhosAjuste()+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+
-    (t==='pulado'?btn('Retomar tutorial','storyResume()'):s.story.semGuia?btn('Retomar a orientação','storyResume()'):t==='ativo'?btn('Pular tutorial','storySkip()'):'')+'</div>'
+    (t==='pulado'?btn('Retomar tutorial','storyResume()'):s.story.semGuia&&s.levels[0]<STORY_GUIA_ATE?btn('Retomar a orientação','storyResume()'):t==='ativo'?btn('Pular tutorial','storySkip()'):'')+'</div>'
 }
 
 // ---------- cerimônia ----------

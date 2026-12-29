@@ -70,7 +70,7 @@ function marchaLinha(a,b,p,cor,volta,forte){
 function marchaAndamento(j,x,y,f,cor,resta){
   if(z<.3)return
   const k=Math.min(1.6,Math.max(1,.66/z)),w=54*k;rect('#150e08d8',x-w/2-1.5,y-1.5,w+3,7*k+1);rect('#3a2d1b',x-w/2,y,w,4.6*k);rect(cor,x-w/2,y,w*Math.max(.02,Math.min(1,f)),4.6*k)
-  g.font='700 '+(10.5*k).toFixed(1)+'px "Coroas Serifa",Georgia,serif';g.textAlign='center';g.lineWidth=3*k;g.strokeStyle='#150e08e0';g.lineJoin='round';const t=clock(resta);g.strokeText(t,x,y-4*k);g.fillStyle='#fff2cd';g.fillText(t,x,y-4*k)
+  g.font='700 '+(10.5*k).toFixed(1)+'px "Coroas Serifa",Georgia,serif';g.textAlign='center';g.lineWidth=3*k;g.strokeStyle='#150e08e0';g.lineJoin='round';const t=secs(resta);g.strokeText(t,x,y-4*k);g.fillStyle='#fff2cd';g.fillText(t,x,y-4*k)
 }
 
 // ---------- composição ----------

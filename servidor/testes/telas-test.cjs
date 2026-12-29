@@ -37,7 +37,9 @@ let adianto = 0
     await a.p.evaluate(() => { const o = toast; toast = (...x) => { (window.__avisos ??= []).push(String(x[0])); return o(...x) } })
     passo('duas contas entram com a cidade do servidor')
     // ---------- outros governantes ----------
-    const bases = await a.p.evaluate(() => s.bots.map((b) => ({ base: b.base, humana: !!b.human, neutra: b.seat < 0 })))
+    // 0.79: quem não está no mapa não tem cidade para abrir; os castelos de IA são postos pela administração.
+    await s.mundo.castelosIa(null, { acao: 'criar', quantidade: 8, nivel: 5, nivelAte: 9 }, () => ({ acao: 'ensaio:ia', alvo: 'castelos' })); await a.p.waitForFunction(() => s.bots.filter((b) => b.ia).length === 8, null, { timeout: 60000 })
+    const bases = await a.p.evaluate(() => s.bots.filter(noMapa).map((b) => ({ base: b.base, humana: !!b.human, neutra: b.seat < 0 })))
     for (const q of bases) { const t = await abre(a, 'target([' + q.base + '])'); assert.match(t, /Espionar/i, String(q.base)); assert.match(t, /Preparar invasão|sob proteção do reino|prote[cç]|Trégua|Tratado|reforço|Iniciante/i, t.replace(/\n+/g, ' | ')); assert.doesNotMatch(t, /\d{5,} h/); if (!q.humana && !q.neutra) assert.match(t, /Objetivo observado: \S/) }
     await a.foto('cidade-alheia'); for (let i = 1; i <= bases.length; i++) await abre(a, 'perfilUI(' + i + ')')
     passo(bases.length + ' cidades de outros governantes abrem no mapa e no perfil')

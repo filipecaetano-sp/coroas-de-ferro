@@ -46,7 +46,7 @@ const naAuditoria = new Set([...fs.readFileSync(path.join(__dirname, 'auditoria-
     { const i = eu(a).levels.findIndex((_, k) => k > 0 && !K.demolitionBlock(eu(a), k)); await faz(a, 'demolish', { i, n: 20, confirm: true }, mudou('jobs')); await recusa(a, 'demolish', { i: 0, n: 22, confirm: true }, 'DEMOLITION_BLOCKED') }
     await faz(b, 'build', { i: 5 }, mudou('jobs')); await faz(b, 'boost', { i: b.s.jobs.find((j) => j.kind === 'build').id }, (n, v) => n.boost < v.boost)
     await prepara(() => { const j = eu(b).jobs.find((j) => j.kind === 'build'); j.end = s.mundo.mundo().t + 4000 })
-    await faz(b, 'finish', { i: b.s.jobs.find((j) => j.kind === 'build').id }, (n) => n.jobs.some((j) => j.kind === 'build' && j.end <= n.t)); await avancar(1); await b.estado(); assert.equal(b.s.levels[5], 21, 'obra entregue')
+    await faz(b, 'finish', { i: b.s.jobs.find((j) => j.kind === 'build').id }, (n) => !n.jobs.some((j) => j.kind === 'build' && j.end > n.t)); await avancar(1); await b.estado(); assert.equal(b.s.levels[5], 21, 'obra entregue')
     await prepara(() => { const g = eu(b); g.r = [0, 0, 0, 0]; g.pending = [50, 40, 30, 20]; g.aid = 0; g.stock = [0, 0, 0, 0]; g.held = g.held.map(() => 0) })
     await faz(b, 'pending', {}, (n) => sum(n.pending) === 0 && sum(n.r) >= 140); await faz(b, 'aid', {}, (n, v) => sum(n.r) > sum(v.r)); await recusa(b, 'aid', {}, 'INVALID')
     await prepara(() => { eu(b).r = [3e6, 3e6, 3e6, 3e6]; eu(a).region.breach = 50; eu(a).region.xp = eu(a).region.xp.map(() => 5000); eu(a).tier = [2, 2, 2, 2]; eu(d).levels[0] = 40; eu(d).r = eu(d).r.map(() => 4e7) })
@@ -78,11 +78,13 @@ const naAuditoria = new Set([...fs.readFileSync(path.join(__dirname, 'auditoria-
     await faz(a, 'allyTransfer', { i: posicao(a, b) }, (n) => n.alliances.list[clan].leader === posicao(a, b)); await b.estado(); assert.equal(b.s.alliances.list[clan].leader, 0, 'cada um se vê na posição 0')
     await faz(b, 'allyKick', { i: posicao(b, d) }, () => true); await d.estado(); assert.notEqual(d.s.region.clan, clan)
     await prepara(() => { eu(a).strategy.merit = 5000 }); await faz(a, 'allianceBuy', { i: 0, n: 1 }, (n, v) => n.strategy.merit < v.strategy.merit)
-    let nb = 0; await prepara((w) => { const l = Object.values(w.alliances.list), livre = (i) => l.every((x) => x.leader !== i && !x.officers.includes(i)); nb = G().findIndex((g, i) => i > 0 && !g.human && livre(i)); const bot = G()[nb]; bot.region.clan = clan; bot.army = [900, 0, 0, 0]; bot.jobs = bot.jobs.filter((j) => !j.p); bot.estates.requests = [{ id: ++bot.id, end: s.mundo.mundo().t + 6e5 }] })
+    // 0.79: aliado e vizinho do jogo são castelos de IA postos pela administração.
+    await s.mundo.castelosIa(null, { acao: 'criar', quantidade: 12, nivel: 5, nivelAte: 9 }, () => ({ acao: 'ensaio:ia', alvo: 'castelos' }))
+    let nb = 0; await prepara((w) => { const l = Object.values(w.alliances.list), livre = (i) => l.every((x) => x.leader !== i && !x.officers.includes(i)); nb = G().findIndex((g, i) => i > 0 && !g.human && !g.fora && livre(i)); const bot = G()[nb]; bot.region.clan = clan; bot.army = [900, 0, 0, 0]; bot.jobs = bot.jobs.filter((j) => !j.p); bot.estates.requests = [{ id: ++bot.id, end: s.mundo.mundo().t + 6e5 }] })
     await a.estado(); { const bot = G()[nb]; await faz(a, 'supply', { p: bot.base, i: bot.estates.requests[0]?.id }, (n, v) => n.estates.honor === v.estates.honor + 1); await faz(a, 'support', {}, (n, v) => n.region.support > v.region.support) }
     passo('aliança: recusa, desistência, convite, resposta, porta aberta, cargo, liderança, expulsão, loja, suprimento e reforço')
     // ---------- diplomacia e territórios ----------
-    { const w = s.mundo.mundo(), rival = w.bots.find((q) => !q.human && q.region.clan !== clan && !K.pactTerms(w, eu(a), q).motivo)
+    { const w = s.mundo.mundo(), rival = w.bots.find((q) => !q.human && !q.fora && q.region.clan !== clan && !K.pactTerms(w, eu(a), q).motivo)
       await a.estado(); const visto = a.s.bots.find((q) => String(q.base) === String(rival.base)); assert.deepEqual(visto.trato.pacto, K.pactTerms(w, eu(a), rival)); assert.equal(visto.trato.objetivo, K.goalOf(w, rival)); assert.equal(visto.army, undefined, 'tropa do rival não sai do servidor')
       await faz(a, 'pact', { p: rival.base }, (n) => n.estates.treaty?.until > n.t); await recusa(a, 'march', { p: rival.base, a: [50, 0, 0, 0], action: 'raid', confirm: true }, 'TREATY')
       // Reino do jogo só propõe pacto na campanha: online não há proposta a responder, nem forjada.
@@ -104,7 +106,7 @@ const naAuditoria = new Set([...fs.readFileSync(path.join(__dirname, 'auditoria-
     await prepara(() => { for (const x of todos) { eu(x).jobs = eu(x).jobs.filter((j) => !j.p); eu(x).army = [6000, 2000, 800, 200]; eu(x).region.shield = 0; eu(x).region.peace = 0 } }); for (const x of todos) await x.estado()
     const reune = () => faz(a, 'rallyStart', { p: d.s.base, a: [1500, 0, 0, 0], n: K.RULES.salao.preparoMin.at(-1), confirm: true }, (n) => n.jobs.some((j) => j.action === 'rally' && j.rallyHost))
     await reune(); await faz(b, 'rallyJoin', { p: a.s.base, a: [800, 0, 0, 0], confirm: true }, (n) => n.jobs.some((j) => j.action === 'rally')); await recusa(d, 'rallyJoin', { p: a.s.base, a: [10, 0, 0, 0], confirm: true }, 'NOT_ALLY')
-    await faz(b, 'rallyLeave', {}, (n) => n.jobs.every((j) => j.action !== 'rally' || j.end <= n.t)); await avancar(1); await b.estado(); assert(!b.s.jobs.some((j) => j.kind === 'hold'), 'a tropa volta para casa'); await faz(a, 'rallyCancel', {}, (n) => !n.jobs.some((j) => j.rallyHost))
+    await faz(b, 'rallyLeave', {}, (n) => n.jobs.every((j) => j.action !== 'rally' || j.kind === 'back' || j.end <= n.t)); await avancar(1); await b.estado(); assert(!b.s.jobs.some((j) => j.kind === 'hold'), 'a tropa volta para casa'); await faz(a, 'rallyCancel', {}, (n) => !n.jobs.some((j) => j.rallyHost))
     await avancar(240); await prepara(() => { eu(d).region.shield = 0; eu(d).region.peace = 0; eu(d).army = [100, 0, 0, 0] })
     await reune(); await faz(b, 'rallyJoin', { p: a.s.base, a: [800, 0, 0, 0], confirm: true }, (n) => n.jobs.some((j) => j.action === 'rally'))
     await s.parar(); await ligar(); for (const x of todos) { x.religar(s.porta); await x.estado() }

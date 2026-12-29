@@ -1,6 +1,6 @@
 """Busca do reino, marchas pelo toque, Academia e retrato do governante, sempre pela tela, como o jogador faz.
 Uso: python3 estrategia-ui-test.py [busca|marchas|desvio|academia|retrato|todos]. CAPTURAS=pasta guarda as telas (ESCALA=2 para mostrar a alguém)."""
-import importlib.util,json,os,pathlib,subprocess,sys
+import re,importlib.util,json,os,pathlib,subprocess,sys
 from playwright.sync_api import sync_playwright
 os.environ.setdefault('PYTHONDONTWRITEBYTECODE','1')
 _e=importlib.util.spec_from_file_location('cacadas_ui',pathlib.Path(__file__).with_name('cacadas-ui-test.py'));_m=importlib.util.module_from_spec(_e);_e.loader.exec_module(_m)
@@ -38,7 +38,7 @@ def busca(pl):
     r=j.ev("(()=>{const e=document.querySelector('.bs-trilho').getBoundingClientRect();return [e.left,e.right,e.top+e.height/2]})()");arrasta(j,(r[0],r[2]),(r[0]+(r[1]-r[0])*.25,r[2]));j.dorme(300);f=j.ev('[buscaFiltros().de,buscaFiltros().ate]');ok('arrastar o polegar muda o nível mínimo',8<=f[0]<=13 and f[1]==40,f);j.foto('busca-faixa')
     n0=f[0];tocar(j,'.bs-passo button[aria-label="Nível mínimo: mais um"]');tocar(j,'.bs-passo button[aria-label="Nível mínimo: mais um"]');tocar(j,'.bs-passo button[aria-label="Nível mínimo: menos um"]');j.dorme(300)
     n=j.ev('buscaFiltros().de');ok('nível sobe e desce de um em um',n==n0+1,[n0,n]);j.ev("n=>{buscaFaixa('ate',n,true)}",n);j.dorme(300);ok('os polegares não se cruzam',j.ev("(()=>{buscaFaixa('de',39,true);const f=buscaFiltros();return f.de===f.ate})()"));ok('só vem o nível pedido',j.ev('n=>buscaRes.lista.length>0&&buscaRes.lista.every(x=>x.n===n)',n),j.ev('buscaRes.lista.map(x=>x.n)'))
-    t=j.p.locator('.bs-item').first.inner_text();ok('resultado mostra nível, coordenada, distância e tempo',all(x in t for x in (f'nv. {n}','casas')) and any(u in t for u in (' s',' min')),t);j.foto('busca-nivel')
+    t=j.p.locator('.bs-item').first.inner_text();ok('resultado mostra nível, coordenada, distância e tempo',all(x in t for x in (f'nv. {n}','casas')) and bool(re.search(r'(^|\s)\d+[smh]\b',t)),t);j.foto('busca-nivel')
     alvo=j.ev('buscaRes.lista[0].p');tocar(j,'.bs-item');ok('localizar abre o mapa com o cartão do alvo',j.ate(CARTAO+"&&!panel"));j.dorme(900)
     c=j.ev('p=>{const [x,y]=screen(...project(p));return [x/W,y/H]}',alvo);ok('câmera centraliza o alvo',abs(c[0]-.5)<.06 and abs(c[1]-.5)<.12,c);j.foto('busca-localizada')
     tocar(j,'#cartaoMapa button[aria-label="Próximo alvo"]');j.dorme(800);ok('próximo passa ao segundo da lista',j.ev('buscaFoco.i')==1);tocar(j,'#cartaoMapa button[aria-label="Alvo anterior"]');j.dorme(800);ok('anterior volta ao primeiro',j.ev('buscaFoco.i')==0)

@@ -244,13 +244,21 @@ function colunasVivas(atores){
 // ---------- guardas, rondas, carroças e serviço ----------
 // Rumo de cada posto: olha para onde a passagem que guarda se abre.
 const POSTO_RUMO=[1,3,1,3,1,1,1,1,1,1,3,1,1,3]
+// Chão ainda coberto pela névoa: ninguém monta guarda, conversa ou puxa carroça lá dentro. A coluna em marcha passa, porque precisa sair.
+const naNevoa=(x,y)=>typeof nevoaEm==='function'&&nevoaEm(x,y)>0
+const nevoaMemo={chave:'',v:new Map()}
+function semNevoa(id,pontos){
+  const k=typeof nevoaRegioes==='function'?nevoaRegioes().join():'';if(!k)return true
+  if(nevoaMemo.chave!==k){nevoaMemo.chave=k;nevoaMemo.v.clear()}
+  let v=nevoaMemo.v.get(id);if(v===undefined){v=!pontos.some(([x,y])=>naNevoa(x,y));if([...k.split(',')].every(r=>nevoaAlfa(+r)))nevoaMemo.v.set(id,v)}return v
+}
 function guardasVivos(atores,t){
   const cor=tropaCor(s)
-  CITY_GUARDS.forEach(([u,v,h],n)=>{if(!etapaTem('guardas',n))return;const [x,y]=parcelPoint(u,v,h);if(gentePinta(atores,'gua','parado',((POSTO_RUMO[n]??1)+(!low&&localStorage.fxr!=='1'&&(t+n*7137)%(16700+817*n)<2600?1:0))%8,low?0:t*(.75+.3*fase(n))+fase(n+5)*2500,x,y,u+v,{cor}))vozAlguem('g'+n,'guarda',x,y,{parado:true,grupo:'posto'+(n>>1)})})
+  CITY_GUARDS.forEach(([u,v,h],n)=>{const [x,y]=parcelPoint(u,v,h);if(!etapaTem('guardas',n)||!semNevoa('g'+n,[[x,y]]))return;if(gentePinta(atores,'gua','parado',((POSTO_RUMO[n]??1)+(!low&&localStorage.fxr!=='1'&&(t+n*7137)%(16700+817*n)<2600?1:0))%8,low?0:t*(.75+.3*fase(n))+fase(n+5)*2500,x,y,u+v,{cor}))vozAlguem('g'+n,'guarda',x,y,{parado:true,grupo:'posto'+(n>>1)})})
   // Rondas da muralha desde o começo; duplas na praça e na avenida quando há tropa para isso.
   const duplas=sum(s.army)>=30
   PATROL_ROUTES.forEach((rota,n)=>{
-    if(n>5&&!duplas||!etapaTem('rondas',n))return
+    if(n>5&&!duplas||!etapaTem('rondas',n)||!semNevoa('r'+n,rota))return
     const tr=trilhaDe('ronda'+n,rota),d=tropaDados('gua','andar');if(!d)return
     for(let k=0;k<(n>5&&n<8?2:1);k++){
       const vel=16+4*fase(n),p=rondaPose(tr,(low?0:t/1000)+400*fase(n)-k*.05,vel,3+fase(n+7)*3),x=p.x+(k?7:0),y=p.y+(k?3.5:0)
@@ -295,12 +303,12 @@ function servicoVivo(atores,t){
   }
 }
 // Conversas em cantos da praça e das ruas largas: lugares conferidos contra lotes, fontes e estátuas (patio-test).
-const CONVERSAS=[[-3.75,.55,112,2],[1.55,-1.95,112,3],[-7.55,1.55,112,2],[-2.6,-7.35,112,3],[9.9,1.15,0,2],[17.4,2.9,0,3],[12.95,-1.75,0,2]],CONVERSA_ETAPA=[1,3,5,7]
+const CONVERSAS=[[-3.75,.55,112,2],[1.55,-1.95,112,3],[-7.55,1.55,112,2],[-2.6,-7.35,112,3],[9.9,1.15,0,2],[12.5,1.1,0,3],[9.4,-1.4,0,2]],CONVERSA_ETAPA=[1,3,5,7]
 const CONVERSA_LUGAR=[[0,0],[.42,-.40],[.46,.18]]
 function conversasVivas(atores,t){
   if(z<.42)return
   CONVERSAS.slice(0,CONVERSA_ETAPA[cityStage()]).forEach(([u,v,h,n],g_)=>{for(let k=0;k<n;k++){
-    const [a,b]=CONVERSA_LUGAR[k],[x,y]=parcelPoint(u+a,v+b,h);if(!onCamera(x,y,32))continue
+    const [a,b]=CONVERSA_LUGAR[k],[x,y]=parcelPoint(u+a,v+b,h);if(!onCamera(x,y,32)||!semNevoa('c'+g_+'_'+k,[[x,y]]))continue
     const fala=Math.floor(t/2600+g_*1.7)%n===k,quadro=low?12:fala?13+Math.floor(t/520+k)%3:12,d=u+a+v+b
     const arte=populationArt[(g_*2+k*3)%4];atores.push({s:d,pinta:()=>spriteActor(arte,x,y,32,k>0,k,quadro,d)});motionStats.gente++;vozAlguem('p'+g_+'_'+k,moradorOficio(arte,g_*37+k*11),x,y,{sexo:arte==='pop_camponesa'?'f':'m',parado:true,grupo:'praca'+g_})
   }})

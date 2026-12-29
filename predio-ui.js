@@ -64,7 +64,7 @@ function pdFuncao(i){
     (s.region.breach?cost({cost:repairCost(s)},false)+go('Reparar a muralha',"cmd('repair')"):'')+pdBotao('Ver defesa','defense()','medal_alliance')+trapCard()
   if(t===13)return beaconPanel(l)
   if(t===14)return pdLinha('Territórios',s.estates.lands.length+' / '+territoryLimit(s))+pdLinha('Tratado de paz','30 min por nível')+go('Diplomacia e pedidos','diplomacyUI()')
-  if(t===15)return pdLinha('Tempo de reunião',rallyDelay(s)+' s')+pdLinha('Capacidade do exército',numero(armyCapacity(s))+' tropas')+go('Localizar fortalezas','landUI()')
+  if(t===15)return pdLinha('Tempo de reunião',secs(rallyDelay(s)*1000))+pdLinha('Capacidade do exército',numero(armyCapacity(s))+' tropas')+go('Localizar fortalezas','landUI()')
   if(CIVIC_TYPES.includes(t))return structurePanel(t)
   return ''
 }

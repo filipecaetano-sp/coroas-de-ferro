@@ -108,8 +108,9 @@ function governorArt(x){
   const b=Array.isArray(x)?town(s,x):x,meu=perfilItem('retratos',s.perfil?.retrato||'governador').arte
   if(b===s)return meu
   const i=b?seatOf(b):seats.findIndex(k=>same(k,x))
-  if(i<0||!rivals[i])return meu==='hero_governor'?'elmo_2':'hero_governor'
-  const id='portrait_'+rivals[i].toLowerCase()
+  const rosto=b?.ia?rivals[i%rivals.length]:rivals[i]
+  if(i<0||!rosto)return meu==='hero_governor'?'elmo_2':'hero_governor'
+  const id='portrait_'+rosto.toLowerCase()
   return id===meu?'elmo_2':id
 }
 function worldArt(k,l){

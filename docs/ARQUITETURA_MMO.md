@@ -14,7 +14,7 @@ Caddy (HTTPS) --> servidor/ (um processo por reino, motor core.js) --> PostgreSQ
 - **Repetição segura.** Cada ordem tem um identificador e um recibo; cada gravação tem um lote. Resposta perdida é pedida de novo sem repetir o efeito.
 - **Identidade.** O token é conferido no servidor (assinatura, emissor, público, validade, papel). A cidade vem da conta, nunca do pedido. Sessão encerrada, conta excluída ou banida perde o acesso mesmo com token válido.
 - **O que o jogador recebe.** Só o que ele pode ver, por diferença: o primeiro estado vem inteiro, os seguintes trazem o que mudou. Se faltar uma peça, o aplicativo pede tudo de novo.
-- **Mundo.** Posição 0 é uma cidade neutra protegida, 1 a 12 são rivais do jogo e as contas entram a partir da 13, no lugar livre mais adequado. Quem exclui a conta deixa uma cidade abandonada, sem nome. O teto físico é 600 posições já usadas.
+- **Mundo.** Posição 0 é uma cidade neutra protegida, 1 a 12 são os rivais fundadores, retirados do reino online na 0.79.0 (as vagas servem aos castelos de IA da Central), e as contas entram a partir da 13, no lugar livre mais adequado. Quem exclui a conta deixa uma cidade abandonada, sem nome. O teto físico é 600 posições já usadas.
 - **Banco.** Tudo em `jogo` é fechado ao aplicativo: permissão retirada e RLS que nega por padrão. A única tabela legível é `public.reinos_publicos`, com nome e endereço do reino.
 - **Fora do reino online:** comandos de administração, relógio ajustável, laboratório e Moeda Real paga.
 

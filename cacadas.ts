@@ -387,8 +387,8 @@ function chefesAtualiza(w:any,t:number){
     const f=cacaEspecie(e),vai=chefeInicio(e,ciclo)+f.permanenciaMs
     if(t>=vai)continue
     // O nível acompanha as três cidades mais fortes do reino. Sem ninguém à altura, ele não aparece.
-    const fortes=governors(w).map((b:any)=>b.levels[0]).sort((a:number,b:number)=>b-a).slice(0,3),n=Math.min(f.niveis[1],Math.round(sum(fortes)/fortes.length))
-    if(fortes[0]<f.castelo)continue
+    const fortes=governors(w).filter(noMapa).map((b:any)=>b.levels[0]).sort((a:number,b:number)=>b-a).slice(0,3),n=Math.min(f.niveis[1],Math.round(sum(fortes)/fortes.length))
+    if(!(fortes[0]>=f.castelo))continue
     const nivel=Math.max(f.niveis[0],n),p=chefeLugar(w,e,ciclo);if(!p)continue
     const total=Math.round(cacaHp(cacaTropa(e,nivel))*f.assaltos)
     c.chefes.push({id:e+':'+ciclo,e,n:nivel,p,nasce:t,vai,total,vida:total,dano:{},golpes:{}});w.v++

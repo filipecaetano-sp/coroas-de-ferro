@@ -156,14 +156,14 @@ def etapas(pl):
     ok('ladrilhos das etapas abrem',(r:=j.ev('''async()=>{const ruins=[],nomes=[...textures.keys()].filter(k=>/^cidade_e[0-2]_/.test(k));for(const k of nomes)try{const i=new Image();i.src=textures.get(k).src;await i.decode();if(i.naturalWidth<100)ruins.push(k)}catch(e){ruins.push(k+e.message)}return [nomes.length,ruins]}'''))==[54,[]],r);j.fim()
 
 def gratis(pl):
-    j=Jogo(pl);j.estado(BASE.replace('w.army=','w.levels[2]=8;w.army='));a=j.ev('s.army[0]');j.ev("cmd('train',{i:0,n:40})");ok('treino curto fica grátis com VIP ativo',j.ate("s.jobs.some(x=>x.kind==='train')") and j.ev("vipAtivo(s)&&freeState(s,s.jobs.find(x=>x.kind==='train')).elegivel"));j.ev("cmd('build',{i:1})");j.ate("s.jobs.some(x=>x.kind==='build')")
+    j=Jogo(pl);j.estado(BASE.replace('w.army=','w.levels[2]=8;w.army='));a=j.ev('s.army[0]');j.ev("cmd('train',{i:0,n:20})");ok('treino curto fica grátis com VIP ativo',j.ate("s.jobs.some(x=>x.kind==='train')") and j.ev("vipAtivo(s)&&freeState(s,s.jobs.find(x=>x.kind==='train')).elegivel"));j.ev("cmd('build',{i:1})");j.ate("s.jobs.some(x=>x.kind==='build')")
     j.ev('()=>{const k=cityItems.find(k=>k.i===2);cams[0]=[k.x,k.y,.9]}');ok('medalhão no quartel',j.ate("[...document.querySelectorAll('.obra-btn.gratis-medalha')].some(b=>+b.dataset.obra===s.jobs.find(x=>x.kind==='train').id)"));j.foto('gratis-treino')
     # O medalhão acompanha a construção em arraste e zoom.
     d='()=>{const b=[...document.querySelectorAll(".obra-btn.gratis-medalha")].find(b=>+b.dataset.obra===s.jobs.find(x=>x.kind==="train")?.id).getBoundingClientRect(),k=cityItems.find(k=>k.i===2),z=scaleNow();return [b.x+b.width/2-(W/2+(k.x-cams[0][0])*z),(b.y+b.height/2-(H/2+(k.y-cams[0][1])*z))/z]}'
     p0=j.ev(d);j.ev('()=>{cams[0][0]+=60;cams[0][1]+=40}');j.dorme(150);p1=j.ev(d);j.ev('()=>{cams[0][2]=.7}');j.dorme(150);p2=j.ev(d);ok('medalhão acompanha arraste e zoom',abs(p0[0]-p1[0])<3 and abs(p0[1]-p1[1])<4 and abs(p0[0]-p2[0])<4,[p0,p1,p2])
-    j.ev("()=>{const b=[...document.querySelectorAll('.obra-btn.gratis-medalha')].find(b=>+b.dataset.obra===s.jobs.find(x=>x.kind==='train').id);for(let i=0;i<6;i++)b.click()}");ok('toques repetidos entregam a tropa uma vez e só dessa fila',j.ate("!s.jobs.some(x=>x.kind==='train')") and j.ev('s.army[0]')==a+40 and j.ev("s.jobs.some(x=>x.kind==='build')"))
-    j.dorme(500);ok('sem crédito tardio',j.ev('s.army[0]')==a+40)
-    j.estado("w=>{w.jobs=[];w.vip.ativoAte=w.t-1}");inativo=j.ev('!vipAtivo(s)');j.ev("cmd('train',{i:0,n:40})");j.ate("s.jobs.some(x=>x.kind==='train')")
+    j.ev("()=>{const b=[...document.querySelectorAll('.obra-btn.gratis-medalha')].find(b=>+b.dataset.obra===s.jobs.find(x=>x.kind==='train').id);for(let i=0;i<6;i++)b.click()}");ok('toques repetidos entregam a tropa uma vez e só dessa fila',j.ate("!s.jobs.some(x=>x.kind==='train')") and j.ev('s.army[0]')==a+20 and j.ev("s.jobs.some(x=>x.kind==='build')"))
+    j.dorme(500);ok('sem crédito tardio',j.ev('s.army[0]')==a+20)
+    j.estado("w=>{w.jobs=[];w.vip.ativoAte=w.t-1}");inativo=j.ev('!vipAtivo(s)');j.ev("cmd('train',{i:0,n:20})");j.ate("s.jobs.some(x=>x.kind==='train')")
     if inativo:
         ok('VIP inativo não oferece treino grátis',j.ev("!freeState(s,s.jobs.find(x=>x.kind==='train')).elegivel") and j.ev("document.querySelectorAll('.obra-btn.gratis-medalha').length")==0);j.ev("job(s.jobs.find(x=>x.kind==='train').id)");j.dorme(250);ok('e explica o motivo','VIP' in j.p.locator('aside').inner_text(),j.p.locator('aside').inner_text()[:300]);j.foto('gratis-inativo')
     else:ok('estado de VIP inativo montado',False,j.ev('JSON.stringify(s.vip)'))

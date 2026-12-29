@@ -1,6 +1,6 @@
 // Narrativa "A Coroa de Ferro": abertura, livro do reinado (os seis capítulos do tutorial) e crônicas. Só dados e regras, sem tela.
-// O ensino tem duas partes. Os passos (I a VI) cabem na primeira sessão e só usam o recinto do castelo. As crônicas (VII a XII) seguem o
-// crescimento real: hospital e celeiro, muro, exército, Academia, primeira expansão e cidade inteira, um ensinamento por vez (storyLicao).
+// O ensino guiado é curto e termina no castelo STORY_GUIA_ATE: os passos (I a VI), na primeira sessão, e as crônicas VII e VIII. Dali em
+// diante o jogador evolui como quiser: as crônicas IX a XII são objetivos opcionais com prêmio, na Jornada, e Sir Aldric só dá dicas.
 // Uma única voz conta tudo: Sir Aldric. O avanço vem do estado real da partida; s.story guarda apenas o que o estado
 // não conta (cenas vistas, passos já cumpridos e prêmios recebidos). Rivais não têm s.story e não participam.
 // Os números dos prêmios ficam em RULES.historia. Textos usam o tratamento do jogador: {meu senhor|minha senhora}.
@@ -8,6 +8,7 @@ const storyObra=(i:number,n:number)=>(s:any)=>Math.min(n,s.levels[i])
 const storyCastelo=(n:number,texto='Castelo no nível '+n)=>({texto,alvo:n,lote:0,valor:storyObra(0,n)})
 const storyPremio=(i:number)=>({recursos:RULES.historia.capitulos[i].recursos,acelerador:RULES.historia.capitulos[i].acelerador})
 const STORY_VERSAO=3
+const STORY_GUIA_ATE=4
 const STORY={
   conselheiro:{id:'aldric',nome:'Sir Aldric',cargo:'Conselheiro da Coroa',rostos:['neutra','satisfeita','preocupada','determinada','solene','comemorativa']},
   // Abertura curta, falada sobre a cidade. Dura poucos segundos e pode ser pulada no primeiro toque.
@@ -42,8 +43,7 @@ const STORY={
   passos:[
     {id:'identidade',cap:'identidade',tipo:'registro',req:[],evento:'perfil',objetivo:'Apresente-se ao reino',rosto:'solene',texto:'Diga-me o seu nome, para que eu o anuncie nas muralhas.'},
     {id:'castelo',cap:'trono',tipo:'ver',req:['identidade'],evento:'visto',alvo:'lote:0',objetivo:'Toque no castelo',rosto:'neutra',texto:'Este castelo é o que nos restou, {meu senhor|minha senhora}. É por ele que vamos recomeçar. Toque nele.'},
-    {id:'recinto',cap:'trono',tipo:'ver',req:['castelo'],evento:'visto',alvo:'regiao:2',objetivo:'Conheça o recinto',rosto:'preocupada',texto:'A névoa cobre o resto da cidade. Aqui dentro cabe o que precisamos agora; ela recua quando o castelo chegar ao nível '+RULES.territorio.regioes[1].castelo+'.'},
-    {id:'serraria',cap:'reconstrucao',tipo:'construir',lote:1,req:['recinto'],evento:'obra',objetivo:'Construa a serraria',rosto:'determinada',
+    {id:'serraria',cap:'reconstrucao',tipo:'construir',lote:1,req:['castelo'],evento:'obra',objetivo:'Construa a serraria',rosto:'determinada',
       texto:'Sem madeira não há telhado, ponte nem lança. Comece pela serraria.'},
     {id:'madeira',cap:'reconstrucao',tipo:'coletar',lote:1,recurso:0,req:['serraria'],evento:'coleta',objetivo:'Recolha a madeira',rosto:'satisfeita',
       texto:'As primeiras toras estão cortadas. Recolha-as antes que a chuva as apodreça.'},
@@ -99,6 +99,7 @@ const STORY={
   } as Record<string,any>,
   // Tutoriais contextuais: um por vez, só quando a mecânica já existe para o jogador. ajuda = tema da Central de ajuda.
   dicas:[
+    {id:'dica_livre',rosto:'comemorativa',texto:'O básico está ensinado, {meu senhor|minha senhora}. Daqui em diante o caminho é seu; se quiser um conselho, é só tocar em mim.',alvo:'cronica',acao:'Ver objetivos',ajuda:'missoes'},
     {id:'dica_expansao',rosto:'solene',texto:'A névoa dos terraços está mais rala. No castelo '+RULES.territorio.regioes[1].castelo+' ela recua, e teremos lugar para mais fazendas, tendas e leitos.',alvo:'lote:0',acao:'Ver castelo',ajuda:'territorio'},
     {id:'dica_recinto',rosto:'neutra',texto:'O recinto está cheio, e isso é bom sinal. Até a névoa recuar, crescemos para cima: melhore o que já está de pé.',alvo:'lote:0',acao:'Ver castelo',ajuda:'territorio'},
     {id:'dica_identidade',rosto:'solene',texto:'O reino cresce e ainda não sei como anunciar o seu nome. Quer escolher nome, rosto e brasão?',alvo:'perfil',acao:'Escolher',ajuda:'identidade'},
@@ -185,7 +186,6 @@ const storyJogou=(s:any)=>s.reward>0||s.trained>0||s.id>0||s.jobs.length>0||s.le
 const STORY_FEITO:Record<string,(s:any)=>any>={
   identidade:s=>s.perfil?.registrado,
   castelo:s=>s.levels[1]>0||s.jobs.length>0,
-  recinto:s=>s.levels[1]>0||s.jobs.length>0,
   serraria:s=>s.levels[1]>0,
   madeira:s=>s.taken||s.levels[0]>=2,
   fazenda:s=>s.levels[5]>0,
@@ -200,6 +200,7 @@ const STORY_FEITO:Record<string,(s:any)=>any>={
 }
 const storyPrecisaAcelerar=(s:any)=>s.jobs.find((j:any)=>['build','tech','train'].includes(j.kind)&&j.end-s.t>vipGratis(s)*1000&&j.end-s.t>600000)
 const STORY_DICA:Record<string,(s:any)=>any>={
+  dica_livre:s=>s.story?.tutorial==='concluido'&&s.levels[0]>=STORY_GUIA_ATE&&s.levels[0]<=STORY_GUIA_ATE+1,
   dica_expansao:s=>s.levels[0]===RULES.territorio.regioes[1].castelo-1,
   dica_recinto:s=>s.levels[0]>=4&&s.levels[0]<RULES.territorio.regioes[1].castelo&&!!s.layout&&!lotesLivres(s,'produtivo'),
   dica_identidade:s=>s.perfil&&!s.perfil.registrado&&s.perfil.convite,
@@ -265,6 +266,8 @@ function storySync(s:any){
   perfilMarcos(s)
   if(!s.story)return
   for(const p of storyPassos)if(storyDone(s,s.story.feitos,p.id))storyMark(s,p.id)
+  // O passo do recinto saiu do roteiro na 0.79. Marcado junto com o castelo, o aplicativo anterior também segue adiante.
+  if(s.story.feitos.includes('castelo'))storyMark(s,'recinto')
   // Retomou depois de pular (pacote já enviado): ao terminar os passos, o tutorial se encerra sozinho.
   const x=s.story
   if(x.tutorial==='ativo'&&x.premio&&storyPassos.every(p=>x.feitos.includes(p.id)))x.tutorial='concluido'
@@ -316,7 +319,8 @@ function storyPassoEstado(s:any,p:any):any{
   }
   if(p.tipo==='recompensa')return storyMissoes(s)?{estado:'pronto',alvo:'missao',atual:s.reward,total:p.minimo}:{estado:'espera',chave:'livre',alvo:'missao',bloqueio:'nenhuma recompensa pronta'}
   const treino=s.jobs.find((j:any)=>j.kind==='train'&&j.i===0)
-  const treinar=(n:number,chave?:string)=>treino?{estado:'andamento',chave:'treino',alvo:'fila:'+treino.id,fim:treino.end}:storyApoio(s,train(s,0,n).cost)||{estado:chave?'falta':'pronto',alvo:'treinar',...(chave?{chave}:{})}
+  const cabe=armySpace(s)
+  const treinar=(n:number,chave?:string)=>!s.levels[2]?storyObraRumo(s,2,1):!treino&&cabe<n?storyObraRumo(s,16,s.levels[16]+1):treino?{estado:'andamento',chave:'treino',alvo:'fila:'+treino.id,fim:treino.end}:storyApoio(s,train(s,0,n).cost)||{estado:chave?'falta':'pronto',alvo:'treinar',...(chave?{chave}:{})}
   if(p.tipo==='treinar')return treinar(Math.max(1,p.minimo-s.trained))
   // marcha
   const posto=primeiroPosto(s),alvo=p.acao==='attack'?posto:storyColeta(s),colunas=storyMarchas(s),minha=colunas.find((j:any)=>j.kind!=='back'&&(p.acao!=='attack'||same(j.p,posto)))||colunas[0]
@@ -385,8 +389,15 @@ function storyObraRumo(s:any,i:number,n:number):any{
   if(!s.levels[x.i]&&s.layout&&x.i!==12&&e.estado==='pronto'&&suggestParcel(s,x.i)===null)return {estado:'falta',chave:'livre',alvo:'lote:0',bloqueio:'sem lote para '+names[x.i]}
   return x.i===i&&(i||n===s.levels[0]+1)?e:e.chave?e:{...e,chave:'antes',obra}
 }
+// Orientação na tela: só até o castelo STORY_GUIA_ATE. Capítulo que já ficou completo ainda mostra onde receber o prêmio.
 function storyLicao(s:any){
-  const x=s.story;if(!x||x.tutorial!=='concluido'||x.semGuia)return null
+  if(s.story?.semGuia)return null
+  const q=storyObjetivo(s);if(!q||s.levels[0]<STORY_GUIA_ATE)return q
+  return q.alvo==='cronica'&&STORY.capitulos.find(c=>c.id===q.capitulo.id)!.castelo<STORY_GUIA_ATE?q:null
+}
+// O próximo objetivo das crônicas e o caminho até ele, em qualquer nível: a Jornada e a central de Sir Aldric o oferecem a quem procurar.
+function storyObjetivo(s:any){
+  const x=s.story;if(!x||x.tutorial!=='concluido')return null
   const n=STORY.capitulos.findIndex(c=>!x.capitulos.includes(c.id));if(n<0||s.levels[0]<STORY.capitulos[n].castelo)return null
   const c:any=STORY.capitulos[n],k=c.objetivos.findIndex((o:any)=>o.valor(s)<o.alvo),o=c.objetivos[k]
   const e=o?storyLicaoEstado(s,o):{estado:'pronto',alvo:'cronica'},apoio=e.chave?STORY.apoio[e.chave]:null
@@ -443,7 +454,7 @@ function storyOrder(s:any,{op,id,ids,n}:any){
   check(x,'REQUIREMENT')
   if(op==='prologo')x.prologo=true
   else if(op==='visto'){
-    check(STORY.passos.some(p=>p.id===id&&p.tipo==='ver')||STORY.dicas.some(d=>d.id===id),'INVALID')
+    check(id==='recinto'||STORY.passos.some(p=>p.id===id&&p.tipo==='ver')||STORY.dicas.some(d=>d.id===id),'INVALID')
     storyMark(s,id)
   }
   else if(op==='conselho')conselhoMarcar(s,id)

@@ -60,4 +60,4 @@ function rankValue(w,b,id:string){
 }
 // Empates mantêm a ordem de fundação das cidades.
 // Quem escondeu os próprios números não aparece nas listas que os mostrariam.
-const rankTable=(w,id:string)=>governors(w).map((b,i)=>({i,b})).filter(x=>!x.b.reservado||!RANKING_RESERVADO.includes(id)).map(x=>({...x,value:rankValue(w,x.b,id)})).sort((a,b)=>b.value-a.value||a.i-b.i)
+const rankTable=(w,id:string)=>governors(w).map((b,i)=>({i,b})).filter(x=>noMapa(x.b)&&(!x.b.reservado||!RANKING_RESERVADO.includes(id))).map(x=>({...x,value:rankValue(w,x.b,id)})).sort((a,b)=>b.value-a.value||a.i-b.i)

@@ -18,7 +18,7 @@ if (HOOK) {
 const BASE = ['invariants', 'lotes', 'economy', 'war', 'gameplay']
 const EXTRAS = {
   vigor: ['cacadas'], cacadas: ['conselheiro', 'time', 'inventory', 'busca'], relevo: ['cacadas'],
-  rules: ['territorio', 'balance', 'progression', 'requisitos', 'coleta', 'cacadas', 'vip', 'acampamentos'], catalog: ['units', 'unlock', 'vip', 'acampamentos'], economy: ['bonus', 'balance', 'requisitos'], lotes: ['unlock', 'territorio'],
+  rules: ['tutorial', 'castelos-ia', 'territorio', 'balance', 'progression', 'requisitos', 'coleta', 'cacadas', 'vip', 'acampamentos'], catalog: ['units', 'unlock', 'vip', 'acampamentos'], economy: ['bonus', 'balance', 'requisitos'], lotes: ['unlock', 'territorio'],
   war: ['acampamentos', 'military', 'march-stock', 'marchas-concorrencia', 'protection', 'spy', 'marcha'], alliances: ['alliance', 'ally', 'pact'],
   capital: ['capital-dominio', 'imperial'], inventory: ['vip', 'items', 'item-revision'], strategy: ['study', 'tree', 'academia'], academia: ['study', 'tree', 'bonus', 'balance'], modifiers: ['academia', 'bonus'],
   marcha: ['marchas-concorrencia', 'march-stock', 'spy', 'coleta'], busca: ['cacadas'], provincias: ['busca', 'cacadas'],
@@ -26,7 +26,7 @@ const EXTRAS = {
   admin: ['admin-time'], agenda: ['correcoes66', 'economy', 'recovery'], structures: ['agenda', 'estruturas', 'building', 'demolition', 'torres', 'traps'], equipment: ['equipamento', 'maestria', 'correcoes66'],
   mapa: ['map'], relocation: ['teleporte'], domain: ['agenda', 'correcoes66', 'fluxo', 'time', 'fuzz'], recovery: ['recovery-fuzz'],
   'loja-catalogo': ['loja', 'inventory', 'perfil'], loja: ['inventory', 'perfil', 'recovery', 'recovery-fuzz', 'fuzz'],
-  commands: ['audit', 'fuzz', 'assist'], perfil: ['story'], jornada: ['story', 'perfil'], story: ['perfil', 'conselheiro', 'territorio'], coleta: ['march-stock', 'marchas-concorrencia', 'spy'], conselheiro: ['story'], gateway: ['recovery', 'recovery-fuzz'], frontier: ['realm'],
+  commands: ['audit', 'fuzz', 'assist'], perfil: ['story'], jornada: ['story', 'perfil'], story: ['tutorial', 'perfil', 'conselheiro', 'territorio'], ingresso: ['castelos-ia', 'tutorial'], 'castelos-ia': ['invariants', 'war', 'coleta'], coleta: ['march-stock', 'marchas-concorrencia', 'spy'], conselheiro: ['story'], gateway: ['recovery', 'recovery-fuzz'], frontier: ['realm'],
 }
 const SALVAMENTO = ['vigor', 'cacadas', 'agenda', 'catalog', 'economy', 'lotes', 'domain', 'recovery', 'gateway', 'structures', 'inventory', 'entities', 'story', 'perfil', 'war', 'academia', 'marcha', 'coleta', 'loja', 'loja-catalogo']
 

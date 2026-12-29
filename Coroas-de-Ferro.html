@@ -778,7 +778,7 @@ body.cinema header,body.cinema footer,body.cinema #tasks,body.cinema #region,bod
 
 /* retrato com moldura e cartão de identidade */
 .retrato{position:relative;display:inline-block;flex:none;width:112px;aspect-ratio:1/1}
-.retrato-rosto{position:absolute;left:12%;top:12%;width:76%;height:76%;object-fit:cover;object-position:50% 12%;background:radial-gradient(ellipse at 50% 30%,#6a6248,#15110b 88%)}
+.retrato-rosto{position:absolute;left:11%;top:11%;width:78%;height:78%;object-fit:cover;object-position:50% 12%;background:radial-gradient(ellipse at 50% 30%,#6a6248,#15110b 88%)}
 .retrato-moldura{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #000a)}
 .pf-cartao{position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;min-height:146px;margin:0 0 10px;padding:12px 10px;overflow:hidden;border:1px solid #c9a45e;border-radius:9px;background:linear-gradient(105deg,color-mix(in srgb,var(--c1) 58%,#120d08),#1c150ef2 62%);box-shadow:var(--filete)}
 .pf-pano{position:absolute;z-index:-1;right:52px;top:-12px;height:150%;opacity:.16}
@@ -1882,6 +1882,7 @@ body.na-central>canvas,body.na-central>:is(header,footer,#settlement,#tasks,#reg
 #central .ce-nav [aria-selected=true]{background:#4a3820;color:var(--c-claro)}.ce-nav [aria-selected=true] .ce-i{opacity:1}.ce-nav em{top:0;left:calc(50% + 7px)}
 .ce-h{display:flex;align-items:center;gap:8px;margin:18px 0 8px!important;font:700 16.5px/1.2 var(--serifa)!important;color:#f3d49a!important}.ce-h:after{content:"";flex:1;height:1px;background:var(--c-linha)}.ce-h .ce-selo{order:0}
 .ce-cartoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#central section[data-b=ia]>.ce-linha{margin-top:10px}
 #central .ce-cartao{position:relative;display:flex;align-items:center;gap:9px;min-height:88px;padding:9px 8px 9px 11px;border:1px solid var(--c-linha);border-radius:10px;background:linear-gradient(150deg,#2b2114,var(--c-placa));overflow:hidden}
 .ce-cartao:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--t)}.ce-cartao .ce-i{width:42px;height:42px}.ce-cartao span{min-width:0}
 .ce-cartao small{display:block}.ce-cartao b{display:block;font:700 23px/1.15 var(--serifa);color:var(--c-claro);font-variant-numeric:tabular-nums}.ce-cartao em{display:block;font:600 12px/1.25 var(--texto);color:var(--t)}
@@ -1906,6 +1907,11 @@ body.na-central>canvas,body.na-central>:is(header,footer,#settlement,#tasks,#reg
 #central .ce-linha{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;margin:0 0 7px;padding:8px 9px;border:1px solid var(--c-linha);border-radius:10px;background:var(--c-placa);content-visibility:auto;contain-intrinsic-size:auto 66px}
 .ce-linha>span:not(.ce-selo){flex:1;min-width:0}.ce-linha b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:600 15px/1.28 var(--texto);color:#fff4da}.ce-linha small{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 3px;margin-top:2px}.ce-linha small .ce-tr{width:14px;height:14px;margin-left:5px}.ce-linha u{text-decoration:none;font-weight:700}
 #central .ce-linha.p-1{border-left:4px solid var(--bom)}#central .ce-linha.p-2{border-left:4px solid var(--ouro2)}#central .ce-linha.p-3{border-left:4px solid var(--ruim)}.p-3 u{color:var(--ruim)}.p-2 u{color:var(--ouro2)}
+/* Lista com marcação (castelos de IA) e rodapé com várias ações */
+#central .ce-marcavel{position:relative;padding-left:44px}#central .ce-marcavel::before{content:'';position:absolute;left:12px;top:50%;width:20px;height:20px;margin-top:-11px;border:2px solid #a88d52;border-radius:5px;background:#1a140c}
+#central .ce-marcavel[aria-checked=true]{border-color:#e6b65a;background:#40311b}#central .ce-marcavel[aria-checked=true]::before{border-color:#ffe09a;background:linear-gradient(#e6b65a,#a87429)}#central .ce-marcavel[aria-checked=true]::after{content:'';position:absolute;left:19px;top:50%;width:6px;height:11px;margin-top:-9px;border:solid #241500;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.ce-ia-filtro{margin:2px 0 9px}.ce-ia-filtro .ce-fichas{margin:7px 0}#central .ce-marcavel>.ce-nivel+span{text-align:left}#ceIaAte .ce-campo{margin-top:0}
+.ce-conta{display:block;margin:7px 0 0;font:600 14px/1.2 var(--texto);color:var(--c-claro)}#cePe .ce-acoes{margin:6px 0 9px}#cePe .ce-acoes .ce-b{flex:1 1 66px;width:auto;margin:0;padding:8px 2px;font-size:14px;overflow-wrap:normal}@media(max-width:350px){#cePe .ce-acoes{gap:5px}#cePe .ce-acoes .ce-b{font-size:13px}}
 .ce-linha>.ce-tr{width:18px;height:18px;color:var(--c-fraco)}
 .ce-nivel{flex:none;display:grid;place-items:center;width:40px;height:40px;border:2px solid #8d6f3e;border-radius:50%;background:#2b2114;color:var(--c-claro);font:700 16px/1 var(--serifa);font-style:normal}.ce-nivel.vivo{border-color:var(--bom)}
 #central .ce-b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:8px 0;padding:8px 14px;border:1px solid #8d6f3e;border-radius:9px;background:#2b2114;color:#f6e6c0;font:700 15.5px/1.2 var(--texto);text-align:center}
@@ -1943,7 +1949,7 @@ body.na-central>canvas,body.na-central>:is(header,footer,#settlement,#tasks,#reg
 <div id="loading"><div class="ld-arte"></div><div class="ld-marca"><div class="brasao" aria-hidden="true"></div><strong>Coroas de Ferro</strong><em>A coroa fragmentada</em></div><div class="ld-pe"><div class="ld-barra"><i></i></div><div class="ld-linha"><small class="ld-msg">Preparando o reino…</small><b class="ld-pct">0%</b></div><p class="ld-dica"></p><div class="ld-acoes"></div></div></div>
 <canvas id="world-layer" aria-hidden="true"></canvas><canvas id="city-layer" aria-hidden="true"></canvas><div id="luz-mundo" aria-hidden="true"></div><canvas id="scene"></canvas><canvas id="map-labels" aria-hidden="true"></canvas><header aria-label="Recursos"></header><div id="settlement"></div><div id="tasks"></div><div id="region"></div><footer aria-label="Navegação"></footer><div id="placementBar" hidden></div><div id="shade" hidden><aside role="dialog" aria-modal="true" aria-labelledby="menuTitle" tabindex="-1"></aside></div><div id="notice" role="status" aria-live="polite"></div><input hidden type="file" id="file" accept=".json">
 <script>
-/*PACOTE:6:783c942963a30dd8360da9263f5b95c2c81ea71e9c2c50d2871207ec694922d9*/const sources={};</script>
+/*PACOTE:6:90013f837ddbf1af89f4905aab34d9d145a563879101a682ccd816c59ad4ef75*/const sources={};</script>
 <script src="pacote/arte-01.js"></script>
 <script src="pacote/arte-02.js"></script>
 <script src="pacote/arte-03.js"></script>
@@ -1959,7 +1965,7 @@ document.currentScript.remove();
 </script>
 <script>
 "use strict";
-const RULES_VERSION = '2027-01-05.2';
+const RULES_VERSION = '2027-01-06.1';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -2234,6 +2240,7 @@ const RULES = deepFreeze({
             campo: .5
         },
         vagas: 600,
+        castelosIa: 60,
         ingresso: {
             folga: 6,
             posto: 9,
@@ -3142,7 +3149,7 @@ const RULES = deepFreeze({
                     500,
                     0
                 ],
-                acelerador: 4
+                acelerador: 3
             },
             {
                 recursos: [
@@ -3151,7 +3158,7 @@ const RULES = deepFreeze({
                     1000,
                     250
                 ],
-                acelerador: 6
+                acelerador: 4
             },
             {
                 recursos: [
@@ -3160,7 +3167,7 @@ const RULES = deepFreeze({
                     2000,
                     500
                 ],
-                acelerador: 8
+                acelerador: 6
             },
             {
                 recursos: [
@@ -3169,7 +3176,7 @@ const RULES = deepFreeze({
                     4000,
                     1000
                 ],
-                acelerador: 12
+                acelerador: 9
             },
             {
                 recursos: [
@@ -3178,8 +3185,18 @@ const RULES = deepFreeze({
                     6000,
                     2000
                 ],
-                acelerador: 20
+                acelerador: 15
             }
+        ]
+    },
+    senhor: {
+        aceleracaoInicial: [
+            .5,
+            1,
+            1.5,
+            2,
+            3,
+            4
         ]
     },
     obras: {
@@ -3188,7 +3205,7 @@ const RULES = deepFreeze({
         agendaVip: 1
     },
     gratis: {
-        segundosBase: 120,
+        segundosBase: 60,
         filas: {
             build: {
                 vip: 'nivel',
@@ -3424,7 +3441,7 @@ const RULES = deepFreeze({
             {
                 n: 1,
                 pontos: 0,
-                gratisSeg: 120,
+                gratisSeg: 60,
                 producao: .02,
                 diario: {
                     speed300: 1
@@ -3433,7 +3450,7 @@ const RULES = deepFreeze({
             {
                 n: 2,
                 pontos: 400,
-                gratisSeg: 180,
+                gratisSeg: 120,
                 producao: .03,
                 diario: {
                     speed300: 1,
@@ -3443,7 +3460,7 @@ const RULES = deepFreeze({
             {
                 n: 3,
                 pontos: 1000,
-                gratisSeg: 240,
+                gratisSeg: 180,
                 producao: .04,
                 diario: {
                     speed300: 1,
@@ -3454,7 +3471,7 @@ const RULES = deepFreeze({
             {
                 n: 4,
                 pontos: 1900,
-                gratisSeg: 300,
+                gratisSeg: 240,
                 producao: .05,
                 diario: {
                     speed300: 2,
@@ -3465,7 +3482,7 @@ const RULES = deepFreeze({
             {
                 n: 5,
                 pontos: 3300,
-                gratisSeg: 420,
+                gratisSeg: 300,
                 producao: .06,
                 diario: {
                     speed300: 2,
@@ -3476,7 +3493,7 @@ const RULES = deepFreeze({
             {
                 n: 6,
                 pontos: 5400,
-                gratisSeg: 540,
+                gratisSeg: 360,
                 producao: .07,
                 diario: {
                     speed300: 2,
@@ -3488,7 +3505,7 @@ const RULES = deepFreeze({
             {
                 n: 7,
                 pontos: 8500,
-                gratisSeg: 660,
+                gratisSeg: 480,
                 producao: .08,
                 diario: {
                     speed300: 3,
@@ -3500,7 +3517,7 @@ const RULES = deepFreeze({
             {
                 n: 8,
                 pontos: 13200,
-                gratisSeg: 840,
+                gratisSeg: 600,
                 producao: .09,
                 diario: {
                     speed300: 3,
@@ -3513,7 +3530,7 @@ const RULES = deepFreeze({
             {
                 n: 9,
                 pontos: 20200,
-                gratisSeg: 1020,
+                gratisSeg: 720,
                 producao: .1,
                 diario: {
                     speed3600: 1,
@@ -3526,7 +3543,7 @@ const RULES = deepFreeze({
             {
                 n: 10,
                 pontos: 30800,
-                gratisSeg: 1200,
+                gratisSeg: 840,
                 producao: .12,
                 diario: {
                     speed3600: 1,
@@ -3603,10 +3620,10 @@ const RULES = deepFreeze({
         food500: 4,
         stone250: 2,
         iron125: 2,
-        speed30: 5,
-        speed300: 4,
+        speed30: 4,
+        speed300: 3,
         build900: 2,
-        speed3600: 1,
+        train900: 1,
         shield24: 1,
         recruit0: 2,
         xp20: 2,
@@ -11526,7 +11543,7 @@ function stationed(w, s) {
             })));
 }
 function cityArrival(w, s, j) {
-    let b = town(w, j.p), ms = travelDuration(j);
+    let b = town(w, j.p), ms = voltaDe(j);
     j.original = j.a.slice();
     j.loot = zero();
     j.wounds = zero();
@@ -11809,7 +11826,7 @@ function botWar(w, b, i) {
     if (phase > 0 && slotDue(phase, 4, i % 4) && b.region.clan >= 0 && b.strategy.donations < 6 && b.strategy.merit < maxMerit && donationCost(b).every((v, k)=>b.r[k] >= v * 3) && allyPoints(w, b.region.clan, i % 3) < 20 && b.region.gift <= w.t) act(b, 'give', {
         i: i % 3
     }, w);
-    if (i % 4 < 2 || phase < 2 || b.army[0] < 25 || !b.levels[3] || recovering(b)) return false;
+    if (papelDe(b, i) < 2 || phase < 2 || b.army[0] < 25 || !b.levels[3] || recovering(b)) return false;
     const spy = b.spy && !b.spy.done && w.t - b.spy.t < SPY_FRESH_MS + (turnSpan - 1) * RULES.mundo.turnoMs ? b.spy : null;
     if (!spy && !slotDue(phase, 8, (8 - i % 8) % 8)) return false;
     let cities = [
@@ -12242,7 +12259,7 @@ function botAlliance(w, b, i) {
         const paz = [
             'Mercador',
             'Guardião'
-        ].includes(personalityAt(i).nome);
+        ].includes(personalityAt(papelDe(b, i)).nome);
         for (const id of (a.pactOffers || []).slice())if (paz && w.alliances.list[id]) try {
             allianceOrder(w, b, 'allyDiplomacy', {
                 n: id,
@@ -12253,7 +12270,7 @@ function botAlliance(w, b, i) {
         return;
     }
     for (const x of Object.values(w.alliances.list))if (x.invites.includes(k)) {
-        const aceita = b.region.clan < 0 || personalityAt(i).nome === 'Mercador' || personalityAt(i).nome === 'Guardião';
+        const aceita = b.region.clan < 0 || personalityAt(papelDe(b, i)).nome === 'Mercador' || personalityAt(papelDe(b, i)).nome === 'Guardião';
         if (!aceita || !moveBlock(w, b)) try {
             allianceOrder(w, b, 'allyAnswer', {
                 n: x.id,
@@ -13749,11 +13766,12 @@ function applyItem(s, id, n = 1, i, w = s, p, perdaConfirmada) {
 function missionItemsAhead(s, n) {
     const r = {};
     for(let k = 0; k < n; k++){
-        const id = missionItems[(s.reward + k) % missionItems.length];
+        const id = missionItem(s.reward + k);
         r[id] = (r[id] || 0) + 1;
     }
     return r;
 }
+const missionItem = (n)=>n < missionItems.length && missionItems[n] === 'speed3600' ? 'train900' : missionItems[n % missionItems.length];
 const missionItems = [
     'wood100',
     'food100',
@@ -13771,7 +13789,7 @@ const missionItems = [
     'speed3600'
 ];
 function rewardItem(s) {
-    const id = missionItems[(s.reward - 1) % missionItems.length];
+    const id = missionItem(s.reward - 1);
     if (itemCount(s, id) < itemLimit) modifyItem(s, id, 1);
 }
 const dailyItems = [
@@ -14646,7 +14664,7 @@ const TARGET_TYPES = [
 ];
 function findTargets(s, type, level = 0, limit = 6) {
     const [x, y] = s.base, out = [];
-    if (type === 6) return s.bots.filter((b)=>!level || b.levels[0] === level).map((b)=>({
+    if (type === 6) return s.bots.filter((b)=>noMapa(b) && (!level || b.levels[0] === level)).map((b)=>({
             p: b.base.slice(),
             level: b.levels[0],
             d: distance(b.base, s.base)
@@ -15220,7 +15238,10 @@ const PERSONALITIES = [
     }
 ];
 const personalityAt = (i)=>PERSONALITIES[(i % 4 + 4) % 4];
-const lugarDe = (w, b)=>Number.isInteger(b.seat) ? b.seat : w.bots.indexOf(b);
+const lugarDe = (w, b)=>{
+    const i = Number.isInteger(b.seat) ? b.seat : w.bots.indexOf(b);
+    return b.ia ? i - i % 4 + b.ia.perfil : i;
+};
 function personalityOf(w, b) {
     const i = lugarDe(w, b);
     return i < 0 || b.human || b === w ? null : personalityAt(i);
@@ -15307,7 +15328,7 @@ function botTarget(w, b, i, cities) {
     const inimigo = cities.find((d)=>b.wars?.includes(d.region.clan));
     if (inimigo) return inimigo;
     const perto = cities.slice().sort((a, c)=>distance(a.base, b.base) - distance(c.base, b.base));
-    const nome = personalityAt(i).nome;
+    const nome = personalityAt(papelDe(b, i)).nome;
     if (cities.includes(w) && standingOf(b, w.t) <= -30) return w;
     if (nome === 'Conquistador' && cities.includes(w)) return w;
     if (nome === 'Saqueador') {
@@ -15420,7 +15441,7 @@ const RESEARCH_PLAN = {
     ]
 };
 function nextResearch(b, i) {
-    for (let k of RESEARCH_PLAN[personalityAt(i).nome]){
+    for (let k of RESEARCH_PLAN[personalityAt(papelDe(b, i)).nome]){
         for(let n = 0; n < 8; n++){
             const need = researchMissing(b, k)[0];
             if (!need) break;
@@ -15478,7 +15499,7 @@ function raidAssessment(w, b, i, spy) {
     const a = botMarchArmy(b, RAID_SHARE), intel = spy.intel || {};
     const r = fight(a, spy.guard, attackSkill(b), Math.ceil((spy.fort || 0) / 40), intel.defense || 0, activeFormation(a, 1), intel.formation || 0, combatKit(b), intel.tiers || BASE_TIERS, intel.traps || 0, intel.armadilha || 1);
     const perdas = sum(a) ? 1 - sum(r.left) / sum(a) : 1, saque = sum(intel.loot || []);
-    const ousado = personalityAt(i).nome === 'Conquistador';
+    const ousado = personalityAt(papelDe(b, i)).nome === 'Conquistador';
     return {
         win: r.win,
         perdas,
@@ -15520,7 +15541,7 @@ function requestReinforcement(w, alvo, ataque) {
 }
 const OFFER_MS = 3600000;
 function proposePact(w, b, i) {
-    if (w.human || i % 4 > 1 || !b.levels[14] || allied(w, b) || standingOf(b, w.t) < 0 || distance(w.base, b.base) >= 24) return false;
+    if (w.human || w.fora || papelDe(b, i) > 1 || !b.levels[14] || allied(w, b) || standingOf(b, w.t) < 0 || distance(w.base, b.base) >= 24) return false;
     if (!slotDue(Math.floor((w.t - w.start) / 900000), 8, (i + 1) % 8)) return false;
     if (w.estates.treaty?.until > w.t || b.estates.treaty?.until > w.t) return false;
     const vivos = (w.offers || []).filter((o)=>o.until > w.t);
@@ -15591,11 +15612,11 @@ const ARMY_SHARE = {
     Conquistador: .45,
     Saqueador: .35
 };
-const armyFloor = (b, i)=>Math.max(i % 4 === 1 ? 120 : 60, b.levels[0] * 25);
+const armyFloor = (b, i)=>Math.max(papelDe(b, i) === 1 ? 120 : 60, b.levels[0] * 25);
 function armyGoal(b, i) {
     const ritmo = Math.min(1, Math.max(0, (b.levels[0] - 8) / 6));
     const sustento = Math.floor(rate(b, 1) * .7 / BALANCE.upkeep[0]);
-    const desejado = Math.floor(armyCapacity(b) * ARMY_SHARE[personalityAt(i).nome] * ritmo);
+    const desejado = Math.floor(armyCapacity(b) * ARMY_SHARE[personalityAt(papelDe(b, i)).nome] * ritmo);
     return Math.min(armyCapacity(b), Math.max(armyFloor(b, i), Math.min(desejado, sustento)));
 }
 const PAYBACK_HOURS = 240;
@@ -16981,7 +17002,7 @@ function rankValue(w, b, id) {
 const rankTable = (w, id)=>governors(w).map((b, i)=>({
             i,
             b
-        })).filter((x)=>!x.b.reservado || !RANKING_RESERVADO.includes(id)).map((x)=>({
+        })).filter((x)=>noMapa(x.b) && (!x.b.reservado || !RANKING_RESERVADO.includes(id))).map((x)=>({
             ...x,
             value: rankValue(w, x.b, id)
         })).sort((a, b)=>b.value - a.value || a.i - b.i);
@@ -17030,6 +17051,7 @@ function territoryBonus(w, s, p) {
     return governors(w).some((g)=>(g === s || allied(s, g)) && perto(g)) ? 1 + RULES.mapa.bonusColeta : 1;
 }
 const voltaDe = (j)=>j.voltaMs ?? travelDuration(j);
+const marchaVolta = (s, j)=>j.kind === 'back' ? Math.max(0, j.end - s.t) : j.kind === 'hold' ? j.duration : voltaDe(j);
 const entre = (a, b, f)=>[
         a[0] + (b[0] - a[0]) * f,
         a[1] + (b[1] - a[1]) * f
@@ -17477,7 +17499,7 @@ function ataquesAosPontos(w, s = w) {
 }
 function botPonto(w, b, i) {
     const fase = Math.floor((w.t - w.start) / RULES.mundo.turnoMs), ia = COLETA.ia;
-    if (i % 4 < 2 || fase < 4 || !slotDue(fase, 8, (4 + i) % 8) || b.levels[0] < PVP.casteloMinimo || !b.levels[3] || recovering(b) || b.jobs.some((j)=>j.p)) return false;
+    if (papelDe(b, i) < 2 || fase < 4 || !slotDue(fase, 8, (4 + i) % 8) || b.levels[0] < PVP.casteloMinimo || !b.levels[3] || recovering(b) || b.jobs.some((j)=>j.p)) return false;
     const alvos = [];
     for (const d of governors(w))if (d !== b) {
         for (const j of d.jobs)if (j.kind === 'hold' && j.action === 'gather' && distance(j.p, b.base) <= ia.alcance && !disputaBloqueio(w, b, d) && raidableBy(w, b, d) && !spurned(b, d, w.t)) alvos.push({
@@ -18323,8 +18345,8 @@ function chefesAtualiza(w, t) {
         c.marca[e] = ciclo;
         const f = cacaEspecie(e), vai = chefeInicio(e, ciclo) + f.permanenciaMs;
         if (t >= vai) continue;
-        const fortes = governors(w).map((b)=>b.levels[0]).sort((a, b)=>b - a).slice(0, 3), n = Math.min(f.niveis[1], Math.round(sum(fortes) / fortes.length));
-        if (fortes[0] < f.castelo) continue;
+        const fortes = governors(w).filter(noMapa).map((b)=>b.levels[0]).sort((a, b)=>b - a).slice(0, 3), n = Math.min(f.niveis[1], Math.round(sum(fortes) / fortes.length));
+        if (!(fortes[0] >= f.castelo)) continue;
         const nivel = Math.max(f.niveis[0], n), p = chefeLugar(w, e, ciclo);
         if (!p) continue;
         const total = Math.round(cacaHp(cacaTropa(e, nivel)) * f.assaltos);
@@ -19155,7 +19177,7 @@ function buscaReino(w, s, filtro = {}) {
     }
     else if (f.categoria === 'castelos') {
         const pede = buscaSimples(f.nome);
-        for (const b of governors(w))if (b !== s && noNivel(b.levels[0]) && (!pede || buscaSimples(lordOf(b) + ' ' + (b.cityName || '')).includes(pede))) poe({
+        for (const b of governors(w))if (b !== s && noMapa(b) && noNivel(b.levels[0]) && (!pede || buscaSimples(lordOf(b) + ' ' + (b.cityName || '')).includes(pede))) poe({
             cat: 'castelos',
             n: b.levels[0],
             p: b.base.slice(),
@@ -20667,6 +20689,7 @@ const cityGap = (a, b)=>Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
 const seatOf = (b)=>Number.isInteger(b.seat) ? b.seat : seats.findIndex((x)=>same(x, b.base));
 function lordOf(b) {
     const i = seatOf(b);
+    if (b.ia) return b.ia.nome + ' · IA';
     if (i < 0) return 'Valedouro';
     if (b.human) return i === 0 ? 'Altamar' : i >= rivals.length && (b.perfil?.nome || b.publico?.nome) || 'Jogador ' + (i + 2);
     return rivals[i] ? rivals[i] + ' · IA' : 'Cidade abandonada';
@@ -20726,6 +20749,10 @@ function allySpot(w, b) {
 }
 function relocateCity(w, b, destino) {
     const antes = b.base.slice(), p = destino.slice();
+    if (!b.won && (b === w || b.human) && b.story) {
+        const q = pertoDe(p, 40, (t, q)=>t.k === 4 && t.l === 1 && !(w.used[String(q)] > w.t));
+        if (q) b.posto = q;
+    }
     for (const g of governors(w)){
         let mexeu = false;
         for (const j of g.jobs.slice()){
@@ -20788,6 +20815,7 @@ function useTeleport(w, s, mode, p) {
 function validPositions(w) {
     const vistos = new Set();
     return governors(w).every((b, i)=>{
+        if (b.fora) return validIa(b) && b.base[1] === i && (!i || b.seat === i - 1);
         if (!inRealm(b.base) || capitalDistrict(b.base)) return false;
         if (b.seat !== undefined && b.seat !== i - 1) return false;
         if (b.moved !== undefined && !(Number.isSafeInteger(b.moved) && b.moved >= 0 && b.moved <= b.t)) return false;
@@ -20889,20 +20917,20 @@ function ingressa(w) {
     ])l.push(0);
     return i;
 }
-function desocupa(w, i) {
-    const b = governors(w)[i];
-    check(i >= REINO_FUNDADOR && b?.human, 'INVALID');
-    const nome = b.perfil?.nome;
-    for (const j of b.jobs.slice()){
-        if (!b.jobs.includes(j)) continue;
-        if (j.kind === 'hold' && j.rallyHost) {
-            cancelRally(w, b);
-            continue;
-        }
-        b.jobs.splice(b.jobs.indexOf(j), 1);
-        if (j.rally && j.kind === 'out') releaseRally(w, b, j.rally);
-        if (j.partner) restorePartner(w, j);
+function recolheGovernadorMarcha(w, b, j) {
+    if (!b.jobs.includes(j)) return;
+    if (j.kind === 'hold' && j.rallyHost) {
+        cancelRally(w, b);
+        return;
     }
+    b.jobs.splice(b.jobs.indexOf(j), 1);
+    if (j.action === 'gather' && j.kind === 'hold') fecharColeta(w, b, j, 0);
+    if (j.rally && j.kind === 'out') releaseRally(w, b, j.rally);
+    if (j.partner) restorePartner(w, j);
+}
+function recolheGovernador(w, i) {
+    const b = governors(w)[i];
+    for (const j of b.jobs.slice())recolheGovernadorMarcha(w, b, j);
     b.jobs = [];
     tally(w);
     for (const post of [
@@ -20924,6 +20952,12 @@ function desocupa(w, i) {
         a.requests = a.requests.filter((k)=>k !== i);
         a.invites = a.invites.filter((k)=>k !== i);
     }
+}
+function desocupa(w, i) {
+    const b = governors(w)[i];
+    check(i >= REINO_FUNDADOR && b?.human, 'INVALID');
+    const nome = b.perfil?.nome;
+    recolheGovernador(w, i);
     if (nome) {
         const troca = (t)=>typeof t === 'string' ? (' ' + t + ' ').split(' ' + nome + ' ').join(' Antigo membro ').slice(1, -1) : t;
         for (const a of Object.values(w.alliances?.list || {}))a.history = a.history.map((h)=>({
@@ -20967,6 +21001,468 @@ function desocupa(w, i) {
     b.region.shield = Number.MAX_SAFE_INTEGER;
     b.v++;
 }
+const foraDoMapa = (i)=>[
+        9999,
+        i
+    ];
+const IA_NOMES = [
+    'Aldebrando',
+    'Berengário',
+    'Clotário',
+    'Dagoberto',
+    'Ermengarda',
+    'Fulgêncio',
+    'Gisela',
+    'Hildegarda',
+    'Isolda',
+    'Joscelino',
+    'Leovigildo',
+    'Matilde',
+    'Norberto',
+    'Odorico',
+    'Petronila',
+    'Ramiro',
+    'Sigeberto',
+    'Teodora',
+    'Urraca',
+    'Valdemar',
+    'Witiza',
+    'Ximena',
+    'Ataulfo',
+    'Brunilda',
+    'Constança',
+    'Desidério',
+    'Eurico',
+    'Frederico',
+    'Gontrano',
+    'Hermínia'
+];
+const IA_ERROS = {
+    TERRAIN: 'Esse terreno não recebe castelo.',
+    OCCUPIED: 'Perto demais de outra cidade.',
+    TERRITORY: 'Há um território de outra aliança ao lado.',
+    REQUIREMENT: 'Os ermos exigem um castelo de nível mais alto.',
+    LUGAR: 'Não há lugar livre com essas escolhas.',
+    CHEIO: 'O limite de castelos de IA foi atingido.',
+    NOME: 'Já existe um castelo com esse nome.'
+};
+const papelDe = (b, i)=>b.ia ? b.ia.perfil : (i % 4 + 4) % 4;
+const noMapa = (b)=>!b.fora;
+const iaNomeOk = (n)=>typeof n === 'string' && /^[\p{L}\p{N}][\p{L}\p{N} '-]{1,23}$/u.test(n) && !/\s\s|\s$/.test(n);
+function validIa(b) {
+    if (b.ia !== undefined && !(b.human === false && b.ia && iaNomeOk(b.ia.nome) && [
+        0,
+        1,
+        2,
+        3
+    ].includes(b.ia.perfil) && Number.isSafeInteger(b.ia.criado) && b.ia.criado >= 0)) return false;
+    if (b.fora === undefined) return b.casa === undefined;
+    if (b.human || ![
+        'desativado',
+        'removido'
+    ].includes(b.fora) || !(b.base[0] === 9999 && b.base[1] >= 0 && b.base[1] < RULES.reino.vagas) || b.jobs.length || b.estates.lands.length || b.region.clan !== -1) return false;
+    return b.fora === 'desativado' ? !!b.ia && Array.isArray(b.casa) && b.casa.length === 2 && inRealm(b.casa) : b.casa === undefined && b.ia === undefined;
+}
+function soltaEndereco(w, b) {
+    const p = b.base;
+    for (const g of governors(w)){
+        if (g === b) continue;
+        let mexeu = false;
+        for (const j of g.jobs.slice()){
+            if (!j.p || j.kind === 'back' || !same(j.p, p) || j.action === 'capital' || !g.jobs.includes(j)) continue;
+            mexeu = true;
+            if (j.kind === 'hold' && j.rallyHost) {
+                cancelRally(w, g);
+                report(g, j, 'O alvo deixou o mapa · ataque conjunto desfeito');
+                continue;
+            }
+            g.jobs.splice(g.jobs.indexOf(j), 1);
+            if (j.action === 'wrally') releaseRally(w, g, j.rally);
+            const volta = j.kind === 'hold' ? {
+                ms: j.duration
+            } : marchaRetirada(g, j);
+            j.frac = j.kind === 'hold' ? 1 : marchProgress(j, g.t);
+            back(g, j, volta.ms);
+            if (volta.parte) j.parte = volta.parte;
+            report(g, j, 'O alvo deixou o mapa · retorno');
+        }
+        for (const j of g.jobs)if (j.partner && same(j.partner, p)) {
+            restorePartner(w, j);
+            delete j.partner;
+            j.assist = 0;
+            mexeu = true;
+        }
+        if (g.estates.treaty && same(g.estates.treaty.p, p)) {
+            g.estates.treaty = null;
+            mexeu = true;
+        }
+        for (const k of [
+            'grudge',
+            'spy'
+        ])if (g[k] && same(g[k].p, p)) {
+            delete g[k];
+            mexeu = true;
+        }
+        if (mexeu) g.v++;
+    }
+    if (w.offers) w.offers = w.offers.filter((o)=>!same(o.p, p));
+}
+const tropaFora = (l)=>l.reduce((n, j)=>j.p && j.a ? n.map((v, k)=>v + j.a[k]) : n, zero());
+function iaLimpa(w, b) {
+    const { v, id, seat, cup, court, human, pioneer, base } = b, limpo = initial(w.t);
+    for (const k of Object.keys(b))delete b[k];
+    Object.assign(b, limpo, {
+        v,
+        id,
+        seat,
+        cup,
+        court,
+        human,
+        base,
+        used: w.used
+    }, pioneer ? {
+        pioneer
+    } : {});
+    b.region.clan = -1;
+}
+function iaTira(w, i, guardar) {
+    const b = governors(w)[i];
+    check(b && !b.human && (b.ia || i < REINO_FUNDADOR), 'INVALID');
+    if (!b.fora) {
+        const emMarcha = tropaFora(b.jobs);
+        soltaEndereco(w, b);
+        recolheGovernador(w, i);
+        b.army = b.army.map((v, k)=>v + emMarcha[k]);
+        b.estates = estates();
+        b.casa = b.base;
+        b.base = foraDoMapa(i);
+    }
+    if (!guardar) {
+        delete b.casa;
+        delete b.ia;
+        if (i) iaLimpa(w, b);
+        b.base = foraDoMapa(i);
+        b.army = zero();
+        b.r = zero();
+        b.pending = zero();
+        b.stock = zero();
+    }
+    b.next = Number.MAX_SAFE_INTEGER;
+    b.region.shield = Number.MAX_SAFE_INTEGER;
+    b.fora = guardar ? 'desativado' : 'removido';
+    b.v++;
+}
+const iaRetrato = (w)=>{
+    const r = w.cacadas?.retratos?.at(-1);
+    if (r) retratoReino(w, r.t);
+};
+function iaAposenta(w) {
+    let n = 0;
+    governors(w).forEach((b, i)=>{
+        if (i < REINO_FUNDADOR && !b.human && !b.ia && !b.fora) {
+            iaTira(w, i, false);
+            n++;
+        }
+    });
+    if (n) iaRetrato(w);
+    return n;
+}
+function iaLugar(w, b, provincia) {
+    const r = RULES.reino.ingresso, todos = governors(w).filter((g)=>g !== b && noMapa(g)), n = governors(w).length;
+    for(let k = 0; k < r.tentativas * 4; k++){
+        const p = [
+            hash(k, n + b.v, seed + 4201) % size,
+            hash(n + b.v, k, seed + 5303) % size
+        ];
+        if (provincia >= 0 ? provinciaDe(p) !== provincia : !provinciaDe(p)) continue;
+        if (cityBlock(w, b, p, 'aleatorio') || todos.some((g)=>cityGap(g.base, p) < r.folga)) continue;
+        return p;
+    }
+    return null;
+}
+const IA_PORTE = [
+    [
+        1,
+        .75
+    ],
+    [
+        2,
+        .6
+    ],
+    [
+        3,
+        .6
+    ],
+    [
+        4,
+        .8
+    ],
+    [
+        5,
+        .75
+    ],
+    [
+        6,
+        .6
+    ],
+    [
+        7,
+        .65
+    ],
+    [
+        8,
+        .85
+    ],
+    [
+        9,
+        .75
+    ],
+    [
+        10,
+        .7
+    ],
+    [
+        11,
+        .6
+    ],
+    [
+        12,
+        .95
+    ],
+    [
+        14,
+        .6
+    ],
+    [
+        15,
+        .7
+    ]
+];
+function iaErgue(w, b, i, n) {
+    const papel = papelDe(b, i);
+    b.levels = names.map((_, k)=>+(k === 13));
+    b.levels[0] = n;
+    const poe = (k, v)=>{
+        if (!castleLock(b, k)) b.levels[k] = Math.max(1, Math.min(n, Math.round(v)));
+    };
+    for (const [k, f] of IA_PORTE)if (k !== 11 && k !== 15 || papel > 1) poe(k, n * f);
+    for (const t of [
+        5,
+        1,
+        6,
+        7
+    ])slotsOf(t).slice(1, 1 + Math.floor(n / (t < 6 ? 3 : 6))).forEach((k)=>poe(k, n * .6));
+    delete b.demolitionPeaks;
+    delete b.agenda;
+    b.tech = research.map(()=>0);
+    for(let k = Math.round(n * n * .27); k > 0; k--){
+        const r = nextResearch(b, i);
+        if (r < 0) break;
+        b.tech[r]++;
+    }
+    b.tier = [
+        1,
+        1,
+        1,
+        1
+    ].map((_, u)=>b.levels[schools[u]] ? Math.max(1, Math.min(MAX_TIER, Math.floor(n / 4.5))) : 1);
+    b.army = zero();
+    b.hurt = zero();
+    b.traps = 0;
+    const alvo = armyGoal(b, i), peso = [
+        .42,
+        .25,
+        .23,
+        papel > 1 ? .1 : 0
+    ].map((v, u)=>b.levels[schools[u]] ? v : 0), soma = sum(peso) || 1;
+    b.army = peso.map((v)=>Math.floor(alvo * v / soma));
+    b.r = [
+        160,
+        160,
+        110,
+        30
+    ].map((v)=>Math.min(cap(b), v * n * n));
+    b.stock = zero();
+    b.pending = zero();
+    b.held = names.map(()=>0);
+    b.region.breach = 0;
+    b.lordXP = legacyLordXP(b);
+}
+const iaTodos = (w)=>governors(w).map((b, i)=>({
+            b,
+            i
+        })).filter((x)=>x.b.ia);
+const iaNomeLivre = (w, nome, menos)=>!iaTodos(w).some((x)=>x.b !== menos && x.b.ia.nome.toLowerCase() === nome.toLowerCase());
+function iaNomeNovo(w) {
+    for(let volta = 1;; volta++)for (const n of IA_NOMES){
+        const nome = volta > 1 ? n + ' ' + volta : n;
+        if (iaNomeLivre(w, nome)) return nome;
+    }
+}
+function iaPousa(w, b, { provincia = -1, p }) {
+    if (p) {
+        const m = cityBlock(w, b, p, 'aleatorio');
+        check(!m, m);
+        b.base = p.slice();
+    } else {
+        const l = iaLugar(w, b, provincia);
+        check(l, 'LUGAR');
+        b.base = l;
+    }
+}
+function iaCria(w, { nivel, perfil, nome, provincia, p }) {
+    check(iaTodos(w).length < RULES.reino.castelosIa, 'CHEIO');
+    let i = w.bots.findIndex((b)=>b.fora === 'removido') + 1;
+    const novo = !i;
+    if (novo) {
+        i = w.bots.length + 1;
+        check(lugaresOk(i + 1), 'CHEIO');
+    }
+    const antes = novo ? null : w.bots[i - 1], b = initial(w.t);
+    b.human = false;
+    b.seat = i - 1;
+    b.v = (antes?.v || 0) + 1;
+    b.id = antes?.id || 0;
+    b.base = foraDoMapa(i);
+    b.region.clan = -1;
+    b.region.shield = 0;
+    b.boost = 0;
+    if (w.pioneer) b.pioneer = true;
+    if (nome) check(iaNomeLivre(w, nome), 'NOME');
+    b.ia = {
+        nome: nome || iaNomeNovo(w),
+        perfil: perfil ?? i % 4,
+        criado: w.t
+    };
+    b.cup = season(b.t, w.cup.totals.length);
+    if (novo) {
+        w.bots.push(b);
+        for (const l of [
+            w.cup.totals,
+            w.cup.lastDispatch,
+            w.court.influence,
+            ...w.imperialHistory.map((h)=>h.totals)
+        ])l.push(0);
+    } else {
+        w.bots[i - 1] = b;
+        w.cup.totals[i] = 0;
+        w.cup.lastDispatch[i] = 0;
+        w.court.influence[i] = 0;
+        for (const c of [
+            w.cup.entries,
+            w.cup.attempts
+        ])for(let k = c.length; k--;)if (c[k] === i) c.splice(k, 1);
+    }
+    iaErgue(w, b, i - 1, nivel);
+    iaPousa(w, b, {
+        provincia,
+        p
+    });
+    iaAcorda(w, b, i);
+    return i;
+}
+function iaChama(w, b) {
+    const l = b.jobs.filter((j)=>j.p && j.action !== 'capital'), t = tropaFora(l);
+    for (const j of l)recolheGovernadorMarcha(w, b, j);
+    b.jobs = b.jobs.filter((j)=>!l.includes(j));
+    b.army = b.army.map((v, k)=>v + t[k]);
+}
+const iaAcorda = (w, b, i)=>{
+    b.next = w.t + (1 + i % 30) * 30000;
+    b.region.shield = 0;
+};
+function iaOrdem(w, d) {
+    const feitos = [], alvo = (i)=>{
+        const b = governors(w)[i];
+        check(b?.ia, 'INVALID');
+        return b;
+    };
+    if (d.acao === 'criar') for(let k = 0; k < d.quantidade; k++)feitos.push(iaCria(w, {
+        ...d,
+        nivel: d.nivel + (d.nivelAte > d.nivel ? hash(k, w.bots.length, w.t % 9973) % (d.nivelAte - d.nivel + 1) : 0)
+    }));
+    else for (const i of d.alvos){
+        const b = alvo(i);
+        if (d.acao === 'remover') iaTira(w, i, false);
+        else if (d.acao === 'desativar') {
+            if (b.fora) continue;
+            iaTira(w, i, true);
+        } else if (d.acao === 'ativar') {
+            if (!b.fora) continue;
+            const casa = b.casa;
+            delete b.fora;
+            delete b.casa;
+            iaPousa(w, b, cityBlock(w, b, casa, 'aleatorio') ? {
+                provincia: provinciaDe(casa) || -1
+            } : {
+                p: casa
+            });
+            iaAcorda(w, b, i);
+            b.v++;
+        } else if (d.acao === 'mover') {
+            if (b.fora) {
+                const f = b.fora;
+                b.casa = (iaPousa(w, b, d), b.base);
+                b.base = foraDoMapa(i);
+                b.fora = f;
+            } else {
+                const de = b.base;
+                iaPousa(w, b, d);
+                const p = b.base;
+                b.base = de;
+                iaChama(w, b);
+                relocateCity(w, b, p);
+            }
+            b.v++;
+        } else if (d.acao === 'configurar') {
+            if (d.nome !== undefined) {
+                check(iaNomeLivre(w, d.nome, b), 'NOME');
+                b.ia = {
+                    ...b.ia,
+                    nome: d.nome
+                };
+            }
+            if (d.perfil !== undefined) b.ia = {
+                ...b.ia,
+                perfil: d.perfil
+            };
+            if (d.nivel !== undefined && d.nivel !== b.levels[0]) {
+                const { ia, fora, casa } = b, base = b.base;
+                if (!fora) iaTira(w, i, true);
+                iaLimpa(w, b);
+                b.ia = ia;
+                b.base = base;
+                if (fora) {
+                    b.fora = fora;
+                    b.casa = casa;
+                    b.next = Number.MAX_SAFE_INTEGER;
+                } else iaAcorda(w, b, i);
+                iaErgue(w, b, i - 1, d.nivel);
+            }
+            b.v++;
+        } else check(false, 'INVALID');
+        feitos.push(i);
+    }
+    if (feitos.length) iaRetrato(w);
+    return feitos;
+}
+const iaFicha = (w, i)=>{
+    const b = governors(w)[i], p = b.casa || b.base;
+    return {
+        i,
+        nome: b.ia.nome,
+        perfil: b.ia.perfil,
+        castelo: b.levels[0],
+        p: p.slice(),
+        provincia: provinciaDe(p),
+        ativo: !b.fora,
+        poder: power(b),
+        tropas: sum(b.army),
+        marchas: b.jobs.filter((j)=>j.p).length,
+        fortes: b.estates.lands.length,
+        criado: b.ia.criado
+    };
+};
 const ENTITY_SCHEMA = 1;
 const ENTITY_FIELDS = {
     city: [
@@ -21390,12 +21886,18 @@ function legacyLordXP(s) {
 }
 function lordPrize(level) {
     const n = Math.max(1, Math.floor(level / 5));
+    const horas = RULES.senhor.aceleracaoInicial[n - 1] ?? n;
     return {
         wood500: n * n,
         food500: n * n,
         stone250: n * n,
         iron125: n * n,
-        speed3600: n,
+        ...horas >= 1 ? {
+            speed3600: Math.floor(horas)
+        } : {},
+        ...horas % 1 ? {
+            speed300: Math.round(horas % 1 * 12)
+        } : {},
         ...level % 10 === 0 ? {
             shield8: 1
         } : {}
@@ -22736,7 +23238,7 @@ function newWorld(t) {
     return s;
 }
 function turnBot(s, b, i, ativo = true) {
-    let role = i % 4, rank = [
+    let role = papelDe(b, i), rank = [
         1,
         5,
         6,
@@ -22864,7 +23366,7 @@ function turnBot(s, b, i, ativo = true) {
                 const p = bestProducer(b, [
                     ...new Set([
                         ...falta,
-                        ...rate(b, 1) * .7 < armyCapacity(b) * ARMY_SHARE[personalityAt(i).nome] ? [
+                        ...rate(b, 1) * .7 < armyCapacity(b) * ARMY_SHARE[personalityAt(papelDe(b, i)).nome] ? [
                             1
                         ] : []
                     ])
@@ -22883,7 +23385,7 @@ function turnBot(s, b, i, ativo = true) {
     botCivic(b, send, i, faminto, reserveCost);
     const afford = (d)=>d.cost.every((v, k)=>v <= Math.max(0, b.r[k] - reserveCost[k]));
     if (b.levels[12] && !faminto && !b.jobs.some((j)=>j.q === 'trap')) {
-        const n = Math.min(20, Math.floor(trapCapacity(b) * personalityAt(i).armadilhas) - b.traps);
+        const n = Math.min(20, Math.floor(trapCapacity(b) * personalityAt(papelDe(b, i)).armadilhas) - b.traps);
         if (n > 0 && trapPlan(b, n).cost.every((v, k)=>v * 4 <= Math.max(0, b.r[k] - reserveCost[k]))) send('trap', {
             n
         });
@@ -22911,7 +23413,7 @@ function turnBot(s, b, i, ativo = true) {
         }
     }
     if (!faminto) for(let u = 0; u < 3; u++){
-        const x = personalityAt(i).ramos[u];
+        const x = personalityAt(papelDe(b, i)).ramos[u];
         if (!x || b.branch[u]) continue;
         const d = branchPlan(b, u, x);
         if (!d.block && b.army[u] >= 20 && d.cost.every((v, k)=>v * 3 <= Math.max(0, b.r[k] - reserveCost[k]))) {
@@ -23058,7 +23560,7 @@ function botForge(b, send, i, reserva) {
         1,
         0,
         0
-    ][i % 4], g = gearState(b);
+    ][papelDe(b, i)], g = gearState(b);
     const sobra = (cost, vezes)=>cost.every((v, k)=>v * vezes <= Math.max(0, b.r[k] - reserva[k])) || cost.every((v, k)=>v * vezes * 4 <= b.r[k]), livre = !b.jobs.some((j)=>j.p);
     if (livre) for (const x of g.items){
         const atual = gearItem(b, g.worn[x.slot]);
@@ -25974,7 +26476,7 @@ function perfilPublico(w, b, ver = {}) {
     if (!eu && !p) return {
         ...base,
         nome: lordOf(b).split(' ·')[0],
-        reino: b.cityName || 'Reino de ' + (rivals[i] || 'fronteira'),
+        reino: b.cityName || 'Reino de ' + (b.ia?.nome || rivals[i] || 'fronteira'),
         retrato: '',
         moldura: 'bronze',
         titulo: '',
@@ -27011,7 +27513,7 @@ function falasDoReino(w) {
     const cabe = (tipo)=>(conta[tipo] = (conta[tipo] || 0) + 1) <= 3;
     w.bots.forEach((b, k)=>{
         const i = k + 1, c = b.clashes?.[0];
-        if (b.human) return;
+        if (b.human || b.fora) return;
         if (c) {
             const tipo = /^Você saqueou/.test(c.texto) ? 'saqueado' : /^Seu ataque a um ponto|^Você tomou um ponto/.test(c.texto) ? 'ponto' : /^Seu ataque/.test(c.texto) ? 'repelido' : /saqueou você/.test(c.texto) ? 'invadiu' : /^Você repeliu/.test(c.texto) ? 'barrado' : '';
             if (tipo && cabe(tipo)) fala('choque:' + i + ':' + c.t, tipo, i, c.t);
@@ -27222,6 +27724,7 @@ const storyPremio = (i)=>({
         acelerador: RULES.historia.capitulos[i].acelerador
     });
 const STORY_VERSAO = 3;
+const STORY_GUIA_ATE = 4;
 const STORY = {
     conselheiro: {
         id: 'aldric',
@@ -27359,25 +27862,12 @@ const STORY = {
             texto: 'Este castelo é o que nos restou, {meu senhor|minha senhora}. É por ele que vamos recomeçar. Toque nele.'
         },
         {
-            id: 'recinto',
-            cap: 'trono',
-            tipo: 'ver',
-            req: [
-                'castelo'
-            ],
-            evento: 'visto',
-            alvo: 'regiao:2',
-            objetivo: 'Conheça o recinto',
-            rosto: 'preocupada',
-            texto: 'A névoa cobre o resto da cidade. Aqui dentro cabe o que precisamos agora; ela recua quando o castelo chegar ao nível ' + RULES.territorio.regioes[1].castelo + '.'
-        },
-        {
             id: 'serraria',
             cap: 'reconstrucao',
             tipo: 'construir',
             lote: 1,
             req: [
-                'recinto'
+                'castelo'
             ],
             evento: 'obra',
             objetivo: 'Construa a serraria',
@@ -27644,6 +28134,14 @@ const STORY = {
         }
     },
     dicas: [
+        {
+            id: 'dica_livre',
+            rosto: 'comemorativa',
+            texto: 'O básico está ensinado, {meu senhor|minha senhora}. Daqui em diante o caminho é seu; se quiser um conselho, é só tocar em mim.',
+            alvo: 'cronica',
+            acao: 'Ver objetivos',
+            ajuda: 'missoes'
+        },
         {
             id: 'dica_expansao',
             rosto: 'solene',
@@ -28085,7 +28583,6 @@ const storyJogou = (s)=>s.reward > 0 || s.trained > 0 || s.id > 0 || s.jobs.leng
 const STORY_FEITO = {
     identidade: (s)=>s.perfil?.registrado,
     castelo: (s)=>s.levels[1] > 0 || s.jobs.length > 0,
-    recinto: (s)=>s.levels[1] > 0 || s.jobs.length > 0,
     serraria: (s)=>s.levels[1] > 0,
     madeira: (s)=>s.taken || s.levels[0] >= 2,
     fazenda: (s)=>s.levels[5] > 0,
@@ -28104,6 +28601,7 @@ const storyPrecisaAcelerar = (s)=>s.jobs.find((j)=>[
             'train'
         ].includes(j.kind) && j.end - s.t > vipGratis(s) * 1000 && j.end - s.t > 600000);
 const STORY_DICA = {
+    dica_livre: (s)=>s.story?.tutorial === 'concluido' && s.levels[0] >= STORY_GUIA_ATE && s.levels[0] <= STORY_GUIA_ATE + 1,
     dica_expansao: (s)=>s.levels[0] === RULES.territorio.regioes[1].castelo - 1,
     dica_recinto: (s)=>s.levels[0] >= 4 && s.levels[0] < RULES.territorio.regioes[1].castelo && !!s.layout && !lotesLivres(s, 'produtivo'),
     dica_identidade: (s)=>s.perfil && !s.perfil.registrado && s.perfil.convite,
@@ -28200,6 +28698,7 @@ function storySync(s) {
     perfilMarcos(s);
     if (!s.story) return;
     for (const p of storyPassos)if (storyDone(s, s.story.feitos, p.id)) storyMark(s, p.id);
+    if (s.story.feitos.includes('castelo')) storyMark(s, 'recinto');
     const x = s.story;
     if (x.tutorial === 'ativo' && x.premio && storyPassos.every((p)=>x.feitos.includes(p.id))) x.tutorial = 'concluido';
 }
@@ -28343,7 +28842,8 @@ function storyPassoEstado(s, p) {
         bloqueio: 'nenhuma recompensa pronta'
     };
     const treino = s.jobs.find((j)=>j.kind === 'train' && j.i === 0);
-    const treinar = (n, chave)=>treino ? {
+    const cabe = armySpace(s);
+    const treinar = (n, chave)=>!s.levels[2] ? storyObraRumo(s, 2, 1) : !treino && cabe < n ? storyObraRumo(s, 16, s.levels[16] + 1) : treino ? {
             estado: 'andamento',
             chave: 'treino',
             alvo: 'fila:' + treino.id,
@@ -28531,8 +29031,14 @@ function storyObraRumo(s, i, n) {
     };
 }
 function storyLicao(s) {
+    if (s.story?.semGuia) return null;
+    const q = storyObjetivo(s);
+    if (!q || s.levels[0] < STORY_GUIA_ATE) return q;
+    return q.alvo === 'cronica' && STORY.capitulos.find((c)=>c.id === q.capitulo.id).castelo < STORY_GUIA_ATE ? q : null;
+}
+function storyObjetivo(s) {
     const x = s.story;
-    if (!x || x.tutorial !== 'concluido' || x.semGuia) return null;
+    if (!x || x.tutorial !== 'concluido') return null;
     const n = STORY.capitulos.findIndex((c)=>!x.capitulos.includes(c.id));
     if (n < 0 || s.levels[0] < STORY.capitulos[n].castelo) return null;
     const c = STORY.capitulos[n], k = c.objetivos.findIndex((o)=>o.valor(s) < o.alvo), o = c.objetivos[k];
@@ -28646,7 +29152,7 @@ function storyOrder(s, { op, id, ids, n }) {
     check(x, 'REQUIREMENT');
     if (op === 'prologo') x.prologo = true;
     else if (op === 'visto') {
-        check(STORY.passos.some((p)=>p.id === id && p.tipo === 'ver') || STORY.dicas.some((d)=>d.id === id), 'INVALID');
+        check(id === 'recinto' || STORY.passos.some((p)=>p.id === id && p.tipo === 'ver') || STORY.dicas.some((d)=>d.id === id), 'INVALID');
         storyMark(s, id);
     } else if (op === 'conselho') conselhoMarcar(s, id);
     else if (op === 'lidas') {
@@ -30088,7 +30594,7 @@ function jornadaView(s) {
             recebida: false,
             ...x
         });
-    const v = storyView(s), passo = s.story?.tutorial === 'ativo' ? storySituacao(s) : null, licao = passo ? null : storyLicao(s);
+    const v = storyView(s), passo = s.story?.tutorial === 'ativo' ? storySituacao(s) : null, licao = passo ? null : storyObjetivo(s);
     if (passo) add('historia', {
         id: 'passo',
         titulo: passo.objetivo,
@@ -30760,7 +31266,7 @@ function valid(s, bot = false) {
             s.healed,
             s.next
         ].every(nat) || !s.used || typeof s.used !== 'object') return false;
-        if (!Array.isArray(s.base) || s.base.length !== 2 || !s.base.every((n)=>nat(n) && n < size)) return false;
+        if (!validIa(s) || !s.fora && (!Array.isArray(s.base) || s.base.length !== 2 || !s.base.every((n)=>nat(n) && n < size))) return false;
         if (!bot && !validPositions(s)) return false;
         let cup = s.cup;
         const lugares = bot ? cup?.totals?.length : s.bots.length + 1;
@@ -31015,7 +31521,7 @@ class LocalGateway {
 
 // Troca de versão: descarta só o que é cópia ou enquadramento da versão anterior.
 // A partida (banco CoroasVale, no IndexedDB), as preferências e a conta nunca são tocadas aqui.
-const GAME_BUILD='0.78.1'
+const GAME_BUILD='0.79.0'
 ;(()=>{
   try{
     if(localStorage.gameBuild===GAME_BUILD)return
@@ -31035,7 +31541,7 @@ const ONLINE=Object.freeze({
   supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
   chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
   retornoApp:'coroasdeferro://auth/callback',
-  versao:85,
+  versao:86,
   ...(typeof window!=='undefined'&&window.coroasOnline||{}),
 })
 const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null
@@ -31215,21 +31721,35 @@ class OnlineGateway{
   // Parte do mapa que está na tela, em células de 24 casas: o servidor inclui as marchas que passam por ela.
   regiao(){return typeof world!=='undefined'&&world&&typeof inverse==='function'?inverse(cams[1][0],cams[1][1]).map(n=>Math.max(0,Math.min(15,Math.floor(n/24)))).join(','):''}
 
-  apply(d){
+  // Relógio do reino: a hora que o servidor mandou, mais metade da viagem da resposta. Vale mesmo com o relógio do aparelho errado ou
+  // depois de o aparelho dormir (o cronômetro do navegador para junto). Amostra lenta só corrige quando o desvio é grande.
+  #acerta(hora,ida){
+    if(!Number.isFinite(hora))return
+    const agora=performance.now(),viagem=Math.min(4000,Math.max(0,agora-ida)),desvio=hora+viagem/2-agora
+    if(this.desvio===undefined||viagem<=this.viagem*1.25||Math.abs(desvio-this.desvio)>Math.max(1000,viagem)){this.desvio=desvio;this.viagem=viagem}
+    else this.viagem*=1.05
+  }
+  // Correção pequena não faz a contagem andar para trás na tela.
+  hora(){
+    const t=Math.max(this.base.t,Math.round(performance.now()+(this.desvio??this.base.t-this.recebidoEm)))
+    return this.ultimaHora=t<this.ultimaHora&&this.ultimaHora-t<3000?this.ultimaHora:t
+  }
+  apply(d,ida=performance.now()){
+    this.#acerta(d.relogio,ida)
     // Resposta atrasada não volta o reino no tempo, e diferença só vale sobre a vista de que ela partiu.
     if(d.inteiro?this.base&&d.seq<this.seq:d.de!==this.vista||!this.base){this.sujo=true;return}
     const s=onlineAplica(this.base,d)
     this.base=s;this.vista=d.vista;this.seq=d.seq;this.papeis=d.papeis||[];this.pagamentos=d.pagamentos
     this.recebidoEm=performance.now();this.sincEm=performance.now();this.falhas=0
     if(!this.ready||this.instavel){this.ready=true;this.instavel=false;this.aoSituacao?.('ligado')}
-    this.mostrar(s)
+    this.mostrar({...s,t:this.hora()})
   }
   mostrar(s){this.listeners.forEach(f=>{try{f(s)}catch(e){console.error('Erro de interface',e);onlineFalha('tela',e)}})}
   // Entre uma sincronização e outra só o relógio anda; nada é calculado no aparelho.
-  passar(){const s={...this.base,t:this.base.t+Math.round(performance.now()-this.recebidoEm)};this.mostrar(s);return s}
+  passar(){const s={...this.base,t:this.hora()};this.mostrar(s);return s}
   precisa(){
     if(!this.base||this.sujo||this.regiao()!==this.regiaoVista)return true
-    const agora=performance.now(),t=this.base.t+agora-this.recebidoEm
+    const agora=performance.now(),t=this.hora()
     if(agora-this.sincEm>(this.ws?.readyState===1?ONLINE_RITMO.ligado:ONLINE_RITMO.desligado))return true
     // Uma fila ou marcha acabou de vencer: buscar o resultado já.
     return agora-this.sincEm>900&&this.base.jobs.some(j=>j.end<=t&&j.end>=this.base.t)
@@ -31257,7 +31777,7 @@ class OnlineGateway{
       }
       this.ouvir()
       this.sujo=false;this.regiaoVista=this.regiao()
-      this.apply(this.#exige(await this.#pede('/state')))
+      const ida=performance.now();this.apply(this.#exige(await this.#pede('/state')),ida)
     }catch(e){
       this.sujo=true
       if(this.parado)return
@@ -31324,12 +31844,12 @@ class OnlineGateway{
     try{
       for(let n=0;;n++){
         try{
-          const x=await this.#pede('/command',{corpo:ordem})
+          const ida=performance.now(),x=await this.#pede('/command',{corpo:ordem})
           // Pedido que o servidor não aceita ler nunca vai entrar: é recusa, não queda. Repetir só faria a pessoa esperar.
           if(x.status===400||x.status===413){delete localStorage[chave];return {r:{version:ordem.expectedVersion,error:'INVALID'},s:this.base}}
           const d=this.#exige(x)
           delete localStorage[chave]
-          this.apply(d)
+          this.apply(d,ida)
           return {r:d.r,s:this.base}
         }catch(e){
           if(e.codigo==='SEM_REDE'||e.codigo==='ACORDANDO')this.#instavel()
@@ -31594,8 +32114,9 @@ function governorArt(x){
   const b=Array.isArray(x)?town(s,x):x,meu=perfilItem('retratos',s.perfil?.retrato||'governador').arte
   if(b===s)return meu
   const i=b?seatOf(b):seats.findIndex(k=>same(k,x))
-  if(i<0||!rivals[i])return meu==='hero_governor'?'elmo_2':'hero_governor'
-  const id='portrait_'+rivals[i].toLowerCase()
+  const rosto=b?.ia?rivals[i%rivals.length]:rivals[i]
+  if(i<0||!rosto)return meu==='hero_governor'?'elmo_2':'hero_governor'
+  const id='portrait_'+rosto.toLowerCase()
   return id===meu?'elmo_2':id
 }
 function worldArt(k,l){
@@ -32746,7 +33267,7 @@ function savePreviewCastles(){
   if(typeof localStorage!=='undefined')try{localStorage.setItem('devCastlePreview',JSON.stringify({start:devPreviewCampaign,castles:devPreviewCastles}))}catch{}
 }
 function newCastleAddresses(){
-  return [...governors(s).filter(b=>!knownCastleSeats.includes(String(b.base))).map(b=>({p:b.base,level:b.levels[0],name:b.cityName||'Castelo',gov:b})),...previewCastles().map(c=>({...c,test:true,name:'Castelo de teste'}))]
+  return [...governors(s).filter(b=>noMapa(b)&&!knownCastleSeats.includes(String(b.base))).map(b=>({p:b.base,level:b.levels[0],name:b.cityName||'Castelo',gov:b})),...previewCastles().map(c=>({...c,test:true,name:'Castelo de teste'}))]
 }
 function segmentRect(a,b,r){
   let lo=0,hi=1
@@ -33816,7 +34337,7 @@ function covisVencidos(x0,y0,x1,y1){
 function covilVencidoPinta(c,x,y){
   const w=INIMIGO_LARGURA[c.e],lar=COVIL_ARTE[c.e];ground(x,y,w*.9);const h=stamp('covilr_'+lar,x,y,w)
   if(cacaViva())cacaPintadas.push({resto:true,x,y,w,h,falta:c.falta,sem:terrainHash(...c.p)%9973,cx:x,cy:y,cw:w,lar,e:c.e})
-  hitSprites.push([...screen(x,y+6),w*z,(h+10)*z,'',()=>toast(cacaNome(c.e)+' destruído. O lugar se reergue em '+clock(c.ate-s.t)+'.')])
+  hitSprites.push([...screen(x,y+6),w*z,(h+10)*z,'',()=>toast(cacaNome(c.e)+' destruído. O lugar se reergue em '+secs(c.ate-s.t)+'.')])
 }
 
 // ---------- vida dos covis ----------
@@ -34174,7 +34695,7 @@ function marchaLinha(a,b,p,cor,volta,forte){
 function marchaAndamento(j,x,y,f,cor,resta){
   if(z<.3)return
   const k=Math.min(1.6,Math.max(1,.66/z)),w=54*k;rect('#150e08d8',x-w/2-1.5,y-1.5,w+3,7*k+1);rect('#3a2d1b',x-w/2,y,w,4.6*k);rect(cor,x-w/2,y,w*Math.max(.02,Math.min(1,f)),4.6*k)
-  g.font='700 '+(10.5*k).toFixed(1)+'px "Coroas Serifa",Georgia,serif';g.textAlign='center';g.lineWidth=3*k;g.strokeStyle='#150e08e0';g.lineJoin='round';const t=clock(resta);g.strokeText(t,x,y-4*k);g.fillStyle='#fff2cd';g.fillText(t,x,y-4*k)
+  g.font='700 '+(10.5*k).toFixed(1)+'px "Coroas Serifa",Georgia,serif';g.textAlign='center';g.lineWidth=3*k;g.strokeStyle='#150e08e0';g.lineJoin='round';const t=secs(resta);g.strokeText(t,x,y-4*k);g.fillStyle='#fff2cd';g.fillText(t,x,y-4*k)
 }
 
 // ---------- composição ----------
@@ -34437,6 +34958,7 @@ function rebuildRoutes(){
   populationRoutes=[...[...net.routes.values()].map(r=>daPraca(r).map(pathPoint)),[...daPraca(net.gate),fora].map(pathPoint)].map(compileCrowdRoute).filter(r=>r.length>0)
   // Pouca gente de cada vez no caminho da estrada, para o portão abrir e fechar em vez de ficar sempre aberto.
   const estrada=populationRoutes.at(-1);if(estrada)estrada.teto=2
+  rotasNevoa=null
 }
 const night=()=>phaseLight()
 const radialSprites = new Map()
@@ -34643,6 +35165,16 @@ function moradorOficio(arte,semente){
   if(arte==='pop_artesao')return 'artesao'
   const q=crowdHash(semente+59);return arte==='pop_camponesa'?q<.5?'morador':q<.8?'agricultor':'servo':q<.5?'morador':q<.78?'trabalhador':'servo'
 }
+// Faixa de cada um ao lado do eixo da rua. Perto da esquina o desvio passa aos poucos de um trecho para o outro (a média dos dois no canto),
+// senão a figura pulava de lado a cada curva.
+const CROWD_CURVA=16
+function crowdDesvio(route,i,local){
+  const q=route.segments[i];let nx=-q.dy,ny=q.dx
+  const mistura=(o,perto,raio)=>{if(!o||perto>=raio)return;const f=.5*(1-perto/raio);nx+=(-o.dy-nx)*f;ny+=(o.dx-ny)*f}
+  const a=route.segments[i-1],b=route.segments[i+1]
+  mistura(a,local,Math.min(CROWD_CURVA,q.len/2));mistura(b,q.len-local,Math.min(CROWD_CURVA,q.len/2))
+  return [nx,ny]
+}
 function compileCrowdRoute(points){
   const pts=points.filter((p,i)=>!i||p[0]!==points[i-1][0]||p[1]!==points[i-1][1])
   let length=0
@@ -34677,8 +35209,9 @@ function crowdPose(route,index,person,clock,eco){
   while(lo<hi){const m=(lo+hi+1)>>1;if(route.segments[m].start<=d)lo=m;else hi=m-1}
   const seg=route.segments[lo],local=Math.min(seg.len,Math.max(0,d-seg.start))
   const lane=(crowdHash(seed+13)*2-1)*9,dx=seg.dx*(away?-1:1),dy=seg.dy*(away?-1:1)
-  const x=seg.x+seg.dx*local-seg.dy*lane,y=seg.y+seg.dy*local+seg.dx*lane
-  const depth=seg.d+seg.dd*local+(dx*lane)/cellY
+  const [nx,ny]=crowdDesvio(route,lo,local),x=seg.x+seg.dx*local+nx*lane,y=seg.y+seg.dy*local+ny*lane
+  // A profundidade é a do chão onde os pés estão, igual na ida e na volta.
+  const depth=seg.d+seg.dd*local+ny*lane/cellY
   const variety=crowdHash(seed+23),role=variety<.34?0:variety<.63?1:variety<.79?2:3
   const id=populationArt[role],stride=11.5+crowdHash(seed+37)*3
   const gait=mod1((away?route.length-d:d)/stride)
@@ -34697,8 +35230,20 @@ function crowdBudget(eco,zoom){
   const teto=zoom<.5?26:zoom<.85?38:54
   return eco||graphicMode==='eco'?16:Math.round(teto*(graphicMode==='ultra'?1.25:graphicMode==='medium'?.75:1))
 }
+// Com a névoa fechada, o povo só usa o trecho da rua que já está livre: ninguém entra na nuvem nem sai dela.
+let rotasNevoa=null
+function rotasDoPovo(){
+  const fechadas=typeof nevoaRegioes==='function'?nevoaRegioes():[];if(!fechadas.length)return populationRoutes
+  if(fechadas.some(r=>!nevoaAlfa(r)))return []
+  const k=fechadas.join();if(rotasNevoa?.k===k)return rotasNevoa.l
+  const l=populationRoutes.map(r=>{
+    const pts=[r.points[0]];if(nevoaEm(pts[0][0],pts[0][1],40))return null
+    for(const q of r.segments){for(let a=12;;a+=12){const f=Math.min(a,q.len),x=q.x+q.dx*f,y=q.y+q.dy*f;if(nevoaEm(x,y,40)){if(f>24)pts.push([x-q.dx*24,y-q.dy*24,q.d+q.dd*(f-24)]);const n=compileCrowdRoute(pts);return n.length>60?Object.assign(n,{teto:r.teto}):null}if(f===q.len)break}pts.push([q.x+q.dx*q.len,q.y+q.dy*q.len,q.d+q.dd*q.len])}
+    return r}).filter(Boolean)
+  rotasNevoa={k,l};return l
+}
 function populateVillage(actors,clock=time){
-  const count=residentCount(s.levels[0]),routes=populationRoutes
+  const count=residentCount(s.levels[0]),routes=rotasDoPovo()
   motionStats.population=count
   motionStats.crowdCandidates=0
   if(!routes.length)return
@@ -34952,14 +35497,9 @@ const ETAPAS_CIDADE=[
   {ate:99,nome:'Cidade restaurada',decor:null,fogos:null,panos:null,guardas:null,rondas:null,fonte:true},
 ]
 const cityStage=()=>ETAPAS_CIDADE.findIndex(e=>Math.max(1,s?.levels?.[0]||1)<=e.ate)
-// A pintura de fundo e os pontos de fogo continuam casados. As peças de primeiro plano
-// avançam em marcos próprios, sem ocupar lotes ou alterar a posição das construções.
-const REFORMA_DECOR={1:16,2:20,3:8,5:32,8:12,9:24,10:28}
-const etapaTem=(campo,n)=>{
-  const v=ETAPAS_CIDADE[cityStage()][campo]
-  if(v&&!v.includes(n))return false
-  return campo!=='decor'||(s.levels[0]||1)>=(REFORMA_DECOR[n]||1)
-}
+// A pintura de fundo, os pontos de fogo e as peças de primeiro plano andam casados: na pedra refeita a pintura já conta com a peça, e sem
+// ela sobrava um buraco escuro na praça, no largo e no memorial até o castelo 32 (0.75 a 0.78).
+const etapaTem=(campo,n)=>{const v=ETAPAS_CIDADE[cityStage()][campo];return !v||v.includes(n)}
 const cityFundo=(r,c,e=cityStage())=>textures.get('cidade_e'+e+'_'+r+'_'+c)||textures.get('cidade_'+r+'_'+c)
 const cityGeral=(e=cityStage())=>textures.get('cidade_e'+e+'_geral')||textures.get('cidade_geral')
 let cityItems=[],cityKey='',cityState=null,cityAt=0,cityTiles=[],cityMoved=true,cityBakes=0,chosenLot=null,lotPick=null
@@ -35320,7 +35860,7 @@ function cityWater(){
 const CITY_GUARDS=[[-10.93,-11.35,232],[-12.85,-9.43,232],[-7.0,-7.55,112],[-9.05,-5.5,112],[3.3,-1.95,112],[3.35,.75,112],[11.4,-1.5,0],[11.4,.78,0],[23.7,-1.05,-3],[23.7,.55,-3],[-16.0,-.95,112],[21.35,22.60,76],[21.95,10.55,76],[-7.85,21.95,76]]
 // Sentinelas no caminho da muralha, duplas na praça e na avenida, e o treino no pátio das armas: trajetos curtos.
 const CITY_PATROLS=[[[20.95,4.6,28],[20.95,9.0,28]],[[20.95,12.4,28],[20.95,19.8,28]],[[19.6,20.95,28],[9.0,20.95,28]],[[6.5,20.95,28],[-5.6,20.95,28]],[[-9.9,20.95,28],[-19.6,20.95,28]],[[20.95,-4.6,28],[20.95,-13.0,28]],
- [[-6.4,-4.2,112],[-4.3,-1.2,112],[.75,-.55,112]],[[8.2,-.25,0],[12.6,-.25,0]],[[-15.6,6.2,112],[-12.4,6.4,112]],[[-12.2,4.2,112],[-14.6,3.9,112]]]
+ [[-6.4,-4.2,112],[-4.3,-1.2,112],[.75,-.55,112]],[[8.2,-.25,0],[12.6,-.25,0]],[[-13.7,-.35,112],[-16.7,-.35,112]],[[-12.2,4.2,112],[-14.6,3.9,112]]]
 const PATROL_ROUTES=CITY_PATROLS.map(p=>p.map(pathPoint))
 function activity(){
   const atores=[]
@@ -36105,13 +36645,21 @@ function colunasVivas(atores){
 // ---------- guardas, rondas, carroças e serviço ----------
 // Rumo de cada posto: olha para onde a passagem que guarda se abre.
 const POSTO_RUMO=[1,3,1,3,1,1,1,1,1,1,3,1,1,3]
+// Chão ainda coberto pela névoa: ninguém monta guarda, conversa ou puxa carroça lá dentro. A coluna em marcha passa, porque precisa sair.
+const naNevoa=(x,y)=>typeof nevoaEm==='function'&&nevoaEm(x,y)>0
+const nevoaMemo={chave:'',v:new Map()}
+function semNevoa(id,pontos){
+  const k=typeof nevoaRegioes==='function'?nevoaRegioes().join():'';if(!k)return true
+  if(nevoaMemo.chave!==k){nevoaMemo.chave=k;nevoaMemo.v.clear()}
+  let v=nevoaMemo.v.get(id);if(v===undefined){v=!pontos.some(([x,y])=>naNevoa(x,y));if([...k.split(',')].every(r=>nevoaAlfa(+r)))nevoaMemo.v.set(id,v)}return v
+}
 function guardasVivos(atores,t){
   const cor=tropaCor(s)
-  CITY_GUARDS.forEach(([u,v,h],n)=>{if(!etapaTem('guardas',n))return;const [x,y]=parcelPoint(u,v,h);if(gentePinta(atores,'gua','parado',((POSTO_RUMO[n]??1)+(!low&&localStorage.fxr!=='1'&&(t+n*7137)%(16700+817*n)<2600?1:0))%8,low?0:t*(.75+.3*fase(n))+fase(n+5)*2500,x,y,u+v,{cor}))vozAlguem('g'+n,'guarda',x,y,{parado:true,grupo:'posto'+(n>>1)})})
+  CITY_GUARDS.forEach(([u,v,h],n)=>{const [x,y]=parcelPoint(u,v,h);if(!etapaTem('guardas',n)||!semNevoa('g'+n,[[x,y]]))return;if(gentePinta(atores,'gua','parado',((POSTO_RUMO[n]??1)+(!low&&localStorage.fxr!=='1'&&(t+n*7137)%(16700+817*n)<2600?1:0))%8,low?0:t*(.75+.3*fase(n))+fase(n+5)*2500,x,y,u+v,{cor}))vozAlguem('g'+n,'guarda',x,y,{parado:true,grupo:'posto'+(n>>1)})})
   // Rondas da muralha desde o começo; duplas na praça e na avenida quando há tropa para isso.
   const duplas=sum(s.army)>=30
   PATROL_ROUTES.forEach((rota,n)=>{
-    if(n>5&&!duplas||!etapaTem('rondas',n))return
+    if(n>5&&!duplas||!etapaTem('rondas',n)||!semNevoa('r'+n,rota))return
     const tr=trilhaDe('ronda'+n,rota),d=tropaDados('gua','andar');if(!d)return
     for(let k=0;k<(n>5&&n<8?2:1);k++){
       const vel=16+4*fase(n),p=rondaPose(tr,(low?0:t/1000)+400*fase(n)-k*.05,vel,3+fase(n+7)*3),x=p.x+(k?7:0),y=p.y+(k?3.5:0)
@@ -36156,12 +36704,12 @@ function servicoVivo(atores,t){
   }
 }
 // Conversas em cantos da praça e das ruas largas: lugares conferidos contra lotes, fontes e estátuas (patio-test).
-const CONVERSAS=[[-3.75,.55,112,2],[1.55,-1.95,112,3],[-7.55,1.55,112,2],[-2.6,-7.35,112,3],[9.9,1.15,0,2],[17.4,2.9,0,3],[12.95,-1.75,0,2]],CONVERSA_ETAPA=[1,3,5,7]
+const CONVERSAS=[[-3.75,.55,112,2],[1.55,-1.95,112,3],[-7.55,1.55,112,2],[-2.6,-7.35,112,3],[9.9,1.15,0,2],[12.5,1.1,0,3],[9.4,-1.4,0,2]],CONVERSA_ETAPA=[1,3,5,7]
 const CONVERSA_LUGAR=[[0,0],[.42,-.40],[.46,.18]]
 function conversasVivas(atores,t){
   if(z<.42)return
   CONVERSAS.slice(0,CONVERSA_ETAPA[cityStage()]).forEach(([u,v,h,n],g_)=>{for(let k=0;k<n;k++){
-    const [a,b]=CONVERSA_LUGAR[k],[x,y]=parcelPoint(u+a,v+b,h);if(!onCamera(x,y,32))continue
+    const [a,b]=CONVERSA_LUGAR[k],[x,y]=parcelPoint(u+a,v+b,h);if(!onCamera(x,y,32)||!semNevoa('c'+g_+'_'+k,[[x,y]]))continue
     const fala=Math.floor(t/2600+g_*1.7)%n===k,quadro=low?12:fala?13+Math.floor(t/520+k)%3:12,d=u+a+v+b
     const arte=populationArt[(g_*2+k*3)%4];atores.push({s:d,pinta:()=>spriteActor(arte,x,y,32,k>0,k,quadro,d)});motionStats.gente++;vozAlguem('p'+g_+'_'+k,moradorOficio(arte,g_*37+k*11),x,y,{sexo:arte==='pop_camponesa'?'f':'m',parado:true,grupo:'praca'+g_})
   }})
@@ -37455,8 +38003,11 @@ const BRILHO_PEDRAS={
 }
 // Por grau: intervalo do reflexo (ms), força do metal, brilho das pedras, partículas, aura, louros e coroa viva.
 const BRILHO_GRAU=[{per:9000,metal:.34},{per:7000,metal:.42},{per:5600,metal:.62},{per:4600,metal:.74,pedra:.8},{per:4000,metal:.85,pedra:1,ouro:5},{per:3600,metal:.95,pedra:1,ouro:7,aura:.55,louro:1},{per:3000,metal:1,pedra:1,ouro:11,aura:1,louro:1,coroa:1}]
-const BRILHO_ARTE={vip_1:0,vip_2:1,vip_3:2,vip_4:2,vip_5:3,vip_6:3,vip_7:4,vip_8:4,vip_9:5,vip_10:6,moldura_ferro:0,moldura_bronze:1,moldura_prata:3,moldura_ouro:3,moldura_louros:4,moldura_imperial:5,moldura_muralha:1,moldura_cacador:2,moldura_colheita:3,moldura_erudito:3,
+const BRILHO_ARTE={vip_1:0,vip_2:1,vip_3:2,vip_4:2,vip_5:3,vip_6:3,vip_7:4,vip_8:4,vip_9:5,vip_10:6,moldura_bronze:1,moldura_prata:3,moldura_ouro:3,moldura_louros:4,moldura_imperial:5,moldura_muralha:1,moldura_cacador:2,moldura_colheita:3,moldura_erudito:3,
   titulo_restaurador:1,titulo_castelao:1,titulo_desbravador:1,titulo_patrono:1,titulo_marechal:2,titulo_conde:2,titulo_duque:3,titulo_coroado:4}
+// A moldura de ferro, com que todo reino começa, é parada de propósito: fica fora desta lista.
+// As molduras foram afinadas por ferramentas/molduras-finas.py: a mesma conta leva cada pedra ao lugar novo.
+const molduraFina=v=>{const u=Math.min(v,1-v),f=u<=.07?u:u<.175?.07+(u-.07)*.7:.1435+(u-.175)*(.3565/.325);return v<.5?f:1-f}
 const BRILHO_COR={s:'150,196,255',r:'255,132,120',o:'255,232,164'}
 let brilhoFonte=null,brilhoVivos=[],brilhoBusca=0,brilhoTmp=null
 const brilhoMascaras=new Map()
@@ -37496,9 +38047,9 @@ function brilhoAura(g,id,t,x,y,w,h,forca=1){
 // Desenha o brilho de uma arte na caixa (x,y,w,h) da tela. t em ms; forca reduz tudo (cerimônia, entrada).
 function brilhoPinta(g,id,t,x,y,w,h,sem=0,forca=1,cena=false){
   const n=BRILHO_ARTE[id];if(n===undefined||w<8)return
-  const G=BRILHO_GRAU[n],T=BRILHO_TEMA[id],im=textures.get(id),pedras=BRILHO_PEDRAS[id]||[],vip=id.startsWith('vip_'),cx=x+w/2,cy=y+h*.52
+  const G=BRILHO_GRAU[n],T=BRILHO_TEMA[id],im=textures.get(id),pedras=BRILHO_PEDRAS[id]||[],vip=id.startsWith('vip_'),mold=id.startsWith('moldura_'),cx=x+w/2,cy=y+h*.52
   // A aura fica atrás: o próprio desenho recorta a frente.
-  if(G.aura&&w>30&&!cena){brilhoAura(g,id,t,x,y,w,h,forca);g.save();g.globalCompositeOperation='destination-out';g.drawImage(im,x,y,w,h);if(id.startsWith('moldura_'))g.fillRect(x+w*.17,y+h*.17,w*.66,h*.66);g.restore()}
+  if(G.aura&&w>30&&!cena){brilhoAura(g,id,t,x,y,w,h,forca);g.save();g.globalCompositeOperation='destination-out';g.drawImage(im,x,y,w,h);if(id.startsWith('moldura_'))g.fillRect(x+w*.145,y+h*.145,w*.71,h*.71);g.restore()}
   // Coroa viva: respira presa ao aro, sem abrir fresta.
   if(G.coroa&&w>40){const c=.285,e=1+.022*(1+Math.sin(t/1100))*forca,W=im.naturalWidth,H=im.naturalHeight;g.drawImage(im,0,0,W,H*c,cx-w*e/2,y+h*c-h*c*e,w*e,h*c*e)}
   // Reflexo que corre pelo metal, inclinado; os graus altos têm um segundo fio de luz logo atrás.
@@ -37514,7 +38065,7 @@ function brilhoPinta(g,id,t,x,y,w,h,sem=0,forca=1,cena=false){
   }
   g.save();g.globalCompositeOperation='lighter'
   // Pedras: luz de dentro que respira e, de vez em quando, uma cintilação.
-  if(G.pedra||pedras.length)pedras.forEach(([cor,a,b,r],i)=>{const X=x+a*w,Y=y+b*h,s_=Math.max(0,Math.sin(t/(1300+i*140)+i*1.9+sem)),pisca=s_**10,f=(G.pedra||.5)*forca;brilhoLuz(g,X,Y,Math.max(2.5,r*w*2.3),BRILHO_COR[cor],(.26+.40*s_)*f);if(w>34)brilhoEstrela(g,X-r*w*.25,Y-r*w*.3,r*w*3.1*pisca,'255,255,255',.9*pisca*f)})
+  if(G.pedra||pedras.length)pedras.forEach(([cor,a,b,r],i)=>{const X=x+(mold?molduraFina(a):a)*w,Y=y+(mold?molduraFina(b):b)*h,s_=Math.max(0,Math.sin(t/(1300+i*140)+i*1.9+sem)),pisca=s_**10,f=(G.pedra||.5)*forca;brilhoLuz(g,X,Y,Math.max(2.5,r*w*2.3),BRILHO_COR[cor],(.26+.40*s_)*f);if(w>34)brilhoEstrela(g,X-r*w*.25,Y-r*w*.3,r*w*3.1*pisca,'255,255,255',.9*pisca*f)})
   // Louros: a luz sobe folha a folha, dos dois lados.
   if(G.louro&&vip&&w>34){const f=((t+sem*900)%2600)/1700;if(f<1)for(const l of [-1,1])for(let i=0;i<3;i++){const u=f-i*.07;if(u<0)continue;const a=2.62-u*1.72,X=cx+l*Math.sin(a)*w*.44,Y=y+h*.60-Math.cos(a)*h*.30;brilhoLuz(g,X,Y,w*.10,'255,238,170',(.62-i*.17)*Math.sin(u*Math.PI)*forca)}}
   // Partículas nobres que sobem em volta.
@@ -38419,15 +38970,15 @@ function jobName(j) {
     forge: 'Forja',
   }[j.kind]
 }
+// Tempo de contagem, no máximo duas unidades e sem a que está zerada: 45s, 2m 30s, 1h 15m, 2d 4h.
 function duration(ms) {
-  let n = Math.max(0, Math.ceil(ms / 1000))
-  return n >= 86400
-    ? Math.floor(n / 86400) + ' d ' + Math.floor((n / 3600) % 24) + ' h'
-    : n >= 3600
-      ? Math.floor(n / 3600) + ' h ' + Math.floor((n / 60) % 60) + ' min'
-      : n >= 60
-        ? Math.floor(n / 60) + ' min ' + (n % 60) + ' s'
-        : n + ' s'
+  const n=Math.max(0,Math.ceil(ms/1000)),[a,b,p,q]=n>=86400?[Math.floor(n/86400),Math.floor(n/3600)%24,'d','h']:n>=3600?[Math.floor(n/3600),Math.floor(n/60)%60,'h','m']:n>=60?[Math.floor(n/60),n%60,'m','s']:[n,0,'s','']
+  return a+p+(b?' '+b+q:'')
+}
+// Hora marcada de uma chegada, no fuso do aparelho e contada pelo relógio do reino: com a data quando não é hoje.
+function horaMarcada(t){
+  const d=new Date(t),h=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+  return (d.toDateString()===new Date(s.t).toDateString()?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' ')+h
 }
 // Situação dos lotes, em palavras: o que falta para erguer mais uma unidade de i.
 function lotMessage(i){
@@ -38540,8 +39091,8 @@ function updateJobMeters() {
     if(j){const id=constructionIllustration(j);if(el.dataset.artId!==id){el.src=textures.get(id).src;el.dataset.artId=id}}
   }
 }
-// Tempo curto para selos: 2 d, 5 h, 12 min ou 40 s.
-function shortTime(ms){const n=Math.ceil(ms/1000);return n>=86400?Math.floor(n/86400)+' d':n>=3600?Math.floor(n/3600)+' h':n>=60?Math.floor(n/60)+' min':n+' s'}
+// Tempo curto para selos, só a unidade maior: 2d, 5h, 12m ou 40s.
+function shortTime(ms){return duration(ms).split(' ')[0]}
 function jobMeter(j) {
   return '<progress class="work-meter" data-job-meter="' + j.id + '" max="1" value="0"></progress>'
 }
@@ -38609,7 +39160,7 @@ function hud(){
     s.r.map((v,i)=>iconControl(goods[i]+' '+v.toLocaleString('pt-BR'),materials[i],'resources()','<span class="resourceAmount">'+compactNumber(v)+'</span>','resource-hud',goods[i])).join('')+
     iconControl('Ajustes','medal_settings','settings()','','hud-settings'))
   const invasions=invasionList()
-  const threat=invasions.length?iconControl('Invasão a caminho','medal_army','defense()',navCount(invasions.length)+'<span class="medal-clock">'+shortTime(Math.max(0,Math.min(...invasions.map(x=>x.j.end))-s.t))+'</span>','danger threat-medal'):''
+  const threat=invasions.length?iconControl('Invasão a caminho','medal_army','defense()',navCount(invasions.length)+'<span class="medal-clock">'+secs(Math.min(...invasions.map(x=>x.j.end))-s.t)+'</span>','danger threat-medal'):''
   // Só o que importa agora: filas ocupadas mostram o tempo ao lado do próprio ícone.
   const relogio=(j,art,rotulo)=>{const gratis=freeFinish(s,j),nome=rotulo||jobName(j);return '<button class="icon-control timer-medal'+(gratis?' ready':'')+'" aria-label="'+esc(nome)+'" title="'+esc(nome)+'" data-hint="'+esc(nome)+'" onclick="'+(gratis?'obraConcluir('+j.id+')':'job('+j.id+')')+'">'+portrait(gratis?'medal_acelera':art,'medal-art')+'<span class="medal-clock"'+(gratis?'>GRÁTIS':' data-job-time="'+j.id+'">'+secs((j.start>s.t?j.start:j.end)-s.t))+'</span>'+jobMeter(j)+'</button>'}
   const obras=s.jobs.filter(j=>j.kind==='build'),outras=s.jobs.filter(j=>['tech','train','heal','forge','trap'].includes(j.kind)).sort((a,b)=>freeFinish(s,b)-freeFinish(s,a)),marchas=s.jobs.filter(j=>j.p)
@@ -38663,7 +39214,7 @@ function job(id) {
     return [
       jobName(j),
       '<div class="job-hero">'+(j.kind==='build'?'<img draggable="false" alt="" class="job-art" data-construction-art="'+id+'" data-art-id="'+art+'" src="'+textures.get(art).src+'">':portrait(art,'job-art'))+'<div>'+(j.kind==='build'?'<small data-construction-phase="'+id+'">'+workLabel(j)+'</small>':'')+'<small>' +(j.start>s.t?'Aguardando partida':'Tempo restante')+'</small><b class="job-clock" data-job-time="'+id+'">'+secs(j.end-s.t)+'</b><small>'+new Date(j.end).toLocaleDateString('pt-BR')+' · '+clock(j.end)+'</small></div></div>'+
-      (j.start>s.t&&!j.alvo?'<p>Partida às '+clock(j.start)+' · '+lord(j.partner,s)+'</p>':'')+
+      (j.start>s.t&&!j.alvo?'<p>Partida às '+horaMarcada(j.start)+' · '+lord(j.partner,s)+'</p>':'')+
         jobMeter(j) +
         (RULES.gratis.filas[j.kind]?gratisPainel(j):'') +
         (j.p
@@ -38832,8 +39383,8 @@ function target(p) {
       ' unidades de distância · ' +
       (k === 4 ? 'Inimigos' : k < 4 && pontoOcupado(s, p) ? 'Ocupado' : 'Neutro') +
       '</b><p>' +
-      marchSeconds(s,s,p,[1,0,0,0]) +
-      ' s com infantaria · batedor a cavalo '+marchSeconds(s,s,p,[1,0,0,0],s.base,'scout')+' s</p>' +
+      'Ida: '+secs(1000*marchSeconds(s,s,p,[1,0,0,0])) +
+      ' com infantaria · '+secs(1000*marchSeconds(s,s,p,[1,0,0,0],s.base,'scout'))+' com batedor a cavalo</p>' +
       '<small>'+regionInfo(p).nome+(k===4||k===5?(ruinAt(p,s.t)?' · ruínas de hoje: '+materialName(siteReward(p,true).id)+' em dobro (castelo '+RULES.mapa.ruinaCastelo+'+, até '+RULES.mapa.ruinasPorDia+' ruínas por dia)':' · vitória rende '+materialName(siteReward(p,false).id)+' (até '+RULES.mapa.quedasPorDia+' por dia)'):'')+(k<4&&territoryBonus(s,s,p)>1?' · coleta +'+Math.round(RULES.mapa.bonusColeta*100)+'% por território aliado':'')+'</small>'+
       (k===4?postoPrevia(p,k):'')+
       (k >= 0 && k < 4 ? coletaPonto(p) : s.used[p] > s.t
@@ -39279,7 +39830,7 @@ function pdFuncao(i){
     (s.region.breach?cost({cost:repairCost(s)},false)+go('Reparar a muralha',"cmd('repair')"):'')+pdBotao('Ver defesa','defense()','medal_alliance')+trapCard()
   if(t===13)return beaconPanel(l)
   if(t===14)return pdLinha('Territórios',s.estates.lands.length+' / '+territoryLimit(s))+pdLinha('Tratado de paz','30 min por nível')+go('Diplomacia e pedidos','diplomacyUI()')
-  if(t===15)return pdLinha('Tempo de reunião',rallyDelay(s)+' s')+pdLinha('Capacidade do exército',numero(armyCapacity(s))+' tropas')+go('Localizar fortalezas','landUI()')
+  if(t===15)return pdLinha('Tempo de reunião',secs(rallyDelay(s)*1000))+pdLinha('Capacidade do exército',numero(armyCapacity(s))+' tropas')+go('Localizar fortalezas','landUI()')
   if(CIVIC_TYPES.includes(t))return structurePanel(t)
   return ''
 }
@@ -39785,7 +40336,7 @@ function marchaFaixa(){
     const {b,j}=m;marchaUltima=j.id
     cartaoMapa(()=>marchaCartao(b,j),b===s?'ma-minha':marchaContra(b,j)?'ma-ameaca':'ma-alheia',[marchaSel.dono,j.id,j.kind,j.end,j.start,j.p,s.v,!!camSegue,j.start>s.t].join('|'))
     const el=document.querySelector('#cartaoMapa'),t=marchaAgora(),falta=Math.max(0,(j.start>s.t?j.start:j.end)-t),poe=(k,v)=>{const x=el.querySelector('[data-ma="'+k+'"]');if(x&&x.textContent!==v)x.textContent=v}
-    poe('falta',(j.start>s.t?'Parte em ':j.kind==='hold'?'Termina em ':'Chega em ')+secs(falta));poe('chega','às '+clock(j.end));poe('casas',j.kind==='hold'?'':Math.ceil(marchaFalta(b,j,t))+' casas')
+    poe('falta',(j.start>s.t?'Parte em ':j.kind==='hold'?'Termina em ':j.kind==='back'?'Em casa em ':'Chega em ')+secs(falta));poe('chega','às '+horaMarcada(j.start>s.t?j.start:j.end));poe('casas',j.kind==='hold'?'':Math.ceil(marchaFalta(b,j,t))+' casas')
     if(b===s&&j.kind==='hold'){const c=marchaCarga(j);poe('carga',compactNumber(c.atual)+' / '+compactNumber(c.maximo))}
     const barra=el.querySelector('[data-ma-barra]');if(barra)barra.value=marchProgress(j,t)
     return
@@ -39809,7 +40360,7 @@ function marchaAcelerarUI(id){
     const c=marchaAcelerada(s,j,marchaQtd),k=allianceStore.findIndex(d=>d.id==='march25'),d=allianceStore[k],pode=storeAvailability(s,k),caca=cacaLiberada()&&cacaLoja(s).find(x=>x.id==='march25')
     const quadro=(rotulo,v,nota,cls='')=>'<div class="'+cls+'"><small>'+rotulo+'</small><b>'+v+'</b><small>'+nota+'</small></div>'
     return ['Acelerar marcha','<div class="ma-item">'+portrait('item_march25','')+'<div><b>'+esc(itemsById.march25.name)+'</b><small>Reduz em 25% o tempo do caminho que falta. A tropa continua de onde está.</small></div></div>'+
-      '<div class="ma-conta">'+quadro('Falta agora',secs(c.falta),'chega às '+clock(j.end))+'<i></i>'+quadro('Depois do item',secs(c.depois),'chega às '+clock(c.chega),'depois')+'</div><p class="ma-ganho">Ganho de '+secs(c.corta)+' nesta '+(j.kind==='back'?'volta':'ida')+(j.kind==='out'&&j.action!=='send'?'. O tempo da volta não muda.':'.')+'</p>'+
+      '<div class="ma-conta">'+quadro('Falta agora',secs(c.falta),'chega às '+horaMarcada(j.end))+'<i></i>'+quadro('Depois do item',secs(c.depois),'chega às '+horaMarcada(c.chega),'depois')+'</div><p class="ma-ganho">Ganho de '+secs(c.corta)+' nesta '+(j.kind==='back'?'volta':'ida')+(j.kind==='out'&&j.action!=='send'?'. O tempo da volta não muda.':'.')+'</p>'+
       (n?'<div class="ct-passo"><button aria-label="Menos" '+(marchaQtd===1?'disabled':'')+' onclick="marchaQtd--;render()">−</button><b>'+marchaQtd+' / '+n+'</b><button aria-label="Mais" '+(marchaQtd>=max?'disabled':'')+' onclick="marchaQtd++;render()">+</button></div>'+go('Usar '+marchaQtd+' · você tem '+n,'marchaAcelera('+id+')'):atalhosLoja([itemsById.march25],'Marcha')+
         (s.region.clan>=0?(pode?go('Comprar 1 na loja da aliança · '+d.price+' créditos',"marchaCompra('alianca',"+k+')'):'<p class="ma-nota">Loja da aliança: '+d.price+' créditos, até '+d.limit+' por dia. Você tem '+s.strategy.merit.toLocaleString('pt-BR')+' créditos'+(s.strategy.bought[k]>=d.limit?' e já comprou o limite de hoje':'')+'.</p>'):'')+
         (caca?(caca.restam>0&&!caca.falta.length?btn('Trocar '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e '),"marchaCompra('caca')"):'<p class="ma-nota">Pavilhão de caça: '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e ')+(caca.restam>0?'.':'. Limite da semana atingido.')+'</p>'):''))+btn('Voltar','prev()')]
@@ -39825,8 +40376,8 @@ function marchaEstandarteUI(id){
     const j=s.jobs.find(x=>x.id===id),motivo=j?marchaAcoes(s,s,j).estandarte:'Esta marcha já terminou.';if(motivo)return ['Reforçar','<p>'+motivo+'</p>'+btn('Voltar','prev()')]
     const e=marchaEstandarte(s,j),n=itemCount(s,'buffAtk1'),pct=Math.round(e.bonus*100),caca=cacaLiberada()&&cacaLoja(s).find(x=>x.id==='buffAtk1'),cheio=e.depois-s.t>RULES.bonus.ataque.tetoHoras*3600000
     return ['Reforçar','<div class="ma-item">'+portrait('item_buffAtk1','')+'<div><b>'+esc(itemsById.buffAtk1.name)+'</b><small>+'+pct+'% de ataque para todas as tropas do seu reino, não só para esta marcha.</small></div></div>'+
-      '<div class="ma-lista"><div><span>Situação</span><b>'+(e.ativo?'Ativo até '+clock(e.ate)+' · '+secs(e.ate-s.t):'Inativo')+'</b></div><div><span>Chegada desta marcha</span><b>'+clock(j.end)+'</b></div>'+
-      '<div class="'+(e.cobreAgora&&e.ativo?'ok':'falta')+'"><span>Cobre o combate hoje</span><b>'+(e.cobreAgora&&e.ativo?'Sim':'Não')+'</b></div>'+(cheio?'':'<div class="'+(e.cobreDepois?'ok':'falta')+'"><span>Com mais 1 hora</span><b>Até '+clock(e.depois)+(e.cobreDepois?' · cobre':' · não cobre')+'</b></div>')+'</div>'+
+      '<div class="ma-lista"><div><span>Situação</span><b>'+(e.ativo?'Ativo até '+horaMarcada(e.ate)+' · '+secs(e.ate-s.t):'Inativo')+'</b></div><div><span>Chegada desta marcha</span><b>'+horaMarcada(j.end)+'</b></div>'+
+      '<div class="'+(e.cobreAgora&&e.ativo?'ok':'falta')+'"><span>Cobre o combate hoje</span><b>'+(e.cobreAgora&&e.ativo?'Sim':'Não')+'</b></div>'+(cheio?'':'<div class="'+(e.cobreDepois?'ok':'falta')+'"><span>Com mais 1 hora</span><b>Até '+horaMarcada(e.depois)+(e.cobreDepois?' · cobre':' · não cobre')+'</b></div>')+'</div>'+
       '<p class="ma-nota">O bônus vale no momento da luta. Não altera batalhas já decididas. Usar de novo soma tempo, até '+RULES.bonus.ataque.tetoHoras+' horas; a porcentagem não aumenta.</p>'+
       (cheio?'<div class="alert">O estandarte já está perto do limite de duração.</div>':n?go('Erguer o estandarte · você tem '+n,'marchaErgue()'):atalhosLoja([itemsById.buffAtk1],'Marcha')+(caca?(caca.restam>0&&!caca.falta.length?btn('Trocar '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e ')+' no Pavilhão',"cacaTrocar('buffAtk1')"):'<p class="ma-nota">Pavilhão de caça: '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e ')+'.</p>'):''))+btn('Voltar','prev()')]
   })
@@ -39834,7 +40385,7 @@ function marchaEstandarteUI(id){
 async function marchaErgue(){if(await cmd('useItem',{item:'buffAtk1',n:1})){toast('Estandarte de Guerra erguido · ataque do reino +'+Math.round(RULES.bonus.ataque.pct*100)+'%');marchaFaixa()}}
 async function marchaRecuar(id){
   const j=s.jobs.find(x=>x.id===id),motivo=j&&marchaAcoes(s,s,j).recuar;if(!j||motivo)return toast(motivo||'Esta marcha já terminou.')
-  const parada=j.kind==='hold',ms=parada?voltaDe(j):marchaRetirada(s,j).ms
+  const parada=j.kind==='hold',ms=parada?j.duration:marchaRetirada(s,j).ms
   if(await perguntar({titulo:'Recuar a tropa?',texto:(parada?'Ela volta com a carga que já recolheu':'Ela dá meia-volta de onde está, com todos os soldados'+(j.saque?' e a carga':''))+'. Chega em casa em '+secs(ms)+(j.conjunta||marchaAcoes(s,s,j).conjunta?'. O ataque conjunto perde esta tropa.':'.'),ok:'Recuar'})&&await cmd('recall',{i:id})){if(world)marchaFaixa()}
 }
 // ---------- mudança de destino ----------
@@ -39859,8 +40410,8 @@ function marchaUI(id){
   show(()=>{
     const j=s.jobs.find(x=>x.id===id&&x.p);if(!j)return ['Marcha concluída','<p>A tropa já está em casa.</p>'+btn('Marchas','marchasUI()')]
     const a=marchaAcoes(s,s,j),r=marchaRisco(j),bonus=marchaBonus(j),carga=marchaCarga(j),fav=s.fav.some(p=>same(p,j.p)),t=marchaTrecho(s,j)
-    return [marchaMissao(j),'<div class="ma-item">'+portrait(marchaArte(j),'')+'<div><b>'+esc(marchaAlvoNome(j))+'</b><small>'+esc(jobEstado(s,j))+(j.start>s.t&&!j.alvo?' · parte às '+clock(j.start)+(j.partner?' · '+lord(j.partner,s):''):'')+'</small></div><b class="job-clock" data-job-time="'+id+'">'+secs((j.start>s.t?j.start:j.end)-s.t)+'</b></div>'+jobMeter(j)+
-      '<div class="ma-lista"><div><span>Caminho</span><b>'+t.de.map(Math.round).join(', ')+' até '+(j.kind==='hold'?j.p:t.ate).map(Math.round).join(', ')+'</b></div><div><span>Falta percorrer</span><b>'+(j.kind==='hold'?'No destino':Math.ceil(marchaFalta(s,j))+' casas')+'</b></div><div><span>Chegada</span><b>'+dataHora(j.end)+'</b></div>'+
+    return [marchaMissao(j),'<div class="ma-item">'+portrait(marchaArte(j),'')+'<div><b>'+esc(marchaAlvoNome(j))+'</b><small>'+esc(jobEstado(s,j))+(j.start>s.t&&!j.alvo?' · parte às '+horaMarcada(j.start)+(j.partner?' · '+lord(j.partner,s):''):'')+'</small></div><b class="job-clock" data-job-time="'+id+'">'+secs((j.start>s.t?j.start:j.end)-s.t)+'</b></div>'+jobMeter(j)+
+      '<div class="ma-lista"><div><span>Caminho</span><b>'+t.de.map(Math.round).join(', ')+' até '+(j.kind==='hold'?j.p:t.ate).map(Math.round).join(', ')+'</b></div><div><span>Falta percorrer</span><b>'+(j.kind==='hold'?'No destino':Math.ceil(marchaFalta(s,j))+' casas')+'</b></div><div><span>'+(j.kind==='back'?'Em casa':j.kind==='hold'?'Fim da estadia':'Chegada')+'</span><b>às '+horaMarcada(j.end)+'</b></div>'+(j.kind==='back'||j.action==='send'?'':'<div><span>Tempo de volta</span><b>'+secs(marchaVolta(s,j))+'</b></div>')+
       '<div><span>Comandante</span><b>'+esc(j.q||'Sem comandante')+'</b></div><div><span>Formação</span><b>'+esc(formations[j.formation||0]?.name||'Padrão')+'</b></div><div><span>Tropa</span><b>'+esc(fmt(j.a,units)||'—')+'</b></div><div><span>Poder</span><b>'+(sum(j.a)*10).toLocaleString('pt-BR')+'</b></div>'+
       '<div><span>Carga</span><b>'+carga.atual.toLocaleString('pt-BR')+' de '+carga.maximo.toLocaleString('pt-BR')+'</b></div><div><span>Risco</span><b>'+esc(r[0])+'</b></div></div><p class="ma-nota">'+esc(r[1])+'</p>'+
       (j.kind==='hold'&&j.action==='gather'?coletaMedidor(j):'')+
@@ -40170,7 +40721,7 @@ async function useSelectedItem(id){
 Object.assign(errors,{NOT_ALLY:'O destino precisa ser da sua aliança.',NEW_ALLY:'Membros novos na aliança só transferem depois de 24 horas.',
   MARKET_LIMIT:'Acima da capacidade da caravana ou do limite de hoje.',NO_RALLY:'Não há reunião de guerra ativa.',RALLY_FULL:'A reunião não comporta mais tropas.',
   TOO_FAR:'Sua tropa não chegaria antes da partida.',INVALID_TARGET:'Alvo inválido para ataque conjunto.',ITEM_LIMIT:'O inventário está cheio para este item.'})
-const cityName=b=>b===s?'Sua cidade':(rivals[seatOf(b)]||lordOf(b))
+const cityName=b=>b===s?'Sua cidade':b.ia?.nome||(rivals[seatOf(b)]||lordOf(b))
 const materialName=id=>itemsById[id]?.name||id
 const rewardText=r=>Object.entries(r).map(([id,n])=>n+'× '+materialName(id)).join(' · ')
 function structurePanel(t){
@@ -40240,7 +40791,7 @@ function hallPanel(){
   else{
     const hosts=s.bots.filter(b=>allied(s,b)&&rallyOf(b))
     body+=hosts.map(b=>'<small>'+esc(cityName(b))+' convoca contra '+esc(cityName(town(s,rallyOf(b).p)))+'</small>'+go('Enviar metade do exército',"cmd('rallyJoin',{p:["+b.base+"],a:["+rallyTroops(.5)+"]})")).join('')
-    const targets=s.bots.filter(b=>!allied(s,b)&&safeUntil(b)<=s.t&&!newcomer(b,s.t)&&!pact(s,b,s.t)).sort((a,b)=>distance(a.base,s.base)-distance(b.base,s.base)).slice(0,6)
+    const targets=s.bots.filter(b=>noMapa(b)&&!allied(s,b)&&safeUntil(b)<=s.t&&!newcomer(b,s.t)&&!pact(s,b,s.t)).sort((a,b)=>distance(a.base,s.base)-distance(b.base,s.base)).slice(0,6)
     body+=!sum(s.army)?'<small>Treine tropas para convocar.</small>':!targets.length?'<small>Nenhum alvo vulnerável agora.</small>':
       '<label>Alvo<select id="rallyTarget">'+targets.map(b=>'<option value="'+b.base.join(',')+'">'+esc(cityName(b))+' · castelo '+b.levels[0]+'</option>').join('')+'</select></label>'+
       '<label>Preparo<select id="rallyPrep">'+RULES.salao.preparoMin.map(n=>'<option value="'+n+'">'+n+' minutos</option>').join('')+'</select></label>'+
@@ -40344,7 +40895,7 @@ function allianceRoster(){
   }).join('')
   if(role>0){
     if(a.requests.length)html+='<b>Pedidos de entrada</b>'+a.requests.map(k=>'<div class="strategy-panel"><b>'+esc(allyIndexName(k))+'</b><small>Castelo '+memberCity(s,k).levels[0]+'</small>'+row(btn('Aceitar',"cmd('allyAccept',{i:"+k+'})'),btn('Recusar',"cmd('allyReject',{i:"+k+'})'))+'</div>').join('')
-    const fora=[...s.bots.keys()].map(i=>i+1).filter(k=>memberCity(s,k).region.clan!==a.id&&!a.invites.includes(k))
+    const fora=[...s.bots.keys()].map(i=>i+1).filter(k=>noMapa(memberCity(s,k))&&memberCity(s,k).region.clan!==a.id&&!a.invites.includes(k))
     if(fora.length)html+='<div class="strategy-panel"><label>Convidar governante<select id="allyGuest">'+fora.map(k=>'<option value="'+k+'">'+esc(allyIndexName(k))+' · '+esc(allianceName(s,memberCity(s,k).region.clan))+'</option>').join('')+'</select></label>'+go('Enviar convite',"cmd('allyInvite',{i:+$('#allyGuest').value})")+'</div>'
   }
   html+=row(...(role===2?[btn(a.open?'Entrada só por pedido':'Abrir a entrada',"cmd('allyOpen')")]:[]),btn('Sair da aliança',"pedirCmd('Sair da aliança?','Uma nova entrada só é liberada depois de uma hora.','Sair','allyLeave')"))
@@ -40747,7 +41298,7 @@ function supportText() {
         j.a[0] +
         ' aliados<br>' +
         (j.kind === 'hold' ? 'Defendem até ' : 'Chegam às ') +
-        clock(j.end) +
+        horaMarcada(j.end) +
         '</p>',
     )
     .join('')
@@ -40927,11 +41478,7 @@ function dispatchUI(action,p=selected) {
       marchSize(s) +
       ' soldados · Carga ' +
       cargo(s, { q: officer, a }) +
-      '</b><p>Ida ' +
-      sec +
-      ' s · Risco ' +
-      risk +
-      '</p>' +
+      '</b><p>Ida ' + secs(sec*1000) + ' · chega às ' + horaMarcada(s.t+sec*1000+(joint?rallyDelay(s)*1000:0)) + ' · volta ' + secs(sec*1000) + '</p><p>'+(joint?'Parte em '+secs(rallyDelay(s)*1000)+' · ':'')+'Risco ' + risk + '</p>' +
       (action==='gather'?coletaPrevisao(p,a,officer):'')+
       (tactical?'<div class="strategy-estimate"><small>'+formations[activeFormation(a,formation)].name+(formation&&!activeFormation(a,formation)?' · requisitos da formação não atingidos':'')+'</small>'+(action!=='capital'&&(!raid||intel)?'<small>Baixas estimadas: '+Math.max(0,sum(army)-sum(test.left))+' de '+sum(army)+'</small>':'')+'</div>':'')+
       (challenge?'<small>Desafio nível '+challenge+' · '+fmt(challengeGuard(p,challenge,s),units)+' · recuperação do local '+secs(challengeCooldown(challenge))+'. As primeiras 8 vitórias por dia concedem experiência extra e itens.</small>':'')+
@@ -41070,7 +41617,7 @@ function combatInfo(m) {
     m.title,
     relatorioPartes(m,side)+menuBanner(side?avatarDe(m.p):marchArt(m),side?'Invasor · '+(m.who||lord(m.p,s)):esc(m.q)+' · '+tile(m.p).name,'Coordenadas · '+m.p)+'<small>' +
       clock(m.t) +
-      (side ? '' : m.kind === 'hold' ? (m.action==='rally'?' · Reunião até ':' · Defesa até ') + clock(m.end) : ' · Retorno ' + clock(m.end)) +
+      (side ? '' : m.kind === 'hold' ? (m.action==='rally'?' · Reunião até ':' · Defesa até ') + clock(m.end) : ' · De volta às ' + horaMarcada(m.end)) +
       '</small>' +
       '<p>' +
       (side ? 'Tropas de defesa' : 'Enviados') +
@@ -41456,7 +42003,7 @@ function miniChart(points) {
     160 + 6 * (p[0] - home[0] - p[1] + home[1]),
     82 + 3 * (p[0] - home[0] + p[1] - home[1]),
   ]
-  for (let b of s.bots) {
+  for (let b of s.bots.filter(noMapa)) {
     let [x, y] = xy(b.base)
     a +=
       '<circle cx="' +
@@ -41568,7 +42115,7 @@ function diplomacyUI() {
               30 * s.levels[14] +
               ' min. O preço depende do perfil do reino.</p>' +
               s.bots
-                .filter((b) => personalityOf(s, b) && !allied(b, s) && !(b.estates.treaty?.until > s.t))
+                .filter((b) => noMapa(b) && personalityOf(s, b) && !allied(b, s) && !(b.estates.treaty?.until > s.t))
                 .map((b) => {
                   let t = tratoCom(s, s, b).pacto,
                     name = (personalityOf(s, b)?.nome || '') + ' · '
@@ -42742,7 +43289,7 @@ function livroUI(){
     const v=storyView(s),livro=storyLivro(s),t=v.tutorial
     return ['Livro do reinado',
       '<div class="aj-fala">'+aldricImg('solene')+'<div><p>'+esc(tratar(s,'Aqui guardo o que fizemos por {reino}, {meu senhor|minha senhora}. Leia quando quiser.'))+'</p></div></div>'+
-      (t==='pulado'?go('Retomar o tutorial','storyResume()'):s.story?.semGuia?go('Retomar a orientação','storyResume()'):'')+
+      (t==='pulado'?go('Retomar o tutorial','storyResume()'):s.story?.semGuia&&s.levels[0]<STORY_GUIA_ATE?go('Retomar a orientação','storyResume()'):'')+
       '<h3 class="subheading">O começo do reinado</h3><ol class="lv-lista">'+livro.map(c=>'<li class="'+(c.feitos===c.total?'feito':c.feitos?'atual':'')+'"><i>'+c.numero+'</i><span><b>'+esc(c.titulo)+'</b><small>'+esc(c.texto)+'</small></span><em>'+c.feitos+' / '+c.total+'</em></li>').join('')+'</ol>'+
       '<h3 class="subheading">Crônicas</h3>'+v.capitulos.map((c,i)=>{
         const d=STORY.capitulos[i],pronto=c.liberado&&c.completo&&!c.resgatado,feitos=c.objetivos.filter(o=>o.atual>=o.alvo).length
@@ -42790,7 +43337,7 @@ function ajudaFiltra(texto){
 }
 
 // Orientação de Sir Aldric: cartão do passo atual, destaque e seta sobre o alvo real, dicas contextuais, capítulos e cerimônia.
-// O que fazer e por quê vem pronto de storyGuia(s): o roteiro da primeira sessão e, depois, uma lição por vez das crônicas; aqui só se mostra onde tocar. Nada bloqueia o toque: destaque e
+// O que fazer e por quê vem pronto de storyGuia(s): o roteiro da primeira sessão e, até o castelo 4, uma lição por vez das crônicas; aqui só se mostra onde tocar. Nada bloqueia o toque: destaque e
 // seta ignoram o ponteiro e o cartão ocupa só o próprio espaço.
 let guia=null,asideToques=0,ringAntes=false
 for(const e of ['touchmove','wheel'])aside.addEventListener(e,()=>asideToques++,{passive:true})
@@ -42916,9 +43463,10 @@ const licaoVisivel=q=>!q||!q.cronica?q:q.estado==='andamento'||q.estado==='fila'
 const licaoChave=q=>(s.cityName||'')+contaMarca+'|'+q.passo
 function licaoGuardar(q){localStorage.licaoGuardada=licaoChave(q);guiaRemover();storyTick()}
 function licaoMostrar(){localStorage.removeItem('licaoGuardada');closeAll();storyTick();const q=storyLicao(s);if(q&&!guia)alvoFocar(q.alvo)}
+// Depois do castelo 4 é só um objetivo opcional, para quem abrir a central: o botão leva até ele e nada aparece na cidade.
 function licaoResumo(){
-  const q=storyLicao(s);if(!q)return ''
-  return '<section class="al-grupo al-licao"><h3>'+portrait('medal_book','')+'<span>'+esc(q.capitulo.numero+' · '+q.capitulo.titulo)+'</span></h3><article class="al-item"><p>'+esc(q.texto)+'</p><small>'+esc(q.objetivo)+(q.fim?' · '+secs(Math.max(0,q.fim-s.t)):'')+'</small><button type="button" class="al-ir" onclick="licaoMostrar()">Mostrar</button></article></section>'
+  const guiada=storyLicao(s),q=guiada||storyObjetivo(s);if(!q)return ''
+  return '<section class="al-grupo al-licao"><h3>'+portrait('medal_book','')+'<span>'+(guiada?'':'Objetivo opcional · ')+esc(q.capitulo.numero+' · '+q.capitulo.titulo)+'</span></h3><article class="al-item"><p>'+esc(q.texto)+'</p><small>'+esc(q.objetivo)+(q.fim?' · '+secs(Math.max(0,q.fim-s.t)):'')+'</small>'+(guiada?'<button type="button" class="al-ir" onclick="licaoMostrar()">Mostrar</button>':aldricBotao(q.alvo,'Ir'))+'</article></section>'
 }
 // ---------- cartão ----------
 const GUIA_ACAO={missao:'Abrir jornada',cronica:'Ver capítulo',mochila:'Abrir mochila',socorro:'Pedir socorro',registro:'Apresentar-se',cerimonia:'Ir ao pátio',construir:'Ver construções',busca:'Procurar',fila:'Localizar',gratis:'Mostrar'}
@@ -43140,7 +43688,7 @@ function storySettings(){
   if(typeof STORY==='undefined'||!s.story)return ''
   const v=storyView(s),t=v.tutorial
   return '<div class="settings-group"><h3>Sir Aldric</h3>'+conselhosAjuste()+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+
-    (t==='pulado'?btn('Retomar tutorial','storyResume()'):s.story.semGuia?btn('Retomar a orientação','storyResume()'):t==='ativo'?btn('Pular tutorial','storySkip()'):'')+'</div>'
+    (t==='pulado'?btn('Retomar tutorial','storyResume()'):s.story.semGuia&&s.levels[0]<STORY_GUIA_ATE?btn('Retomar a orientação','storyResume()'):t==='ativo'?btn('Pular tutorial','storySkip()'):'')+'</div>'
 }
 
 // ---------- cerimônia ----------
@@ -44191,7 +44739,7 @@ function ceMoldura(){
 // Chamado por closeAll e ao passar para um menu comum: a tela sai inteira da memória, e as respostas guardadas também.
 function centralFecha(){
   if(!central)return
-  clearTimeout(ce.relogio);ceFotoSolta();central.remove();central=null;ce.lidas.clear();ce.pedidos.clear();ce.d={};ce.em={};ce.erro=null;ceRelato=ceAlvo=null
+  clearTimeout(ce.relogio);ceFotoSolta();central.remove();central=null;ceIa.d=null;ceIa.marcados.clear();ce.lidas.clear();ce.pedidos.clear();ce.d={};ce.em={};ce.erro=null;ceRelato=ceAlvo=null
 }
 // Lista de [nome, html, fixo]. Bloco igual ao que já está na tela não é tocado; lista que só cresceu ganha as linhas novas; bloco fixo
 // (formulário) fica como a pessoa o deixou enquanto os nomes não mudarem.
@@ -44258,7 +44806,7 @@ async function ceCarregar(forca=false){
   if(CE_RITMO[aba])ce.relogio=setTimeout(ceRenova,CE_RITMO[aba])
 }
 function ceRenova(){if(!central)return;if(document.hidden||panel!==cePainel||!gateway.ready){ce.relogio=setTimeout(ceRenova,5000);return}ceCarregar(true)}
-function ceAtualiza(){if(panel===cePessoaPainel)return cePessoaLer();ceCarregar(true)}
+function ceAtualiza(){if(panel===cePessoaPainel)return cePessoaLer();if(panel===ceIaPainel)return ceIaLer(true);ceCarregar(true)}
 // Número de pessoas pela conexão já aberta: não custa pedido.
 function centralPessoas(){if(central&&panel===cePainel&&ce.aba==='geral'&&ce.d.geral)cePainel()}
 function cePainel(){
@@ -44292,6 +44840,7 @@ function ceGeral(d){
   return [
     ['cartoes',(d.disponivel?'':ceFalta())+'<div class="ce-cartoes">'+cartao('pessoas','medal_alliance','Online agora',ceVale(online),'de '+ceNum(d.ocupadas)+' no reino',online?'bom':'nada')+cartao('pessoas','medal_book','Contas',ceVale(d.contas),d.novas.semana?'+'+ceNum(d.novas.semana)+' em 7 dias':'nenhuma nova em 7 dias','azul')+
       cartao('relatos','medal_mail','Relatos pendentes',ceVale(aberto),r?(d.urgentes?ceNum(d.urgentes)+' de prioridade alta':ceNum(r.novo||0)+' sem ler'):'',d.urgentes?'ruim':aberto?'ouro':'bom')+cartao('saude','medal_stamina','Servidor',e.texto,e.motivos[0]?esc(e.motivos[0]):'v'+esc(d.versao),e.tom)+'</div>'],
+    ['ia',ceLinhaIa(d.castelosIa)],
     ['atividade',ceTitulo('Atividade')+ceMiudos([['Ativas em 24 h',ceVale(d.ativas.dia),d.ativas.porEntrada?'Pela última entrada':''],['Ativas em 7 dias',ceVale(d.ativas.semana)],['Novas em 24 h',ceVale(d.novas.dia)],['Vagas livres',ceVale(Math.max(0,d.vagas-d.ocupadas))]])+ceMedidor('Vagas ocupadas',d.vagas?d.ocupadas/d.vagas:null,ceNum(d.ocupadas)+' de '+ceNum(d.vagas),d.ocupadas>=d.vagas?'ruim':d.ocupadas>d.vagas*.8?'ouro':'bom')],
     ['castelos',ceTitulo('Castelos por nível')+(niveis.length?'<div class="ce-colunas" role="img" aria-label="'+niveis.map(([k,n])=>'nível '+k+': '+n).join(', ')+'">'+niveis.map(([k,n])=>'<div><b>'+n+'</b><i style="height:'+Math.max(4,Math.round(n/max*64))+'px"></i><small>'+k+'</small></div>').join('')+'</div>':ceVazio('medal_city','Nenhuma cidade ainda.'))],
     ['tutorial',ceTitulo('Tutorial')+(soma?'<div class="ce-pilha" aria-hidden="true">'+partes.filter(p=>p[1]).map(p=>'<i class="t-'+p[2]+'" style="flex:'+p[1]+'"></i>').join('')+'</div>':'')+'<div class="ce-legenda">'+partes.map(p=>'<span><i class="t-'+p[2]+'"></i>'+p[0]+' <b>'+ceVale(p[1])+'</b></span>').join('')+'</div><small class="ce-nota">Abandonado: em andamento e sem voltar há 3 dias.</small>'],
@@ -44465,6 +45014,85 @@ function ceSaude(d){
   ]
 }
 
+// ---------- castelos de IA ----------
+// A lista vem do servidor, e cada ordem volta com a lista nova. Aqui só se escolhe; quem valida, aplica e registra é o servidor.
+const ceIa={d:null,marcados:new Set(),sit:'',forma:null}
+const ceIaErro=r=>({NOME_INVALIDO:'O nome precisa de 2 a 24 letras.',MUDOU:'A lista mudou. Atualize e tente de novo.',INVALID:'Confira os dados.'})[r.error]||IA_ERROS[r.error]||ceErro(r)
+const ceIaJeito=i=>PERSONALITIES[i].nome,ceIaOnde=n=>n?PROVINCIAS[n].nome:'Fora das províncias'
+const ceIaProvincias=()=>[['-1','Qualquer'],...PROVINCIAS.map((p,i)=>[i,p.nome]).filter(x=>x[0])]
+const ceLinhaIa=n=>'<button type="button" class="ce-linha fina" onclick="ceIaAbre()">'+ceIcone('medal_city')+'<span><b>Castelos de IA</b><small>'+(n===undefined?'Criar, configurar e retirar':n?n+' no mapa':'Nenhum no mapa')+'</small></span>'+ceTraco('seta')+'</button>'
+function ceIaAbre(){show(ceIaPainel);central.querySelector('#ceFolha').scrollTop=0;ceIaLer(true)}
+async function ceIaLer(forca){const r=await cePede('castelos',forca);if(!central)return;ceIaRecebe(r)}
+function ceIaRecebe(r){
+  if(r.error&&ceIa.d?.castelos)return toast(ceIaErro(r))
+  ceIa.d=r;const vivos=new Set((r.castelos||[]).map(c=>c.i));for(const i of ceIa.marcados)if(!vivos.has(i))ceIa.marcados.delete(i)
+  if(panel===ceIaPainel)ceIaPainel()
+}
+const ceIaVistos=()=>(ceIa.d?.castelos||[]).filter(c=>!ceIa.sit||c.ativo===(ceIa.sit==='ativos'))
+function ceIaMarca(i){ceIa.marcados.has(i)?ceIa.marcados.delete(i):ceIa.marcados.add(i);ceIaPainel()}
+function ceIaTodos(){const l=ceIaVistos(),todos=l.every(c=>ceIa.marcados.has(c.i));for(const c of l)todos?ceIa.marcados.delete(c.i):ceIa.marcados.add(c.i);ceIaPainel()}
+function ceIaPainel(){
+  const d=ceIa.d,n=ceIa.marcados.size,l=ceIaVistos(),marcados=(d?.castelos||[]).filter(c=>ceIa.marcados.has(c.i))
+  const el=ceVeste('Castelos de IA',d?.castelos?d.castelos.filter(c=>c.ativo).length+' no mapa · limite '+d.limite:'',n?{pe:'<b class="ce-conta">'+n+(n>1?' marcados':' marcado')+'</b><div class="ce-acoes">'+(marcados.some(c=>!c.ativo)?ceAcao('Ativar',"ceIaLote('ativar')",'ouro'):'')+(marcados.some(c=>c.ativo)?ceAcao('Desativar',"ceIaLote('desativar')"):'')+ceAcao('Editar',"ceIaForma('configurar')")+ceAcao('Mover',"ceIaForma('mover')")+ceAcao('Remover',"ceIaLote('remover')",'perigo')+'</div>'}:{})
+  if(!d||d.error)return ceBlocos(el,[['espera',d?ceVazio('medal_vigiar',esc(ceIaErro(d))):ceEspera]])
+  ceBlocos(el,[
+    ['criar',ceAcao('Criar castelos',"ceIaForma('criar')",'ouro','novo')+'<small class="ce-nota">Crescem, colhem, treinam e lutam pelas mesmas regras dos jogadores. Desativado sai do mapa e guarda tudo; removido não volta.</small>'],
+    ['filtro',d.castelos.length?'<div class="ce-ia-filtro">'+ceFichas('Situação',ceIa.sit,[['','Todos'],['ativos','No mapa','bom'],['parados','Desativados']],"ceIa.sit=this.dataset.v;ceIaPainel()")+ceAcao(l.length&&l.every(c=>ceIa.marcados.has(c.i))?'Desmarcar':'Marcar todos','ceIaTodos()','leve')+'</div>':''],
+    ['lista',l.length?l.map(c=>'<button type="button" role="checkbox" aria-checked="'+ceIa.marcados.has(c.i)+'" class="ce-linha ce-marcavel" onclick="ceIaMarca('+c.i+')"><i class="ce-nivel'+(c.ativo?' vivo':'')+'" aria-label="Castelo '+c.castelo+'">'+c.castelo+'</i><span><b>'+esc(c.nome)+'</b><small>'+ceIaJeito(c.perfil)+' · '+esc(ceIaOnde(c.provincia))+' ('+c.p.join(', ')+')<br>Poder '+ceNum(Math.round(c.poder))+' · '+ceNum(c.tropas)+' tropas'+(c.marchas?' · '+c.marchas+' em marcha':'')+'</small></span>'+(c.ativo?ceSelo('bom','No mapa'):ceSelo('nada','Desativado'))+'</button>').join(''):ceVazio('medal_city',d.castelos.length?'Nenhum nesta situação.':'Nenhum castelo de IA. O mapa só tem jogadores.')],
+  ])
+}
+ceIaPainel.central=true
+async function ceIaManda(corpo,feito){
+  if(ceIa.ocupado)return false
+  ceIa.ocupado=true;const r=await gateway.pedir('/admin/central/castelos',{corpo,espera:20000});ceIa.ocupado=false
+  if(r.error){toast(ceIaErro(r));if(r.error==='MUDOU')ceIaLer(true);return false}
+  ceEsquece('castelos','resumo');ceIa.marcados.clear();ceIaRecebe(r);toast(feito(r.feitos.length));return true
+}
+async function ceIaLote(acao){
+  const l=ceIa.d.castelos.filter(c=>ceIa.marcados.has(c.i)&&(acao==='ativar'?!c.ativo:acao==='desativar'?c.ativo:true)),n=l.length;if(!n)return
+  const quem=n>1?n+' castelos de IA':l[0].nome,itens=n>1?[l.slice(0,6).map(c=>c.nome).join(', ')+(n>6?' e mais '+(n-6):'')]:[]
+  const [titulo,texto,ok]={ativar:['Ativar '+quem+'?','Volta ao mapa no mesmo lugar ou, se ele foi ocupado, em outro ponto da mesma província.','Ativar'],desativar:['Desativar '+quem+'?','Sai do mapa e para de agir. Marchas de jogadores a caminho dele voltam para casa com tudo. Pode ser ativado de novo.','Desativar'],remover:['Remover '+quem+' de vez?','Não há como desfazer. Marchas de jogadores a caminho voltam para casa com tudo; nenhuma cidade de jogador é alterada.','Remover']}[acao]
+  if(await perguntar({titulo,texto,itens,ok,perigo:acao==='remover'}))ceIaManda({acao,alvos:l.map(c=>c.i)},k=>k+(k>1?' castelos ':' castelo ')+{ativar:k>1?'ativados':'ativado',desativar:k>1?'desativados':'desativado',remover:k>1?'removidos':'removido'}[acao])
+}
+function ceIaForma(acao){
+  const l=[...ceIa.marcados],c=l.length===1&&acao!=='criar'?ceIa.d.castelos.find(x=>x.i===l[0]):null
+  ceIa.forma={acao,alvos:acao==='criar'?[]:l,c,nome:c?.nome||'',nivel:c?String(c.castelo):acao==='criar'?'5':'',ate:'8',perfil:c?String(c.perfil):'',provincia:'-1',quantidade:'1',x:'',y:''}
+  show(ceIaFormaPainel);central.querySelector('#ceFolha').scrollTop=0
+}
+function ceIaFormaPainel(){
+  const f=ceIa.forma,criar=f.acao==='criar',um=criar||f.alvos.length===1,num=(k,rotulo,dica='',max=2)=>'<label class="ce-campo"><span>'+rotulo+'</span><input inputmode="numeric" maxlength="'+max+'" value="'+esc(f[k])+'" placeholder="'+dica+'" oninput="this.value=this.value.replace(/\\D/g,\'\');ceIa.forma.'+k+'=this.value;ceIaUm()"></label>'
+  const quem=criar?'':f.c?f.c.nome:f.alvos.length+' castelos'
+  ceBlocos(ceVeste({criar:'Criar castelos',configurar:'Configurar',mover:'Mover'}[f.acao],quem,{pe:ceAcao({criar:'Criar',configurar:'Salvar',mover:'Mover'}[f.acao],'ceIaEnvia()','ouro','certo')}),[['forma-'+f.acao+f.alvos.join('_'),'<div data-rascunho>'+
+    (criar?num('quantidade','Quantos, até 20'):'')+
+    (f.acao!=='mover'?(criar?'<div class="ce-filtros">'+num('nivel','Castelo do nível')+'<div id="ceIaAte">'+num('ate','até o nível')+'</div></div>':num('nivel',um?'Nível do castelo':'Nível para todos (vazio: não muda)'))+(criar?'':'<small class="ce-nota">Mudar o nível refaz construções, estudos e tropas no porte novo, e desfaz as marchas e obras dele.</small>')+
+      ceTitulo('Jeito de jogar')+ceFichas('Jeito de jogar',f.perfil,[...(f.c?[]:[['',criar?'Variado':'Não mudar']]),...PERSONALITIES.map((p,i)=>[i,p.nome,'ouro'])],'ceIa.forma.perfil=this.dataset.v'):'')+
+    (f.acao!=='configurar'?ceEscolha('Província',f.provincia,ceIaProvincias(),'ceIa.forma.provincia=this.value'):'')+
+    (um?'<div id="ceIaUm">'+(f.acao!=='mover'?'<label class="ce-campo"><span>Nome'+(criar?' (vazio: escolhido pelo reino)':'')+'</span><input maxlength="24" value="'+esc(f.nome)+'" oninput="ceIa.forma.nome=this.value"></label>':'')+(f.acao!=='configurar'?'<div class="ce-filtros">'+num('x','Posição X (opcional)','',3)+num('y','Posição Y','',3)+'</div><small class="ce-nota">Com a posição, vale só aquele ponto. Sem ela, o servidor escolhe um lugar livre e afastado das outras cidades.</small>':'')+'</div>':'')+
+    '</div>',true]])
+  ceIaUm()
+}
+ceIaFormaPainel.central=true
+// Nome e posição só valem para um castelo por vez.
+function ceIaUm(){const e=central?.querySelector('#ceIaUm');if(e)e.hidden=ceIa.forma.acao==='criar'&&+ceIa.forma.quantidade!==1;const a=central?.querySelector('#ceIaAte');if(a)a.hidden=+ceIa.forma.quantidade===1}
+async function ceIaEnvia(){
+  const f=ceIa.forma,criar=f.acao==='criar',n=criar?+f.quantidade:f.alvos.length,um=n===1,d={acao:f.acao},faixa=v=>+v>=1&&+v<=30
+  if(criar){
+    if(!(n>=1&&n<=20))return toast('Escolha de 1 a 20 castelos.')
+    if(!faixa(f.nivel)||f.ate&&!faixa(f.ate))return toast('O nível vai de 1 a 30.')
+    d.quantidade=n;d.nivel=+f.nivel;if(!um&&+f.ate>+f.nivel)d.nivelAte=+f.ate
+  }else d.alvos=f.alvos
+  if(f.acao==='configurar'&&f.nivel!==''&&+f.nivel!==f.c?.castelo){if(!faixa(f.nivel))return toast('O nível vai de 1 a 30.');d.nivel=+f.nivel}
+  if(f.acao!=='mover'){if(f.perfil!==''&&f.perfil!==String(f.c?.perfil))d.perfil=+f.perfil;if(um&&f.nome.trim()&&f.nome.trim()!==f.c?.nome)d.nome=f.nome.trim()}
+  if(f.acao!=='configurar'){
+    if(um&&(f.x!==''||f.y!=='')){if(f.x===''||f.y==='')return toast('Informe X e Y, ou deixe os dois vazios.');d.p=[+f.x,+f.y]}
+    else if(+f.provincia>=0)d.provincia=+f.provincia
+  }
+  if(f.acao==='configurar'&&Object.keys(d).length===2)return toast('Nada mudou.')
+  const itens=[d.nivel&&'Nível '+d.nivel+(d.nivelAte?' a '+d.nivelAte:''),d.perfil!==undefined&&ceIaJeito(d.perfil),d.nome,d.p?'Posição '+d.p.join(', '):d.provincia!==undefined&&ceIaOnde(d.provincia)].filter(Boolean)
+  if(!await perguntar({titulo:{criar:n>1?'Criar '+n+' castelos de IA?':'Criar um castelo de IA?',configurar:'Alterar '+(f.c?.nome||n+' castelos')+'?',mover:'Mover '+(f.c?.nome||n+' castelos')+'?'}[f.acao],texto:criar?'Aparecem no mapa de todos os jogadores.':'Vale na hora para todo o reino.',itens,ok:{criar:'Criar',configurar:'Alterar',mover:'Mover'}[f.acao]}))return
+  if(await ceIaManda(d,k=>criar?k+(k>1?' castelos criados':' castelo criado'):'Feito')&&panel===ceIaFormaPainel)prev()
+}
+
 // ---------- comunicação ----------
 const ceAvisoNovo=()=>({tipo:'novidade',titulo:'',texto:'',inicio:'',dias:'3',versao:''})
 const cePeriodos=[['0.25','6 horas'],['1','1 dia'],['3','3 dias'],['7','7 dias'],['30','30 dias']]
@@ -44508,7 +45136,7 @@ function ceModeracao(d){
 async function ceModera(b){b.disabled=true;const r=await Promise.resolve(socialTransporte.moderar(JSON.parse(b.dataset.ordem))).catch(()=>({error:'OFFLINE'}));if(b.isConnected)b.disabled=false;toast(r.error?socialErro(r):'Feito');if(!r.error)ceCarregar(true)}
 
 // ---------- configurações ----------
-const ceAcoes={'central:relato':'Relato tratado','central:agrupar':'Relatos juntados','central:exportar':'Exportação de relatos','central:advertir':'Advertência enviada','central:advertencia_revogada':'Advertência revogada','central:aviso':'Aviso publicado','central:aviso_cancelado':'Aviso cancelado','central:ajuste':'Configuração alterada',banir:'Conta suspensa',liberar:'Suspensão encerrada'}
+const ceAcoes={'central:relato':'Relato tratado','central:agrupar':'Relatos juntados','central:exportar':'Exportação de relatos','central:advertir':'Advertência enviada','central:advertencia_revogada':'Advertência revogada','central:aviso':'Aviso publicado','central:aviso_cancelado':'Aviso cancelado','central:ajuste':'Configuração alterada',banir:'Conta suspensa',liberar:'Suspensão encerrada','sistema:rivais_retirados':'Rivais da campanha retirados do mapa','central:ia_criar':'Castelo de IA criado','central:ia_configurar':'Castelo de IA alterado','central:ia_mover':'Castelo de IA movido','central:ia_ativar':'Castelo de IA ativado','central:ia_desativar':'Castelo de IA desativado','central:ia_remover':'Castelo de IA removido'}
 function ceAjustes(d){
   return [['chaves',(d.disponivel?AJUSTES.map(a=>'<button type="button" role="switch" class="ce-linha ce-chave" aria-checked="'+!!d.ajustes[a.id]+'" onclick="ceAjuste(\''+a.id+'\','+!d.ajustes[a.id]+')">'+ceIcone(CE_AJUSTE_ARTE[a.id])+'<span><b>'+esc(a.nome)+'</b><small>'+esc(a.nota)+'</small></span><i class="ce-trilho"></i></button>').join(''):ceFalta())+'<small class="ce-nota">Vale para todos em segundos, sem aplicativo novo.</small>'],
     ['auditoria',ceTitulo('Últimas ações da equipe')+(d.acoes.length?'<div class="ce-diario">'+d.acoes.map(a=>'<div><b>'+esc(ceAcoes[a.acao]||(a.acao.startsWith('moderacao:')?'Moderação do chat: '+a.acao.slice(10):a.acao))+(a.alvo?' <span>'+esc(a.acao==='central:ajuste'?(AJUSTES.find(x=>x.id===a.alvo)?.nome||a.alvo)+(a.detalhe?.ligado?' ligado':' desligado'):a.alvo)+'</span>':'')+'</b><small>'+dataHora(a.em)+(a.por?' · '+esc(a.por):'')+'</small></div>').join('')+'</div>':'<p class="ce-nota">Nenhuma ainda.</p>')]]

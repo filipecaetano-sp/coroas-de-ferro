@@ -23,7 +23,7 @@ function proximoCastelo(s:any){
 }
 function jornadaView(s:any){
   const itens:any[]=[],add=(cat:string,x:any)=>itens.push({cat,atual:0,alvo:1,pronta:false,recebida:false,...x})
-  const v=storyView(s),passo=s.story?.tutorial==='ativo'?storySituacao(s):null,licao=passo?null:storyLicao(s)
+  const v=storyView(s),passo=s.story?.tutorial==='ativo'?storySituacao(s):null,licao=passo?null:storyObjetivo(s)
   if(passo)add('historia',{id:'passo',titulo:passo.objetivo,detalhe:'Capítulo '+passo.capitulo.numero+' · '+passo.capitulo.titulo,atual:passo.indice,alvo:passo.total-1,ir:passo.alvo,acao:passo.tipo==='cerimonia'?'Continuar':'Ir'})
   v.capitulos.forEach((c,i)=>{
     const d=STORY.capitulos[i]

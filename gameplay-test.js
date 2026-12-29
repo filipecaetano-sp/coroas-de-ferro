@@ -3,9 +3,9 @@ const A=require('node:assert')
 let w=pioneerWorld(0);ensureLayout(w)
 const cmdo=(type,payload)=>decide(w,{commandId:type+w.v+Math.random(),worldId:'vale-01',expectedVersion:w.v,type,payload},null)
 A.equal(cmdo('build',{i:1,lot:suggestParcel(w,1)}).error,undefined)
-const job=w.jobs[0];job.end=w.t+121000
+const job=w.jobs[0];job.end=w.t+61000
 A.equal(cmdo('finish',{i:job.id}).error,'REQUIREMENT')
-job.end=w.t+100000
+job.end=w.t+50000
 A.equal(cmdo('finish',{i:job.id}).error,undefined);simulate(w,w.t+1);A.equal(w.jobs.length,0);A.equal(w.levels[1],1);A.ok(valid(w))
 A.equal(cmdo('goal',{i:0}).error,'REQUIREMENT')
 w.levels[0]=2;const antes=w.r[0]

@@ -2,7 +2,7 @@
 Object.assign(errors,{NOT_ALLY:'O destino precisa ser da sua aliança.',NEW_ALLY:'Membros novos na aliança só transferem depois de 24 horas.',
   MARKET_LIMIT:'Acima da capacidade da caravana ou do limite de hoje.',NO_RALLY:'Não há reunião de guerra ativa.',RALLY_FULL:'A reunião não comporta mais tropas.',
   TOO_FAR:'Sua tropa não chegaria antes da partida.',INVALID_TARGET:'Alvo inválido para ataque conjunto.',ITEM_LIMIT:'O inventário está cheio para este item.'})
-const cityName=b=>b===s?'Sua cidade':(rivals[seatOf(b)]||lordOf(b))
+const cityName=b=>b===s?'Sua cidade':b.ia?.nome||(rivals[seatOf(b)]||lordOf(b))
 const materialName=id=>itemsById[id]?.name||id
 const rewardText=r=>Object.entries(r).map(([id,n])=>n+'× '+materialName(id)).join(' · ')
 function structurePanel(t){
@@ -72,7 +72,7 @@ function hallPanel(){
   else{
     const hosts=s.bots.filter(b=>allied(s,b)&&rallyOf(b))
     body+=hosts.map(b=>'<small>'+esc(cityName(b))+' convoca contra '+esc(cityName(town(s,rallyOf(b).p)))+'</small>'+go('Enviar metade do exército',"cmd('rallyJoin',{p:["+b.base+"],a:["+rallyTroops(.5)+"]})")).join('')
-    const targets=s.bots.filter(b=>!allied(s,b)&&safeUntil(b)<=s.t&&!newcomer(b,s.t)&&!pact(s,b,s.t)).sort((a,b)=>distance(a.base,s.base)-distance(b.base,s.base)).slice(0,6)
+    const targets=s.bots.filter(b=>noMapa(b)&&!allied(s,b)&&safeUntil(b)<=s.t&&!newcomer(b,s.t)&&!pact(s,b,s.t)).sort((a,b)=>distance(a.base,s.base)-distance(b.base,s.base)).slice(0,6)
     body+=!sum(s.army)?'<small>Treine tropas para convocar.</small>':!targets.length?'<small>Nenhum alvo vulnerável agora.</small>':
       '<label>Alvo<select id="rallyTarget">'+targets.map(b=>'<option value="'+b.base.join(',')+'">'+esc(cityName(b))+' · castelo '+b.levels[0]+'</option>').join('')+'</select></label>'+
       '<label>Preparo<select id="rallyPrep">'+RULES.salao.preparoMin.map(n=>'<option value="'+n+'">'+n+' minutos</option>').join('')+'</select></label>'+

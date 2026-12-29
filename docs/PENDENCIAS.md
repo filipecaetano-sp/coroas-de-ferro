@@ -1,4 +1,10 @@
-# Problemas conhecidos e pendências (0.78.1)
+# Problemas conhecidos e pendências (0.79.0)
+
+## 0.79.0 · Tutorial, cidade e castelos de IA
+
+- **Falta conferir no POCO X6 Pro:** tutorial até o castelo 4, contadores de marcha, molduras finas e a tela Castelos de IA.
+- Castelo de IA custa processador do servidor gratuito como qualquer cidade. O limite é 60; ao pôr muitos, acompanhar "Tempo de resposta" no Diagnóstico.
+- Aplicativo 85 ou anterior continua com o tutorial comprido e mostra castelos de IA com nome e rosto genéricos; atualizar resolve.
 
 ## 0.78.1 · Central fluida
 

@@ -52,7 +52,7 @@ function ceMoldura(){
 // Chamado por closeAll e ao passar para um menu comum: a tela sai inteira da memória, e as respostas guardadas também.
 function centralFecha(){
   if(!central)return
-  clearTimeout(ce.relogio);ceFotoSolta();central.remove();central=null;ce.lidas.clear();ce.pedidos.clear();ce.d={};ce.em={};ce.erro=null;ceRelato=ceAlvo=null
+  clearTimeout(ce.relogio);ceFotoSolta();central.remove();central=null;ceIa.d=null;ceIa.marcados.clear();ce.lidas.clear();ce.pedidos.clear();ce.d={};ce.em={};ce.erro=null;ceRelato=ceAlvo=null
 }
 // Lista de [nome, html, fixo]. Bloco igual ao que já está na tela não é tocado; lista que só cresceu ganha as linhas novas; bloco fixo
 // (formulário) fica como a pessoa o deixou enquanto os nomes não mudarem.
@@ -119,7 +119,7 @@ async function ceCarregar(forca=false){
   if(CE_RITMO[aba])ce.relogio=setTimeout(ceRenova,CE_RITMO[aba])
 }
 function ceRenova(){if(!central)return;if(document.hidden||panel!==cePainel||!gateway.ready){ce.relogio=setTimeout(ceRenova,5000);return}ceCarregar(true)}
-function ceAtualiza(){if(panel===cePessoaPainel)return cePessoaLer();ceCarregar(true)}
+function ceAtualiza(){if(panel===cePessoaPainel)return cePessoaLer();if(panel===ceIaPainel)return ceIaLer(true);ceCarregar(true)}
 // Número de pessoas pela conexão já aberta: não custa pedido.
 function centralPessoas(){if(central&&panel===cePainel&&ce.aba==='geral'&&ce.d.geral)cePainel()}
 function cePainel(){
@@ -153,6 +153,7 @@ function ceGeral(d){
   return [
     ['cartoes',(d.disponivel?'':ceFalta())+'<div class="ce-cartoes">'+cartao('pessoas','medal_alliance','Online agora',ceVale(online),'de '+ceNum(d.ocupadas)+' no reino',online?'bom':'nada')+cartao('pessoas','medal_book','Contas',ceVale(d.contas),d.novas.semana?'+'+ceNum(d.novas.semana)+' em 7 dias':'nenhuma nova em 7 dias','azul')+
       cartao('relatos','medal_mail','Relatos pendentes',ceVale(aberto),r?(d.urgentes?ceNum(d.urgentes)+' de prioridade alta':ceNum(r.novo||0)+' sem ler'):'',d.urgentes?'ruim':aberto?'ouro':'bom')+cartao('saude','medal_stamina','Servidor',e.texto,e.motivos[0]?esc(e.motivos[0]):'v'+esc(d.versao),e.tom)+'</div>'],
+    ['ia',ceLinhaIa(d.castelosIa)],
     ['atividade',ceTitulo('Atividade')+ceMiudos([['Ativas em 24 h',ceVale(d.ativas.dia),d.ativas.porEntrada?'Pela última entrada':''],['Ativas em 7 dias',ceVale(d.ativas.semana)],['Novas em 24 h',ceVale(d.novas.dia)],['Vagas livres',ceVale(Math.max(0,d.vagas-d.ocupadas))]])+ceMedidor('Vagas ocupadas',d.vagas?d.ocupadas/d.vagas:null,ceNum(d.ocupadas)+' de '+ceNum(d.vagas),d.ocupadas>=d.vagas?'ruim':d.ocupadas>d.vagas*.8?'ouro':'bom')],
     ['castelos',ceTitulo('Castelos por nível')+(niveis.length?'<div class="ce-colunas" role="img" aria-label="'+niveis.map(([k,n])=>'nível '+k+': '+n).join(', ')+'">'+niveis.map(([k,n])=>'<div><b>'+n+'</b><i style="height:'+Math.max(4,Math.round(n/max*64))+'px"></i><small>'+k+'</small></div>').join('')+'</div>':ceVazio('medal_city','Nenhuma cidade ainda.'))],
     ['tutorial',ceTitulo('Tutorial')+(soma?'<div class="ce-pilha" aria-hidden="true">'+partes.filter(p=>p[1]).map(p=>'<i class="t-'+p[2]+'" style="flex:'+p[1]+'"></i>').join('')+'</div>':'')+'<div class="ce-legenda">'+partes.map(p=>'<span><i class="t-'+p[2]+'"></i>'+p[0]+' <b>'+ceVale(p[1])+'</b></span>').join('')+'</div><small class="ce-nota">Abandonado: em andamento e sem voltar há 3 dias.</small>'],
@@ -326,6 +327,85 @@ function ceSaude(d){
   ]
 }
 
+// ---------- castelos de IA ----------
+// A lista vem do servidor, e cada ordem volta com a lista nova. Aqui só se escolhe; quem valida, aplica e registra é o servidor.
+const ceIa={d:null,marcados:new Set(),sit:'',forma:null}
+const ceIaErro=r=>({NOME_INVALIDO:'O nome precisa de 2 a 24 letras.',MUDOU:'A lista mudou. Atualize e tente de novo.',INVALID:'Confira os dados.'})[r.error]||IA_ERROS[r.error]||ceErro(r)
+const ceIaJeito=i=>PERSONALITIES[i].nome,ceIaOnde=n=>n?PROVINCIAS[n].nome:'Fora das províncias'
+const ceIaProvincias=()=>[['-1','Qualquer'],...PROVINCIAS.map((p,i)=>[i,p.nome]).filter(x=>x[0])]
+const ceLinhaIa=n=>'<button type="button" class="ce-linha fina" onclick="ceIaAbre()">'+ceIcone('medal_city')+'<span><b>Castelos de IA</b><small>'+(n===undefined?'Criar, configurar e retirar':n?n+' no mapa':'Nenhum no mapa')+'</small></span>'+ceTraco('seta')+'</button>'
+function ceIaAbre(){show(ceIaPainel);central.querySelector('#ceFolha').scrollTop=0;ceIaLer(true)}
+async function ceIaLer(forca){const r=await cePede('castelos',forca);if(!central)return;ceIaRecebe(r)}
+function ceIaRecebe(r){
+  if(r.error&&ceIa.d?.castelos)return toast(ceIaErro(r))
+  ceIa.d=r;const vivos=new Set((r.castelos||[]).map(c=>c.i));for(const i of ceIa.marcados)if(!vivos.has(i))ceIa.marcados.delete(i)
+  if(panel===ceIaPainel)ceIaPainel()
+}
+const ceIaVistos=()=>(ceIa.d?.castelos||[]).filter(c=>!ceIa.sit||c.ativo===(ceIa.sit==='ativos'))
+function ceIaMarca(i){ceIa.marcados.has(i)?ceIa.marcados.delete(i):ceIa.marcados.add(i);ceIaPainel()}
+function ceIaTodos(){const l=ceIaVistos(),todos=l.every(c=>ceIa.marcados.has(c.i));for(const c of l)todos?ceIa.marcados.delete(c.i):ceIa.marcados.add(c.i);ceIaPainel()}
+function ceIaPainel(){
+  const d=ceIa.d,n=ceIa.marcados.size,l=ceIaVistos(),marcados=(d?.castelos||[]).filter(c=>ceIa.marcados.has(c.i))
+  const el=ceVeste('Castelos de IA',d?.castelos?d.castelos.filter(c=>c.ativo).length+' no mapa · limite '+d.limite:'',n?{pe:'<b class="ce-conta">'+n+(n>1?' marcados':' marcado')+'</b><div class="ce-acoes">'+(marcados.some(c=>!c.ativo)?ceAcao('Ativar',"ceIaLote('ativar')",'ouro'):'')+(marcados.some(c=>c.ativo)?ceAcao('Desativar',"ceIaLote('desativar')"):'')+ceAcao('Editar',"ceIaForma('configurar')")+ceAcao('Mover',"ceIaForma('mover')")+ceAcao('Remover',"ceIaLote('remover')",'perigo')+'</div>'}:{})
+  if(!d||d.error)return ceBlocos(el,[['espera',d?ceVazio('medal_vigiar',esc(ceIaErro(d))):ceEspera]])
+  ceBlocos(el,[
+    ['criar',ceAcao('Criar castelos',"ceIaForma('criar')",'ouro','novo')+'<small class="ce-nota">Crescem, colhem, treinam e lutam pelas mesmas regras dos jogadores. Desativado sai do mapa e guarda tudo; removido não volta.</small>'],
+    ['filtro',d.castelos.length?'<div class="ce-ia-filtro">'+ceFichas('Situação',ceIa.sit,[['','Todos'],['ativos','No mapa','bom'],['parados','Desativados']],"ceIa.sit=this.dataset.v;ceIaPainel()")+ceAcao(l.length&&l.every(c=>ceIa.marcados.has(c.i))?'Desmarcar':'Marcar todos','ceIaTodos()','leve')+'</div>':''],
+    ['lista',l.length?l.map(c=>'<button type="button" role="checkbox" aria-checked="'+ceIa.marcados.has(c.i)+'" class="ce-linha ce-marcavel" onclick="ceIaMarca('+c.i+')"><i class="ce-nivel'+(c.ativo?' vivo':'')+'" aria-label="Castelo '+c.castelo+'">'+c.castelo+'</i><span><b>'+esc(c.nome)+'</b><small>'+ceIaJeito(c.perfil)+' · '+esc(ceIaOnde(c.provincia))+' ('+c.p.join(', ')+')<br>Poder '+ceNum(Math.round(c.poder))+' · '+ceNum(c.tropas)+' tropas'+(c.marchas?' · '+c.marchas+' em marcha':'')+'</small></span>'+(c.ativo?ceSelo('bom','No mapa'):ceSelo('nada','Desativado'))+'</button>').join(''):ceVazio('medal_city',d.castelos.length?'Nenhum nesta situação.':'Nenhum castelo de IA. O mapa só tem jogadores.')],
+  ])
+}
+ceIaPainel.central=true
+async function ceIaManda(corpo,feito){
+  if(ceIa.ocupado)return false
+  ceIa.ocupado=true;const r=await gateway.pedir('/admin/central/castelos',{corpo,espera:20000});ceIa.ocupado=false
+  if(r.error){toast(ceIaErro(r));if(r.error==='MUDOU')ceIaLer(true);return false}
+  ceEsquece('castelos','resumo');ceIa.marcados.clear();ceIaRecebe(r);toast(feito(r.feitos.length));return true
+}
+async function ceIaLote(acao){
+  const l=ceIa.d.castelos.filter(c=>ceIa.marcados.has(c.i)&&(acao==='ativar'?!c.ativo:acao==='desativar'?c.ativo:true)),n=l.length;if(!n)return
+  const quem=n>1?n+' castelos de IA':l[0].nome,itens=n>1?[l.slice(0,6).map(c=>c.nome).join(', ')+(n>6?' e mais '+(n-6):'')]:[]
+  const [titulo,texto,ok]={ativar:['Ativar '+quem+'?','Volta ao mapa no mesmo lugar ou, se ele foi ocupado, em outro ponto da mesma província.','Ativar'],desativar:['Desativar '+quem+'?','Sai do mapa e para de agir. Marchas de jogadores a caminho dele voltam para casa com tudo. Pode ser ativado de novo.','Desativar'],remover:['Remover '+quem+' de vez?','Não há como desfazer. Marchas de jogadores a caminho voltam para casa com tudo; nenhuma cidade de jogador é alterada.','Remover']}[acao]
+  if(await perguntar({titulo,texto,itens,ok,perigo:acao==='remover'}))ceIaManda({acao,alvos:l.map(c=>c.i)},k=>k+(k>1?' castelos ':' castelo ')+{ativar:k>1?'ativados':'ativado',desativar:k>1?'desativados':'desativado',remover:k>1?'removidos':'removido'}[acao])
+}
+function ceIaForma(acao){
+  const l=[...ceIa.marcados],c=l.length===1&&acao!=='criar'?ceIa.d.castelos.find(x=>x.i===l[0]):null
+  ceIa.forma={acao,alvos:acao==='criar'?[]:l,c,nome:c?.nome||'',nivel:c?String(c.castelo):acao==='criar'?'5':'',ate:'8',perfil:c?String(c.perfil):'',provincia:'-1',quantidade:'1',x:'',y:''}
+  show(ceIaFormaPainel);central.querySelector('#ceFolha').scrollTop=0
+}
+function ceIaFormaPainel(){
+  const f=ceIa.forma,criar=f.acao==='criar',um=criar||f.alvos.length===1,num=(k,rotulo,dica='',max=2)=>'<label class="ce-campo"><span>'+rotulo+'</span><input inputmode="numeric" maxlength="'+max+'" value="'+esc(f[k])+'" placeholder="'+dica+'" oninput="this.value=this.value.replace(/\\D/g,\'\');ceIa.forma.'+k+'=this.value;ceIaUm()"></label>'
+  const quem=criar?'':f.c?f.c.nome:f.alvos.length+' castelos'
+  ceBlocos(ceVeste({criar:'Criar castelos',configurar:'Configurar',mover:'Mover'}[f.acao],quem,{pe:ceAcao({criar:'Criar',configurar:'Salvar',mover:'Mover'}[f.acao],'ceIaEnvia()','ouro','certo')}),[['forma-'+f.acao+f.alvos.join('_'),'<div data-rascunho>'+
+    (criar?num('quantidade','Quantos, até 20'):'')+
+    (f.acao!=='mover'?(criar?'<div class="ce-filtros">'+num('nivel','Castelo do nível')+'<div id="ceIaAte">'+num('ate','até o nível')+'</div></div>':num('nivel',um?'Nível do castelo':'Nível para todos (vazio: não muda)'))+(criar?'':'<small class="ce-nota">Mudar o nível refaz construções, estudos e tropas no porte novo, e desfaz as marchas e obras dele.</small>')+
+      ceTitulo('Jeito de jogar')+ceFichas('Jeito de jogar',f.perfil,[...(f.c?[]:[['',criar?'Variado':'Não mudar']]),...PERSONALITIES.map((p,i)=>[i,p.nome,'ouro'])],'ceIa.forma.perfil=this.dataset.v'):'')+
+    (f.acao!=='configurar'?ceEscolha('Província',f.provincia,ceIaProvincias(),'ceIa.forma.provincia=this.value'):'')+
+    (um?'<div id="ceIaUm">'+(f.acao!=='mover'?'<label class="ce-campo"><span>Nome'+(criar?' (vazio: escolhido pelo reino)':'')+'</span><input maxlength="24" value="'+esc(f.nome)+'" oninput="ceIa.forma.nome=this.value"></label>':'')+(f.acao!=='configurar'?'<div class="ce-filtros">'+num('x','Posição X (opcional)','',3)+num('y','Posição Y','',3)+'</div><small class="ce-nota">Com a posição, vale só aquele ponto. Sem ela, o servidor escolhe um lugar livre e afastado das outras cidades.</small>':'')+'</div>':'')+
+    '</div>',true]])
+  ceIaUm()
+}
+ceIaFormaPainel.central=true
+// Nome e posição só valem para um castelo por vez.
+function ceIaUm(){const e=central?.querySelector('#ceIaUm');if(e)e.hidden=ceIa.forma.acao==='criar'&&+ceIa.forma.quantidade!==1;const a=central?.querySelector('#ceIaAte');if(a)a.hidden=+ceIa.forma.quantidade===1}
+async function ceIaEnvia(){
+  const f=ceIa.forma,criar=f.acao==='criar',n=criar?+f.quantidade:f.alvos.length,um=n===1,d={acao:f.acao},faixa=v=>+v>=1&&+v<=30
+  if(criar){
+    if(!(n>=1&&n<=20))return toast('Escolha de 1 a 20 castelos.')
+    if(!faixa(f.nivel)||f.ate&&!faixa(f.ate))return toast('O nível vai de 1 a 30.')
+    d.quantidade=n;d.nivel=+f.nivel;if(!um&&+f.ate>+f.nivel)d.nivelAte=+f.ate
+  }else d.alvos=f.alvos
+  if(f.acao==='configurar'&&f.nivel!==''&&+f.nivel!==f.c?.castelo){if(!faixa(f.nivel))return toast('O nível vai de 1 a 30.');d.nivel=+f.nivel}
+  if(f.acao!=='mover'){if(f.perfil!==''&&f.perfil!==String(f.c?.perfil))d.perfil=+f.perfil;if(um&&f.nome.trim()&&f.nome.trim()!==f.c?.nome)d.nome=f.nome.trim()}
+  if(f.acao!=='configurar'){
+    if(um&&(f.x!==''||f.y!=='')){if(f.x===''||f.y==='')return toast('Informe X e Y, ou deixe os dois vazios.');d.p=[+f.x,+f.y]}
+    else if(+f.provincia>=0)d.provincia=+f.provincia
+  }
+  if(f.acao==='configurar'&&Object.keys(d).length===2)return toast('Nada mudou.')
+  const itens=[d.nivel&&'Nível '+d.nivel+(d.nivelAte?' a '+d.nivelAte:''),d.perfil!==undefined&&ceIaJeito(d.perfil),d.nome,d.p?'Posição '+d.p.join(', '):d.provincia!==undefined&&ceIaOnde(d.provincia)].filter(Boolean)
+  if(!await perguntar({titulo:{criar:n>1?'Criar '+n+' castelos de IA?':'Criar um castelo de IA?',configurar:'Alterar '+(f.c?.nome||n+' castelos')+'?',mover:'Mover '+(f.c?.nome||n+' castelos')+'?'}[f.acao],texto:criar?'Aparecem no mapa de todos os jogadores.':'Vale na hora para todo o reino.',itens,ok:{criar:'Criar',configurar:'Alterar',mover:'Mover'}[f.acao]}))return
+  if(await ceIaManda(d,k=>criar?k+(k>1?' castelos criados':' castelo criado'):'Feito')&&panel===ceIaFormaPainel)prev()
+}
+
 // ---------- comunicação ----------
 const ceAvisoNovo=()=>({tipo:'novidade',titulo:'',texto:'',inicio:'',dias:'3',versao:''})
 const cePeriodos=[['0.25','6 horas'],['1','1 dia'],['3','3 dias'],['7','7 dias'],['30','30 dias']]
@@ -369,7 +449,7 @@ function ceModeracao(d){
 async function ceModera(b){b.disabled=true;const r=await Promise.resolve(socialTransporte.moderar(JSON.parse(b.dataset.ordem))).catch(()=>({error:'OFFLINE'}));if(b.isConnected)b.disabled=false;toast(r.error?socialErro(r):'Feito');if(!r.error)ceCarregar(true)}
 
 // ---------- configurações ----------
-const ceAcoes={'central:relato':'Relato tratado','central:agrupar':'Relatos juntados','central:exportar':'Exportação de relatos','central:advertir':'Advertência enviada','central:advertencia_revogada':'Advertência revogada','central:aviso':'Aviso publicado','central:aviso_cancelado':'Aviso cancelado','central:ajuste':'Configuração alterada',banir:'Conta suspensa',liberar:'Suspensão encerrada'}
+const ceAcoes={'central:relato':'Relato tratado','central:agrupar':'Relatos juntados','central:exportar':'Exportação de relatos','central:advertir':'Advertência enviada','central:advertencia_revogada':'Advertência revogada','central:aviso':'Aviso publicado','central:aviso_cancelado':'Aviso cancelado','central:ajuste':'Configuração alterada',banir:'Conta suspensa',liberar:'Suspensão encerrada','sistema:rivais_retirados':'Rivais da campanha retirados do mapa','central:ia_criar':'Castelo de IA criado','central:ia_configurar':'Castelo de IA alterado','central:ia_mover':'Castelo de IA movido','central:ia_ativar':'Castelo de IA ativado','central:ia_desativar':'Castelo de IA desativado','central:ia_remover':'Castelo de IA removido'}
 function ceAjustes(d){
   return [['chaves',(d.disponivel?AJUSTES.map(a=>'<button type="button" role="switch" class="ce-linha ce-chave" aria-checked="'+!!d.ajustes[a.id]+'" onclick="ceAjuste(\''+a.id+'\','+!d.ajustes[a.id]+')">'+ceIcone(CE_AJUSTE_ARTE[a.id])+'<span><b>'+esc(a.nome)+'</b><small>'+esc(a.nota)+'</small></span><i class="ce-trilho"></i></button>').join(''):ceFalta())+'<small class="ce-nota">Vale para todos em segundos, sem aplicativo novo.</small>'],
     ['auditoria',ceTitulo('Últimas ações da equipe')+(d.acoes.length?'<div class="ce-diario">'+d.acoes.map(a=>'<div><b>'+esc(ceAcoes[a.acao]||(a.acao.startsWith('moderacao:')?'Moderação do chat: '+a.acao.slice(10):a.acao))+(a.alvo?' <span>'+esc(a.acao==='central:ajuste'?(AJUSTES.find(x=>x.id===a.alvo)?.nome||a.alvo)+(a.detalhe?.ligado?' ligado':' desligado'):a.alvo)+'</span>':'')+'</b><small>'+dataHora(a.em)+(a.por?' · '+esc(a.por):'')+'</small></div>').join('')+'</div>':'<p class="ce-nota">Nenhuma ainda.</p>')]]

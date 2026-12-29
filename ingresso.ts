@@ -53,18 +53,19 @@ function ingressa(w:any){
   for(const l of [w.cup.totals,w.cup.lastDispatch,w.court.influence,...w.imperialHistory.map((h:any)=>h.totals)])l.push(0)
   return i
 }
-// Conta excluída: a cidade perde dono, tropas, territórios e tudo o que era pessoal. A posição não é reaproveitada, porque
-// relatórios, disputas e códigos antigos apontam para ela.
-function desocupa(w:any,i:number){
-  const b=governors(w)[i];check(i>=REINO_FUNDADOR&&b?.human,'INVALID')
-  const nome=b.perfil?.nome
-  for(const j of b.jobs.slice()){
-    if(!b.jobs.includes(j))continue
-    if(j.kind==='hold'&&j.rallyHost){cancelRally(w,b);continue}
-    b.jobs.splice(b.jobs.indexOf(j),1)
-    if(j.rally&&j.kind==='out')releaseRally(w,b,j.rally)
-    if(j.partner)restorePartner(w,j)
-  }
+// Uma marcha deixa a estrada sem voltar: o parceiro e o ataque conjunto dela são soltos. Quem chama decide para onde vai a tropa.
+function recolheGovernadorMarcha(w:any,b:any,j:any){
+  if(!b.jobs.includes(j))return
+  if(j.kind==='hold'&&j.rallyHost){cancelRally(w,b);return}
+  b.jobs.splice(b.jobs.indexOf(j),1)
+  if(j.action==='gather'&&j.kind==='hold')fecharColeta(w,b,j,0)
+  if(j.rally&&j.kind==='out')releaseRally(w,b,j.rally)
+  if(j.partner)restorePartner(w,j)
+}
+// Desfaz tudo o que prende um governador ao reino: filas, marchas, capital e torres, corte, reforços recebidos e aliança.
+function recolheGovernador(w:any,i:number){
+  const b=governors(w)[i]
+  for(const j of b.jobs.slice())recolheGovernadorMarcha(w,b,j)
   b.jobs=[]
   tally(w)
   for(const post of [0,1,2])if(postOwner(w.cup,post)===i)setPostOwner(w,post,garrisonJobs(w,post)[0]?.i??-1)
@@ -76,6 +77,13 @@ function desocupa(w:any,i:number){
   for(const g of governors(w))for(const j of g.jobs.slice())if(g!==b&&j.kind==='hold'&&j.action==='assist'&&same(j.p,b.base)){g.jobs.splice(g.jobs.indexOf(j),1);back(g,j,j.duration);g.v++}
   if(b.region.clan>=0)exitAlliance(w,i,'deixou o reino')
   for(const a of Object.values(w.alliances?.list||{}) as any[]){a.requests=a.requests.filter((k:number)=>k!==i);a.invites=a.invites.filter((k:number)=>k!==i)}
+}
+// Conta excluída: a cidade perde dono, tropas, territórios e tudo o que era pessoal. A posição não é reaproveitada, porque
+// relatórios, disputas e códigos antigos apontam para ela.
+function desocupa(w:any,i:number){
+  const b=governors(w)[i];check(i>=REINO_FUNDADOR&&b?.human,'INVALID')
+  const nome=b.perfil?.nome
+  recolheGovernador(w,i)
   // O nome da pessoa também sai do que ficou com os outros: relatórios e histórico das alianças.
   if(nome){
     const troca=(t:any)=>typeof t==='string'?(' '+t+' ').split(' '+nome+' ').join(' Antigo membro ').slice(1,-1):t

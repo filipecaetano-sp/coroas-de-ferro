@@ -19,9 +19,9 @@ const inteiroOuVazio = (n) => n === undefined || Number.isSafeInteger(n), listaO
 const LOTE = 48, FILA_MAX = 2000, RECIBOS = 96
 
 module.exports = function criarMundo({ core, banco, config, registro, aoMudar = () => {}, aoDefeito, aoPerder = () => process.exit(75), agora = Date.now, esperar = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
-  const { simulate, newWorld, act, governors, power, migrate, valid, compactHistory, ensureLayout, suggestParcel, fichaPessoal, toEntities, fromEntities, ingressa, desocupa, watchFlows, RULES_VERSION, RULES } = core
+  const { simulate, newWorld, act, governors, power, migrate, valid, compactHistory, ensureLayout, suggestParcel, fichaPessoal, toEntities, fromEntities, ingressa, desocupa, iaAposenta, iaOrdem, watchFlows, RULES_VERSION, RULES, REINO_FUNDADOR } = core
   const escritor = crypto.randomUUID()
-  let w = null, rev = 0, parado = false, ocupado = false, ultimaGravacao = 0, atraso = 0, teto = Infinity
+  let w = null, rev = 0, parado = false, ocupado = false, ultimaGravacao = 0, atraso = 0, teto = Infinity, regravar = false
   const corpos = new Map(), donos = new Map(), fila = [], recibos = new Map(), cidades = new Map()
   const medidas = { intervalos: 0, privadas: 0, mundos: 0, repeticoes: 0, lotes: 0, comandos: 0, recusas: 0, defeitos: 0, reenvios: 0, maiorLote: 0, esperaBancoMs: 0, calculoMs: 0 }
   let fluxo = []
@@ -42,11 +42,12 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
     if (d.entidades.length) {
       w = migrate(fromEntities(d.entidades.map((e) => ({ id: e.id, type: e.type, owner: e.owner, data: JSON.parse(e.body) }))))
       for (const e of d.entidades) { corpos.set(e.id, e.body); donos.set(e.id, e.owner) }
+      // Migração mudou alguma cidade: grava no primeiro lote, sem esperar que alguém jogue.
+      regravar = toEntities(w, false).some((e) => corpos.get(e.id) !== JSON.stringify(e.data))
     } else {
-      // Reino novo: a cidade 0 é neutra, sem dono e protegida; as doze seguintes são da IA; contas começam na posição 13.
+      // Reino novo: a cidade 0 e as doze seguintes são da campanha e ficam fora do mapa; contas começam na posição 13.
       w = newWorld(agora())
-      w.region.shield = Number.MAX_SAFE_INTEGER
-      ensureLayout(w); fichaPessoal(w)
+      ensureLayout(w); fichaPessoal(w); iaAposenta(w)
       inicial = 'reino criado'
     }
     if (!valid(w)) throw Error('Estado do reino inválido; nada foi alterado no banco.')
@@ -174,7 +175,7 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
       } catch (erro) { return { erro } }
     })
     for (const b of governors(novo)) compactHistory(b)
-    const versoes = governors(antes), tudo = governors(novo).some((b, i) => b.v !== versoes[i]?.v)
+    const versoes = governors(antes), tudo = regravar || governors(novo).some((b, i) => b.v !== versoes[i]?.v)
     if ((tudo || eventos !== medidas.mundos) && !valid(novo)) throw Error('SAVE')
     const extra = {}
     for (const k of ['recibos', 'operacoes', 'vagas', 'encerradas', 'auditoria']) if (ctx[k].length) extra[k] = ctx[k]
@@ -191,7 +192,7 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
     if (!d.tudo) carga.rev = rev
     try { await gravar(carga) } catch (e) { fluxo.length = marca; throw e }
     // Daqui em diante está gravado: a memória só acompanha.
-    aplicar()
+    aplicar(); if (d.tudo) regravar = false
     rev = carga.rev; w = d.novo; medidas.lotes++; medidas.maiorLote = Math.max(medidas.maiorLote, ops.length)
     for (const x of d.ctx.recibos) guardaRecibo(x.vaga, x.comando, x)
     if (d.tudo) aoMudar(mudadas)
@@ -251,6 +252,23 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
       if (governors(candidato)[vaga]?.human) desocupa(candidato, vaga)
       ctx.encerradas.push(vaga)
       ctx.auditoria.push({ ator: conta, acao: 'conta_excluida', alvo: 'cidade ' + vaga })
+    } }),
+    // Reino aberto antes da 0.79.0: os rivais da campanha saem do mapa uma vez só. Nenhuma conta é tocada.
+    async aposentarRivais() {
+      if (!governors(w).some((b, i) => i < REINO_FUNDADOR && !b.human && !b.ia && !b.fora)) return 0
+      // O relógio fica onde parou: recuperar() anda o resto em fatias.
+      teto = w.t
+      return pedir({ tipo: 'mundo', fazer(candidato, ctx) {
+        const n = iaAposenta(candidato)
+        ctx.auditoria.push({ ator: null, acao: 'sistema:rivais_retirados', alvo: String(n), detalhe: { quantos: n } })
+        return n
+      } }).finally(() => { teto = Infinity })
+    },
+    // Ordem da Central sobre castelos de IA: o lote inteiro vale ou nada vale, e a auditoria é gravada junto com o mundo.
+    castelosIa: (conta, d, linha) => pedir({ tipo: 'mundo', fazer(candidato, ctx) {
+      const feitos = iaOrdem(candidato, d)
+      ctx.auditoria.push({ ator: conta, ...linha(candidato, feitos) })
+      return feitos
     } }),
     linhas: (linhas) => pedir({ tipo: 'linhas', linhas }),
     auditar: (linha) => pedir({ tipo: 'auditoria', linha }),

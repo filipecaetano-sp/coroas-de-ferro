@@ -86,10 +86,11 @@ for(const nome of ['save-076','save-076-cheia']){
   const w=pioneerWorld(T0);ensureLayout(w);const marco={},visto=[];let toques=0
   const espera=t=>{simulate(w,Math.max(w.t+1000,t));assert.ok(valid(w))}
   const gasta=()=>{for(const id of ['wood500','food500','wood100','food100','stone50','iron25','stone250','iron125','supplies']){const n=itemCount(w,id);if(n)cmd(w,'useItem',{item:id,n:1})}}
-  while(w.levels[0]<10||storyLicao(w)){
+  // Do castelo 4 em diante nada aparece sozinho (storyLicao), e os mesmos objetivos seguem à disposição na Jornada (storyObjetivo).
+  while(w.levels[0]<10||storyObjetivo(w)){
     if(!marco[w.levels[0]])marco[w.levels[0]]={h:+((w.t-T0)/3600000).toFixed(1),obras:names.filter((_,i)=>i&&w.levels[i]).length,livres:lotesLivres(w,'produtivo')}
     const x=storyExpansao(w);if(x)ok(w,'story',{op:'expansao',n:x})
-    const q=storyGuia(w);assert.ok(toques++<4000,'laço em '+q?.passo+' '+q?.alvo+' '+q?.estado+' castelo '+w.levels[0]+' '+w.r)
+    const q=storyGuia(w)||storyObjetivo(w);if(w.levels[0]>=4&&storyLicao(w))assert.equal(q.alvo,'cronica');assert.ok(toques++<4000,'laço em '+q?.passo+' '+q?.alvo+' '+q?.estado+' castelo '+w.levels[0]+' '+w.r)
     if(!q){const y=nextInvestment(w,0);assert.fail('sem orientação no castelo '+w.levels[0]+' '+names[y?.i])}
     assert.ok(!q.bloqueio,q.passo+': '+q.bloqueio);assert.ok(!/[{}|]/.test(q.texto+q.objetivo),q.texto)
     if(visto.at(-1)!==q.passo)visto.push(q.passo)

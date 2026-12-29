@@ -159,13 +159,20 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 - **Capital:** a cada disputa um terço dos rivais participa, com força proporcional ao castelo.
 - **Lote de treino:** até 40% da capacidade do exército por ordem (custo e tempo por soldado inalterados).
 
+## Castelos de IA do reino online (0.79.0; `castelos-ia.ts`)
+- O reino online não tem rivais por conta própria: só os que a administração puser, até 60 (`RULES.reino.castelosIa`), do nível 1 ao 30. A campanha do aparelho continua com os doze rivais fundadores.
+- Seguem as mesmas regras de jogador (produção, filas, marcha, proteção), com o jeito de jogar escolhido: Mercador, Guardião, Conquistador ou Saqueador.
+- **Desativado** sai do mapa, para de agir e guarda tudo. **Removido** não volta. Nos dois casos, marcha de jogador a caminho volta para casa com tropa e carga; ocupação e reforço são desfeitos sem perda para o jogador.
+- Mudar o nível refaz construções, estudos e tropas no porte novo.
+
 ## Narrativa, tutorial e capítulos (`story.ts`; números Coroas, estimados)
-- Tutorial de 15 objetivos em 6 capítulos (I A identidade da Coroa a VI Um novo reinado); o novo apresenta o recinto e a névoa. O avanço vem do estado real; objetivo cumprido
+- Tutorial de 14 objetivos em 6 capítulos (I A identidade da Coroa a VI Um novo reinado). O avanço vem do estado real; objetivo cumprido
   não se desfaz e vale mesmo se feito antes de ser pedido. `storySituacao` diz o que fazer agora: agir, concluir grátis, esperar a fila ou buscar o que falta.
 - Medido no motor: 26 ações e 46 s de espera somada; em 60 ordens diferentes, a maior espera foi de 52 s. Combate e coleta usam as regras normais.
 - Terminar ou pular dá o mesmo pacote, uma vez. As crônicas VII a XII abrem depois do tutorial, pelo castelo (2, 3, 4, 5, 6, 8) e após o
   resgate da anterior: hospital e armazém; arqueiros e muralha; exército; Academia, estudo e mapa; caminho até o castelo 8; terraços, Embaixada e castelo 10.
-- Nas crônicas, `storyLicao` conduz passo a passo: escolhe a obra que falta, manda recolher, colher no mapa, treinar ou estudar conforme o estado, e propõe algo útil quando a espera passa de 30 minutos. Nunca pede compra. Pode ser recolhida ou dispensada, e retomada nos ajustes.
+- **O guia termina no castelo 4 (`STORY_GUIA_ATE`, 0.79.0).** Dali em diante cartão e seta não aparecem; as crônicas seguem na Jornada e na central de Sir Aldric como objetivos opcionais, com o mesmo prêmio (`storyObjetivo`).
+- Até lá, `storyLicao` conduz passo a passo: escolhe a obra que falta, manda recolher, colher no mapa, treinar ou estudar conforme o estado, e propõe algo útil quando a espera passa de 30 minutos. Nunca pede compra. Pode ser recolhida ou dispensada, e retomada nos ajustes.
 - No início pioneiro, a primeira fazenda entrega 350 de comida (antes 115). Rivais não participam.
 
 ## Perfil do governante (`perfil.ts`; 0.63.0)
@@ -181,7 +188,7 @@ Contra manipulação: só 2 batalhas por adversário por dia contam como abates;
 - Saque e ataque conjunto encerram escudo e trégua e suspendem a proteção de iniciante por 24 h. A regra exige `confirm`; a tela lista o que se perde.
 
 ## Conclusão grátis (`RULES.gratis`, `freeFinish` em `catalog.ts`)
-- Vale para obra, pesquisa, treino e cura quando o tempo restante cabe na faixa do nível VIP: 2, 3, 4, 5, 7, 9, 11, 14, 17 e 20 min, do VIP 1 ao 10. Treino e cura exigem a ativação VIP em vigor. Marcha não tem.
+- Vale para obra, pesquisa, treino e cura quando o tempo restante cabe na faixa do nível VIP: 1, 2, 3, 4, 5, 6, 8, 10, 12 e 14 min, do VIP 1 ao 10 (0.79.0). Treino e cura exigem a ativação VIP em vigor. Marcha não tem.
 - Regra única: selo GRÁTIS na cidade, botão da tela e comando `finish` consultam a mesma função. O selo só aparece quando o comando seria aceito.
 
 ## VIP (0.64.0; níveis, pontos e tempos refeitos na 0.70.0)

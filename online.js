@@ -5,7 +5,7 @@ const ONLINE=Object.freeze({
   supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
   chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
   retornoApp:'coroasdeferro://auth/callback',
-  versao:85,
+  versao:86,
   ...(typeof window!=='undefined'&&window.coroasOnline||{}),
 })
 const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null
@@ -185,21 +185,35 @@ class OnlineGateway{
   // Parte do mapa que está na tela, em células de 24 casas: o servidor inclui as marchas que passam por ela.
   regiao(){return typeof world!=='undefined'&&world&&typeof inverse==='function'?inverse(cams[1][0],cams[1][1]).map(n=>Math.max(0,Math.min(15,Math.floor(n/24)))).join(','):''}
 
-  apply(d){
+  // Relógio do reino: a hora que o servidor mandou, mais metade da viagem da resposta. Vale mesmo com o relógio do aparelho errado ou
+  // depois de o aparelho dormir (o cronômetro do navegador para junto). Amostra lenta só corrige quando o desvio é grande.
+  #acerta(hora,ida){
+    if(!Number.isFinite(hora))return
+    const agora=performance.now(),viagem=Math.min(4000,Math.max(0,agora-ida)),desvio=hora+viagem/2-agora
+    if(this.desvio===undefined||viagem<=this.viagem*1.25||Math.abs(desvio-this.desvio)>Math.max(1000,viagem)){this.desvio=desvio;this.viagem=viagem}
+    else this.viagem*=1.05
+  }
+  // Correção pequena não faz a contagem andar para trás na tela.
+  hora(){
+    const t=Math.max(this.base.t,Math.round(performance.now()+(this.desvio??this.base.t-this.recebidoEm)))
+    return this.ultimaHora=t<this.ultimaHora&&this.ultimaHora-t<3000?this.ultimaHora:t
+  }
+  apply(d,ida=performance.now()){
+    this.#acerta(d.relogio,ida)
     // Resposta atrasada não volta o reino no tempo, e diferença só vale sobre a vista de que ela partiu.
     if(d.inteiro?this.base&&d.seq<this.seq:d.de!==this.vista||!this.base){this.sujo=true;return}
     const s=onlineAplica(this.base,d)
     this.base=s;this.vista=d.vista;this.seq=d.seq;this.papeis=d.papeis||[];this.pagamentos=d.pagamentos
     this.recebidoEm=performance.now();this.sincEm=performance.now();this.falhas=0
     if(!this.ready||this.instavel){this.ready=true;this.instavel=false;this.aoSituacao?.('ligado')}
-    this.mostrar(s)
+    this.mostrar({...s,t:this.hora()})
   }
   mostrar(s){this.listeners.forEach(f=>{try{f(s)}catch(e){console.error('Erro de interface',e);onlineFalha('tela',e)}})}
   // Entre uma sincronização e outra só o relógio anda; nada é calculado no aparelho.
-  passar(){const s={...this.base,t:this.base.t+Math.round(performance.now()-this.recebidoEm)};this.mostrar(s);return s}
+  passar(){const s={...this.base,t:this.hora()};this.mostrar(s);return s}
   precisa(){
     if(!this.base||this.sujo||this.regiao()!==this.regiaoVista)return true
-    const agora=performance.now(),t=this.base.t+agora-this.recebidoEm
+    const agora=performance.now(),t=this.hora()
     if(agora-this.sincEm>(this.ws?.readyState===1?ONLINE_RITMO.ligado:ONLINE_RITMO.desligado))return true
     // Uma fila ou marcha acabou de vencer: buscar o resultado já.
     return agora-this.sincEm>900&&this.base.jobs.some(j=>j.end<=t&&j.end>=this.base.t)
@@ -227,7 +241,7 @@ class OnlineGateway{
       }
       this.ouvir()
       this.sujo=false;this.regiaoVista=this.regiao()
-      this.apply(this.#exige(await this.#pede('/state')))
+      const ida=performance.now();this.apply(this.#exige(await this.#pede('/state')),ida)
     }catch(e){
       this.sujo=true
       if(this.parado)return
@@ -294,12 +308,12 @@ class OnlineGateway{
     try{
       for(let n=0;;n++){
         try{
-          const x=await this.#pede('/command',{corpo:ordem})
+          const ida=performance.now(),x=await this.#pede('/command',{corpo:ordem})
           // Pedido que o servidor não aceita ler nunca vai entrar: é recusa, não queda. Repetir só faria a pessoa esperar.
           if(x.status===400||x.status===413){delete localStorage[chave];return {r:{version:ordem.expectedVersion,error:'INVALID'},s:this.base}}
           const d=this.#exige(x)
           delete localStorage[chave]
-          this.apply(d)
+          this.apply(d,ida)
           return {r:d.r,s:this.base}
         }catch(e){
           if(e.codigo==='SEM_REDE'||e.codigo==='ACORDANDO')this.#instavel()

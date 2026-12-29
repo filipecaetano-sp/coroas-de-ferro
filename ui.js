@@ -348,15 +348,15 @@ function jobName(j) {
     forge: 'Forja',
   }[j.kind]
 }
+// Tempo de contagem, no máximo duas unidades e sem a que está zerada: 45s, 2m 30s, 1h 15m, 2d 4h.
 function duration(ms) {
-  let n = Math.max(0, Math.ceil(ms / 1000))
-  return n >= 86400
-    ? Math.floor(n / 86400) + ' d ' + Math.floor((n / 3600) % 24) + ' h'
-    : n >= 3600
-      ? Math.floor(n / 3600) + ' h ' + Math.floor((n / 60) % 60) + ' min'
-      : n >= 60
-        ? Math.floor(n / 60) + ' min ' + (n % 60) + ' s'
-        : n + ' s'
+  const n=Math.max(0,Math.ceil(ms/1000)),[a,b,p,q]=n>=86400?[Math.floor(n/86400),Math.floor(n/3600)%24,'d','h']:n>=3600?[Math.floor(n/3600),Math.floor(n/60)%60,'h','m']:n>=60?[Math.floor(n/60),n%60,'m','s']:[n,0,'s','']
+  return a+p+(b?' '+b+q:'')
+}
+// Hora marcada de uma chegada, no fuso do aparelho e contada pelo relógio do reino: com a data quando não é hoje.
+function horaMarcada(t){
+  const d=new Date(t),h=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+  return (d.toDateString()===new Date(s.t).toDateString()?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' ')+h
 }
 // Situação dos lotes, em palavras: o que falta para erguer mais uma unidade de i.
 function lotMessage(i){
@@ -469,8 +469,8 @@ function updateJobMeters() {
     if(j){const id=constructionIllustration(j);if(el.dataset.artId!==id){el.src=textures.get(id).src;el.dataset.artId=id}}
   }
 }
-// Tempo curto para selos: 2 d, 5 h, 12 min ou 40 s.
-function shortTime(ms){const n=Math.ceil(ms/1000);return n>=86400?Math.floor(n/86400)+' d':n>=3600?Math.floor(n/3600)+' h':n>=60?Math.floor(n/60)+' min':n+' s'}
+// Tempo curto para selos, só a unidade maior: 2d, 5h, 12m ou 40s.
+function shortTime(ms){return duration(ms).split(' ')[0]}
 function jobMeter(j) {
   return '<progress class="work-meter" data-job-meter="' + j.id + '" max="1" value="0"></progress>'
 }
@@ -538,7 +538,7 @@ function hud(){
     s.r.map((v,i)=>iconControl(goods[i]+' '+v.toLocaleString('pt-BR'),materials[i],'resources()','<span class="resourceAmount">'+compactNumber(v)+'</span>','resource-hud',goods[i])).join('')+
     iconControl('Ajustes','medal_settings','settings()','','hud-settings'))
   const invasions=invasionList()
-  const threat=invasions.length?iconControl('Invasão a caminho','medal_army','defense()',navCount(invasions.length)+'<span class="medal-clock">'+shortTime(Math.max(0,Math.min(...invasions.map(x=>x.j.end))-s.t))+'</span>','danger threat-medal'):''
+  const threat=invasions.length?iconControl('Invasão a caminho','medal_army','defense()',navCount(invasions.length)+'<span class="medal-clock">'+secs(Math.min(...invasions.map(x=>x.j.end))-s.t)+'</span>','danger threat-medal'):''
   // Só o que importa agora: filas ocupadas mostram o tempo ao lado do próprio ícone.
   const relogio=(j,art,rotulo)=>{const gratis=freeFinish(s,j),nome=rotulo||jobName(j);return '<button class="icon-control timer-medal'+(gratis?' ready':'')+'" aria-label="'+esc(nome)+'" title="'+esc(nome)+'" data-hint="'+esc(nome)+'" onclick="'+(gratis?'obraConcluir('+j.id+')':'job('+j.id+')')+'">'+portrait(gratis?'medal_acelera':art,'medal-art')+'<span class="medal-clock"'+(gratis?'>GRÁTIS':' data-job-time="'+j.id+'">'+secs((j.start>s.t?j.start:j.end)-s.t))+'</span>'+jobMeter(j)+'</button>'}
   const obras=s.jobs.filter(j=>j.kind==='build'),outras=s.jobs.filter(j=>['tech','train','heal','forge','trap'].includes(j.kind)).sort((a,b)=>freeFinish(s,b)-freeFinish(s,a)),marchas=s.jobs.filter(j=>j.p)
@@ -592,7 +592,7 @@ function job(id) {
     return [
       jobName(j),
       '<div class="job-hero">'+(j.kind==='build'?'<img draggable="false" alt="" class="job-art" data-construction-art="'+id+'" data-art-id="'+art+'" src="'+textures.get(art).src+'">':portrait(art,'job-art'))+'<div>'+(j.kind==='build'?'<small data-construction-phase="'+id+'">'+workLabel(j)+'</small>':'')+'<small>' +(j.start>s.t?'Aguardando partida':'Tempo restante')+'</small><b class="job-clock" data-job-time="'+id+'">'+secs(j.end-s.t)+'</b><small>'+new Date(j.end).toLocaleDateString('pt-BR')+' · '+clock(j.end)+'</small></div></div>'+
-      (j.start>s.t&&!j.alvo?'<p>Partida às '+clock(j.start)+' · '+lord(j.partner,s)+'</p>':'')+
+      (j.start>s.t&&!j.alvo?'<p>Partida às '+horaMarcada(j.start)+' · '+lord(j.partner,s)+'</p>':'')+
         jobMeter(j) +
         (RULES.gratis.filas[j.kind]?gratisPainel(j):'') +
         (j.p
@@ -761,8 +761,8 @@ function target(p) {
       ' unidades de distância · ' +
       (k === 4 ? 'Inimigos' : k < 4 && pontoOcupado(s, p) ? 'Ocupado' : 'Neutro') +
       '</b><p>' +
-      marchSeconds(s,s,p,[1,0,0,0]) +
-      ' s com infantaria · batedor a cavalo '+marchSeconds(s,s,p,[1,0,0,0],s.base,'scout')+' s</p>' +
+      'Ida: '+secs(1000*marchSeconds(s,s,p,[1,0,0,0])) +
+      ' com infantaria · '+secs(1000*marchSeconds(s,s,p,[1,0,0,0],s.base,'scout'))+' com batedor a cavalo</p>' +
       '<small>'+regionInfo(p).nome+(k===4||k===5?(ruinAt(p,s.t)?' · ruínas de hoje: '+materialName(siteReward(p,true).id)+' em dobro (castelo '+RULES.mapa.ruinaCastelo+'+, até '+RULES.mapa.ruinasPorDia+' ruínas por dia)':' · vitória rende '+materialName(siteReward(p,false).id)+' (até '+RULES.mapa.quedasPorDia+' por dia)'):'')+(k<4&&territoryBonus(s,s,p)>1?' · coleta +'+Math.round(RULES.mapa.bonusColeta*100)+'% por território aliado':'')+'</small>'+
       (k===4?postoPrevia(p,k):'')+
       (k >= 0 && k < 4 ? coletaPonto(p) : s.used[p] > s.t

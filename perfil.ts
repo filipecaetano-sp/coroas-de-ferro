@@ -481,7 +481,7 @@ function perfilPublico(w:any,b:any,ver:any={}){
   const base={castelo:b.levels[0],nivel:lordLevel(b),brasao:{...brasaoDe(w,b)}}
   // Pessoa de outra conta vista pelo aparelho: o servidor já mandou a apresentação pronta.
   if(!eu&&!p&&b.publico)return {...base,estilo:'',descricao:'',destaques:[],humano:true,...b.publico}
-  if(!eu&&!p)return {...base,nome:lordOf(b).split(' ·')[0],reino:b.cityName||'Reino de '+(rivals[i]||'fronteira'),retrato:'',moldura:'bronze',titulo:'',
+  if(!eu&&!p)return {...base,nome:lordOf(b).split(' ·')[0],reino:b.cityName||'Reino de '+(b.ia?.nome||rivals[i]||'fronteira'),retrato:'',moldura:'bronze',titulo:'',
     estilo:b.human?'':ESTILO_RIVAL[personalityAt(i).id],descricao:'',destaques:[],humano:!!b.human}
   const relacao=ver.relacao||(eu?'eu':'outro'),ve=(id:string)=>podeVer(p,id,relacao),social=perfilSocial(p)
   const todos=governors(w),indice=todos.indexOf(b),curtidas=ver.curtidas||0

@@ -94,7 +94,7 @@ function buscaReino(w:any,s:any,filtro:any={}){
   }else if(f.categoria==='chefes')for(const c of w.cacadas?.chefes||[]){if(c.vida>0&&s.t<c.vai)criatura(chefeAlvo(c))}
   else if(f.categoria==='castelos'){
     const pede=buscaSimples(f.nome)
-    for(const b of governors(w))if(b!==s&&noNivel(b.levels[0])&&(!pede||buscaSimples(lordOf(b)+' '+(b.cityName||'')).includes(pede)))poe({cat:'castelos',n:b.levels[0],p:b.base.slice(),nome:b.cityName||lordOf(b),cidade:{senhor:lordOf(b),aliado:allied(s,b),clan:b.region?.clan},livre:true,motivo:allied(s,b)?'Aliado':safeUntil(b)>s.t?'Sob proteção':newcomer(b,s.t)?'Reino iniciante':''})
+    for(const b of governors(w))if(b!==s&&noMapa(b)&&noNivel(b.levels[0])&&(!pede||buscaSimples(lordOf(b)+' '+(b.cityName||'')).includes(pede)))poe({cat:'castelos',n:b.levels[0],p:b.base.slice(),nome:b.cityName||lordOf(b),cidade:{senhor:lordOf(b),aliado:allied(s,b),clan:b.region?.clan},livre:true,motivo:allied(s,b)?'Aliado':safeUntil(b)>s.t?'Sob proteção':newcomer(b,s.t)?'Reino iniciante':''})
   }else for(const m of [...MARCOS,{nome:'Capital Imperial',p:capital,provincia:9,sede:true,arte:'marco_9'}])poe({cat:'marcos',n:0,p:m.p,nome:m.nome,marco:m,livre:true,motivo:''})
   const perto=(x:Achado,y:Achado)=>x.d-y.d||x.p[0]-y.p[0]||x.p[1]-y.p[1]
   l.sort(perto)

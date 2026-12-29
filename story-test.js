@@ -7,8 +7,8 @@ const cmd=(w,type,payload={})=>decide(w,{commandId:'st'+(++seq),worldId:'vale-01
 const ok=(w,type,payload)=>{const r=cmd(w,type,payload);assert.equal(r.error,undefined,type+' '+JSON.stringify(payload)+': '+r.error);return r}
 const historia=(w,op,id)=>ok(w,'story',{op,id})
 const passoId=w=>storyPassos[storyView(w).passo]?.id
-// 0.77: depois do castelo, o roteiro apresenta o recinto e a névoa.
-const ate2=x=>{historia(x,'visto','castelo');historia(x,'visto','recinto')}
+// 0.79: o passo do recinto saiu do roteiro; o aplicativo anterior ainda pode mandá-lo.
+const ate2=x=>{historia(x,'visto','castelo');assert.ok(x.story.feitos.includes('recinto'));historia(x,'visto','recinto')}
 const REGISTRO={op:'registrar',nome:'Isaura',reino:'Pedra Alta',personagem:'f',retrato:'nara',faixa:'adulto'}
 
 // Partida nova e dados do contrato

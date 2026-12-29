@@ -1,5 +1,15 @@
 # Continuidade: como assumir o projeto
 
+## 0.79.0 · Tutorial curto, cidade viva e castelos de IA · Android 86
+
+Leia [os testes](TESTES_0.79.0.md).
+
+- **Tutorial:** `storyLicao` é o que aparece na tela (até `STORY_GUIA_ATE`); `storyObjetivo` é o próximo objetivo em qualquer nível, para Jornada e central de Aldric. `tutorial-test.js` segue só o guia, com 80 partidas de desvios: rode ao mexer em `story.ts`, `ingresso.ts` ou nos custos do começo.
+- **Castelos de IA:** toda lista de cidades filtra por `noMapa(b)`. Fora do mapa a cidade mora em `foraDoMapa(i)`, uma casa por posição, por causa da unicidade no banco. Na partida, `mundo.aposentarRivais()` retira os fundadores uma vez e registra na auditoria.
+- **Relógio:** o servidor manda `relogio` em toda resposta de estado; `OnlineGateway.hora()` conta por `performance.now()`. Nunca comparar prazo do reino com `Date.now()`.
+- **Lotes e espaços decorativos** são guardados pelo centro (`u`,`v`), não pelo canto.
+- **Gente na cidade:** posto, ronda e conversa passam por `semNevoa`; o povo usa `rotasDoPovo()`.
+
 ## 0.78.1 · Central fluida · Android 85
 
 Leia [as medidas e os testes](TESTES_0.78.1.md).

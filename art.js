@@ -299,7 +299,7 @@ function savePreviewCastles(){
   if(typeof localStorage!=='undefined')try{localStorage.setItem('devCastlePreview',JSON.stringify({start:devPreviewCampaign,castles:devPreviewCastles}))}catch{}
 }
 function newCastleAddresses(){
-  return [...governors(s).filter(b=>!knownCastleSeats.includes(String(b.base))).map(b=>({p:b.base,level:b.levels[0],name:b.cityName||'Castelo',gov:b})),...previewCastles().map(c=>({...c,test:true,name:'Castelo de teste'}))]
+  return [...governors(s).filter(b=>noMapa(b)&&!knownCastleSeats.includes(String(b.base))).map(b=>({p:b.base,level:b.levels[0],name:b.cityName||'Castelo',gov:b})),...previewCastles().map(c=>({...c,test:true,name:'Castelo de teste'}))]
 }
 function segmentRect(a,b,r){
   let lo=0,hi=1

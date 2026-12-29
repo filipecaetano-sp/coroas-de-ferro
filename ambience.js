@@ -51,6 +51,7 @@ function rebuildRoutes(){
   populationRoutes=[...[...net.routes.values()].map(r=>daPraca(r).map(pathPoint)),[...daPraca(net.gate),fora].map(pathPoint)].map(compileCrowdRoute).filter(r=>r.length>0)
   // Pouca gente de cada vez no caminho da estrada, para o portão abrir e fechar em vez de ficar sempre aberto.
   const estrada=populationRoutes.at(-1);if(estrada)estrada.teto=2
+  rotasNevoa=null
 }
 const night=()=>phaseLight()
 const radialSprites = new Map()
@@ -257,6 +258,16 @@ function moradorOficio(arte,semente){
   if(arte==='pop_artesao')return 'artesao'
   const q=crowdHash(semente+59);return arte==='pop_camponesa'?q<.5?'morador':q<.8?'agricultor':'servo':q<.5?'morador':q<.78?'trabalhador':'servo'
 }
+// Faixa de cada um ao lado do eixo da rua. Perto da esquina o desvio passa aos poucos de um trecho para o outro (a média dos dois no canto),
+// senão a figura pulava de lado a cada curva.
+const CROWD_CURVA=16
+function crowdDesvio(route,i,local){
+  const q=route.segments[i];let nx=-q.dy,ny=q.dx
+  const mistura=(o,perto,raio)=>{if(!o||perto>=raio)return;const f=.5*(1-perto/raio);nx+=(-o.dy-nx)*f;ny+=(o.dx-ny)*f}
+  const a=route.segments[i-1],b=route.segments[i+1]
+  mistura(a,local,Math.min(CROWD_CURVA,q.len/2));mistura(b,q.len-local,Math.min(CROWD_CURVA,q.len/2))
+  return [nx,ny]
+}
 function compileCrowdRoute(points){
   const pts=points.filter((p,i)=>!i||p[0]!==points[i-1][0]||p[1]!==points[i-1][1])
   let length=0
@@ -291,8 +302,9 @@ function crowdPose(route,index,person,clock,eco){
   while(lo<hi){const m=(lo+hi+1)>>1;if(route.segments[m].start<=d)lo=m;else hi=m-1}
   const seg=route.segments[lo],local=Math.min(seg.len,Math.max(0,d-seg.start))
   const lane=(crowdHash(seed+13)*2-1)*9,dx=seg.dx*(away?-1:1),dy=seg.dy*(away?-1:1)
-  const x=seg.x+seg.dx*local-seg.dy*lane,y=seg.y+seg.dy*local+seg.dx*lane
-  const depth=seg.d+seg.dd*local+(dx*lane)/cellY
+  const [nx,ny]=crowdDesvio(route,lo,local),x=seg.x+seg.dx*local+nx*lane,y=seg.y+seg.dy*local+ny*lane
+  // A profundidade é a do chão onde os pés estão, igual na ida e na volta.
+  const depth=seg.d+seg.dd*local+ny*lane/cellY
   const variety=crowdHash(seed+23),role=variety<.34?0:variety<.63?1:variety<.79?2:3
   const id=populationArt[role],stride=11.5+crowdHash(seed+37)*3
   const gait=mod1((away?route.length-d:d)/stride)
@@ -311,8 +323,20 @@ function crowdBudget(eco,zoom){
   const teto=zoom<.5?26:zoom<.85?38:54
   return eco||graphicMode==='eco'?16:Math.round(teto*(graphicMode==='ultra'?1.25:graphicMode==='medium'?.75:1))
 }
+// Com a névoa fechada, o povo só usa o trecho da rua que já está livre: ninguém entra na nuvem nem sai dela.
+let rotasNevoa=null
+function rotasDoPovo(){
+  const fechadas=typeof nevoaRegioes==='function'?nevoaRegioes():[];if(!fechadas.length)return populationRoutes
+  if(fechadas.some(r=>!nevoaAlfa(r)))return []
+  const k=fechadas.join();if(rotasNevoa?.k===k)return rotasNevoa.l
+  const l=populationRoutes.map(r=>{
+    const pts=[r.points[0]];if(nevoaEm(pts[0][0],pts[0][1],40))return null
+    for(const q of r.segments){for(let a=12;;a+=12){const f=Math.min(a,q.len),x=q.x+q.dx*f,y=q.y+q.dy*f;if(nevoaEm(x,y,40)){if(f>24)pts.push([x-q.dx*24,y-q.dy*24,q.d+q.dd*(f-24)]);const n=compileCrowdRoute(pts);return n.length>60?Object.assign(n,{teto:r.teto}):null}if(f===q.len)break}pts.push([q.x+q.dx*q.len,q.y+q.dy*q.len,q.d+q.dd*q.len])}
+    return r}).filter(Boolean)
+  rotasNevoa={k,l};return l
+}
 function populateVillage(actors,clock=time){
-  const count=residentCount(s.levels[0]),routes=populationRoutes
+  const count=residentCount(s.levels[0]),routes=rotasDoPovo()
   motionStats.population=count
   motionStats.crowdCandidates=0
   if(!routes.length)return

@@ -30,7 +30,7 @@ def percurso(pl):
     j.abrir();j.registrar(nome='Helena Prado',reino='Serra Clara');ok('1. cadastro concluído',j.ev('s.perfil.registrado&&s.perfil.nome')=='Helena Prado');ok('introdução e guia',j.pular_cinema())
     if 'rapido' in sys.argv:j.dorme(1500);p.locator('#guia .gd-pular').tap();p.locator('.pergunta [data-sim]').tap();ok('tutorial pulado',j.ate("s.story.tutorial==='pulado'"));j.dorme(900);j.ev("()=>document.querySelectorAll('.sobretela').forEach(e=>e.remove())")
     else:
-        vistos=j.jogar(limite=170);ok('2. tutorial até a cerimônia',vistos[:1]==['castelo'] and vistos[-1:]==['cerimonia'] and len(vistos)==14,vistos)
+        vistos=j.jogar(limite=170);ok('2. tutorial até a cerimônia',vistos[:1]==['castelo'] and vistos[-1:]==['cerimonia'] and len(vistos)==13,vistos)
         p.wait_for_selector('#cerimonia .ce-proximo',timeout=15000);p.locator('#cerimonia .go').click();j.ate('!document.querySelector("#cerimonia")')
     ok('VIP 1 ativo por 30 dias, uma vez',j.ev('vipNivel(s)===1&&vipAtivo(s)&&Math.abs(s.vip.ativoAte-s.t-30*86400000)<600000'),j.ev('s.vip'))
     # 3: hospital sem escolher terreno.

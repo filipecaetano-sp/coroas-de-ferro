@@ -19,7 +19,7 @@ class Online(M.Jogo):
 PRONTO='typeof gateway!=="undefined"&&gateway.ready&&!!s'
 with M.sync_playwright() as pl:
     j=Online(pl);p=j.p;j.abrir();j.registrar(nome='Helena Prado',reino='Serra Clara');ok('registro aceito pelo servidor',j.ate('s.perfil.registrado'));ok('introdução e guia',j.pular_cinema())
-    v=j.jogar(ate='fazenda',limite=90);ok('primeiros passos em ordem',v==['castelo','recinto','serraria','madeira','fazenda'],v);n=j.ev('s.levels')
+    v=j.jogar(ate='fazenda',limite=90);ok('primeiros passos em ordem',v==['castelo','serraria','madeira','fazenda'],v);n=j.ev('s.levels')
     pede('reinicia');ok('a tela volta sozinha depois do reinício do servidor',j.ate('gateway.ready&&!gateway.instavel',40000));p.wait_for_timeout(1500);j.ate(PRONTO,30000);ok('nada se perdeu',all(a>=b for a,b in zip(j.ev('s.levels'),n)))
     p.reload(timeout=60000);ok('recarregar volta ao mesmo passo, sem registro nem introdução',j.ate(PRONTO+'&&!!guia',40000) and not p.locator('#registro,#cinema').count() and j.passo()['passo']=='fazenda',j.passo())
     v=j.jogar(limite=230);ok('tutorial até o fim, no servidor',v==['fazenda','missoes','tenda','muralha','nivel2','quartel','treinar','marcha','acampamento','cerimonia'],v)

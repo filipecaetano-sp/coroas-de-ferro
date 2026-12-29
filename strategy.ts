@@ -117,7 +117,7 @@ const TARGET_TYPES=['Madeira','Comida','Pedra','Ferro','Acampamento','Fortaleza'
 // Alvos disponíveis mais próximos da cidade, por tipo e nível (0 = qualquer).
 function findTargets(s,type,level=0,limit=6){
   const [x,y]=s.base,out=[]
-  if(type===6)return s.bots.filter(b=>!level||b.levels[0]===level).map(b=>({p:b.base.slice(),level:b.levels[0],d:distance(b.base,s.base)})).sort((a,b)=>a.d-b.d).slice(0,limit)
+  if(type===6)return s.bots.filter(b=>noMapa(b)&&(!level||b.levels[0]===level)).map(b=>({p:b.base.slice(),level:b.levels[0],d:distance(b.base,s.base)})).sort((a,b)=>a.d-b.d).slice(0,limit)
   // Índice por células (busca.ts); empate de distância segue a ordem das colunas.
   for(const {p,k,l} of pontosEntre(x-40,y-40,x+40,y+40)){
     if(k!==type||(level&&l!==level)||same(p,first)||s.used[String(p)]>s.t||type<4&&nodeStock(s,p,s.t)<1)continue
