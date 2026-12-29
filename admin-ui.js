@@ -16,7 +16,7 @@ async function ownerAccess(){
     '<label class="invLabel" for="ownerKey">Chave de acesso</label><input id="ownerKey" type="password" autocomplete="off" maxlength="128" placeholder="Chave privada" onkeydown="if(event.key===\'Enter\')ownerLogin()">'+
     go('Desbloquear','ownerLogin()')+
     '<small>'+(window.testServer?'A autorização é verificada pelo servidor local.':'Modo offline: proteção contra acesso comum, não contra alterações nos arquivos do jogo.')+'</small>'
-  ])
+  ],true,'ownerAccess')
 }
 let ownerSigningIn=false
 async function ownerLogin(){
@@ -42,7 +42,7 @@ async function openAdmin(){
   try{
     adminView=await gateway.adminData()
     if(!adminView.players.some(p=>p.id===adminTarget))adminTarget=0
-    show(adminPanel,false)
+    show(adminPanel,false,'openAdmin')
   }catch{adminView=null;toast('Sessão administrativa indisponível')}
 }
 function adminPanel(){
@@ -183,7 +183,7 @@ function adminClearCastles(){
 function devCastleInfo(p){
   const i=previewCastles().findIndex(c=>same(c.p,p));if(i<0)return
   const c=previewCastles()[i],road=syncCastleRoads().find(f=>same(f.castle,p))
-  show(()=>['Castelo de teste',portrait(castle(c.level),'loot')+'<p>Castelo nível '+c.level+' · '+p.join(' · ')+'</p><p>'+(road?'Rua conectada à rede do reino.':'Não há conexão disponível para este terreno.')+'</p><small>Este castelo é apenas um teste visual, sem jogador ou combate.</small>'+go('Área do desenvolvedor',"adminTab='map';ownerAccess()")+btn('Remover castelo','adminRemoveCastle('+i+');closeAll()')])
+  show(()=>['Castelo de teste',portrait(castle(c.level),'loot')+'<p>Castelo nível '+c.level+' · '+p.join(' · ')+'</p><p>'+(road?'Rua conectada à rede do reino.':'Não há conexão disponível para este terreno.')+'</p><small>Este castelo é apenas um teste visual, sem jogador ou combate.</small>'+go('Área do desenvolvedor',"adminTab='map';ownerAccess()")+btn('Remover castelo','adminRemoveCastle('+i+');closeAll()')],true,'devCastleInfo')
 }
 // ---------- território: limites, simulação e diagnóstico ----------
 // Simular nível, limites e névoa mudam só esta tela; as ordens (tutorial, cena, nível real) passam pelo motor e ficam no histórico.

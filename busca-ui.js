@@ -12,7 +12,7 @@ const buscaEspecies=c=>CACA_IDS.filter(e=>{const f=cacaEspecie(e);return c==='ch
 const buscaArte=x=>x.alvo?cacaArte(x.e):x.cat==='castelos'?castle(x.n):x.k!==undefined?worldArt(x.k,x.n):x.marco&&textures.has(x.marco.arte)?x.marco.arte:'busca_marcos'
 function buscaUI(filtro){
   buscaFiltros();if(filtro){buscaF=buscaFiltro({...buscaF,especie:'',nome:'',limite:12,...filtro});buscaAba='alvos';buscaGuarda()}
-  buscaCache=null;show(buscaPainel)
+  buscaCache=null;show(buscaPainel,true,'buscaUI')
 }
 // Consulta de verdade só quando muda o filtro ou a partida, ou depois de alguns segundos: redesenhar a tela não refaz a busca.
 function buscaConsulta(){

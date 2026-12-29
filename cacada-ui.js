@@ -11,7 +11,7 @@ function vigorHud(){
   const v=vigorInfo(s),p=Math.min(1,v.livre/v.maximo)
   return '<button type="button" class="vigor-hud'+(v.cheio?' cheio':v.livre<5?' vazio':'')+'" aria-label="Vigor '+v.livre+' de '+v.maximo+'" data-hint="Vigor '+v.livre+' / '+v.maximo+'" onclick="vigorUI()">'+portrait('medal_stamina','')+'<span class="vg-trilho"><i style="width:'+Math.round(p*100)+'%"></i><b>'+v.livre+'/'+v.maximo+'</b><progress aria-label="Recuperação" class="vg-rec" max="1" value="'+(v.cheio?1:1-v.proximoMs/VIGOR.regeneraMs)+'"></progress></span></button>'
 }
-function vigorUI(){show(vigorPainel)}
+function vigorUI(){show(vigorPainel,true,'vigorUI')}
 function vigorPainel(){
   const v=vigorInfo(s),pocoes=itemCatalog.filter(d=>d.kind==='vigor'),tem=pocoes.filter(d=>itemCount(s,d.id)>0)
   const barra='<div class="vg-barra'+(v.total>v.maximo?' extra':'')+'"><i style="width:'+Math.min(100,v.livre/v.maximo*100)+'%"></i>'+(v.reserva?'<em style="left:'+Math.min(100,v.livre/v.maximo*100)+'%;width:'+Math.min(100,v.reserva/v.maximo*100)+'%"></em>':'')+'<b>'+v.livre+' / '+v.maximo+'</b></div>'
@@ -42,9 +42,9 @@ async function vigorBeber(id,n){
 let cacaAlvoP=null,cacaPlano=null
 function cacaAlvoUI(p){
   const m=monstroEm(s,p);if(!m){realmViewKey='';return toast('A criatura já não está aqui.')}
-  if(!cacaLiberada()){return show(()=>[cacaNome(m.e)+' · nível '+m.n,menuBanner(cacaArte(m.e),cacaNome(m.e),'Nível '+m.n)+'<p>'+esc(cacaFicha(m.e).lema)+'</p><div class="alert">As caçadas começam no castelo '+CACA.castelo+'. Por ora, deixe-a em paz.</div>'+go('Ver o castelo','irPara("construcao:0")')])}
+  if(!cacaLiberada()){return show(()=>[cacaNome(m.e)+' · nível '+m.n,menuBanner(cacaArte(m.e),cacaNome(m.e),'Nível '+m.n)+'<p>'+esc(cacaFicha(m.e).lema)+'</p><div class="alert">As caçadas começam no castelo '+CACA.castelo+'. Por ora, deixe-a em paz.</div>'+go('Ver o castelo','irPara("construcao:0")')],true,'cacaAlvoUI')}
   cacaAlvoP=p.slice();selected=p.slice()
-  show(cacaAlvoPainel)
+  show(cacaAlvoPainel,true,'cacaAlvoUI')
 }
 const cacaCusto=m=>'<span class="cc-custo'+(vigorLivre(s)<cacaEspecie(m.e).vigor?' falta':'')+'">'+portrait('medal_stamina','')+cacaEspecie(m.e).vigor+'</span>'
 const cacaSelo=d=>'<span class="cc-dif '+CACA_COR[d]+'">'+CACA_DIFICULDADE[d]+'</span>'
@@ -118,7 +118,7 @@ function cacaTropasUI(){
   const m=monstroEm(s,cacaAlvoP);if(!m)return render()
   const e=cacaEscala(s,s,m),livres=officers.filter(o=>!s.jobs.some(j=>j.q===o))
   cacaPlano={id:m.id,a:e?e.a.slice():zero(),formation:e?.formation||0,officer:livres[0]}
-  show(cacaTropasPainel)
+  show(cacaTropasPainel,true,'cacaTropasUI')
 }
 function cacaTropasPainel(){
   const m=monstroEm(s,cacaAlvoP),pl=cacaPlano
@@ -162,7 +162,7 @@ function pavFartura(){
 }
 let pavAba='contratos',pavEspecie=''
 const PAV_ABAS=[['contratos','Contratos','medal_contratos'],['bestiario','Bestiário','medal_caca'],['invasao','Invasão','medal_trombeta'],['chefes','Chefes','conquista_vitoria'],['troca','Troca','medal_troca']]
-function pavilhaoUI(aba='',especie=''){if(aba)pavAba=aba;pavEspecie=especie;show(pavilhaoPainel)}
+function pavilhaoUI(aba='',especie=''){if(aba)pavAba=aba;pavEspecie=especie;show(pavilhaoPainel,true,'pavilhaoUI')}
 function pavilhaoTrocar(id){pavAba=id;pavEspecie='';render();aside.scrollTop=0}
 const pavProntas=k=>{const f=cacaFechos(s);return k==='contratos'?[...cacaContratos(s),...cacaSemana(s),f.dia,f.semana].filter(x=>x.pronto).length:k==='invasao'?cacaInvasao(s).filter(x=>x.pronto).length:0}
 function pavilhaoPainel(){

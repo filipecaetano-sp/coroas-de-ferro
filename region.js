@@ -68,7 +68,7 @@ function defense(){
   btn('Muro · '+hpWall(s)+' / '+wallMax(s),'buildingUI(12)')+
   btn('Evoluir Farol · '+s.levels[13],'buildingUI(13)')+
   btn('Pedir reforços','alliance()')+btn('Escudos da Paz',"bag();setInventoryTab('Proteção')")
- ])
+ ],true,'defense')
 }
 function supportText() {
   return stationed(s, s)
@@ -92,7 +92,7 @@ function allianceStoreUI(){
     '<div class="strategy-panel"><b>Contribuições e campanhas</b><small>Ganhe créditos contribuindo para sua aliança ou vencendo acampamentos de desafio. Estoque diário por jogador; não há compras com dinheiro real.</small></div>'+
     allianceStore.map((d,i)=>{const item=itemsById[d.id],max=storeAvailability(s,i),locked=s.levels[0]<d.level
       return '<article class="alliance-offer">'+inventoryIcon(item,'store-art')+'<div><b>'+esc(item.name)+'</b><small>'+esc(item.description)+'</small><small>'+(locked?'Castelo nível '+d.level+' necessário':(d.limit-s.strategy.bought[i])+' / '+d.limit+' hoje')+'</small></div><button '+(max?'':'disabled')+' onclick="cmd(\'allianceBuy\',{i:'+i+',n:1})">'+d.price+'<small>créditos</small></button></article>'
-    }).join('')+btn('Voltar à aliança','prev()')])
+    }).join('')+btn('Voltar à aliança','prev()')],true,'allianceStoreUI')
 }
 function rankText() {
   const k = allyRank(s), given = s.region.given || 0, next = ALLY_RANKS[k + 1]
@@ -115,8 +115,7 @@ function alliance() {
     let header =
       c < 0
         ? '<p>Entre em uma aliança ou funde a sua. A troca é liberada após uma hora, sem expedições ou reforços ativos.</p>'
-        : crest(c, allianceName(s,c), 'Sua cidade e ' + friends.length + ' aliados') +
-          '<p>' +
+        : '<p>' +
           friends.map((b) => lordOf(b).split(' ·')[0]).join(' · ') +
           '</p>'+rankText()+quadroMutirao()+
           '<div class="strategy-panel"><div class="strategy-stat"><div><small>Créditos da aliança</small><b>'+s.strategy.merit.toLocaleString('pt-BR')+'</b></div><div><small>Contribuições hoje</small><b>'+s.strategy.donations+' / 6</b></div></div>'+
@@ -144,7 +143,7 @@ function alliance() {
         listAction('item_supplies','Missões e recompensas','Objetivos da campanha','missionList()') +
         options,
     ]
-  })
+  },true,'alliance')
 }
 function relationText(b) {
   const t = tratoCom(s, s, b), v = t.relacao
@@ -195,7 +194,7 @@ function cityTarget(p) {
           "cmd('fav',{p:[" + p + "]})",
         ),
     ]
-  })
+  },true,'cityTarget')
 }
 function overview(p) {
   let pts = route(p).stops.map((v) => project(v)),
@@ -315,7 +314,7 @@ function dispatchUI(action,p=selected) {
         ? go(disputa?'Atacar o ponto':raid ? 'Confirmar invasão' : 'Enviar marcha', 'sendMarch()')
         : btn('Treinar tropas', 'army()'))+
       (action==='capital'&&s.levels[SALAO]>0&&s.region.clan>=0&&sum(s.army)?btn('Convocar aliados · parte em '+RULES.salao.preparoMin[0]+' min','sendCapitalRally()'):''),
-  ])
+  ],true,'dispatchUI')
   window.changePost=value=>{const n=Number(value);if([0,1,2].includes(n)){post=n;refresh()}}
   window.sendCapitalRally=async()=>{
     if(!sum(a)||sum(a)>marchSize(s))return toast('Escolha entre 1 e '+marchSize(s)+' soldados disponíveis.')
@@ -364,7 +363,7 @@ function ranks(mode = 'poder') {
       ?allianceRanking(s,power).map((a,j)=>'<div class="court-rank"><b>'+(j+1)+'</b><span>'+esc(a.name)+' ['+esc(a.tag)+'] · '+a.members+' membros</span><strong>'+a.power.toLocaleString('pt-BR')+'</strong></div>').join('')
       :rankTable(s,mode).map(({b,value},j)=>btn('<span class="rank-position">'+(j+1)+'</span>'+avatarHtml(avatarDe(b),'governor-thumb')+brasaoImg(brasaoDe(s,b),'rank-brasao',72,true)+'<span class="list-text"><span class="list-title">'+esc(lordOf(b))+'</span><small>'+esc(b.region.clan<0?'Independente':allianceName(s,b.region.clan))+' · Nv. '+lordLevel(b)+' · Castelo '+b.levels[0]+'</small></span><b class="rank-score">'+(b.aprox&&Object.hasOwn(b.aprox,mode)?'~ ':'')+value.toLocaleString('pt-BR')+'</b>','target(['+b.base+'])','menu-list ranking-entry')).join('')
     return ['Classificação',picker+(aliancas?'':'<small>Toque em uma cidade para abrir as ações.</small>')+rows]
-  })
+  },true,'ranks')
 }
 
 function officersUI() {
@@ -379,7 +378,7 @@ function officersUI() {
         (l===TALENT_MAX?'':l>=limit?'<small>Melhore o castelo para desbloquear novos talentos.</small>':r.xp[i]>=goal?go('Aprimorar talento',"cmd('talent',{i:"+i+'})'):'<small>Próximo talento com '+goal+' XP</small>')+
         btn('Equipamentos do governante','buildingUI(FERRARIA)')+'</section>'
     }).join('')
-  ])
+  ],true,'officersUI')
 }
 // Os dois lados do relatório pelo brasão: o seu e o de quem estava do outro lado, quando era um reino.
 function relatorioPartes(m,defendendo){
@@ -561,7 +560,7 @@ function capitalUI(initialTab='court') {
       '</p>'+(s.royalRole>=0?'<b>Seu cargo: '+royalRoles[s.royalRole].name+'</b>':'')+'</div>'+roles+
       '<h3>'+(king<0?'Influência atual':'Influência na coroação')+'</h3><small>Poder + 100 por vitória + 250 por forte + 2 por segundo de domínio. Nomeações entre os 8 candidatos de maior influência, excluindo o rei.</small>'+
       ranking.slice(0,9).map((o,i)=>'<div class="court-rank"><b>'+(i+1)+'</b>'+avatarHtml(avatarDe(governors(s)[o.i]),'court-mini')+'<span>'+esc(royalName(o.i))+'</span><strong>'+o.pts.toLocaleString('pt-BR')+'</strong></div>').join('')]
-  })
+  },true,'capitalUI')
 }
 
 const FORMACAO_ARTE=['formacao_equilibrada','formacao_escudos','formacao_investida','formacao_cerco','arqueiro']
@@ -572,7 +571,7 @@ function strategyUI(){
     '<small>Bônus de campanha hoje: '+s.strategy.campaignRewards+' / 8</small><small>'+(s.levels[0]>=5?'Encontre acampamentos de desafio do nível 5 ao '+s.levels[0]+'.':'Desafios militares são liberados no castelo nível 5.')+'</small>'+go('Encontrar acampamentos próximos','campaignFinder()')+'</div>'+
     '<h3>Formação de defesa da cidade</h3><div class="formation-list">'+formations.map((f,i)=>'<button onclick="cmd(\'formation\',{i:'+i+'})" class="formation-option '+(s.strategy.formation===i?'chosen':'')+'">'+portrait(FORMACAO_ARTE[i],'formation-art')+'<span><b>'+esc(f.name)+'</b><small>'+esc(f.desc)+'</small><small>'+(s.strategy.formation===i?(activeFormation(s.army,i)===i?'Selecionada · ativa':'Selecionada · composição insuficiente'):'Selecionar')+'</small></span></button>').join('')+'</div>'+
     '<small>Se a composição exigida não estiver presente no início do combate, a formação equilibrada é aplicada. A formação da marcha é escolhida separadamente.</small>'+
-    btn('Treinar tropas','army()')])
+    btn('Treinar tropas','army()')],true,'strategyUI')
 }
 function campaignFinder(){
   show(()=>{
@@ -585,7 +584,7 @@ function campaignFinder(){
     return ['Acampamentos do reino',menuBanner('hero_lia','Expedições próximas','Alvos disponíveis até 14 coordenadas de cada lado da cidade')+
       (targets.length?targets.slice(0,12).map(o=>'<article class="campaign-target">'+portrait(worldArt(4,o.l),'store-art')+'<div><b>Acampamento nível '+o.l+'</b><small>'+o.p.join(' · ')+' · '+o.d.toFixed(1)+' de distância</small><small>'+(challengeMax(s,o.p)?'Desafio até nível '+challengeMax(s,o.p):'Combate normal')+'</small></div>'+btn('Preparar',"dispatchUI('attack',["+o.p+"])")+'</article>').join(''):'<p>Nenhum acampamento disponível nas proximidades.</p>')+
       btn('Ver mapa do reino','center(s.base);closeAll()')]
-  })
+  },true,'campaignFinder')
 }
 
 // Usa os dados registrados no choque. Nunca reconstitui bônus antigos pelo estado atual.

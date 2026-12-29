@@ -32,7 +32,7 @@ function ringActions(i){
   return out.slice(0,5)
 }
 // Construções que dividem o mesmo lote (saves com mais obras do que lotes): todas continuam ativas.
-function annexesUI(i){show(()=>['Lote compartilhado','<p class="parcel-details">'+lotName(s.layout[i])+' · todas produzem normalmente.</p>'+[i,...annexesOf(s,i)].map(k=>listAction(site(k,s.levels[k]||1),names[k],'Nível '+s.levels[k]+(k===i?' · dona do lote':' · anexo'),'buildingUI('+k+')')).join('')])}
+function annexesUI(i){show(()=>['Lote compartilhado','<p class="parcel-details">'+lotName(s.layout[i])+' · todas produzem normalmente.</p>'+[i,...annexesOf(s,i)].map(k=>listAction(site(k,s.levels[k]||1),names[k],'Nível '+s.levels[k]+(k===i?' · dona do lote':' · anexo'),'buildingUI('+k+')')).join('')],true,'annexesUI')}
 function selectBuilding(i){
   if(world||placement||panel)return buildingUI(i)
   if(castleLock(s,i)||!parcelActive(s,i))return buildingUI(i)

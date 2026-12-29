@@ -100,7 +100,7 @@ function semLote(i){
   const irma=slotsOf(typeOf(i)).filter(k=>s.levels[k]>0&&s.levels[k]<MAX_LEVEL&&!s.jobs.some(j=>j.kind==='build'&&j.i===k)).sort((a,b)=>s.levels[a]-s.levels[b])[0]
   show(()=>[names[i],'<p>'+(lotMessage(i)||'Não há terreno livre para esta construção.')+'</p>'+
     (irma===undefined?'':go('Melhorar '+names[irma]+' · nível '+(s.levels[irma]+1),'buildingUI('+irma+')'))+
-    (s.levels[0]<MAX_LEVEL?btn('Evoluir o castelo','buildingUI(0)'):'')+btn('Ver construções','construction()')])
+    (s.levels[0]<MAX_LEVEL?btn('Evoluir o castelo','buildingUI(0)'):'')+btn('Ver construções','construction()')],true,'semLote')
 }
 function startPlacement(i,move=false,segurando=false){
   if(placementBusy)return

@@ -4,7 +4,7 @@
 import pathlib,sys,collections
 from playwright.sync_api import sync_playwright
 URL=(pathlib.Path(__file__).resolve().parent/'Coroas-de-Ferro.html').as_uri()+'?sem-intro'
-TELAS=['construction','army','resources','goalsUI','economyUI','mail','settings','progressionUI','queueCenter','diplomacyUI','newsUI','landUI','bag','activityUI','nearby',
+TELAS=['construction','army','resources','goalsUI','economyUI','mail','settings','progressionUI','queueCenter','diplomacyUI','newsUI','landUI','bag','activityUI',
  'missionList','livroUI','protecaoUI','ajudaUI','socorroUI','vipTela','perfilUI','brasaoUI','identidadeUI','estiloUI','planoCasteloUI','aldricUI','alliance','allianceStoreUI','strategyUI','officersUI','campaignFinder','capitalUI','defense','buscaUI','searchMap','ranks']
 # Caçadas: busca, vigor, cada aba do pavilhão, ficha de criatura, criatura comum e escolha de tropa.
 CACADAS=['vigorUI()',"buscaUI({categoria:'monstros'})","buscaUI({categoria:'castelos'})","buscaUI(),buscaAba='lugares',show(buscaPainel)",'marchasUI()']+[f'academiaUI({i})' for i in range(6)]+['academiaBonusUI()','study(20)','study(1)']+[f'pavilhaoUI("{a}")' for a in ('contratos','bestiario','invasao','chefes','troca')]+['pavilhaoUI("bestiario","ogro")','pavilhaoUI("bestiario","lobo")',
@@ -40,7 +40,6 @@ with sync_playwright() as pl:
   telas=[f'{f}()' for f in TELAS]+CACADAS+[f'buildingUI({i})' for i in range(p.evaluate('()=>names.length'))]
   for tela in telas:
    r=p.evaluate(f'()=>{{closeAll();if(typeof {tela.split("(")[0]}!=="function")return "ausente";try{{{tela}}}catch(e){{return "erro "+e.message}};return panel?"ok":"sem painel"}}')
-   if r=='ausente' or r=='sem painel':continue
    if r!='ok':problemas[f'{tela}: {r}'].append(f'{w}x{h}');continue
    abertas+=1;p.wait_for_timeout(420)
    # A entrada do painel é animada: mede depois que ela termina, mesmo com a máquina ocupada.

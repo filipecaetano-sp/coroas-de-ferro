@@ -28,7 +28,7 @@ function academiaResumo(k){const l=RESEARCH_BRANCHES[k][1];return {feitos:l.redu
 function academiaCurso(){
   const j=pesquisaAtual()
   return j?'<button type="button" class="ac-curso peca" onclick="job('+j.id+')">'+portrait(RESEARCH_ART[j.i],'')+'<span><small>Em pesquisa · nível '+(s.tech[j.i]+1)+'</small><b>'+esc(research[j.i])+'</b>'+jobMeter(j)+'</span><b class="ac-relogio" data-job-time="'+j.id+'">'+secs(j.end-s.t)+'</b></button>':
-    '<div class="ac-curso vazio">'+portrait('medal_book','')+'<span><b>Nenhuma pesquisa em andamento</b><small>Escolha um estudo com a borda dourada.</small></span></div>'
+    '<div class="ac-curso vazio">'+portrait('medal_book','')+'<span><b>Nenhuma pesquisa em andamento</b><small>Escolha um estudo disponível.</small></span></div>'
 }
 const AC_LINHA=122
 function academiaArvore(k){
@@ -58,7 +58,7 @@ function academiaUI(aba){
       '<ul class="ac-legenda">'+Object.entries(ESTUDO_ESTADOS).map(([id,n])=>'<li class="'+id+'">'+n+'</li>').join('')+'</ul>'+
       btn('Bônus da Academia · '+(s.tech.filter(n=>n>0).length||'nenhum')+(s.tech.filter(n=>n>0).length===1?' estudo':s.tech.some(n=>n>0)?' estudos':''),'academiaBonusUI()')+
       '<small>Academia nível '+s.levels[8]+' · poder tecnológico '+(sum(s.tech)*70).toLocaleString('pt-BR')+'. O bônus vale assim que a pesquisa termina; ordens já em andamento mantêm o prazo com que saíram.</small></div>'+btn('Ver a construção','buildingUI(8)')]
-  })
+  },true,'academiaUI')
 }
 function academiaTroca(k){
   academiaAba=k;render()
@@ -67,7 +67,7 @@ function academiaBonusUI(){
   show(()=>['Bônus da Academia',(ARVORES.map((a,k)=>{
     const l=RESEARCH_BRANCHES[k][1].filter(i=>s.tech[i]>0);if(!l.length)return ''
     return '<h3 class="subheading">'+esc(a.nome)+'</h3>'+l.map(i=>'<button type="button" class="ac-bonus peca" onclick="study('+i+')">'+portrait(ACADEMIA[i].arte,'')+'<span><b>'+esc(research[i])+' <small>nível '+s.tech[i]+'</small></b><small>'+esc(researchBenefit(i,s.tech[i]))+'</small></span></button>').join('')
-  }).join('')||'<p>Nenhum estudo concluído ainda. Os bônus aparecem aqui assim que a primeira pesquisa terminar.</p>')+btn('Voltar','prev()')])
+  }).join('')||'<p>Nenhum estudo concluído ainda. Os bônus aparecem aqui assim que a primeira pesquisa terminar.</p>')+btn('Voltar','prev()')],true,'academiaBonusUI')
 }
 function study(i){
   show(()=>{
@@ -91,7 +91,7 @@ function study(i){
       (fim?'':cost(techPlan(s,i)))+acao+
       (abre.length?'<h3 class="subheading">Abre caminho para</h3><div class="ac-abre">'+abre.map(k=>'<button type="button" class="'+estudoEstado(k)+'" onclick="study('+k+')">'+portrait(ACADEMIA[k].arte,'')+'<small>'+esc(research[k])+'</small></button>').join('')+'</div>':'')+
       btn('Voltar','prev()')]
-  })
+  },true,'study')
 }
 // Entrada pela construção: o que está em curso e o avanço de cada árvore.
 function academiaCartao(){

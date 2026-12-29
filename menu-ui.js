@@ -1,31 +1,43 @@
-// Presentation helpers shared by the existing domain-driven panels.
-// Every art ID points at an original, locally bundled sprite.
+// Componentes comuns da interface. As chaves de tela independem do texto exibido.
 const motionOn = () => !low && !matchMedia('(prefers-reduced-motion: reduce)').matches
 function syncMenuMotion(){document.body.classList.toggle('reduced-motion',!motionOn())}
-function menuTheme(title,html) {
-  // Cada construção leva o próprio desenho no cabeçalho.
-  const base=title.split(' · ')[0],obra=base==='Salão do trono'?0:names.indexOf(base)
-  if(obra>=0&&!html.includes('class="constructionGrid"'))return [obra===0?'gold':'nature',site(obra,s.levels[obra]||1)]
-  if (html.includes('class="constructionGrid"') || html.includes('class="parcel-details"')) return ['gold','medal_city']
-  if (/class="lj-/.test(html)||/^(Loja Real|Extrato da carteira|Guarda-roupa)$/.test(title)) return ['gold','moeda_real']
-  if (/Inventário|Acesso do proprietário|Administração|Área do desenvolvedor/.test(title)) return [title==='Inventário'?'arcane':'gold',title==='Inventário'?'item_supplies':'item_royal']
-  if (html.includes('class="itemDetail ')) return ['arcane','item_supplies']
-  if (/Capital Imperial/.test(title)) return ['gold','imperial_capital']
-  if (/Comandantes|Formações e campanhas|Acampamentos do reino/.test(title)) return ['military','hero_lia']
-  if (/Tropas de defesa|Guarnição|Defesa|Expedição|Invas|Combate|Batalha|Vitória|Derrota|Ataque/.test(title)) return ['military','medal_army']
-  if (/Aliança|Loja da aliança/.test(title)) return ['nature',crestArt(s.region.clan)]
-  if (/Embaixada|Territórios|Capital|Classificação|Fronteiras|Mapa/.test(title)) return ['nature','medal_map']
-  if (/Armazém|Recursos|Planejamento econômico/.test(title)) return ['nature','hud_wood']
-  if (/Jornada|Eventos/.test(title)) return ['gold','medal_event']
-  if (/Perfil do governante/.test(title)) return ['gold','medal_crown']   // o retrato, com foto e moldura, já é a primeira coisa da ficha
-  if (/Marchas ativas|Acelerar marcha|Reforçar ataque|Marcha concluída|O que você quer ver/.test(title)) return ['military','medal_army']
-  if (/Busca/.test(title)) return ['gold','medal_vigiar']
-  if (/Foto do perfil/.test(title)) return ['gold','moldura_ouro']
-  if (/Nome, rosto|Reino de teste|Ajustes|Evolução do governante|Faixa de idade/.test(title)) return ['gold',governorArt(s)]
-  if (/Brasão|Aparência do perfil|Estilo de governo/.test(title)) return ['gold','moldura_ouro']
-  if (/Proteção/.test(title)) return ['nature','item_shield8']
-  if (/ajuda|Livro do reinado/i.test(title)) return ['gold','medal_book']
-  return ['blue',null]
+// A pilha mantém a função de cada tela e, com ela, a apresentação ao voltar.
+const telasReino=new Map()
+function grupoTela(arte,ajuda,telas){
+  for(const nome of telas.split(' '))telasReino.set(nome,{arte,ajuda})
+}
+grupoTela('medal_city','construcoes','construction buildingUI planoCasteloUI casteloEvolucoes lockedUI annexesUI semLote demolishUI')
+grupoTela('hud_wood','economia','resources economyUI')
+grupoTela('medal_crown','identidade','socialPerfilUI compararUI contatosUI privacidadeUI fotoUI brasaoUI identidadeUI idadeUI estiloUI aparenciaUI')
+grupoTela('medal_settings','seguranca','settings ownerAccess openAdmin creditosUI metricasUI contaExcluir')
+grupoTela('item_supplies','inventario','bag itemDetails')
+grupoTela('medal_army','tropas','army defense officersUI patioUI')
+grupoTela('medal_army','combate','strategyUI campaignFinder detail')
+grupoTela('medal_army','marchas','marchaToque marchaAcelerarUI marchaEstandarteUI marchaUI marchasUI dispatchUI')
+grupoTela('medal_map','busca','buscaUI provinciasUI regiaoUI marcoUI landUI fortInfo newsUI cityTarget target')
+grupoTela('medal_book','pesquisa','academiaUI academiaBonusUI study')
+grupoTela('medal_alliance','aliancas','alliance allianceStoreUI diplomacyUI')
+grupoTela('moeda_real','loja','lojaUI lojaCategoria lojaProduto lojaPacoteUI lojaLivroUI guardaRoupaUI guardaRoupaVer')
+grupoTela('medal_event','eventos','activityUI queueCenter')
+grupoTela('medal_crown','vip','vipTela')
+grupoTela('medal_vigiar','cacadas','pavilhaoUI cacaAlvoUI cacaTropasUI')
+grupoTela('medal_vigiar','vigor','vigorUI')
+grupoTela('medal_book','missoes','missionList goalsUI progressionUI aldricUI')
+grupoTela('medal_mail',null,'mail correioAbrir')
+grupoTela('medal_book',null,'livroUI ajudaUI')
+grupoTela('medal_city','protecao','protecaoUI')
+grupoTela('medal_map','territorio','capitalUI')
+grupoTela('medal_crown',null,'ranks')
+grupoTela('medal_city','aceleracao','job')
+const telasBreves=new Set('job mail marchasUI demolishUI lockedUI semLote socorroUI failure ownerAccess avisosUI ajudaUI marchaToque marchaAcelerarUI marchaEstandarteUI marchaUI target cityTarget fortInfo marcoUI contaExcluir'.split(' '))
+function cabecalhoTela(titulo,tela,contexto){
+  const {arte,ajuda}=contexto||telasReino.get(tela)||{}
+  const voltar=stack.length?'<button class="back-control" aria-label="Voltar" onclick="prev()">‹</button>':''
+  const emblema=!voltar&&arte&&textures.has(arte)?'<span class="menu-emblem" aria-hidden="true">'+portrait(arte,'')+'</span>':''
+  const dica=ajuda?'<button class="aj-link" aria-label="Ajuda sobre esta tela" onclick="ajudaUI(\''+ajuda+'\')">?</button>':''
+  return '<h2>'+voltar+emblema+'<span class="menu-heading"><span id="menuTitle" class="menu-title">'+
+    esc(titulo).replace(/ · (Nível \d+)$/,'<i class="menu-sep"> · </i><em class="menu-nivel">$1</em>')+
+    '</span></span>'+dica+'<button aria-label="Fechar" onclick="closeAll()">×</button></h2>'
 }
 function menuBanner(id,title,description) {
   return '<div class="menu-banner">'+(typeof id==='object'?avatarHtml(id,'banner-avatar'):portrait(id,'banner-art'))+'<div><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></div></div>'
@@ -42,20 +54,16 @@ function navCount(n,gold=false) {
 }
 function animateCards(){
   if(!motionOn())return
-  const cards=aside.querySelectorAll('.constructionCard,.itemCard,.menu-list,.resource-card,.officer-card,.activity-task,.activity-prize,.royal-role,.formation-option,.alliance-offer,.campaign-target')
+  const cards=aside.querySelectorAll('.constructionCard,.itemCard,.menu-list,.estoque-linha,.officer-card,.activity-task,.activity-prize,.royal-role,.formation-option,.alliance-offer,.campaign-target')
   Array.from(cards).slice(0,9).forEach((card,i)=>card.animate([
     {opacity:.25,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}
-  ],{duration:190,delay:i*18,easing:'ease-out',fill:'backwards'}))
+  ],{duration:140,delay:i*6,easing:'ease-out',fill:'backwards'}))
 }
-let menuFundo=0
 function animateMenu(fromOpen) {
   if(!motionOn())return
   for(const a of aside.getAnimations())a.cancel()
-  // Keep animation composited, run only on deliberate navigation, not polling.
-  // A folha se levanta do chão; dentro dela, avançar vem da direita e voltar vem da esquerda.
-  const lado=stack.length<menuFundo?-1:1;menuFundo=stack.length
-  aside.animate(fromOpen?[{opacity:.4,transform:'perspective(900px) translateX('+lado*26+'px) rotateY('+lado*-3+'deg)'},{opacity:1,transform:'none'}]:[{opacity:.2,transform:'perspective(900px) translateY(46px) rotateX(-9deg) scale(.97)'},{opacity:1,transform:'none'}],{duration:fromOpen?190:290,easing:'cubic-bezier(.2,.85,.25,1)'})
-  animateCards()
+  const deslocamento=fromOpen?'translateX(10px)':'translateY(14px)'
+  aside.animate([{opacity:.55,transform:deslocamento},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'})
 }
 // Confirmed HUD state changes receive one short pulse, not a constant glow.
 function pulseResourceChanges(previous,next){
@@ -87,25 +95,9 @@ function decorateVisualMenus(){
     const label=b.querySelector('.itemName')?.textContent||'Item'
     b.setAttribute('aria-label',label+' '+(b.querySelector('.itemQty')?.textContent||''));b.title=label;b.dataset.hint=label
   }
-  // A run of illustrated navigation entries becomes a grouped visual grid;
-  // leave isolated entries with descriptive context, not cryptic unlabeled art.
-  const children=[...aside.children];let run=[]
-  function flush(){
-    if(run.length>=2){
-      const grid=document.createElement('div');grid.className='visual-menu-grid';aside.insertBefore(grid,run[0]);for(const b of run)grid.appendChild(b)
-    }
-    run=[]
-  }
-  for(const el of children){if(el.matches('button.visual-action')&&el.querySelector('.list-art'))run.push(el);else flush()}flush()
 }
 document.body.classList.toggle('show-icon-labels',localStorage.iconLabels==='1')
-// Dicas reutilizáveis. Fora do canvas para não disputar o gesto de mover construções.
-function orientaPainel(titulo){
-  if(aside.querySelector('.aj-grade,.aj-fala'))return
-  const regras=[[/marcha|recuar/i,'marchas'],[/vigor/i,'vigor'],[/inventário|mochila/i,'inventario'],[/cura|hospital/i,'hospital'],[/loja|pacote/i,'loja'],[/trein|quartel|exército/i,'tropas'],[/caça|criatura/i,'cacadas'],[/armazém|mercado|silo/i,'economia'],[/constru|castelo/i,'construcoes'],[/pesquisa|academia/i,'pesquisa'],[/combate|batalha/i,'combate'],[/vip/i,'vip'],[/aliança/i,'aliancas'],[/evento/i,'eventos'],[/perfil/i,'identidade'],[/missões/i,'missoes'],[/busca/i,'busca'],[/ajustes|configura/i,'seguranca']]
-  const tema=regras.find(([r])=>r.test(titulo))?.[1]
-  const h=aside.querySelector('h2')
-  if(h&&tema)h.lastElementChild.insertAdjacentHTML('beforebegin','<button class="aj-link" aria-label="Ajuda sobre esta tela" onclick="ajudaUI(\''+tema+'\')">?</button>')
+function orientaPainel(){
   for(const b of aside.querySelectorAll('.itemCard,.lj-item,.lj-obter button')){
     const id=b.getAttribute('onclick')?.match(/(?:itemDetails|lojaProduto)\('([^']+)'/)?.[1]
     if(id)b.dataset.info=id

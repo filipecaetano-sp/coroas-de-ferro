@@ -17,7 +17,7 @@ function mail(){
   mailPage=0;correioAberta=null
   const d=correioDados()
   correioAba=!postPronto()?'militar':d.mensagens.some(m=>temAnexo(m)&&!m.resgatado)?'presentes':d.naoLidas?'sistema':correioAba
-  show(correioPainel)
+  show(correioPainel,true,'mail')
 }
 function correioIr(aba){correioAba=aba;mailPage=0;render();aside.scrollTop=0}
 const correioDaAba=(m,aba)=>aba==='presentes'?m.cat==='presentes'||temAnexo(m):m.cat===aba&&!temAnexo(m)
@@ -51,7 +51,7 @@ function correioAbrir(i){
   const m=correioDados().mensagens.slice().sort((a,b)=>b.t-a.t)[i]
   if(!m)return
   correioAberta=m.id
-  show(correioDetalhe)
+  show(correioDetalhe,true,'correioAbrir')
   if(!m.lido)correioCmd({op:'ler',id:m.id})
 }
 function correioDetalhe(){

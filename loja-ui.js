@@ -21,7 +21,7 @@ function lojaUI(cat=''){
   if(cat)return lojaCategoria(cat)
   show(()=>['Loja Real',lojaCabeca()+
     '<div class="lj-cats">'+LOJA_CATEGORIAS.map(c=>{const n=c.id==='recompensas'?lojaAvisos(s):0;return '<button type="button" class="peca lj-cat" onclick="lojaCategoria(\''+c.id+'\')">'+(c.arte.startsWith('moldura_')?avatarHtml({...avatarDe(s),moldura:c.arte.slice(8)},'lj-mold'):portrait(c.arte,''))+'<span>'+c.nome+'</span>'+(n?navCount(n,true):'')+'</button>'}).join('')+'</div>'+
-    '<details><summary>Como conseguir Moeda Real</summary><p class="nota">Moeda Real é rara: vem de conquistas, de poucos eventos e dos Pacotes Reais. Tudo que a jornada exige continua disponível sem ela. Não pode ser trocada nem enviada a outro reino.</p></details>'])
+    '<details><summary>Como conseguir Moeda Real</summary><p class="nota">Moeda Real é rara: vem de conquistas, de poucos eventos e dos Pacotes Reais. Tudo que a jornada exige continua disponível sem ela. Não pode ser trocada nem enviada a outro reino.</p></details>'],true,'lojaUI')
 }
 const LOJA_NOTAS={molduras:'Molduras não dão poder. As de mérito, no guarda-roupa, só se conquistam jogando.',governante:'Aparência do governante no perfil, no chat e nas classificações.',cosmeticos:'Rastros e chegadas das suas marchas no mapa, vistos por quem estiver olhando.',
   castelo:'Fogo, portão e monumento da sua cidade.',estandartes:'Símbolos novos para o brasão e estandartes vivos.',ofertas:'Sempre abertas e sem contagem regressiva. O desconto é sobre a soma dos preços avulsos desta mesma loja.',
@@ -35,7 +35,7 @@ function lojaCategoria(cat){
   show(()=>{
     const c=LOJA_CATEGORIAS.find(c=>c.id===lojaCat),corpo=lojaCat==='pacotes'?lojaPacotes():lojaCat==='recompensas'?lojaRecompensas():lojaLista(lojaCat)
     return [c.nome,'<div class="lj-faixa">'+moedaHtml(lojaSaldo())+'<button type="button" class="peca" onclick="lojaUI()">Todas as categorias</button></div>'+(LOJA_NOTAS[lojaCat]?'<p class="nota">'+LOJA_NOTAS[lojaCat]+'</p>':'')+corpo]
-  })
+  },true,'lojaCategoria')
 }
 function lojaLista(cat){
   let l=LOJA_PRODUTOS.filter(p=>p.cat===cat),abas=''
@@ -81,7 +81,7 @@ function lojaProduto(id,origem=""){
         (cabe.max>1?'<div class="ct-passo"><button type="button" class="peca" aria-label="Menos" '+(lojaQtd<2?'disabled ':'')+'onclick="lojaQtd--;render()">−</button><b>'+lojaQtd+'<small>até '+cabe.max+' agora</small></b><button type="button" class="peca" aria-label="Mais" '+(lojaQtd>=cabe.max?'disabled ':'')+'onclick="lojaQtd++;render()">+</button></div>':'')+
         '<div class="lj-total"><span>Total'+(p.oferta&&cheio>preco?'<small>Avulsos: '+(cheio*lojaQtd).toLocaleString('pt-BR')+'</small>':'')+'</span>'+moedaHtml(total,falta>0?'falta':'')+'</div>'+
         (cabe.max<1?'<p class="erro">'+esc(cabe.motivo)+'</p>':falta>0?'<p class="erro">Faltam '+lojaMoedas(falta)+'.</p>'+btn('Como conseguir Moedas Reais',"lojaCategoria('recompensas')"):go('Comprar',"lojaComprar('"+p.id+"')")))+(origem?btn('Voltar · '+esc(origem),'prev()'):'')]
-  })
+  },true,'lojaProduto')
 }
 const cosmeticoBotao=(grupo,id)=>{const usa=cosmeticoEmUso(grupo,id),fixo=['molduras','retratos','simbolos'].includes(grupo);return usa?(fixo?'<button type="button" class="go" disabled>Em uso</button>':btn('Desequipar',"cosmeticoUsar('"+grupo+"','')")):go('Equipar',"cosmeticoUsar('"+grupo+"','"+id+"')")}
 async function cosmeticoUsar(grupo,id){
@@ -129,7 +129,7 @@ function lojaPacoteUI(id){
       '<div class="lj-total"><span>Preço'+(lojaVenda()?'<small>simulado, sem cobrança</small>':'<small>previsto</small>')+'</span><strong>'+lojaReais(p.centavos)+'</strong></div>'+
       (lojaSaldo()>0&&lojaSaldo()>=lojaFaltaTudo()?'<p class="nota">O seu saldo já paga todas as aparências que faltam, e os suprimentos têm limite por semana. Mais moedas ficariam guardadas sem uso.</p>':'')+
       (!cabe.ok?'<p class="erro">'+esc(cabe.motivo)+'</p>':lojaVenda()?go('Comprar em ensaio',"lojaPagar('"+p.id+"')"):'<p class="nota">Vendas ainda não abertas nesta versão.</p>')]
-  })
+  },true,'lojaPacoteUI')
 }
 // Pedido → pagamento no provedor de ensaio → confirmação. O comprovante fica guardado até o servidor confirmar: se a conexão cair no
 // meio, a próxima abertura da loja termina a entrega, e repetir não entrega duas vezes.
@@ -181,7 +181,7 @@ function lojaLivroUI(){
   show(()=>{const c=s.carteira;return ['Extrato da carteira','<div class="lj-faixa">'+moedaHtml(c.saldo)+'<small>'+(c.seq?c.seq+(c.seq>1?' movimentos':' movimento'):'Sem movimentos')+'</small></div>'+
     '<ul class="lj-livro">'+c.livro.slice().reverse().slice(0,60).map(l=>'<li><span><b>'+esc(lojaOrigemTexto(l))+'</b><small>'+LOJA_TIPO[l.tipo]+' · '+dataHora(l.t)+'</small><small>'+esc(l.id)+' · de '+esc(l.origem)+' para '+esc(l.destino)+'</small></span><strong class="'+(l.q>0?'mais':'menos')+'">'+(l.q>0?'+':'−')+Math.abs(l.q).toLocaleString('pt-BR')+'<small>saldo '+l.saldo.toLocaleString('pt-BR')+'</small></strong></li>').join('')+'</ul>'+
     (c.livro.length?'':'<p>Nenhuma Moeda Real entrou ou saiu ainda.</p>')+
-    '<h3 class="subheading">Aquisições</h3>'+(c.hist.length?'<ul class="lj-livro">'+c.hist.slice(0,40).map(h=>'<li><span><b>'+esc(lojaProdutoNome(h.produto))+(h.n>1?' × '+h.n:'')+'</b><small>'+dataHora(h.t)+'</small></span><strong>'+(h.q?h.q.toLocaleString('pt-BR'):'grátis')+'</strong></li>').join('')+'</ul>':'<p>Nenhuma aquisição ainda.</p>')]})
+    '<h3 class="subheading">Aquisições</h3>'+(c.hist.length?'<ul class="lj-livro">'+c.hist.slice(0,40).map(h=>'<li><span><b>'+esc(lojaProdutoNome(h.produto))+(h.n>1?' × '+h.n:'')+'</b><small>'+dataHora(h.t)+'</small></span><strong>'+(h.q?h.q.toLocaleString('pt-BR'):'grátis')+'</strong></li>').join('')+'</ul>':'<p>Nenhuma aquisição ainda.</p>')]},true,'lojaLivroUI')
 }
 // ---------- guarda-roupa ----------
 let roupaGrupo='molduras'
@@ -195,11 +195,11 @@ function guardaRoupaUI(grupo){
       (meus.length?'<div class="lj-grade">'+meus.map(peca).join('')+'</div>':'<p>Nada deste tipo ainda.</p>')+(campo&&s.perfil.visual?.[campo]?btn('Desequipar',"cosmeticoUsar('"+roupaGrupo+"','')"):'')+
       (merito.length?'<h3 class="subheading">Por mérito <small>não se compram</small></h3><div class="lj-grade">'+merito.map(peca).join('')+'</div>':'')+
       (loja?btn('Ver '+loja+' na Loja Real',"lojaCategoria('"+LOJA_GRUPOS[roupaGrupo][0]+"')"):'')]
-  })
+  },true,'guardaRoupaUI')
 }
 function guardaRoupaVer(grupo,id){
   show(()=>{const x=perfilCatalogo(s,grupo).find(x=>x.id===id);return [x.nome,cosmeticoPrevia(grupo,id)+'<div class="lj-ficha"><em class="lj-raro">'+LOJA_GRUPOS[grupo][1]+'</em>'+(x.merito?'<em class="lj-raro r-imperial">Mérito</em>':'')+'<p>'+esc(lojaCosmetico(grupo,id)?.descricao||x.requisito||'')+'</p></div>'+
-    (cosmeticoCena(grupo)?btn(cosmeticoCena(grupo)==='cidade'?'Ver na minha cidade':'Ver no mapa',"visualTesta('"+grupo+"','"+id+"')"):'')+(x.liberado?cosmeticoBotao(grupo,id):'<p class="erro">'+esc(x.requisito)+'</p>')]})
+    (cosmeticoCena(grupo)?btn(cosmeticoCena(grupo)==='cidade'?'Ver na minha cidade':'Ver no mapa',"visualTesta('"+grupo+"','"+id+"')"):'')+(x.liberado?cosmeticoBotao(grupo,id):'<p class="erro">'+esc(x.requisito)+'</p>')]},true,'guardaRoupaVer')
 }
 
 // A pilha de painéis mantém a fila ou a marcha original, inclusive após a compra.

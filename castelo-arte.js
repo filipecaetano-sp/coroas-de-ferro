@@ -165,5 +165,5 @@ function casteloEvolucoes(n){
   show(()=>{const l=casteloVisto,hoje=Math.max(1,s.levels[0]),m=casteloMoldura(l)
     return ['Evoluções do castelo','<div class="ct-folha"><div class="ct-quadro">'+portrait('castelo_'+l,'').replace('<img ','<img style="width:'+Math.round(Math.min(1,m.w/520)*100)+'%" ')+'</div>'+
       '<div class="ct-passo"><button type="button" class="peca" aria-label="Nível anterior" '+(l<2?'disabled ':'')+'onclick="casteloFolheia(-1)">‹</button><div><b>'+casteloNome(l)+'</b><small>Nível '+l+' de '+MAX_LEVEL+' · '+(l===hoje?'castelo de hoje':l<hoje?'já erguido':(l-hoje>1?'faltam '+(l-hoje)+' níveis':'falta 1 nível'))+'</small></div><button type="button" class="peca" aria-label="Próximo nível" '+(l>=MAX_LEVEL?'disabled ':'')+'onclick="casteloFolheia(1)">›</button></div>'+
-      '<p>'+esc(casteloNovidade(l))+'</p>'+(l!==hoje?btn('Voltar ao castelo de hoje','casteloVisto='+hoje+';render()'):'')+'</div>']})
+      '<p>'+esc(casteloNovidade(l))+'</p>'+(l!==hoje?btn('Voltar ao castelo de hoje','casteloVisto='+hoje+';render()'):'')+'</div>']},true,'casteloEvolucoes')
 }

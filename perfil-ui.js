@@ -5,7 +5,7 @@ let perguntaAberta=null
 function perguntar({titulo,texto='',itens=[],ok='Confirmar',cancelar='Voltar',perigo=false}){
   perguntaAberta?.fechar(false)
   return new Promise(res=>{
-    const el=document.createElement('div');el.className='sobretela pergunta';el.setAttribute('role','alertdialog');el.setAttribute('aria-label',titulo)
+    const el=document.createElement('div');el.className='sobretela pergunta';el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',titulo)
     el.innerHTML='<div class="quadro"><h2>'+esc(titulo)+'</h2>'+(texto?'<p>'+esc(texto)+'</p>':'')+(itens.length?'<ul>'+itens.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>':'')+
       '<div class="acoes"><button type="button" data-nao>'+esc(cancelar)+'</button><button type="button" class="'+(perigo?'perigo':'go')+'" data-sim>'+esc(ok)+'</button></div></div>'
     const foco=document.activeElement,fechar=v=>{if(!el.isConnected)return;el.remove();perguntaAberta=null;foco?.isConnected&&foco.focus?.({preventScroll:true});res(v)}
@@ -38,7 +38,7 @@ function perfilDestaques(ids,vazio=''){
 function socialPerfilUI(alvo){
   const tela={alvo,ficha:socialTransporte.perfilAgora(alvo),erro:'',v:s.v}
   tela.painel=()=>perfilPainel(tela)
-  show(tela.painel)
+  show(tela.painel,true,'socialPerfilUI')
   if(!tela.ficha)pfCarregar(tela)
 }
 async function pfCarregar(tela){
@@ -190,7 +190,7 @@ function compararUI(c){
     return ['Comparar governantes','<div data-social><table class="pf-compara"><thead><tr>'+cabeca(a)+'<td></td>'+cabeca(b)+'</tr></thead><tbody>'+
       linhas.map(([n,f,menor])=>'<tr>'+celula(f(a),f(b),menor)+'<th scope="row">'+n+'</th>'+celula(f(b),f(a),menor)+'</tr>').join('')+'</tbody></table><p class="pf-vazio">Só estatísticas públicas. Tropas, recursos e defesas nunca aparecem.</p></div>'+btn('Voltar','prev()')]
   }
-  show(tela.painel)
+  show(tela.painel,true,'compararUI')
   Promise.all([socialTransporte.perfil({c:'eu'}),socialTransporte.perfil({c})]).then(([a,b])=>{if(a.error||b.error)tela.erro=socialErro(a.error?a:b);else Object.assign(tela,{a,b});if(panel===tela.painel)renderSuave()},()=>{tela.erro=socialErros.OFFLINE;if(panel===tela.painel)renderSuave()})
 }
 
@@ -212,7 +212,7 @@ function contatosUI(){
       bloco('Governadores do reino',d.pessoas,c=>linha(c))+'</div>'+btn('Voltar','prev()')]
   }
   contatosTela={tela,carregar}
-  show(tela.painel);carregar()
+  show(tela.painel,true,'contatosUI');carregar()
 }
 let contatosTela=null
 aside.addEventListener('click',async e=>{
@@ -234,7 +234,7 @@ function denunciarUI(c,nome,msg){
   show(()=>['Denunciar','<div data-rascunho class="id-form"><p>Denúncia sobre <b>'+esc(denuncia.nome)+'</b>. Ela vai para a administração do reino; a pessoa não é avisada.</p>'+
     '<div class="pf-motivos" role="radiogroup" aria-label="Motivo">'+Object.entries(DENUNCIA_MOTIVOS).map(([k,n])=>'<button type="button" role="radio" aria-checked="'+(denuncia.motivo===k)+'" class="peca'+(denuncia.motivo===k?' ativa':'')+'" onclick="denuncia.motivo=\''+k+'\';render()">'+n+'</button>').join('')+'</div>'+
     '<label class="campo" for="dnTexto"><span>Detalhe (opcional)</span><textarea id="dnTexto" rows="2" maxlength="'+RULES.social.denuncia.texto+'" oninput="denuncia.texto=this.value">'+esc(denuncia.texto)+'</textarea></label></div>'+
-    go('Enviar denúncia','denunciarEnviar()')+btn('Voltar','prev()')])
+    go('Enviar denúncia','denunciarEnviar()')+btn('Voltar','prev()')],true,'denunciarUI')
 }
 async function denunciarEnviar(){
   const d=denuncia,r=await socialTransporte.acao('denunciar',d.c,{motivo:d.motivo,texto:d.texto,...(d.msg?{msg:d.msg}:{})})
@@ -247,7 +247,7 @@ function privacidadeUI(){
   if(!s.perfil)return toast('Esta conta ainda não tem perfil.')
   show(()=>['Privacidade do perfil','<div class="pf-privacidade"><p>Nascimento, faixa de idade, tropas, recursos e defesas nunca são publicados.</p>'+
     PRIVACIDADE.map(x=>'<label><span>'+x.nome+'</span><select data-priv="'+x.id+'">'+privacidadeNiveis(x).map(n=>'<option value="'+n+'"'+(privacidadeDe(s.perfil,x.id)===n?' selected':'')+'>'+PRIVACIDADE_NIVEIS[n]+'</option>').join('')+'</select></label>').join('')+
-    (perfilSocial(s.perfil)?'':'<p class="pf-vazio">Biografia, foto e chat ficam para quem informar 13 anos ou mais.</p>'+btn('Informar faixa de idade','idadeUI()'))+'</div>'+btn('Voltar','prev()')])
+    (perfilSocial(s.perfil)?'':'<p class="pf-vazio">Biografia, foto e chat ficam para quem informar 13 anos ou mais.</p>'+btn('Informar faixa de idade','idadeUI()'))+'</div>'+btn('Voltar','prev()')],true,'privacidadeUI')
 }
 aside.addEventListener('change',e=>{const x=e.target.closest('[data-priv]');if(x)cmd('perfil',{op:'privacidade',campo:x.dataset.priv,valor:x.value})})
 
@@ -266,7 +266,7 @@ function moderacaoUI(){
       (d.silenciados.length?pfSecao('Contas silenciadas',d.silenciados.map(x=>'<div class="pf-contato"><span><b>'+esc(x.nome)+'</b><small>até '+chatHora(x.ate)+'</small></span>'+b('Liberar',{op:'liberar',c:x.c})+'</div>').join('')):'')+
       (d.fotosOcultas.length?pfSecao('Fotos ocultas',d.fotosOcultas.map(x=>'<div class="pf-contato"><span><b>'+esc(x.nome)+'</b><small>'+x.c+'</small></span>'+b('Mostrar',{op:'mostrarFoto',c:x.c})+'</div>').join('')):'')+'</div>'+btn('Voltar','prev()')]
   }
-  modTela=tela;show(tela.painel);tela.carregar()
+  modTela=tela;show(tela.painel,true,'moderacaoUI');tela.carregar()
 }
 let modTela=null
 aside.addEventListener('click',async e=>{
@@ -285,7 +285,7 @@ function fotoUI(){
     return ['Foto do perfil','<div class="pf-foto-tela" data-social>'+avatarHtml({c:pfAberta?.ficha?.perfil?.codigo,foto:usando?v:0,retrato:governorArt(s),moldura:s.perfil.moldura},'pf-retrato')+
       (liberado?'<p>A imagem é recortada por você, reduzida para '+RULES.social.foto.lado+' × '+RULES.social.foto.lado+' e regravada sem os dados do arquivo, como lugar, data e aparelho.</p>'+go('Escolher imagem','fotoEscolher()')+(usando?btn('Voltar ao retrato pintado','fotoRetirar()'):''):
         '<p>A foto própria fica para quem informar 13 anos ou mais.</p>'+go('Informar faixa de idade','idadeUI()'))+'</div>'+btn('Voltar','prev()')]
-  })
+  },true,'fotoUI')
 }
 function fotoEscolher(){
   const input=document.createElement('input')
@@ -381,7 +381,7 @@ function brasaoEditor(b,aba,fn,fnAba){
     '<div class="br-grade">'+itens.map(x=>'<button type="button" class="peca br-op'+(b[aba]===x.id?' ativa':'')+(x.liberado?'':' trancada')+'" aria-pressed="'+(b[aba]===x.id)+'" onclick="'+(x.liberado?fn+"('"+aba+"','"+x.id+"')":"toast('"+esc(x.requisito)+"')")+'">'+amostra(x)+'<span>'+esc(x.nome)+'</span>'+(x.liberado?'':'<small>'+esc(x.requisito)+'</small>')+'</button>').join('')+'</div>'
 }
 let rascunho=null
-function brasaoUI(){rascunho={aba:'simbolo',brasao:{...s.perfil.brasao}};show(()=>['Brasão e estandarte','<div data-rascunho>'+brasaoEditor(rascunho.brasao,rascunho.aba,'brasaoCampo','brasaoAba')+'</div>'+go('Hastear este brasão','brasaoSalvar()')+btn('Restaurar brasão inicial',"perfilPadrao('brasao')")])}
+function brasaoUI(){rascunho={aba:'simbolo',brasao:{...s.perfil.brasao}};show(()=>['Brasão e estandarte','<div data-rascunho>'+brasaoEditor(rascunho.brasao,rascunho.aba,'brasaoCampo','brasaoAba')+'</div>'+go('Hastear este brasão','brasaoSalvar()')+btn('Restaurar brasão inicial',"perfilPadrao('brasao')")],true,'brasaoUI')}
 function brasaoAba(k){rascunho.aba=k;render()}
 function brasaoCampo(campo,id){rascunho.brasao[campo]=id;tocar('toque');render()}
 async function perfilSalvar(campos,aviso){
@@ -422,7 +422,7 @@ function identidadeUI(){
       (social?'<label class="campo" for="idDescricao"><span>Descrição pública (opcional)</span><textarea id="idDescricao" data-campo="descricao" rows="2" maxlength="'+PERFIL_LIMITES.descricao+'" oninput="rascunho.descricao=this.value">'+esc(r.descricao)+'</textarea><small class="nota">Até '+PERFIL_LIMITES.descricao+' letras. Não coloque contatos nem dados pessoais.</small></label>':
         '<p class="nota">A descrição pública fica disponível para quem informar 13 anos ou mais.</p>')+
       '</div>'+go('Salvar','identidadeSalvar()')+btn('Faixa de idade','idadeUI()')]
-  })
+  },true,'identidadeUI')
 }
 function identidadeTexto(input){rascunho[input.dataset.campo]=input.value;campoConferir(input)}
 function identidadePersonagem(v){rascunho.personagem=v;rascunho.retrato=PERFIL.retratos.find(r=>r.personagem===v).id;render()}
@@ -443,7 +443,7 @@ const idadeMensagem=d=>{const r=idadeFaixa(d.dia,d.mes,d.ano,hojeData());return 
 const idadeCompleta=d=>d.dia!==''&&d.mes!==''&&d.ano.length===4
 function idadeUI(){
   rascunho={idade:{dia:'',mes:'',ano:''}}
-  show(()=>['Faixa de idade','<div data-rascunho class="id-form"><p>'+IDADE_TEXTO+'</p>'+idadeCampos(rascunho.idade,'idadeTexto')+'<small class="erro" id="idadeErro" role="status"></small></div>'+go('Salvar faixa','idadeSalvar()')+btn('Prefiro não informar','idadeSalvar(true)')])
+  show(()=>['Faixa de idade','<div data-rascunho class="id-form"><p>'+IDADE_TEXTO+'</p>'+idadeCampos(rascunho.idade,'idadeTexto')+'<small class="erro" id="idadeErro" role="status"></small></div>'+go('Salvar faixa','idadeSalvar()')+btn('Prefiro não informar','idadeSalvar(true)')],true,'idadeUI')
 }
 function idadeTexto(input){input.value=input.value.replace(/\D/g,'');rascunho.idade[input.dataset.idade]=input.value;const d=rascunho.idade;$('#idadeErro').textContent=idadeCompleta(d)?idadeMensagem(d):''}
 async function idadeSalvar(nenhuma=false){
@@ -456,7 +456,7 @@ async function idadeSalvar(nenhuma=false){
 function estiloUI(){
   show(()=>['Estilo de governo','<p>O estilo mostra como você gosta de reinar. Muda o emblema e as sugestões da jornada; não dá bônus, não fecha caminhos e pode ser trocado quando quiser.</p><div class="es-lista">'+
     PERFIL.estilos.map(e=>'<button type="button" class="peca es-cartao'+(s.perfil.estilo===e.id?' ativa':'')+'" aria-pressed="'+(s.perfil.estilo===e.id)+'" onclick="estiloEscolher(\''+e.id+'\')">'+estiloImg(e.id)+'<span><b>'+esc(e.nome)+'</b><em>'+esc(e.lema)+'</em><small>'+esc(e.texto)+'</small></span></button>').join('')+'</div>'+
-    (s.perfil.estilo?btn('Ficar sem estilo',"estiloEscolher('')"):'')])
+    (s.perfil.estilo?btn('Ficar sem estilo',"estiloEscolher('')"):'')],true,'estiloUI')
 }
 async function estiloEscolher(id){if(s.perfil.estilo===id&&id)return prev();if(await perfilSalvar({estilo:id},id?'Estilo: '+perfilItem('estilos',id).nome:'Estilo removido'))prev()}
 
@@ -469,7 +469,7 @@ function aparenciaUI(){
       '<h3 class="subheading">Título honorífico</h3><div class="ti-lista">'+perfilCatalogo(s,'titulos').map(x=>aparenciaOpcao(p.titulo===x.id,x,x.arte?portrait(x.arte,''):'<i></i>',"perfilSalvar({titulo:'"+x.id+"'},'Título trocado')",tratar(s,x.nome))).join('')+'</div>'+
       '<h3 class="subheading">Conquistas em destaque <small>'+p.destaques.length+' de '+PERFIL_LIMITES.destaques+'</small></h3><div class="br-grade">'+perfilCatalogo(s,'conquistas').map(x=>aparenciaOpcao(p.destaques.includes(x.id),x,portrait(x.arte,''),"destaqueAlternar('"+x.id+"')")).join('')+'</div>'+
       btn('Restaurar aparência inicial',"perfilPadrao('aparencia')")]
-  })
+  },true,'aparenciaUI')
 }
 function destaqueAlternar(id){
   const l=s.perfil.destaques,tem=l.includes(id)

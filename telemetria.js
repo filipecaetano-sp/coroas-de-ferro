@@ -61,5 +61,5 @@ function metricasUI(){
       (passos.length?'<h3 class="subheading">Tempo por passo do tutorial</h3><ul class="lista-dados">'+passos.map(([k,v])=>'<li><span>'+esc(STORY.passos.find(p=>p.id===k)?.objetivo||k)+'</span><b>'+secs(v*1000)+'</b></li>').join('')+'</ul>':'')+
       btn('Medições · '+(metricasLigadas()?'Ligadas':'Desligadas'),"localStorage.metricas=metricasLigadas()?'0':'1';render()")+
       btn('Apagar medições',"localStorage.removeItem(METRICAS_CHAVE);metricas=null;render()",'destructive')]
-  })
+  },true,'metricasUI')
 }

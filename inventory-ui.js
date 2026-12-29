@@ -10,7 +10,7 @@ function bag(jobId=null) {
   inventoryCategory=jobId===null?'Todos':'Aceleradores'
   inventoryOwned=true
   inventoryJob=jobId
-  show(inventoryPanel)
+  show(inventoryPanel,true,'bag')
 }
 function setInventoryTab(category) {inventoryCategory=category;inventoryJob=null;render();animateCards()}
 function inventoryPanel(){
@@ -63,7 +63,7 @@ function itemDetails(id,prefer=null){
         (d.kind==='vigor'?'<button disabled>Beber</button>':'')+'<p class="invHint">'+(itemAvailability(s,d,selected).reason)+'</p>')+
       (!itemCount(s,id)&&typeof atalhosLoja==='function'?atalhosLoja([d],'Inventário'):'')+btn('Voltar ao inventário','prev()')
     ]
-  })
+  },true,'itemDetails')
 }
 function validateItemQty(){
   const input=$('#itemQty'),use=aside.querySelector('.go')

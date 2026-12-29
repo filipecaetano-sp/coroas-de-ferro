@@ -1,6 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const c=vm.createContext({console,structuredClone})
 const code=fs.readFileSync('ui.js','utf8')
+const fx=fs.readFileSync('fx.js','utf8'),premios=fx.slice(fx.indexOf('function itensLista('),fx.indexOf('const premioFita='))
 const amb=fs.readFileSync('ambience.js','utf8'),pop=amb.slice(amb.indexOf('function residentCount('),amb.indexOf('function rebuildRoutes('))
 const panel=code.slice(code.indexOf('function compactNumber('),code.indexOf('function hud()'))
 vm.runInContext(fs.readFileSync('core.js','utf8')+`
@@ -10,7 +11,7 @@ const menuBanner=(id,title,desc)=>title+' '+desc,statStrip=a=>a.map(x=>x.join(':
 const soldiers=['infantaria','arqueiro','cavalaria','catapulta'];const site=(i,l)=>'site'+i,portrait=(id,cls)=>'<img data-id="'+id+'">',listAction=(id,title,desc)=>title+' '+desc
 const governorArt=()=>'hero_governor',avatarDe=()=>({retrato:governorArt()})
 const show=fn=>{[title,html]=fn()}
-`+pop+panel,c)
+`+pop+premios+panel,c)
 const run=cmd=>vm.runInContext(cmd,c)
 run('progressionUI()')
 assert.match(run('html'),/Nível 1 \/ 100/)
@@ -18,6 +19,7 @@ assert.match(run('html'),/Soberania/)
 assert.match(run('html'),/Castelo 2/)
 run('s.lordXP=lordXPFor(10);progressionUI()')
 assert.match(run('html'),/Receber recompensa/)
+assert.match(run('html'),/data-item-id=/)
 run('act(s,"claimLord",{});progressionUI()')
 assert.match(run('html'),/Nível 10/)
 run('act(s,"claimLord",{});progressionUI()')

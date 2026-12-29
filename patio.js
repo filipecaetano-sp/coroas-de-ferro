@@ -333,7 +333,7 @@ function patioToque(sx,sy){
   const [x,y]=worldPoint(sx,sy),c=patio.toque;if(c&&Math.abs(x-c[0])<13&&y<c[1]+5&&y>c[1]-34)return patioUI
   const a=x/cellX,b=(y+PATIO_H)/cellY;return patioDentro((a+b)/2,(b-a)/2)?patioUI:null
 }
-function patioUI(){show(patioPainel)}
+function patioUI(){show(patioPainel,true,'patioUI')}
 function patioPainel(){
   const marchas=s.jobs.filter(j=>j.p),fora=[0,1,2,3].map(u=>sum(marchas.map(j=>j.a?.[u]||0))),treino=s.jobs.filter(j=>j.kind==='train'),cura=s.jobs.find(j=>j.kind==='heal'),casa=sum(s.army),q=patioFiguras(s.army)
   const nome=s.perfil?.nome||'Comandante',arma=['Infantaria','Arqueiros','Cavalaria','Engenhos de cerco']

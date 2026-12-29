@@ -91,7 +91,7 @@ function avisoFecha(id){
 }
 function avisosUI(id){
   for(const a of avisosMeus())if(id===undefined||a.id===id)avisoFecha(a.id)
-  show(()=>['Avisos do reino',avisosMeus().length?avisosMeus().map(a=>'<article class="av-carta'+(a.id===id?' ativa':'')+'"><small>'+esc(AVISO_TIPOS[a.tipo]||'Aviso')+' · '+dataHora(a.em)+'</small><h3>'+esc(a.titulo)+'</h3><p>'+esc(a.texto).replace(/\n/g,'<br>')+'</p></article>').join(''):'<p class="pf-vazio">Nenhum aviso em vigor.</p>'])
+  show(()=>['Avisos do reino',avisosMeus().length?avisosMeus().map(a=>'<article class="av-carta'+(a.id===id?' ativa':'')+'"><small>'+esc(AVISO_TIPOS[a.tipo]||'Aviso')+' · '+dataHora(a.em)+'</small><h3>'+esc(a.titulo)+'</h3><p>'+esc(a.texto).replace(/\n/g,'<br>')+'</p></article>').join(''):'<p class="pf-vazio">Nenhum aviso em vigor.</p>'],true,'avisosUI')
 }
 
 // ---------- relato ----------
@@ -113,7 +113,7 @@ function feedbackUI(aba='novo'){
   if(!relato){relato={...relatoNovo(),...guardado('coroasRelato')}}
   const tela=telaAgora();if(!relato.texto||!relato.tela)relato.tela=tela
   relatoAba=aba;relatoFeito=null
-  show(feedbackPainel);if(aba==='meus')relatosBuscar()
+  show(feedbackPainel,true,'feedbackUI');if(aba==='meus')relatosBuscar()
 }
 function feedbackIr(aba){relatoAba=aba;relatoFeito=null;render();if(aba==='meus')relatosBuscar()}
 const estrelas=(n,acao,rotulo)=>'<div class="fb-estrelas" role="radiogroup" aria-label="'+rotulo+'">'+[1,2,3,4,5].map(k=>'<button type="button" class="peca" role="radio" aria-checked="'+(k===n)+'" aria-label="'+k+(k>1?' estrelas':' estrela')+'" onclick="'+acao+'('+k+')"><svg viewBox="0 0 24 24" class="'+(k<=n?'cheia':'')+'" aria-hidden="true"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.6 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.6 6.8-.8z"/></svg></button>').join('')+'</div>'

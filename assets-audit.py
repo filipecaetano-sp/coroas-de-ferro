@@ -1,6 +1,7 @@
 # Auditoria de referências de arte: toda arte citada no código e toda arte pedida por construção, nível,
 # item, tropa e comandante precisa existir no pacote; também lista artes sem referência estática.
 import pathlib,re,sys,json
+import ast
 from playwright.sync_api import sync_playwright
 RAIZ=pathlib.Path(__file__).resolve().parent
 with sync_playwright() as pl:
@@ -23,7 +24,9 @@ with sync_playwright() as pl:
   return {faltam:[...faltam],ids:[...textures.keys()],pequenas:[...textures].filter(([k,v])=>!(v.width>1&&v.height>1)).map(x=>x[0]),mb:Math.round([...textures.values()].reduce((n,i)=>n+i.width*i.height*4,0)/1048576)}
  }''')
  b.close()
-codigo='\n'.join((RAIZ/f).read_text() for f in ['sprites.js','art.js','realm-render.js','ambience.js','placement.js','menu-ui.js','ui.js','operations-ui.js','inventory-ui.js','activities-ui.js','admin-ui.js','region.js','frontier-ui.js','fx.js','ancoras-ui.js','anel-ui.js','jornada-ui.js','story-ui.js','perfil-ui.js','correio-ui.js','vip-ui.js','cidade.js','vida.js','core.js'])
+# A lista da montagem inclui também cadastro, loja, central e componentes de navegação.
+scripts=ast.literal_eval(re.search(r'for f in (\[[^\]]+\])',(RAIZ/'build.sh').read_text())[1])
+codigo='\n'.join((RAIZ/f).read_text() for f in scripts if not f.startswith('out/'))
 # chamadas com id literal completo
 literais={m for m in re.findall(r"(?:stamp|portrait|visual)\(\s*'([A-Za-z0-9_]+)'\s*[,)]",codigo)}
 quebradas=sorted(literais-set(r['ids']))

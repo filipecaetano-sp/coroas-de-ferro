@@ -61,7 +61,7 @@ function vipTela(){
         fonte('Capítulos da jornada','uma vez cada','+'+F.capitulo.pontos[0]+' a +'+F.capitulo.pontos[F.capitulo.pontos.length-1])+fonte('Primeira queda de um chefe','uma vez cada','+'+F.encontro.pontos[0]+' e +'+F.encontro.pontos[1])+'</ul>'+
       '<h3 class="subheading">Histórico</h3>'+(v.historico.length?'<ul class="vip-lista">'+v.historico.sort((a,b)=>b.t-a.t).slice(0,20).map(vipHistorico).join('')+'</ul>':'<p>Nenhum registro ainda.</p>')
     ]
-  })
+  },true,'vipTela')
 }
 let vipOcupado=false
 async function vipDiario(){

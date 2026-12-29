@@ -44,5 +44,5 @@ function activityUI(){
         return '<div class="activity-task '+(done?'done':'')+'">'+portrait(art,'activity-icon')+'<div><b>'+esc(title)+'</b><small>'+number(a.daily[i])+' / '+number(goal)+'</small>'+bar(a.daily[i],goal)+'</div><strong>'+(done?'✓':'+'+points)+'</strong></div>'
       }).join(''))
     ]
-  })
+  },true,'activityUI')
 }

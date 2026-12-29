@@ -42,12 +42,12 @@ function socorroUI(){
   show(()=>{
     const n=aidPlan(s),tropa=aidTroops(s),espera=s.aid>s.t
     return ['Ajuda do reino','<p>Quando falta o básico, as casas fiéis mandam mantimentos. A cada 6 horas, conforme o que falta no seu armazém.</p>'+(espera?'<p>Disponível em <b data-clock="'+s.aid+'">'+secs(s.aid-s.t)+'</b></p>':sum(n)||tropa?premioGrade(premioLista({recursos:n}))+(tropa?'<p>Também chegam '+tropa+' soldados de infantaria.</p>':'')+go('Pedir ajuda',"cmd('aid')"):'<p>Seu armazém está bem abastecido. O socorro fica para quando faltar.</p>')]
-  })
+  },true,'socorroUI')
 }
 
 // ---------- jornada ----------
 let jornadaAba=''
-function missionList(aba=''){jornadaAba=aba;show(jornadaPainel)}
+function missionList(aba=''){jornadaAba=aba;show(jornadaPainel,true,'missionList')}
 function jornadaTrocar(id){jornadaAba=id;render();aside.scrollTop=0}
 function jornadaCartao(x){
   const barra=x.alvo>1?'<div class="mi-barra"><progress max="'+x.alvo+'" value="'+x.atual+'"></progress><small>'+x.atual.toLocaleString('pt-BR')+' / '+x.alvo.toLocaleString('pt-BR')+'</small></div>':''
@@ -113,7 +113,7 @@ function protecaoUI(){
         linha('medal_crown','Chegar ao castelo '+p.casteloMinimo,'A proteção de iniciante termina nesse nível.')+
         linha('medal_target','O que não encerra','Coletar, explorar, espionar e vencer acampamentos.')+'</ul>'+
       (itemCount(s,'shield8')||itemCount(s,'shield24')||itemCount(s,'shield1')?go('Ver escudos na mochila','bag()'):'')+btn('Defesa e vigilância','defense()')]
-  })
+  },true,'protecaoUI')
 }
 // Uma só pergunta para tudo que encerra proteção. Devolve true se pode seguir.
 async function protecaoConfirmar(acao){
@@ -125,8 +125,8 @@ async function protecaoConfirmar(acao){
 // ---------- Central de ajuda e Livro do reinado ----------
 function ajudaUI(id){
   const a=id&&ajudaTema(id)
-  if(a)return show(()=>[a.titulo,'<div class="aj-fala">'+aldricImg('neutra')+'<div>'+a.texto().map(t=>'<p>'+esc(t)+'</p>').join('')+'</div></div>'+go(a.acao,"irPara('"+a.ir+"')")+btn('Todos os assuntos','ajudaUI()')])
-  show(()=>['Central de ajuda','<input class="aj-busca" type="search" data-rascunho aria-label="Buscar na ajuda" placeholder="Buscar assunto ou palavra" oninput="ajudaFiltra(this.value)"><small id="aj-vazia" hidden>Nenhum assunto encontrado.</small><div class="aj-grade">'+AJUDA.map(t=>'<button type="button" class="peca" onclick="ajudaUI(\''+t.id+'\')">'+portrait(t.arte,'')+'<span>'+esc(t.titulo)+'</span></button>').join('')+'</div>'+(s.story?btn('Livro do reinado','livroUI()'):'')])
+  if(a)return show(()=>[a.titulo,'<div class="aj-fala">'+aldricImg('neutra')+'<div>'+a.texto().map(t=>'<p>'+esc(t)+'</p>').join('')+'</div></div>'+go(a.acao,"irPara('"+a.ir+"')")+btn('Todos os assuntos','ajudaUI()')],true,'ajudaUI')
+  show(()=>['Central de ajuda','<input class="aj-busca" type="search" data-rascunho aria-label="Buscar na ajuda" placeholder="Buscar assunto ou palavra" oninput="ajudaFiltra(this.value)"><small id="aj-vazia" hidden>Nenhum assunto encontrado.</small><div class="aj-grade">'+AJUDA.map(t=>'<button type="button" class="peca" onclick="ajudaUI(\''+t.id+'\')">'+portrait(t.arte,'')+'<span>'+esc(t.titulo)+'</span></button>').join('')+'</div>'+(s.story?btn('Livro do reinado','livroUI()'):'')],true,'ajudaUI')
 }
 function livroUI(){
   show(()=>{
@@ -144,7 +144,7 @@ function livroUI(){
             (pronto?go('Receber recompensa',"jornadaReceber('"+c.id+"')"):''):'')+'</details>'
       }).join('')+
       '<h3 class="subheading">Memórias</h3>'+btn('Rever a entrada no reino','introCinema()')+btn('História da Coroa','introAbrir()')]
-  })
+  },true,'livroUI')
 }
 
 // ---------- retorno ao reino ----------

@@ -233,7 +233,7 @@ async function contaSair(){
 }
 function contaExcluir(){
   show(()=>['Excluir a conta','<p><b>Não há como desfazer.</b> Sua cidade, tropas, itens, mensagens, foto e identidade de acesso são apagados do servidor. A campanha deste aparelho não é tocada.</p>'+
-    '<label class="en-campo"><span>Para confirmar, escreva EXCLUIR</span><input id="contaPalavra" data-rascunho autocomplete="off" autocapitalize="characters" maxlength="10"></label>'+btn('Excluir para sempre','contaExcluirJa(this)','destructive')+btn('Voltar','prev()')])
+    '<label class="en-campo"><span>Para confirmar, escreva EXCLUIR</span><input id="contaPalavra" data-rascunho autocomplete="off" autocapitalize="characters" maxlength="10"></label>'+btn('Excluir para sempre','contaExcluirJa(this)','destructive')+btn('Voltar','prev()')],true,'contaExcluir')
 }
 async function contaExcluirJa(botao){
   const palavra=document.querySelector('#contaPalavra').value.trim().toUpperCase()

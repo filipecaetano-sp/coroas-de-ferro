@@ -11,7 +11,7 @@ function queueCenter(){
       'job('+j.id+')','queue-entry')).join(''):'<div class="invEmpty"><b>Nenhuma atividade em andamento</b><p>Construa, pesquise ou envie uma expedição para começar.</p></div>')+
     agendaLista()+
     go('Construções','construction()')+btn('Exército','army()')
-  ])
+  ],true,'queueCenter')
 }
 // ---------- agenda de obras: melhorias pagas que começam sozinhas quando uma fila termina ----------
 function agendaLista(){
@@ -65,7 +65,7 @@ function trainSelected(u){
   return cmd('train',{i:u,n})
 }
 function collectButton(i){
-  return '<button class="go resource-collect" data-collect="'+i+'" onclick="cmd(\'collect\',{i:'+i+'})" '+(collectable(s,i)?'':'disabled')+'>Recolher · '+collectable(s,i)+'</button>'
+  return '<button class="resource-collect" data-collect="'+i+'" onclick="cmd(\'collect\',{i:'+i+'})" '+(collectable(s,i)?'':'disabled')+'>Recolher · '+collectable(s,i)+'</button>'
 }
 const heldText=i=>Math.floor(s.held[i]/3600000).toLocaleString('pt-BR')+' / '+Math.floor(unitCap(s,i)/3600000).toLocaleString('pt-BR')
 function unitCollect(i){
@@ -76,6 +76,7 @@ function liveMenu(){
   if(!panel)return
   coletaAtualizar()
   for(const e of aside.querySelectorAll('[data-stock]'))e.textContent=Math.floor(s.stock[Number(e.dataset.stock)]/3600000)
+  for(const e of aside.querySelectorAll('[data-producao]'))e.value=Math.min(e.max,Math.floor(s.stock[Number(e.dataset.producao)]/3600000))
   for(const e of aside.querySelectorAll('[data-collect]')){
     const n=collectable(s,Number(e.dataset.collect))
     e.disabled=n===0;e.textContent='Recolher · '+n

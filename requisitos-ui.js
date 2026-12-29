@@ -31,5 +31,5 @@ function planoCasteloUI(todos=false){
     const l=s.levels[0],fim=todos?MAX_LEVEL:Math.min(MAX_LEVEL,l+REQ_PLANO)
     return ['Plano do castelo','<p class="nota">Cada nível pede construções diferentes. A muralha acompanha os níveis pares; as outras se revezam. O que você já conquistou nunca é perdido.</p>'+Array.from({length:Math.max(0,fim-l)},(_,k)=>planoCasteloNivel(l+1+k)).join('')+
       (fim<MAX_LEVEL?btn('Ver até o nível '+MAX_LEVEL,'planoCasteloUI(true)'):'')]
-  },!todos)
+  },!todos,'planoCasteloUI')
 }

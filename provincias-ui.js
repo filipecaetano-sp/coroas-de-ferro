@@ -153,7 +153,7 @@ function provinciasUI(i=provinciaDe(world?inverse(cams[1][0],cams[1][1]).map(v=>
       (chefes.length?chefes.map(c=>btn(cacaNome(c.e)+' · nível '+c.n+'<small>Desperto em '+esc(p.nome)+' · '+Math.ceil(distance(c.p,s.base))+' casas da sua cidade</small>','center(['+c.p+'])')).join(''):'')+
       '<div class="pv-lugares">'+(i?'':btn('Capital Imperial<small>Centro do reino, protegido fora da disputa</small>','focusCapital()'))+lugares.map(m=>btn(esc(m.nome)+'<small>'+(m.sede?'Marco da província':'Paragem')+' · '+m.p.join(', ')+' · '+Math.ceil(distance(m.p,s.base))+' casas</small>','center(['+m.p+'])')).join('')+'</div>'+
       row(go('Ver a província','provinciaIr('+i+')'),btn('Reino inteiro','focusRealm()'))+btn('Buscar alvos nesta província','buscaUI({provincia:'+i+'})')+btn('Coordenadas e favoritos',"buscaAba='lugares';show(buscaPainel)")]
-  })
+  },true,'provinciasUI')
 }
 function provinciaToque(e){
   const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*size*160-size*80,y=(e.clientY-r.top)/r.height*size*80,p=inverse(x,y)
@@ -166,7 +166,7 @@ function provinciaIr(i){
 function marcoUI(m){
   const p=PROVINCIAS[m.provincia],arte=typeof textures!=='undefined'&&textures.has?.(m.arte)?m.arte:'map_ruins'
   show(()=>[m.nome,'<section class="pv-ficha" style="--pv:'+p.cor+'"><div class="pv-marco">'+portrait(arte,'pv-marco-arte')+'</div><h3>'+esc(p.nome)+'</h3><p class="pv-lema">'+esc(p.lema)+'</p><p>'+(m.sede?'Marco da província. ':'Paragem conhecida dos viajantes. ')+esc(p.terra[0].toUpperCase()+p.terra.slice(1))+'.</p><small>'+m.p.join(', ')+' · '+Math.ceil(distance(m.p,s.base))+' casas da sua cidade · terreno preservado: não recebe cidade nem forte</small></section>'+
-    row(go('Conhecer a província','provinciasUI('+m.provincia+')'),btn('Centralizar aqui','center(['+m.p+'])'))+(cacaLiberada()?btn('Procurar criaturas perto daqui',"buscaUI({categoria:'monstros',provincia:"+m.provincia+"})"):'')])
+    row(go('Conhecer a província','provinciasUI('+m.provincia+')'),btn('Centralizar aqui','center(['+m.p+'])'))+(cacaLiberada()?btn('Procurar criaturas perto daqui',"buscaUI({categoria:'monstros',provincia:"+m.provincia+"})"):'')],true,'marcoUI')
 }
 // Aviso de travessia: quando a câmera passa para outra terra, o nome dela aparece por um instante.
 let provinciaAtual=-1,provinciaAvisoEm=0

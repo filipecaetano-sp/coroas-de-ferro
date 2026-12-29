@@ -54,7 +54,7 @@ function marchaToque(x,y){
   const embaixo=pickSprite(x,y)
   if(l.length===1&&!(embaixo&&l[0].d>14)){marchaAbre(l[0].b,l[0].j);return true}
   marchaLista={l:l.map(m=>({dono:marchaCasa(m.b),id:m.j.id})),embaixo}
-  show(marchaEscolhaPainel);return true
+  show(marchaEscolhaPainel,true,'marchaToque');return true
 }
 let marchaLista={l:[],embaixo:null}
 function marchaEscolhaPainel(){
@@ -167,7 +167,7 @@ function marchaAcelerarUI(id){
       (n?'<div class="ct-passo"><button aria-label="Menos" '+(marchaQtd===1?'disabled':'')+' onclick="marchaQtd--;render()">−</button><b>'+marchaQtd+' / '+n+'</b><button aria-label="Mais" '+(marchaQtd>=max?'disabled':'')+' onclick="marchaQtd++;render()">+</button></div>'+go('Usar '+marchaQtd+' · você tem '+n,'marchaAcelera('+id+')'):atalhosLoja([itemsById.march25],'Marcha')+
         (s.region.clan>=0?(pode?go('Comprar 1 na loja da aliança · '+d.price+' créditos',"marchaCompra('alianca',"+k+')'):'<p class="ma-nota">Loja da aliança: '+d.price+' créditos, até '+d.limit+' por dia. Você tem '+s.strategy.merit.toLocaleString('pt-BR')+' créditos'+(s.strategy.bought[k]>=d.limit?' e já comprou o limite de hoje':'')+'.</p>'):'')+
         (caca?(caca.restam>0&&!caca.falta.length?btn('Trocar '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e '),"marchaCompra('caca')"):'<p class="ma-nota">Pavilhão de caça: '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e ')+(caca.restam>0?'.':'. Limite da semana atingido.')+'</p>'):''))+btn('Voltar','prev()')]
-  })
+  },true,'marchaAcelerarUI')
 }
 async function marchaAcelera(id){
   const antes=s.jobs.find(x=>x.id===id)?.end
@@ -183,7 +183,7 @@ function marchaEstandarteUI(id){
       '<div class="'+(e.cobreAgora&&e.ativo?'ok':'falta')+'"><span>Cobre o combate hoje</span><b>'+(e.cobreAgora&&e.ativo?'Sim':'Não')+'</b></div>'+(cheio?'':'<div class="'+(e.cobreDepois?'ok':'falta')+'"><span>Com mais 1 hora</span><b>Até '+horaMarcada(e.depois)+(e.cobreDepois?' · cobre':' · não cobre')+'</b></div>')+'</div>'+
       '<p class="ma-nota">O bônus vale no momento da luta. Não altera batalhas já decididas. Usar de novo soma tempo, até '+RULES.bonus.ataque.tetoHoras+' horas; a porcentagem não aumenta.</p>'+
       (cheio?'<div class="alert">O estandarte já está perto do limite de duração.</div>':n?go('Erguer o estandarte · você tem '+n,'marchaErgue()'):atalhosLoja([itemsById.buffAtk1],'Marcha')+(caca?(caca.restam>0&&!caca.falta.length?btn('Trocar '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e ')+' no Pavilhão',"cacaTrocar('buffAtk1')"):'<p class="ma-nota">Pavilhão de caça: '+Object.entries(caca.custo).map(([k,v])=>v+'× '+itemsById[k].name.toLowerCase()).join(' e ')+'.</p>'):''))+btn('Voltar','prev()')]
-  })
+  },true,'marchaEstandarteUI')
 }
 async function marchaErgue(){if(await cmd('useItem',{item:'buffAtk1',n:1})){toast('Estandarte de Guerra erguido · ataque do reino +'+Math.round(RULES.bonus.ataque.pct*100)+'%');marchaFaixa()}}
 async function marchaRecuar(id){
@@ -221,7 +221,7 @@ function marchaUI(id){
       (bonus.length?'<h3 class="subheading">Bônus ativos</h3>'+bonus.map(([n,v])=>'<div class="bonus-row"><span><b>'+esc(n)+'</b></span><b>'+esc(v)+'</b></div>').join(''):'')+
       (a.acelerar?'':go('Acelerar marcha','marchaAcelerarUI('+id+')'))+(a.estandarte?'':btn('Reforçar','marchaEstandarteUI('+id+')'))+(a.recuar?'':btn('Chamar de volta','marchaRecuar('+id+')'))+(a.desviar?'':btn('Mudar destino','marchaRumoComeca('+id+')'))+
       btn('Ver no mapa','marchaIr(-1,'+id+')')+btn('Ver destino '+j.p,'center(['+j.p+'])')+btn(fav?'Tirar destino dos favoritos':'Guardar destino nos favoritos',"cmd('fav',{p:["+j.p+']})')+btn('Todas as marchas','marchasUI()')]
-  })
+  },true,'marchaUI')
 }
 function marchasUI(){
   show(()=>{
@@ -231,7 +231,7 @@ function marchasUI(){
       '<h3 class="subheading">Suas tropas</h3>'+(l.map(j=>marchaLinhaLista(s,j)).join('')||'<div class="invEmpty"><b>Nenhuma tropa na estrada</b><p>Escolha um alvo no mapa ou use a busca.</p></div>')+
       go('Buscar um alvo','buscaUI()')+
       (feitas.length?'<h3 class="subheading">Missões concluídas</h3>'+feitas.map(r=>'<div class="ma-feita">'+portrait(marchaArte(r),'')+'<span><b>'+esc(MISSAO_NOME[r.alvo?'cacar':r.action]+' · '+marchaAlvoNome(r))+'</b><small>'+r.p.join(', ')+' · '+dataHora(r.t)+'</small></span>'+btn('Repetir','marchaRepetir('+r.id+')')+'</div>').join('')+'<small>Repetir abre a preparação já com o alvo escolhido. A tropa só sai quando você enviar.</small>':'')]
-  })
+  },true,'marchasUI')
 }
 // As últimas missões ficam neste aparelho: são só um atalho e não fazem parte da partida.
 const marchaMemoria=()=>'coroasMissoes_'+(contaMarca?'reino'+contaMarca:window.testServer?s.cityName||'reino':s.pioneer?'pioneer':'classic')+'-'+s.start

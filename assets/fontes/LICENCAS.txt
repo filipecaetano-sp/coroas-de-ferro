@@ -2,7 +2,7 @@ Fontes da interface. Recortadas, com algarismos alinhados por padrão, e renomea
 
 titulo.woff2: Cinzel. Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
 serifa.woff2: Alegreya. Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
-texto-500.woff2 e texto-700.woff2: Alegreya Sans. Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
+texto-500.woff2 e texto-700.woff2: Inter. Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

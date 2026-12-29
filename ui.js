@@ -65,15 +65,26 @@ function modalState(open){
   document.body.classList.toggle('menu-open',open)
   for(const el of modalBackground())el.inert=open
 }
-function show(fn, keep = true) {
+const larguraPainel=matchMedia('(max-width:640px)')
+function atualizaCobertura(){
+  cobreCena(!!panel&&!panel.central&&aside.classList.contains('ampla')&&larguraPainel.matches)
+}
+larguraPainel.addEventListener('change',atualizaCobertura)
+function show(fn, keep = true, tela) {
+  if(tela)fn.tela=tela
   $('#notice').textContent = ''
   const wasOpen=!!panel
+  if(panel!==fn)aside.querySelectorAll('details[data-persistir][open]').forEach(d=>d.open=false)
   if (!wasOpen) menuReturnFocus=document.activeElement
   if (panel && keep) stack.push(panel)
   panel=fn
   // Tela própria (Central Administrativa): sem a folha dos menus, e com a cena do jogo parada por baixo.
-  if(fn.central){aside.innerHTML='';aside.oninput=null;abrePainel();cenaPausa(true);modalState(true);fn();central.focus({preventScroll:true});return}
+  if(fn.central){cobreCena(false);aside.innerHTML='';aside.oninput=null;abrePainel();cenaPausa(true);modalState(true);fn();central.focus({preventScroll:true});return}
   if(cenaParada){centralFecha();cenaPausa(false)}
+  const breve=telasBreves.has(fn.tela)
+  aside.dataset.tela=fn.tela||'geral'
+  aside.classList.toggle('ampla',!breve)
+  atualizaCobertura()
   if(!wasOpen)tocar('abrir')
   aside.oninput=null
   abrePainel()
@@ -95,24 +106,17 @@ function faixasRoladas(antes){
 function render() {
   if (!panel) return
   if (panel.central) return void panel()
-  let [title, html] = panel()
-  const [tone,emblem]=menuTheme(title,html)
-  aside.dataset.tone=tone
+  const [title, html, contexto] = panel()
   const land=textures.get('Vale')
   // A paisagem tem cerca de 1 MB em texto: recolocá-la a cada redesenho fazia o navegador reler e recalcular o painel inteiro.
   if(land&&aside.paisagem!==land.src){aside.paisagem=land.src;aside.style.setProperty('--landscape','url("'+land.src+'")')}
   const faixas=faixasRoladas()
-  aside.innerHTML =
-    '<h2>' +
-    (stack.length ? '<button class="back-control" aria-label="Voltar" onclick="prev()">‹</button>' : '') +
-    (emblem&&textures.has(emblem)?'<span class="menu-emblem" aria-hidden="true">'+portrait(emblem,'')+'</span>':'') +
-    '<span class="menu-heading"><span id="menuTitle" class="menu-title">' +
-    esc(title).replace(/ · (Nível \d+)$/,'<i class="menu-sep"> · </i><em class="menu-nivel">$1</em>') +
-    '</span></span><button aria-label="Fechar" onclick="closeAll()">×</button></h2>' +
-    html
+  const abertos=[...aside.querySelectorAll('details[data-persistir][open]')].map(d=>d.dataset.persistir)
+  aside.innerHTML=cabecalhoTela(title,panel.tela,contexto)+html
+  for(const d of aside.querySelectorAll('details[data-persistir]'))d.open=abertos.includes(d.dataset.persistir)
   faixasRoladas(faixas)
   decorateVisualMenus()
-  orientaPainel(title)
+  orientaPainel()
   if($('#estimate')&&window.refreshMarch)window.refreshMarch()
   for(const b of aside.querySelectorAll('.catalog-filters button,.invTabs .invTab'))b.setAttribute('aria-pressed',String(b.classList.contains('active')))
 }
@@ -129,6 +133,7 @@ function prev() {
 }
 function closeAll() {
   if(panel)tocar('fechar')
+  cobreCena(false)
   if(cenaParada){shade.hidden=true;centralFecha();cenaPausa(false)}
   fechaPainel()
   modalState(false)
@@ -141,8 +146,11 @@ function closeAll() {
 }
 syncMenuMotion()
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Tab'||!panel)return
-  const raiz=cenaParada?central:aside,nodes=[...raiz.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')].filter(el=>el.getClientRects().length)
+  if(e.key!=='Tab'||document.querySelector('dialog[open]'))return
+  const sobre=document.querySelector('.sobretela.pergunta')
+  if(!sobre&&(!panel||document.querySelector('.sobretela')))return
+  const raiz=sobre||(cenaParada?central:aside)
+  const nodes=[...raiz.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,a[href],[tabindex="0"]')].filter(el=>el.getClientRects().length)
   if(!nodes.length){e.preventDefault();raiz.focus();return}
   if(!raiz.contains(document.activeElement)||document.activeElement===raiz||(e.shiftKey?document.activeElement===nodes[0]:document.activeElement===nodes.at(-1))){
     e.preventDefault();nodes[e.shiftKey?nodes.length-1:0].focus()
@@ -420,7 +428,7 @@ function construction(lote=null) {
         s.levels[0] +
         '</b></span><span title="Construções existentes" aria-label="Construções existentes">'+portrait('medal_build','summary-medal')+'<b>' +
         new Set(s.levels.map((l,i) => l?typeOf(i):-1).filter(t=>t>=0)).size +
-        ' / '+Object.keys(BUILDING_META).length+'</b></span></div><small class="phase-line">Fase de progressão: '+phaseOf(s.levels[0]).nome+' (castelo '+phaseOf(s.levels[0]).de+'–'+phaseOf(s.levels[0]).ate+') · '+phaseOf(s.levels[0]).foco+'</small><small class="phase-line">'+lotSummary()+'</small><div class="catalog-filters">'+
+        ' / '+Object.keys(BUILDING_META).length+'</b></span></div><small class="phase-line">'+phaseOf(s.levels[0]).nome+' (castelo '+phaseOf(s.levels[0]).de+'–'+phaseOf(s.levels[0]).ate+') · '+phaseOf(s.levels[0]).foco+'</small><small class="phase-line">'+lotSummary()+'</small><div class="catalog-filters">'+
         [['all','Todas'],['ready','Disponíveis'],['built','Construídas'],['locked','Bloqueadas'],...Object.entries(CATEGORIES)].map(([k,label])=>btn(label,"setBuildFilter('"+k+"')",k===filter?'active':'')).join('')+
         '</div><div class="constructionGrid">' +
         list.map((c) => c.html).join('') +
@@ -434,7 +442,7 @@ function construction(lote=null) {
             '</div>'
           : ''),
     ]
-  })
+  },true,'construction')
 }
 function recenterTown() {
   glideTo(...townHome())
@@ -502,18 +510,19 @@ function progressionUI(){
     const fmtNum=n=>n.toLocaleString('pt-BR')
     const phases=[['Fundação',1,10],['Expansão',11,20],['Domínio',21,30],['Soberania',31,40]]
     return ['Evolução do governante',
-      menuBanner(avatarDe(s),perfilNome(s),'Governante · Nível '+l+' / '+LORD_MAX+' · '+residentCount(castle).toLocaleString('pt-BR')+' habitantes')+
+      menuBanner(avatarDe(s),perfilNome(s),'Nível '+l+' / '+LORD_MAX+' · '+residentCount(castle).toLocaleString('pt-BR')+' habitantes')+
       '<div class="lord-progress"><div><strong>'+l+'</strong><span>'+fmtNum(xp)+' XP acumulados</span></div><progress max="'+Math.max(1,goal-floor)+'" value="'+(l===LORD_MAX?1:xp-floor)+'"></progress><small>'+(l===LORD_MAX?'Nível máximo alcançado':fmtNum(goal-xp)+' XP até o nível '+(l+1))+'</small></div>'+
-      (s.levels[0]>=RULES.legado.castelo?legadoAtalho():'')+
-    listAction('hud_wood','Planejamento econômico','Próximo investimento, recursos e previsão','economyUI()')+
-      statStrip([['Castelo',castle+' / '+MAX_LEVEL],['Obras',s.jobs.filter(j=>j.kind==='build').length+' / '+buildLimit(s)],['Pesquisas',sum(s.tech)]])+
-      '<h3 class="subheading">Jornada do castelo</h3><div class="progression-phases">'+phases.map(([name,a,b])=>'<div class="progression-phase '+(castle>=a&&castle<=b?'current':castle>b?'done':'')+'"><strong>'+esc(name)+'</strong><small>Nv. '+a+'–'+b+'</small><progress max="'+(b-a+1)+'" value="'+Math.max(0,Math.min(b-a+1,castle-a+1))+'"></progress></div>').join('')+'</div>'+
       (castle<MAX_LEVEL?'<h3 class="subheading">Próximo objetivo · Castelo '+(castle+1)+'</h3>'+ (req.length?req.map(([i,n])=>listAction(site(i,s.levels[i]||1),names[i]+' · Nv. '+n,'Atual: '+s.levels[i],'buildingUI('+i+')')).join(''):listAction(site(0,castle),'Evoluir o castelo','Requisitos concluídos · '+secs(plan(s,0).sec*1000),'buildingUI(0)')):'<p>Jornada do castelo concluída.</p>')+
-      '<h3 class="subheading">Recompensa de experiência</h3>'+
-      (prize?'<div class="invReserve"><b>Nível '+next+'</b><div class="chestContents">'+Object.entries(prize).map(([id,n])=>'<div>'+portrait('item_'+id,'chestItem')+'<small>'+esc(itemsById[id].name)+' ×'+n+'</small></div>').join('')+'</div>'+(ready?go('Receber recompensa',"cmd('claimLord')"):'<small>Disponível ao chegar ao nível '+next+'.</small>')+'</div>':'<p>Todas as recompensas de nível foram recebidas.</p>')+
-      '<small>Ganhe XP concluindo construções, pesquisas, objetivos diários e eventos. O progresso do governante é permanente.</small>'+btn('Eventos e tarefas diárias','activityUI()')+btn('Construções','construction()')
+      '<h3 class="subheading">Recompensa de experiência'+(prize?' · Nível '+next:'')+'</h3>'+
+      (prize?'<div class="xp-premio">'+itensGrade(prize)+(ready?go('Receber recompensa',"cmd('claimLord')"):'<small>Disponível ao chegar ao nível '+next+'.</small>')+'</div>':'<p>Todas as recompensas de nível foram recebidas.</p>')+
+      '<h3 class="subheading">Jornada do castelo</h3><div class="progression-phases">'+phases.map(([name,a,b])=>'<div class="progression-phase '+(castle>=a&&castle<=b?'current':castle>b?'done':'')+'"><strong>'+esc(name)+'</strong><small>Nv. '+a+'–'+b+'</small><progress max="'+(b-a+1)+'" value="'+Math.max(0,Math.min(b-a+1,castle-a+1))+'"></progress></div>').join('')+'</div>'+
+      statStrip([['Castelo',castle+' / '+MAX_LEVEL],['Obras',s.jobs.filter(j=>j.kind==='build').length+' / '+buildLimit(s)],['Pesquisas',sum(s.tech)]])+
+      (s.levels[0]>=RULES.legado.castelo?legadoAtalho():'')+
+      listAction('hud_wood','Planejamento econômico','Próximo investimento, recursos e previsão','economyUI()')+
+      listAction('medal_event','Eventos e tarefas diárias','Ganhe XP com os objetivos do dia','activityUI()')+
+      listAction('medal_build','Construções','Obras e pesquisas também rendem XP','construction()')
     ]
-  })
+  },true,'progressionUI')
 }
 function iconControl(label,art,op,extra='',css='',caption=label){
   return '<button class="icon-control '+css+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" data-hint="'+esc(label)+'" onclick="'+op+'">'+portrait(art,'medal-art')+extra+'<span class="icon-caption">'+esc(caption)+'</span></button>'
@@ -581,7 +590,7 @@ async function confirmOrder(type,id){
 function goalsUI(){show(()=>['Metas do reino',GOALS.map((g,i)=>{const m=goalState(s,i)
   if(m.alvo===undefined)return '<div class="goal"><b>'+g.nome+'</b><small>Todas as etapas concluídas</small></div>'
   return '<div class="goal"><b>'+g.nome+' · etapa '+(m.n+1)+'</b><small>'+g.texto+': '+Math.min(m.valor,m.alvo)+' / '+m.alvo+'</small><progress max="'+m.alvo+'" value="'+Math.min(m.valor,m.alvo)+'"></progress><small>Prêmio: '+fmt(m.recursos)+' · '+m.qtd+'× '+itemsById[m.item].name+'</small>'+(m.pronta?go('Receber',"cmd('goal',{i:"+i+"})"):'')+'</div>'
-}).join('')])}
+}).join('')],true,'goalsUI')}
 function job(id) {
   // Marcha tem painel próprio (marcha-ui.js); esta ficha é das filas da cidade.
   if(typeof marchaUI==='function'&&s.jobs.some(m=>m.id===id&&m.p))return marchaUI(id)
@@ -613,7 +622,7 @@ function job(id) {
               "confirmOrder('cancel'," + id + ')',
             )),
     ]
-  })
+  },true,'job')
 }
 function demolishUI(i){
   const reason=demolitionBlock(s,i)
@@ -623,11 +632,11 @@ function demolishUI(i){
     visual(demoArt(i,1),d.target?'Reduzir para o nível '+d.target:'Remover a construção','Desmontagem · '+secs(d.sec*1000))+
     '<p>Esta ação ocupa uma fila de obra. Não devolve recursos; a reconstrução de níveis já alcançados não dá experiência nem recompensas repetidas.</p>'+
     '<p>'+(d.target?'O nível será reduzido somente ao concluir a desmontagem.':'O lote ficará livre depois da retirada do entulho.')+'</p>'+
-    go('Confirmar demolição',"cmd('demolish',{i:"+i+",n:"+(d.target+1)+",confirm:true})")+btn('Voltar','prev()')])
+    go('Confirmar demolição',"cmd('demolish',{i:"+i+",n:"+(d.target+1)+",confirm:true})")+btn('Voltar','prev()')],true,'demolishUI')
 }
 // Cadeado medieval de ferro e bronze, desenhado em vetor.
 function padlock(){return '<svg class="padlock" viewBox="0 0 48 56" aria-hidden="true"><path class="arco" d="M13 27V17a11 11 0 0 1 22 0v10" fill="none" stroke="#8d918c" stroke-width="6"/><rect x="5" y="24" width="38" height="29" rx="7" fill="#9a7436" stroke="#2c210f" stroke-width="3"/><path d="M5 32h38M5 45h38" stroke="#5d4520" stroke-width="3"/><circle cx="24" cy="36" r="4.5" fill="#1d160b"/><path d="M22 38h4l2 9h-8z" fill="#1d160b"/></svg>'}
-function lockedUI(i){show(()=>[names[i],'<div class="unlock-info">'+portrait(site(i,1),'catalogArt')+padlock()+'<p>'+UNLOCKS[i].funcao+'</p><b>Libera no Castelo nível '+UNLOCKS[i].nivel+'</b><small>Seu castelo está no nível '+s.levels[0]+'.</small></div>'+btn('Evoluir castelo','buildingUI(0)','go')+btn('Construções','construction()')])}
+function lockedUI(i){show(()=>[names[i],'<div class="unlock-info">'+portrait(site(i,1),'catalogArt')+padlock()+'<p>'+UNLOCKS[i].funcao+'</p><b>Libera no Castelo nível '+UNLOCKS[i].nivel+'</b><small>Seu castelo está no nível '+s.levels[0]+'.</small></div>'+btn('Evoluir castelo','buildingUI(0)','go')+btn('Construções','construction()')],true,'lockedUI')}
 function economyUI(){
   show(()=>{
     const rec=nextInvestment(s),c=rec?.d.cost||zero(),f=funding(s,c),num=n=>n.toLocaleString('pt-BR'),time=h=>Number.isFinite(h)?secs(Math.ceil(h*3600000)):'—'
@@ -640,19 +649,30 @@ function economyUI(){
       (activeModifiers(s).length?'<h3 class="subheading">Bônus ativos</h3>'+activeModifiers(s).map(m=>'<div class="bonus-row"><span><b>'+m.alvo+'</b><small>'+m.nome+'</small></span><b>'+(m.pct>0?'+':'')+m.pct.toLocaleString('pt-BR')+'%</b></div>').join(''):'')+
       '<h3 class="subheading">Produção e capacidade</h3>'+(upkeepPerHour(s)?'<p>Consumo das tropas · '+num(upkeepPerHour(s))+' de comida/h · saldo '+num(Math.floor(rate(s,1)-upkeepPerHour(s)))+'/h</p>':'')+goods.map((name,i)=>'<div class="economy-row">'+portrait(materials[i],'')+'<span><b>'+esc(name)+'</b><small>+'+num(rate(s,i))+'/h · '+num(rate(s,i)*24)+'/dia</small></span><span><b>'+num(Math.floor(s.stock[i]/3600000))+' / '+num(produceCap(s,i))+'</b><small>'+(rate(s,i)>0?(stockFullHours(s,i)>0?'Cheio em '+time(stockFullHours(s,i)):'Produção cheia'):'Sem produção')+'</small></span></div>').join('')+
       '<small>A previsão considera a coleta do estoque e da reserva. Recolha antes de a produção atingir o limite.</small>'+btn('Armazém','buildingUI(4)')+btn('Eventos e tarefas diárias','activityUI()')]
-  })
+  },true,'economyUI')
+}
+function estoqueLinha(v,k){
+  const num=n=>n.toLocaleString('pt-BR'),limite=limiteLocal(s,k),cap=Math.max(1,produceCap(s,k))
+  const protegido=Math.min(s.r[k],reserve(s)),cheio=!espacoLocal(s,k)
+  return '<section class="estoque-linha">'+portrait(materials[k],'estoque-arte')+
+    '<div><span>'+esc(v)+'</span><b>'+num(s.r[k])+'</b></div>'+collectButton(k)+
+    '<progress data-producao="'+k+'" aria-label="Produção de '+esc(v)+'" max="'+cap+'" value="'+Math.min(cap,Math.floor(s.stock[k]/3600000))+'"></progress>'+
+    '<small>+'+rate(s,k)+'/h · <span data-stock="'+k+'">'+Math.floor(s.stock[k]/3600000)+'</span> produzidos</small>'+
+    '<details data-persistir="estoque-'+k+'"><summary class="giro'+(cheio?' cheio':'')+'">Limite local · '+num(limite)+(cheio?' · cheio':'')+'</summary>'+
+    '<small>Protegido '+num(protegido)+' · Exposto a saques '+num(s.r[k]-protegido)+'</small></details></section>'
 }
 function resources() {
   show(() => [
     'Armazém',
-    menuBanner(site(4,s.levels[4]||1),'Estoque do reino','Protegido de saques: '+reserve(s).toLocaleString('pt-BR')+' por recurso')+
+    menuBanner(site(4,s.levels[4]||1),'Estoque do reino','Protegido de saques · '+reserve(s).toLocaleString('pt-BR')+' por recurso')+
+    goods.map(estoqueLinha).join('')+
+    (sum(s.pending)?'<div class="presente-dia">'+portrait('item_supplies','')+'<span><b>Reserva de recursos</b><small>'+fmt(s.pending)+'</small></span>'+go('Resgatar',"cmd('pending')")+'</div>':'')+
     (s.levels[0]>=RULES.legado.castelo?legadoAtalho():'')+
     listAction('hud_wood','Planejamento econômico','Investimento, previsão e produção','economyUI()')+
-    '<small>O limite local vale para os lotes e pacotes. Cargas do mapa e recompensas chegam mesmo acima dele.</small>'+
-    goods.map((v,k)=>'<div class="resource-card"><div class="resource-head">'+portrait(materials[k])+'<div class="resource-text"><small>'+v+'</small><b>'+s.r[k].toLocaleString('pt-BR')+'</b></div></div><progress max="'+Math.max(1,produceCap(s,k))+'" value="'+Math.min(produceCap(s,k),Math.floor(s.stock[k]/3600000))+'"></progress><small>+'+rate(s,k)+'/h · '+'<span data-stock="'+k+'">'+Math.floor(s.stock[k]/3600000)+'</span> produzidos</small><small class="giro'+(!espacoLocal(s,k)?' cheio':'')+'">Limite local · '+limiteLocal(s,k).toLocaleString('pt-BR')+(!espacoLocal(s,k)?' · cheio':'')+'</small><small>Protegido '+Math.min(s.r[k],reserve(s)).toLocaleString('pt-BR')+' · Exposto a saques '+Math.max(0,s.r[k]-reserve(s)).toLocaleString('pt-BR')+'</small>'+collectButton(k)+'</div>').join('')+
-    (sum(s.pending)?'<div class="presente-dia">'+portrait('item_supplies','')+'<span><b>Reserva de recursos</b><small>'+fmt(s.pending)+'</small></span>'+go('Resgatar',"cmd('pending')")+'</div>':'')+
-    '<button id="collectAll" class="go" onclick="cmd(\'collect\')" '+(s.stock.some((v,i)=>collectable(s,i)>0)?'':'disabled')+'>Recolher tudo</button>'+listAction('medal_alliance','Ajuda do reino',s.aid>s.t?'Disponível em '+secs(s.aid-s.t):sum(aidPlan(s))||aidTroops(s)?'Mantimentos prontos para pedir':'Estoque suficiente por enquanto','socorroUI()')+btn('Melhorar armazém','buildingUI(4)')
-  ])
+    listAction('medal_alliance','Ajuda do reino',s.aid>s.t?'Disponível em '+secs(s.aid-s.t):sum(aidPlan(s))||aidTroops(s)?'Mantimentos prontos para pedir':'Estoque suficiente por enquanto','socorroUI()')+btn('Melhorar armazém','buildingUI(4)')+
+    '<small>O limite local vale para lotes e pacotes. Cargas do mapa e recompensas chegam mesmo acima dele.</small>'+
+    '<div class="estoque-rodape"><button id="collectAll" class="go" onclick="cmd(\'collect\')" '+(s.stock.some((v,i)=>collectable(s,i)>0)?'':'disabled')+'>Recolher tudo</button></div>'
+  ],true,'resources')
 }
 function trapCard(){
   const cap=trapCapacity(s),job=s.jobs.find(j=>j.kind==='trap'),room=cap-s.traps,n=Math.min(50,room),d=trapPlan(s,Math.max(1,n)),afford=d.cost.every((v,i)=>s.r[i]>=v)
@@ -693,7 +713,7 @@ function army() {
     '<p><small>Mortos em combate: '+sum(s.dead)+'</small></p>'+
     go('Hospital · '+sum(s.hurt)+' feridos','buildingUI(3)')+
     btn('Academia','buildingUI(8)')+btn('Classificação do reino','ranks()')
-  ])
+  ],true,'army')
 }
 function mission(force = false) {
   let q = quest(s)
@@ -779,7 +799,7 @@ function target(p) {
         s.fav.some((a) => same(a, p)) ? 'Remover favorito' : 'Salvar favorito',
         "cmd('fav',{p:[" + p + "]})",
       ),
-  ])
+  ],true,'target')
 }
 // Acampamento e fortaleza: o que a luta pede antes de escolher a tropa.
 function postoPrevia(p,k){
@@ -807,7 +827,7 @@ function detail(i) {
   if(!m)return toast('Relatório indisponível')
   markReport(m)
   relatorioAberto=m
-  show(() => {const [titulo,html]=combatInfo(m);return [titulo,html+coletaDeNovo(m)+(postPronto()?btn('Apagar relatório','relatorioApagar(relatorioAberto)','destructive'):'')]})
+  show(() => {const [titulo,html]=combatInfo(m);return [titulo,html+coletaDeNovo(m)+(postPronto()?btn('Apagar relatório','relatorioApagar(relatorioAberto)','destructive'):'')]},true,'detail')
 }
 function swapCampaign() {
   localStorage.classic = localStorage.classic === '1' ? '0' : '1'
@@ -828,17 +848,17 @@ function settings() {
         '<p>Partida mantida pelo servidor. O progresso offline permanece separado.</p>' +
         btn('Centralizar cidade', 'center(s.base)') + (gateway.adminAllowed()?btn('Moderação do chat e denúncias','moderacaoUI()'):'') + (gateway.ownerEligible?btn(gateway.adminAllowed()?'Painel administrativo':'Acesso do proprietário','ownerAccess()'):'') +
         (gateway.conta?btn('Sair da conta', 'gateway.sair()'):'')+btn('Voltar', 'closeAll()'),
-    ])
+    ],true,'settings')
   show(() => [
     'Ajustes',
     menuBanner(avatarDe(s),reinoNome(s),'Coroas de Ferro · v'+GAME_BUILD+' · '+(gateway.online?gateway.reino.nome:'Modo offline'))+
     (DEV_TOOLS.habilitado?listAction('item_royal','Área do desenvolvedor','Ferramentas de teste · acesso direto offline','ownerAccess()'):'')+
     '<div class="settings-group"><h3>Áudio</h3>'+
     somAjustes()+'</div><div class="settings-group"><h3>Imagem e experiência</h3>'+
-    chave('Legendas dos ícones','Nomes sob as medalhas e as construções',localStorage.iconLabels==='1','toggleIconLabels()')+
+    chave('Legendas dos ícones','Nomes nos atalhos e nas construções',localStorage.iconLabels==='1','toggleIconLabels()')+
     chave('Movimento reduzido','Limita a cidade a 30 quadros por segundo',low,'low=!low;localStorage.low=+low;syncMenuMotion();syncFx();render()')+
     chave('Efeitos visuais reduzidos','Sem partículas nem itens voando',localStorage.fxr==='1',"localStorage.fxr=+(localStorage.fxr!=='1');syncFx();render()")+
-    '<div class="row"><label>Qualidade gráfica</label><select aria-label="Qualidade gráfica" onchange="setGraphicMode(this.value)">'+[['auto','Automática'],['ultra','Ultra'],['high','Alto'],['medium','Equilibrado'],['eco','Econômico']].map(([k,v])=>'<option value="'+k+'" '+(graphicMode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><small class="nota-ajuste">Automática mede o aparelho e ajusta sozinha. Ultra amplia detalhes e população. Alto prioriza movimento. Equilibrado reduz fumaça e partículas. Econômico poupa bateria.</small>'+
+    '<div class="row"><label>Qualidade gráfica</label><select aria-label="Qualidade gráfica" onchange="setGraphicMode(this.value)">'+[['auto','Automática'],['ultra','Ultra'],['high','Alto'],['medium','Equilibrado'],['eco','Econômico']].map(([k,v])=>'<option value="'+k+'" '+(graphicMode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><small class="nota-ajuste">Automática se adapta ao aparelho. Ultra amplia detalhes, Alto prioriza movimento e Econômico poupa bateria.</small>'+
     chave('Ciclo de luz','Manhã, tarde e noite sobre a cidade',cinematicLight,'cinematicLight=!cinematicLight;localStorage.light=+cinematicLight;sceneBirth=performance.now();render()')+
     chave('Clima animado','Chuva e folhas ao vento',weatherEnabled,'weatherEnabled=!weatherEnabled;localStorage.weather=+weatherEnabled;render()')+
     chave('Vibração','Resposta ao concluir, receber e confirmar',+localStorage.vib,'localStorage.vib=+!Number(localStorage.vib);vibrar(20);render()')+vozAjuste()+'</div>'+
@@ -851,7 +871,7 @@ function settings() {
     btn('Importar partida',"document.querySelector('#file').click()")+
     btn('Recuperar cópia anterior',"restore('backup')")+
     btn('Medições locais','metricasUI()')+btn('Reiniciar partida',"restore(localStorage.classic==='1'?newWorld(Date.now()):pioneerWorld(Date.now()))",'destructive')+'</div>')
-  ])
+  ],true,'settings')
 }
 async function backup() {
   try {
@@ -906,7 +926,7 @@ function failure() {
       btn('Tentar novamente', 'jogoReabrir()') +
       btn('Recuperar cópia anterior', "restore('backup')") +
       btn('Importar cópia', "document.querySelector('#file').click()"),
-  ])
+  ],true,'failure')
 }
 let realmCoordKey='',realmCoordPending=false
 function updateRealmCoordinates(){

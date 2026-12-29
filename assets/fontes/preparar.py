@@ -1,5 +1,5 @@
 # Recorta e prepara as fontes da interface (SIL OFL 1.1, ver LICENCAS.txt): latim, algarismos alinhados e de largura fixa por padrão.
-# Uso: python3 assets/fontes/preparar.py <pasta com os pacotes npm @fontsource/{cinzel,alegreya,alegreya-sans} extraídos em cinzel/, alegreya/ e alegreya-sans/>
+# Uso: python3 assets/fontes/preparar.py <pasta com os pacotes npm @fontsource/{cinzel,alegreya,inter} extraídos em cinzel/, alegreya/ e inter/>
 # Exige fonttools e brotli. Grava assets/fontes/*.woff2 e fontes.css, que o build embute no HTML.
 import sys,os,base64
 from fontTools.ttLib import TTFont
@@ -26,7 +26,7 @@ def congela(f,feats):
         for c in list(t.cmap):
             if 0x30<=c<=0x39:t.cmap[c]=seg(t.cmap[c])
 if S:
-    for src,nome,arq,feats in ((str(S)+'/cinzel/package/files/cinzel-latin-700-normal.woff2','Coroas Titulo','titulo',()),(str(S)+'/alegreya/package/files/alegreya-latin-700-normal.woff2','Coroas Serifa','serifa',('lnum','tnum')),(str(S)+'/alegreya-sans/package/files/alegreya-sans-latin-500-normal.woff2','Coroas Texto','texto-500',('lnum','tnum')),(str(S)+'/alegreya-sans/package/files/alegreya-sans-latin-700-normal.woff2','Coroas Texto','texto-700',('lnum','tnum'))):
+    for src,nome,arq,feats in ((str(S)+'/cinzel/package/files/cinzel-latin-700-normal.woff2','Coroas Titulo','titulo',()),(str(S)+'/alegreya/package/files/alegreya-latin-700-normal.woff2','Coroas Serifa','serifa',('lnum','tnum')),(str(S)+'/inter/package/files/inter-latin-500-normal.woff2','Coroas Texto','texto-500',('lnum','tnum')),(str(S)+'/inter/package/files/inter-latin-700-normal.woff2','Coroas Texto','texto-700',('lnum','tnum'))):
         f=TTFont(src);tags=sorted({r.FeatureTag for r in f['GSUB'].table.FeatureList.FeatureRecord}) if 'GSUB' in f else [];congela(f,feats)
         o=subset.Options();o.layout_features=['kern','mark','mkmk','ccmp','locl'];o.flavor='woff2';o.name_IDs=['*'];o.notdef_outline=True;o.hinting=False;o.desubroutinize=True
         s=subset.Subsetter(o);s.populate(unicodes=U);s.subset(f)
@@ -34,6 +34,6 @@ if S:
             if r.nameID in(1,3,4,6,16):r.string=(nome if r.nameID!=6 else nome.replace(' ',''))
         f.flavor='woff2';p=out+'/'+arq+'.woff2';f.save(p);print(arq,os.path.getsize(p),tags)
 css='/* Gerado por assets/fontes/preparar.py: fontes da interface embutidas (SIL OFL 1.1, assets/fontes/LICENCAS.txt). */\n'
-for arq,nome,peso,ajuste in (('titulo','Coroas Titulo','400 900','94%'),('serifa','Coroas Serifa','400 900','106%'),('texto-500','Coroas Texto','100 599','110%'),('texto-700','Coroas Texto','600 900','110%')):
+for arq,nome,peso,ajuste in (('titulo','Coroas Titulo','400 900','94%'),('serifa','Coroas Serifa','400 900','106%'),('texto-500','Coroas Texto','100 599','100%'),('texto-700','Coroas Texto','600 900','100%')):
     css+='@font-face{font-family:"%s";font-weight:%s;font-display:block;size-adjust:%s;src:url(data:font/woff2;base64,%s) format("woff2")}\n'%(nome,peso,ajuste,base64.b64encode(open(out+'/'+arq+'.woff2','rb').read()).decode())
 open(os.path.join(A,'..','..','fontes.css'),'w').write(css)

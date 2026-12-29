@@ -67,11 +67,20 @@ function setGraphicMode(mode){
 // toa, e as camadas saem da composição por CSS (body.na-central). A partida, a conexão e os avisos continuam.
 let cenaParada=false,cenaRedim=false
 const cenaFila=new Set()
-const cenaEspera=f=>cenaParada&&!!cenaFila.add(f)
+// Telas do jogo continuam recebendo dados e atualizando os relógios.
+let cenaCoberta=false
+const cenaEspera=f=>(cenaParada||(cenaCoberta&&f===draw))&&!!cenaFila.add(f)
+function cobreCena(sim){
+  if(cenaCoberta===sim)return
+  cenaCoberta=sim
+  if(!sim&&!cenaParada)retomaCena()
+}
 function cenaPausa(sim){
   if(cenaParada===sim)return
   cenaParada=sim;document.body.classList.toggle('na-central',sim)
-  if(sim)return
+  if(!sim&&!cenaCoberta)retomaCena()
+}
+function retomaCena(){
   if(cenaRedim){cenaRedim=false;resize()}
   lastHud='';if(s)hud()
   for(const f of cenaFila)requestAnimationFrame(f)
@@ -79,7 +88,7 @@ function cenaPausa(sim){
 }
 function resize() {
   // Com a cena coberta (o teclado abriu, por exemplo), refazer as telas da cidade espera ela voltar.
-  if(cenaParada){cenaRedim=true;return}
+  if(cenaParada||cenaCoberta){cenaRedim=true;return}
   W = innerWidth
   H = innerHeight
   dpr=graphicRatio(W,H)

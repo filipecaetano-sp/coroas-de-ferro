@@ -175,6 +175,6 @@ function regiaoUI(id){
       '<div class="aj-fala">'+aldricImg('neutra')+'<div><p>'+esc(tratar(s,id===2?'A névoa ainda sobe até o degrau, {meu senhor|minha senhora}. Um castelo mais alto a empurra de volta.':'Os lagos ainda somem na névoa. Quando o castelo dominar o vale inteiro, ela não terá onde se esconder.'))+'</p></div></div>'+
       '<div class="rg-conta">'+(p?'<span><b>'+p+'</b> terrenos principais</span>':'')+'<span><b>'+f+'</b> terrenos de produção e tendas</span></div>'+
       (n<r.castelo&&obra?'<p class="rg-prox"><small>Próxima obra no caminho</small><b>'+esc(obra)+'</b></p>'+btn('Ver esta obra','buildingUI('+x.i+')','go'):'')+btn('Névoa e território','ajudaUI(\'territorio\')')]
-  })
+  },true,'regiaoUI')
 }
 setInterval(expansaoTick,700)

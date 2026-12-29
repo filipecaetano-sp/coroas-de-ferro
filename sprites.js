@@ -61,9 +61,6 @@ const artwork = Promise.all(
   .then(() => {
     artReady = true
     setTimeout(arteResto,350)
-    for(const [id,key] of [['hud_metal','--hud-metal'],['hud_leather','--hud-leather'],...['retrato','placa','painel','cartao','botao_ferro','botao_ouro','botao_rubro','slot_comum','slot_incomum','slot_raro','slot_epico','slot_lendario'].map(n=>['ui_'+n,'--ui-'+n.replace('_','-')])]){
-      if(textures.has(id))document.documentElement.style.setProperty(key,'url("'+textures.get(id).src+'")')
-    }
     if(/sem-intro/.test(location.search+location.hash)||window.COROAS_SEM_INTRO)document.querySelector('#loading')?.remove()
   })
   .catch(() => { artFailed = true })

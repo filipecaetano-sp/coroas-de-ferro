@@ -254,12 +254,12 @@ function somCarta(m){
 }
 // ---------- ajustes e créditos ----------
 function somAjustes(){
-  const linha=(k,nome,nota)=>'<div class="row som-linha"><label for="som_'+k+'">'+nome+'<small>'+nota+'</small></label><input id="som_'+k+'" aria-label="Volume: '+nome+'" type="range" min="0" max="1" step=".05" value="'+volumeSalvo(k)+'" oninput="somVolume(\''+k+'\',this.value)" onchange="somProva(\''+k+'\')"></div>'
+  const linha=(k,nome,nota)=>'<div class="row som-linha"><label for="som_'+k+'">'+nome+'</label><input id="som_'+k+'" aria-label="Volume: '+nome+'" title="'+nota+'" type="range" min="0" max="1" step=".05" value="'+volumeSalvo(k)+'" oninput="somVolume(\''+k+'\',this.value)" onchange="somProva(\''+k+'\')"></div>'
   return linha('fx','Efeitos','Obras, tropas, combate, recompensas e botões')+linha('amb','Ambiente','Natureza, cidade, marchas à vista e criaturas em repouso')+linha('music','Música','Melodia da cidade')+
     chave('Silenciar tudo','Guarda os volumes escolhidos',localStorage.mudo==='1',"localStorage.mudo=+(localStorage.mudo!=='1');somNiveis();ambienteTick();render()")+btn('Créditos dos sons','creditosUI()')
 }
 function somVolume(k,v){localStorage[k]=v;if(localStorage.mudo==='1'&&Number(v)){localStorage.mudo='0';const b=document.querySelector('.som-linha')?.parentElement?.querySelector('[aria-checked]');b?.setAttribute('aria-checked','false')}somNiveis();if(k==='amb')ambienteTick()}
 function somProva(k){tocar(k==='fx'?'confirma':'passaro',{canal:k==='amb'?'amb':'fx'})}
 function creditosUI(){
-  show(()=>['Créditos dos sons','<p class="nota">Gravações livres usadas no jogo, com autor, licença e origem de cada uma. As demais foram compostas ou sintetizadas para Coroas de Ferro.</p><div class="al-lista">'+SONS_CREDITOS.map(c=>'<div class="al-item"><small>'+esc(c.licenca)+'</small><b>'+esc(c.titulo)+'</b><p>'+esc(c.autor)+'. '+esc(c.uso)+'.'+(c.link?'<br><span class="som-link">'+esc(c.link)+'</span>':'')+'</p></div>').join('')+'</div>'])
+  show(()=>['Créditos dos sons','<p class="nota">Gravações livres usadas no jogo, com autor, licença e origem de cada uma. As demais foram compostas ou sintetizadas para Coroas de Ferro.</p><div class="al-lista">'+SONS_CREDITOS.map(c=>'<div class="al-item"><small>'+esc(c.licenca)+'</small><b>'+esc(c.titulo)+'</b><p>'+esc(c.autor)+'. '+esc(c.uso)+'.'+(c.link?'<br><span class="som-link">'+esc(c.link)+'</span>':'')+'</p></div>').join('')+'</div>'],true,'creditosUI')
 }

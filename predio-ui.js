@@ -121,14 +121,19 @@ function pdDepois(i){
   const j=s.jobs.find(j=>j.kind==='build'&&j.i===i),a=j&&!j.demolition?agendaCartao(i):''
   return a?'<section class="pd-depois"><div class="pd-titulo"><b>Depois desta obra</b></div>'+a+'</section>':''
 }
+function contextoPredio(i){
+  const ajuda=({2:'tropas',3:'hospital',8:'pesquisa',9:'tropas',10:'tropas',11:'tropas',14:'aliancas',15:'marchas'})[i]
+    ||([1,4,5,6,7].includes(i)?'economia':'construcoes')
+  return {arte:site(i,s.levels[i]||1),ajuda}
+}
 function buildingUI(i){
   if(castleLock(s,i))return lockedUI(i)
   show(()=>{
     const l=s.levels[i],d=plan(s,i),req=l<MAX_LEVEL?pdRequisitos(i,d):'',f=pdFuncao(i)
     return [(i===0?'Salão do trono':names[i])+(l?' · Nível '+l:''),
       '<div class="pd">'+pdTopo(i)+(f?'<section class="pd-funcao">'+f+'</section>':'')+(req?'<section class="pd-req">'+(i?'<div class="pd-titulo"><b>Falta para esta obra</b></div>':'')+req+'</section>':'')+
-      pdDepois(i)+(i?pdMais(i):pdCastelo(l))+(!l&&i&&i!==12?'<small class="pd-nota">'+lotSummary()+'</small>':'')+'</div>'+pdObra(i)]
-  })
+      pdDepois(i)+(i?pdMais(i):pdCastelo(l))+(!l&&i&&i!==12?'<small class="pd-nota">'+lotSummary()+'</small>':'')+'</div>'+pdObra(i),contextoPredio(i)]
+  },true,'buildingUI')
 }
 // Hospital: cura em andamento, ou os lotes possíveis com custo e tempo. O lote que cabe no limite grátis do VIP aparece à parte.
 function hospitalCura(){
@@ -155,7 +160,7 @@ function legadoUI(){
           '<div class="lg-etapas" aria-label="'+a.etapa+' de '+m.etapas+' etapas">'+Array.from({length:m.etapas},(_,j)=>'<i class="'+(j<a.etapa?'pronta':'')+'"></i>').join('')+'</div>'+(vigente?'<small>Investimento já pago</small>':cost({cost:a.custo},false))+
           (a.disponivel?go(cheio?'Renovar por sete dias':'Financiar etapa '+(1+a.etapa),'legadoEscolher('+i+')'):ativo?'<small>'+(vigente?'Em serviço':'Aguarde o fim da obra atual')+'</small>':s.levels[0]<m.castelo?'<small>Castelo 40 necessário</small>':btn('Ver recursos em falta','resources()'))+'</section>'
       }).join('')]
-  })
+  },true,'legadoUI')
 }
 async function legadoEscolher(i){
   const p=RULES.legado.projetos[i]

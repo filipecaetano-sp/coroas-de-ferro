@@ -325,7 +325,7 @@ function aldricGrupos(lista){
 }
 // Destino que some com o tempo (uma coluna, uma criatura) não vira botão no histórico.
 const aldricAcaoDe=h=>{const q=CONSELHOS.find(c=>c.id===h.id)||ORIENTACOES.find(o=>o.id===h.id)||STORY.dicas.find(d=>d.id===h.id);return h.a&&!/^(marcha|caca|recolher|gratis|fila)\b/.test(h.a)?q?.acao||'Abrir':''}
-function aldricUI(){aldricNovas=[];show(aldricPainel);aldricLer()}
+function aldricUI(){aldricNovas=[];show(aldricPainel,true,'aldricUI');aldricLer()}
 function aldricPainel(){
   // Desligou as mensagens: a central ainda responde a quem pergunta, com o que vale agora.
   const novas=aldricNovas.length?aldricNovas:storyView(s).conselhos?[]:conselhosAgora(s).slice(0,6),ids=new Set(novas.map(f=>f.id))

@@ -43,7 +43,7 @@ function fortInfo(p) {
         btn('Centralizar no reino', 'center([' + p + '])') +
         btn('Ver territórios', 'landUI()'),
     ]
-  })
+  },true,'fortInfo')
 }
 function miniChart(points) {
   let a =
@@ -91,19 +91,9 @@ function landUI(tab = 0) {
     let entries = list
       .map((p) => {
         let b = owner(s, p)
-        return btn(
-          fiefName(p) +
-            ' · Nível ' +
-            tile(p).l +
-            '<small>' +
-            p.join(', ') +
-            ' · ' +
-            (b ? lordOf(b) : 'Independente') +
-            ' · ' +
-            Math.ceil(route(p).len) +
-            ' unidades de distância</small>',
-          'fortInfo([' + p + '])',
-        )
+        return listAction('medal_city',fiefName(p)+' · Nível '+tile(p).l,
+          p.join(', ')+' · '+(b?lordOf(b):'Independente')+' · '+Math.ceil(route(p).len)+' unidades de distância',
+          'fortInfo(['+p+'])')
       })
       .join('')
     return [
@@ -119,7 +109,7 @@ function landUI(tab = 0) {
         (entries || '<p>Vença uma fortaleza para começar a receber renda.</p>') +
         btn('Classificação territorial', 'ranks(2)'),
     ]
-  }, !aside.querySelector('.chart'))
+  }, !aside.querySelector('.chart'),'landUI')
 }
 function offersText() {
   let list = (s.offers || []).filter((o) => o.until > s.t)
@@ -170,11 +160,11 @@ function diplomacyUI() {
                     name = (personalityOf(s, b)?.nome || '') + ' · '
                   return t.motivo
                     ? '<p><small>' + lordOf(b) + ' · ' + t.motivo + '</small></p>'
-                    : btn('Firmar com ' + lordOf(b) + '<small>' + name + t.cost[1] + ' comida e ' + t.cost[3] + ' ferro</small>', "cmd('pact',{p:[" + b.base + ']})')
+                    : listAction(crestArt(b.region?.clan??-1),'Firmar com '+lordOf(b),name+t.cost[1]+' comida e '+t.cost[3]+' ferro',"cmd('pact',{p:["+b.base+']})')
                 })
                 .join('')),
     ]
-  })
+  },true,'diplomacyUI')
 }
 function newsUI() {
   show(() => [
@@ -184,5 +174,5 @@ function newsUI() {
         btn(esc(n.kind) + ' · ' + n.p + '<small>' + clock(n.t) + '</small>', 'center([' + n.p + '])'),
       )
       .join('')||'<small>Nenhum aviso de fronteira. Coletas em fortes e mudanças nos seus territórios aparecem aqui.</small>',
-  ])
+  ],true,'newsUI')
 }
