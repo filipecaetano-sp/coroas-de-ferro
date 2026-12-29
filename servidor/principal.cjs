@@ -6,6 +6,8 @@
 const http = require('node:http'), { WebSocketServer } = require('ws')
 const core = require('./motor.cjs'), registro = require('./registro.cjs'), criarLimite = require('./limites.cjs'), criarVisao = require('./visao.cjs')
 const { diferenca } = criarVisao
+// Dita em /saude: sem isto não dava para saber de fora se a implantação nova já respondia.
+const VERSAO = require('./package.json').version
 
 const PREVIA = { 'Access-Control-Allow-Methods': 'GET, POST, DELETE', 'Access-Control-Allow-Headers': 'authorization, content-type, x-vista, x-regiao, x-versao', 'Access-Control-Max-Age': '7200' }
 
@@ -177,7 +179,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
     const url = new URL(req.url, 'http://local'), rota = url.pathname, m = req.method
     if (rota === '/saude') { const s = mundo.situacao(), ok = vivo && !s.parado && s.atrasoMs < 15000
       // A plataforma gerenciada religa quem responde mal, e religar não conserta banco fora do ar nem troca de versão.
-      return send(ok || config.gerenciado && vivo && (substituido || !s.parado) ? 200 : 503, { ok, ...(substituido ? { substituido } : {}), rev: s.rev, fila: s.fila, atrasoMs: s.atrasoMs }) }
+      return send(ok || config.gerenciado && vivo && (substituido || !s.parado) ? 200 : 503, { ok, ...(substituido ? { substituido } : {}), versao: VERSAO, rev: s.rev, fila: s.fila, atrasoMs: s.atrasoMs }) }
     // Quem perdeu o reino não responde com memória velha.
     if (mundo.situacao().parado) return send(503, { error: 'ACORDANDO' }, { 'Retry-After': '3' })
     if (!porIp(ipDe(req))) return send(429, { error: 'AGUARDE' })

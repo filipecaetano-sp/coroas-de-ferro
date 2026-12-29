@@ -61,7 +61,7 @@ Não crie `PORT`, `URL_PUBLICA`, `ESCUTA` nem `BANCO_CA`: o Render e o servidor 
 
 Em **Settings**, **Build Filters**, **Included Paths**, coloque `core.js`, `servidor/**` e `infra/**`. Assim, mudar só arte ou documento não reinicia o reino.
 
-Deu certo quando o registro (**Logs**) mostra `"evento":"atendendo"` e o endereço do serviço seguido de `/saude` responde `"ok":true`. O reino publica o próprio endereço para o aplicativo.
+Deu certo quando o registro (**Logs**) mostra `"evento":"atendendo"` e o endereço do serviço seguido de `/saude` responde `"ok":true`, com a versão publicada em `versao`. O reino publica o próprio endereço para o aplicativo.
 
 | No registro | O que fazer |
 |---|---|

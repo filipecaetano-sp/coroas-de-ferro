@@ -32,7 +32,7 @@ const passo = (t) => console.log('ok ·', t), REF = 'abcdefghijklmnopqrst'
     let r = await pede(p.porta, '/saude'); assert.equal(r.status, 503); assert.deepEqual(await r.json(), { error: 'ACORDANDO' }); assert.equal(r.headers.get('access-control-allow-origin'), 'https://game.invalid')
     r = await fetch('http://127.0.0.1:' + p.porta + '/state', { method: 'OPTIONS', headers: { Origin: 'https://game.invalid' } }); assert.equal(r.status, 204); assert.match(r.headers.get('access-control-allow-headers'), /x-vista/)
     assert.equal((await pede(p.porta, '/state', { Origin: 'https://mal.example' })).headers.get('access-control-allow-origin'), null)
-    fio.modo = 'bom'; await p.diz('atendendo'); assert.equal((await pede(p.porta, '/saude')).status, 200)
+    fio.modo = 'bom'; await p.diz('atendendo'); r = await pede(p.porta, '/saude'); assert.equal(r.status, 200); assert.equal((await r.json()).versao, require('../package.json').version)
     assert.deepEqual((await b.dono.query('select url from public.reinos_publicos')).rows, [{ url: 'https://coroas.onrender.com' }]); passo('banco fora na partida: responde "acordando", espera e publica o próprio endereço')
 
     // sono: SIGTERM, dias depois acorda com tudo
