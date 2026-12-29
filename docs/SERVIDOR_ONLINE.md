@@ -165,12 +165,13 @@ No aplicativo 84 ou maior: **Ajustes**, **Central Administrativa**. O servidor c
 
 | Aba | Para quê |
 |---|---|
-| Visão geral | pessoas online, contas, atividade, vagas, castelos, tutorial, satisfação |
+| Início | pessoas online, contas, atividade, vagas, castelos, tutorial, satisfação |
 | Feedbacks | ler, classificar, responder, juntar repetidos, exportar JSON ou CSV |
 | Jogadores | procurar, advertir, suspender com prazo ou sem, desfazer |
-| Saúde | memória, tempos, fila, conexões, banco, erros e falhas por versão |
-| Comunicação | publicar aviso, agendar, dar validade, cancelar |
-| Configurações | ligar e desligar feedback, convite, pesquisa, contador e avisos, sem APK novo |
+| Diagnóstico | memória, tempos, fila, conexões, banco, erros e falhas por versão |
+| Avisos | publicar aviso, agendar, dar validade, cancelar |
+| Moderação | denúncias do chat, contas silenciadas e fotos ocultas |
+| Ajustes | últimas ações da equipe; ligar e desligar feedback, convite, pesquisa, contador e avisos, sem APK novo |
 
 As tabelas vêm de `supabase/migrations/20261229120000_central.sql`. A ordem não importa: sem elas o reino funciona igual e a central avisa o que falta; até um minuto depois de aplicadas, tudo liga sozinho. O arquivo pode ser rodado de novo sem dano.
 

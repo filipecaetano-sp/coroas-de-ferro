@@ -1,4 +1,10 @@
-# Problemas conhecidos e pendências (0.78.0)
+# Problemas conhecidos e pendências (0.78.1)
+
+## 0.78.1 · Central fluida
+
+- Fluidez medida só em Chromium com processador freado. **Falta conferir no POCO X6 Pro**: abrir a central, rolar os feedbacks e escrever uma resposta.
+- Contador de FPS do sistema (Game Turbo e parecidos) conta quadros novos na tela. Com a central parada nada precisa ser redesenhado, e ele pode mostrar número baixo sem travamento; a leitura vale enquanto se rola ou toca.
+- Gráficos de memória e de consulta do Diagnóstico guardam amostras só enquanto o jogo está aberto: o servidor gratuito não mantém histórico.
 
 ## 0.78.0 · Central administrativa
 

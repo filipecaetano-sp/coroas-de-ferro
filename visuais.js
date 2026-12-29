@@ -164,6 +164,7 @@ function pracaItem(){
 const estandarteVivoHtml=(b,vivo,cls='')=>vivo?'<span class="es-vivo '+cls+'" data-vivo="'+esc(vivo)+'">'+estandarteImg(b)+'<canvas width="200" height="200" aria-hidden="true"></canvas></span>':estandarteImg(b,cls)
 let estandarteEm=0
 function estandartesCartao(t){
+  if(cenaEspera(estandartesCartao))return
   requestAnimationFrame(estandartesCartao);if(document.hidden||t-estandarteEm<60)return;estandarteEm=t
   for(const e of document.querySelectorAll('.es-vivo')){
     if(low&&e.dataset.pronto)continue

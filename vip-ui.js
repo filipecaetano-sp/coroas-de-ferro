@@ -77,7 +77,7 @@ function vipSelo(){
 }
 // Subida de nível: compara com o último nível já comemorado neste aparelho.
 function vipConferir(){
-  if(!vipPronto()||window.introAtiva||document.querySelector('#loading,#cerimonia,#registro'))return
+  if(cenaParada||!vipPronto()||window.introAtiva||document.querySelector('#loading,#cerimonia,#registro'))return
   const chave='coroasVip_'+s.start+contaMarca,antes=Number(localStorage[chave]??-1),n=vipView(s).nivel
   if(n===antes)return
   localStorage[chave]=n

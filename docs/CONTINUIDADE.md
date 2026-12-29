@@ -1,5 +1,14 @@
 # Continuidade: como assumir o projeto
 
+## 0.78.1 · Central fluida · Android 85
+
+Leia [as medidas e os testes](TESTES_0.78.1.md).
+
+- **Cena parada** (`art.js`): `cenaPausa(true)` quando uma tela opaca cobre o jogo. Todo laço contínuo de desenho começa com `if(cenaEspera(f))return`; laço novo sem isso volta a gastar por baixo da central. Tarefa por tempo que só mostra algo na cidade consulta `cenaParada`.
+- **A central não usa o `aside`.** Painel com `fn.central=true` desenha em `#central` por `ceVeste` + `ceBlocos([nome, html, fixo])`; `render()` só o chama de novo. Bloco `fixo` é formulário: não é refeito por dado novo.
+- Arte repetida em lista entra por classe (`ceIcone`), nunca por imagem em cada linha.
+- Medida: `node servidor/testes/central-desempenho.cjs 6 <html> [outro.html]`, com a máquina livre.
+
 ## 0.78.0 · Central administrativa · Android 84
 
 Leia [a entrega](TESTES_0.78.0.md) e a seção de administração em [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md).

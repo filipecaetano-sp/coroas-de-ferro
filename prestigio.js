@@ -110,6 +110,7 @@ function brilhoVeste(){
 }
 let brilhoAntes=0
 function brilhoQuadro(t){
+  if(cenaEspera(brilhoQuadro))return
   requestAnimationFrame(brilhoQuadro)
   if(document.hidden||t-brilhoAntes<42||window.introAtiva)return
   brilhoAntes=t

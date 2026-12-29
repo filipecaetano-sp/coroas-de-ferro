@@ -196,7 +196,7 @@ function guiaDesenhar(){
     '<div class="gd-pe"><span class="gd-progresso" role="progressbar" aria-label="'+(q.cronica?'Progresso do capítulo':'Progresso do tutorial')+'" aria-valuemin="0" aria-valuemax="'+q.total+'" aria-valuenow="'+q.indice+'"><i style="transform:scaleX('+(q.indice/q.total).toFixed(3)+')"></i></span><small>'+(q.indice+1)+' de '+q.total+'</small><button type="button" class="gd-pular" data-g="pular">'+(q.cronica?'Dispensar orientação':'Pular tutorial')+'</button></div>'
 }
 function guiaQuadro(agora){
-  if(!guia)return
+  if(!guia||cenaEspera(guiaQuadro))return
   guia.raf=requestAnimationFrame(guiaQuadro)
   if(++guia.quadro&1)return
   const q=guia.sit;if(!q||!s)return
@@ -335,7 +335,7 @@ function aldricPainel(){
     (lidas.length?pdDobra('al-lidas','Já lidas · '+lidas.length,'<div class="al-lista al-recentes">'+lidas.map(h=>{const acao=aldricAcaoDe(h);return '<article class="al-item"><small>'+(h.k?esc(aldricAssunto(h.k)[0])+' · ':'')+(s.t-h.t<60000?'agora há pouco':'há '+secs(s.t-h.t))+'</small><p>'+esc(h.x)+'</p>'+(acao?aldricBotao(h.a,acao):'')+'</article>'}).join('')+'</div>',!n):'')+
     pdDobra('al-ajuste','Ajustes e ajuda','<div class="settings-group">'+conselhosAjuste()+btn('Central de ajuda','ajudaUI()')+btn('Livro do reinado e história','livroUI()')+'</div>')]
 }
-setInterval(()=>{if(s&&!guia&&s.story&&!window.introAtiva&&!semIntro&&!document.querySelector('#loading'))aldricTick(storyView(s))},900)
+setInterval(()=>{if(s&&!cenaParada&&!guia&&s.story&&!window.introAtiva&&!semIntro&&!document.querySelector('#loading'))aldricTick(storyView(s))},900)
 
 // ---------- capítulos ----------
 // Conclusão de capítulo: lembrança e prêmio já entregue pelo comando.

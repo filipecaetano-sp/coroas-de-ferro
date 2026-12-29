@@ -1,5 +1,14 @@
 # Progresso do plano mestre
 
+## 0.78.1 · Central Administrativa fluida e redesenhada · 29/12/2026 · versionCode 85
+
+- **Causa da lentidão:** a cidade continuava sendo desenhada inteira por baixo da central, com mais dois laços de animação, e cada resposta refazia a tela toda. Agora a cena para enquanto a central está aberta; conexão, partida e alertas seguem.
+- **Tela própria e opaca**, com barra de sete ícones, cartões, medidores, gráficos leves, fichas de situação e prioridade. No computador a barra vira trilho lateral.
+- **Só muda o bloco cujo dado mudou.** Lista cresce por páginas sem refazer o que já está lá; formulário e ponto da rolagem ficam. Resposta de até 20 s é reaproveitada.
+- **Moderação do chat** entrou na central. Moderadores continuam com a tela deles.
+- **Todos os menus:** a paisagem de fundo (cerca de 1 MB em texto) deixou de ser recolocada a cada redesenho.
+- Servidor, banco e regras iguais; aplicativos 82 a 84 continuam aceitos. [Medidas, testes e limites](TESTES_0.78.1.md)
+
 ## 0.78.0 · Central administrativa, feedback e monitoramento · 29/12/2026 · versionCode 84
 
 - **Feedback no reino online:** medalha na cidade e no mapa, oito categorias, nota e imagem opcionais, protocolo, histórico e resposta. O rascunho sobrevive a queda e a fechar o jogo; repetir o envio devolve o mesmo protocolo.

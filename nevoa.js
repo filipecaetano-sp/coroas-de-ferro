@@ -123,6 +123,7 @@ let expansao=null
 const expansaoLivre=()=>s&&s.story&&!world&&!panel&&!placement&&!ring&&!semIntro&&!window.introAtiva&&!document.hidden&&artReady&&sceneFrames>20&&!document.querySelector('#loading,.sobretela,#registro,#cerimonia')
 async function expansaoGrava(id){if(storyExpansao(s)===id&&!expansaoGrava.em){expansaoGrava.em=true;try{await cmd('story',{op:'expansao',n:id})}finally{expansaoGrava.em=false}}}
 function expansaoTick(){
+  if(cenaParada)return
   if(expansao||nevoaTeste.nivel||!expansaoLivre())return
   const id=storyExpansao(s);if(!id)return
   // Já assistida nesta abertura do jogo e ainda sem recibo (queda de conexão): só repete a gravação.

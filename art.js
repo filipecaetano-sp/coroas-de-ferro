@@ -63,7 +63,23 @@ function setGraphicMode(mode){
   if(!['auto','ultra','high','medium','eco'].includes(mode))return
   graphicMode=mode;adaptiveDpr=2;vidaCorte=vidaAtraso=0;vidaEspera=120000;localStorage.graphics=mode;resize();render()
 }
+// Cena parada: uma tela opaca cobre o jogo inteiro (Central Administrativa). Os laços de desenho soltam o quadro em vez de girar à
+// toa, e as camadas saem da composição por CSS (body.na-central). A partida, a conexão e os avisos continuam.
+let cenaParada=false,cenaRedim=false
+const cenaFila=new Set()
+const cenaEspera=f=>cenaParada&&!!cenaFila.add(f)
+function cenaPausa(sim){
+  if(cenaParada===sim)return
+  cenaParada=sim;document.body.classList.toggle('na-central',sim)
+  if(sim)return
+  if(cenaRedim){cenaRedim=false;resize()}
+  lastHud='';if(s)hud()
+  for(const f of cenaFila)requestAnimationFrame(f)
+  cenaFila.clear()
+}
 function resize() {
+  // Com a cena coberta (o teclado abriu, por exemplo), refazer as telas da cidade espera ela voltar.
+  if(cenaParada){cenaRedim=true;return}
   W = innerWidth
   H = innerHeight
   dpr=graphicRatio(W,H)

@@ -18,7 +18,8 @@ const hudReinoChave=()=>gateway.online?reino.bits+'.'+gateway.pessoas()+'.'+(rei
 function reinoRecebe(d){
   if(d.central)Object.assign(reino,{bits:d.central.ajustes,avisos:d.central.avisos||[]})
   if(d.meu||d.central&&!reino.meu)reinoBuscar(d.meu?0:1500+Math.random()*2000)
-  if(s){hud();avisoFaixa()}
+  if(s&&!cenaParada){hud();avisoFaixa()}
+  if('online' in d)centralPessoas()
 }
 // O que é só desta conta: respostas por ler, convite, pesquisa e advertências. Uma consulta por entrada e uma a cada novidade.
 function reinoBuscar(espera=0){
@@ -203,6 +204,6 @@ function relatosHtml(){
 
 if(gateway.online){
   gateway.aoCentral=reinoRecebe
-  setInterval(()=>{if(s){conviteTick();avisoFaixa()}},3000)
+  setInterval(()=>{if(s&&!cenaParada){conviteTick();avisoFaixa()}},3000)
   gateway.assinarEventos(()=>{diagnosticoAbertura();if(!reino.meu&&!reino.pedindo&&!reino.buscou){reino.buscou=true;reinoBuscar(2500)}})
 }

@@ -71,6 +71,9 @@ function show(fn, keep = true) {
   if (!wasOpen) menuReturnFocus=document.activeElement
   if (panel && keep) stack.push(panel)
   panel=fn
+  // Tela própria (Central Administrativa): sem a folha dos menus, e com a cena do jogo parada por baixo.
+  if(fn.central){aside.innerHTML='';aside.oninput=null;abrePainel();cenaPausa(true);modalState(true);fn();central.focus({preventScroll:true});return}
+  if(cenaParada){centralFecha();cenaPausa(false)}
   if(!wasOpen)tocar('abrir')
   aside.oninput=null
   abrePainel()
@@ -91,11 +94,13 @@ function faixasRoladas(antes){
 }
 function render() {
   if (!panel) return
+  if (panel.central) return void panel()
   let [title, html] = panel()
   const [tone,emblem]=menuTheme(title,html)
   aside.dataset.tone=tone
   const land=textures.get('Vale')
-  if(land)aside.style.setProperty('--landscape','url("'+land.src+'")')
+  // A paisagem tem cerca de 1 MB em texto: recolocá-la a cada redesenho fazia o navegador reler e recalcular o painel inteiro.
+  if(land&&aside.paisagem!==land.src){aside.paisagem=land.src;aside.style.setProperty('--landscape','url("'+land.src+'")')}
   const faixas=faixasRoladas()
   aside.innerHTML =
     '<h2>' +
@@ -124,6 +129,7 @@ function prev() {
 }
 function closeAll() {
   if(panel)tocar('fechar')
+  if(cenaParada){shade.hidden=true;centralFecha();cenaPausa(false)}
   fechaPainel()
   modalState(false)
   panel=null
@@ -136,9 +142,9 @@ function closeAll() {
 syncMenuMotion()
 document.addEventListener('keydown',e=>{
   if(e.key!=='Tab'||!panel)return
-  const nodes=[...aside.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]')].filter(el=>el.getClientRects().length)
-  if(!nodes.length){e.preventDefault();aside.focus();return}
-  if(!aside.contains(document.activeElement)||document.activeElement===aside||(e.shiftKey?document.activeElement===nodes[0]:document.activeElement===nodes.at(-1))){
+  const raiz=cenaParada?central:aside,nodes=[...raiz.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')].filter(el=>el.getClientRects().length)
+  if(!nodes.length){e.preventDefault();raiz.focus();return}
+  if(!raiz.contains(document.activeElement)||document.activeElement===raiz||(e.shiftKey?document.activeElement===nodes[0]:document.activeElement===nodes.at(-1))){
     e.preventDefault();nodes[e.shiftKey?nodes.length-1:0].focus()
   }
 })
@@ -1049,6 +1055,8 @@ gateway.assinarEventos((next) => {
   const previous=s
   s = next
   marchaRegistra(previous,next)
+  // Cena coberta: o estado e os alertas já entraram; o que só desenha espera a volta (cenaPausa refaz o painel do topo).
+  if(cenaParada)return
   hud()
   if(typeof drawRing==='function')drawRing()
   pulseResourceChanges(previous,next)

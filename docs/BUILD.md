@@ -1,5 +1,11 @@
 # Build, assinatura e versão
 
+## 0.78.1 · Android 85
+
+- HTML autônomo em `out/Coroas-de-Ferro.html`, 63.262.094 bytes, SHA-256 `9f24e449b922e882339120a5ce8d81fab43959498ba073c9e2e88a4661e0c057`.
+- Motor igual ao da 0.78.0 (`48b93336…`), regras `2027-01-05.2`. Casca nativa igual; `wrapper.zip` recompilado só pela versão.
+- `VERSAO_DO_REINO` continua 82. APK oficial pelo GitHub Actions.
+
 ## 0.78.0 · Android 84
 
 - HTML autônomo em `out/Coroas-de-Ferro.html`, 63.227.118 bytes, SHA-256 `8e189e0d9e7138ba6e79b833ab6da446bc059a279e16c11405a2892ce9f90657`.

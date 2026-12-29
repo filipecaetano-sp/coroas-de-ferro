@@ -523,6 +523,7 @@ function mundoMemoria(t){
   else{animaLimpa(t,true);realmCache=null;mapStatic.width=mapStatic.height=0;worldMipTrim(0);realmContentState=null}
 }
 function draw(t){
+  if(cenaEspera(draw))return
   proximoQuadro(t)
   if(!s||!artReady||document.hidden)return
   mundoMemoria(t);time=t;luzDoMundo()
