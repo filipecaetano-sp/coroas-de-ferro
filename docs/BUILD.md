@@ -4,7 +4,7 @@
 
 - HTML autônomo em `out/Coroas-de-Ferro.html`, 63.262.094 bytes, SHA-256 `9f24e449b922e882339120a5ce8d81fab43959498ba073c9e2e88a4661e0c057`.
 - Motor igual ao da 0.78.0 (`48b93336…`), regras `2027-01-05.2`. Casca nativa igual; `wrapper.zip` recompilado só pela versão.
-- `VERSAO_DO_REINO` continua 82. APK oficial pelo GitHub Actions.
+- `VERSAO_DO_REINO` continua 82. **APK oficial gerado no GitHub Actions** em 29/12/2026, commit `d227101`, execução 52433553095, certificado `048df817…430b` conferido pelo fluxo.
 
 ## 0.78.0 · Android 84
 
