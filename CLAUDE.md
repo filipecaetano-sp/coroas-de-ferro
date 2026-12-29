@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`out/Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.80.0**, versionCode **87**.
+Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.80.1**, versionCode **88**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.

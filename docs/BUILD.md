@@ -1,5 +1,9 @@
 # Build, assinatura e versão
 
+## 0.80.1 · Desempenho do chat · Android 88
+
+Manifesto, casca recompilada e cliente online na versão 88. Motor e formato de save inalterados. HTML local com arte em cache de 63.097.231 bytes, SHA-256 `4e261dc44c6e6814751336f789785e5e4ad0d0e7126c4397d31ae71f5dc56d7d`. O fluxo oficial recompõe a arte antes de assinar.
+
 ## 0.80.0 · Android 87
 
 - HTML autônomo recomposto com `node build-win.cjs --filtrar-arte` e as montagens seguintes, 63.095.154 bytes, SHA-256 `22af07b7a8b1da7861f574b4a078e9fe9f980478e32f6c49ecc476cff7066e07`. O fluxo oficial refaz a arte com ImageMagick. A codificação das imagens pode variar conforme o ambiente.

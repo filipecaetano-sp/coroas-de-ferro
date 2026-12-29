@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## 0.80.1 · Desempenho do chat · Android 88
+
+O histórico reutiliza mensagens e exibe molduras estáticas. A cidade deixa de repintar durante a digitação em telas de toque. O teste de regressão cobre 50 mensagens, mudança de moldura, rascunho e retomada do desenho.
+
 ## 0.80.0 · Interface medieval contemporânea · 29/12/2026 · versionCode 87
 
 - Navegação com emblema e ajuda por tela, ações em lista, controles de toque, contraste e hierarquia comuns ao jogo, à entrada e à administração.

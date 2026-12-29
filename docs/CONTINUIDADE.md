@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## 0.80.1 · Desempenho do chat · Android 88
+
+A correção de desempenho do chat está incluída nesta versão. Ao digitar no celular, o jogo pausa o desenho da cena e mantém a rede e a partida em andamento. Confira a abertura e o fechamento do teclado após trocar a moldura no POCO X6 Pro físico. Veja [ensaio do chat](TESTES_0.80.0.md) e execute `python3 chat-desempenho.py`.
+
 ## 0.80.0 · Interface medieval contemporânea · Android 87
 
 Base `6d5779b`. Leia [as verificações e capturas](TESTES_0.80.0.md) e o [sistema visual](IDENTIDADE_VISUAL.md).
