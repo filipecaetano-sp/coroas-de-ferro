@@ -9,6 +9,8 @@ Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online 
 - Só declarar correção, teste, build ou push com evidência. Separar motor, navegador e aparelho real (POCO X6 Pro, nunca testado).
 - Nunca reconstruir do zero. Não acrescentar mecânica fora do pedido.
 - Não afrouxar asserção para o teste passar. Regra mudou de propósito: atualizar o teste e dizer.
+- Ambiente online já configurado (Supabase, Render, Google, segredos do Actions): não pedir esses passos de novo sem necessidade técnica comprovada.
+- APK oficial pelo GitHub Actions (`android-apk.yml`, manual; `docs/BUILD.md`), não pelo computador do dono.
 - Gerar APK, publicar versão ou enviar ao GitHub só quando for pedido. Nunca `force push`.
 - Sem emojis no jogo e nos documentos. Sem serviços pagos, contratação ou servidor exposto à internet.
 

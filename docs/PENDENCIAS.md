@@ -2,9 +2,8 @@
 
 ## 0.78.0 · Central administrativa
 
-- **Aplicar `supabase/migrations/20261229120000_central.sql`** no SQL Editor do Supabase. Até lá, feedback, avisos e parte da central ficam desligados; o reino segue normal.
-- **Conceder o papel de administrador** à conta do dono: [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md#moderação-e-administração).
-- **Assinar o APK 0.78.0 no Windows** e instalar por cima, sem limpar dados. As telas novas só existem no aplicativo 84.
+- Feito em 29/12/2026, informado pelo dono do projeto: migração `20261229120000_central.sql` executada, papel de administrador concedido e APK 0.78.0 instalado no Android. O APK saiu do GitHub Actions com o certificado oficial (execução 52424478093, conferida no registro). **Não pedir estes passos de novo.**
+- Falta relato de uso no aparelho: feedback, contador, avisos e as abas da central no reino publicado.
 - Exportar pela central usa o seletor de arquivos do Android: conferido em Android simulado, não em aparelho.
 - Aviso não é notificação do sistema: só aparece com o jogo aberto.
 - Um travamento que fecha o aplicativo só é percebido na abertura seguinte, e aplicativo morto pelo Android em segundo plano não conta.
@@ -24,7 +23,7 @@
 ## 0.76.0 · Reino online
 
 **Depende do dono do projeto** (passo a passo em [SERVIDOR_ONLINE.md](SERVIDOR_ONLINE.md))
-1. Feito em 28/12/2026: tabelas criadas pelo SQL Editor e conferidas de fora (lista de reinos só para leitura, esquema `jogo` inacessível). Não ativar **Deploy to production** na integração com o GitHub antes de registrar essa migração como já aplicada (`supabase migration repair --status applied 20261228120000`), senão ela seria aplicada de novo e falharia.
+1. Feito em 28/12/2026: tabelas criadas pelo SQL Editor e conferidas de fora (lista de reinos só para leitura, esquema `jogo` inacessível). Não ativar **Deploy to production** na integração com o GitHub antes de registrar essa migração como já aplicada (`supabase migration repair --status applied 20261228120000 20261229120000`), senão a primeira seria aplicada de novo e falharia.
 2. Feito: serviço no Render publicado e login do Google concluído num aparelho com a 0.76.1.
 3. Substituído pelo APK 0.78.0 (acima). Conferir a escolha do reino, a troca para a campanha e a saída da conta: são os pontos que a casca antiga travava.
 4. Colar os dois modelos de e-mail e, quando houver público, configurar um SMTP. Até lá só o Google serve a quem não é da equipe do projeto. A confirmação de e-mail continua ligada.
@@ -71,13 +70,11 @@ Os apontamentos abaixo são históricos. A avaliação atual prevalece.
 - Repetir a economia com múltiplas sementes, PVP humano, perdas e perfis reais. Validar fontes de consumo depois do castelo 40. Faltam a revisão de todos os requisitos fora dos edifícios, dos atalhos do tutorial e os testes prolongados de consumo de memória e gestos no aparelho.
 
 **Entrega da 0.72.0**
-- Assinatura oficial pendente. O laboratório GitHub não encontrou a configuração completa de APK_KEY_BASE64 e APK_KEY_PASSWORD. A chave local do Windows é a alternativa. Ver BUILD.md.
 - Confirmar no POCO X6 Pro a instalação sobre o jogo, o save real, o uso de memória e os gestos. Emulamos telas no navegador.
 - Continuar a revisão editorial dos menus secundários. Dicas genéricas ainda usam o rótulo do controle quando faltam metadados de efeito ou origem. As ilustrações existentes de poções, escudos e teleportes foram mantidas.
 - Medir o impacto da terceira vitória com Fartura sobre tropas com pouca carga. Ver TESTES_0.72.0.md.
 
 **Entrega da 0.71.0**
-- APK oficial: só pode ser assinado onde está a chave `048df817…430b` (o Windows do dono do projeto) ou no workflow com os segredos cadastrados. Conferir em Releases se a `v0.71.0` já saiu.
 - APKs de teste da 0.69.0 e da 0.70.0 têm outro certificado; o oficial não instala por cima deles (`BUILD.md`, "Assinatura").
 
 **Sem validação**

@@ -34,7 +34,7 @@ Central Administrativa, feedback, contador de pessoas, avisos e diagnóstico. Tu
 | APK 0.78.0 (84) | empacotado e conferido com chave descartável, já apagada | mesma identidade e número maior; não instalado |
 | 15 contas num servidor com 0,1 CPU e 512 MB | ensaio de carga | consulta 6 ms, ordem 70 ms na metade dos casos; 109 MB; nenhum erro |
 | **Aparelho real (POCO X6 Pro)** | | **não testado** |
-| **Reino publicado com a migração aplicada** | | **não testado: depende do passo manual** |
+| Reino publicado com a migração aplicada | | migração e APK aplicados pelo dono em 29/12/2026; uso ainda sem relato |
 
 ## Notas da rodada
 

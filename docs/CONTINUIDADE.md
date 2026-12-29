@@ -61,9 +61,9 @@ Atualização de 27/12/2026, 0.72.0 (versionCode 75). A referência anterior é 
 
 ## Estado
 - O desenvolvimento segue na main. Os relatos do POCO X6 Pro referem-se à versão anterior. A 0.75.0 foi exercitada em Chromium.
-- O HTML passou na comparação SHA-256. A assinatura no Actions parou por configuração ausente. Use o Windows com a chave oficial ou os segredos do workflow manual. Não substituir a chave.
+- O HTML passou na comparação SHA-256. O APK oficial sai do workflow manual do GitHub Actions, com os segredos já cadastrados; o Windows é a reserva. Não substituir a chave.
 - Pagamentos reais desligados. O fluxo só existe em ensaio, no servidor local.
-- Não há servidor publicado. O de produção está em `servidor/` e foi testado aqui com PostgreSQL e Supabase Auth reais, em rede local.
+- Servidor publicado no Render Free, com Supabase e Google configurados. O código está em `servidor/` e foi testado aqui com PostgreSQL e Supabase Auth reais, em rede local.
 - Situação do APK e das chaves: `BUILD.md`, seção "Assinatura".
 
 ## Primeiros passos

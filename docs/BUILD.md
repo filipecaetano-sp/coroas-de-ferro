@@ -5,10 +5,7 @@
 - HTML autônomo em `out/Coroas-de-Ferro.html`, 63.227.118 bytes, SHA-256 `8e189e0d9e7138ba6e79b833ab6da446bc059a279e16c11405a2892ce9f90657`.
 - Motor `48b933363e68684b403cd277f959d7cbc8e5b20c266584240a5d925507695c1c`, regras `2027-01-05.2`. **Casca nativa nova**: `Main.java` ganhou `salvar`, que exporta JSON ou CSV pelo seletor do Android.
 - `VERSAO_DO_REINO` continua 82: os aplicativos 82 e 83 entram no servidor novo.
-- Empacotado, alinhado e conferido pelo `apksigner` com chave descartável, já apagada. **APK oficial: só na máquina com a chave**, instalado por cima e sem limpar dados.
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File build-win.ps1 -BuildApk -SkipBuild
-```
+- **APK oficial gerado no GitHub Actions** em 29/12/2026, a partir do commit `de155e5`, com o certificado `048df817…430b` conferido pelo próprio fluxo.
 
 ## 0.77.1 · Android 83
 
@@ -128,9 +125,12 @@ O Android só atualiza o app se o certificado for o mesmo. Existem três identid
 - `build-win.ps1` e o workflow conferem o certificado e descartam APK assinado com outra chave.
 
 ## GitHub Actions
-`android-apk.yml` agora é só manual. Antes, cada push em `main` gerava um APK e, sem segredos, criava chave temporária. Para usá-lo,
-os segredos `APK_KEY_BASE64` e `APK_KEY_PASSWORD` precisam conter a chave atual. Executado em 25 e 27/12/2026: montou o jogo e parou na
-assinatura porque os segredos não existem no repositório. Ele guarda o APK como artefato por um dia; não publica no Releases.
+**Caminho preferido para o APK oficial.** `android-apk.yml` é só manual: monta o jogo da `main`, assina com `APK_KEY_BASE64` e `APK_KEY_PASSWORD`, já cadastrados, e recusa qualquer outro certificado. Um push não gera APK. O computador do dono só entra se o fluxo falhar.
+
+1. Versão pronta e enviada à `main`.
+2. No GitHub, **Actions**, **APK Android**, **Run workflow**, `main`; ou `gh api -X POST repos/filipecaetano-sp/coroas-de-ferro/actions/workflows/android-apk.yml/dispatches -f ref=main`.
+3. Leva cerca de três minutos. O registro precisa mostrar o certificado `048df817…430b`.
+4. Baixar **Coroas-de-Ferro-APK** no fim da página da execução **em até um dia**, extrair e instalar por cima, sem limpar dados. O fluxo não publica no Releases.
 
 ## Nova versão
 1. `cache.js` (`GAME_BUILD`), `android/AndroidManifest.xml` (`versionCode` + 1 e `versionName`), `package.json` e `expansion-art-test.cjs`.
