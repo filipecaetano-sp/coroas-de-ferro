@@ -6,8 +6,8 @@ function fechaPainel(){
   if(shade.hidden)return
   if(typeof motionOn!=='function'||!motionOn()||!panel){shade.hidden=true;return}
   shade.classList.add('saindo')
-  const a=painelSaida=shade.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-in'})
-  aside.animate([{transform:'none'},{transform:'translateY(12px)'}],{duration:170,easing:'ease-in'})
+  const a=painelSaida=shade.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-in'})
+  aside.animate([{transform:'none'},{transform:'translateY(12px)'}],{duration:140,easing:'ease-in'})
   const fim=()=>{if(painelSaida!==a)return;painelSaida=null;shade.classList.remove('saindo');shade.hidden=true}
   a.onfinish=fim;setTimeout(fim,320)
 }

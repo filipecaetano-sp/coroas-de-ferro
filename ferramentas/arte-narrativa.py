@@ -2,7 +2,7 @@
 """Compõe os wallpapers de carregamento e as ilustrações do prólogo a partir da arte própria do projeto.
 
 Uso: python ferramentas/arte-narrativa.py [--so loading_1,prologo_2]
-Saída: assets/narrativa/<id>.webp, assets/narrativa/splash.webp e narrativa-arte.js (entra no build).
+Saída: assets/narrativa/<id>.webp e narrativa-arte.js (entra no build).
 Só exige Playwright com Chromium. Sorteios com semente fixa: a mesma entrada dá a mesma pintura.
 """
 import base64, pathlib, sys
@@ -245,7 +245,6 @@ const CENAS={
   brilho(g,60,540,460,'255,206,130',.75);raios(g,40,520,'255,218,150',.11,14,[-.3,.9]);aves(g,530,300,7,21,'rgba(26,22,34,.8)');fagulhas(g,30,760,1010,'255,180,90',23);vinheta(g,.66)},
 }
 async function pintar(id,q){const c=tela(W,H),g=c.getContext('2d');g.imageSmoothingQuality='high';CENAS[id](g);return c.toDataURL('image/webp',q)}
-async function miniatura(src,w,h,q){const i=new Image();i.src=src;await i.decode();const c=tela(w,h),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,w,h);return c.toDataURL('image/webp',q)}
 """
 
 
@@ -263,8 +262,6 @@ def main():
             dados = p.evaluate('([i,q])=>pintar(i,q)', [i, 0.66])
             (SAIDA / (i + '.webp')).write_bytes(base64.b64decode(dados.split(',')[1]))
             print('[arte] %s.webp %d KB' % (i, (SAIDA / (i + '.webp')).stat().st_size // 1024))
-        splash = p.evaluate('s=>miniatura(s,270,480,.55)', url('assets/narrativa/loading_1.webp', 'webp'))
-        (SAIDA / 'splash.webp').write_bytes(base64.b64decode(splash.split(',')[1]))
         b.close()
         if erros:
             sys.exit('\n'.join(erros))

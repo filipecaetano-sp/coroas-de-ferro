@@ -1,4 +1,8 @@
-# Problemas conhecidos e pendências (0.80.0)
+# Problemas conhecidos e pendências (0.81.0)
+
+## 0.81.0 · Interface medieval cinematográfica · Android 89
+
+Conferir em POCO X6 Pro físico o recorte superior, o teclado do Android, o gesto de voltar, a leitura dos quatro recursos, a troca de moldura antes de escrever no chat e o consumo após uso prolongado. O teste de salto de um ano no motor ainda excede o limite de quatro segundos nesta máquina.
 
 ## 0.80.0 · Interface
 

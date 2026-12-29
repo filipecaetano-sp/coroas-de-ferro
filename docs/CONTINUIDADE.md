@@ -1,5 +1,13 @@
 # Continuidade: como assumir o projeto
 
+## 0.81.0 · Interface medieval cinematográfica · Android 89
+
+A base foi a 0.80.1 (`2221e1b`). Veja [identidade visual](IDENTIDADE_VISUAL.md) e [testes](TESTES_0.81.0.md).
+
+- Registre o grupo da tela em `menu-ui.js`. Na ficha de construção, use o tipo do edifício para selecionar a vista. A função do painel guarda a aba escolhida para voltar do menu seguinte.
+- Na mochila, a pesquisa filtra os itens da categoria atual. O histórico do chat conserva as molduras estáticas. Não reinicie a pintura da cidade enquanto o teclado estiver em uso.
+- Não há migração, alteração de comandos, autorização, preços ou regras. Continuam pendentes as medições no Android físico.
+
 ## 0.80.1 · Desempenho do chat · Android 88
 
 A correção de desempenho do chat está incluída nesta versão. Ao digitar no celular, o jogo pausa o desenho da cena e mantém a rede e a partida em andamento. Confira a abertura e o fechamento do teclado após trocar a moldura no POCO X6 Pro físico. Veja [ensaio do chat](TESTES_0.80.0.md) e execute `python3 chat-desempenho.py`.

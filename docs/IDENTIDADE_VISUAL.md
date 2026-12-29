@@ -1,5 +1,15 @@
 # Identidade visual
 
+## 0.81.0 · Interface medieval cinematográfica · Android 89
+
+A direção segue a opção 09 com botões simétricos. Use vinho imperial (#650D20), rubi (#941C32) e um filete ouro (#E8B95F) nas ações principais. Reserve ouro claro (#FFE1A3) para destaques, marfim (#F8EBD2) para leitura e esmeralda (#69BC91) para ganhos. Os fundos variam de carvão (#171619) a obsidiana (#0D0C10).
+
+Cinzel identifica a marca. Source Serif 4 dá forma aos títulos e ações de destaque. Inter mantém números e texto corrido alinhados. As fontes têm licença OFL em `assets/fontes/`.
+
+- A tela do castelo usa a vista panorâmica. A imagem encolhe na gestão de filas e fica compacta em ajustes e inventário. Com o teclado em foco, o chat libera espaço para as mensagens.
+- Use `abasReais`, `glifoReal`, `navegacaoReal` e `faixaRecursos` nos painéis correspondentes. Separe o conteúdo com espaço. Ao iniciar obra, mostre tempo e avanço reais da fila.
+- Coloque os WebP de cenário em `cenarios/` e ícones transparentes em `cenarios/icones/`. Use nomes em letras minúsculas sem acentos. A compilação associa cada arquivo ao seletor correspondente. Abertura de menu em 180 ms e saída em 140 ms respeitam a preferência de movimento reduzido.
+
 ## 0.80.0 · Sistema da interface
 
 O cenário e os emblemas trazem a identidade medieval. A interface usa a paisagem nas aberturas, ícones do próprio reino nas ações e superfícies de verde quase preto. Reserve o dourado para a ação principal, progresso especial e seleção.

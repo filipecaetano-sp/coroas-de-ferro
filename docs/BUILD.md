@@ -1,5 +1,11 @@
 # Build, assinatura e versão
 
+## 0.81.0 · Interface medieval cinematográfica · Android 89
+
+A casca foi recompilada para o código 89. Os dois montadores usam `cenarios.cjs` para incorporar a Source Serif 4, os ícones e os fundos WebP antes de `interface.css`. A capa vertical em `assets/narrativa/splash.webp` é independente do gerador das cenas do prólogo. Não é preciso acessar a rede para carregar a interface.
+
+Motor SHA-256 `c1abe9f65555fee1e0e0cc2f0a2a85cc7083bb3b0c978a865b59a1e87bf9a116`. O fluxo oficial recompõe as texturas antes de empacotar e assinar.
+
 ## 0.80.1 · Desempenho do chat · Android 88
 
 Manifesto, casca recompilada e cliente online na versão 88. Motor e formato de save inalterados. HTML local com arte em cache de 63.097.231 bytes, SHA-256 `4e261dc44c6e6814751336f789785e5e4ad0d0e7126c4397d31ae71f5dc56d7d`. O fluxo oficial recompõe a arte antes de assinar.

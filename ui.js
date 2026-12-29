@@ -15,7 +15,7 @@ let stack = [],
   down
 const icon = i => portrait(hudIcons[i]||'crest_neutral','ui-icon'),
   btn = (name, op, css = '') => '<button class="' + css + '" onclick="' + op + '">' + name + '</button>',
-  go = (name, op) => btn(name, op, 'go'),
+  go = (name, op) => btn(name, op, /^(Receber|Resgatar|Registrar presença)/.test(name)?'go premio-real':'go'),
   row = (...a) => '<div class="row">' + a.join('') + '</div>',
   secs = (ms) => duration(ms),
   fmt = (a, labels = goods) =>
@@ -107,9 +107,7 @@ function render() {
   if (!panel) return
   if (panel.central) return void panel()
   const [title, html, contexto] = panel()
-  const land=textures.get('Vale')
-  // A paisagem tem cerca de 1 MB em texto: recolocá-la a cada redesenho fazia o navegador reler e recalcular o painel inteiro.
-  if(land&&aside.paisagem!==land.src){aside.paisagem=land.src;aside.style.setProperty('--landscape','url("'+land.src+'")')}
+  ambienteMenu(panel.tela,contexto)
   const ficha=aside.querySelector(':scope > .pd')
   const deslocamento=ficha?.painel===panel?ficha.scrollTop:0
   const faixas=faixasRoladas()
@@ -120,6 +118,10 @@ function render() {
   if(novaFicha){novaFicha.painel=panel;novaFicha.scrollTop=deslocamento}
   faixasRoladas(faixas)
   decorateVisualMenus()
+  if(panel.tela==='bag'&&panel.busca){
+    const campo=aside.querySelector('.inv-pesquisa')
+    if(campo){campo.value=panel.busca;filtraBolsa(campo.value)}
+  }
   orientaPainel()
   if($('#estimate')&&window.refreshMarch)window.refreshMarch()
   for(const b of aside.querySelectorAll('.catalog-filters button,.invTabs .invTab'))b.setAttribute('aria-pressed',String(b.classList.contains('active')))
@@ -559,7 +561,7 @@ function hud(){
       (!world?(obras.length?obras.slice(0,2).map(j=>relogio(j,'medal_build')).join(''):'')+(freeBuildQueue(s)?iconControl('Construir','medal_build','construction()','<span class="medal-clock idle">Livre</span>','buildMenu'):''):'')+
       (fold?'':outras.slice(0,2).map(j=>relogio(j,j.kind==='tech'?'medal_book':j.kind==='heal'?'item_medkit':j.kind==='forge'?'item_build900':j.kind==='trap'?'medal_alliance':'item_train900')).join(''))+
       (s.jobs.length>0?iconControl('Filas de atividades','medal_queue','queueCenter()',navCount(s.jobs.length),'queue-medal'):'')+
-      (marchas.length?iconControl('Marchas ativas','item_march25','marchasUI()',navCount(marchas.length),'marchas-medal'):'')+iconControl('Exército','medal_army','army()','','army-medal')+hudFeedback())
+      (marchas.length?iconControl('Marchas ativas','item_march25','marchasUI()',navCount(marchas.length),'marchas-medal'):'')+ '<button class="retrair-hud" aria-label="'+(fold?'Mostrar':'Recolher')+' atalhos" aria-expanded="'+!fold+'" onclick="fold=!fold;hud()">'+(fold?'›':'‹')+'</button>'+hudFeedback())
   let right=hudPessoas()+(world?
       '<button id="mini" onclick="provinciasUI()" aria-label="Províncias e coordenadas" title="Províncias e coordenadas" data-hint="Províncias e coordenadas"><i id="mini-current" style="left:'+reinoMiniNo(cur)[0]+'%;top:'+reinoMiniNo(cur)[1]*.654+'%"></i><b>'+cur.join(' · ')+'</b></button>'+
       iconControl('Buscar no reino','busca_lupa','buscaUI()','','busca-medal')+iconControl('Voltar ao meu castelo','medal_city','buscaCasa()')+(cacaLiberada()?iconControl('Pavilhão de caça','medal_caca','pavilhaoUI()',navCount(cacaProntas(s),true),'caca-medal'):'')+iconControl('Fortes e territórios','medal_target','landUI()')+iconControl('Capital Imperial','medal_crown','focusCapital()')+
@@ -571,6 +573,7 @@ function hud(){
       (s.carteira?iconControl('Loja Real','moeda_real','lojaUI()',navCount(lojaAvisos(s),true),'loja-medal'):'')+
       (s.layout?'<div class="town-tools">'+iconControl('Centralizar salão do trono','medal_target','recenterTown()','','maptool')+'</div><div class="maptools town-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>':''))
   $('#region').classList.toggle('realm-tools',!!world)
+  document.body.classList.toggle('hud-curto',fold)
   setHud($('#region'),right)
   if(world)miniAtualiza()
   const task=s.jobs.find(j=>j.kind==='build'&&j.i===focusId)
@@ -579,10 +582,10 @@ function hud(){
   const goalArt=Number.isInteger(focusId)&&focusId>=0?site(focusId,s.levels[focusId]||1):'medal_book'
   const prontas=jornadaProntas(s)+(s.lordClaimed<Math.min(LORD_MAX/5,Math.floor(lordLevel(s)/5))?1:0)
   setHud($('footer'),
-    '<button id="mission" class="'+(prontas?'ready':'')+'" aria-label="'+esc(objective)+'" title="'+esc(objective)+'" data-hint="'+esc(objective)+'" onclick="mission()"><span class="mission-seal">'+portrait(goalArt,'objective-art')+'</span><span class="mission-text">'+(prontas?'Recompensa disponível':esc(objective))+'</span></button>'+
-    '<button id="switch" class="icon-control navMedal" aria-label="'+(world?'Cidade':'Reino')+'" title="'+(world?'Cidade':'Reino')+'" data-hint="'+(world?'Cidade':'Reino')+'" onclick="switchMap(1-world)">'+portrait(world?'medal_city':'medal_map','medal-art')+'<span class="nav-label">'+(world?'Cidade':'Reino')+'</span></button>'+
-    [['Missões','medal_book','missionList()',navCount(prontas,true)],['Itens','medal_bag','bag()',navCount(inventoryCount(),true)],['Correio','medal_mail','mail()',navCount(unreadMail())],['Aliança','medal_alliance','alliance()','']]
-      .map(([n,art,op,extra])=>'<button class="icon-control navMedal'+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?' com-presente':'')+'" aria-label="'+n+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?' · presente a coletar':'')+'" title="'+n+'" data-hint="'+n+'" onclick="'+op+'">'+portrait(art,'medal-art')+extra+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?'<i class="co-marca"></i>':'')+'<span class="nav-label">'+n+'</span></button>').join(''))
+    '<button id="mission" class="'+(prontas?'ready':'')+'" aria-label="'+esc(objective)+'" title="'+esc(objective)+'" data-hint="'+esc(objective)+'" onclick="mission()"><span class="mission-seal">'+portrait(goalArt,'objective-art')+'</span><span class="mission-text">'+(prontas?'Receber prêmio':esc(objective))+'</span></button>'+
+    '<div class="extras-reais">'+
+[['Missões','medal_book','missionList()',navCount(prontas,true)],['Itens','medal_bag','bag()',navCount(inventoryCount(),true)],['Correio','medal_mail','mail()',navCount(unreadMail())]]
+      .map(([n,art,op,extra])=>'<button class="icon-control navMedal'+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?' com-presente':'')+'" aria-label="'+n+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?' · presente a coletar':'')+'" title="'+n+'" data-hint="'+n+'" onclick="'+op+'">'+portrait(art,'medal-art')+extra+(n==='Correio'&&typeof correioPendente==='function'&&correioPendente()?'<i class="co-marca"></i>':'')+'<span class="nav-label">'+n+'</span></button>').join('')+'</div>'+navegacaoReal(true))
   updateJobMeters()
 }
 async function confirmOrder(type,id){
@@ -656,26 +659,35 @@ function economyUI(){
   },true,'economyUI')
 }
 function estoqueLinha(v,k){
-  const num=n=>n.toLocaleString('pt-BR'),limite=limiteLocal(s,k),cap=Math.max(1,produceCap(s,k))
+  const num=n=>n.toLocaleString('pt-BR'),limite=limiteLocal(s,k)
   const protegido=Math.min(s.r[k],reserve(s)),cheio=!espacoLocal(s,k)
   return '<section class="estoque-linha">'+portrait(materials[k],'estoque-arte')+
     '<div><span>'+esc(v)+'</span><b>'+num(s.r[k])+'</b></div>'+collectButton(k)+
-    '<progress data-producao="'+k+'" aria-label="Produção de '+esc(v)+'" max="'+cap+'" value="'+Math.min(cap,Math.floor(s.stock[k]/3600000))+'"></progress>'+
+    '<progress aria-label="Estoque de '+esc(v)+'" max="'+Math.max(1,limite)+'" value="'+Math.min(s.r[k],limite)+'"></progress>'+
     '<small>+'+rate(s,k)+'/h · <span data-stock="'+k+'">'+Math.floor(s.stock[k]/3600000)+'</span> produzidos</small>'+
     '<details data-persistir="estoque-'+k+'"><summary class="giro'+(cheio?' cheio':'')+'">Limite local · '+num(limite)+(cheio?' · cheio':'')+'</summary>'+
     '<small>Protegido '+num(protegido)+' · Exposto a saques '+num(s.r[k]-protegido)+'</small></details></section>'
 }
+function producaoLinha(v,k){
+  const cap=Math.max(1,produceCap(s,k))
+  return '<div>'+portrait(materials[k],'')+'<span>'+esc(v)+
+    '<small><span data-stock="'+k+'">'+Math.floor(s.stock[k]/3600000)+'</span> / '+cap.toLocaleString('pt-BR')+' produzidos</small>'+
+    '<progress data-producao="'+k+'" aria-label="Produção de '+esc(v)+'" max="'+cap+'" value="'+Math.min(cap,Math.floor(s.stock[k]/3600000))+'"></progress>'+
+    '</span><b>+'+rate(s,k)+'/h</b></div>'
+}
 function resources() {
   show(() => [
     'Armazém',
-    menuBanner(site(4,s.levels[4]||1),'Estoque do reino','Protegido de saques · '+reserve(s).toLocaleString('pt-BR')+' por recurso')+
-    goods.map(estoqueLinha).join('')+
+    abasReais(['Estoque','Produção'],panel.aba||0,'mudaAbaReal')+
+    '<div class="protecao-real">'+glifoReal('escudo')+'Proteção por recurso <b>'+reserve(s).toLocaleString('pt-BR')+'</b></div>'+
+    (panel.aba?'<div class="saldo-real">'+goods.map(producaoLinha).join('')+'</div>':goods.map(estoqueLinha).join(''))+
+    '<div class="estoque-rodape"><button id="collectAll" class="go" onclick="cmd(\'collect\')" '+(s.stock.some((v,i)=>collectable(s,i)>0)?'':'disabled')+'>'+glifoReal('bau')+'Recolher tudo</button></div>'+
     (sum(s.pending)?'<div class="presente-dia">'+portrait('item_supplies','')+'<span><b>Reserva de recursos</b><small>'+fmt(s.pending)+'</small></span>'+go('Resgatar',"cmd('pending')")+'</div>':'')+
     (s.levels[0]>=RULES.legado.castelo?legadoAtalho():'')+
     listAction('hud_wood','Planejamento econômico','Investimento, previsão e produção','economyUI()')+
     listAction('medal_alliance','Ajuda do reino',s.aid>s.t?'Disponível em '+secs(s.aid-s.t):sum(aidPlan(s))||aidTroops(s)?'Mantimentos prontos para pedir':'Estoque suficiente por enquanto','socorroUI()')+btn('Melhorar armazém','buildingUI(4)')+
     '<small>O limite local vale para lotes e pacotes. Cargas do mapa e recompensas chegam mesmo acima dele.</small>'+
-    '<div class="estoque-rodape"><button id="collectAll" class="go" onclick="cmd(\'collect\')" '+(s.stock.some((v,i)=>collectable(s,i)>0)?'':'disabled')+'>Recolher tudo</button></div>'
+    '<nav class="nav-real">'+navegacaoReal()+'</nav>'
   ],true,'resources')
 }
 function trapCard(){

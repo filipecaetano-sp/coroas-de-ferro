@@ -140,8 +140,8 @@ chatBarra.id='chatBarra';chatBarra.hidden=true
 chatBarra.innerHTML='<button type="button" class="cb-linha" data-a="abrir">'+portrait('medal_chat','cb-arte')+'<b class="cb-rotulo">Chat</b><span class="cb-texto"></span><span class="cb-conta" hidden></span></button><button type="button" class="cb-recolher" data-a="recolher"></button>'
 const chatGaveta=document.createElement('section')
 chatGaveta.id='chatGaveta';chatGaveta.hidden=true;chatGaveta.setAttribute('role','dialog');chatGaveta.setAttribute('aria-label','Chat do reino')
-chatGaveta.innerHTML='<div class="cg-topo"><div class="cg-abas" role="tablist"></div><button type="button" class="cg-fechar" data-a="fechar" aria-label="Fechar chat">×</button></div><div class="cg-sub"></div><p class="cg-aviso"></p><div class="cg-lista" role="log" aria-live="polite"></div>'+
-  '<div class="cg-pe"><div class="cg-anexo"></div><form class="cg-compor"><button type="button" class="cg-anexar" data-a="anexar" aria-label="Anexar coordenada, relatório ou convite">+</button><textarea rows="1" maxlength="'+RULES.social.chat.max+'" aria-label="Mensagem" placeholder="Escreva sua mensagem"></textarea><button type="submit" class="cg-enviar">Enviar</button></form><div class="cg-fechado"></div></div>'
+chatGaveta.innerHTML='<div class="cg-topo"><strong>Chat</strong><div class="cg-abas" role="tablist"></div><button type="button" class="cg-fechar" data-a="fechar" aria-label="Fechar chat">×</button></div><div class="cg-sub"></div><p class="cg-aviso"></p><div class="cg-lista" role="log" aria-live="polite"></div>'+
+  '<div class="cg-pe"><div class="cg-anexo"></div><form class="cg-compor"><button type="button" class="cg-anexar" data-a="anexar" aria-label="Anexar coordenada, relatório ou convite">+</button><textarea rows="1" maxlength="'+RULES.social.chat.max+'" aria-label="Mensagem" placeholder="Escreva sua mensagem"></textarea><button type="submit" class="cg-enviar" aria-label="Enviar">Enviar</button></form><div class="cg-fechado"></div></div>'
 document.body.append(chatBarra,chatGaveta)
 const cg=q=>chatGaveta.querySelector(q)
 const chatCanal=()=>chat.aba==='privado'?chat.par:chat.aba
@@ -234,6 +234,7 @@ function chatDesenharBarra(){
   chatBarra.hidden=!ver
   chatBarra.classList.toggle('recolhida',chat.recolhido)
   document.body.classList.toggle('com-chat',ver&&!chat.recolhido)
+  document.body.classList.toggle('chat-curto',ver&&chat.recolhido)
   if(!ver)return
   const canais=(chat.resumo?.canais||[]).filter(c=>c.ultima&&!c.silenciado).sort((a,b)=>b.ultima.t-a.ultima.t),u=canais[0]
   const total=CHAT_ABAS.reduce((n,[id])=>n+chatNaoLidas(id),0)

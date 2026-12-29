@@ -255,7 +255,9 @@ function realmQuadro(t,start,bakesAntes,switched){
     if(foco)buscaDestaque()
     if(castelos)castelosVivos(t,realmCache.castelos,{n:nivel.tropas,fx:nivel.efeitos})
     if(vivos)criaturasVivas(t,realmCache.criaturas,{n:nivel.bichos,fx:nivel.efeitos})
-    if(hasConvoys||prova)convoys()
+    // A pintura de castelos e criaturas pode consumir vários quadros.
+    // A coluna usa o instante de desenho, mantendo o relógio interpolado da rota.
+    if(hasConvoys||prova){time=performance.now();convoys()}
     luzDaCena();if(!low&&graphicMode!=='eco'&&localStorage.fxr!=='1')drawWeather()
     const gasto=performance.now()-inicio;realmVivoMs+=(gasto-realmVivoMs)*.1;animaRitmo(t,gasto);animaLimpa()
     realmVivoCam=[cx,cy,z];if(cv.style.transform)cv.style.transform=''

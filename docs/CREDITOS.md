@@ -54,3 +54,7 @@ Até a 0.69 chuva, aves e feira eram gravações do Freesound com licença apena
 
 ## Pendências
 - Os níveis foram equilibrados por medida (RMS e pico). Ninguém ouviu o resultado em aparelho.
+
+## Interface cinematográfica 0.81.0
+
+Cenários, ícones de navegação e pintura vertical de entrada gerados com a ferramenta de imagens da OpenAI para Coroas de Ferro. Source Serif 4 Latin 700 do pacote @fontsource/source-serif-4 6.0.2, Copyright 2014 The Source Serif 4 Project Authors. Licença SIL Open Font License 1.1 em `assets/fontes/OFL-source-serif-4.txt`.

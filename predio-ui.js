@@ -11,7 +11,7 @@ const pdBotao=(titulo,acao,arte='',css='')=>'<button type="button" class="peca p
 const pdLinha=(nome,valor)=>'<div class="pd-linha"><span>'+nome+'</span><b>'+valor+'</b></div>'
 const pdBarra=(nome,atual,max,cls='')=>'<div class="pd-barra '+cls+'"><div class="pd-linha"><span>'+nome+'</span><b>'+numero(atual)+' / '+numero(max)+'</b></div><progress max="'+Math.max(1,max)+'" value="'+Math.min(max,atual)+'"></progress></div>'
 // Custo numa linha: ícone, quantidade e, se não houver bastante, quanto falta. O tempo fecha a linha.
-const custoTempo=d=>'<span class="custo-tempo" aria-label="Tempo"><i aria-hidden="true">◷</i><b>'+secs(d.sec*1000).replace(/ (min|s) 0 \w+$/,' $1')+'</b></span>'
+const custoTempo=d=>'<span class="custo-tempo" aria-label="Tempo">'+glifoReal('tempo')+'<b>'+secs(d.sec*1000).replace(/ (min|s) 0 \w+$/,' $1')+'</b></span>'
 function cost(d,tempo=true){
   const l=d.cost.map((v,i)=>{
     if(!v)return ''
@@ -77,9 +77,7 @@ function pdRequisitos(i,d){
     (ok.length?'<div class="rq-chips">'+ok.map(([t,n])=>'<span class="ok">'+esc(names[t])+' '+n+'</span>').join('')+'</div>':'')
 }
 function pdCastelo(l){
-  const prox=nextCityUnlock(l)
-  return pdDobra('previa','Como fica no nível '+(l+1),l<MAX_LEVEL?casteloPrevia(l):'')+
-    pdDobra('recinto','Recinto e obras','<div class="pd-barra"><div class="pd-linha"><span>Lotes abertos</span><b>'+cityUnlockedLots(l)+' / '+CITY_LOTS.length+'</b></div><progress max="'+(UNLOCK_LEVELS.length-1)+'" value="'+cityDistrict(l)+'"></progress></div>'+
+  return pdDobra('recinto','Recinto e obras','<div class="pd-barra"><div class="pd-linha"><span>Lotes abertos</span><b>'+cityUnlockedLots(l)+' / '+CITY_LOTS.length+'</b></div><progress max="'+(UNLOCK_LEVELS.length-1)+'" value="'+cityDistrict(l)+'"></progress></div>'+
       REGIOES.map(r=>pdLinha(r.nome,regiaoAberta(r.id,l)?'Aberta':'Castelo '+r.castelo)).join('')+pdLinha('Pedreiros',buildLimit(s))+pdLinha('Fase',castleRank(l)))+
     '<div class="pd-dupla">'+pdBotao('Construções','construction()','medal_build')+pdBotao('Governante','progressionUI()','medal_crown')+pdBotao('Plano do castelo','planoCasteloUI()','medal_book')+pdBotao('Ver a cidade','vistaDaCidade()','medal_city')+'</div>'
 }
@@ -111,7 +109,7 @@ function pdObra(i){
   // Faltou recurso: o caminho para consegui-lo vem no lugar do botão que não funcionaria.
   const colher=falta&&s.stock.some(v=>v>=3600000),premio=falta&&s.pioneer&&s.reward<(quest(s)<0?chapters.length:quest(s))
   return barra(titulo+(colher||premio?'<div class="pd-dupla">'+(colher?pdBotao('Recolher produção',"cmd('collect')",'medal_collect'):'')+(premio?pdBotao('Receber missão',"cmd('reward')",'medal_book'):'')+'</div>':'')+
-    '<div class="pd-acao">'+(falta?'<button type="button" class="go" disabled>'+(l?'Melhorar':'Construir')+'</button>'+pdBotao('Obter recursos','resources()','hud_wood'):go(l?'Melhorar':'Construir','buildAction('+i+')'))+
+    '<div class="pd-acao">'+(falta?'<button type="button" class="go" disabled>'+(l?'Melhorar':'Construir')+'</button>'+pdBotao('Obter recursos','resources()','hud_wood'):go(glifoReal('martelo')+(l?'Melhorar':'Construir'),'buildAction('+i+')'))+
     (!l&&!falta&&s.layout&&i&&i!==12&&!storyGuiding()?pdBotao('Escolher local','startPlacement('+i+')'):'')+'</div>')
 }
 // Fila cheia: agendar e ver a obra lado a lado; sem agenda possível, um botão só.
@@ -124,15 +122,22 @@ function pdDepois(i){
 function contextoPredio(i){
   const ajuda=({2:'tropas',3:'hospital',8:'pesquisa',9:'tropas',10:'tropas',11:'tropas',14:'aliancas',15:'marchas'})[i]
     ||([1,4,5,6,7].includes(i)?'economia':'construcoes')
-  return {arte:site(i,s.levels[i]||1),ajuda}
+  return {arte:site(i,s.levels[i]||1),ajuda,cenario:vistaPredio[typeOf(i)]||'castelo'}
 }
 function buildingUI(i){
   if(castleLock(s,i))return lockedUI(i)
   show(()=>{
     const l=s.levels[i],d=plan(s,i),req=l<MAX_LEVEL?pdRequisitos(i,d):'',f=pdFuncao(i)
-    return [(i===0?'Salão do trono':names[i])+(l?' · Nível '+l:''),
-      '<div class="pd">'+pdTopo(i)+(f?'<section class="pd-funcao">'+f+'</section>':'')+(req?'<section class="pd-req">'+(i?'<div class="pd-titulo"><b>Falta para esta obra</b></div>':'')+req+'</section>':'')+
-      pdDepois(i)+(i?pdMais(i):pdCastelo(l))+(!l&&i&&i!==12?'<small class="pd-nota">'+lotSummary()+'</small>':'')+'</div>'+pdObra(i),contextoPredio(i)]
+    const obra=pdObra(i),aba=panel.aba??(i===0&&obra?1:0)
+    const previa=!i&&l&&l<MAX_LEVEL?pdDobra('previa','Como fica no nível '+(l+1),casteloPrevia(l)):''
+    const geral=aba&&obra?'':pdTopo(i)+(f?'<section class="pd-funcao">'+f+'</section>':'')+
+      (i?pdMais(i):pdCastelo(l))+(!l&&i&&i!==12?'<small class="pd-nota">'+lotSummary()+'</small>':'')
+    const melhoria=(req?'<section class="pd-req">'+(i?'<div class="pd-titulo"><b>Falta para esta obra</b></div>':'')+req+'</section>':'')+pdDepois(i)
+    const resumo=geral?'':'<div class="resumo-obra"><strong>'+(l?'Melhorar para o nível '+(l+1):'Construir '+esc(names[i]))+'</strong><small>'+esc(UNLOCKS[i]?.funcao||'')+'</small>'+buildingStats(i)+'</div>'
+    return [names[i]+(l?' · Nível '+l:''),
+      (obra?abasReais(['Visão geral','Melhorias'],aba,'mudaAbaReal'):'')+
+      '<div class="pd">'+(resumo||geral)+melhoria+previa+'</div>'+obra+
+      '<nav class="nav-real">'+navegacaoReal()+'</nav>',contextoPredio(i)]
   },true,'buildingUI')
 }
 // Hospital: cura em andamento, ou os lotes possíveis com custo e tempo. O lote que cabe no limite grátis do VIP aparece à parte.

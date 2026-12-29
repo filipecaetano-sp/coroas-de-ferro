@@ -9,10 +9,23 @@ function inventoryIcon(item,cls='itemArt'){return portrait('item_'+(item.art||it
 function bag(jobId=null) {
   inventoryCategory=jobId===null?'Todos':'Aceleradores'
   inventoryOwned=true
+  inventoryPanel.busca=''
   inventoryJob=jobId
   show(inventoryPanel,true,'bag')
 }
 function setInventoryTab(category) {inventoryCategory=category;inventoryJob=null;render();animateCards()}
+function filtraBolsa(valor){
+  inventoryPanel.busca=valor
+  const normalizar=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  const termo=normalizar(valor.trim())
+  let total=0
+  for(const item of aside.querySelectorAll('.itemCard')){
+    item.hidden=!normalizar(item.querySelector('.itemName').textContent).includes(termo)
+    if(!item.hidden)total++
+  }
+  const vazio=aside.querySelector('.inv-sem-resultado')
+  if(vazio)vazio.hidden=total>0
+}
 function inventoryPanel(){
   let all=itemCatalog.filter(d=>itemNoGrupo(d,inventoryCategory)&&(!inventoryOwned||itemCount(s,d.id)>0)
     &&(inventoryJob===null||itemJobs(s,d).some(j=>j.id===inventoryJob)&&['speed','march'].includes(d.kind)))
@@ -24,6 +37,7 @@ function inventoryPanel(){
     '<div class="invSummary"><div>'+portrait('item_supplies','invChest')+'<span><b>'+inventoryCount().toLocaleString('pt-BR')+'</b><small> itens no inventário</small></span></div><div>'+btn(inventoryOwned?'Mostrar catálogo':'Somente os meus itens',"inventoryOwned=!inventoryOwned;render();animateCards()",'invToggle')+'</div></div>'+
     '<div class="invTabs">'+tabs+'</div>'+
     (inventoryJob!==null?'<p class="invHint">Aceleradores compatíveis com a fila selecionada.</p>'+btn('Ver todos os itens',"inventoryJob=null;inventoryCategory='Todos';render()"):'')+
+    (all.length?'<input type="search" class="inv-pesquisa" aria-label="Buscar item" placeholder="Buscar item" oninput="filtraBolsa(this.value)"><p class="inv-sem-resultado" hidden>Nenhum item encontrado nesta categoria.</p>':'')+
     '<div class="itemGrid">'+cards+'</div>'+
     (inventoryJob===null?'':atalhosLoja(itemCatalog.filter(d=>['speed','march'].includes(d.kind)&&itemJobs(s,d).some(j=>j.id===inventoryJob)),'Fila'))+
     (!all.length?'<div class="invEmpty"><b>Nenhum item aqui</b><p>Missões, eventos e caçadas enchem a mochila.</p>'+btn('Eventos e presente do dia','activityUI()')+btn('Ver catálogo','inventoryOwned=false;inventoryJob=null;render()')+'</div>':'')

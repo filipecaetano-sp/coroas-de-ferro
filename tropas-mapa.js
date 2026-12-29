@@ -258,7 +258,7 @@ function marchaAro(x,y){
 }
 function convoys(){
   if(z<.13)return
-  const nivel=ANIMA_NIVEIS[animaNivel()],vista={n:nivel.tropas,fx:nivel.efeitos},agora=amostraDasMarchas.t,l=marchasDoQuadro
+  const nivel=ANIMA_NIVEIS[animaNivel()],vista={n:nivel.tropas,fx:nivel.efeitos},agora=amostraDasMarchas.t+Math.max(0,time-amostraDasMarchas.instante),l=marchasDoQuadro
   l.sort((a,b)=>(a.b===s)-(b.b===s)||a.y-b.y)
   for(const m of l){
     const {b,j,de,ate}=m
@@ -266,6 +266,11 @@ function convoys(){
     if(m.luta){if(cacaNaTela(j))cenaCombate(b,j,cacaAgora());continue}
     if(j.alvo&&cacaLutando(j,s.t)&&cacaNaTela(j))cacaEspera(j)
     const volta=j.kind==='back',dx=(ate[0]-de[0])*(volta?-1:1),dy=(ate[1]-de[1])*(volta?-1:1),dist=Math.hypot(dx,dy)||1
+    // Atualiza só a apresentação. A linha foi traçada antes da paisagem.
+    const progresso=marchProgress(j,agora)
+    m.f=volta?1-progresso:progresso
+    m.x=de[0]+(ate[0]-de[0])*m.f
+    m.y=de[1]+(ate[1]-de[1])*m.f
     if(j.alvo){const longe=Math.hypot(m.x-ate[0],m.y-ate[1]),folga=Math.min(dist,criaturaLargura(j.alvo.e,j.alvo.n)*.5+58);if(longe<folga){m.x=ate[0]+(de[0]-ate[0])/dist*folga;m.y=ate[1]+(de[1]-ate[1])/dist*folga}}
     // Na chegada a uma cidade ou forte a coluna para diante da muralha, não em cima dela.
     else if(j.action==='scout')batedorEspera(m,de,ate,volta)
@@ -275,7 +280,7 @@ function convoys(){
     const col=marchaColuna(b,j,m.x,m.y,dx,dy,Math.hypot(dx,dy*2)/Math.max(1,(j.end-j.start)/1000),vista,de,m)
     if(col.a>=.5)visualRastro(b,j,m.x,m.y,dx,dy)
     visualChegada(b,j,[m.x,m.y],j.end-agora)
-    if(b===s&&col.a>=.5)marchaAndamento(j,m.x,m.y-(j.action==='scout'?66:46),marchProgress(j,agora),m.cor,Math.max(0,j.end-agora))
+    if(b===s&&col.a>=.5)marchaAndamento(j,m.x,m.y-(j.action==='scout'?66:46),progresso,m.cor,Math.max(0,j.end-agora))
   }
   visualChegadas()
 }

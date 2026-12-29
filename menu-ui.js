@@ -29,13 +29,13 @@ grupoTela('medal_city','protecao','protecaoUI')
 grupoTela('medal_map','territorio','capitalUI')
 grupoTela('medal_crown',null,'ranks')
 grupoTela('medal_city','aceleracao','job')
-const telasBreves=new Set('job mail marchasUI demolishUI lockedUI semLote socorroUI failure ownerAccess avisosUI ajudaUI marchaToque marchaAcelerarUI marchaEstandarteUI marchaUI target cityTarget fortInfo marcoUI contaExcluir'.split(' '))
+const telasBreves=new Set('itemDetails job mail marchasUI demolishUI lockedUI semLote socorroUI failure ownerAccess avisosUI ajudaUI marchaToque marchaAcelerarUI marchaEstandarteUI marchaUI target cityTarget fortInfo marcoUI contaExcluir'.split(' '))
 function cabecalhoTela(titulo,tela,contexto){
   const {arte,ajuda}=contexto||telasReino.get(tela)||{}
   const voltar=stack.length?'<button class="back-control" aria-label="Voltar" onclick="prev()">‹</button>':''
-  const emblema=!voltar&&arte&&textures.has(arte)?'<span class="menu-emblem" aria-hidden="true">'+portrait(arte,'')+'</span>':''
+  const emblema=!voltar&&contexto?.cenario==='castelo'?glifoReal('torre'):!voltar&&arte&&textures.has(arte)?'<span class="menu-emblem" aria-hidden="true">'+portrait(arte,'')+'</span>':''
   const dica=ajuda?'<button class="aj-link" aria-label="Ajuda sobre esta tela" onclick="ajudaUI(\''+ajuda+'\')">?</button>':''
-  return '<h2>'+voltar+emblema+'<span class="menu-heading"><span id="menuTitle" class="menu-title">'+
+  return '<h2>'+(tela==='buildingUI'?faixaRecursos():'')+voltar+emblema+'<span class="menu-heading"><span id="menuTitle" class="menu-title">'+
     esc(titulo).replace(/ · (Nível \d+)$/,'<i class="menu-sep"> · </i><em class="menu-nivel">$1</em>')+
     '</span></span>'+dica+'<button aria-label="Fechar" onclick="closeAll()">×</button></h2>'
 }
@@ -63,7 +63,7 @@ function animateMenu(fromOpen) {
   if(!motionOn())return
   for(const a of aside.getAnimations())a.cancel()
   const deslocamento=fromOpen?'translateX(10px)':'translateY(14px)'
-  aside.animate([{opacity:.55,transform:deslocamento},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'})
+  aside.animate([{opacity:.55,transform:deslocamento},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})
 }
 // Confirmed HUD state changes receive one short pulse, not a constant glow.
 function pulseResourceChanges(previous,next){
@@ -145,3 +145,40 @@ document.addEventListener('keydown',e=>{
   const el=dicaAlvo(e)
   if(el&&!document.querySelector('dialog[open]')){e.preventDefault();fichaInfo(el)}
 })
+
+// A chave da tela escolhe a paisagem. Prédios repetidos herdam a do tipo.
+const vistaPredio=['castelo','serraria','quartel','hospital','armazem','fazenda','pedreira','mina','academia','arqueiros','estabulo','cerco','muralha','farol','embaixada','estrategia','tenda']
+Object.assign(vistaPredio,{[MERCADO]:'mercado',[SALAO]:'salao',[FERRARIA]:'forja',[TAVERNA]:'taverna',[POCO]:'poco'})
+const vistasMenu={
+  construcoes:'castelo',economia:'armazem',identidade:'trono',seguranca:'conselho',
+  inventario:'tesouro',tropas:'quartel',combate:'estrategia',marchas:'marchas',busca:'estrategia',
+  pesquisa:'academia',aliancas:'embaixada',loja:'tesouro',eventos:'marchas',vip:'trono',
+  cacadas:'muralha',missoes:'correio',territorio:'estrategia',protecao:'muralha',aceleracao:'forja'
+}
+function ambienteMenu(tela,contexto){
+  const vista=contexto?.cenario||({mail:'correio',correioAbrir:'correio',progressionUI:'trono',ranks:'trono',livroUI:'academia',legadoUI:'trono'})[tela]||vistasMenu[telasReino.get(tela)?.ajuda]||'conselho'
+  aside.classList.toggle('gestao',tela==='buildingUI'&&vista!=='castelo'&&!panel.aba)
+  if(aside.dataset.cenario!==vista)aside.dataset.cenario=vista
+}
+function abasReais(rotulos,indice,acao){
+  return '<div class="abas-reais">'+rotulos.map((nome,i)=>'<button aria-pressed="'+(indice===i)+'" onclick="'+acao+'('+i+')">'+nome+'</button>').join('')+'</div>'
+}
+function mudaAbaReal(i){
+  panel.aba=i
+  render()
+  const corpo=aside.querySelector(':scope > .pd')
+  if(corpo)corpo.scrollTop=0
+  else aside.scrollTop=0
+}
+function glifoReal(nome){
+  return '<i class="glifo-real glifo-'+nome+'" aria-hidden="true"></i>'
+}
+function navegacaoReal(hud=false){
+  return [['Cidade','cidade','switchMap(0)'],['Exército','exercito','army()'],['Aliança','alianca','alliance()'],['Mapa','mapa','switchMap(1)']].map(([nome,icone,acao],i)=>
+    '<button class="destino-real" '+(hud&&i===(world?0:3)?'id="switch" ':'')+'aria-label="'+nome+'" onclick="'+acao+'">'+glifoReal(icone)+'<span>'+nome+'</span></button>').join('')
+}
+
+function faixaRecursos(){
+  return '<div class="faixa-real"><button aria-label="Governante" onclick="perfilUI()">'+avatarHtml(avatarDe(s),'mini-real')+'<b>'+lordLevel(s)+'</b></button>'+
+    s.r.map((n,i)=>'<button onclick="resources()" aria-label="'+goods[i]+' '+n.toLocaleString('pt-BR')+'">'+portrait(materials[i],'')+compactNumber(n)+'</button>').join('')+'</div>'
+}

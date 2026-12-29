@@ -42,7 +42,7 @@ if(process.argv.includes('--loja')){
   }
   fs.writeFileSync(TEX,'const sources='+JSON.stringify(frames)+';')
 }
-const html = le('index.html').replace('/*FONTES*/', () => le('fontes.css')).replace('/*MENUSTYLE*/', () => le('menu.css') + '\n' + le('social.css') + '\n' + le('movimento.css') + '\n' + le('predios.css') + '\n' + le('entrada.css') + '\n' + le('central.css') + '\n' + le('interface.css'))
+const html = le('index.html').replace('/*FONTES*/', () => le('fontes.css')).replace('/*MENUSTYLE*/', () => le('menu.css') + '\n' + le('social.css') + '\n' + le('movimento.css') + '\n' + le('predios.css') + '\n' + le('entrada.css') + '\n' + le('central.css') + '\n' + require('./cenarios.cjs')() + le('interface.css'))
   .replace('/*SPLASH*/', () => '#loading .ld-arte,.en-fundo{background-image:url(data:image/webp;base64,' + fs.readFileSync('assets/narrativa/splash.webp').toString('base64') + ')}.ld-marca .brasao,.en-marca .brasao{background-image:url(data:image/webp;base64,' + fs.readFileSync('assets/narrativa/logo.webp').toString('base64') + ')}')
   .replace('/*GAME*/', () => le(TEX) + '\n' + le(SONS) + CORTE + ordem.map(le).join('\n'))
 require('./pacote.cjs').publicar(html)

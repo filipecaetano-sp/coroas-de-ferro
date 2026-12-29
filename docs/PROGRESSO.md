@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## 0.81.0 · Interface medieval cinematográfica · Android 89
+
+HUD com atalhos recolhíveis e quatro destinos, fichas ilustradas por tipo de construção, abas de estoque e produção, busca de itens, recursos no topo dos prédios e novo acabamento de botões, menus, chat, entrada e janelas. O fluxo de entrega inclui os cenários no HTML único. Veja [verificações](TESTES_0.81.0.md).
+
 ## 0.80.1 · Desempenho do chat · Android 88
 
 O histórico reutiliza mensagens e exibe molduras estáticas. A cidade deixa de repintar durante a digitação em telas de toque. O teste de regressão cobre 50 mensagens, mudança de moldura, rascunho e retomada do desenho.
