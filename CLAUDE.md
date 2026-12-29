@@ -1,7 +1,7 @@
 # Coroas de Ferro — guia do projeto
 
 MMORTS medieval isométrico, referência de gênero Clash of Kings. Um único HTML (`out/Coroas-de-Ferro.html`) dentro de um WebView
-Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.79.0**, versionCode **86**.
+Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online (`servidor/`) e no laboratório (`lab/`). Versão atual: **0.80.0**, versionCode **87**.
 
 ## Como trabalhar
 - Responder em português do Brasil; textos do jogo e comentários de código também.
@@ -101,7 +101,7 @@ Os testes leem `core.js` e o HTML montados: depois de editar `*.ts`, rodar `node
 | Cena parada sob tela opaca | `cenaPausa`/`cenaEspera` em `art.js`: todo laço de desenho novo consulta `cenaEspera(f)` no começo |
 | Central Administrativa (só papel de administrador) | `central-ui.js` (tela própria `#central`, fora do `aside`; blocos por `ceBlocos`), `central.css`; servidor em `servidor/central.cjs` (`/admin/central/*`); tabelas em `20261229120000_central.sql`; provas `central-test.cjs`, `central-telas-test.cjs`, `central-cena-test.cjs`; medida em `central-desempenho.cjs` |
 | Falhas técnicas do aplicativo | `diagnostico.js` (só no reino online, limpa por `falhaLimpar`); recusa de regra nunca vira falha |
-| Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `menu.css` (variáveis do sistema visual no `:root` final), `fontes.css`; confirmação sempre por `perguntar`/`pedirCmd`, nunca `confirm()` |
+| Telas | `ui.js`, `menu-ui.js`, `*-ui.js`, `interface.css` (variáveis e componentes em comum), `menu.css`, `fontes.css`; confirmação sempre por `perguntar`/`pedirCmd`, nunca `confirm()` |
 | Perfil, heráldica, estilos, privacidade | `perfil.ts` (catálogo e regras), `perfil-ui.js`, `registro-ui.js`, `heraldica.js` (cache de brasões), `ferramentas/arte-identidade.py` → `assets/identidade` |
 | Abertura, tutorial por objetivos, capítulos | `story.ts` (textos e regras; `storyLicao`/`storyGuia` conduzem só até o castelo `STORY_GUIA_ATE` = 4; depois, objetivos opcionais por `storyObjetivo`; prova em `tutorial-test.js`; narrador único: Sir Aldric), `intro.js`, `story-ui.js` |
 | Missões, proteção, ajuda, retorno | `jornada.ts` (regras), `jornada-ui.js` (`irPara(destino)` é a navegação única) |
@@ -137,5 +137,5 @@ Tudo é concatenado num escopo só: nome global repetido quebra o jogo. Arquivo 
 
 ## Documentos
 Consultar só o do assunto. `docs/CONTINUIDADE.md` (para quem assume o projeto) · `docs/AMBIENTE.md` (agentes, Skills, hooks, GitHub) · `docs/ARQUITETURA.md` · `REGRAS_DO_JOGO.md` · `BALANCEAMENTO.md` · `SAVES.md` · `IDENTIDADE_VISUAL.md` · `ARQUITETURA_MMO.md`
-(multiplayer) · `BUILD.md` (build, assinatura, versão) · `SERVIDOR_ONLINE.md` (instalar, cuidar, restaurar) · `TESTES_0.79.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
+(multiplayer) · `BUILD.md` (build, assinatura, versão) · `SERVIDOR_ONLINE.md` (instalar, cuidar, restaurar) · `TESTES_0.80.0.md` · `LOJA_REAL.md` (moeda, preços, pagamentos) · `CREDITOS.md` (sons e licenças) · `PENDENCIAS.md` · `ARQUIVOS.md` (essenciais e
 obsoletos) · `PROGRESSO.md` (diário por versão). `legado/` é a linha 0.32.x arquivada: não ler nem alterar sem motivo.

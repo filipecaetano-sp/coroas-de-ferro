@@ -1,5 +1,11 @@
 # Progresso do plano mestre
 
+## 0.80.0 · Interface medieval contemporânea · 29/12/2026 · versionCode 87
+
+- Navegação com emblema e ajuda por tela, ações em lista, controles de toque, contraste e hierarquia comuns ao jogo, à entrada e à administração.
+- O Armazém reúne produção, estoque e coleta. O detalhe de proteção abre por recurso. A evolução aproxima o próximo objetivo e o prêmio de experiência. Ajustes reúne áudio, imagem e controles compactos.
+- A tela ampla evita redesenhar a cidade encoberta. A distribuição descarta ornamentos de botões, placas e fundos antigos. [Testes e capturas](TESTES_0.80.0.md).
+
 ## 0.79.0 · Tutorial curto, cidade viva e castelos de IA · 29/12/2026 · versionCode 86
 
 - **Tutorial até o castelo 4.** Depois disso nada aparece sozinho: os capítulos seguintes viram objetivos opcionais com prêmio, e Sir Aldric só dá dicas a quem tocar nele. Sem o passo do recinto. Quem perde a tropa sem quartel, enche o exército ou muda a cidade de lugar antes da primeira vitória não trava mais.

@@ -1,11 +1,11 @@
 # Arquivos essenciais e obsoletos
-Nada foi excluído. "Obsoleto" é indicação para uma limpeza futura, com aprovação.
+A 0.80.0 exclui os antigos ornamentos de interface do pacote pelo filtro `arte-fora.cjs`. As matrizes de arte permanecem no acervo.
 
 ## Essenciais
 | Grupo | Arquivos |
 |---|---|
 | Motor | os `*.ts` listados em `compile-core.cjs` |
-| Telas e desenho | `index.html`, `menu.css`, `fontes.css` e os `*.js` escritos à mão listados em `build.sh` |
+| Telas e desenho | `index.html`, `interface.css`, `menu.css`, `fontes.css`, `central.css`, `entrada.css`, `social.css`, `predios.css`, `movimento.css` e os `*.js` escritos à mão listados em `build.sh` |
 | Gerados e versionados | `core.js`, `Coroas-de-Ferro.html`, `pacote/arte-*.js`, `plano.ts`, `nevoa-dados.js`, `cidade-fx.js`, `cidade-copas.js`, `arquitetura-geom.js`, `fontes.css`, `sons-dados.js`, `docs/CREDITOS.md`: não editar à mão |
 | Build | `build.sh`, `build-win.cjs`, `build-win.ps1`, `pacote.cjs`, `compile-core.cjs`, `pack.cjs`, `ground-pack.cjs`, `geography-plan.cjs`, `roads-plan.cjs`, `arte-fora.cjs`, `android.sh`, `android/{wrapper.zip,repack.py,AndroidManifest.xml,Main.java,res}` |
 | Assets do pacote | tudo o que `pack.cjs` e `ground-pack.cjs` leem em `assets/`, incluindo `imagens-fixas` e `cidade/frames` |

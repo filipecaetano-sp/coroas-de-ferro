@@ -1,5 +1,11 @@
 # Build, assinatura e versão
 
+## 0.80.0 · Android 87
+
+- HTML autônomo recomposto com `node build-win.cjs --filtrar-arte` e as montagens seguintes, 63.095.154 bytes, SHA-256 `22af07b7a8b1da7861f574b4a078e9fe9f980478e32f6c49ecc476cff7066e07`. O fluxo oficial refaz a arte com ImageMagick. A codificação das imagens pode variar conforme o ambiente.
+- `--filtrar-arte` aplica `arte-fora.cjs` ao catálogo já codificado. Use `--pack` quando houver imagens novas. As duas montagens incluem `interface.css` após as folhas específicas.
+- Motor `c1abe9f65555fee1e0e0cc2f0a2a85cc7083bb3b0c978a865b59a1e87bf9a116`, regras `2027-01-06.1`, sem migração. `VERSAO_DO_REINO` permanece 82. Cliente online e manifesto indicam 87. A casca foi recompilada pela versão. Assinatura oficial pelo fluxo manual da main.
+
 ## 0.79.0 · Android 86
 
 - HTML autônomo em `out/Coroas-de-Ferro.html`, 63.278.447 bytes, SHA-256 `64662035c42f3ec0b2539193a30c0a0b98762f1376790c33f91f39d6d2edb9b6`.
@@ -145,6 +151,6 @@ O Android só atualiza o app se o certificado for o mesmo. Existem três identid
 4. Baixar **Coroas-de-Ferro-APK** no fim da página da execução **em até um dia**, extrair e instalar por cima, sem limpar dados. O fluxo não publica no Releases.
 
 ## Nova versão
-1. `cache.js` (`GAME_BUILD`), `android/AndroidManifest.xml` (`versionCode` + 1 e `versionName`), `package.json` e `expansion-art-test.cjs`.
+1. Atualize `GAME_BUILD` em `cache.js`, `versionCode` (+1) e `versionName` em `android/AndroidManifest.xml`, `ONLINE.versao` em `online.js` (igual ao código Android), `package.json`, os metadados em `servidor/package*.json` e `expansion-art-test.cjs`.
 2. Mudou número de regra: `RULES_VERSION`. Mudou enquadramento: `CITY_CAMERA` (12, `art.js`). Mudou lote: `CITY_LAYOUT_REVISION` (12) com migração.
 3. Montar, `bash ferramentas/testar.sh tudo`, registrar em `docs/PROGRESSO.md`, versionar o HTML junto do código.

@@ -1,4 +1,9 @@
-# Problemas conhecidos e pendências (0.79.0)
+# Problemas conhecidos e pendências (0.80.0)
+
+## 0.80.0 · Interface
+
+- Validar em POCO X6 Pro físico a atualização sobre a 0.79.0, o recorte da câmera, a navegação por gestos, o teclado em chat e cadastro, o tamanho de fonte do Android e a fluidez após vários minutos. A emulação de dimensões no Chromium e a casca em Robolectric não medem GPU, bateria nem temperatura do aparelho.
+- Acompanhar o diagnóstico da Central no aparelho. Nas duas medições com o processador simulado seis vezes mais lento, a frequência média nessa tela caiu. O teste de salto de um ano excedeu 4 s na máquina de ensaio com o mesmo motor e teste da versão anterior. Veja [os resultados](TESTES_0.80.0.md).
 
 ## 0.79.0 · Tutorial, cidade e castelos de IA
 

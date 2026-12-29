@@ -1,11 +1,27 @@
 # Identidade visual
 
+## 0.80.0 · Sistema da interface
+
+O cenário e os emblemas trazem a identidade medieval. A interface usa a paisagem nas aberturas, ícones do próprio reino nas ações e superfícies de verde quase preto. Reserve o dourado para a ação principal, progresso especial e seleção.
+
+| Uso | Variável em `interface.css` | Valor |
+|---|---|---|
+| Fundo, painel e controles | `--ink`, `--panel`, `--surface` | #101614, #18221e, #1b2924 |
+| Texto e detalhes | `--text`, `--muted` | #f2ede2, #abb9b1 |
+| Acento e ação secundária | `--ouro`, `--acao` | #d4b477, #27483a |
+| Sucesso e erro | `--sucesso`, `--erro` | #83c89d, #ef9f96 |
+| Ritmo, raio e toque dos controles principais | `--e1` a `--e5`, `--raio`, `--toque` | 4, 8, 12, 16, 24 px · 8 px · 44 px |
+
+Use `cabecalhoTela` e `menuBanner` para identificar a tela, `listAction` para destinos com ilustração, `statStrip` para valores relacionados e `perguntar` para confirmar. Agrupe por espaço. Preserve contraste de foco, texto para tecnologias assistivas e a indicação de seleção. Abas extensas usam `data-rola`, detalhes que devem sobreviver à atualização usam `data-persistir`. Ações breves ficam em `telasBreves`.
+
+Transições de menu usam opacidade e deslocamento curto. A preferência de movimento reduzido do aparelho e a do jogo desligam a animação de entrada. Teste inclusive com fonte local, sem rede e durante uma atualização de dados.
+
 ## 0.75.0 · Locais de extração
 
 A matriz original `assets/11-Oficios.png` e os recortes do JSON correspondente geram quatro variações de jazidas ricas. O material escolhe a vegetação, o tom de solo e os objetos de borda. A posição determina a variante, inclusive durante o gesto. Marcas de ocupação e trabalhadores refletem a coleta em curso. A cidade mantém os patamares e distribui ornamentos ao longo da evolução. [Inventário de texturas](0.75.0/ARTE.md) e [comparação no navegador](TESTES_0.75.0.md).
 
 - **Clima:** fantasia medieval realista, pintada, luz quente vinda da esquerda. Sem contorno de desenho animado, sem
-  neon, sem emojis. Interface em madeira escura, couro, bronze e ouro envelhecido.
+  neon, sem emojis. Madeira, couro e bronze pertencem à cena e à arte dos itens.
 - **Projeção:** isométrica 2:1, células de 32×20 px. Toda peça nova usa o mesmo ângulo e recebe sombra de contato.
 - **Cidade em patamares** (altura em px): castelo 232, praça e pátio das armas 112, encosta e leste 72, sul 48, bairro baixo 0,
   lagos −44, rio −84. A altura nunca cresce em direção à câmera.
@@ -13,9 +29,9 @@ A matriz original `assets/11-Oficios.png` e os recortes do JSON correspondente g
   e poço têm quatro (5, 14, 24 e 40). Cada peça traz o próprio terreno gasto e ocupa o lote inteiro, com três etapas de obra. O ofício se
   reconhece sem ler: toras e serra, silos e plantio, lona e cavaletes de armas, leitos e ervas.
 - **Luz:** sol quente da esquerda, sombra fria, copas de outono pontuais. Verde e azul saturados só em vegetação, água e estandartes.
-- **Tipografia:** Coroas Titulo (títulos em versalete), Coroas Serifa (subtítulos e botões) e Coroas Texto (corpo). Texto de tela com 11 px ou mais; no HUD, 10,5 px ou mais em 360 px de largura.
+- **Tipografia:** Cinzel nos títulos importantes, Inter nos botões, textos e números. A serifa da cena continua disponível. Texto de tela com 11 px ou mais; no HUD, 10,5 px ou mais em 360 px de largura.
 - **Selo GRÁTIS (0.65.0):** disco de 32 px encostado no alto do prédio, com etiqueta curta; área de toque de 48 px ou mais. O mesmo em obra, pesquisa e treino. Só existe quando a conclusão é grátis.
-- **Estados:** disponível com borda dourada ou verde; bloqueado recua e perde cor; em curso acende; insuficiente em rubro. Nunca só pela cor: há sempre texto ou ícone.
+- **Estados:** ação principal em dourado, secundária em verde; bloqueado recua e perde cor; em curso acende; insuficiente em rubro. Nunca só pela cor: há sempre texto ou ícone.
 - **Muralha:** de pedra, seis torres, portão no eixo da avenida. Muda com as etapas da cidade: rompida e coberta de mato, remendada com madeira e andaimes, refeita.
 - **Etapas da cidade (0.65.0):** castelo 1–3 fortaleza abandonada (piso quebrado, mato, entulho, tendas e uma fogueira, sem estandartes nem tochas); 4–7 primeiros reparos (andaimes, paliçada,
   parte do piso, fonte de volta); 8–10 pedra refeita (sem o tapete da escadaria); 11 em diante a cidade de sempre. Mesma câmera, luz, caminhos e lotes em todas.
@@ -30,7 +46,7 @@ A matriz original `assets/11-Oficios.png` e os recortes do JSON correspondente g
   contra a sua cidade e cinza para as dos outros reinos (`MARCHA_CORES`).
 - **Províncias (0.68.0):** nome em versalete com filete, na cor da província, só de longe; divisa em tracejado fino. O terreno muda de tom e de vegetação sem emenda.
 - **Academia (0.69.0):** emblemas redondos no mesmo metal dos dezesseis antigos (`ferramentas/arte-academia.py`). Cinza com cadeado: bloqueado; aro dourado: disponível; azul: em curso; verde: aprendido; ouro cheio: completo.
-- **Retrato (0.69.0):** a mesma foto e a mesma moldura em todo lugar, sempre por `retratoMoldura`. No cabeçalho o aro ocupa a largura e a barra de experiência se apoia nele.
+- **Retrato (0.80.0)** · Foto e moldura usam `retratoMoldura`. O cadastro e o HUD com a moldura padrão mostram o rosto em círculo. O perfil e a loja preservam os cosméticos do jogador.
 - **VIP (0.68.0):** 1–2 ferro e bronze com reflexo raro; 3–4 bronze polido; 5–6 prata e safira; 7–8 ouro e rubi com pó de ouro; 9 ouro imperial, louros e aura; 10 coroa e aura cheia. Vencido, o emblema fica apagado e parado.
   VIP, poder e castelo têm lugar, forma e cor próprios e nunca se misturam.
 - **Painéis (0.68.0):** entram com profundidade e saem em 170 ms; o toque vale antes de a animação acabar. Tudo que dura mais de um segundo pode ser pulado com um toque. "Reduzir movimento" troca tudo por mudança direta.

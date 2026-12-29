@@ -1,5 +1,14 @@
 # Continuidade: como assumir o projeto
 
+## 0.80.0 · Interface medieval contemporânea · Android 87
+
+Base `6d5779b`. Leia [as verificações e capturas](TESTES_0.80.0.md) e o [sistema visual](IDENTIDADE_VISUAL.md).
+
+- `interface.css` entra por último nas duas montagens. Ao abrir uma tela, passe sua chave a `show` e registre arte e ajuda em `menu-ui.js`. A pilha conserva a chave quando o jogador volta. A ficha de prédio também envia o contexto específico do prédio.
+- Em até 640 px, a tela ampla cobre a cidade. `cobreCena` suspende o desenho principal até fechar ou mudar a largura. Relógios, comandos, filas e rede continuam. A Central mantém sua pausa própria. Teste entrada, saída e rotação com `python3 interface-test.py`.
+- A arte retirada da distribuição está em `arte-fora.cjs`. Para reaplicar o filtro a um pacote anterior, use `node build-win.cjs --filtrar-arte`. Preserve as molduras cosméticas, a heráldica e as fontes locais com suas licenças.
+- Sem alteração de regras, migração de partidas, banco, autenticação ou contratos online. A casca foi recompilada pela versão.
+
 ## 0.79.0 · Tutorial curto, cidade viva e castelos de IA · Android 86
 
 Leia [os testes](TESTES_0.79.0.md).
