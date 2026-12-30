@@ -14,6 +14,8 @@ Android. O mesmo motor TypeScript roda no aparelho, no servidor do reino online 
 - Gerar APK, publicar versão ou enviar ao GitHub só quando for pedido. Nunca `force push`.
 - Sem emojis no jogo e nos documentos. Sem serviços pagos, contratação ou servidor exposto à internet.
 
+Para continuar o plano de economia, siga o [prompt mestre e checklist compartilhado](docs/PROMPT_MESTRE_ECONOMIA.md). Retome pela primeira caixa pendente e atualize o diário no mesmo arquivo.
+
 ## Delegação e economia de tokens
 | Tarefa | Quem faz |
 |---|---|
