@@ -20,14 +20,14 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 |---|---|
 | Situação | EM ANDAMENTO |
 | Etapa e frente | A22 · Contabilidade completa e inflação |
-| Primeira caixa aberta | A22.01 |
-| Última caixa aprovada | A00.05 |
+| Primeira caixa aberta | A22.02 |
+| Última caixa aprovada | A22.01 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 61cf4a9 · conferir git status -sb na retomada |
-| Último teste e evidência | A00.05 · Protocolo v1 registrado, 30 grupos planejados, 12 mutações e 60 medições inválidas rejeitadas, dois orçamentos verificados · docs/evidencias/economia/A00.05.md |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base cc4b1e0 · conferir git status -sb na retomada |
+| Último teste e evidência | A22.01 · 124 linhas, 83 ordens públicas, 163 entradas com variantes e 42 gatilhos ou continuações, cinco controles negativos · docs/evidencias/economia/A22.01.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | Inventariar comandos e fontes de emissão, consumo, transferência e estorno |
+| Próxima ação | Reproduzir contabilidade de lotes, tributos e consumo em relógios fracionados |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -128,7 +128,7 @@ Os números são sugestões de planejamento. Confirme o versionamento vigente an
 
 #### A22 · Contabilidade completa e inflação
 
-- [ ] **A22.01** · Mapear cada comando que cria, consome, move ou devolve recursos. Publicar uma matriz de fonte, destino, dono, moeda, instante, identificador e função responsável.
+- [x] **A22.01** · Mapear cada comando que cria, consome, move ou devolve recursos. Publicar uma matriz de fonte, destino, dono, moeda, instante, identificador e função responsável.
 - [ ] **A22.02** · Separar produção não recolhida, retirada de lote, tributos e manutenção. Conciliar intervalos fracionados com um intervalo único sob as mesmas condições.
 - [ ] **A22.03** · Separar carga em viagem, saque, coleta, PvE, caravana, reforço, retorno, interrupção e devolução. Provar conservação do envio à entrega.
 - [ ] **A22.04** · Conciliar itens, pacotes, baús, correio e reservas. Demonstrar que abertura e resgate só contabilizam uma vez o valor efetivamente criado.
@@ -538,6 +538,8 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 | A00.05 | 2026-12-30T14:30Z | Codex | 61cf4a9 | EM ANDAMENTO | Corrigi duplicação do diário dentro do exemplo Bash pelo auxiliar local. Verificador restaurado literalmente da base e executado diretamente do Markdown | — | Registrar e verificar limites das dez populações |
 | A00.05 | 2026-12-30T14:31Z | Codex | 61cf4a9 | FALHOU | Validador rejeitou a fronteira permitida de 450 dias entre Castelo 35 e 40 | — | Permitir somente contato de extremos e testar sobreposição real |
 | A00.05 | 2026-12-30T14:33Z | Codex | 61cf4a9 | APROVADO | Protocolo v1 registrado, 30 grupos planejados, 12 mutações e 60 medições inválidas rejeitadas, dois orçamentos verificados | docs/evidencias/economia/A00.05.md | Inventariar comandos e fontes de emissão, consumo, transferência e estorno |
+| A22.01 | 2026-12-30T14:33Z | Codex | cc4b1e0 | EM ANDAMENTO | Exigir cobertura de todos os comandos do motor e entradas online, inclusive fluxos automáticos, colunas completas, teste de omissão e referências a arquivos reais | — | Extrair catálogos de comandos, rotas e gatilhos do servidor e conferir efeitos e identificadores |
+| A22.01 | 2026-12-30T14:39Z | Codex | cc4b1e0 | APROVADO | 124 linhas, 83 ordens públicas, 163 entradas com variantes e 42 gatilhos ou continuações, cinco controles negativos | docs/evidencias/economia/A22.01.md | Reproduzir contabilidade de lotes, tributos e consumo em relógios fracionados |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist

@@ -4,6 +4,7 @@
 
 Na branch de trabalho `trabalho/economia-etapa-a`, siga o [quadro de retomada e o diário](PROMPT_MESTRE_ECONOMIA.md) e confirme a primeira caixa em aberto. A base de comparação é `633e6ca`. Para reproduzir a retomada local, recompile o motor e execute `cat core.js retomada-safra-test.js | node` e `cat core.js time-test.js | node` separadamente. Não concorra com o Chromium durante medições de tempo. Veja [A00.04](evidencias/economia/A00.04.md).
 O [protocolo v1](PROTOCOLO_ECONOMIA.md) fixa as condições antes da calibração. Para validá-lo, execute `node protocolo-economia-test.cjs`.
+Consulte a [matriz de comandos e movimentos](economia/MATRIZ.md) e rode `node matriz-economia-test.cjs` ao alterar o contrato.
 
 ## 0.83.0 · Safra do reino · Android 92
 
