@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## 0.83.0 · Safra do reino · Android 92
+
+[Safra](0.83.0/ECONOMIA.md) ajustou produção, custo produtivo, duração de obras, consumo, recuperação, coleta e VIP. [Resultados e tabelas](0.83.0/RESULTADOS.md) incluem as campanhas e testes de perdas.
+
 ## 0.82.0 · Conselho das alianças · Android 91
 
 Entregues tesouro compartilhado, seis disciplinas com apoio, tarefas de período, vigília e cerco de torres, configuração de oficiais, nome e sigla editáveis, busca, identidade e loja com histórico. Os sistemas anteriores de reuniões, reforços, suprimentos, ajudas, pactos e três trilhas continuam disponíveis. Ver [Conselho](CONSELHO.md).

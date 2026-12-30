@@ -3,10 +3,27 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2027-01-06.2'
+const RULES_VERSION='2027-01-07.1'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
+  safra:{
+    // Custos unitários na ordem madeira, comida, pedra, ferro.
+    treino:[[5,10,0,0],[8,9,0,1],[9,14,0,3],[14,10,4,5]],
+    manutencao:[1,1,2,2],leitos:500,protecaoPorEstudo:.05,
+    missoes:{ate:19,inicial:[70,50,30,0],capitulo:[1500,1250,900,450],classica:[40,40,20,5]},
+    estudo:{base:[90,100,40,10],cresce:1.45,segundos:[600,1800,5400,10800,21600,43200,64800,86400,108000,129600],passo:10800},
+    horas:12,pesos:[1,1,6,12],
+    // Ganho sobre a tabela histórica, interpolado por faixa. A fazenda cobre também o exército.
+    producao:[{1:1,5:1.18,10:1.38,20:1.55,30:1.65,40:1.78},
+      {1:1,5:1.25,10:1.55,20:1.85,30:2,40:2.2},
+      {1:1,10:1.1,20:1.23,30:1.36,40:1.52},{1:1,15:1.09,25:1.2,40:1.45}],
+    retornoHoras:{1:12,10:48,15:96,20:168,25:240,30:360,35:480,40:600},
+    // Multiplicador sobre a duração antiga, sem alongar o prólogo.
+    duracao:{3:1,4:5,5:10,7:7,10:4.5,15:3.8,20:2.7,25:2.25,30:1.91,35:1.98,40:1.9},
+    baseCastelo:[0,0,0,0,1800,97200,99000,100800,102600,104400,108000],
+    reservaHoras:2,curaMax:.7,coleta:{1:1,10:1,20:1.15,30:1.28,40:1.4},
+  },
   abastecimento:{
     // Estoque de giro. Expedições, saques, cartas e partidas anteriores nunca perdem o excedente.
     minimo:[18000,18000,10000,8000], obras:[2.2,2.2,4,12], protecao:[4,4,2,2],
@@ -46,7 +63,7 @@ const RULES=deepFreeze({
   // as tropas baixas continuam úteis. Cura e sustento acompanham o degrau.
   tropa:{
     precoDegrau:[1,1.3,1.7,2.2,2.9,3.8,5,6.5,8.5,11], // o poder sobe 1 + 0,12 por degrau (até 2,08)
-    sustentoPorDegrau:.15,       // comida por hora: +15% por degrau acima do primeiro
+    sustentoPorDegrau:.12,       // comida por hora: +12% por degrau acima do primeiro
     curaFracao:.3,               // curar custa 30% de treinar de novo
     // Um lote pode encomendar esta parcela da capacidade do exército. Custo e tempo por soldado não
     // mudam: só deixa de ser preciso voltar ao jogo várias vezes para manter o quartel trabalhando.
@@ -248,7 +265,7 @@ const RULES=deepFreeze({
   // fator multiplica o tempo do nível naquela fila.
   // Horas de aceleração no prêmio do senhor, de cinco em cinco níveis: os primeiros seis (níveis 5 a 30) chegam todos na primeira semana
   // e pagam cerca de metade; do nível 35 em diante vale uma hora por degrau.
-  senhor:{aceleracaoInicial:[.5,1,1.5,2,3,4]},
+  senhor:{aceleracaoInicial:[.25,.5,.75,1,1.5,2]},
   // Agenda de obras: melhorias pagas que esperam uma fila livre. Lugares para todos e lugar extra com o VIP ativo.
   obras:{agendaCastelo:4,agenda:2,agendaVip:1},
   // folego: filas de lote (treino e cura) podem ser partidas em pedaços de poucos soldados. O tempo que uma conclusão grátis poupou
@@ -302,8 +319,8 @@ const RULES=deepFreeze({
     // Degraus de 400, 600, 900, 1.400, 2.100, 3.100, 4.700, 7.000 e 10.600 pontos: cada um custa perto de uma vez e meia o anterior.
     // Nenhum limiar subiu em relação a versões antigas, então nenhuma partida perde nível e os pontos guardados valem como estão.
     niveis:[
-      {n:1,pontos:0,gratisSeg:60,producao:.02,diario:{speed300:1}},
-      {n:2,pontos:400,gratisSeg:120,producao:.03,diario:{speed300:1,wood100:1}},
+      {n:1,pontos:0,gratisSeg:120,producao:.02,diario:{speed300:1}},
+      {n:2,pontos:400,gratisSeg:150,producao:.03,diario:{speed300:1,wood100:1}},
       {n:3,pontos:1000,gratisSeg:180,producao:.04,diario:{speed300:1,wood100:1,food100:1}},
       {n:4,pontos:1900,gratisSeg:240,producao:.05,diario:{speed300:2,wood100:2,food100:2}},
       {n:5,pontos:3300,gratisSeg:300,producao:.06,diario:{speed300:2,wood500:1,food500:1}},
@@ -360,6 +377,9 @@ const RULES=deepFreeze({
     turnoMs:900000,
     // Numa ausência longa o mundo continua evoluindo, com passos maiores e custo limitado.
     recuperacao:[{ate:86400000,passo:900000},{ate:604800000,passo:3600000},{ate:2592000000,passo:10800000},{ate:7776000000,passo:43200000},{ate:31536000000,passo:172800000},{ate:Infinity,passo:2592000000}],
+    chefesAusenciaMs:7776000000, chefesHistoricoMs:1209600000, // campanha sem interação por 90 dias mantém as duas semanas finais
+    // Turnos de administração da IA em campanhas locais abandonadas, depois da primeira semana.
+    repouso:[{ate:604800000,passo:0},{ate:2592000000,passo:43200000},{ate:7776000000,passo:172800000},{ate:31536000000,passo:604800000},{ate:Infinity,passo:2592000000}],
     capitalRecuperacaoMs:604800000,  // além disto, numa ausência, novas disputas do trono esperam o retorno
     avancoMaximoMs:31536000000,  // ferramenta administrativa: até 365 dias por comando
     // Estoque de cada ponto de coleta por recurso (madeira, comida, pedra, ferro) e nível 1 a 5. Pontos altos pagam

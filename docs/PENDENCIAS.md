@@ -1,4 +1,8 @@
-# Problemas conhecidos e pendências (0.82.0)
+# Problemas conhecidos e pendências (0.83.0)
+
+## 0.83.0 · Safra do reino · Android 92
+
+Validar POCO X6 Pro, retomada após inatividade, saída do prólogo e tempo até o Castelo 5 no casual. A amostra ativa fez 250 dias de progresso no segundo ano. Medir regularidade móvel, inflação, origem de cargas de volta e estoque de aceleradores. Ampliar a amostra de 730 dias e o estudo de sensibilidade além de duração. O painel exporta e compara projeções, sem alteração de regras em tempo real. Faltam a decomposição contábil completa e o ensaio de migração em cópia autorizada do reino.
 
 ## 0.82.0 · Conselho das alianças · Android 91
 

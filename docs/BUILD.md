@@ -1,5 +1,9 @@
 # Build, assinatura e versão
 
+## 0.83.0 · Safra do reino · Android 92
+
+Versão 0.83.0, versionCode 92, revisão econômica 3. Sem DDL e sem alteração da versão mínima de conexão. Recomenda-se atualizar servidor e aplicativo em conjunto para os novos preços e prazos. Recriar a casca com `bash android/casca.sh`, montar com `node build-win.cjs --no-tests` e conferir assinatura pelo fluxo oficial `android-apk.yml` na main.
+
 ## 0.82.0 · Conselho das alianças · Android 91
 
 Versão do cliente, manifesto, pacotes e servidor alinhados. Casca recompilada com `bash android/casca.sh`. Gerar o APK pelo fluxo manual `android-apk.yml` da main e conferir o certificado v2 e o arquivo de somas do artefato. Usar o mesmo identificador para instalar sobre a versão oficial anterior.

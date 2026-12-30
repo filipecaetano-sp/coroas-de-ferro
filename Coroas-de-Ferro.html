@@ -2465,13 +2465,175 @@ document.currentScript.remove();
 </script>
 <script>
 "use strict";
-const RULES_VERSION = '2027-01-06.2';
+const RULES_VERSION = '2027-01-07.1';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
 };
 const RULES = deepFreeze({
     versao: RULES_VERSION,
+    safra: {
+        treino: [
+            [
+                5,
+                10,
+                0,
+                0
+            ],
+            [
+                8,
+                9,
+                0,
+                1
+            ],
+            [
+                9,
+                14,
+                0,
+                3
+            ],
+            [
+                14,
+                10,
+                4,
+                5
+            ]
+        ],
+        manutencao: [
+            1,
+            1,
+            2,
+            2
+        ],
+        leitos: 500,
+        protecaoPorEstudo: .05,
+        missoes: {
+            ate: 19,
+            inicial: [
+                70,
+                50,
+                30,
+                0
+            ],
+            capitulo: [
+                1500,
+                1250,
+                900,
+                450
+            ],
+            classica: [
+                40,
+                40,
+                20,
+                5
+            ]
+        },
+        estudo: {
+            base: [
+                90,
+                100,
+                40,
+                10
+            ],
+            cresce: 1.45,
+            segundos: [
+                600,
+                1800,
+                5400,
+                10800,
+                21600,
+                43200,
+                64800,
+                86400,
+                108000,
+                129600
+            ],
+            passo: 10800
+        },
+        horas: 12,
+        pesos: [
+            1,
+            1,
+            6,
+            12
+        ],
+        producao: [
+            {
+                1: 1,
+                5: 1.18,
+                10: 1.38,
+                20: 1.55,
+                30: 1.65,
+                40: 1.78
+            },
+            {
+                1: 1,
+                5: 1.25,
+                10: 1.55,
+                20: 1.85,
+                30: 2,
+                40: 2.2
+            },
+            {
+                1: 1,
+                10: 1.1,
+                20: 1.23,
+                30: 1.36,
+                40: 1.52
+            },
+            {
+                1: 1,
+                15: 1.09,
+                25: 1.2,
+                40: 1.45
+            }
+        ],
+        retornoHoras: {
+            1: 12,
+            10: 48,
+            15: 96,
+            20: 168,
+            25: 240,
+            30: 360,
+            35: 480,
+            40: 600
+        },
+        duracao: {
+            3: 1,
+            4: 5,
+            5: 10,
+            7: 7,
+            10: 4.5,
+            15: 3.8,
+            20: 2.7,
+            25: 2.25,
+            30: 1.91,
+            35: 1.98,
+            40: 1.9
+        },
+        baseCastelo: [
+            0,
+            0,
+            0,
+            0,
+            1800,
+            97200,
+            99000,
+            100800,
+            102600,
+            104400,
+            108000
+        ],
+        reservaHoras: 2,
+        curaMax: .7,
+        coleta: {
+            1: 1,
+            10: 1,
+            20: 1.15,
+            30: 1.28,
+            40: 1.4
+        }
+    },
     abastecimento: {
         minimo: [
             18000,
@@ -2654,7 +2816,7 @@ const RULES = deepFreeze({
             8.5,
             11
         ],
-        sustentoPorDegrau: .15,
+        sustentoPorDegrau: .12,
         curaFracao: .3,
         loteParcela: .4
     },
@@ -3811,12 +3973,12 @@ const RULES = deepFreeze({
     },
     senhor: {
         aceleracaoInicial: [
+            .25,
             .5,
+            .75,
             1,
             1.5,
-            2,
-            3,
-            4
+            2
         ]
     },
     obras: {
@@ -4061,7 +4223,7 @@ const RULES = deepFreeze({
             {
                 n: 1,
                 pontos: 0,
-                gratisSeg: 60,
+                gratisSeg: 120,
                 producao: .02,
                 diario: {
                     speed300: 1
@@ -4070,7 +4232,7 @@ const RULES = deepFreeze({
             {
                 n: 2,
                 pontos: 400,
-                gratisSeg: 120,
+                gratisSeg: 150,
                 producao: .03,
                 diario: {
                     speed300: 1,
@@ -4311,6 +4473,30 @@ const RULES = deepFreeze({
             {
                 ate: 31536000000,
                 passo: 172800000
+            },
+            {
+                ate: Infinity,
+                passo: 2592000000
+            }
+        ],
+        chefesAusenciaMs: 7776000000,
+        chefesHistoricoMs: 1209600000,
+        repouso: [
+            {
+                ate: 604800000,
+                passo: 0
+            },
+            {
+                ate: 2592000000,
+                passo: 43200000
+            },
+            {
+                ate: 7776000000,
+                passo: 172800000
+            },
+            {
+                ate: 31536000000,
+                passo: 604800000
             },
             {
                 ate: Infinity,
@@ -5939,7 +6125,7 @@ function academiaErros() {
 }
 const MAX_LEVEL = 40;
 const ECONOMY = Object.freeze({
-    revision: 2,
+    revision: 3,
     fortHours: 72,
     aidCooldownHours: 6,
     advancedCostGrowth: .014,
@@ -8300,13 +8486,8 @@ const BALANCE = Object.freeze({
         24: 1,
         40: 1
     },
-    upkeep: [
-        1,
-        1,
-        2,
-        2
-    ],
-    hoursStored: 10
+    upkeep: RULES.safra.manutencao,
+    hoursStored: RULES.safra.horas
 });
 function ramp(o, l) {
     const k = Object.keys(o).map(Number).sort((a, b)=>a - b);
@@ -8319,7 +8500,7 @@ const FATOR_CUSTO = Array.from({
 }, (_, l)=>ramp(BALANCE.cost, l)), FATOR_TEMPO = Array.from({
     length: MAX_LEVEL + 1
 }, (_, l)=>ramp(BALANCE.time, l));
-function levelCost(t, l) {
+function custoHistorico(t, l) {
     const d = TABLES[TABLE_OF[t]], f = FATOR_CUSTO[l] ?? ramp(BALANCE.cost, l), n = (c)=>Math.round(d[c].v[l] * f);
     const livre = l === 1 && (t === 1 || t === 5);
     const pedra = n('p'), troca = Math.floor(pedra * .10 * ramp(BALANCE.insumos, l));
@@ -8397,13 +8578,53 @@ const PRODUCES = {
     6: 2,
     7: 3
 };
-const RATE_TABLE = [
+const TAXAS_ANTIGAS = [
     series(FARM_RATE, 1, 1.05),
     series(FARM_RATE, 1, 1.05),
     series(IRON_RATE, 1, 1.06),
     series(IRON_RATE.map((v)=>Math.round(v / 2)), 1, 1.06)
 ];
-RATE_TABLE[3].ok = RATE_TABLE[3].ok.map(()=>false);
+const SAFRA = RULES.safra;
+const RATE_TABLE = TAXAS_ANTIGAS.map(({ v }, k)=>({
+        v: v.map((x, n)=>Math.round(x * ramp(SAFRA.producao[k], n))),
+        ok: v.map(()=>false)
+    }));
+const equivalente = (v)=>v.reduce((a, x, k)=>a + x * SAFRA.pesos[k], 0);
+function tabelaSafra(t) {
+    const linhas = [
+        null
+    ];
+    for(let n = 1; n <= MAX_LEVEL; n++){
+        const x = custoHistorico(t, n), k = PRODUCES[t], ant = linhas[n - 1];
+        if (k !== undefined) {
+            const v = RATE_TABLE[k].v, delta = v[n] - (v[n - 1] || 0);
+            const teto = delta * SAFRA.pesos[k] * ramp(SAFRA.retornoHoras, n);
+            const f = Math.min(1, teto / Math.max(1, equivalente(x.cost)));
+            x.cost = x.cost.map((c, i)=>Math.max(ant?.cost[i] || 0, Math.floor(c * f)));
+            if (f < 1) x.confirmed = false;
+        } else {
+            const alvo = t === 0 ? SAFRA.baseCastelo[n] : 0;
+            const fator = ramp(SAFRA.duracao, n);
+            const peso = t === 0 || t === 12 ? 1 : t === 8 || t === 4 ? .65 : .35;
+            x.sec = Math.max(ant?.sec || 0, alvo || Math.round(x.sec * (1 + peso * (fator - 1))));
+            if (fator !== 1) x.timeConfirmed = false;
+        }
+        linhas.push(x);
+    }
+    return linhas;
+}
+const PRECOS_SAFRA = Object.fromEntries(Object.keys(TABLE_OF).map((k)=>[
+        k,
+        tabelaSafra(+k)
+    ]));
+function levelCost(t, l) {
+    const d = PRECOS_SAFRA[t]?.[l];
+    if (!d) return custoHistorico(t, l);
+    return {
+        ...d,
+        cost: d.cost.slice()
+    };
+}
 const POWER_TABLE = {
     farm: series(FARM_POWER, 1, 1.2),
     sawmill: series(FARM_POWER, 1, 1.2),
@@ -8502,7 +8723,7 @@ const unitRate = (t, l)=>l > 0 && PRODUCES[t] !== undefined ? RATE_TABLE[PRODUCE
 function baseRate(s, res) {
     return s.levels.reduce((a, l, i)=>a + (PRODUCES[typeOf(i)] === res ? unitRate(typeOf(i), l) : 0), 0);
 }
-const HOSPITAL_BEDS = 500;
+const HOSPITAL_BEDS = SAFRA.leitos;
 const TENT_VOLUME = series({
     1: 10,
     2: 10,
@@ -11522,6 +11743,7 @@ function migrate(w) {
             if (b.held === undefined) b.held = [];
             if (Array.isArray(b.held)) while(b.held.length < names.length)b.held.push(0);
             if (b.economyRevision === 1) b.economyRevision = 2;
+            if (b.economyRevision === 2) b.economyRevision = 3;
         }
         for (const b of [
             w,
@@ -11961,7 +12183,7 @@ function safeUntil(b) {
     return Math.max(b.region.shield, b.region.peace);
 }
 function reserve(b) {
-    return Math.round(protectedAt(b.levels[4]) * (1 + 0.05 * (b.tech?.[8] || 0)));
+    return Math.round(protectedAt(b.levels[4]) * (1 + SAFRA.protecaoPorEstudo * (b.tech?.[8] || 0)));
 }
 const wallMax = (b)=>Math.floor(100 * b.levels[12] * (1 + estudo(b, 'muralha')));
 function hpWall(b) {
@@ -18158,8 +18380,11 @@ function validParte(j) {
     ].includes(j.kind) && Array.isArray(j.parte) && j.parte.length === 2 && j.parte.every((v)=>Number.isFinite(v) && v >= 0 && v < size);
 }
 const COLETA = RULES.coleta;
+const FRENTE_SAFRA = Array.from({
+    length: MAX_LEVEL + 1
+}, (_, l)=>ramp(RULES.safra.coleta, l));
 function coletaRitmo(w, s, p, a) {
-    const frente = a.reduce((n, v, u)=>n + v * COLETA.porTropa[u], 0), teto = COLETA.tetoBase + COLETA.tetoPorNivel * tile(p).l;
+    const frente = a.reduce((n, v, u)=>n + v * COLETA.porTropa[u], 0), teto = (COLETA.tetoBase + COLETA.tetoPorNivel * tile(p).l) * FRENTE_SAFRA[s.levels[0]];
     const bonus = (1 + estudo(s, 'coleta')) * (1 + COLETA.logistica * logisticsExtra(s.tech[0])) * (1 + COLETA.castelo * Math.max(0, s.levels[0] - 10)) * (1 + gearBonus(s, 3)) * territoryBonus(w, s, p);
     return {
         porSegundo: Math.min(frente, teto) * bonus,
@@ -18178,7 +18403,10 @@ function coletaPrevia(w, s, p, a, q) {
         a,
         q
     }), estoque = nodeStock(w, p, s.t), quantidade = Math.min(capacidade, estoque), segundos = coletaSegundos(w, s, p, a, quantidade), ritmo = coletaRitmo(w, s, p, a);
+    const viagem = sum(a) ? marchSeconds(w, s, p, a, s.base, 'gather') : 0, ciclo = 2 * viagem + segundos;
     return {
+        ciclo,
+        horaCiclo: ciclo ? Math.floor(3600 * quantidade / ciclo) : 0,
         recurso: tile(p).k,
         capacidade,
         estoque,
@@ -19303,22 +19531,24 @@ const chefeInicio = (e, c)=>{
     const f = cacaEspecie(e);
     return c * f.cicloMs + f.inicioMs;
 };
-function chefeSino(w, limite) {
+function chefeSino(w, limite, reabrir = 0) {
     let n = retratoProximo(w);
     for (const c of w.cacadas?.chefes || [])n = Math.min(n, c.vai);
+    if (w.t < reabrir) return Math.max(w.t, Math.min(n, reabrir));
     for (const e of CACA_CHEFES){
         const agora = chefeCiclo(e, w.t), marca = w.cacadas?.marca?.[e];
         n = Math.min(n, marca === undefined || marca < agora ? w.t : chefeInicio(e, agora + 1));
     }
     return n <= limite ? Math.max(n, w.t) : Infinity;
 }
-function chefesAtualiza(w, t) {
+function chefesAtualiza(w, t, reabrir = 0) {
     const c = w.cacadas ??= {};
     c.chefes ??= [];
     c.marca ??= {};
     c.historico ??= [];
     if (retratoProximo(w) <= t) retratoReino(w, t);
     for (const x of c.chefes.filter((x)=>x.vai <= t))chefeEncerra(w, x, false, t);
+    if (t < reabrir) return;
     for (const e of CACA_CHEFES){
         const ciclo = chefeCiclo(e, t);
         if (c.marca[e] !== undefined && c.marca[e] >= ciclo) continue;
@@ -22710,7 +22940,7 @@ function storageAt(l) {
     return l <= 5 ? 2000 + 1000 * l : l <= 10 ? Math.floor(7000 * 1.55 ** (l - 5)) : Math.floor(7000 * 1.55 ** 5 * (1 + (l - 10) / 5) ** 2);
 }
 function protectedAt(l) {
-    return !l ? 0 : l <= 5 ? 2000 + 1000 * l : l <= 10 ? Math.floor(7000 * 1.55 ** (l - 5)) : Math.floor(7000 * 1.55 ** 5 * (1 + (l - 10) / 5) ** 2);
+    return l ? storageAt(l) : 0;
 }
 const cap = (s)=>1e12, beds = (s)=>Math.floor(slotsOf(3).reduce((a, i)=>a + HOSPITAL_BEDS * (s.levels[i] || 0), 0) * (1 + RULES.maestria.leitosPorNivel * (s.tech?.[14] || 0) + estudo(s, 'leitos'))), rate10 = (s, i)=>Math.round(baseRate(s, i) * 10 * (1 + modifierSum(s, 'producao', {
         k: i
@@ -22749,7 +22979,7 @@ function balanceHeld(s, de = 0, ate = 4) {
             if (s.levels[i] > 0) {
                 sum += s.held[i];
                 built++;
-            } else s.held[i] = 0;
+            } else if (s.held[i]) s.held[i] = 0;
         }
         const total = s.stock[k];
         if (!built || total === sum) continue;
@@ -22814,11 +23044,12 @@ function accrueStock(s, end) {
                 rates[n] = v;
                 gross += v;
             }
-            const net = gross - 10 * upkeepPerHour(s);
+            const consumo = upkeepPerHour(s), net = gross - 10 * consumo;
             if (net < 0) {
                 const need = Math.floor(elapsed * -net / 10), taken = Math.min(s.stock[k], need), rest = need - taken + (s.foodCarry || 0);
                 s.foodCarry = rest % HOURU;
-                s.r[1] = Math.max(0, s.r[1] - Math.floor(rest / HOURU));
+                const piso = Math.min(reserve(s), SAFRA.reservaHoras * consumo, s.r[1]);
+                s.r[1] = Math.max(piso, s.r[1] - Math.floor(rest / HOURU));
                 s.stock[k] -= taken;
                 consumiu = true;
                 continue;
@@ -22941,25 +23172,51 @@ function healMax(s) {
     return lo;
 }
 function healPlan(n, s) {
-    return {
-        cost: s ? healCost(s, n) : [
+    if (!s) return {
+        cost: [
             0,
             n * 4,
             0,
             0
         ],
-        sec: s ? modifierTime(s, 'heal', n * 2) : n * 2
+        sec: n * 2
+    };
+    let faltam = n, treino = 0;
+    for(let i = 0; i < 4 && faltam; i++){
+        const qtd = Math.min(faltam, s.hurt[i]);
+        faltam -= qtd;
+        if (qtd) treino += train(s, i, qtd).sec;
+    }
+    const teto = faltam ? 2 * n : Math.max(1, Math.floor(treino * SAFRA.curaMax));
+    return {
+        cost: healCost(s, n),
+        sec: Math.min(teto, modifierTime(s, 'heal', n * 2))
     };
 }
+function liquidoHora(s, i) {
+    return rate(s, i) - (i === 1 ? upkeepPerHour(s) : 0);
+}
 function stockFullHours(s, i) {
-    const r = rate(s, i);
-    return r > 0 ? Math.max(0, (produceCap(s, i) - s.stock[i] / 3600000) / r) : Infinity;
+    const r = liquidoHora(s, i);
+    if (r <= 0) return Infinity;
+    const fator = r / rate(s, i);
+    let falta = 0;
+    for (const j of PRODUCER_SLOTS[i])if (s.levels[j]) {
+        const porHora = unitRate10(s, j) * fator / 10;
+        if (porHora > 0) falta = Math.max(falta, (unitCap(s, j) - s.held[j]) / HOURU / porHora);
+    }
+    return falta;
 }
 function funding(s, c) {
     const missing = c.map((v, k)=>Math.max(0, v - s.r[k]));
     const available = c.map((v, k)=>Math.floor(s.stock[k] / 3600000) + s.pending[k]);
     const remaining = missing.map((v, k)=>Math.max(0, v - available[k]));
-    const hours = c.map((v, k)=>remaining[k] > 0 ? rate(s, k) > 0 ? remaining[k] / rate(s, k) : Infinity : 0);
+    const hours = c.map((v, k)=>{
+        if (!missing[k]) return 0;
+        if (v > limiteLocal(s, k)) return Infinity;
+        const taxa = liquidoHora(s, k);
+        return remaining[k] === 0 ? 0 : taxa > 0 ? remaining[k] / taxa : Infinity;
+    });
     return {
         missing,
         available,
@@ -23350,36 +23607,16 @@ function techPlan(s, i) {
             storage: 0
         };
     }
-    if (!s.pioneer && rank < 10) return {
-        cost: preco([
-            90,
-            100,
-            40,
-            10
-        ]),
+    const { base, cresce, segundos, passo } = SAFRA.estudo, ultimo = segundos.length - 1;
+    if (!s.pioneer && rank <= ultimo) return {
+        cost: preco(base),
         storage: 0,
         sec: royalTime(s, 'tech', 24)
     };
-    const factor = rank < 10 ? 1.45 ** rank : 1.45 ** 9 * lateFactor(rank);
-    const sec = rank < 10 ? [
-        600,
-        1800,
-        5400,
-        10800,
-        21600,
-        43200,
-        64800,
-        86400,
-        108000,
-        129600
-    ][rank] : 129600 + (rank - 9) * 10800;
+    const factor = rank <= ultimo ? cresce ** rank : cresce ** ultimo * lateFactor(rank);
+    const sec = rank <= ultimo ? segundos[rank] : segundos[ultimo] + (rank - ultimo) * passo;
     return {
-        cost: preco([
-            90,
-            100,
-            40,
-            10
-        ].map((v)=>v * factor)),
+        cost: preco(base.map((v)=>v * factor)),
         sec: royalTime(s, 'tech', sec),
         storage: 0
     };
@@ -23387,32 +23624,7 @@ function techPlan(s, i) {
 function rallyDelay(s) {
     return Math.max(3, 15 - 2 * s.levels[15]);
 }
-const TRAIN_COST = [
-    [
-        5,
-        10,
-        0,
-        0
-    ],
-    [
-        8,
-        9,
-        0,
-        1
-    ],
-    [
-        9,
-        14,
-        0,
-        3
-    ],
-    [
-        14,
-        10,
-        4,
-        5
-    ]
-];
+const TRAIN_COST = SAFRA.treino;
 function train(s, u, n) {
     return {
         cost: payable(s, TRAIN_COST[u]).map((v)=>Math.round(v * n * tierPrice(tierOf(s, u)) * (1 - estudo(s, 'custoTreino')))),
@@ -24206,23 +24418,9 @@ function act(s, type, payload, w = s, provaChat = false) {
     s.v++;
 }
 function missionReward(s, next = false) {
-    const r = s.reward + (next ? 1 : 0);
-    return s.pioneer ? r <= 19 ? [
-        70,
-        50,
-        30,
-        0
-    ] : [
-        1500,
-        1250,
-        900,
-        450
-    ].map((v)=>v * (r - 18)) : [
-        40,
-        40,
-        20,
-        5
-    ];
+    const r = s.reward + (next ? 1 : 0), m = SAFRA.missoes;
+    if (!s.pioneer) return m.classica.slice();
+    return r <= m.ate ? m.inicial.slice() : m.capitulo.map((v)=>v * (r - m.ate + 1));
 }
 function power(s) {
     return s.publicPower ?? sum(s.levels) * 100 + (sum(s.army) + sum(s.hurt) + s.region.loan + sum(s.jobs.filter((j)=>j.p || j.kind === 'heal').flatMap((j)=>[
@@ -24674,10 +24872,12 @@ function simulate(s, t, safe = false) {
         'out'
     ];
     let sino = -1, chefes;
+    const resumoChefes = t - s.t > RULES.mundo.chefesAusenciaMs && !s.human && !all.some((b)=>b.human || b.jobs.some((j)=>j.alvo || j.action === 'cacar' || j.action === 'wrally'));
+    const reabrir = resumoChefes ? t - RULES.mundo.chefesHistoricoMs : 0;
     while(true){
         let bell = wakeCup(s, Math.min(t, presentAt + RULES.mundo.capitalRecuperacaoMs));
         if (sino < 0 || s.cacadas?.chefes !== chefes) {
-            sino = chefeSino(s, t);
+            sino = chefeSino(s, t, reabrir);
             chefes = s.cacadas?.chefes;
         }
         let at = Math.min(bell, sino), turno = Infinity;
@@ -24720,7 +24920,7 @@ function simulate(s, t, safe = false) {
             }
         }
         if (at === sino) {
-            chefesAtualiza(s, at);
+            chefesAtualiza(s, at, reabrir);
             sino = -1;
         }
         if (due.length > 1) due.sort((a, b)=>priority.indexOf(a.j.kind) - priority.indexOf(b.j.kind) || a.i - b.i || a.j.id - b.j.id);
@@ -24745,7 +24945,7 @@ function simulate(s, t, safe = false) {
                 continue;
             }
             if (b.next === at) {
-                const passo = catchUpStep(at - presentAt);
+                const passo = resumoChefes && RULES.mundo.repouso.find((f)=>at - presentAt <= f.ate).passo || catchUpStep(at - presentAt);
                 let ativo = false;
                 for(let k = 0; k < passo && !ativo; k += RULES.mundo.turnoMs)ativo = botAwake(s, i, at - k);
                 turnSpan = passo / RULES.mundo.turnoMs;
@@ -32536,7 +32736,7 @@ class LocalGateway {
 
 // Troca de versão: descarta só o que é cópia ou enquadramento da versão anterior.
 // A partida (banco CoroasVale, no IndexedDB), as preferências e a conta nunca são tocadas aqui.
-const GAME_BUILD='0.82.0'
+const GAME_BUILD='0.83.0'
 ;(()=>{
   try{
     if(localStorage.gameBuild===GAME_BUILD)return
@@ -32556,7 +32756,7 @@ const ONLINE=Object.freeze({
   supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
   chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
   retornoApp:'coroasdeferro://auth/callback',
-  versao:91,
+  versao:92,
   ...(typeof window!=='undefined'&&window.coroasOnline||{}),
 })
 const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null
@@ -40390,7 +40590,8 @@ function economyUI(){
       (!j?'<small>Recursos necessários · previsão sem saques, bônus futuros ou novos gastos.</small>'+goods.map((name,i)=>'<div class="economy-row">'+portrait(materials[i],'')+'<span><b>'+esc(name)+'</b><small>'+num(s.r[i])+' / '+num(c[i])+'</small><progress max="'+Math.max(1,c[i])+'" value="'+Math.min(c[i],s.r[i])+'"></progress></span><span><b>'+(f.missing[i]?'Faltam '+num(f.missing[i]):'Pronto')+'</b><small>'+(f.remaining[i]?'Após estoque: '+num(f.remaining[i]):f.missing[i]?'Coberto por estoque':'')+'</small></span></div>').join(''):'')+'</div>':'<p>Castelo concluído. Aperfeiçoe suas construções, tropas e pesquisas.</p>')+
       (s.stock.some((_,i)=>collectable(s,i)>0)?go('Recolher produção',"cmd('collect')"):'')+(s.pending.some(v=>v>0)?btn('Resgatar reserva',"cmd('pending')"):'')+
       (activeModifiers(s).length?'<h3 class="subheading">Bônus ativos</h3>'+activeModifiers(s).map(m=>'<div class="bonus-row"><span><b>'+m.alvo+'</b><small>'+m.nome+'</small></span><b>'+(m.pct>0?'+':'')+m.pct.toLocaleString('pt-BR')+'%</b></div>').join(''):'')+
-      '<h3 class="subheading">Produção e capacidade</h3>'+(upkeepPerHour(s)?'<p>Consumo das tropas · '+num(upkeepPerHour(s))+' de comida/h · saldo '+num(Math.floor(rate(s,1)-upkeepPerHour(s)))+'/h</p>':'')+goods.map((name,i)=>'<div class="economy-row">'+portrait(materials[i],'')+'<span><b>'+esc(name)+'</b><small>+'+num(rate(s,i))+'/h · '+num(rate(s,i)*24)+'/dia</small></span><span><b>'+num(Math.floor(s.stock[i]/3600000))+' / '+num(produceCap(s,i))+'</b><small>'+(rate(s,i)>0?(stockFullHours(s,i)>0?'Cheio em '+time(stockFullHours(s,i)):'Produção cheia'):'Sem produção')+'</small></span></div>').join('')+
+      '<h3 class="subheading">Produção e capacidade</h3>'+(upkeepPerHour(s)?'<p>Consumo das tropas · '+num(upkeepPerHour(s))+' de comida/h · saldo '+num(Math.floor(liquidoHora(s,1)))+'/h · reserva contra consumo até '+num(Math.min(reserve(s),SAFRA.reservaHoras*upkeepPerHour(s)))+'</p>':'')+goods.map((name,i)=>'<div class="economy-row">'+portrait(materials[i],'')+'<span><b>'+esc(name)+'</b><small>+'+num(rate(s,i))+'/h · '+num(rate(s,i)*24)+'/dia</small></span><span><b>'+num(Math.floor(s.stock[i]/3600000))+' / '+num(produceCap(s,i))+'</b><small>'+(liquidoHora(s,i)>0?(stockFullHours(s,i)>0?'Cheio em '+time(stockFullHours(s,i)):'Produção cheia'):rate(s,i)?'Sem excedente':'Sem produção')+'</small></span></div>').join('')+
+      (f.remaining.some(x=>x>0)?'<h3 class="subheading">Como cobrir a falta</h3>'+btn('Buscar recursos no mapa','closeAll();switchMap(1)')+btn('Ver pacotes no inventário','bag()'):'')+
       '<small>A previsão considera a coleta do estoque e da reserva. Recolha antes de a produção atingir o limite.</small>'+btn('Armazém','buildingUI(4)')+btn('Eventos e tarefas diárias','activityUI()')]
   },true,'economyUI')
 }
@@ -40408,6 +40609,7 @@ function producaoLinha(v,k){
   const cap=Math.max(1,produceCap(s,k))
   return '<div>'+portrait(materials[k],'')+'<span>'+esc(v)+
     '<small><span data-stock="'+k+'">'+Math.floor(s.stock[k]/3600000)+'</span> / '+cap.toLocaleString('pt-BR')+' produzidos</small>'+
+    '<small>Saldo '+Math.round(liquidoHora(s,k)*24).toLocaleString('pt-BR')+'/dia · '+(liquidoHora(s,k)>0?'cheio em '+secs(Math.ceil(stockFullHours(s,k)*3600000)):'sem excedente')+'</small>'+
     '<progress data-producao="'+k+'" aria-label="Produção de '+esc(v)+'" max="'+cap+'" value="'+Math.min(cap,Math.floor(s.stock[k]/3600000))+'"></progress>'+
     '</span><b>+'+rate(s,k)+'/h</b></div>'
 }
@@ -40948,7 +41150,15 @@ function buildingStats(i){
   const t=typeOf(i),l=s.levels[i],max=l>=MAX_LEVEL,nx=max?l:l+1,n=v=>Math.floor(v).toLocaleString('pt-BR')
   const bonus=1+modifierSum(s,'producao',{k:PRODUCES[t]}),rows=[]
   const add=(nome,f)=>rows.push([nome,l?f(l):'',max?'':f(nx)])
-  if(PRODUCES[t]!==undefined){add('Produção por hora',x=>n(unitRate(t,x)*bonus));add('Acumula até',x=>n(unitRate(t,x)*bonus*hoursStored(s)))}
+  if(PRODUCES[t]!==undefined){add('Produção por hora',x=>n(unitRate(t,x)*bonus));add('Acumula até',x=>n(unitRate(t,x)*bonus*hoursStored(s)))
+    if(!max){
+      const delta=(unitRate(t,nx)-unitRate(t,l))*bonus,obra=plan(s,i)
+      if(delta>0){
+        const retorno=equivalente(obra.cost)/(delta*SAFRA.pesos[PRODUCES[t]])
+        rows.push(['Ganho em 24 h','', '+'+n(delta*24)],['Retorno após a obra¹','',Math.ceil(retorno)+' h'])
+      }
+    }
+  }
   if(t===0)add('Lotes da cidade',x=>n(cityUnlockedLots(x)))
   if(t===3)add('Leitos',x=>n(HOSPITAL_BEDS*x*(1+estudo(s,'leitos')+RULES.maestria.leitosPorNivel*(s.tech[14]||0))))
   if(t===TENDA){add('Volume por treino',x=>'+'+n(TENT_VOLUME.v[x]));add('Velocidade de treino',x=>'+'+TENT_SPEED.v[x]+'%')}
@@ -40957,7 +41167,7 @@ function buildingStats(i){
   if(t===14){add('Ajudas por obra',x=>n(embassyHelp(x).times));add('Tempo por ajuda',x=>embassyHelp(x).sec+' s')}
   if(t===12)add('Integridade',x=>n(100*x*(1+estudo(s,'muralha'))))
   if(buildingPower(i,nx))add('Poder',x=>n(buildingPower(i,x)))
-  return rows.length?'<div class="pd-nums">'+rows.map(([nome,hoje,depois])=>'<div class="pd-linha"><span>'+nome+'</span><b>'+(hoje||'')+(hoje&&depois&&hoje!==depois?'<i aria-label="passa para">→</i>':'')+(depois&&hoje!==depois?'<em>'+depois+'</em>':'')+'</b></div>').join('')+'</div>':''
+  return rows.length?'<div class="pd-nums">'+rows.map(([nome,hoje,depois])=>'<div class="pd-linha"><span>'+nome+'</span><b>'+(hoje||'')+(hoje&&depois&&hoje!==depois?'<i aria-label="passa para">→</i>':'')+(depois&&hoje!==depois?'<em>'+depois+'</em>':'')+'</b></div>').join('')+'</div>'+(rows.some(r=>r[0].endsWith('¹'))?'<small class="pd-nota">¹ Estimativa em produção contínua, ponderada pela raridade. Sem consumo ou perdas por lotação.</small>':''):''
 }
 function pdTopo(i){
   const l=s.levels[i],t=typeOf(i),units=UNIT_UNLOCKS[t],faixa=l&&l<MAX_LEVEL?architectureRange(i,l):'',nome=architectureName(i,l)
@@ -43228,7 +43438,7 @@ function coletaPonto(p){
 function coletaPrevisao(p,a,q){
   if(tile(p).k>3)return ''
   const v=coletaPrevia(s,s,p,a,q);if(!sum(a))return '<small>Escolha ao menos um soldado.</small>'
-  return '<div class="cl-dados">'+coletaCartao('Vai colher',numero(v.quantidade)+' '+goods[v.recurso].toLowerCase())+coletaCartao('Tempo no ponto',secs(v.segundos*1000))+coletaCartao('Ritmo',numero(v.porHora)+'/h')+coletaCartao('Carga das tropas',numero(v.capacidade))+'</div>'+
+  return '<div class="cl-dados">'+coletaCartao('Vai colher',numero(v.quantidade)+' '+goods[v.recurso].toLowerCase())+coletaCartao('Tempo no ponto',secs(v.segundos*1000))+coletaCartao('Ritmo no ponto',numero(v.porHora)+'/h')+coletaCartao('Com ida e volta',numero(v.horaCiclo)+'/h')+coletaCartao('Carga das tropas',numero(v.capacidade))+'</div>'+
     '<small>'+(v.limite==='ponto'?'O ponto tem menos do que a carga: volta quando esgotar.':v.lotado?'O ponto já está com todas as frentes de trabalho: mais gente só aumenta a carga.':'Mais soldados aumentam o ritmo e a carga.')+(territoryBonus(s,s,p)>1?' Território aliado: +'+Math.round(RULES.mapa.bonusColeta*100)+'%.':'')+'</small>'+
     '<details class="cl-tropas"><summary>Quem colhe melhor</summary>'+units.map((n,i)=>'<small>'+n+': trabalho '+numero(RULES.coleta.porTropa[i]*3600)+'/h · carga '+stats[i][4]+' por soldado</small>').join('')+'</details>'
 }
@@ -46078,7 +46288,7 @@ if(gateway.online){
 //
 // É uma tela própria e opaca, fora da folha dos menus. Enquanto está aberta a cena do jogo fica parada (cenaPausa, em art.js) e a
 // partida segue sincronizando. O HTML é dividido em blocos, e só o bloco cujo conteúdo mudou é trocado (ceBlocos).
-const CE_ABAS=[['geral','Início','medal_city','Central do Reino'],['relatos','Feedbacks','medal_relato','Feedbacks'],['pessoas','Jogadores','medal_alliance','Jogadores'],['saude','Diagnóstico','medal_vigiar','Diagnóstico'],['avisos','Avisos','medal_trombeta','Comunicação'],['moderacao','Moderação','medal_defesa','Moderação'],['ajustes','Ajustes','medal_settings','Configurações']]
+const CE_ABAS=[['geral','Início','medal_city','Central do Reino'],['relatos','Feedbacks','medal_relato','Feedbacks'],['pessoas','Jogadores','medal_alliance','Jogadores'],['economia','Safra','hud_wood','Economia do reino'],['saude','Diagnóstico','medal_vigiar','Diagnóstico'],['avisos','Avisos','medal_trombeta','Comunicação'],['moderacao','Moderação','medal_defesa','Moderação'],['ajustes','Ajustes','medal_settings','Configurações']]
 const CE_RITMO=Object.freeze({validade:20000,geral:30000,saude:20000})
 const CE_AVISO_ARTE={manutencao:'medal_queue',problema:'medal_vigiar',correcao:'medal_build',novidade:'medal_trombeta',evento:'medal_event',atualizacao:'medal_acelera'}
 const CE_AJUSTE_ARTE={feedback:'medal_relato',convite:'medal_book',pesquisa:'medal_crown',presenca:'medal_alliance',avisos:'medal_trombeta'}
@@ -46166,7 +46376,7 @@ function centralIr(aba){
   const nova=ce.aba!==aba;ce.aba=aba;ce.erro=null;cePainel();if(nova)central.querySelector('#cePagina').scrollTop=0;ceCarregar()
 }
 const cePara=()=>{const f=ce.filtro,p=new URLSearchParams();for(const [k,v] of Object.entries(f))if(v)p.set(k,v);return p}
-const ceRotas={geral:()=>'resumo',relatos:()=>ce.modo==='grupos'?'relatos?estado=abertos&limite=100':'relatos?'+cePara(),pessoas:()=>'jogadores?busca='+encodeURIComponent(ce.busca)+'&pula=0',saude:()=>'saude',avisos:()=>'avisos',moderacao:()=>'moderacao',ajustes:()=>'ajustes'}
+const ceRotas={economia:()=>'economia',geral:()=>'resumo',relatos:()=>ce.modo==='grupos'?'relatos?estado=abertos&limite=100':'relatos?'+cePara(),pessoas:()=>'jogadores?busca='+encodeURIComponent(ce.busca)+'&pula=0',saude:()=>'saude',avisos:()=>'avisos',moderacao:()=>'moderacao',ajustes:()=>'ajustes'}
 // Pedidos iguais em andamento viram um só, e resposta recente é reaproveitada.
 function cePede(rota,forca){
   const g=ce.lidas.get(rota);if(!forca&&g&&Date.now()-g.em<CE_RITMO.validade)return Promise.resolve(g.d)
@@ -46205,7 +46415,7 @@ function cePainel(){
   if(!d&&!ce.pedidos.size)ceCarregar()
 }
 cePainel.central=true
-const ceTelas={geral:ceGeral,relatos:ceRelatos,pessoas:cePessoas,saude:ceSaude,avisos:ceAvisos,moderacao:ceModeracao,ajustes:ceAjustes}
+const ceTelas={economia:ceEconomia,geral:ceGeral,relatos:ceRelatos,pessoas:cePessoas,saude:ceSaude,avisos:ceAvisos,moderacao:ceModeracao,ajustes:ceAjustes}
 const ceFalta=()=>'<p class="ce-alerta t-ruim">'+ceErros.INDISPONIVEL+'</p>'
 
 // ---------- início ----------
@@ -46534,6 +46744,21 @@ async function ceAjuste(k,ligado){
   if(!ligado&&!await perguntar({titulo:'Desligar para todo o reino?',texto:nome+' some da tela de todos os jogadores. Pode ser religado aqui a qualquer hora.',ok:'Desligar'}))return
   const r=await gateway.pedir('/admin/central/ajuste',{corpo:{chave:k,ligado}});if(r.error)return toast(ceErro(r))
   if(ce.d.ajustes)ce.d.ajustes.ajustes=r.ajustes;toast(nome+(ligado?': ligado':': desligado'));if(panel===cePainel)cePainel();ceCarregar(true)
+}
+
+// Cenário local. Publicação global só pela versão do motor assinada junto com o cliente.
+function ceEconomia(d){
+  const g=d.geral,f=ce.variacao||0,mod=v=>ceNum(Math.round(v*(1+f/100)))
+  const secoes=[['reino',ceTitulo('Safra · '+esc(d.versao))+ceMiudos([['Cidades humanas',g.n],['Déficit de comida',g.deficit],['Manutenção/h',ceNum(g.consumo)]])],
+    ['simular',ceTitulo('Produção potencial por hora')+'<p>Varie a produção bruta em todas as cidades. A projeção não desconta lotação ou consumo e não altera o reino.</p>'+
+    [-20,-10,0,10,20].map(x=>ceAcao(x===0?'Atual':(x>0?'+':'')+x+'%','ce.variacao='+x+';cePainel()',x===f?'ouro':'')).join('')+
+    g.series.map((r,i)=>ceMedidor(goods[i],r.hora? (1+f/100)/1.2:0,ceNum(r.hora)+' → '+mod(r.hora))).join('')]]
+  g.series.forEach((r,k)=>secoes.push(['s'+k,ceTitulo(goods[k])+ceMiudos([['Em caixa',ceNum(r.total)],['Média',ceNum(r.media)],['Mediana',ceNum(r.mediana)],['P90',ceNum(r.p90)],['P99',ceNum(r.p99)]])+ceMedidor('Parcela dos 10% mais ricos',r.concentracao,Math.round(100*r.concentracao)+'%','ouro')]))
+  secoes.push(['niveis',ceTitulo('Estoques por castelo')+d.niveis.map(x=>'<details><summary>Nível '+x.nivel+' · '+x.n+' cidades</summary>'+ceMiudos(x.series.map((r,k)=>[goods[k]+' · média',ceNum(r.media)]))+'</details>').join('')],
+   ['fluxos',ceTitulo('Movimentos · 7 dias')+'<p>Variações líquidas de caixa. Retornos e retiradas incluem transferências. O arquivo contém as causas por dia.</p>'+
+   ceMiudos(['madeira','comida','pedra','ferro'].map((c,i)=>[goods[i],ceNum(d.fluxos.reduce((v,x)=>v+Number(x[c]),0))]))+
+   ceAcao('Exportar relatório JSON','ceArquivo(&quot;safra.json&quot;,JSON.stringify(ce.d.economia,null,2))','ouro')])
+  return secoes
 }
 
 // Entrada do jogo: conta do reino online, escolha entre o reino e a campanha deste aparelho, avisos de conexão e painel da conta.

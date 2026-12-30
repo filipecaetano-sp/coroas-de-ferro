@@ -3,7 +3,7 @@
 //
 // É uma tela própria e opaca, fora da folha dos menus. Enquanto está aberta a cena do jogo fica parada (cenaPausa, em art.js) e a
 // partida segue sincronizando. O HTML é dividido em blocos, e só o bloco cujo conteúdo mudou é trocado (ceBlocos).
-const CE_ABAS=[['geral','Início','medal_city','Central do Reino'],['relatos','Feedbacks','medal_relato','Feedbacks'],['pessoas','Jogadores','medal_alliance','Jogadores'],['saude','Diagnóstico','medal_vigiar','Diagnóstico'],['avisos','Avisos','medal_trombeta','Comunicação'],['moderacao','Moderação','medal_defesa','Moderação'],['ajustes','Ajustes','medal_settings','Configurações']]
+const CE_ABAS=[['geral','Início','medal_city','Central do Reino'],['relatos','Feedbacks','medal_relato','Feedbacks'],['pessoas','Jogadores','medal_alliance','Jogadores'],['economia','Safra','hud_wood','Economia do reino'],['saude','Diagnóstico','medal_vigiar','Diagnóstico'],['avisos','Avisos','medal_trombeta','Comunicação'],['moderacao','Moderação','medal_defesa','Moderação'],['ajustes','Ajustes','medal_settings','Configurações']]
 const CE_RITMO=Object.freeze({validade:20000,geral:30000,saude:20000})
 const CE_AVISO_ARTE={manutencao:'medal_queue',problema:'medal_vigiar',correcao:'medal_build',novidade:'medal_trombeta',evento:'medal_event',atualizacao:'medal_acelera'}
 const CE_AJUSTE_ARTE={feedback:'medal_relato',convite:'medal_book',pesquisa:'medal_crown',presenca:'medal_alliance',avisos:'medal_trombeta'}
@@ -91,7 +91,7 @@ function centralIr(aba){
   const nova=ce.aba!==aba;ce.aba=aba;ce.erro=null;cePainel();if(nova)central.querySelector('#cePagina').scrollTop=0;ceCarregar()
 }
 const cePara=()=>{const f=ce.filtro,p=new URLSearchParams();for(const [k,v] of Object.entries(f))if(v)p.set(k,v);return p}
-const ceRotas={geral:()=>'resumo',relatos:()=>ce.modo==='grupos'?'relatos?estado=abertos&limite=100':'relatos?'+cePara(),pessoas:()=>'jogadores?busca='+encodeURIComponent(ce.busca)+'&pula=0',saude:()=>'saude',avisos:()=>'avisos',moderacao:()=>'moderacao',ajustes:()=>'ajustes'}
+const ceRotas={economia:()=>'economia',geral:()=>'resumo',relatos:()=>ce.modo==='grupos'?'relatos?estado=abertos&limite=100':'relatos?'+cePara(),pessoas:()=>'jogadores?busca='+encodeURIComponent(ce.busca)+'&pula=0',saude:()=>'saude',avisos:()=>'avisos',moderacao:()=>'moderacao',ajustes:()=>'ajustes'}
 // Pedidos iguais em andamento viram um só, e resposta recente é reaproveitada.
 function cePede(rota,forca){
   const g=ce.lidas.get(rota);if(!forca&&g&&Date.now()-g.em<CE_RITMO.validade)return Promise.resolve(g.d)
@@ -130,7 +130,7 @@ function cePainel(){
   if(!d&&!ce.pedidos.size)ceCarregar()
 }
 cePainel.central=true
-const ceTelas={geral:ceGeral,relatos:ceRelatos,pessoas:cePessoas,saude:ceSaude,avisos:ceAvisos,moderacao:ceModeracao,ajustes:ceAjustes}
+const ceTelas={economia:ceEconomia,geral:ceGeral,relatos:ceRelatos,pessoas:cePessoas,saude:ceSaude,avisos:ceAvisos,moderacao:ceModeracao,ajustes:ceAjustes}
 const ceFalta=()=>'<p class="ce-alerta t-ruim">'+ceErros.INDISPONIVEL+'</p>'
 
 // ---------- início ----------
@@ -459,4 +459,19 @@ async function ceAjuste(k,ligado){
   if(!ligado&&!await perguntar({titulo:'Desligar para todo o reino?',texto:nome+' some da tela de todos os jogadores. Pode ser religado aqui a qualquer hora.',ok:'Desligar'}))return
   const r=await gateway.pedir('/admin/central/ajuste',{corpo:{chave:k,ligado}});if(r.error)return toast(ceErro(r))
   if(ce.d.ajustes)ce.d.ajustes.ajustes=r.ajustes;toast(nome+(ligado?': ligado':': desligado'));if(panel===cePainel)cePainel();ceCarregar(true)
+}
+
+// Cenário local. Publicação global só pela versão do motor assinada junto com o cliente.
+function ceEconomia(d){
+  const g=d.geral,f=ce.variacao||0,mod=v=>ceNum(Math.round(v*(1+f/100)))
+  const secoes=[['reino',ceTitulo('Safra · '+esc(d.versao))+ceMiudos([['Cidades humanas',g.n],['Déficit de comida',g.deficit],['Manutenção/h',ceNum(g.consumo)]])],
+    ['simular',ceTitulo('Produção potencial por hora')+'<p>Varie a produção bruta em todas as cidades. A projeção não desconta lotação ou consumo e não altera o reino.</p>'+
+    [-20,-10,0,10,20].map(x=>ceAcao(x===0?'Atual':(x>0?'+':'')+x+'%','ce.variacao='+x+';cePainel()',x===f?'ouro':'')).join('')+
+    g.series.map((r,i)=>ceMedidor(goods[i],r.hora? (1+f/100)/1.2:0,ceNum(r.hora)+' → '+mod(r.hora))).join('')]]
+  g.series.forEach((r,k)=>secoes.push(['s'+k,ceTitulo(goods[k])+ceMiudos([['Em caixa',ceNum(r.total)],['Média',ceNum(r.media)],['Mediana',ceNum(r.mediana)],['P90',ceNum(r.p90)],['P99',ceNum(r.p99)]])+ceMedidor('Parcela dos 10% mais ricos',r.concentracao,Math.round(100*r.concentracao)+'%','ouro')]))
+  secoes.push(['niveis',ceTitulo('Estoques por castelo')+d.niveis.map(x=>'<details><summary>Nível '+x.nivel+' · '+x.n+' cidades</summary>'+ceMiudos(x.series.map((r,k)=>[goods[k]+' · média',ceNum(r.media)]))+'</details>').join('')],
+   ['fluxos',ceTitulo('Movimentos · 7 dias')+'<p>Variações líquidas de caixa. Retornos e retiradas incluem transferências. O arquivo contém as causas por dia.</p>'+
+   ceMiudos(['madeira','comida','pedra','ferro'].map((c,i)=>[goods[i],ceNum(d.fluxos.reduce((v,x)=>v+Number(x[c]),0))]))+
+   ceAcao('Exportar relatório JSON','ceArquivo(&quot;safra.json&quot;,JSON.stringify(ce.d.economia,null,2))','ouro')])
+  return secoes
 }

@@ -1,10 +1,172 @@
-const RULES_VERSION = '2027-01-06.2';
+const RULES_VERSION = '2027-01-07.1';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
 };
 const RULES = deepFreeze({
     versao: RULES_VERSION,
+    safra: {
+        treino: [
+            [
+                5,
+                10,
+                0,
+                0
+            ],
+            [
+                8,
+                9,
+                0,
+                1
+            ],
+            [
+                9,
+                14,
+                0,
+                3
+            ],
+            [
+                14,
+                10,
+                4,
+                5
+            ]
+        ],
+        manutencao: [
+            1,
+            1,
+            2,
+            2
+        ],
+        leitos: 500,
+        protecaoPorEstudo: .05,
+        missoes: {
+            ate: 19,
+            inicial: [
+                70,
+                50,
+                30,
+                0
+            ],
+            capitulo: [
+                1500,
+                1250,
+                900,
+                450
+            ],
+            classica: [
+                40,
+                40,
+                20,
+                5
+            ]
+        },
+        estudo: {
+            base: [
+                90,
+                100,
+                40,
+                10
+            ],
+            cresce: 1.45,
+            segundos: [
+                600,
+                1800,
+                5400,
+                10800,
+                21600,
+                43200,
+                64800,
+                86400,
+                108000,
+                129600
+            ],
+            passo: 10800
+        },
+        horas: 12,
+        pesos: [
+            1,
+            1,
+            6,
+            12
+        ],
+        producao: [
+            {
+                1: 1,
+                5: 1.18,
+                10: 1.38,
+                20: 1.55,
+                30: 1.65,
+                40: 1.78
+            },
+            {
+                1: 1,
+                5: 1.25,
+                10: 1.55,
+                20: 1.85,
+                30: 2,
+                40: 2.2
+            },
+            {
+                1: 1,
+                10: 1.1,
+                20: 1.23,
+                30: 1.36,
+                40: 1.52
+            },
+            {
+                1: 1,
+                15: 1.09,
+                25: 1.2,
+                40: 1.45
+            }
+        ],
+        retornoHoras: {
+            1: 12,
+            10: 48,
+            15: 96,
+            20: 168,
+            25: 240,
+            30: 360,
+            35: 480,
+            40: 600
+        },
+        duracao: {
+            3: 1,
+            4: 5,
+            5: 10,
+            7: 7,
+            10: 4.5,
+            15: 3.8,
+            20: 2.7,
+            25: 2.25,
+            30: 1.91,
+            35: 1.98,
+            40: 1.9
+        },
+        baseCastelo: [
+            0,
+            0,
+            0,
+            0,
+            1800,
+            97200,
+            99000,
+            100800,
+            102600,
+            104400,
+            108000
+        ],
+        reservaHoras: 2,
+        curaMax: .7,
+        coleta: {
+            1: 1,
+            10: 1,
+            20: 1.15,
+            30: 1.28,
+            40: 1.4
+        }
+    },
     abastecimento: {
         minimo: [
             18000,
@@ -187,7 +349,7 @@ const RULES = deepFreeze({
             8.5,
             11
         ],
-        sustentoPorDegrau: .15,
+        sustentoPorDegrau: .12,
         curaFracao: .3,
         loteParcela: .4
     },
@@ -1344,12 +1506,12 @@ const RULES = deepFreeze({
     },
     senhor: {
         aceleracaoInicial: [
+            .25,
             .5,
+            .75,
             1,
             1.5,
-            2,
-            3,
-            4
+            2
         ]
     },
     obras: {
@@ -1594,7 +1756,7 @@ const RULES = deepFreeze({
             {
                 n: 1,
                 pontos: 0,
-                gratisSeg: 60,
+                gratisSeg: 120,
                 producao: .02,
                 diario: {
                     speed300: 1
@@ -1603,7 +1765,7 @@ const RULES = deepFreeze({
             {
                 n: 2,
                 pontos: 400,
-                gratisSeg: 120,
+                gratisSeg: 150,
                 producao: .03,
                 diario: {
                     speed300: 1,
@@ -1844,6 +2006,30 @@ const RULES = deepFreeze({
             {
                 ate: 31536000000,
                 passo: 172800000
+            },
+            {
+                ate: Infinity,
+                passo: 2592000000
+            }
+        ],
+        chefesAusenciaMs: 7776000000,
+        chefesHistoricoMs: 1209600000,
+        repouso: [
+            {
+                ate: 604800000,
+                passo: 0
+            },
+            {
+                ate: 2592000000,
+                passo: 43200000
+            },
+            {
+                ate: 7776000000,
+                passo: 172800000
+            },
+            {
+                ate: 31536000000,
+                passo: 604800000
             },
             {
                 ate: Infinity,
@@ -3472,7 +3658,7 @@ function academiaErros() {
 }
 const MAX_LEVEL = 40;
 const ECONOMY = Object.freeze({
-    revision: 2,
+    revision: 3,
     fortHours: 72,
     aidCooldownHours: 6,
     advancedCostGrowth: .014,
@@ -5833,13 +6019,8 @@ const BALANCE = Object.freeze({
         24: 1,
         40: 1
     },
-    upkeep: [
-        1,
-        1,
-        2,
-        2
-    ],
-    hoursStored: 10
+    upkeep: RULES.safra.manutencao,
+    hoursStored: RULES.safra.horas
 });
 function ramp(o, l) {
     const k = Object.keys(o).map(Number).sort((a, b)=>a - b);
@@ -5852,7 +6033,7 @@ const FATOR_CUSTO = Array.from({
 }, (_, l)=>ramp(BALANCE.cost, l)), FATOR_TEMPO = Array.from({
     length: MAX_LEVEL + 1
 }, (_, l)=>ramp(BALANCE.time, l));
-function levelCost(t, l) {
+function custoHistorico(t, l) {
     const d = TABLES[TABLE_OF[t]], f = FATOR_CUSTO[l] ?? ramp(BALANCE.cost, l), n = (c)=>Math.round(d[c].v[l] * f);
     const livre = l === 1 && (t === 1 || t === 5);
     const pedra = n('p'), troca = Math.floor(pedra * .10 * ramp(BALANCE.insumos, l));
@@ -5930,13 +6111,53 @@ const PRODUCES = {
     6: 2,
     7: 3
 };
-const RATE_TABLE = [
+const TAXAS_ANTIGAS = [
     series(FARM_RATE, 1, 1.05),
     series(FARM_RATE, 1, 1.05),
     series(IRON_RATE, 1, 1.06),
     series(IRON_RATE.map((v)=>Math.round(v / 2)), 1, 1.06)
 ];
-RATE_TABLE[3].ok = RATE_TABLE[3].ok.map(()=>false);
+const SAFRA = RULES.safra;
+const RATE_TABLE = TAXAS_ANTIGAS.map(({ v }, k)=>({
+        v: v.map((x, n)=>Math.round(x * ramp(SAFRA.producao[k], n))),
+        ok: v.map(()=>false)
+    }));
+const equivalente = (v)=>v.reduce((a, x, k)=>a + x * SAFRA.pesos[k], 0);
+function tabelaSafra(t) {
+    const linhas = [
+        null
+    ];
+    for(let n = 1; n <= MAX_LEVEL; n++){
+        const x = custoHistorico(t, n), k = PRODUCES[t], ant = linhas[n - 1];
+        if (k !== undefined) {
+            const v = RATE_TABLE[k].v, delta = v[n] - (v[n - 1] || 0);
+            const teto = delta * SAFRA.pesos[k] * ramp(SAFRA.retornoHoras, n);
+            const f = Math.min(1, teto / Math.max(1, equivalente(x.cost)));
+            x.cost = x.cost.map((c, i)=>Math.max(ant?.cost[i] || 0, Math.floor(c * f)));
+            if (f < 1) x.confirmed = false;
+        } else {
+            const alvo = t === 0 ? SAFRA.baseCastelo[n] : 0;
+            const fator = ramp(SAFRA.duracao, n);
+            const peso = t === 0 || t === 12 ? 1 : t === 8 || t === 4 ? .65 : .35;
+            x.sec = Math.max(ant?.sec || 0, alvo || Math.round(x.sec * (1 + peso * (fator - 1))));
+            if (fator !== 1) x.timeConfirmed = false;
+        }
+        linhas.push(x);
+    }
+    return linhas;
+}
+const PRECOS_SAFRA = Object.fromEntries(Object.keys(TABLE_OF).map((k)=>[
+        k,
+        tabelaSafra(+k)
+    ]));
+function levelCost(t, l) {
+    const d = PRECOS_SAFRA[t]?.[l];
+    if (!d) return custoHistorico(t, l);
+    return {
+        ...d,
+        cost: d.cost.slice()
+    };
+}
 const POWER_TABLE = {
     farm: series(FARM_POWER, 1, 1.2),
     sawmill: series(FARM_POWER, 1, 1.2),
@@ -6035,7 +6256,7 @@ const unitRate = (t, l)=>l > 0 && PRODUCES[t] !== undefined ? RATE_TABLE[PRODUCE
 function baseRate(s, res) {
     return s.levels.reduce((a, l, i)=>a + (PRODUCES[typeOf(i)] === res ? unitRate(typeOf(i), l) : 0), 0);
 }
-const HOSPITAL_BEDS = 500;
+const HOSPITAL_BEDS = SAFRA.leitos;
 const TENT_VOLUME = series({
     1: 10,
     2: 10,
@@ -9055,6 +9276,7 @@ function migrate(w) {
             if (b.held === undefined) b.held = [];
             if (Array.isArray(b.held)) while(b.held.length < names.length)b.held.push(0);
             if (b.economyRevision === 1) b.economyRevision = 2;
+            if (b.economyRevision === 2) b.economyRevision = 3;
         }
         for (const b of [
             w,
@@ -9494,7 +9716,7 @@ function safeUntil(b) {
     return Math.max(b.region.shield, b.region.peace);
 }
 function reserve(b) {
-    return Math.round(protectedAt(b.levels[4]) * (1 + 0.05 * (b.tech?.[8] || 0)));
+    return Math.round(protectedAt(b.levels[4]) * (1 + SAFRA.protecaoPorEstudo * (b.tech?.[8] || 0)));
 }
 const wallMax = (b)=>Math.floor(100 * b.levels[12] * (1 + estudo(b, 'muralha')));
 function hpWall(b) {
@@ -15691,8 +15913,11 @@ function validParte(j) {
     ].includes(j.kind) && Array.isArray(j.parte) && j.parte.length === 2 && j.parte.every((v)=>Number.isFinite(v) && v >= 0 && v < size);
 }
 const COLETA = RULES.coleta;
+const FRENTE_SAFRA = Array.from({
+    length: MAX_LEVEL + 1
+}, (_, l)=>ramp(RULES.safra.coleta, l));
 function coletaRitmo(w, s, p, a) {
-    const frente = a.reduce((n, v, u)=>n + v * COLETA.porTropa[u], 0), teto = COLETA.tetoBase + COLETA.tetoPorNivel * tile(p).l;
+    const frente = a.reduce((n, v, u)=>n + v * COLETA.porTropa[u], 0), teto = (COLETA.tetoBase + COLETA.tetoPorNivel * tile(p).l) * FRENTE_SAFRA[s.levels[0]];
     const bonus = (1 + estudo(s, 'coleta')) * (1 + COLETA.logistica * logisticsExtra(s.tech[0])) * (1 + COLETA.castelo * Math.max(0, s.levels[0] - 10)) * (1 + gearBonus(s, 3)) * territoryBonus(w, s, p);
     return {
         porSegundo: Math.min(frente, teto) * bonus,
@@ -15711,7 +15936,10 @@ function coletaPrevia(w, s, p, a, q) {
         a,
         q
     }), estoque = nodeStock(w, p, s.t), quantidade = Math.min(capacidade, estoque), segundos = coletaSegundos(w, s, p, a, quantidade), ritmo = coletaRitmo(w, s, p, a);
+    const viagem = sum(a) ? marchSeconds(w, s, p, a, s.base, 'gather') : 0, ciclo = 2 * viagem + segundos;
     return {
+        ciclo,
+        horaCiclo: ciclo ? Math.floor(3600 * quantidade / ciclo) : 0,
         recurso: tile(p).k,
         capacidade,
         estoque,
@@ -16836,22 +17064,24 @@ const chefeInicio = (e, c)=>{
     const f = cacaEspecie(e);
     return c * f.cicloMs + f.inicioMs;
 };
-function chefeSino(w, limite) {
+function chefeSino(w, limite, reabrir = 0) {
     let n = retratoProximo(w);
     for (const c of w.cacadas?.chefes || [])n = Math.min(n, c.vai);
+    if (w.t < reabrir) return Math.max(w.t, Math.min(n, reabrir));
     for (const e of CACA_CHEFES){
         const agora = chefeCiclo(e, w.t), marca = w.cacadas?.marca?.[e];
         n = Math.min(n, marca === undefined || marca < agora ? w.t : chefeInicio(e, agora + 1));
     }
     return n <= limite ? Math.max(n, w.t) : Infinity;
 }
-function chefesAtualiza(w, t) {
+function chefesAtualiza(w, t, reabrir = 0) {
     const c = w.cacadas ??= {};
     c.chefes ??= [];
     c.marca ??= {};
     c.historico ??= [];
     if (retratoProximo(w) <= t) retratoReino(w, t);
     for (const x of c.chefes.filter((x)=>x.vai <= t))chefeEncerra(w, x, false, t);
+    if (t < reabrir) return;
     for (const e of CACA_CHEFES){
         const ciclo = chefeCiclo(e, t);
         if (c.marca[e] !== undefined && c.marca[e] >= ciclo) continue;
@@ -20243,7 +20473,7 @@ function storageAt(l) {
     return l <= 5 ? 2000 + 1000 * l : l <= 10 ? Math.floor(7000 * 1.55 ** (l - 5)) : Math.floor(7000 * 1.55 ** 5 * (1 + (l - 10) / 5) ** 2);
 }
 function protectedAt(l) {
-    return !l ? 0 : l <= 5 ? 2000 + 1000 * l : l <= 10 ? Math.floor(7000 * 1.55 ** (l - 5)) : Math.floor(7000 * 1.55 ** 5 * (1 + (l - 10) / 5) ** 2);
+    return l ? storageAt(l) : 0;
 }
 const cap = (s)=>1e12, beds = (s)=>Math.floor(slotsOf(3).reduce((a, i)=>a + HOSPITAL_BEDS * (s.levels[i] || 0), 0) * (1 + RULES.maestria.leitosPorNivel * (s.tech?.[14] || 0) + estudo(s, 'leitos'))), rate10 = (s, i)=>Math.round(baseRate(s, i) * 10 * (1 + modifierSum(s, 'producao', {
         k: i
@@ -20282,7 +20512,7 @@ function balanceHeld(s, de = 0, ate = 4) {
             if (s.levels[i] > 0) {
                 sum += s.held[i];
                 built++;
-            } else s.held[i] = 0;
+            } else if (s.held[i]) s.held[i] = 0;
         }
         const total = s.stock[k];
         if (!built || total === sum) continue;
@@ -20347,11 +20577,12 @@ function accrueStock(s, end) {
                 rates[n] = v;
                 gross += v;
             }
-            const net = gross - 10 * upkeepPerHour(s);
+            const consumo = upkeepPerHour(s), net = gross - 10 * consumo;
             if (net < 0) {
                 const need = Math.floor(elapsed * -net / 10), taken = Math.min(s.stock[k], need), rest = need - taken + (s.foodCarry || 0);
                 s.foodCarry = rest % HOURU;
-                s.r[1] = Math.max(0, s.r[1] - Math.floor(rest / HOURU));
+                const piso = Math.min(reserve(s), SAFRA.reservaHoras * consumo, s.r[1]);
+                s.r[1] = Math.max(piso, s.r[1] - Math.floor(rest / HOURU));
                 s.stock[k] -= taken;
                 consumiu = true;
                 continue;
@@ -20474,25 +20705,51 @@ function healMax(s) {
     return lo;
 }
 function healPlan(n, s) {
-    return {
-        cost: s ? healCost(s, n) : [
+    if (!s) return {
+        cost: [
             0,
             n * 4,
             0,
             0
         ],
-        sec: s ? modifierTime(s, 'heal', n * 2) : n * 2
+        sec: n * 2
+    };
+    let faltam = n, treino = 0;
+    for(let i = 0; i < 4 && faltam; i++){
+        const qtd = Math.min(faltam, s.hurt[i]);
+        faltam -= qtd;
+        if (qtd) treino += train(s, i, qtd).sec;
+    }
+    const teto = faltam ? 2 * n : Math.max(1, Math.floor(treino * SAFRA.curaMax));
+    return {
+        cost: healCost(s, n),
+        sec: Math.min(teto, modifierTime(s, 'heal', n * 2))
     };
 }
+function liquidoHora(s, i) {
+    return rate(s, i) - (i === 1 ? upkeepPerHour(s) : 0);
+}
 function stockFullHours(s, i) {
-    const r = rate(s, i);
-    return r > 0 ? Math.max(0, (produceCap(s, i) - s.stock[i] / 3600000) / r) : Infinity;
+    const r = liquidoHora(s, i);
+    if (r <= 0) return Infinity;
+    const fator = r / rate(s, i);
+    let falta = 0;
+    for (const j of PRODUCER_SLOTS[i])if (s.levels[j]) {
+        const porHora = unitRate10(s, j) * fator / 10;
+        if (porHora > 0) falta = Math.max(falta, (unitCap(s, j) - s.held[j]) / HOURU / porHora);
+    }
+    return falta;
 }
 function funding(s, c) {
     const missing = c.map((v, k)=>Math.max(0, v - s.r[k]));
     const available = c.map((v, k)=>Math.floor(s.stock[k] / 3600000) + s.pending[k]);
     const remaining = missing.map((v, k)=>Math.max(0, v - available[k]));
-    const hours = c.map((v, k)=>remaining[k] > 0 ? rate(s, k) > 0 ? remaining[k] / rate(s, k) : Infinity : 0);
+    const hours = c.map((v, k)=>{
+        if (!missing[k]) return 0;
+        if (v > limiteLocal(s, k)) return Infinity;
+        const taxa = liquidoHora(s, k);
+        return remaining[k] === 0 ? 0 : taxa > 0 ? remaining[k] / taxa : Infinity;
+    });
     return {
         missing,
         available,
@@ -20883,36 +21140,16 @@ function techPlan(s, i) {
             storage: 0
         };
     }
-    if (!s.pioneer && rank < 10) return {
-        cost: preco([
-            90,
-            100,
-            40,
-            10
-        ]),
+    const { base, cresce, segundos, passo } = SAFRA.estudo, ultimo = segundos.length - 1;
+    if (!s.pioneer && rank <= ultimo) return {
+        cost: preco(base),
         storage: 0,
         sec: royalTime(s, 'tech', 24)
     };
-    const factor = rank < 10 ? 1.45 ** rank : 1.45 ** 9 * lateFactor(rank);
-    const sec = rank < 10 ? [
-        600,
-        1800,
-        5400,
-        10800,
-        21600,
-        43200,
-        64800,
-        86400,
-        108000,
-        129600
-    ][rank] : 129600 + (rank - 9) * 10800;
+    const factor = rank <= ultimo ? cresce ** rank : cresce ** ultimo * lateFactor(rank);
+    const sec = rank <= ultimo ? segundos[rank] : segundos[ultimo] + (rank - ultimo) * passo;
     return {
-        cost: preco([
-            90,
-            100,
-            40,
-            10
-        ].map((v)=>v * factor)),
+        cost: preco(base.map((v)=>v * factor)),
         sec: royalTime(s, 'tech', sec),
         storage: 0
     };
@@ -20920,32 +21157,7 @@ function techPlan(s, i) {
 function rallyDelay(s) {
     return Math.max(3, 15 - 2 * s.levels[15]);
 }
-const TRAIN_COST = [
-    [
-        5,
-        10,
-        0,
-        0
-    ],
-    [
-        8,
-        9,
-        0,
-        1
-    ],
-    [
-        9,
-        14,
-        0,
-        3
-    ],
-    [
-        14,
-        10,
-        4,
-        5
-    ]
-];
+const TRAIN_COST = SAFRA.treino;
 function train(s, u, n) {
     return {
         cost: payable(s, TRAIN_COST[u]).map((v)=>Math.round(v * n * tierPrice(tierOf(s, u)) * (1 - estudo(s, 'custoTreino')))),
@@ -21739,23 +21951,9 @@ function act(s, type, payload, w = s, provaChat = false) {
     s.v++;
 }
 function missionReward(s, next = false) {
-    const r = s.reward + (next ? 1 : 0);
-    return s.pioneer ? r <= 19 ? [
-        70,
-        50,
-        30,
-        0
-    ] : [
-        1500,
-        1250,
-        900,
-        450
-    ].map((v)=>v * (r - 18)) : [
-        40,
-        40,
-        20,
-        5
-    ];
+    const r = s.reward + (next ? 1 : 0), m = SAFRA.missoes;
+    if (!s.pioneer) return m.classica.slice();
+    return r <= m.ate ? m.inicial.slice() : m.capitulo.map((v)=>v * (r - m.ate + 1));
 }
 function power(s) {
     return s.publicPower ?? sum(s.levels) * 100 + (sum(s.army) + sum(s.hurt) + s.region.loan + sum(s.jobs.filter((j)=>j.p || j.kind === 'heal').flatMap((j)=>[
@@ -22207,10 +22405,12 @@ function simulate(s, t, safe = false) {
         'out'
     ];
     let sino = -1, chefes;
+    const resumoChefes = t - s.t > RULES.mundo.chefesAusenciaMs && !s.human && !all.some((b)=>b.human || b.jobs.some((j)=>j.alvo || j.action === 'cacar' || j.action === 'wrally'));
+    const reabrir = resumoChefes ? t - RULES.mundo.chefesHistoricoMs : 0;
     while(true){
         let bell = wakeCup(s, Math.min(t, presentAt + RULES.mundo.capitalRecuperacaoMs));
         if (sino < 0 || s.cacadas?.chefes !== chefes) {
-            sino = chefeSino(s, t);
+            sino = chefeSino(s, t, reabrir);
             chefes = s.cacadas?.chefes;
         }
         let at = Math.min(bell, sino), turno = Infinity;
@@ -22253,7 +22453,7 @@ function simulate(s, t, safe = false) {
             }
         }
         if (at === sino) {
-            chefesAtualiza(s, at);
+            chefesAtualiza(s, at, reabrir);
             sino = -1;
         }
         if (due.length > 1) due.sort((a, b)=>priority.indexOf(a.j.kind) - priority.indexOf(b.j.kind) || a.i - b.i || a.j.id - b.j.id);
@@ -22278,7 +22478,7 @@ function simulate(s, t, safe = false) {
                 continue;
             }
             if (b.next === at) {
-                const passo = catchUpStep(at - presentAt);
+                const passo = resumoChefes && RULES.mundo.repouso.find((f)=>at - presentAt <= f.ate).passo || catchUpStep(at - presentAt);
                 let ativo = false;
                 for(let k = 0; k < passo && !ativo; k += RULES.mundo.turnoMs)ativo = botAwake(s, i, at - k);
                 turnSpan = passo / RULES.mundo.turnoMs;

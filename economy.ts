@@ -136,8 +136,8 @@ const BALANCE=Object.freeze({
   // espera por recurso, seja o ritmo normal do meio do jogo.
   time:{4:.08,6:.14,8:.24,10:.36,12:.48,16:.6,30:.6,40:.45}, cost:{8:.12,12:.115,16:.105,20:.1,25:.085,30:.065,40:.04},
   insumos:{16:0,24:1,40:1},
-  upkeep:[1,1,2,2],          // comida por soldado/hora (sem fonte: estimado)
-  hoursStored:10,            // produção acumulada: 10 horas (fonte)
+  upkeep:RULES.safra.manutencao,          // comida por soldado/hora (sem fonte: estimado)
+  hoursStored:RULES.safra.horas,
 })
 function ramp(o,l){
   const k=Object.keys(o).map(Number).sort((a,b)=>a-b)
@@ -148,7 +148,7 @@ function ramp(o,l){
 // Fatores por nível, calculados uma vez: o custo de cada obra é consultado milhares de vezes por dia simulado.
 const FATOR_CUSTO=Array.from({length:MAX_LEVEL+1},(_,l)=>ramp(BALANCE.cost,l)),FATOR_TEMPO=Array.from({length:MAX_LEVEL+1},(_,l)=>ramp(BALANCE.time,l))
 // Custo e tempo para chegar ao nível "l" de um tipo.
-function levelCost(t,l){
+function custoHistorico(t,l){
   const d=TABLES[TABLE_OF[t]],f=FATOR_CUSTO[l]??ramp(BALANCE.cost,l),n=c=>Math.round(d[c].v[l]*f)
   // Primeiro nível de fazenda e serraria é gratuito: nunca existe beco sem produção.
   const livre=l===1&&(t===1||t===5)
@@ -171,8 +171,40 @@ function typeRequirements(t,l){
 
 // ---------- benefícios ----------
 const PRODUCES={1:0,5:1,6:2,7:3}
-const RATE_TABLE=[series(FARM_RATE,1,1.05),series(FARM_RATE,1,1.05),series(IRON_RATE,1,1.06),series(IRON_RATE.map(v=>Math.round(v/2)),1,1.06)]
-RATE_TABLE[3].ok=RATE_TABLE[3].ok.map(()=>false)
+const TAXAS_ANTIGAS=[series(FARM_RATE,1,1.05),series(FARM_RATE,1,1.05),series(IRON_RATE,1,1.06),series(IRON_RATE.map(v=>Math.round(v/2)),1,1.06)]
+const SAFRA=RULES.safra
+const RATE_TABLE=TAXAS_ANTIGAS.map(({v},k)=>({
+  v:v.map((x,n)=>Math.round(x*ramp(SAFRA.producao[k],n))),ok:v.map(()=>false)
+}))
+const equivalente=(v:number[])=>v.reduce((a,x,k)=>a+x*SAFRA.pesos[k],0)
+// Pré-cálculo evita ordenação de faixas no laço da simulação. Os vetores públicos são cópias.
+function tabelaSafra(t:number){
+  const linhas=[null]
+  for(let n=1;n<=MAX_LEVEL;n++){
+    const x=custoHistorico(t,n),k=PRODUCES[t],ant=linhas[n-1]
+    if(k!==undefined){
+      const v=RATE_TABLE[k].v,delta=v[n]-(v[n-1]||0)
+      const teto=delta*SAFRA.pesos[k]*ramp(SAFRA.retornoHoras,n)
+      const f=Math.min(1,teto/Math.max(1,equivalente(x.cost)))
+      x.cost=x.cost.map((c,i)=>Math.max(ant?.cost[i]||0,Math.floor(c*f)))
+      if(f<1)x.confirmed=false
+    }else{
+      const alvo=t===0?SAFRA.baseCastelo[n]:0
+      const fator=ramp(SAFRA.duracao,n)
+      const peso=t===0||t===12?1:(t===8||t===4 ? .65 : .35)
+      x.sec=Math.max(ant?.sec||0,alvo||Math.round(x.sec*(1+peso*(fator-1))))
+      if(fator!==1)x.timeConfirmed=false
+    }
+    linhas.push(x)
+  }
+  return linhas
+}
+const PRECOS_SAFRA=Object.fromEntries(Object.keys(TABLE_OF).map(k=>[k,tabelaSafra(+k)]))
+function levelCost(t,l){
+  const d=PRECOS_SAFRA[t]?.[l]
+  if(!d)return custoHistorico(t,l)
+  return {...d,cost:d.cost.slice()}
+}
 const POWER_TABLE={farm:series(FARM_POWER,1,1.2),sawmill:series(FARM_POWER,1,1.2),quarry:series(IRON_POWER,1,1.2),
   barracks:series([12,31,64,123,234,421,707,1094,1550,2087,2719,3492,4437,5592,7002,8726,10833,13407,16553,20397,24756,29700,35306,41663,48871,57046,66317,76829,88750,102269]),
   hospital:series({11:424,12:544,13:692,14:872,15:1092},1,1.25),depot:series([7,18,38,73,139,251,421,652,923,1243,1620,2081,2644,3331,4172,5199,6454,7988,9863,12153,14750,17696],1,1.2),
@@ -181,7 +213,7 @@ function buildingPower(i,l){const p=POWER_TABLE[TABLE_OF[typeOf(i)]];return l>0&
 function totalPower(s){return s.levels.reduce((a,l,i)=>a+buildingPower(i,l),0)}
 const unitRate=(t,l)=>l>0&&PRODUCES[t]!==undefined?RATE_TABLE[PRODUCES[t]].v[l]:0
 function baseRate(s,res){return s.levels.reduce((a,l,i)=>a+(PRODUCES[typeOf(i)]===res?unitRate(typeOf(i),l):0),0)}
-const HOSPITAL_BEDS=500  // por nível de hospital (fonte: níveis 11–15)
+const HOSPITAL_BEDS=SAFRA.leitos  // por nível de hospital (fonte: níveis 11–15)
 const TENT_VOLUME=series({1:10,2:10,3:20,4:20,30:150},1),TENT_SPEED=series({1:1,2:2,3:2,4:3,30:20},1)
 function tentBonus(s){
   return slotsOf(TENDA).reduce((a,i)=>{const l=s.levels[i]||0;return l?[a[0]+TENT_VOLUME.v[l],a[1]+TENT_SPEED.v[l]/100]:a},[0,0])

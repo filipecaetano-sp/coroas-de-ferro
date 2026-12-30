@@ -1,12 +1,12 @@
 # Coroas de Ferro
 
-**0.82.0 · Conselho das alianças · Android 91**
+**0.83.0 · Safra do reino · Android 92**
 
 MMORTS medieval isométrico em desenvolvimento. O motor TypeScript serve à campanha individual e ao [reino online](docs/SERVIDOR_ONLINE.md). Pagamentos reais permanecem desligados.
 
 No clone, abra `Coroas-de-Ferro.html` com a pasta `pacote/` ao lado. Para distribuir em um só arquivo ou gerar o conteúdo do WebView, rode `node pacote.cjs --unico` e use `out/Coroas-de-Ferro.html`.
 
-[O que mudou e como foi testado](docs/TESTES_0.82.0.md) · [Colocar o reino no ar](docs/SERVIDOR_ONLINE.md) · [Auditoria e próximas versões](docs/0.75.0/AUDITORIA.md) · [Primeiras horas](docs/0.75.0/INICIO.md) · [Dois anos de economia](docs/0.75.0/ECONOMIA.md)
+[O que mudou e como foi testado](docs/TESTES_0.83.0.md) · [Colocar o reino no ar](docs/SERVIDOR_ONLINE.md) · [Auditoria e próximas versões](docs/0.75.0/AUDITORIA.md) · [Primeiras horas](docs/0.75.0/INICIO.md) · [Dois anos de economia](docs/0.75.0/ECONOMIA.md)
 
 - **Montar:** `bash build.sh` (Windows: `node build-win.cjs`). **Testar:** `bash ferramentas/testar.sh motor`.
 - **Assumindo o projeto agora:** `AGENTS.md` e `docs/CONTINUIDADE.md`.

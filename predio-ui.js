@@ -30,7 +30,15 @@ function buildingStats(i){
   const t=typeOf(i),l=s.levels[i],max=l>=MAX_LEVEL,nx=max?l:l+1,n=v=>Math.floor(v).toLocaleString('pt-BR')
   const bonus=1+modifierSum(s,'producao',{k:PRODUCES[t]}),rows=[]
   const add=(nome,f)=>rows.push([nome,l?f(l):'',max?'':f(nx)])
-  if(PRODUCES[t]!==undefined){add('Produção por hora',x=>n(unitRate(t,x)*bonus));add('Acumula até',x=>n(unitRate(t,x)*bonus*hoursStored(s)))}
+  if(PRODUCES[t]!==undefined){add('Produção por hora',x=>n(unitRate(t,x)*bonus));add('Acumula até',x=>n(unitRate(t,x)*bonus*hoursStored(s)))
+    if(!max){
+      const delta=(unitRate(t,nx)-unitRate(t,l))*bonus,obra=plan(s,i)
+      if(delta>0){
+        const retorno=equivalente(obra.cost)/(delta*SAFRA.pesos[PRODUCES[t]])
+        rows.push(['Ganho em 24 h','', '+'+n(delta*24)],['Retorno após a obra¹','',Math.ceil(retorno)+' h'])
+      }
+    }
+  }
   if(t===0)add('Lotes da cidade',x=>n(cityUnlockedLots(x)))
   if(t===3)add('Leitos',x=>n(HOSPITAL_BEDS*x*(1+estudo(s,'leitos')+RULES.maestria.leitosPorNivel*(s.tech[14]||0))))
   if(t===TENDA){add('Volume por treino',x=>'+'+n(TENT_VOLUME.v[x]));add('Velocidade de treino',x=>'+'+TENT_SPEED.v[x]+'%')}
@@ -39,7 +47,7 @@ function buildingStats(i){
   if(t===14){add('Ajudas por obra',x=>n(embassyHelp(x).times));add('Tempo por ajuda',x=>embassyHelp(x).sec+' s')}
   if(t===12)add('Integridade',x=>n(100*x*(1+estudo(s,'muralha'))))
   if(buildingPower(i,nx))add('Poder',x=>n(buildingPower(i,x)))
-  return rows.length?'<div class="pd-nums">'+rows.map(([nome,hoje,depois])=>'<div class="pd-linha"><span>'+nome+'</span><b>'+(hoje||'')+(hoje&&depois&&hoje!==depois?'<i aria-label="passa para">→</i>':'')+(depois&&hoje!==depois?'<em>'+depois+'</em>':'')+'</b></div>').join('')+'</div>':''
+  return rows.length?'<div class="pd-nums">'+rows.map(([nome,hoje,depois])=>'<div class="pd-linha"><span>'+nome+'</span><b>'+(hoje||'')+(hoje&&depois&&hoje!==depois?'<i aria-label="passa para">→</i>':'')+(depois&&hoje!==depois?'<em>'+depois+'</em>':'')+'</b></div>').join('')+'</div>'+(rows.some(r=>r[0].endsWith('¹'))?'<small class="pd-nota">¹ Estimativa em produção contínua, ponderada pela raridade. Sem consumo ou perdas por lotação.</small>':''):''
 }
 function pdTopo(i){
   const l=s.levels[i],t=typeOf(i),units=UNIT_UNLOCKS[t],faixa=l&&l<MAX_LEVEL?architectureRange(i,l):'',nome=architectureName(i,l)

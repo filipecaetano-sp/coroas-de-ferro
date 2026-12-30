@@ -36,7 +36,7 @@ function coletaPonto(p){
 function coletaPrevisao(p,a,q){
   if(tile(p).k>3)return ''
   const v=coletaPrevia(s,s,p,a,q);if(!sum(a))return '<small>Escolha ao menos um soldado.</small>'
-  return '<div class="cl-dados">'+coletaCartao('Vai colher',numero(v.quantidade)+' '+goods[v.recurso].toLowerCase())+coletaCartao('Tempo no ponto',secs(v.segundos*1000))+coletaCartao('Ritmo',numero(v.porHora)+'/h')+coletaCartao('Carga das tropas',numero(v.capacidade))+'</div>'+
+  return '<div class="cl-dados">'+coletaCartao('Vai colher',numero(v.quantidade)+' '+goods[v.recurso].toLowerCase())+coletaCartao('Tempo no ponto',secs(v.segundos*1000))+coletaCartao('Ritmo no ponto',numero(v.porHora)+'/h')+coletaCartao('Com ida e volta',numero(v.horaCiclo)+'/h')+coletaCartao('Carga das tropas',numero(v.capacidade))+'</div>'+
     '<small>'+(v.limite==='ponto'?'O ponto tem menos do que a carga: volta quando esgotar.':v.lotado?'O ponto já está com todas as frentes de trabalho: mais gente só aumenta a carga.':'Mais soldados aumentam o ritmo e a carga.')+(territoryBonus(s,s,p)>1?' Território aliado: +'+Math.round(RULES.mapa.bonusColeta*100)+'%.':'')+'</small>'+
     '<details class="cl-tropas"><summary>Quem colhe melhor</summary>'+units.map((n,i)=>'<small>'+n+': trabalho '+numero(RULES.coleta.porTropa[i]*3600)+'/h · carga '+stats[i][4]+' por soldado</small>').join('')+'</details>'
 }

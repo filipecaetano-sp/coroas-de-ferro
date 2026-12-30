@@ -1,0 +1,41 @@
+campanha,causa,madeira,comida,pedra,ferro
+ativo,build,-218100148,-82368988,-16505266,-3596725
+ativo,Coleta,1530089698,1433244981,114729318,24272424
+ativo,Missão,743830,619700,446070,222750
+ativo,Meta do reino,731100,731100,365540,182768
+ativo,Inventário: Madeira · 100,300,0,0,0
+ativo,Inventário: Comida · 100,0,300,0,0
+ativo,Contribuição,-36850,-36850,-11055,0
+ativo,Inventário: Comida · 500,0,500,0,0
+ativo,Inventário: Madeira · 500,500,0,0,0
+ativo,Inventário: Carregamento real · 1 h,399,412,0,0
+ativo,Obra agendada,-1278721662,-736854734,-99409084,-17886517
+ativo,train,-6483222,-12954359,0,-1754
+ativo,out,0,0,0,0
+ativo,Retorno,450315403,377514116,119036616,56192148
+ativo,tech,-143857449,-142212052,-15115489,-1726402
+ativo,heal,-18598036,-37116294,-4523,-19591
+ativo,Poço dos Desejos,492165882,71976137,0,0
+ativo,Saque por Dinis · IA,-20237644,0,0,0
+ativo,Saque por Enzo · IA,-17924367,0,0,0
+ativo,Promoção de tropas,-1084,-1220,0,-136
+ativo,Legado · Estrada dos mercadores,-506000000,-506000000,-73600000,-27600000
+ativo,Legado · Casa dos cirurgiões,-84000000,-174000000,-10800000,-10200000
+ativo,Legado · Arquivo dos mestres,-114000000,-126000000,-16800000,-14400000
+casual,build,-63619203,-42103086,-1628296,-292721
+casual,Coleta,1356686483,1335569638,122390872,38742715
+casual,Missão,743830,619700,446070,222750
+casual,Meta do reino,731100,731100,365540,182768
+casual,Contribuição,-43450,-43450,-13035,0
+casual,Obra agendada,-1107957776,-697364945,-83989271,-14686937
+casual,train,-3961529,-7915797,0,-1041
+casual,out,0,0,0,0
+casual,Retorno,63121950,52917359,19477342,10484432
+casual,tech,-111618451,-109955526,-11824852,-1384721
+casual,heal,-4862416,-9702222,-1739,-5708
+casual,Saque por Dinis · IA,-25910956,-50993,0,0
+casual,Saque por Enzo · IA,-21344368,-98286,0,0
+casual,Poço dos Desejos,300324996,42816328,0,0
+casual,Legado · Estrada dos mercadores,-110000000,-110000000,-16000000,-6000000
+casual,Legado · Casa dos cirurgiões,-168000000,-348000000,-21600000,-20400000
+casual,Legado · Arquivo dos mestres,-38000000,-42000000,-5600000,-4800000

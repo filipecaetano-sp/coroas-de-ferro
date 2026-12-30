@@ -657,7 +657,8 @@ function economyUI(){
       (!j?'<small>Recursos necessários · previsão sem saques, bônus futuros ou novos gastos.</small>'+goods.map((name,i)=>'<div class="economy-row">'+portrait(materials[i],'')+'<span><b>'+esc(name)+'</b><small>'+num(s.r[i])+' / '+num(c[i])+'</small><progress max="'+Math.max(1,c[i])+'" value="'+Math.min(c[i],s.r[i])+'"></progress></span><span><b>'+(f.missing[i]?'Faltam '+num(f.missing[i]):'Pronto')+'</b><small>'+(f.remaining[i]?'Após estoque: '+num(f.remaining[i]):f.missing[i]?'Coberto por estoque':'')+'</small></span></div>').join(''):'')+'</div>':'<p>Castelo concluído. Aperfeiçoe suas construções, tropas e pesquisas.</p>')+
       (s.stock.some((_,i)=>collectable(s,i)>0)?go('Recolher produção',"cmd('collect')"):'')+(s.pending.some(v=>v>0)?btn('Resgatar reserva',"cmd('pending')"):'')+
       (activeModifiers(s).length?'<h3 class="subheading">Bônus ativos</h3>'+activeModifiers(s).map(m=>'<div class="bonus-row"><span><b>'+m.alvo+'</b><small>'+m.nome+'</small></span><b>'+(m.pct>0?'+':'')+m.pct.toLocaleString('pt-BR')+'%</b></div>').join(''):'')+
-      '<h3 class="subheading">Produção e capacidade</h3>'+(upkeepPerHour(s)?'<p>Consumo das tropas · '+num(upkeepPerHour(s))+' de comida/h · saldo '+num(Math.floor(rate(s,1)-upkeepPerHour(s)))+'/h</p>':'')+goods.map((name,i)=>'<div class="economy-row">'+portrait(materials[i],'')+'<span><b>'+esc(name)+'</b><small>+'+num(rate(s,i))+'/h · '+num(rate(s,i)*24)+'/dia</small></span><span><b>'+num(Math.floor(s.stock[i]/3600000))+' / '+num(produceCap(s,i))+'</b><small>'+(rate(s,i)>0?(stockFullHours(s,i)>0?'Cheio em '+time(stockFullHours(s,i)):'Produção cheia'):'Sem produção')+'</small></span></div>').join('')+
+      '<h3 class="subheading">Produção e capacidade</h3>'+(upkeepPerHour(s)?'<p>Consumo das tropas · '+num(upkeepPerHour(s))+' de comida/h · saldo '+num(Math.floor(liquidoHora(s,1)))+'/h · reserva contra consumo até '+num(Math.min(reserve(s),SAFRA.reservaHoras*upkeepPerHour(s)))+'</p>':'')+goods.map((name,i)=>'<div class="economy-row">'+portrait(materials[i],'')+'<span><b>'+esc(name)+'</b><small>+'+num(rate(s,i))+'/h · '+num(rate(s,i)*24)+'/dia</small></span><span><b>'+num(Math.floor(s.stock[i]/3600000))+' / '+num(produceCap(s,i))+'</b><small>'+(liquidoHora(s,i)>0?(stockFullHours(s,i)>0?'Cheio em '+time(stockFullHours(s,i)):'Produção cheia'):rate(s,i)?'Sem excedente':'Sem produção')+'</small></span></div>').join('')+
+      (f.remaining.some(x=>x>0)?'<h3 class="subheading">Como cobrir a falta</h3>'+btn('Buscar recursos no mapa','closeAll();switchMap(1)')+btn('Ver pacotes no inventário','bag()'):'')+
       '<small>A previsão considera a coleta do estoque e da reserva. Recolha antes de a produção atingir o limite.</small>'+btn('Armazém','buildingUI(4)')+btn('Eventos e tarefas diárias','activityUI()')]
   },true,'economyUI')
 }
@@ -675,6 +676,7 @@ function producaoLinha(v,k){
   const cap=Math.max(1,produceCap(s,k))
   return '<div>'+portrait(materials[k],'')+'<span>'+esc(v)+
     '<small><span data-stock="'+k+'">'+Math.floor(s.stock[k]/3600000)+'</span> / '+cap.toLocaleString('pt-BR')+' produzidos</small>'+
+    '<small>Saldo '+Math.round(liquidoHora(s,k)*24).toLocaleString('pt-BR')+'/dia · '+(liquidoHora(s,k)>0?'cheio em '+secs(Math.ceil(stockFullHours(s,k)*3600000)):'sem excedente')+'</small>'+
     '<progress data-producao="'+k+'" aria-label="Produção de '+esc(v)+'" max="'+cap+'" value="'+Math.min(cap,Math.floor(s.stock[k]/3600000))+'"></progress>'+
     '</span><b>+'+rate(s,k)+'/h</b></div>'
 }

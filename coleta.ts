@@ -2,9 +2,10 @@
 // O ponto entrega à marcha, na chegada, o que ela pretende colher (sai do estoque); quem é interrompido devolve o que não colheu. Nada
 // se perde nem se cria: colhido + devolvido = retirado.
 const COLETA=RULES.coleta
+const FRENTE_SAFRA=Array.from({length:MAX_LEVEL+1},(_,l)=>ramp(RULES.safra.coleta,l))
 // Unidades por segundo de uma tropa num ponto: soma do trabalho de cada soldado, limitada pelas frentes do ponto, vezes os bônus.
 function coletaRitmo(w,s,p,a){
-  const frente=a.reduce((n,v,u)=>n+v*COLETA.porTropa[u],0),teto=COLETA.tetoBase+COLETA.tetoPorNivel*tile(p).l
+  const frente=a.reduce((n,v,u)=>n+v*COLETA.porTropa[u],0),teto=(COLETA.tetoBase+COLETA.tetoPorNivel*tile(p).l)*FRENTE_SAFRA[s.levels[0]]
   const bonus=(1+estudo(s,'coleta'))*(1+COLETA.logistica*logisticsExtra(s.tech[0]))*(1+COLETA.castelo*Math.max(0,s.levels[0]-10))*(1+gearBonus(s,3))*territoryBonus(w,s,p)
   return {porSegundo:Math.min(frente,teto)*bonus,lotado:frente>=teto,bonus}
 }
@@ -17,7 +18,8 @@ function coletaSegundos(w,s,p,a,quantidade){
 // Previsão mostrada antes do envio; é a mesma conta usada na chegada.
 function coletaPrevia(w,s,p,a,q?){
   const capacidade=cargo(s,{a,q}),estoque=nodeStock(w,p,s.t),quantidade=Math.min(capacidade,estoque),segundos=coletaSegundos(w,s,p,a,quantidade),ritmo=coletaRitmo(w,s,p,a)
-  return {recurso:tile(p).k,capacidade,estoque,quantidade,segundos,lotado:ritmo.lotado,bonus:ritmo.bonus,porHora:segundos?Math.round(quantidade/segundos*3600):0,limite:capacidade<=estoque?'carga':'ponto'}
+  const viagem=sum(a)?marchSeconds(w,s,p,a,s.base,'gather'):0,ciclo=2*viagem+segundos
+  return {ciclo,horaCiclo:ciclo?Math.floor(3600*quantidade/ciclo):0,recurso:tile(p).k,capacidade,estoque,quantidade,segundos,lotado:ritmo.lotado,bonus:ritmo.bonus,porHora:segundos?Math.round(quantidade/segundos*3600):0,limite:capacidade<=estoque?'carga':'ponto'}
 }
 // Quem está colhendo num ponto agora: governador e marcha.
 function pontoOcupado(w,p){

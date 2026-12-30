@@ -64,6 +64,8 @@ function migrate(w) {
     if(b.held===undefined)b.held=[]
     if(Array.isArray(b.held))while(b.held.length<names.length)b.held.push(0)
     if(b.economyRevision===1)b.economyRevision=2
+    // Safra preserva reservas, frações, marchas, filas e os custos já pagos.
+    if(b.economyRevision===2)b.economyRevision=3
   }
   for(const b of [w,...w.bots]) {
     if(b.cup&&b.cup.lastDispatch===undefined)b.cup.lastDispatch=Array(13).fill(0)
@@ -371,7 +373,7 @@ function safeUntil(b) {
   return Math.max(b.region.shield, b.region.peace)
 }
 function reserve(b) {
-  return Math.round(protectedAt(b.levels[4]) * (1 + 0.05 * (b.tech?.[8] || 0)))
+  return Math.round(protectedAt(b.levels[4]) * (1 + SAFRA.protecaoPorEstudo * (b.tech?.[8] || 0)))
 }
 // Integridade da muralha inteira: 100 por nível, mais o estudo de Muralhas reforçadas.
 const wallMax=b=>Math.floor(100*b.levels[12]*(1+estudo(b,'muralha')))

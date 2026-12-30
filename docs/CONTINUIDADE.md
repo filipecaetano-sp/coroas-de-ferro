@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## 0.83.0 · Safra do reino · Android 92
+
+Base `953c1ab`. Ler [economia](0.83.0/ECONOMIA.md), [medições](0.83.0/RESULTADOS.md) e [testes](TESTES_0.83.0.md). Configuração em RULES.safra, revisão 3. O motor atende WebView, navegador, simulador e servidor. Não recalcular filas pagas. A aba administrativa Safra projeta variações sem gravá-las.
+
 ## 0.82.0 · Conselho das alianças · Android 91
 
 Base `59d4213`. Ler [regras do Conselho](CONSELHO.md) e [testes](TESTES_0.82.0.md). O núcleo em `alliances.ts` usa `RULES.conselho` e os comandos `allyCouncil` e `allyAid`. O segundo traduz o índice do membro. Não traduzir o índice de pesquisa. Bônus temporais e cores são derivados do estado. A interface está em `alliance-ui.js`, `region.js` e `interface.css`. A torre é desenhada em `art.js` sobre o mapa isométrico. Não promover automaticamente o jogador por inatividade de outro. A prova da conversa é exclusiva do servidor. Não aceitar prova na carga enviada pelo cliente.

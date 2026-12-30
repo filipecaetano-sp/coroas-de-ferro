@@ -58,18 +58,18 @@ function storageAt(l){
     Math.floor(7000*1.55**5*(1+(l-10)/5)**2)
 }
 function protectedAt(l){
-  return !l?0:l<=5 ? 2000+1000*l : l<=10 ? Math.floor(7000*1.55**(l-5)) : Math.floor(7000*1.55**5*(1+(l-10)/5)**2)
+  return l?storageAt(l):0
 }
 // Limite numérico de segurança. limiteLocal rege a retirada dos produtores e a abertura de pacotes.
 const cap = s => 1e12,
   beds = s => Math.floor(slotsOf(3).reduce((a,i)=>a+HOSPITAL_BEDS*(s.levels[i]||0),0)*(1+RULES.maestria.leitosPorNivel*(s.tech?.[14]||0)+estudo(s,'leitos'))),
   rate10 = (s,i) => Math.round(baseRate(s,i)*10*(1+modifierSum(s,'producao',{k:i}))),
   rate = (s,i) => rate10(s,i)/10
-// Teto da produção acumulada: 10 horas das construções produtoras, mais o que Celeiros e silos acrescenta.
+// Teto da produção acumulada: horas das construções produtoras, mais o que Celeiros e silos acrescenta.
 const hoursStored=s=>BALANCE.hoursStored*(1+estudo(s,'acumulo'))
 function produceCap(s,i){return Math.floor(rate(s,i)*hoursStored(s))}
 // Produção por construção: cada produtor acumula o próprio estoque (s.held, em recurso/3.600.000)
-// até o teto de 10 h. s.stock continua sendo o total por recurso.
+// até o teto configurado. s.stock continua sendo o total por recurso.
 const HOURU=3600000
 function unitRate10(s,i){return unitRate(typeOf(i),s.levels[i]||0)*10*(1+modifierSum(s,'producao',{k:PRODUCES[typeOf(i)]}))}
 function unitCap(s,i){return Math.floor(HOURU*unitRate10(s,i)*hoursStored(s)/10)}
@@ -82,7 +82,7 @@ function balanceHeld(s,de=0,ate=4){
   for(let k=de;k<ate;k++){
     let sum=0,built=0
     for(const i of PRODUCER_SLOTS[k]){
-      if(s.levels[i]>0){sum+=s.held[i];built++}else s.held[i]=0
+      if(s.levels[i]>0){sum+=s.held[i];built++}else if(s.held[i])s.held[i]=0
     }
     const total=s.stock[k]
     if(!built||total===sum)continue
@@ -131,12 +131,14 @@ function accrueStock(s,end) {
         const i=units[n],l=s.levels[i],v=l>0?SLOT_RATES[i]![l]*bonus:0
         rates[n]=v;gross+=v
       }
-      const net=gross-10*upkeepPerHour(s)
+      const consumo=upkeepPerHour(s),net=gross-10*consumo
       if(net<0){
         // Consumo das tropas: sai primeiro do que falta recolher, depois da reserva. Ninguém morre.
         const need=Math.floor(elapsed*-net/10),taken=Math.min(s.stock[k],need),rest=need-taken+(s.foodCarry||0)
         s.foodCarry=rest%HOURU
-        s.r[1]=Math.max(0,s.r[1]-Math.floor(rest/HOURU))
+        // A manutenção não toca na reserva para o primeiro lote de recuperação.
+        const piso=Math.min(reserve(s),SAFRA.reservaHoras*consumo,s.r[1])
+        s.r[1]=Math.max(piso,s.r[1]-Math.floor(rest/HOURU))
         s.stock[k]-=taken;consumiu=true
         continue
       }
@@ -217,10 +219,28 @@ function healMax(s){
   while(lo<hi){const m=Math.ceil((lo+hi)/2);if(healCost(s,m).every((v,k)=>v<=s.r[k]))lo=m;else hi=m-1}
   return lo
 }
-function healPlan(n,s){return {cost:s?healCost(s,n):[0,n*4,0,0],sec:s?modifierTime(s,'heal',n*2):n*2}}
+function healPlan(n,s){
+  if(!s)return {cost:[0,n*4,0,0],sec:n*2}
+  let faltam=n,treino=0
+  for(let i=0;i<4&&faltam;i++){
+    const qtd=Math.min(faltam,s.hurt[i]);faltam-=qtd
+    if(qtd)treino+=train(s,i,qtd).sec
+  }
+  const teto=faltam?2*n:Math.max(1,Math.floor(treino*SAFRA.curaMax))
+  return {cost:healCost(s,n),sec:Math.min(teto,modifierTime(s,'heal',n*2))}
+}
+function liquidoHora(s,i){return rate(s,i)-(i===1?upkeepPerHour(s):0)}
 function stockFullHours(s,i){
-  const r=rate(s,i)
-  return r>0?Math.max(0,(produceCap(s,i)-s.stock[i]/3600000)/r):Infinity
+  const r=liquidoHora(s,i)
+  if(r<=0)return Infinity
+  // O último lote a encher dita a hora. Uma fazenda cheia não repassa a taxa às outras.
+  const fator=r/rate(s,i)
+  let falta=0
+  for(const j of PRODUCER_SLOTS[i])if(s.levels[j]){
+    const porHora=unitRate10(s,j)*fator/10
+    if(porHora>0)falta=Math.max(falta,(unitCap(s,j)-s.held[j])/HOURU/porHora)
+  }
+  return falta
 }
 function funding(s,c){
   // Simulated financing by existing stock/reserve and further production.
@@ -228,7 +248,12 @@ function funding(s,c){
   const missing=c.map((v,k)=>Math.max(0,v-s.r[k]))
   const available=c.map((v,k)=>Math.floor(s.stock[k]/3600000)+s.pending[k])
   const remaining=missing.map((v,k)=>Math.max(0,v-available[k]))
-  const hours=c.map((v,k)=>remaining[k]>0?(rate(s,k)>0?remaining[k]/rate(s,k):Infinity):0)
+  const hours=c.map((v,k)=>{
+    if(!missing[k])return 0
+    if(v>limiteLocal(s,k))return Infinity
+    const taxa=liquidoHora(s,k)
+    return remaining[k]===0?0:taxa>0?remaining[k]/taxa:Infinity
+  })
   return {missing,available,remaining,hours,eta:Math.max(...hours)}
 }
 function nextInvestment(s,target=0){
@@ -358,13 +383,14 @@ function techPlan(s,i){
   const rank=s.tech[i],preco=c=>estudoReduz(s,'custoPesquisa',payable(s,c.map(v=>Math.round(v))))
   if(i>=16){const e=ACADEMIA[i],f=ESTUDO_FAIXAS[e.faixa!],m=f.cresce**rank;return {cost:preco(f.custo.map((v,k)=>v*m*(e.peso?.[k]??1))),sec:royalTime(s,'tech',Math.round(f.segundos*f.cresceTempo**rank)),storage:0}}
   if(i>=10){const m=RULES.maestria,f=m.crescimento**rank;return {cost:preco(m.custoBase.map(v=>v*f)),sec:royalTime(s,'tech',m.tempoBase+m.tempoPasso*rank),storage:0}}
-  if(!s.pioneer&&rank<10)return {cost:preco([90,100,40,10]),storage:0,sec:royalTime(s,'tech',24)}
-  const factor=rank<10?1.45**rank:1.45**9*lateFactor(rank)
-  const sec=rank<10?[600,1800,5400,10800,21600,43200,64800,86400,108000,129600][rank]:129600+(rank-9)*10800
-  return {cost:preco([90,100,40,10].map(v=>v*factor)),sec:royalTime(s,'tech',sec),storage:0}
+  const {base,cresce,segundos,passo}=SAFRA.estudo,ultimo=segundos.length-1
+  if(!s.pioneer&&rank<=ultimo)return {cost:preco(base),storage:0,sec:royalTime(s,'tech',24)}
+  const factor=rank<=ultimo?cresce**rank:cresce**ultimo*lateFactor(rank)
+  const sec=rank<=ultimo?segundos[rank]:segundos[ultimo]+(rank-ultimo)*passo
+  return {cost:preco(base.map(v=>v*factor)),sec:royalTime(s,'tech',sec),storage:0}
 }
 function rallyDelay(s){return Math.max(3,15-2*s.levels[15])}
-const TRAIN_COST=[[5, 10, 0, 0],[8, 9, 0, 1],[9, 14, 0, 3],[14, 10, 4, 5]]
+const TRAIN_COST=SAFRA.treino
 function train(s, u, n) {
   return {
     cost: payable(s,TRAIN_COST[u]).map(v=>Math.round(v*n*tierPrice(tierOf(s,u))*(1-estudo(s,'custoTreino')))),
@@ -967,7 +993,11 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
   storySync(s)
   s.v++
 }
-function missionReward(s,next=false){const r=s.reward+(next?1:0);return s.pioneer?(r<=19?[70,50,30,0]:[1500,1250,900,450].map(v=>v*(r-18))):[40,40,20,5]}
+function missionReward(s,next=false){
+  const r=s.reward+(next?1:0),m=SAFRA.missoes
+  if(!s.pioneer)return m.classica.slice()
+  return r<=m.ate?m.inicial.slice():m.capitulo.map(v=>v*(r-m.ate+1))
+}
 function power(s) {
   return s.publicPower ?? sum(s.levels) * 100 + (sum(s.army)+sum(s.hurt)+s.region.loan+sum(s.jobs.filter(j=>j.p||j.kind==='heal').flatMap(j=>[...(j.a||[]),...(j.wounds||[])]))) * 10 + sum(s.tech) * 70
 }
@@ -1193,10 +1223,15 @@ function simulate(s, t, safe=false) {
   const priority = ['build', 'tech', 'train', 'heal', 'trap', 'back', 'hold', 'out']
   // Só se procura o próximo sino quando a lista de chefes mudou.
   let sino = -1, chefes: any
+  // Ausência longa na campanha local. Chefes que expirariam sem participantes
+  // não precisam ser posicionados. Preserva disputas abertas e as semanas mais recentes.
+  const resumoChefes=t-s.t>RULES.mundo.chefesAusenciaMs&&!s.human&&
+    !all.some(b=>b.human||b.jobs.some(j=>j.alvo||j.action==='cacar'||j.action==='wrally'))
+  const reabrir=resumoChefes?t-RULES.mundo.chefesHistoricoMs:0
   while (true) {
     let bell = wakeCup(s, Math.min(t, presentAt + RULES.mundo.capitalRecuperacaoMs))
     // Chegada e partida dos chefes do mapa: o relógio do mundo para nelas, como nos sinos da capital.
-    if (sino < 0 || s.cacadas?.chefes !== chefes) { sino = chefeSino(s, t); chefes = s.cacadas?.chefes }
+    if (sino < 0 || s.cacadas?.chefes !== chefes) { sino = chefeSino(s, t, reabrir); chefes = s.cacadas?.chefes }
     // Laço simples de propósito: este trecho roda dezenas de milhares de vezes numa ausência longa.
     let at = Math.min(bell, sino), turno=Infinity
     const due = []
@@ -1226,7 +1261,7 @@ function simulate(s, t, safe=false) {
         s.v++
       }
     }
-    if (at === sino) { chefesAtualiza(s, at); sino = -1 }
+    if (at === sino) { chefesAtualiza(s, at, reabrir); sino = -1 }
     if (due.length > 1) due.sort(
       (a, b) => priority.indexOf(a.j.kind) - priority.indexOf(b.j.kind) || a.i - b.i || a.j.id - b.j.id,
     )
@@ -1247,7 +1282,7 @@ function simulate(s, t, safe=false) {
       }
       if (b.next === at) {
         // Numa ausência longa cada passo cobre vários turnos; o ritmo de cada rival é preservado.
-        const passo=catchUpStep(at-presentAt)
+        const passo=(resumoChefes&&RULES.mundo.repouso.find(f=>at-presentAt<=f.ate).passo)||catchUpStep(at-presentAt)
         let ativo=false
         for(let k=0;k<passo&&!ativo;k+=RULES.mundo.turnoMs)ativo=botAwake(s,i,at-k)
         turnSpan=passo/RULES.mundo.turnoMs

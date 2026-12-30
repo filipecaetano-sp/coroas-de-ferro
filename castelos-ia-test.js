@@ -8,6 +8,11 @@ const rival=w.bots[0]
 // Tudo o que uma pessoa pode ter ligado a um rival: batedor na estrada, tropa parada como reforço, pacto, rancor, relatório e aliança.
 act(P,'march',{p:rival.base,a:[1,0,0,0],action:'scout'},w)
 const amigo=w.bots.find(b=>b.region.clan>=0&&b!==rival);P.region.clan=amigo.region.clan;P.region.joined=0;P.levels[0]=8;P.levels[14]=8;P.levels[8]=8;P.tech[0]=2;delete P.layout;ensureLayout(P)
+// O avanço da IA varia com as curvas de obra. O destino precisa ter uma embaixada.
+if(!amigo.levels[14]){
+  erro(()=>act(P,'march',{p:amigo.base,a:[20,0,0,0],action:'assist'},w),'REQUIREMENT')
+  amigo.levels[14]=1;delete amigo.layout;ensureLayout(amigo)
+}
 const clan=P.region.clan;act(P,'march',{p:amigo.base,a:[20,0,0,0],action:'assist'},w);ok(P.jobs.filter(j=>j.p).length===2,'duas marchas na estrada')
 P.estates.treaty={p:rival.base.slice(),until:w.t+D};ok(valid(w),'laços')
 syncAlliance(w);const antes=copia({l:P.levels,b:P.base,x:P.lordXP,i:P.inventory,p:P.perfil,s:P.story,q:Q})

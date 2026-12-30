@@ -52,7 +52,7 @@ const NOVAS = ['atividade', 'feedbacks', 'feedback_imagens', 'pesquisas', 'adver
     }
     // ---------- permissões ----------
     {
-      const leituras = ['resumo', 'saude', 'jogadores', 'jogador?c=' + a.codigo, 'ajustes', 'relatos', 'imagem?id=1', 'exportar', 'falhas', 'avisos'], escritas = ['relato', 'agrupar', 'advertir', 'advertencia', 'aviso', 'aviso/cancelar', 'ajuste']
+      const leituras = ['resumo', 'saude', 'economia', 'jogadores', 'jogador?c=' + a.codigo, 'ajustes', 'relatos', 'imagem?id=1', 'exportar', 'falhas', 'avisos'], escritas = ['relato', 'agrupar', 'advertir', 'advertencia', 'aviso', 'aviso/cancelar', 'ajuste']
       for (const c of [a, m]) { for (const r of leituras) assert.equal((await c.pede('/admin/central/' + r)).status, 403, r); for (const r of escritas) assert.equal((await c.pede('/admin/central/' + r, { chave: 'feedback', ligado: false })).status, 403, r); assert.equal((await c.pede('/admin/visao')).status, 403) }
       assert.equal((await B.cliente(s.porta, '').pede('/admin/central/resumo')).status, 401)
       assert.equal((await m.pede('/admin/social')).status, 200, 'moderação continua com o moderador'); assert.equal((await a.pede('/admin/social')).status, 403)
@@ -145,6 +145,8 @@ const NOVAS = ['atividade', 'feedbacks', 'feedback_imagens', 'pesquisas', 'adver
       for (const c of [a, b]) assert.equal((await c.pede('/diagnostico', { sistema: 'Android 14', itens: [item, { tipo: 'servidor', resumo: 'forjado' }, { tipo: 'x', resumo: 'y' }] }, { 'X-Versao': '84' })).status, 200)
       const f = (await d.pede('/admin/central/falhas')).d; const x = f.falhas.find((y) => y.tipo === 'tela'); assert.equal(x.vezes, 6); assert.equal(x.relatos, 2); assert.equal(x.versao, 84); assert(!/joao|token|https/.test(x.resumo), x.resumo); assert(!JSON.stringify(f).includes('forjado')); assert(!JSON.stringify(f).includes(a.id))
       assert.equal((await a.pede('/diagnostico', { itens: Array(13).fill(item) })).status, 400); let n = 0; for (let k = 0; k < 70; k++) if ((await a.pede('/diagnostico', { itens: [] })).status === 429) n++; assert(n > 0, 'há teto por dia')
+      const eco = (await d.pede('/admin/central/economia')).d
+      assert.equal(eco.versao,core.RULES_VERSION);assert.ok(eco.geral.n>=2);assert.equal(eco.geral.series.length,4);assert.ok(Array.isArray(eco.fluxos))
       const antes = (await d.pede('/admin/central/saude')).d; await a.estado(); await a.manda('build', { i: 1, lot: 9999 }); const h = (await d.pede('/admin/central/saude')).d; assert.equal(h.ordens.recusas, antes.ordens.recusas + 1); assert.equal(h.ordens.defeitos, antes.ordens.defeitos, 'recusa de regra não é defeito')
       assert.equal(h.banco.ligado, true); assert(h.memoria.usada > 1e7 && h.memoria.limite === null && h.banco.limite === null, 'limite só onde é conhecido'); assert.equal(h.versao, require('../package.json').version); assert(h.tempos.ordem.amostras > 0)
       await banco.dono.query("insert into jogo.falhas(reino,assinatura,versao,tipo,resumo) select reino,'s'||g,1,'tela','x' from jogo.atividade,generate_series(1,500) g group by 1,2 on conflict do nothing; update jogo.falhas set ultima=now()-interval '31 days' where assinatura='s1'"); const reino = (await linha('select id from jogo.reinos'))[0].id

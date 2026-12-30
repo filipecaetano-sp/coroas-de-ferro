@@ -18,7 +18,7 @@ if (HOOK) {
 const BASE = ['invariants', 'lotes', 'economy', 'war', 'gameplay']
 const EXTRAS = {
   vigor: ['cacadas'], cacadas: ['conselheiro', 'time', 'inventory', 'busca'], relevo: ['cacadas'],
-  rules: ['tutorial', 'castelos-ia', 'territorio', 'balance', 'progression', 'requisitos', 'coleta', 'cacadas', 'vip', 'acampamentos'], catalog: ['units', 'unlock', 'vip', 'acampamentos'], economy: ['bonus', 'balance', 'requisitos'], lotes: ['unlock', 'territorio'],
+  rules: ['tutorial', 'castelos-ia', 'territorio', 'balance', 'progression', 'requisitos', 'coleta', 'cacadas', 'vip', 'acampamentos'], catalog: ['units', 'unlock', 'vip', 'acampamentos'], economy: ['safra', 'bonus', 'balance', 'requisitos'], lotes: ['unlock', 'territorio'],
   war: ['acampamentos', 'military', 'march-stock', 'marchas-concorrencia', 'protection', 'spy', 'marcha'], alliances: ['alliance', 'ally', 'pact', 'conselho'],
   capital: ['capital-dominio', 'imperial'], inventory: ['vip', 'items', 'item-revision'], strategy: ['study', 'tree', 'academia'], academia: ['study', 'tree', 'bonus', 'balance'], modifiers: ['academia', 'bonus'],
   marcha: ['marchas-concorrencia', 'march-stock', 'spy', 'coleta'], busca: ['cacadas'], provincias: ['busca', 'cacadas'],

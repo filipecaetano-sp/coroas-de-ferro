@@ -1,5 +1,9 @@
 # Servidor do reino online
 
+## 0.83.0 · Safra do reino · Android 92
+
+A leitura administrativa `/admin/central/economia` usa o mundo atual e jogo.fluxos. Retorna agregados por recurso e castelo, potencial por hora e lançamentos dos últimos sete dias. Não recebe saldos ou taxas do cliente. Sem alteração no banco. Antes de publicar, revisar [compatibilidade, backup e reversão](0.83.0/ECONOMIA.md).
+
 ## 0.82.0 · Conselho das alianças · Android 91
 
 O deploy da main precisa incluir o motor e `servidor/` do mesmo commit do Android 91. Sem novas tabelas ou segredos. Manter o backup antes de atualizar. A fila global aplica doações, mudanças de comando, ajudas de outros jogadores e disputa por terreno com recibo persistente. Não incluir essas ordens na lista de alterações privadas de `particoes.cjs`. A verificação do crédito de conversa lê as mensagens do canal no espelho social. Em caso de recusa, conferir versão, dia UTC, filiação, resposta e autor antes de repetir. Não creditar manualmente. Testar restauração em banco isolado conforme [roteiro](TESTES_0.82.0.md).

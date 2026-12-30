@@ -377,19 +377,21 @@ const chefeCiclo=(e:string,t:number)=>{const f=cacaEspecie(e);return Math.floor(
 const chefeInicio=(e:string,c:number)=>{const f=cacaEspecie(e);return c*f.cicloMs+f.inicioMs}
 // Próximo instante em que um chefe chega ou vai embora, ou em que a força das cidades é lida de novo. O laço do mundo para nele, como
 // nos sinos da capital.
-function chefeSino(w:any,limite:number){
+function chefeSino(w:any,limite:number,reabrir=0){
   let n=retratoProximo(w)
   for(const c of w.cacadas?.chefes||[])n=Math.min(n,c.vai)
+  if(w.t<reabrir)return Math.max(w.t,Math.min(n,reabrir))
   for(const e of CACA_CHEFES){
     const agora=chefeCiclo(e,w.t),marca=w.cacadas?.marca?.[e]
     n=Math.min(n,marca===undefined||marca<agora?w.t:chefeInicio(e,agora+1))
   }
   return n<=limite?Math.max(n,w.t):Infinity
 }
-function chefesAtualiza(w:any,t:number){
+function chefesAtualiza(w:any,t:number,reabrir=0){
   const c=w.cacadas??={};c.chefes??=[];c.marca??={};c.historico??=[]
   if(retratoProximo(w)<=t)retratoReino(w,t)
   for(const x of c.chefes.filter((x:any)=>x.vai<=t))chefeEncerra(w,x,false,t)
+  if(t<reabrir)return
   for(const e of CACA_CHEFES){
     const ciclo=chefeCiclo(e,t);if(c.marca[e]!==undefined&&c.marca[e]>=ciclo)continue
     c.marca[e]=ciclo

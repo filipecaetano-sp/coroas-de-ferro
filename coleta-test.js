@@ -14,6 +14,7 @@ const chega=(w,b,q='gather')=>{const j=b.jobs.find(x=>x.p&&x.kind==='out');anda(
 {
   const w=mundo(),p=ponto(w)
   const a=coletaPrevia(w,w,p,[40,0,0,0]),b=coletaPrevia(w,w,p,[60,0,0,0]),c=coletaPrevia(w,w,p,[0,0,40,0]),d=coletaPrevia(w,w,p,[400,0,0,0])
+  if(!(a.ciclo>a.segundos&&a.horaCiclo===Math.floor(a.quantidade*3600/a.ciclo)&&a.horaCiclo<=a.porHora))throw Error('rendimento da viagem')
   A.ok(b.porHora>a.porHora&&b.capacidade>a.capacidade,'mais soldados, mais ritmo e mais carga')
   A.ok(c.capacidade>a.capacidade&&c.porHora<a.porHora,'cavalaria carrega mais e trabalha menos')
   A.ok(d.lotado&&!a.lotado,'as frentes do ponto têm limite');A.ok(d.quantidade<=nodeCapacity(p))

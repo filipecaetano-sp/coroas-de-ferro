@@ -1,7 +1,7 @@
 const MAX_LEVEL = 40
 // Local and server economy use these shared rules. No external or paid currency.
 const ECONOMY=Object.freeze({
-  revision:2, fortHours:72, aidCooldownHours:6, advancedCostGrowth:.014, advancedProductionGrowth:.08,
+  revision:3, fortHours:72, aidCooldownHours:6, advancedCostGrowth:.014, advancedProductionGrowth:.08,
   researchEconomyEarly:.10, researchEconomyLate:.035,
   refundRate:.80, armyBase:120, armyCastleLinear:60, armyCastleSquare:10,
   armySchool:30, armyAssembly:100

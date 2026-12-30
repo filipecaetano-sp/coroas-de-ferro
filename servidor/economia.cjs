@@ -1,0 +1,25 @@
+'use strict'
+// Apenas agregados. Nunca envia nomes, identificadores de conta ou ordens ao navegador.
+module.exports = async function economia(core, reino, contas, q, id) {
+  const todos = core.governors(reino)
+  const humanos = [...new Set(contas.values())].map(i => todos[i]).filter(b => b && !b.fora)
+  const resumo = cidades => {
+    const n = cidades.length
+    const series = Array.from({length:4}, (_,k) => {
+      const ordenados = cidades.map(b => b.r[k]).sort((a,b) => a-b)
+      const total = core.sum(ordenados)
+      const quantil = p => ordenados[Math.ceil(n*p)-1] || 0
+      const topo = core.sum(ordenados.slice(-Math.ceil(n/10)))
+      return { total, media:Math.round(total/(n||1)), mediana:quantil(.5), p90:quantil(.9), p99:quantil(.99),
+        concentracao:total ? topo/total : 0, hora:Math.round(core.sum(cidades.map(b => core.rate(b,k)))) }
+    })
+    return { n, series, consumo:core.sum(cidades.map(core.upkeepPerHour)),
+      deficit:cidades.filter(b => core.rate(b,1)<core.upkeepPerHour(b)).length }
+  }
+  const niveis = [...new Set(humanos.map(b=>b.levels[0]))].sort((a,b)=>a-b)
+  const dia = Math.floor(reino.t/86400000)
+  // Lançamentos líquidos de caixa. Retirada de lote, saque e retorno não são cunhagem.
+  const fluxos = await q('select dia,causa,madeira,comida,pedra,ferro from jogo.fluxos where reino=$1 and dia between $2 and $3 order by dia desc,causa', [id,dia-6,dia])
+  return { versao:core.RULES_VERSION, safra:core.RULES.safra, dia, geral:resumo(humanos),
+    niveis:niveis.map(nivel=>({nivel,...resumo(humanos.filter(b=>b.levels[0]===nivel))})), fluxos }
+}
