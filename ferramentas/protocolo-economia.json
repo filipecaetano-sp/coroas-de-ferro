@@ -1,0 +1,40 @@
+{
+  "versao": "A00.05-v1",
+  "base": "633e6ca",
+  "horizontes": [1,7,15,30,60,90,180,365,730],
+  "extensaoH21": 1095,
+  "sementes": {
+    "ajuste": [101,200],
+    "validacao": [301,400],
+    "fecho": [501,600]
+  },
+  "marcosAtivo": {
+    "5":[1,2], "10":[5,10], "15":[20,35], "20":[50,80],
+    "25":[100,150], "30":[180,270], "35":[300,450], "40":[450,650]
+  },
+  "perfis": {
+    "casual":    {"minutos":14, "visitas":2,  "centavos":0,     "c5":5, "c40":730, "ociosidade90":0.45},
+    "moderado":  {"minutos":44, "visitas":4,  "centavos":0,     "c5":3, "c40":700, "ociosidade90":0.35},
+    "ativo":     {"minutos":84, "visitas":7,  "centavos":0,     "c5":2, "c40":650, "ociosidade90":0.30},
+    "intensivo": {"minutos":300,"visitas":12, "centavos":0,     "c5":2, "c40":650, "ociosidade90":0.25},
+    "economico": {"minutos":84, "visitas":7,  "centavos":0,     "c5":2, "c40":650, "ociosidade90":0.30},
+    "guerra":    {"minutos":84, "visitas":7,  "centavos":0,     "c5":2, "c40":730, "ociosidade90":0.35},
+    "ocasional": {"minutos":84, "visitas":7,  "centavos":1050,  "c5":2, "c40":650, "ociosidade90":0.35},
+    "frequente": {"minutos":84, "visitas":7,  "centavos":11520, "c5":2, "c40":650, "ociosidade90":0.30},
+    "atacado":   {"minutos":84, "visitas":7,  "centavos":0,     "c5":2, "c40":730, "ociosidade90":0.35},
+    "retorno":   {"minutos":84, "visitas":7,  "centavos":0,     "c5":2, "c40":680, "ociosidade90":0.55}
+  },
+  "limites": {
+    "diasPorJanela":6, "fracaoJanelas":0.85, "diasSemAvanco":3,
+    "bloqueioInsumo":0.15, "aceleracaoGratis":[0.10,0.20],
+    "vantagemPaga":0.15, "vantagemExtrema":0.25, "antecipacaoPaga":0.15,
+    "recuperacaoDias":[1,3,7,14], "estoqueDias":30, "estoqueExtremoDias":90,
+    "inflacaoMensal":0.10, "aumentoGini":0.05, "alertasFalsos":0.05,
+    "oferta":[0.35,0.35,0.15,0.10,0.05], "toleranciaOferta":0.15
+  },
+  "vetos": [
+    "diferencaInexplicada","saldoNegativo","numeroInvalido","duplicacao",
+    "perdaDeProgresso","acaoIndevida","pagamentoReal","exploracaoConhecida",
+    "bloqueioPermanente","indisponibilidade","divergenciaMotor","erroDeRetomada"
+  ]
+}

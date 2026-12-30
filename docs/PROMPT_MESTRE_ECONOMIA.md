@@ -19,15 +19,15 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 | Campo | Valor inicial a substituir conforme a execução |
 |---|---|
 | Situação | EM ANDAMENTO |
-| Etapa e frente | A00 · Preparação do trabalho |
-| Primeira caixa aberta | A00.05 |
-| Última caixa aprovada | A00.04 |
+| Etapa e frente | A22 · Contabilidade completa e inflação |
+| Primeira caixa aberta | A22.01 |
+| Última caixa aprovada | A00.05 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 08805aa · conferir git status -sb na retomada |
-| Último teste e evidência | A00.04 · Retomada otimizada, 24 estados idênticos, duas séries abaixo de 4 s, 15 testes e 43 saves, 9 regressões e chat remontado a 53 FPS · docs/evidencias/economia/A00.04.md |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 61cf4a9 · conferir git status -sb na retomada |
+| Último teste e evidência | A00.05 · Protocolo v1 registrado, 30 grupos planejados, 12 mutações e 60 medições inválidas rejeitadas, dois orçamentos verificados · docs/evidencias/economia/A00.05.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | Fixar protocolo de aceitação por perfil e segurança antes da calibração |
+| Próxima ação | Inventariar comandos e fontes de emissão, consumo, transferência e estorno |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -124,7 +124,7 @@ Os números são sugestões de planejamento. Confirme o versionamento vigente an
 - [x] **A00.02** · Inventariar fontes e versões do motor, servidor, cliente, simulador, persistência e catálogos. Mapear cada uma das 29 frentes aos arquivos e testes atuais.
 - [x] **A00.03** · Preparar ambiente isolado. Executar a regressão de referência e registrar falhas anteriores. Resolver qualquer falha que impeça confiar no diagnóstico.
 - [x] **A00.04** · Reproduzir a queda de desempenho do chat, a produção e a retomada em cenários de referência disponíveis. Registrar o que é observação histórica, problema reproduzido ou hipótese. A prova em aparelho real pertence à frente I29.
-- [ ] **A00.05** · Fixar o protocolo de avaliação, os critérios mensuráveis por perfil, as métricas de segurança e os limites de aceitação. Versionar o protocolo antes de ajustar coeficientes.
+- [x] **A00.05** · Fixar o protocolo de avaliação, os critérios mensuráveis por perfil, as métricas de segurança e os limites de aceitação. Versionar o protocolo antes de ajustar coeficientes.
 
 #### A22 · Contabilidade completa e inflação
 
@@ -534,6 +534,10 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 | A00.04 | 2026-12-30T14:20Z | Codex | 08805aa | EM ANDAMENTO | Exigir sequência moldura e chat com teste, 12 h por lote, reconexão e relógio repartido. Distinguir hipótese de observação | — | Executar chat-desempenho.py e confirmar o cenário reproduzido |
 | A00.04 | 2026-12-30T14:23Z | Codex | 08805aa | FALHOU | Dois saltos de dez anos excederam 4 s, inclusive 4.190 ms isolado. Chat, produção e sete retomadas passaram | docs/evidencias/economia/A00.04.md | Perfilar simulate e reproduzir o estado com relógio fixo antes de otimizar |
 | A00.04 | 2026-12-30T14:29Z | Codex | 08805aa | APROVADO | Retomada otimizada, 24 estados idênticos, duas séries abaixo de 4 s, 15 testes e 43 saves, 9 regressões e chat remontado a 53 FPS | docs/evidencias/economia/A00.04.md | Fixar protocolo de aceitação por perfil e segurança antes da calibração |
+| A00.05 | 2026-12-30T14:29Z | Codex | 61cf4a9 | EM ANDAMENTO | Exigir protocolo versionado com dez perfis, nove horizontes, oito metas, conjuntos independentes e reprovação de falhas de integridade. Testar parâmetros ausentes e sobreposição de sementes | — | Conferir perfis da Safra, versionar os limites e validar cobertura e rejeições |
+| A00.05 | 2026-12-30T14:30Z | Codex | 61cf4a9 | EM ANDAMENTO | Corrigi duplicação do diário dentro do exemplo Bash pelo auxiliar local. Verificador restaurado literalmente da base e executado diretamente do Markdown | — | Registrar e verificar limites das dez populações |
+| A00.05 | 2026-12-30T14:31Z | Codex | 61cf4a9 | FALHOU | Validador rejeitou a fronteira permitida de 450 dias entre Castelo 35 e 40 | — | Permitir somente contato de extremos e testar sobreposição real |
+| A00.05 | 2026-12-30T14:33Z | Codex | 61cf4a9 | APROVADO | Protocolo v1 registrado, 30 grupos planejados, 12 mutações e 60 medições inválidas rejeitadas, dois orçamentos verificados | docs/evidencias/economia/A00.05.md | Inventariar comandos e fontes de emissão, consumo, transferência e estorno |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist
@@ -565,16 +569,7 @@ for par in grupos.split():
 caixas = re.findall(r"^- \[([ xX])\] \*\*([A-I]\d{2}\.\d{2})\*\* · .+$", bloco, re.M)
 exigir([chave for _, chave in caixas] == ids and bloco.count("- [") == len(ids),
        "caixa removida, duplicada, fora de ordem ou com formato inválido")
-diario = trecho("\n|---|---|---|---|---|---|---|---|\n", "| A00.01 | 2026-12-30T14:12Z | Codex | 633e6ca | APROVADO | HEAD e origin/main idênticos, árvore limpa e diário inicial vazio | docs/evidencias/economia/A00.01.md | Inventariar versões e vincular 29 frentes aos fontes e testes |
-| A00.02 | 2026-12-30T14:12Z | Codex | 4a17155 | EM ANDAMENTO | Critério definido de 29 frentes sem lacuna, versões conferidas nos fontes | — | Verificar caminhos, versões e testes existentes |
-| A00.02 | 2026-12-30T14:13Z | Codex | 4a17155 | APROVADO | 29/29 frentes em ordem com caminhos e versões conferidos | docs/evidencias/economia/A00.02.md | Preparar o ensaio de referência isolado |
-| A00.03 | 2026-12-30T14:13Z | Codex | 4b11c28 | EM ANDAMENTO | Critério prévio de motor, saves, preparação e ensaio online locais sem falha de diagnóstico | — | Executar o motor e os saves antes das provas online |
-| A00.03 | 2026-12-30T14:15Z | Codex | 4b11c28 | EM ANDAMENTO | Falha anterior no HUD, rotina do Conselho ausente no ensaio. Cenário atualizado passou isoladamente | — | Concluir motor, saves e integração. Repetir cada falha e conferir os arquivos gerados |
-| A00.03 | 2026-12-30T14:20Z | Codex | 4b11c28 | APROVADO | 127 casos após três repetições, 43 saves e cinco integrações locais | docs/evidencias/economia/A00.03.md | Isolar cenários de chat, produção e retomada |
-| A00.04 | 2026-12-30T14:20Z | Codex | 08805aa | EM ANDAMENTO | Exigir sequência moldura e chat com teste, 12 h por lote, reconexão e relógio repartido. Distinguir hipótese de observação | — | Executar chat-desempenho.py e confirmar o cenário reproduzido |
-| A00.04 | 2026-12-30T14:23Z | Codex | 08805aa | FALHOU | Dois saltos de dez anos excederam 4 s, inclusive 4.190 ms isolado. Chat, produção e sete retomadas passaram | docs/evidencias/economia/A00.04.md | Perfilar simulate e reproduzir o estado com relógio fixo antes de otimizar |
-| A00.04 | 2026-12-30T14:29Z | Codex | 08805aa | APROVADO | Retomada otimizada, 24 estados idênticos, duas séries abaixo de 4 s, 15 testes e 43 saves, 9 regressões e chat remontado a 53 FPS | docs/evidencias/economia/A00.04.md | Fixar protocolo de aceitação por perfil e segurança antes da calibração |
-<!-- FIM DO DIÁRIO -->")
+diario = trecho("\n|---|---|---|---|---|---|---|---|\n", "<!-- FIM DO DIÁRIO -->")
 ultimo = {}
 for linha in diario.strip().splitlines():
     if not linha.strip():
