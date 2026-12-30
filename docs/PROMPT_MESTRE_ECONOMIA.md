@@ -18,16 +18,16 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 
 | Campo | Valor inicial a substituir conforme a execução |
 |---|---|
-| Situação | NÃO INICIADO |
-| Etapa e frente | A · Preparação |
-| Primeira caixa aberta | A00.01 |
-| Última caixa aprovada | Nenhuma nesta lista |
+| Situação | EM ANDAMENTO |
+| Etapa e frente | A00 · Preparação do trabalho |
+| Primeira caixa aberta | A00.02 |
+| Última caixa aprovada | A00.01 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | A preencher |
-| Último teste e evidência | A preencher |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 633e6ca · conferir git status -sb na retomada |
+| Último teste e evidência | A00.01 · HEAD e origin/main idênticos, árvore limpa e diário inicial vazio · docs/evidencias/economia/A00.01.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | Conferir a revisão de trabalho, a referência remota e as instruções antes de editar o jogo |
+| Próxima ação | Inventariar versões e vincular 29 frentes aos fontes e testes |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -120,7 +120,7 @@ Os números são sugestões de planejamento. Confirme o versionamento vigente an
 
 #### A00 · Preparação do trabalho
 
-- [ ] **A00.01** · Conferir branch, revisão local, main remota, alterações em andamento, instruções e última evidência. Salvar o ponto de partida sem perder trabalho de outro agente.
+- [x] **A00.01** · Conferir branch, revisão local, main remota, alterações em andamento, instruções e última evidência. Salvar o ponto de partida sem perder trabalho de outro agente.
 - [ ] **A00.02** · Inventariar fontes e versões do motor, servidor, cliente, simulador, persistência e catálogos. Mapear cada uma das 29 frentes aos arquivos e testes atuais.
 - [ ] **A00.03** · Preparar ambiente isolado. Executar a regressão de referência e registrar falhas anteriores. Resolver qualquer falha que impeça confiar no diagnóstico.
 - [ ] **A00.04** · Reproduzir a queda de desempenho do chat, a produção e a retomada em cenários de referência disponíveis. Registrar o que é observação histórica, problema reproduzido ou hipótese. A prova em aparelho real pertence à frente I29.
@@ -525,6 +525,7 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 
 | ID | UTC | Agente | Revisão | Estado | Resultado ou impedimento | Evidência | Próximo passo |
 |---|---|---|---|---|---|---|---|
+| A00.01 | 2026-12-30T14:12Z | Codex | 633e6ca | APROVADO | HEAD e origin/main idênticos, árvore limpa e diário inicial vazio | docs/evidencias/economia/A00.01.md | Inventariar versões e vincular 29 frentes aos fontes e testes |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist
@@ -556,7 +557,8 @@ for par in grupos.split():
 caixas = re.findall(r"^- \[([ xX])\] \*\*([A-I]\d{2}\.\d{2})\*\* · .+$", bloco, re.M)
 exigir([chave for _, chave in caixas] == ids and bloco.count("- [") == len(ids),
        "caixa removida, duplicada, fora de ordem ou com formato inválido")
-diario = trecho("\n|---|---|---|---|---|---|---|---|\n", "<!-- FIM DO DIÁRIO -->")
+diario = trecho("\n|---|---|---|---|---|---|---|---|\n", "| A00.01 | 2026-12-30T14:12Z | Codex | 633e6ca | APROVADO | HEAD e origin/main idênticos, árvore limpa e diário inicial vazio | docs/evidencias/economia/A00.01.md | Inventariar versões e vincular 29 frentes aos fontes e testes |
+<!-- FIM DO DIÁRIO -->")
 ultimo = {}
 for linha in diario.strip().splitlines():
     if not linha.strip():
