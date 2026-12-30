@@ -63,6 +63,15 @@ if(process.env.SEM_TURNOS)for(const b of w.bots)b.next=T0+(DIAS+1)*D
 // ---------- fluxo de recursos da pessoa, por origem ----------
 const porMaterial={},fluxo={},_book=book;let agora=0
 book=function(s,d,c){if(s===w){const linha=porMaterial[c]??=zero();d.forEach((v,k)=>linha[k]+=v);const f=fluxo[c]??=[0,0];for(const v of d)f[v>0?0:1]+=v}return _book(s,d,c)}
+// As revisões anteriores podem continuar servindo de controle, mas não têm
+// a decomposição por origem. Não preencher séries históricas com zeros.
+const temMarchas=typeof posicaoMarchas==='function'
+const movimentosMarcha={}
+if(temMarchas)watchFlows(null,null,(b,j,evento,d)=>{
+  if(b!==w)return
+  const linha=movimentosMarcha[evento]??=zero()
+  d.forEach((v,k)=>linha[k]+=v)
+})
 // Tempo de obra de fato, para medir quanto as filas ficam vazias.
 const _finish=finish;finish=function(s,j,m){if(s===w&&['tech','build','forge'].includes(j.kind))diasComAvanco.add(Math.floor((s.t-T0)/D));if(s===w&&j.kind==='build'){conta.obrando+=j.end-j.start;if(j.i===0&&!j.demolition)campanha.niveis[s.levels[0]+1]=+((s.t-T0)/D).toFixed(3)}return _finish(s,j,m)}
 // Baixas por tipo de luta: mortos e feridos, o que faltou de leito, vigor gasto, saque trazido e custo de repor e de curar.
@@ -286,7 +295,7 @@ const gargalo=()=>{const d=Object.entries(conta.paradas).map(([k,n])=>[k,n-(para
 const pontos=[],ficha=d=>{
   const cc=typeof cacaDe==='function'?w.caca:null
   const prod=[0,1,2,3].map(k=>Math.round(rate(w,k))),cp=w.bots.map(b=>b.levels[0]).sort((a,b)=>a-b)
-  return {dia:d,diasComAvanco:diasComAvanco.size,porMaterial:structuredClone(porMaterial),campanha:structuredClone(campanha),mochila:mochilaDetalhe(),reserva:sum(w.pending),militar:forcaMilitar(w),horasObra:Math.round(conta.obrando/H),gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
+  return {dia:d,diasComAvanco:diasComAvanco.size,porMaterial:structuredClone(porMaterial),...(temMarchas?{movimentosMarcha:structuredClone(movimentosMarcha),emTransito:posicaoMarchas([w])}:{}),campanha:structuredClone(campanha),mochila:mochilaDetalhe(),reserva:sum(w.pending),militar:forcaMilitar(w),horasObra:Math.round(conta.obrando/H),gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
     vip:vipNivel(w)+(vipAtivo(w)?'':' (parado)'),luta:structuredClone(luta),mortos:sum(w.dead),mochilaRecursos:itemCatalog.filter(i=>i.kind==='resource').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0),aceleradorHoras:+(itemCatalog.filter(i=>i.kind==='speed').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0)/3600).toFixed(1),
     caca:cc?{vitorias:cacaTotal(w),abates:cc.abates,vigor:conta.pocoes||0,troféus:Object.fromEntries(CACA_TROFEUS.map(k=>[k,itemCount(w,k)])),mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos}:{mats:[1,2,3,4,5].map(k=>itemCount(w,'mat'+k)),vipPontos:w.vip?.pontos},poupadoHoras:Object.fromEntries(Object.entries(poupado).map(([k,v])=>[k,+(v/H).toFixed(1)])),feridosAgora:sum(w.hurt),combate:{a:tropaInteira(),forca:attackSkill(w),kit:combatKit(w)},...(PAGA?{loja:{...structuredClone(loja),reais:loja.centavos/100,saldo:w.carteira.saldo}}:{}),...structuredClone(conta),mortos:sum(w.dead),acelerado:+(conta.acelerado/H).toFixed(1),ocioso:Math.round(100-conta.obrando/Math.max(1,conta.filas)*100),rivais:cp[0]+'/'+cp[6]+'/'+cp[11],fluxo:structuredClone(fluxo)}
 }

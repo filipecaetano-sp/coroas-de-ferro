@@ -439,7 +439,65 @@ function check(ok, code = 'INVALID') {
 let flowWatcher = null
 let stockWatcher = null
 // O segundo observador recebe as contas fora do caixa em unidades de 1/HOURU.
-function watchFlows(f,estoques=null) { flowWatcher = f; stockWatcher = estoques }
+let marchWatcher = null
+function watchFlows(f,estoques=null,marchas=null) {
+  flowWatcher = f
+  stockWatcher = estoques
+  marchWatcher = marchas
+}
+// Quantidades em trânsito. Enquanto ocupa o ponto, loot é reserva e saque
+// viaja à parte. Na volta, o saque já faz parte de loot e só discrimina a origem.
+function cargasMarcha(j){
+  const partes=[]
+  const incluir=(tipo,d)=>{if(d&&d.some(Boolean))partes.push({tipo,d:d.slice()})}
+  incluir('caravana',j.load)
+  incluir('aliado',j.allyLoot)
+  if(j.action==='gather'){
+    const reserva=j.kind==='hold'
+    if(!reserva&&j.venceu&&j.saque===undefined){
+      // Retorno salvo pela versão que somava os dois valores e apagava a parcela.
+      incluir('mista-antiga',j.loot)
+    }else{
+      const local=j.loot?.slice()||zero()
+      if(j.saque){
+        const k=tile(j.p).k,saque=zero()
+        saque[k]=reserva?j.saque:Math.min(j.saque,local[k])
+        if(!reserva)local[k]-=saque[k]
+        incluir('saque-ponto',saque)
+      }
+      incluir(reserva?'reserva':'coleta',local)
+    }
+  }else{
+    const tipo=j.alvo?'cacada':j.ponto?'saque-ponto':j.action==='raid'?'saque-cidade':
+      j.action==='wrally'||j.rally?'saque-conjunto':'pve'
+    incluir(tipo,j.loot)
+  }
+  return partes
+}
+// Retrato somente sob demanda. O reforço pertence ao remetente mesmo no
+// castelo aliado. Os feridos em trânsito ainda não estão no hospital.
+function posicaoMarchas(cidades){
+  const cargas={},reforcos={out:zero(),hold:zero(),back:zero(),feridos:zero()}
+  for(const b of cidades)for(const j of b.jobs){
+    if(!j.p)continue
+    for(const {tipo,d} of cargasMarcha(j)){
+      const saldo=cargas[tipo]??=zero()
+      d.forEach((v,k)=>saldo[k]+=v)
+    }
+    if(j.action==='assist'){
+      j.a.forEach((v,k)=>reforcos[j.kind][k]+=v)
+      j.wounds?.forEach((v,k)=>reforcos.feridos[k]+=v)
+    }
+  }
+  return {cargas,reforcos}
+}
+function registrarCargas(b,j,fase,sinal){
+  if(!marchWatcher)return
+  for(const {tipo,d} of cargasMarcha(j)){
+    if(tipo==='caravana'&&fase==='volta')continue // a carga já saiu de casa
+    marchWatcher(b,j,fase+'/'+tipo,sinal===1?d:d.map(v=>v?-v:0))
+  }
+}
 function retiradaEstoque(s,origem,d){
   if(stockWatcher)stockWatcher(s,origem,d.map(v=>-v*HOURU),s.t)
 }
@@ -476,6 +534,7 @@ function report(s, j, title) {
 }
 function back(s, j, ms) {
   j.kind = 'back'
+  registrarCargas(s,j,'volta',1)
   delete j.motionAt;delete j.motionFraction;delete j.travelDuration;delete j.parte;delete j.voltaMs
   j.start = s.t
   j.end = s.t + ms
@@ -604,6 +663,7 @@ function concluir(s, j, w) {
     back(s, j, ms)
     report(s, j, title)
   } else if (kind === 'back') {
+    registrarCargas(s,j,'entrega',-1)
     j.a.forEach((n, k) => {
       s.army[k] += n
       s.hurt[k] += j.wounds?.[k] || 0

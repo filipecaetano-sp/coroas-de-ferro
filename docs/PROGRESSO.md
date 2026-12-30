@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## Transporte e entrega
+
+O [livro de marchas](economia/MARCHAS.md) separa caixa, carga, reserva, saque e perdas por teto ou taxa.
+
 ## Contabilidade da etapa A
 
 A [matriz](economia/MATRIZ.md) distingue concessão de estreia de produção. O [livro de estoques](economia/LOTES.md) registra as duas, separa consumo e retirada e mantém a unidade do caixa.

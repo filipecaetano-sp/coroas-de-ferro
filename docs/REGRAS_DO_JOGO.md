@@ -1,5 +1,9 @@
 # Regras do jogo (0.83.0, regras 2027-01-07.1)
 
+## Disputas sucessivas
+
+Se o ocupante perder o ponto, o saque de disputa anterior que não couber na volta também será devolvido à jazida até o limite do local.
+
 ## Consumo e retirada
 
 A manutenção usa produção corrente, saldo de fazendas em ordem de lote e caixa acima do piso protegido. O restante fracionário acompanha o próximo débito. A primeira serraria recebe 60 madeiras e a primeira fazenda pioneira, 350 comidas. Reconstruir não repete a entrega. O estudo de tributos vale a partir da conclusão. Ver [regras de conciliação](economia/LOTES.md).

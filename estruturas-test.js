@@ -52,6 +52,7 @@ A.ok(ida.battle.win,'dois contra um vence')
 
 A.equal(soma(h),antesH,'nenhuma tropa criada ou perdida sem registro');A.equal(soma(m),antesM);A.equal(soma(v),antesV)
 const levado=sum(h.jobs.find(j=>j.kind==='back').loot)+sum(m.jobs.find(j=>j.rally).loot||[0]);A.equal(levado,saqueAntes-sum(v.r),'saque conservado')
+A.equal(sum(posicaoMarchas([h,m]).cargas['saque-conjunto']),levado,'o saque conjunto fica em trânsito uma única vez')
 A.ok(v.region.peace>v.t,'defensor protegido depois')
 for(const b of [m,h]){while(b.jobs.some(j=>j.p))simulate(b,b.jobs.find(j=>j.p).end,w2);A.equal(soma(b),b===h?antesH:antesM)}
 A.ok(valid(w2),'após o ataque')
@@ -78,3 +79,103 @@ for(let n=1;n<=5;n++)mats+=itemCount(p,'mat'+n)
 A.equal(mats,20);A.throws(()=>act(p,'wishPaid',{},p),/REQUIREMENT/);A.ok(valid(p))
 p.r=[0,0,0,0];p.t+=day;A.throws(()=>act(p,'wishPaid',{},p),/INSUFFICIENT/)
 console.log('estruturas ok')
+
+// A22.03 · uma caravana por cenário, com falha de transporte simulada por
+// releitura na ida e na volta. Taxa por recurso não é carga nem devolução.
+for(const modo of ['cheia','parcial','recuo','rompimento']){
+  let reino=mundo()
+  const origem=()=>reino,destino=()=>reino.bots[0]
+  reino.region.clan=destino().region.clan=0
+  delete reino.alliances;ensureAlliances(reino)
+  if(modo==='parcial')destino().region.market={recvDay:gameDay(reino.t),recv:receiveLimit(destino())-999}
+  const carga=[300,500,700,900],ini=total(reino),iniD=total(destino())
+  const eventos={}
+  const restaurar=()=>{
+    const antes=posicaoMarchas(governors(reino))
+    reino=migrate(JSON.parse(JSON.stringify(reino)))
+    A.deepEqual(posicaoMarchas(governors(reino)),antes)
+    A.ok(valid(reino))
+  }
+  watchFlows(null,null,(b,j,chave,d)=>{
+    A.ok(Number.isSafeInteger(j.id))
+    const entrada=eventos[chave]??=zero()
+    d.forEach((v,k)=>entrada[k]+=v)
+  })
+  try{
+    act(reino,'send',{p:destino().base,a:carga},reino)
+    const ida=reino.jobs.at(-1)
+    A.deepEqual(eventos['envio/caravana'],ida.load)
+    A.deepEqual(eventos['taxa/caravana'],carga.map((v,k)=>v-ida.load[k]))
+    A.deepEqual(posicaoMarchas([reino]).cargas.caravana,ida.load)
+    restaurar()
+    if(modo==='recuo')act(reino,'recall',{i:ida.id},reino)
+    else{
+      if(modo==='rompimento')exitAlliance(reino,1,'saída de teste')
+      simulate(reino,ida.end)
+    }
+    const volta=reino.jobs.find(j=>j.id===ida.id)
+    A.equal(volta.kind,'back')
+    const recebido=total(destino()).map((v,k)=>v-iniD[k])
+    A.equal(sum(recebido),modo==='cheia'?sum(ida.load):modo==='parcial'?999:0)
+    A.deepEqual(recebido.map((v,k)=>v+volta.load[k]),ida.load)
+    restaurar()
+    simulate(reino,volta.end)
+    simulate(reino,volta.end)
+    A.deepEqual(posicaoMarchas([origem()]).cargas,{})
+    for(const k of [0,1,2,3]){
+      const evento=id=>eventos[id+'/caravana']?.[k]||0
+      A.equal(evento('envio')+evento('destino')+evento('entrega'),0)
+      A.equal(total(origem())[k]+total(destino())[k]+evento('taxa'),ini[k]+iniD[k])
+    }
+  }finally{watchFlows(null)}
+}
+console.log('Caravanas · entrega, cota parcial, recuo e mudança de aliança OK')
+
+// Tropas em trânsito continuam sendo do remetente. O aliado não as recebe
+// como recrutamento nem como recurso comercial.
+{
+  const reino=mundo(),amigo=reino.bots[0],a=[30,20,10,0]
+  reino.region.clan=amigo.region.clan=0
+  amigo.levels[14]=10;delete amigo.layout;ensureLayout(amigo)
+  delete reino.alliances;ensureAlliances(reino)
+  const antes=reino.army.slice(),aliado=amigo.army.slice(),enviadas=[]
+  watchFlows(null,null,(b,j,chave)=>enviadas.push(chave))
+  try{
+    act(reino,'march',{a,p:amigo.base.slice(),action:'assist'},reino)
+    const j=reino.jobs.at(-1)
+    A.deepEqual(posicaoMarchas([reino]).reforcos.out,a)
+    simulate(reino,j.end)
+    A.deepEqual(posicaoMarchas([reino]).reforcos.hold,a)
+    act(reino,'recall',{i:j.id},reino)
+    A.deepEqual(posicaoMarchas([reino]).reforcos.back,a)
+    simulate(reino,j.end)
+    A.deepEqual(reino.army,antes)
+    A.deepEqual(amigo.army,aliado)
+    A.deepEqual(enviadas,[])
+  }finally{watchFlows(null)}
+}
+for(const tipo of ['saque-cidade','pve']){
+  const reino=mundo(),alvo=reino.bots[1],eventos=[]
+  alvo.army=[5,0,0,0]
+  const t0=[soma(reino),soma(alvo)],antes=total(reino),antesAlvo=total(alvo)
+  watchFlows(null,null,(b,j,chave,d)=>eventos.push({chave,d,id:j.id}))
+  try{
+    act(reino,'march',{a:[600,200,0,0],action:tipo==='pve'?'attack':'raid',p:tipo==='pve'?first.slice():alvo.base.slice(),confirm:true},reino)
+    const j=reino.jobs.at(-1)
+    simulate(reino,j.end)
+    A.equal(j.kind,'back')
+    A.ok(sum(j.loot)>0)
+    A.deepEqual(posicaoMarchas([reino]).cargas[tipo],j.loot)
+    const saida=antesAlvo.map((v,k)=>v-alvo.r[k])
+    A.deepEqual(saida,tipo==='pve'?zero():j.loot)
+    const retomada=migrate(JSON.parse(JSON.stringify(reino)))
+    simulate(retomada,j.end)
+    simulate(retomada,j.end)
+    A.deepEqual(total(retomada).map((v,k)=>v-antes[k]),j.loot)
+    A.deepEqual(eventos.map(x=>x.chave),['volta/'+tipo,'entrega/'+tipo])
+    A.ok(eventos.every(x=>x.id===j.id))
+    A.deepEqual(eventos[0].d.map((v,k)=>v+eventos[1].d[k]),zero())
+    A.deepEqual([soma(retomada),soma(retomada.bots[1])],t0)
+  }finally{watchFlows(null)}
+}
+console.log('Reforço, saque PvP e prêmio PvE sem entrega duplicada OK')

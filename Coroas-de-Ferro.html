@@ -15826,7 +15826,7 @@ function estoqueJazida(w, chave, t, cap) {
     return n ? Math.min(cap, n.left + Math.floor(cap * Math.max(0, t - n.t) / WORLD.regenMs)) : cap;
 }
 function drawNode(w, p, amount, t) {
-    const left = Math.max(0, Math.min(nodeCapacity(p), nodeStock(w, p, t) - amount));
+    const antes = nodeStock(w, p, t), left = Math.max(0, Math.min(nodeCapacity(p), antes - amount));
     w.veins = {
         ...w.veins || {},
         [String(p)]: {
@@ -15834,6 +15834,7 @@ function drawNode(w, p, amount, t) {
             t
         }
     };
+    return antes - left;
 }
 function pruneNodes(w) {
     for (const k of Object.keys(w.veins || {}))if (nodeStock(w, k.split(',').map(Number), w.t) >= nodeCapacity(k.split(',').map(Number))) delete w.veins[k];
@@ -17293,6 +17294,11 @@ function sendResources(w, s, p, a) {
         challenge: 0,
         route: route(p, s.base)
     });
+    if (marchWatcher) {
+        const j = s.jobs[s.jobs.length - 1];
+        registrarCargas(s, j, 'envio', 1);
+        marchWatcher(s, j, 'taxa/caravana', a.map((n, k)=>n - load[k]));
+    }
 }
 function deliverTrade(w, s, j) {
     const dest = town(w, j.p), ms = travelDuration(j);
@@ -17304,6 +17310,7 @@ function deliverTrade(w, s, j) {
             return q;
         });
         if (sum(got)) {
+            if (marchWatcher) marchWatcher(s, j, 'destino/caravana', got.map((v)=>v ? -v : 0));
             credit(dest, got, 'Mercado · recebido');
             const r = dest.region.market || {}, d = gameDay(dest.t);
             dest.region.market = {
@@ -18465,16 +18472,32 @@ function iniciarColeta(w, s, j, ms, saque = 0) {
     delete j.travelDuration;
     delete j.parte;
     delete j.voltaMs;
+    registrarCargas(s, j, 'ocupacao', 1);
     w.used[String(j.p)] = j.end;
     s.jobs.push(j);
     return true;
 }
+function devolverJazida(w, b, j, n) {
+    if (n <= 0) return;
+    const devolvido = -drawNode(w, j.p, -n, b.t);
+    if (marchWatcher) {
+        const k = tile(j.p).k, d = zero();
+        d[k] = devolvido;
+        if (devolvido) marchWatcher(b, j, 'devolucao/jazida', d);
+        if (n > devolvido) {
+            const excesso = zero();
+            excesso[k] = n - devolvido;
+            marchWatcher(b, j, 'teto/jazida', excesso);
+        }
+    }
+}
 function fecharColeta(w, s, j, colhido) {
     const k = tile(j.p).k, retirado = j.loot[k] || 0, leva = Math.min(colhido, Math.max(0, cargo(s, j) - (j.saque || 0)));
-    if (retirado > leva) drawNode(w, j.p, leva - retirado, s.t);
+    registrarCargas(s, j, 'liberacao', -1);
+    devolverJazida(w, s, j, retirado - leva);
     j.loot = zero();
     j.loot[k] = leva + (j.saque || 0);
-    delete j.saque;
+    if (j.venceu && j.saque === undefined) j.saque = 0;
     delete j.colhido;
     delete w.used[String(j.p)];
     return leva;
@@ -18614,20 +18637,22 @@ function disputaPonto(w, s, j) {
         until: s.t + GRUDGE_MS
     };
     if (!s.human && s !== w) spurn(s, b.base, s.t);
+    registrarCargas(b, h, 'liberacao', -1);
     if (!r.win && sum(h.a)) {
         const cabe = Math.min(h.saque || 0, cargo(b, h));
         if ((h.saque || 0) > cabe) {
-            drawNode(w, h.p, cabe - h.saque, s.t);
+            devolverJazida(w, b, h, h.saque - cabe);
             h.saque = cabe;
         }
         const antes = h.loot[k], leva = Math.min(colhido, Math.max(0, cargo(b, h) - (h.saque || 0))), alvo = Math.max(leva, Math.min(antes, Math.max(0, cargo(b, h) - (h.saque || 0))));
-        if (antes > alvo) drawNode(w, h.p, alvo - antes, s.t);
+        devolverJazida(w, b, h, antes - alvo);
         if (alvo < antes) h.limite = 'carga';
         h.loot = zero();
         h.loot[k] = alvo;
         h.colhido = leva;
         h.start = b.t;
         h.end = b.t + (alvo > leva ? coletaSegundos(w, b, h.p, h.a, alvo - leva) * 1000 : 1000);
+        registrarCargas(b, h, 'ocupacao', 1);
         w.used[String(h.p)] = h.end;
         relato('Ponto defendido', {
             loot: zero(),
@@ -18644,11 +18669,12 @@ function disputaPonto(w, s, j) {
         const tomado = r.win ? Math.min(Math.floor(colhido * COLETA.disputa.saque), cargo(s, j)) : 0;
         b.jobs.splice(b.jobs.indexOf(h), 1);
         const antes = h.loot[k], salvo = Math.min(colhido - tomado, Math.max(0, cargo(b, h) - (h.saque || 0))), devolvido = antes - tomado - salvo;
-        if (devolvido > 0) drawNode(w, h.p, -devolvido, s.t);
-        const guardado = salvo + Math.min(h.saque || 0, cargo(b, h));
+        const saqueAnterior = h.saque || 0, preservado = Math.min(saqueAnterior, cargo(b, h));
+        devolverJazida(w, b, h, devolvido + saqueAnterior - preservado);
+        const guardado = salvo + preservado;
+        if (h.venceu || saqueAnterior) h.saque = preservado;
         h.loot = zero();
         h.loot[k] = guardado;
-        delete h.saque;
         delete h.colhido;
         delete w.used[String(h.p)];
         back(b, h, h.duration);
@@ -23677,9 +23703,71 @@ function check(ok, code = 'INVALID') {
 }
 let flowWatcher = null;
 let stockWatcher = null;
-function watchFlows(f, estoques = null) {
+let marchWatcher = null;
+function watchFlows(f, estoques = null, marchas = null) {
     flowWatcher = f;
     stockWatcher = estoques;
+    marchWatcher = marchas;
+}
+function cargasMarcha(j) {
+    const partes = [];
+    const incluir = (tipo, d)=>{
+        if (d && d.some(Boolean)) partes.push({
+            tipo,
+            d: d.slice()
+        });
+    };
+    incluir('caravana', j.load);
+    incluir('aliado', j.allyLoot);
+    if (j.action === 'gather') {
+        const reserva = j.kind === 'hold';
+        if (!reserva && j.venceu && j.saque === undefined) {
+            incluir('mista-antiga', j.loot);
+        } else {
+            const local = j.loot?.slice() || zero();
+            if (j.saque) {
+                const k = tile(j.p).k, saque = zero();
+                saque[k] = reserva ? j.saque : Math.min(j.saque, local[k]);
+                if (!reserva) local[k] -= saque[k];
+                incluir('saque-ponto', saque);
+            }
+            incluir(reserva ? 'reserva' : 'coleta', local);
+        }
+    } else {
+        const tipo = j.alvo ? 'cacada' : j.ponto ? 'saque-ponto' : j.action === 'raid' ? 'saque-cidade' : j.action === 'wrally' || j.rally ? 'saque-conjunto' : 'pve';
+        incluir(tipo, j.loot);
+    }
+    return partes;
+}
+function posicaoMarchas(cidades) {
+    const cargas = {}, reforcos = {
+        out: zero(),
+        hold: zero(),
+        back: zero(),
+        feridos: zero()
+    };
+    for (const b of cidades)for (const j of b.jobs){
+        if (!j.p) continue;
+        for (const { tipo, d } of cargasMarcha(j)){
+            const saldo = cargas[tipo] ??= zero();
+            d.forEach((v, k)=>saldo[k] += v);
+        }
+        if (j.action === 'assist') {
+            j.a.forEach((v, k)=>reforcos[j.kind][k] += v);
+            j.wounds?.forEach((v, k)=>reforcos.feridos[k] += v);
+        }
+    }
+    return {
+        cargas,
+        reforcos
+    };
+}
+function registrarCargas(b, j, fase, sinal) {
+    if (!marchWatcher) return;
+    for (const { tipo, d } of cargasMarcha(j)){
+        if (tipo === 'caravana' && fase === 'volta') continue;
+        marchWatcher(b, j, fase + '/' + tipo, sinal === 1 ? d : d.map((v)=>v ? -v : 0));
+    }
 }
 function retiradaEstoque(s, origem, d) {
     if (stockWatcher) stockWatcher(s, origem, d.map((v)=>-v * HOURU), s.t);
@@ -23734,6 +23822,7 @@ function report(s, j, title) {
 }
 function back(s, j, ms) {
     j.kind = 'back';
+    registrarCargas(s, j, 'volta', 1);
     delete j.motionAt;
     delete j.motionFraction;
     delete j.travelDuration;
@@ -23914,6 +24003,7 @@ function concluir(s, j, w) {
         back(s, j, ms);
         report(s, j, title);
     } else if (kind === 'back') {
+        registrarCargas(s, j, 'entrega', -1);
         j.a.forEach((n, k)=>{
             s.army[k] += n;
             s.hurt[k] += j.wounds?.[k] || 0;

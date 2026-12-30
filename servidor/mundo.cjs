@@ -29,7 +29,8 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
   // e tributo. O dia é o da liquidação no motor, mesmo numa recuperação de vários dias.
   watchFlows(
     (d, causa, t) => fluxo.push([String(causa).replace(/ (por|de|para) .*/, '').slice(0, 80), d, Math.floor(t / 86400000)]),
-    (b, causa, d, t) => { if (!b.fora) fluxo.push(['@estoque/' + causa, d, Math.floor(t / 86400000)]) }
+    (b, causa, d, t) => { if (!b.fora) fluxo.push(['@estoque/' + causa, d, Math.floor(t / 86400000)]) },
+    (b, j, evento, d) => { if (!b.fora) fluxo.push(['@marcha/' + evento, d, Math.floor(b.t / 86400000)]) }
   )
   function consolidar() {
     const grupos = new Map()

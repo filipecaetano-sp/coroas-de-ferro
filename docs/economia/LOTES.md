@@ -36,4 +36,4 @@ where reino = $1 and causa like '@estoque/%'
 order by dia, causa;
 ```
 
-Reproduza pelos [testes e resultados](../evidencias/economia/A22.02.md). Um servidor anterior somaria as duas escalas se lesse o novo histórico com a consulta antiga. Em uma reversão, mantenha a separação da leitura ou filtre `causa not like '@estoque/%'` antes de habilitar o painel antigo. Preserve a tabela e os saves.
+Reproduza pelos [testes e resultados](../evidencias/economia/A22.02.md). Um servidor anterior somaria as duas escalas se lesse o novo histórico com a consulta antiga. Em uma reversão, mantenha a separação da leitura ou filtre `causa not like '@%'` antes de habilitar o painel antigo. Preserve a tabela e os saves.

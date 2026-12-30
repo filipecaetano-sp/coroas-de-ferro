@@ -20,9 +20,10 @@ module.exports = async function economia(core, reino, contas, q, id) {
   const dia = Math.floor(reino.t/86400000)
   // Lançamentos líquidos de caixa. Retirada de lote, saque e retorno não são cunhagem.
   const linhas = await q('select dia,causa,madeira::text,comida::text,pedra::text,ferro::text from jogo.fluxos where reino=$1 and dia between $2 and $3 order by dia desc,causa', [id,dia-6,dia])
-  const estoques = [], fluxos = []
+  const estoques = [], fluxos = [], marchas = []
   for (const linha of linhas) {
     if (linha.causa.startsWith('@estoque/')) estoques.push({ ...linha, causa: linha.causa.slice(9) })
+    else if (linha.causa.startsWith('@marcha/')) marchas.push({ ...linha, causa: linha.causa.slice(8) })
     else {
       for (const k of ['madeira','comida','pedra','ferro']) {
         linha[k] = Number(linha[k])
@@ -31,6 +32,6 @@ module.exports = async function economia(core, reino, contas, q, id) {
       fluxos.push(linha)
     }
   }
-  return { estoques, unidadesPorRecurso:core.HOURU, versao:core.RULES_VERSION, safra:core.RULES.safra, dia, geral:resumo(humanos),
+  return { marchas, emTransito:core.posicaoMarchas(todos.filter(b=>!b.fora)), estoques, unidadesPorRecurso:core.HOURU, versao:core.RULES_VERSION, safra:core.RULES.safra, dia, geral:resumo(humanos),
     niveis:niveis.map(nivel=>({nivel,...resumo(humanos.filter(b=>b.levels[0]===nivel))})), fluxos }
 }

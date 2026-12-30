@@ -111,3 +111,68 @@ function disputa(meus,deles,espera=.5){
   A.equal(atacou,false,'iniciante protegido')
 }
 console.log('Coleta com permanência, disputa de pontos, relatórios e conservação OK')
+// Segunda disputa. O ocupante já tinha saque do primeiro combate. A parte que
+// não cabe volta ao ponto. Regeneração no teto não vira uma segunda carga.
+for(const livre of [1000,0]){
+  const {w,p,j}=disputa([50,0,0,0],[10,0,0,0])
+  const outro=w.bots[1],antes=[vivos(w),vivos(outro)]
+  A.ok(j.kind==='hold'&&j.saque>0)
+  w.veins[String(p)].left-=livre
+  outro.base=[p[0]+3,p[1]]
+  act(outro,'march',{p,a:[400,200,100,0],action:'attack',confirm:true},w)
+  const a=outro.jobs.find(x=>x.p),t=w.t+2000
+  a.start=w.t;a.end=t
+  const total=()=>nodeStock(w,p,t)+sum(j.loot)+(j.kind==='hold'?j.saque||0:0)+sum(a.loot||[])+(a.kind==='hold'?a.saque||0:0)
+  const inicial=total()
+  let excesso=0
+  watchFlows(null,null,(b,job,evento,d)=>{if(evento==='teto/jazida')excesso+=sum(d)})
+  try{anda(w,t)}finally{watchFlows(null)}
+  A.equal(j.kind,'back')
+  A.equal(a.kind,'hold')
+  A.equal(total()+excesso,inicial)
+  A.equal(excesso>0,!livre)
+  A.deepEqual([vivos(w),vivos(outro)],antes)
+}
+// Depois de tomar o ponto, o retorno transporta duas origens. A coleta pode
+// ser parcial. Mesmo após o save, o saque não deve ser somado duas vezes.
+{
+  const {w,j,p}=disputa([300,100,100,0],[40,0,0,0])
+  const saque=j.saque
+  A.ok(saque>0)
+  const meio=j.start+Math.floor((j.end-j.start)/2)
+  anda(w,meio)
+  const colhido=sum(gatheredSoFar(j,w.t))
+  A.ok(colhido>0&&colhido<sum(j.loot))
+  const movimentos={}
+  watchFlows(null,null,(b,h,evento,d)=>{
+    if(b.base.join(',')===w.base.join(',')&&h.id===j.id){
+      const linha=movimentos[evento]??=zero()
+      d.forEach((v,k)=>linha[k]+=v)
+    }
+  })
+  try{
+    const saldo=w.r[0]
+    act(w,'recall',{i:j.id},w)
+    const retomada=migrate(JSON.parse(JSON.stringify(w)))
+    const volta=retomada.jobs.find(h=>h.id===j.id)
+    A.ok(valid(retomada))
+    A.equal(volta.kind,'back')
+    A.equal(volta.saque,saque)
+    A.equal(sum(volta.loot),saque+colhido)
+    const partes=posicaoMarchas([retomada]).cargas
+    A.equal(sum(partes['saque-ponto']),saque)
+    A.equal(sum(partes.coleta),colhido)
+    const antiga=structuredClone(volta)
+    delete antiga.saque
+    A.deepEqual(cargasMarcha(antiga),[{tipo:'mista-antiga',d:volta.loot}])
+    anda(retomada,volta.end)
+    anda(retomada,volta.end)
+    A.equal(retomada.r[0]-saldo,saque+colhido)
+    for(const tipo of ['coleta','saque-ponto']){
+      A.ok(sum(movimentos['volta/'+tipo])>0)
+      A.equal(sum(movimentos['volta/'+tipo])+sum(movimentos['entrega/'+tipo]),0)
+    }
+    A.deepEqual(posicaoMarchas([retomada]).cargas,{})
+  }finally{watchFlows(null)}
+}
+console.log('Duas disputas e retorno misto após migração OK')

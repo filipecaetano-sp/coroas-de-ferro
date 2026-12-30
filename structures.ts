@@ -85,6 +85,11 @@ function sendResources(w,s,p,a){
   s.region.market={...r,sentDay:d,sent:info.enviadoHoje+sum(a)}
   const sec=marchSeconds(w,s,p,zero())
   s.jobs.push({kind:'out',q,p:p.slice(),a:zero(),action:'send',load,tax,cost:zero(),id:++s.id,start:s.t,end:s.t+1000*sec,formation:0,challenge:0,route:route(p,s.base)})
+  if(marchWatcher){
+    const j=s.jobs[s.jobs.length-1]
+    registrarCargas(s,j,'envio',1)
+    marchWatcher(s,j,'taxa/caravana',a.map((n,k)=>n-load[k]))
+  }
 }
 function deliverTrade(w,s,j){
   const dest=town(w,j.p),ms=travelDuration(j)
@@ -93,6 +98,7 @@ function deliverTrade(w,s,j){
     let room=receiveLimit(dest)
     const got=j.load.map(v=>{const q=Math.min(v,room);room-=q;return q})
     if(sum(got)){
+      if(marchWatcher)marchWatcher(s,j,'destino/caravana',got.map(v=>v?-v:0))
       credit(dest,got,'Mercado · recebido')
       const r=dest.region.market||{},d=gameDay(dest.t)
       dest.region.market={...r,recvDay:d,recv:(r.recvDay===d?r.recv:0)+sum(got)}

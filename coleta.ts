@@ -45,15 +45,33 @@ function iniciarColeta(w,s,j,ms,saque=0){
   if(saque)j.saque=saque
   j.kind='hold';j.duration=ms;j.start=s.t;j.end=s.t+coletaSegundos(w,s,j.p,j.a,n)*1000
   delete j.motionAt;delete j.motionFraction;delete j.travelDuration;delete j.parte;delete j.voltaMs
+  registrarCargas(s,j,'ocupacao',1)
   w.used[String(j.p)]=j.end;s.jobs.push(j)
   return true
+}
+// A jazida pode ter se regenerado durante a ocupação. Registrar a parte
+// absorvida e a parcela que encontra o ponto cheio, sem ultrapassar o teto.
+function devolverJazida(w,b,j,n){
+  if(n<=0)return
+  const devolvido=-drawNode(w,j.p,-n,b.t)
+  if(marchWatcher){
+    const k=tile(j.p).k,d=zero()
+    d[k]=devolvido
+    if(devolvido)marchWatcher(b,j,'devolucao/jazida',d)
+    if(n>devolvido){
+      const excesso=zero();excesso[k]=n-devolvido
+      marchWatcher(b,j,'teto/jazida',excesso)
+    }
+  }
 }
 // Encerra a estadia: fica com o que colheu (mais o que tomou), limitado à carga de quem sobrou, e devolve o resto ao ponto.
 function fecharColeta(w,s,j,colhido){
   const k=tile(j.p).k,retirado=j.loot[k]||0,leva=Math.min(colhido,Math.max(0,cargo(s,j)-(j.saque||0)))
-  if(retirado>leva)drawNode(w,j.p,leva-retirado,s.t)
+  registrarCargas(s,j,'liberacao',-1)
+  devolverJazida(w,s,j,retirado-leva)
   j.loot=zero();j.loot[k]=leva+(j.saque||0)
-  delete j.saque;delete j.colhido;delete w.used[String(j.p)]
+  if(j.venceu&&j.saque===undefined)j.saque=0
+  delete j.colhido;delete w.used[String(j.p)]
   return leva
 }
 // Impedimento para atacar quem está num ponto. Mesma regra para jogador, rival e servidor.
@@ -99,14 +117,16 @@ function disputaPonto(w,s,j){
   if(b===w&&!s.human)addClash(s,w.t,r.win?'Este reino tomou um ponto de coleta seu':'Você defendeu um ponto contra este reino')
   if(!b.human)b.grudge={p:s.base.slice(),until:s.t+GRUDGE_MS}
   if(!s.human&&s!==w)spurn(s,b.base,s.t)
+  registrarCargas(b,h,'liberacao',-1)
   if(!r.win&&sum(h.a)){
     // Defesa vitoriosa: quem sobrou continua, com a carga e o ritmo de quem sobrou.
     // O que já não cabe do saque anterior volta ao ponto: ninguém carrega mais do que os sobreviventes aguentam.
-    const cabe=Math.min(h.saque||0,cargo(b,h));if((h.saque||0)>cabe){drawNode(w,h.p,cabe-h.saque,s.t);h.saque=cabe}
+    const cabe=Math.min(h.saque||0,cargo(b,h));if((h.saque||0)>cabe){devolverJazida(w,b,h,h.saque-cabe);h.saque=cabe}
     const antes=h.loot[k],leva=Math.min(colhido,Math.max(0,cargo(b,h)-(h.saque||0))),alvo=Math.max(leva,Math.min(antes,Math.max(0,cargo(b,h)-(h.saque||0))))
-    if(antes>alvo)drawNode(w,h.p,alvo-antes,s.t)
+    devolverJazida(w,b,h,antes-alvo)
     if(alvo<antes)h.limite='carga'
     h.loot=zero();h.loot[k]=alvo;h.colhido=leva;h.start=b.t;h.end=b.t+(alvo>leva?coletaSegundos(w,b,h.p,h.a,alvo-leva)*1000:1000)
+    registrarCargas(b,h,'ocupacao',1)
     w.used[String(h.p)]=h.end
     relato('Ponto defendido',{loot:zero(),carga:{colhido,preservado:leva,meta:alvo,continua:true}})
     back(s,j,ms);report(s,j,'Ataque ao ponto repelido')
@@ -115,9 +135,11 @@ function disputaPonto(w,s,j){
     const tomado=r.win?Math.min(Math.floor(colhido*COLETA.disputa.saque),cargo(s,j)):0
     b.jobs.splice(b.jobs.indexOf(h),1)
     const antes=h.loot[k],salvo=Math.min(colhido-tomado,Math.max(0,cargo(b,h)-(h.saque||0))),devolvido=antes-tomado-salvo
-    if(devolvido>0)drawNode(w,h.p,-devolvido,s.t)
-    const guardado=salvo+Math.min(h.saque||0,cargo(b,h))
-    h.loot=zero();h.loot[k]=guardado;delete h.saque;delete h.colhido;delete w.used[String(h.p)]
+    const saqueAnterior=h.saque||0,preservado=Math.min(saqueAnterior,cargo(b,h))
+    devolverJazida(w,b,h,devolvido+saqueAnterior-preservado)
+    const guardado=salvo+preservado
+    if(h.venceu||saqueAnterior)h.saque=preservado
+    h.loot=zero();h.loot[k]=guardado;delete h.colhido;delete w.used[String(h.p)]
     back(b,h,h.duration)
     relato(r.win?'Ponto perdido':'Ponto sem sobreviventes',{loot:h.loot.slice(),carga:{colhido,preservado:guardado,tomado,continua:false}})
     if(r.win){

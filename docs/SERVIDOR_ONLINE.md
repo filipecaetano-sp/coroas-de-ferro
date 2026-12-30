@@ -1,5 +1,9 @@
 # Servidor do reino online
 
+## Movimentos do mapa
+
+A consulta de economia separa marchas do caixa e dos lotes. Seguir a [conciliação de carga](economia/MARCHAS.md) também ao reverter a versão.
+
 ## Contabilidade dos lotes
 
 O endpoint administrativo mantém em séries distintas o caixa e os estoques. Antes de ler jogo.fluxos ou reverter versão, consulte [unidades, causas e procedimento de reversão](economia/LOTES.md).

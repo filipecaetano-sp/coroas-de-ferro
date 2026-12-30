@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## Contabilidade de marchas
+
+Ver [trânsito](economia/MARCHAS.md) e executar as provas A22.03 ao mudar coleta, combate, reforço ou caravana.
+
 ## Livro de estoques
 
 Ver [conciliação dos lotes](economia/LOTES.md) e reproduzir os testes de A22.02 ao mudar produção, tributação ou manutenção. Preservar a separação de escalas na central e a gravação das observações junto do mundo.

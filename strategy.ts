@@ -111,8 +111,9 @@ function estoqueJazida(w,chave,t,cap){
 }
 // Quantidade positiva retira do ponto; negativa devolve o que a marcha não chegou a coletar.
 function drawNode(w,p,amount,t){
-  const left=Math.max(0,Math.min(nodeCapacity(p),nodeStock(w,p,t)-amount))
+  const antes=nodeStock(w,p,t),left=Math.max(0,Math.min(nodeCapacity(p),antes-amount))
   w.veins={...(w.veins||{}),[String(p)]:{left,t}}
+  return antes-left
 }
 function pruneNodes(w){
   for(const k of Object.keys(w.veins||{}))if(nodeStock(w,k.split(',').map(Number),w.t)>=nodeCapacity(k.split(',').map(Number)))delete w.veins[k]
