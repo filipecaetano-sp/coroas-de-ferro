@@ -137,10 +137,10 @@ const allowed = new Set(
   ('build relocate demolish train tech heal trap collect collectUnit cancel boost recall redirect march fav skip reward pending aid finish goal promote specialize ' +
     'signup join support give help tax fortify supply pact offer talent repair useItem dailyItem claimDaily claimWeekly claimLord royalAppoint capitalWithdraw ' +
     'legado formation allianceBuy send rallyStart rallyJoin rallyCancel rallyLeave contract wish wishPaid equip unequip forge enhance salvage combine ' +
-    'allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy agenda agendaCancelar troca caca vip post story perfil loja admin').split(' '),
+    'allyCouncil allyAid allyCreate allyRequest allyWithdraw allyLeave allyAccept allyReject allyInvite allyAnswer allyKick allyRole allyTransfer allyOpen allyDiplomacy agenda agendaCancelar troca caca vip post story perfil loja admin').split(' '),
 )
 // Nestes comandos `i` é a posição de um jogador na visão do cliente.
-const targetsMember = new Set('allyAccept allyReject allyInvite allyKick allyRole allyTransfer'.split(' '))
+const targetsMember = new Set('allyAid allyAccept allyReject allyInvite allyKick allyRole allyTransfer'.split(' '))
 // Cópia do estado (objetos e listas simples, preservando referências e posições vazias).
 // Medida no estado real: cerca de 2× mais rápida que structuredClone, que dominava o tempo do servidor.
 function clone(v, seen = new Map()) {
@@ -218,7 +218,7 @@ function transact(id, c, privileged=false, interno=null) {
           else {
             // Pedido de obra sem lote: o servidor escolhe o mesmo lugar que o cliente sugeriria.
             if (c.type === 'build' && (payload.lot === undefined || payload.lot === null) && actor.layout && Number.isSafeInteger(payload.i) && !actor.levels[payload.i]) { const lot = suggestParcel(actor, payload.i); if (lot !== null) act(actor, c.type, { ...payload, lot }, candidate); else throw Error('PARCEL') }
-            else act(actor, c.type, payload, candidate)
+            else act(actor, c.type, payload, candidate, c.type==="allyCouncil"&&payload.op==="chat"&&social.conversa(id,actor))
           }
           if(!valid(candidate))throw Error('SAVE')
           r.version = actor.v

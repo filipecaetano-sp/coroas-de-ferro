@@ -41,7 +41,9 @@ module.exports = function criarVisao({ core, mundo, social, nome, alheias }) {
       next: w.alliances.next,
       list: Object.fromEntries(Object.entries(w.alliances.list).map(([k, a]) => {
         const member = me.region.clan === a.id
-        return [k, { ...a, leader: perm(a.leader), officers: a.officers.map(perm),
+        return [k, { ...a, fundo:member?a.fundo:undefined, metas:member?a.metas:undefined,
+          estudo:a.estudo&&{...a.estudo,ajudas:member?(a.estudo.ajudas||[]).map(perm):[]},
+          torres:a.torres?.map(o=>({...o,ajudas:member?o.ajudas.map(perm):[]})), leader: perm(a.leader), officers: a.officers.map(perm),
           ...(a.pactOffers ? { pactOffers: member ? a.pactOffers : a.pactOffers.filter((x) => x === me.region.clan) } : {}),
           requests: member ? a.requests.map(perm) : a.requests.filter((i) => i === id).map(perm),
           invites: member ? a.invites.map(perm) : a.invites.filter((i) => i === id).map(perm),
@@ -68,7 +70,9 @@ module.exports = function criarVisao({ core, mundo, social, nome, alheias }) {
         ...(!b.human && !b.fora && i > 0 && !allied(me, b) ? { trato: tratoCom(w, me, b), ...(holdsGrudge(b, me, w.t) ? { grudge: b.grudge } : {}) } : {}),
         ...classificacao(w, b), ...(antigo ? VAZIO : {}),
         // Marcas do cerco para todos verem o mesmo castelo ferido: a gravidade vai em quatro graus, nunca o dano exato do muro.
-        region: { clan, wins, shield, peace, golpe, queda, reparo,
+        region: { clan, tinta:!!b.region.tinta,
+          ...(clan>=0&&me.region.clan===clan?{ultimaAjuda:b.region.ultimaAjuda,participou:b.region.participou,
+            filas:b.jobs.filter(j=>['build','tech','train','heal'].includes(j.kind)&&!j.helped).map(({kind,id,end})=>({kind,id,end}))}:{}), wins, shield, peace, golpe, queda, reparo,
           // Quem atacou há pouco perde a proteção de iniciante, e a tela precisa saber para oferecer o ataque.
           ...(b.region.hostil > w.t - RULES.protecao.agressaoMs ? { hostil: b.region.hostil } : {}),
           ...(clan >= 0 && me.region.clan === clan && b.region.mutirao?.cla === clan ? { mutirao: b.region.mutirao } : {}), marca: cercoGrau(b) },

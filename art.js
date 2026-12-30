@@ -629,6 +629,7 @@ function kingdom() {
   if(z<.13||(x1-x0+1)*(y1-y0+1)>(realmBaking?22000:12500))return kingdomOverview()
   grass()
   provinciaChao(cx,cy,r,b)
+  pintaDominios()
   const items=[],markers=[],criaturas=typeof cacaParaPintar==='function'?cacaParaPintar(x0,y0,x1,y1):[],covas=new Set(criaturas.map(m=>String(m.p)))
   if(z>=.18)for(const c of covisVencidos(x0,y0,x1,y1)){const [x,y]=cacaPe(c);if(Math.abs(x-cx)<=r+120&&Math.abs(y-cy)<=b+160)items.push({x,y,resto:c})}
   for(const m of criaturas){const [x,y]=cacaPe(m);if(Math.abs(x-cx)<=r+120&&Math.abs(y-cy)<=b+160)items.push({x,y,m})}
@@ -723,12 +724,13 @@ function kingdom() {
           v,
           open,
           style,
-          title: name + (k >= 0 && k !== 8 ? ' ' + l : ''),badgeArt:k===-1||k===8?mapaBrasao(town(s,p)):k===5?'medal_target':k===4?'medal_army':null,level:k===-1||k===8?town(s,p)?.levels[0]:l,
+          tinta:k===8||k===-1?tintaMapa(town(s,p)):null,title: name + (k >= 0 && k !== 8 ? ' ' + l : ''),badgeArt:k===-1||k===8?mapaBrasao(town(s,p)):k===5?'medal_target':k===4?'medal_army':null,level:k===-1||k===8?town(s,p)?.levels[0]:l,
           priority: k === -1 ? 4 : same(first, p) ? 3 : style === 'mine' ? 2 : k >= 4 ? 1 : 0,
         })
     })
   drawNewCastles(markers,cx,cy,r,b)
   drawImperialCapital(markers,cx,cy,r,b)
+  pintaTorres(markers)
   paintKingdomLabels(markers)
 }
 function peaceDome(x,y,w,h){
@@ -776,6 +778,7 @@ function kingdomOverview(){
   const [cx,cy]=cams[1],r=W/2/z+200,b=H/2/z+240
   grass()
   provinciaChao(cx,cy,r,b)
+  pintaDominios()
   drawRoadNetwork(cx,cy,r,b,true)
   drawNature(natureForView(cx,cy,r,b,true))
   provinciaDivisas(cx,cy,r,b)
@@ -803,7 +806,7 @@ function kingdomOverview(){
     const me=gov===s,style=me?'mine':allied(s,gov)?'ally':'enemy',ink=me?'#ffdc74':style==='ally'?'#7cdbdb':'#dc8268'
     if(z>=.06){const id=castle(gov.levels[0]),w=me?140:98,h=casteloNoMapa(gov,id,x,y+19,w);hitSprites.push([...screen(x,y+19),w*z,h*z,id,()=>target(gov.base)])}
     else oval(ink,x,y,Math.max(3/z,60),Math.max(2/z,30))
-    if(me||z>=.065){const [u,v]=screen(x,y+Math.max(30,8/z));markers.push({u,v,open:()=>target(gov.base),style,title:me?s.cityName||'Valedouro':gov.cityName||lordOf(gov),priority:me?4:2,badgeArt:mapaBrasao(gov),level:gov.levels[0]})}
+    if(me||z>=.065){const [u,v]=screen(x,y+Math.max(30,8/z));markers.push({u,v,open:()=>target(gov.base),style,tinta:tintaMapa(gov),title:me?s.cityName||'Valedouro':gov.cityName||lordOf(gov),priority:me?4:2,badgeArt:mapaBrasao(gov),level:gov.levels[0]})}
   }
   for(const gov of governors(s))for(const fort of gov.estates.lands){
     const [x,y]=project(fort.p)
@@ -815,6 +818,7 @@ function kingdomOverview(){
   chefesNoPanorama(markers,cx,cy,r,b)
   drawNewCastles(markers,cx,cy,r,b,true)
   drawImperialCapital(markers,cx,cy,r,b)
+  pintaTorres(markers)
   paintKingdomLabels(markers)
 }
 function paintKingdomLabels(markers){
@@ -828,7 +832,7 @@ function paintKingdomLabels(markers){
   const blockers=realmBlockers,longe=z<.03,nomes=typeof provinciaCaixas==='function'?provinciaCaixas(cams[1][0],cams[1][1],z):[]
   markers
     .sort((a, b) => b.priority - a.priority)
-    .forEach(({ u, v, open, title, style,badgeArt,level,nome }) => {
+    .forEach(({ u, v, open, title, style,badgeArt,level,nome,tinta }) => {
       // Com o reino inteiro na tela ficam só os símbolos, e nenhum deles sobre o nome de uma província.
       const namesVisible=!longe&&(nome||localStorage.iconLabels==='1'),showIcon=!namesVisible&&!!badgeArt
       const display=longe?'':namesVisible?title:level==null?'':String(level),lado=longe?20:28
@@ -852,7 +856,7 @@ function paintKingdomLabels(markers){
       if (occupied.some(([a, b, w]) => Math.abs(u - a) < (width + w) / 2 && Math.abs(v - b) < (longe?15:24))) return
       occupied.push([u, v, width])
       overlay.push(() => {
-        if(namesVisible){const w=banner(u,v,title,style,z<.8?11:12);hitLabels.push([u,v,w,open]);return}
+        if(namesVisible){const w=banner(u,v,title,style,z<.8?11:12,tinta);hitLabels.push([u,v,w,open]);return}
         const medal=showIcon&&(typeof badgeArt==='string'?textures.get(badgeArt):badgeArt)
         if(display){
           const x=u+(medal?9:0),w=banner(x,v,display,style,11)
@@ -861,4 +865,29 @@ function paintKingdomLabels(markers){
         }else if(medal){g.drawImage(medal,u-lado/2,v-lado/2,lado,lado);hitLabels.push([u,v,30,open])}
       })
     })
+}
+
+// Uma superfície por torre no fundo em cache do reino.
+function tintaMapa(b){return b?.region.tinta&&b.region.clan>=0?corDaCasa(allianceOf(s,b.region.clan)):null}
+function pintaDominios(){
+  const r=conselhoCfg.raio+.5
+  for(const {a,o} of torresCasa(s)){
+    if(o.fim>s.t)continue
+    const [x,y]=o.p,cor=corDaCasa(a)
+    g.save();g.beginPath()
+    for(const [u,v] of [[-r,-r],[r,-r],[r,r],[-r,r]])g.lineTo(...project([x+u,y+v]))
+    g.closePath();g.fillStyle=cor+'38';g.fill();g.strokeStyle=cor+'cc';g.lineWidth=1.6/z;g.stroke();g.restore()
+  }
+}
+function pintaTorres(markers){
+  for(const {a,o} of torresCasa(s)){
+    const [x,y]=project(o.p),[u,v]=screen(x,y),tam=Math.min(146,Math.max(62,39/z))
+    if(u< -80||v< -80||u>W+80||v>H+100)continue
+    g.save();g.fillStyle=corDaCasa(a);g.beginPath();g.ellipse(x,y,tam*.38,tam*.17,0,0,Math.PI*2);g.fill()
+    const img=textures.get('paragem_torre')
+    if(o.fim>s.t)g.globalAlpha=.65
+    if(img)g.drawImage(img,x-tam*.34,y-tam*.88,tam*.68,tam)
+    g.restore()
+    markers.push({u,v:v+12,open:()=>casaPosto(o.p),style:'mine',title:'['+a.tag+'] '+(o.fim>s.t?'Obra':'Torre'),nome:true,tinta:corDaCasa(a),priority:5,badgeArt:'medal_city'})
+  }
 }

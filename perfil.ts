@@ -487,7 +487,7 @@ function perfilPublico(w:any,b:any,ver:any={}){
   const todos=governors(w),indice=todos.indexOf(b),curtidas=ver.curtidas||0
   const conquistas=p?PERFIL.conquistas.filter(x=>perfilLiberado(b,'conquistas',x)).map(x=>x.id):[]
   const titulos=p?PERFIL.titulos.filter(x=>x.id!=='nenhum'&&perfilLiberado(b,'titulos',x)).length:0
-  const clan=b.region.clan,alianca=clan>=0?{nome:allianceName(w,clan),sigla:allianceOf(w,clan)?.tag||''}:null
+  const clan=b.region.clan,alianca=clan>=0?{tinta:!!b.region.tinta,nome:allianceName(w,clan),sigla:allianceOf(w,clan)?.tag||''}:null
   const abates=b.caca?.abates||{},chefes=(abates.gigante||0)+(abates.rei||0),temporadas=b.imperialHistory&&eu?b.imperialHistory:w.imperialHistory
   return {...base,...perfilApresentacao(w,b,{...ver,relacao}),
     descricao:p&&social&&ve('descricao')?p.descricao:'',destaques:ve('conquistas')?(p?.destaques||[]).slice():[],humano:true,

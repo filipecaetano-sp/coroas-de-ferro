@@ -3,7 +3,7 @@ const c=vm.createContext({console,structuredClone,window:{},assert:A})
 c.sources=vm.runInNewContext(fs.readFileSync('out/textures.js','utf8')+'\nsources')
 const helpers='const hudIcons='+fs.readFileSync('sprites.js','utf8').split('const hudIcons=')[1].split('function portrait(')[0]
 vm.runInContext(fs.readFileSync('core.js','utf8')+`
-var errors={}
+var errors={},localStorage={},materials=['hud_wood','hud_food','hud_stone','hud_iron']
 let s=newWorld(100000),panel,html='',title='',selected,sent=null,el={'#estimate':{innerHTML:''},'#formationDescription':{}},world=0
 let soldiers=['infantaria','arqueiro','cavalaria','catapulta']
 const $=id=>el[id],esc=String,fmt=x=>x.join(', '),portrait=(id,cls='')=>{assert.ok(sources[id],id);return '<img data-art="'+id+'">'}

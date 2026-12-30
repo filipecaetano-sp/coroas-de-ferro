@@ -70,7 +70,7 @@ module.exports = function criarSocial({ core, arquivo, banco, semear, mundo, jog
   // O que aparece ao lado de um nome: apresentação, sem estatísticas.
   function cartaoDe(eu, alvo) {
     const p = perfil(eu, alvo), barrado = eu !== alvo && core.socialBarrados(e, eu, alvo)
-    return { c: codigo(alvo), nome: p.nome, titulo: p.titulo, sigla: p.alianca?.sigla || '', retrato: p.retrato, moldura: p.moldura, visual: p.visual,
+    return { c: codigo(alvo), nome: p.nome, tinta: !!governante(alvo).region.tinta, titulo: p.titulo, sigla: p.alianca?.sigla || '', retrato: p.retrato, moldura: p.moldura, visual: p.visual,
       brasao: p.brasao, foto: barrado ? 0 : p.foto || 0, eu: eu === alvo, pos: posicao(eu, alvo) }
   }
   // Tudo menos a foto é igual para quem olha: calculado uma vez por versão do mundo.
@@ -83,6 +83,8 @@ module.exports = function criarSocial({ core, arquivo, banco, semear, mundo, jog
       const { nome, reino, retrato, moldura, titulo, visual, brasao, estilo } = core.perfilApresentacao(w, governante(alvo), { fotoV: 0, nomeReserva: nomePadrao(alvo), reinoReserva: nomePadrao(alvo) })
       prontas.set(alvo, p = { foto: 0, nome, reino, retrato, moldura, titulo, visual, brasao, estilo, codigo: codigo(alvo) })
     }
+    const b=governante(alvo), rel=core.socialRelacao(e,eu,alvo)
+    if(b.region.clan>=0&&governante(eu).region.clan===b.region.clan&&core.podeVer(b.perfil,'atividade',rel)&&!core.socialBarrados(e,eu,alvo))p={...p,atividade:atividade(alvo)}
     const v = fotoVersao(alvo)
     if (!v || eu !== alvo && core.socialBarrados(e, eu, alvo)) return p
     const foto = core.perfilApresentacao(w, governante(alvo), { fotoV: v, relacao: core.socialRelacao(e, eu, alvo) }).foto
@@ -352,5 +354,23 @@ module.exports = function criarSocial({ core, arquivo, banco, semear, mundo, jog
     for (const c of chaves) avisar(c)
   }
   const ingressar = (i) => mudar((x) => { x.ingresso[i] = Date.now() })
-  return { rota, apresentacao, esquecer, ingressar, estado: () => e, codigo, contaDe: (c) => pessoas().find((i) => codigo(i) === c), visto: (i) => visto.set(i, Date.now()), fechar: () => db.close() }
+  // Só o servidor lê o canal. Nenhum identificador de mensagem vem do cliente.
+  function conversa(eu,b) {
+    const canal='alianca:'+b.region.clan
+    const desde=Math.max(Math.floor(b.t/86400000)*86400000,b.region.joined-3600000)
+    if(b.region.clan<0||b.region.diaChat===Math.floor(b.t/86400000))return false
+    const linhas=sql('SELECT t,texto,resposta FROM mensagens WHERE canal=? AND autor=? AND t>=? AND apagada=0 ORDER BY id').all(canal,eu,desde-6*86400000)
+    const citada=sql('SELECT autor,texto,apagada FROM mensagens WHERE canal=? AND id=? AND t>=?')
+    const vistos=new Set()
+    for(const m of linhas){
+      const chave=m.texto.toLowerCase().replace(/[^\p{L}]/gu,'')
+      if(vistos.has(chave))continue
+      vistos.add(chave)
+      if(m.t<desde||!m.resposta)continue
+      const x=citada.get(canal,m.resposta,desde)
+      if(chave.length>=16&&new Set(chave).size>=7&&x&&x.autor!==eu&&visivel(eu,x)&&x.texto.trim())return true
+    }
+    return false
+  }
+  return { conversa, rota, apresentacao, esquecer, ingressar, estado: () => e, codigo, contaDe: (c) => pessoas().find((i) => codigo(i) === c), visto: (i) => visto.set(i, Date.now()), fechar: () => db.close() }
 }

@@ -1,5 +1,9 @@
 # Build, assinatura e versão
 
+## 0.82.0 · Conselho das alianças · Android 91
+
+Versão do cliente, manifesto, pacotes e servidor alinhados. Casca recompilada com `bash android/casca.sh`. Gerar o APK pelo fluxo manual `android-apk.yml` da main e conferir o certificado v2 e o arquivo de somas do artefato. Usar o mesmo identificador para instalar sobre a versão oficial anterior.
+
 ## 0.81.1 · Botões do reino · Android 90
 
 A casca foi recompilada com `bash android/casca.sh`. A versão do cliente online acompanha o código 90. O pacote reutiliza as fontes, os cenários e os ícones locais da versão anterior. Confira o toque em `python3 botoes-test.py` depois de montar o HTML.

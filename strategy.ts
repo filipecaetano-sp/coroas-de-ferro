@@ -40,7 +40,7 @@ function syncStrategy(s){
 }
 function validStrategy(s){
   const a=s.strategy,nat=n=>Number.isSafeInteger(n)&&n>=0
-  return !!a&&validFormation(a.formation)&&nat(a.merit)&&a.merit<=maxMerit&&a.day===periodDay(s.t)&&nat(a.donations)&&a.donations<=6&&nat(a.campaignRewards)&&a.campaignRewards<=8&&Array.isArray(a.bought)&&a.bought.length<=allianceStore.length&&a.bought.every((n,i)=>nat(n)&&n<=allianceStore[i].limit)&&nat(a.victories)&&nat(a.best)&&a.best<=MAX_LEVEL
+  return !!a&&validFormation(a.formation)&&nat(a.merit)&&a.merit<=maxMerit&&a.day===periodDay(s.t)&&nat(a.donations)&&a.donations<=conselhoCfg.doacoes&&nat(a.campaignRewards)&&a.campaignRewards<=8&&Array.isArray(a.bought)&&a.bought.length<=allianceStore.length&&a.bought.every((n,i)=>nat(n)&&n<=allianceStore[i].limit)&&nat(a.victories)&&nat(a.best)&&a.best<=MAX_LEVEL
 }
 function donationCost(s){
   const scale=1+Math.floor((s.levels[0]-1)/5)

@@ -122,25 +122,35 @@ function accrueStock(s,end) {
   let consumiu=false
   for(let k=0;k<4;k++){
     const units=PRODUCER_SLOTS[k],e=ESTUDO_RECURSO[k],bonus=geral+(s.tech[e.i]||0)*e.v
-    let gross=0
-    for(let n=0;n<units.length;n++){const i=units[n],l=s.levels[i],v=l>0?SLOT_RATES[i]![l]*bonus:0;rates[n]=v;gross+=v}
-    const net=gross-(k===1?10*upkeepPerHour(s):0)
     s.stockCarry[k]=0
-    if(net<0){
-      // Consumo das tropas: sai primeiro do que falta recolher, depois da reserva. Ninguém morre.
-      const need=Math.floor(elapsed*-net/10),taken=Math.min(s.stock[k],need),rest=need-taken+(s.foodCarry||0)
-      s.foodCarry=rest%HOURU
-      s.r[1]=Math.max(0,s.r[1]-Math.floor(rest/HOURU))
-      s.stock[k]-=taken;consumiu=true
-      continue
+    // Só a comida precisa do total de todos os lotes para repartir o consumo.
+    let fator=1
+    if(k===1){
+      let gross=0
+      for(let n=0;n<units.length;n++){
+        const i=units[n],l=s.levels[i],v=l>0?SLOT_RATES[i]![l]*bonus:0
+        rates[n]=v;gross+=v
+      }
+      const net=gross-10*upkeepPerHour(s)
+      if(net<0){
+        // Consumo das tropas: sai primeiro do que falta recolher, depois da reserva. Ninguém morre.
+        const need=Math.floor(elapsed*-net/10),taken=Math.min(s.stock[k],need),rest=need-taken+(s.foodCarry||0)
+        s.foodCarry=rest%HOURU
+        s.r[1]=Math.max(0,s.r[1]-Math.floor(rest/HOURU))
+        s.stock[k]-=taken;consumiu=true
+        continue
+      }
+      if(!(net>0))continue
+      fator=net/gross
     }
-    if(!(net>0))continue
     for(let n=0;n<units.length;n++){
-      if(!rates[n])continue
-      const i=units[n],have=s.held[i],top=Math.floor(HOURU*rates[n]*horas/10)
+      const i=units[n],l=s.levels[i]
+      if(!l)continue
+      const taxa=k===1?rates[n]:SLOT_RATES[i]![l]*bonus
+      const have=s.held[i],top=Math.floor(HOURU*taxa*horas/10)
       if(have>=top)continue
       // Diferença de dois acumulados desde o início do reino: a soma das partes é sempre igual ao todo, com qualquer passo.
-      const ritmo=rates[n]*(net/gross)/10,next=Math.min(top,have+(elapsed?Math.floor(ritmo*(end-inicio))-Math.floor(ritmo*(s.t-inicio)):0))
+      const ritmo=taxa*fator/10,next=Math.min(top,have+(elapsed?Math.floor(ritmo*(end-inicio))-Math.floor(ritmo*(s.t-inicio)):0))
       s.held[i]=next
       s.stock[k]+=next-have
     }
@@ -386,8 +396,17 @@ function distance(p, base = home) {
   return Math.hypot(p[0] - base[0], p[1] - base[1])
 }
 const loadArmy = (a) => sum(a.map((n, i) => n * stats[i][4]))
+// As ordens de marcha são árvores de dados do save. Conservar uma cópia
+// independente mesmo quando a tropa volta e a ordem original é reaproveitada.
+function copiaRelato(x:any):any {
+  if(x===null||typeof x!=='object')return x
+  if(Array.isArray(x))return x.map(copiaRelato)
+  const r={...x}
+  for(const k of Object.keys(r))if(typeof r[k]==='object')r[k]=copiaRelato(r[k])
+  return r
+}
 function report(s, j, title) {
-  s.mail.unshift({ title, t: s.t, ...structuredClone(j) })
+  s.mail.unshift({ title, t: s.t, ...copiaRelato(j) })
 }
 function back(s, j, ms) {
   j.kind = 'back'
@@ -544,7 +563,7 @@ function advance(s, t, w = s) {
   }
   tick(t)
 }
-function act(s: State, type: string, payload: any, w = s) {
+function act(s: State, type: string, payload: any, w = s, provaChat=false) {
   check(payload&&typeof payload==='object','INVALID')
   let { i, n, a, p, action, confirm, officer, lot, item, formation=0, challenge=0, post=0 } = payload
   check(i === undefined || Number.isSafeInteger(i))
@@ -577,7 +596,12 @@ function act(s: State, type: string, payload: any, w = s) {
       structureOrder(w,s,type,payload);break
     case 'equip': case 'unequip': case 'forge': case 'enhance': case 'salvage': case 'combine':
       equipmentOrder(s,type,payload,w);break
-    case 'allianceBuy': buyAlliance(s,i,n);break
+    case 'allianceBuy': {
+      buyAlliance(s,i,n)
+      const compras=((s.region as any).compras??=[])
+      compras.unshift({t:s.t,i,n,valor:n*allianceStore[i].price});if(compras.length>12)compras.pop()
+      break
+    }
     case 'royalAppoint': royalOrder(w,s,i,p,n);break
     case 'capitalWithdraw': withdrawCapital(w,s);break
     case 'useItem':
@@ -607,6 +631,9 @@ function act(s: State, type: string, payload: any, w = s) {
       signup(w, s)
       break
      
+    case 'allyCouncil':case 'allyAid':
+      check((type==='allyAid')===(payload.op==='ajudar'),'INVALID')
+      ordemCasa(w,s,payload,provaChat);break
     case 'join':case 'allyCreate':case 'allyRequest':case 'allyWithdraw':case 'allyLeave':case 'allyAccept':case 'allyReject':case 'allyInvite':case 'allyAnswer':case 'allyKick':case 'allyRole':case 'allyTransfer':case 'allyOpen':case 'allyDiplomacy':
       allianceOrder(w,s,type,payload);break
     case 'talent':
@@ -963,12 +990,7 @@ function newWorld(t) {
 }
 // One decision per governor every 15 minutes. Only public targets, no tutorial attacks.
 function turnBot(s, b, i, ativo=true) {
-  let role = papelDe(b,i),
-    rank = [1, 5, 6, 3, 0, 7, 8, 2, 4, 9, 12]
-  if (role === 1) rank = [1, 3, 5, 6, 0, 2, 7, 8, 4, 12]
-  if(b.levels[0]>=4)rank.push(10,11,13,14,15)
-  for(const t of [5,1,16]){const k=slotsOf(t).find(k=>b.levels[k]<b.levels[0]&&!castleLock(b,k));if(k!==undefined)rank.push(k)}
-  if (!b.levels[1]) rank = [1]
+  const role=papelDe(b,i)
   let send = (type, data = {}) => {
     try {
       act(b, type, data, s)
@@ -1030,7 +1052,15 @@ function turnBot(s, b, i, ativo=true) {
         if(p)send('build',{i:p.i})
       }
     }
-    if(!target)for(const k of rank)if(b.levels[k]<b.levels[0]&&send('build',{i:k}))break
+    if(!target){
+      // Só a alternativa sem investimento precisa montar a lista de edifícios.
+      let rank = [1, 5, 6, 3, 0, 7, 8, 2, 4, 9, 12]
+      if (role === 1) rank = [1, 3, 5, 6, 0, 2, 7, 8, 4, 12]
+      if(b.levels[0]>=4)rank.push(10,11,13,14,15)
+      for(const t of [5,1,16]){const k=slotsOf(t).find(k=>b.levels[k]<b.levels[0]&&!castleLock(b,k));if(k!==undefined)rank.push(k)}
+      if (!b.levels[1]) rank = [1]
+      for(const k of rank)if(b.levels[k]<b.levels[0]&&send('build',{i:k}))break
+    }
   }
   botCivic(b,send,i,faminto,reserveCost)
   const afford=d=>d.cost.every((v,k)=>v<=Math.max(0,b.r[k]-reserveCost[k]))
@@ -1168,20 +1198,21 @@ function simulate(s, t, safe=false) {
     // Chegada e partida dos chefes do mapa: o relógio do mundo para nelas, como nos sinos da capital.
     if (sino < 0 || s.cacadas?.chefes !== chefes) { sino = chefeSino(s, t); chefes = s.cacadas?.chefes }
     // Laço simples de propósito: este trecho roda dezenas de milhares de vezes numa ausência longa.
-    let at = Math.min(bell, sino)
-    for (let n = 0; n < all.length; n++) {
-      const b = all[n], l = b.jobs
-      for (let k = 0; k < l.length; k++) if (l[k].end < at) at = l[k].end
-      if (n && !b.human && b.next < at) at = b.next
-    }
-    if (at > t) break
+    let at = Math.min(bell, sino), turno=Infinity
     const due = []
-    let interno = at !== bell && at !== sino
+    // Um único percurso recolhe todos os empates do próximo instante.
     for (let i = 0; i < all.length; i++) {
       const b = all[i], l = b.jobs
-      if (i && !b.human && b.next === at) interno = false
-      for (let k = 0; k < l.length; k++) if (l[k].end === at) { due.push({ b, j: l[k], i }); if (!FILA_INTERNA.has(l[k].kind)) interno = false }
+      if(i&&!b.human&&b.next<turno)turno=b.next
+      if(turno<at){at=turno;if(due.length)due.length=0}
+      for(let k=0;k<l.length;k++){
+        const j=l[k]
+        if(j.end<at){at=j.end;if(due.length)due.length=0}
+        if(j.end===at)due.push({b,j,i})
+      }
     }
+    if (at > t) break
+    const interno = at !== bell && at !== sino && at !== turno && due.every(x=>FILA_INTERNA.has(x.j.kind))
     // Obra, pesquisa, treino, cura e armadilha só mexem no próprio reino: os outros não precisam parar neste instante.
     if (interno) for (const x of due) { accrueStock(x.b,at); if (x.b !== s) x.b.used = s.used }
     else for (const b of all) {

@@ -1,5 +1,9 @@
 # Servidor do reino online
 
+## 0.82.0 · Conselho das alianças · Android 91
+
+O deploy da main precisa incluir o motor e `servidor/` do mesmo commit do Android 91. Sem novas tabelas ou segredos. Manter o backup antes de atualizar. A fila global aplica doações, mudanças de comando, ajudas de outros jogadores e disputa por terreno com recibo persistente. Não incluir essas ordens na lista de alterações privadas de `particoes.cjs`. A verificação do crédito de conversa lê as mensagens do canal no espelho social. Em caso de recusa, conferir versão, dia UTC, filiação, resposta e autor antes de repetir. Não creditar manualmente. Testar restauração em banco isolado conforme [roteiro](TESTES_0.82.0.md).
+
 Guia para colocar o reino no ar sem gastar nada e para cuidar dele depois. Os nomes dos botões dos painéis podem mudar; o caminho é o mesmo.
 
 ## O que cada parte faz

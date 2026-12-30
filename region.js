@@ -20,7 +20,7 @@ function crest(c, title, sub) {
     '<div class="crest c' +
     c +
     '">' +
-    portrait(crestArt(c),'crest-art') +
+    portrait(conselhoCfg.emblemas[allianceOf(s,c)?.emblema]||crestArt(c),'crest-art') +
     '<div><strong>' +
     esc(title) +
     '</strong><small>' +
@@ -89,9 +89,10 @@ function allianceStoreUI(){
   if(s.region.clan<0)return alliance()
   show(()=>['Loja da aliança',
     menuBanner('item_royal','Mercado de provisões',s.strategy.merit.toLocaleString('pt-BR')+' créditos disponíveis')+
+    (s.region.compras?.length?'<details><summary>Compras recentes</summary>'+s.region.compras.map(x=>'<p>'+clock(x.t)+' · '+esc(itemsById[allianceStore[x.i].id].name)+' ×'+x.n+' · −'+x.valor+'</p>').join('')+'</details>':'')+
     '<div class="strategy-panel"><b>Contribuições e campanhas</b><small>Ganhe créditos contribuindo para sua aliança ou vencendo acampamentos de desafio. Estoque diário por jogador; não há compras com dinheiro real.</small></div>'+
     allianceStore.map((d,i)=>{const item=itemsById[d.id],max=storeAvailability(s,i),locked=s.levels[0]<d.level
-      return '<article class="alliance-offer">'+inventoryIcon(item,'store-art')+'<div><b>'+esc(item.name)+'</b><small>'+esc(item.description)+'</small><small>'+(locked?'Castelo nível '+d.level+' necessário':(d.limit-s.strategy.bought[i])+' / '+d.limit+' hoje')+'</small></div><button '+(max?'':'disabled')+' onclick="cmd(\'allianceBuy\',{i:'+i+',n:1})">'+d.price+'<small>créditos</small></button></article>'
+      return '<article class="alliance-offer">'+inventoryIcon(item,'store-art')+'<div><b>'+esc(item.name)+'</b><small>'+esc(item.description)+'</small><small>'+(locked?'Castelo nível '+d.level+' necessário':(d.limit-s.strategy.bought[i])+' / '+d.limit+' hoje')+'</small></div><button '+(max?'':'disabled')+' onclick="compraCasa('+i+')">'+d.price+'<small>créditos</small></button></article>'
     }).join('')+btn('Voltar à aliança','prev()')],true,'allianceStoreUI')
 }
 function rankText() {
@@ -121,8 +122,7 @@ function alliance() {
           '<div class="strategy-panel"><div class="strategy-stat"><div><small>Créditos da aliança</small><b>'+s.strategy.merit.toLocaleString('pt-BR')+'</b></div><div><small>Contribuições hoje</small><b>'+s.strategy.donations+' / 6</b></div></div>'+
           (r.gift>s.t?'<small>Próxima contribuição às '+clock(r.gift)+'</small>':s.strategy.donations>=6?'<small>Limite diário atingido.</small>':'<small>Cada contribuição custa '+fmt(donationCost(s))+' e rende '+Math.round(donationMerit(s)*(1+.1*allyRank(s)))+' créditos.</small>')+'</div>'+
           ALLY_TECH.map(([name,effect,step],k)=>{const p=allyPoints(s,c,k),n=allyLevel(s,c,k);return '<b>'+name+' · Nível '+n+'</b><progress max="20" value="'+p+'"></progress><small>'+p+' / 20 · '+(step<0?'−':'+')+n*Math.abs(step)+'% '+effect+'</small>'+(r.gift>s.t||s.strategy.donations>=6?'':btn('Contribuir em '+name,"cmd('give',{i:"+k+"})"))}).join('')+
-          listAction('item_royal','Loja da aliança','Troque créditos por itens e baús','allianceStoreUI()')+
-          '<hr><b>Ajuda da aliança</b><small>Encurta uma fila em 20% do tempo restante, até '+secs(helpSeconds(s)*1000)+'. Uma ajuda por tarefa. A Embaixada amplia o limite.</small>' +
+          '<hr><b>Ajuda da aliança</b><small>Encurta uma fila em 20% do tempo restante, até '+secs(ajudaFila(s,s,{kind:'build'})*1000)+'. Uma ajuda por tarefa. A Embaixada amplia o limite.</small>' +
           s.jobs
             .filter((j) => !j.p && !j.helped)
             .map((j) => btn('Ajudar · ' + jobName(j), "cmd('help',{i:" + j.id + '})'))
@@ -132,11 +132,12 @@ function alliance() {
             ? '<p>Novo pedido às ' + clock(r.support) + '</p>'
             : go('Pedir '+ALLY_SUPPORT[allyRank(s)]+' soldados de infantaria por 10 min', "cmd('support')")) +
           '<hr>'
-    let options = allianceFound() + allianceList() + allianceRoster()
+    let options=c<0?allianceFound()+allianceList():''
+    if(c>=0)header=casaCentral(minhaCasa())+'<details data-persistir="trilhas"><summary>Tradições e reforços</summary>'+header+'</details>'
     return [
       'Aliança',
-      menuBanner(crestArt(c),c<0?'Forje uma aliança':allianceName(s,c),c<0?'Escolha seus aliados no reino':friends.length+' governantes aliados')+
-        row(btn('Diplomacia', 'diplomacyUI()'), btn('Territórios', 'landUI()')) +
+      menuBanner(conselhoCfg.emblemas[minhaCasa()?.emblema]||crestArt(c),c<0?'Forje uma aliança':allianceName(s,c),c<0?'Escolha seus aliados no reino':(friends.length+1)+' / '+RULES.alianca.maxMembros+' membros')+
+        (c<0?row(btn('Procurar alianças','casaBusca()'),btn('Diplomacia','diplomacyUI()')) :'') +
         header +
         listAction('capital','Disputa da capital','Conquiste o trono','capitalUI()') +
         listAction('item_royal','Classificação e cidades','Poder, vitórias e fortalezas','ranks()') +

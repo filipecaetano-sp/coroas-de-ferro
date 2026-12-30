@@ -78,6 +78,18 @@ const naAuditoria = new Set([...fs.readFileSync(path.join(__dirname, 'auditoria-
     await faz(a, 'allyTransfer', { i: posicao(a, b) }, (n) => n.alliances.list[clan].leader === posicao(a, b)); await b.estado(); assert.equal(b.s.alliances.list[clan].leader, 0, 'cada um se vê na posição 0')
     await faz(b, 'allyKick', { i: posicao(b, d) }, () => true); await d.estado(); assert.notEqual(d.s.region.clan, clan)
     await prepara(() => { eu(a).strategy.merit = 5000 }); await faz(a, 'allianceBuy', { i: 0, n: 1 }, (n, v) => n.strategy.merit < v.strategy.merit)
+    await faz(c,'allyCouncil',{op:'doar',cla:clan,n:3},n=>n.alliances.list[clan].fundo[0]>0)
+    await recusa(c,'allyCouncil',{op:'estudo',cla:clan,i:0},'FORBIDDEN')
+    await faz(b,'allyCouncil',{op:'estudo',cla:clan,i:0},n=>n.alliances.list[clan].estudo.fim>n.t)
+    await faz(c,'train',{i:0,n:10},mudou('jobs'))
+    await b.estado()
+    const iAjuda=posicao(b,c), fila=b.s.bots[iAjuda-1].region.filas.find(j=>j.kind==='train')
+    const ajuda={op:'ajudar',cla:clan,i:iAjuda,fila:fila.id}
+    await faz(b,'allyAid',ajuda,(n,v)=>n.strategy.merit===v.strategy.merit+2)
+    await c.estado();assert(c.s.jobs.find(j=>j.id===fila.id).end<fila.end)
+    await recusa(b,'allyAid',ajuda,'REQUIREMENT')
+    await d.estado();assert(!d.s.alliances.list[clan].fundo)
+    passo('tesouro reservado, pesquisa por líder, ajuda de outro jogador sem crédito repetido')
     // 0.79: aliado e vizinho do jogo são castelos de IA postos pela administração.
     await s.mundo.castelosIa(null, { acao: 'criar', quantidade: 12, nivel: 5, nivelAte: 9 }, () => ({ acao: 'ensaio:ia', alvo: 'castelos' }))
     let nb = 0; await prepara((w) => { const l = Object.values(w.alliances.list), livre = (i) => l.every((x) => x.leader !== i && !x.officers.includes(i)); nb = G().findIndex((g, i) => i > 0 && !g.human && !g.fora && livre(i)); const bot = G()[nb]; bot.region.clan = clan; bot.army = [900, 0, 0, 0]; bot.jobs = bot.jobs.filter((j) => !j.p); bot.estates.requests = [{ id: ++bot.id, end: s.mundo.mundo().t + 6e5 }] })

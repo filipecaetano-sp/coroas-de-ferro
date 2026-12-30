@@ -1,4 +1,4 @@
-const RULES_VERSION = '2027-01-06.1';
+const RULES_VERSION = '2027-01-06.2';
 const deepFreeze = (o)=>{
     for (const v of Object.values(o))if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
@@ -320,6 +320,126 @@ const RULES = deepFreeze({
         bonusTorre: .1,
         fadigaPorCoroa: .15,
         fadigaMinima: .55
+    },
+    conselho: {
+        cores: [
+            '#ffb5a3',
+            '#ffd479',
+            '#89e6be',
+            '#96d7ff',
+            '#d0b4ff',
+            '#ffacd8',
+            '#eff2f8'
+        ],
+        idiomas: [
+            'Português',
+            'Español',
+            'English',
+            'Français',
+            'Deutsch',
+            'Italiano',
+            'Multilíngue'
+        ],
+        acessos: [
+            'Por pedido',
+            'Aberta',
+            'Só convite'
+        ],
+        emblemas: [
+            'medal_crown',
+            'medal_army',
+            'medal_alliance',
+            'medal_city'
+        ],
+        funcoes: [
+            'Convites',
+            'Admissão',
+            'Expulsão',
+            'Diplomacia',
+            'Pesquisa',
+            'Torres',
+            'Identidade'
+        ],
+        estudos: [
+            'Comércio',
+            'Engenharia',
+            'Instrução',
+            'Fortificação',
+            'Domínio',
+            'Cooperação'
+        ],
+        pais: [
+            -1,
+            0,
+            0,
+            -1,
+            3,
+            3
+        ],
+        efeitos: [
+            'tempo de pesquisa',
+            'tempo de obra',
+            'tempo de treino',
+            'defesa',
+            'torre adicional',
+            'segundos de ajuda'
+        ],
+        niveis: 3,
+        estudoMs: 900000,
+        estudoCusto: [
+            100,
+            100,
+            30,
+            0
+        ],
+        taxa: 2,
+        ajuda: 15,
+        estudoAjuda: 60000,
+        apoios: 5,
+        vigiaMs: 3600000,
+        intervaloVigia: 21600000,
+        torreCusto: [
+            200,
+            200,
+            60,
+            0
+        ],
+        torreMs: 1800000,
+        raio: 4,
+        vida: 3,
+        defesa: 5,
+        reparo: [
+            100,
+            100,
+            30,
+            0
+        ],
+        ataque: [
+            100,
+            200,
+            20,
+            0
+        ],
+        soldados: 100,
+        alcance: 12,
+        cercoMs: 3600000,
+        obraAjuda: 300000,
+        lotes: 3,
+        intervalo: 900000,
+        doacoes: 6,
+        meta: [
+            2,
+            6
+        ],
+        peso: 5,
+        premio: [
+            5,
+            20
+        ],
+        maxAjudas: 10,
+        creditoAjuda: 2,
+        creditoChat: 2,
+        edicaoMs: 86400000
     },
     alianca: {
         mutirao: {
@@ -9486,6 +9606,7 @@ function syncAlliance(w) {
         w,
         ...w.bots
     ]){
+        espelhaCasa(b, allianceOf(w, b.region.clan));
         b.ally = [
             allyLevel(w, b.region.clan, 1),
             allyLevel(w, b.region.clan, 2)
@@ -9514,7 +9635,7 @@ function regionOrder(s, type, i, w) {
             break;
         case 'give':
             syncStrategy(s);
-            check(c >= 0 && s.t >= r.gift && s.strategy.donations < 6, 'REQUIREMENT');
+            check(c >= 0 && s.t >= r.gift && s.strategy.donations < conselhoCfg.doacoes, 'REQUIREMENT');
             check(s.strategy.merit < maxMerit, 'STORE_LIMIT');
             spend(s, donationCost(s), 'Contribuição');
             check(i === undefined || [
@@ -9528,11 +9649,12 @@ function regionOrder(s, type, i, w) {
                 check(a, 'INVALID');
                 a.points[k] = Math.min(20, a.points[k] + 1);
                 registrarMutirao(w, s, a);
+                fundoCasa(w, a, s, donationCost(s), 1);
             }
             s.strategy.donations++;
             r.given = (r.given || 0) + 1;
             syncAlliance(w);
-            r.gift = s.t + 900000;
+            r.gift = s.t + conselhoCfg.intervalo;
             break;
         case 'help':
             {
@@ -10079,6 +10201,8 @@ function enterAlliance(w, s, a) {
 }
 function exitAlliance(w, k, text) {
     const b = memberCity(w, k), a = allianceOf(w, b.region.clan);
+    delete b.region.participou;
+    delete b.region.ultimaAjuda;
     b.region.clan = -1;
     b.region.joined = b.t + RULES.alianca.trocaMs;
     if (a) {
@@ -10107,6 +10231,21 @@ const dropOffers = (a, id)=>{
 };
 const validAllianceName = (n)=>typeof n === 'string' && /^[\p{L}\p{N}][\p{L}\p{N} '-]{2,23}$/u.test(n) && !/\s\s|\s$/.test(n);
 const validAllianceTag = (n)=>typeof n === 'string' && /^[\p{Lu}\p{N}]{2,4}$/u.test(n);
+function validarRegistro(w, d, atual = null) {
+    check(validAllianceName(d.name) && validAllianceTag(d.tag), 'INVALID');
+    for (const texto of [
+        d.name,
+        d.tag
+    ]){
+        const partes = [
+            ...texto.split(/[ '-]/),
+            texto.replace(/[ '-]/g, '')
+        ].map(nomeSimples);
+        check(!partes.some((p)=>NOMES_BARRADOS.has(perfilResumo(p)) || NOMES_RESERVADOS.some((r)=>nomeSimples(r) === p)), 'INVALID');
+    }
+    const all = Object.values(w.alliances.list);
+    check(!all.some((a)=>a !== atual && (a.name.toLocaleLowerCase('pt-BR') === d.name.toLocaleLowerCase('pt-BR') || a.tag === d.tag)), 'NAME_TAKEN');
+}
 function createBlock(w, s) {
     const c = RULES.alianca;
     if (s.region.clan >= 0) return 'Saia da aliança atual antes.';
@@ -10118,6 +10257,7 @@ function allianceOrder(w, s, type, d) {
     ensureAlliances(w);
     const c = RULES.alianca, me = memberIndex(w, s), mine = allianceOf(w, s.region.clan), role = allyRole(mine, me);
     const target = ()=>{
+        check(Number.isSafeInteger(d.n ?? d.i), 'INVALID');
         const a = allianceOf(w, d.n ?? d.i);
         check(a, 'INVALID');
         return a;
@@ -10131,11 +10271,11 @@ function allianceOrder(w, s, type, d) {
         case 'allyCreate':
             {
                 check(!createBlock(w, s), 'REQUIREMENT');
-                check(validAllianceName(d.name) && validAllianceTag(d.tag), 'INVALID');
-                const all = Object.values(w.alliances.list);
-                check(!all.some((a)=>a.name.toLocaleLowerCase('pt-BR') === d.name.toLocaleLowerCase('pt-BR') || a.tag === d.tag), 'NAME_TAKEN');
+                validarRegistro(w, d);
+                const a = newAlliance(w.alliances.next, d.name, d.tag, me, s.t, false);
+                if (d.cor !== undefined) identidadeCasa(a, d);
                 spend(s, payable(s, c.custo), 'Fundação de aliança');
-                const a = newAlliance(w.alliances.next++, d.name, d.tag, me, s.t, false);
+                w.alliances.next++;
                 w.alliances.list[a.id] = a;
                 enterAlliance(w, s, a);
                 break;
@@ -10150,7 +10290,7 @@ function allianceOrder(w, s, type, d) {
                     if (mine) exitAlliance(w, me, 'deixou a aliança');
                     enterAlliance(w, s, a);
                 } else {
-                    check(type !== 'join' && !a.requests.includes(me) && a.requests.length < c.maxMembros, 'REQUIREMENT');
+                    check(!a.convite && type !== 'join' && !a.requests.includes(me) && a.requests.length < c.maxMembros, 'REQUIREMENT');
                     a.requests.push(me);
                     chronicle(w, a, rulerName(w, me) + ' pediu para entrar');
                 }
@@ -10173,7 +10313,7 @@ function allianceOrder(w, s, type, d) {
         case 'allyReject':
             {
                 const k = other();
-                check(mine && role > 0 && mine.requests.includes(k), 'REQUIREMENT');
+                check(mine && cargoPode(mine, me, 1) && mine.requests.includes(k), 'REQUIREMENT');
                 mine.requests = mine.requests.filter((q)=>q !== k);
                 if (type === 'allyReject') break;
                 const b = memberCity(w, k);
@@ -10185,7 +10325,7 @@ function allianceOrder(w, s, type, d) {
         case 'allyInvite':
             {
                 const k = other(), b = memberCity(w, k);
-                check(mine && role > 0 && b.region.clan !== mine.id && !mine.invites.includes(k) && !full(mine), 'REQUIREMENT');
+                check(mine && cargoPode(mine, me, 0) && b.region.clan !== mine.id && !mine.invites.includes(k) && !full(mine), 'REQUIREMENT');
                 mine.invites.push(k);
                 chronicle(w, mine, rulerName(w, k) + ' foi convidado');
                 break;
@@ -10206,7 +10346,7 @@ function allianceOrder(w, s, type, d) {
         case 'allyKick':
             {
                 const k = other(), b = memberCity(w, k);
-                check(mine && b.region.clan === mine.id && role > allyRole(mine, k), 'REQUIREMENT');
+                check(mine && b.region.clan === mine.id && cargoPode(mine, me, 2) && role > allyRole(mine, k), 'REQUIREMENT');
                 check(!b.jobs.some((j)=>j.p) && !stationed(w, b).length, 'REQUIREMENT');
                 exitAlliance(w, k, 'foi removido');
                 break;
@@ -10228,10 +10368,10 @@ function allianceOrder(w, s, type, d) {
             {
                 const k = other();
                 check(mine && role === 2 && memberCity(w, k).region.clan === mine.id, 'REQUIREMENT');
+                check(mine.officers.includes(k) || mine.officers.length < c.maxOficiais, 'REQUIREMENT');
                 mine.officers = mine.officers.filter((o)=>o !== k);
                 mine.officers.push(me);
                 mine.leader = k;
-                mine.officers = mine.officers.slice(-c.maxOficiais);
                 chronicle(w, mine, rulerName(w, k) + ' recebeu a liderança');
                 break;
             }
@@ -10239,12 +10379,14 @@ function allianceOrder(w, s, type, d) {
             {
                 check(mine && role === 2, 'REQUIREMENT');
                 mine.open = !mine.open;
+                mine.convite = false;
+                chronicle(w, mine, mine.open ? "Entrada aberta" : "Entrada por pedido");
                 break;
             }
         case 'allyDiplomacy':
             {
                 const a = target();
-                check(mine && role > 0 && a.id !== mine.id && [
+                check(mine && cargoPode(mine, me, 3) && a.id !== mine.id && [
                     0,
                     1,
                     2
@@ -10336,6 +10478,10 @@ function validAlliances(w) {
             a.requests,
             a.invites
         ].every((l)=>Array.isArray(l) && l.every(member))) return false;
+        if (a.fundo && (!Array.isArray(a.fundo) || a.fundo.length !== 4 || !a.fundo.every(nat))) return false;
+        if (a.saberes && (!Array.isArray(a.saberes) || a.saberes.length !== 6 || !a.saberes.every((x)=>nat(x) && x <= conselhoCfg.niveis))) return false;
+        if (a.estudo && (!nat(a.estudo.i) || a.estudo.i >= 6 || !nat(a.estudo.fim) || !nat(a.estudo.inicio) || a.estudo.ajudas && (!Array.isArray(a.estudo.ajudas) || !a.estudo.ajudas.every(member)))) return false;
+        if (a.torres && (!Array.isArray(a.torres) || a.torres.length > 1 + conselhoCfg.niveis || !a.torres.every((o)=>inRealm(o.p) && nat(o.fim) && nat(o.vida) && o.vida > 0 && o.vida <= conselhoCfg.vida && Array.isArray(o.ajudas) && o.ajudas.every(member)))) return false;
         if (!Array.isArray(a.history) || !Array.isArray(a.points) || a.points.length !== 3 || !a.points.every((v)=>nat(v) && v <= 20)) return false;
         if (a.pactOffers !== undefined && !(Array.isArray(a.pactOffers) && a.pactOffers.every((o)=>list[o]))) return false;
         if (!a.diplomacy || Object.entries(a.diplomacy).some(([o, v])=>!list[o] || ![
@@ -10378,10 +10524,325 @@ function registrarMutirao(w, s, a) {
     chronicle(w, a, rulerName(w, memberIndex(w, s)) + ' contribuiu no mutirão das guildas');
 }
 function ajudaFila(w, s, j) {
-    return helpSeconds(s) + (s.human && [
+    return helpSeconds(s) + nivelCasa(s.region.conselho, 5, s.t) * conselhoCfg.ajuda + (s.human && [
         'tech',
         'heal'
     ].includes(j.kind) && mutirao(w, s).ativo ? RULES.alianca.mutirao.segundos : 0);
+}
+const conselhoCfg = RULES.conselho;
+const corDaCasa = (a)=>conselhoCfg.cores[a?.cor ?? (a?.id || 0) % conselhoCfg.cores.length];
+const acessoCasa = (a)=>a.open ? 1 : a.convite ? 2 : 0;
+const cargoPode = (a, k, f)=>allyRole(a, k) === 2 || allyRole(a, k) === 1 && (a.direitos?.[f] ?? f < 6);
+function identidadeCasa(a, d) {
+    const c = conselhoCfg;
+    for (const [campo, lista] of [
+        [
+            'cor',
+            c.cores
+        ],
+        [
+            'idioma',
+            c.idiomas
+        ],
+        [
+            'emblema',
+            c.emblemas
+        ],
+        [
+            'acesso',
+            c.acessos
+        ]
+    ])check(Number.isSafeInteger(d[campo]) && d[campo] >= 0 && d[campo] < lista.length, 'INVALID');
+    check(typeof d.lema === 'string' && !descricaoRecusada(d.lema) && /^[\p{L}\p{M}\p{N} .,!?()'’–-]{0,120}$/u.test(d.lema), 'INVALID');
+    Object.assign(a, {
+        cor: d.cor,
+        idioma: d.idioma,
+        emblema: d.emblema,
+        lema: d.lema.trim(),
+        open: d.acesso === 1,
+        convite: d.acesso === 2
+    });
+    if (a.convite) a.requests = [];
+}
+const nivelCasa = (a, i, t)=>(a?.saberes?.[i] || 0) + (a?.estudo?.i === i && a.estudo.fim <= t ? 1 : 0);
+const torresCasa = (w)=>Object.values(w.alliances?.list || {}).flatMap((a)=>(a.torres || []).map((o)=>({
+                a,
+                o
+            })));
+function torreEm(w, p) {
+    const l = w.alliances?.list;
+    for(const id in l){
+        const a = l[id];
+        if (a.torres) {
+            for (const o of a.torres)if (same(o.p, p)) return {
+                a,
+                o
+            };
+        }
+    }
+}
+function planoTorre(w, a, p) {
+    const c = conselhoCfg, r = c.raio;
+    if (!a || !inRealm(p) || !landForCity(p) || tile(p).k !== 7 || monstroEm(w, p) || town(w, p)) return 'Escolha terreno livre.';
+    if (p.some((x)=>x < r || x >= size - r) || cityGap(p, capital) <= r + 5 || governors(w).some((b)=>b.estates.lands.some((l)=>same(l.p, p)))) return 'Casa reservada ou protegida.';
+    if (torresCasa(w).some(({ o })=>cityGap(o.p, p) <= 2 * r)) return 'Área ocupada por outra torre.';
+    const l = a.torres || [];
+    if (l.length >= 1 + nivelCasa(a, 4, w.t)) return 'Pesquise Domínio para expandir.';
+    if (l.length ? !l.some((o)=>o.fim <= w.t && cityGap(o.p, p) === 2 * r + 1 && o.p.some((v, i)=>Math.abs(v - p[i]) <= 2 * r)) : !members(w, a.id).some((k)=>cityGap(memberCity(w, k).base, p) <= r)) return l.length ? 'Encoste a área em uma face de uma torre pronta.' : 'Construa perto de um membro.';
+    return '';
+}
+function defesaCasa(s, t = s.t, cidade = true) {
+    const a = s.region?.conselho, c = conselhoCfg;
+    return a ? (nivelCasa(a, 3, t) * c.taxa + (cidade && a.torres.some((o)=>o.fim <= t && cityGap(o.p, s.base) <= c.raio) ? c.defesa : 0)) / 100 : 0;
+}
+function espelhaCasa(b, a) {
+    if (!a?.saberes && !a?.estudo && !a?.torres) {
+        delete b.region.conselho;
+        return;
+    }
+    b.region.conselho = {
+        saberes: [
+            ...a.saberes || []
+        ],
+        ...a.estudo ? {
+            estudo: {
+                i: a.estudo.i,
+                inicio: a.estudo.inicio,
+                fim: a.estudo.fim
+            }
+        } : {},
+        torres: (a.torres || []).map(({ p, fim })=>({
+                p: [
+                    ...p
+                ],
+                fim
+            }))
+    };
+}
+function metaCasa(w, a, b, i) {
+    const c = conselhoCfg, id = i ? periodWeek(w.t) : periodDay(w.t), g = a.metas?.[i], m = b.region.participou?.[i];
+    const meta = g?.id === id ? g : {
+        id,
+        n: 0,
+        alvo: c.meta[i] * Math.min(c.peso, Math.max(1, members(w, a.id).length))
+    };
+    return {
+        meta,
+        pessoal: m?.id === id && m.cla === a.id ? m.n : 0,
+        recebeu: b.region.resgates?.[i] === id
+    };
+}
+function participaCasa(w, a, b, n) {
+    if (b !== w && !b.human) return;
+    for (const i of [
+        0,
+        1
+    ]){
+        const { meta, pessoal } = metaCasa(w, a, b, i);
+        meta.n += n;
+        (a.metas ??= {})[i] = meta;
+        (b.region.participou ??= {})[i] = {
+            id: meta.id,
+            cla: a.id,
+            n: pessoal + n
+        };
+    }
+    b.region.ultimaAjuda = b.t;
+}
+function fundoCasa(w, a, b, valor, n) {
+    a.fundo = valor.map((x, k)=>(a.fundo?.[k] || 0) + x);
+    participaCasa(w, a, b, n);
+    chronicle(w, a, rulerName(w, memberIndex(w, b)) + ' doou ' + valor.join(' / '));
+}
+function pagaCasa(w, a, custo, motivo) {
+    check(custo.every((x, k)=>(a.fundo?.[k] || 0) >= x), 'INSUFFICIENT_RESOURCES');
+    a.fundo = custo.map((x, k)=>a.fundo[k] - x);
+    chronicle(w, a, motivo + ' · −' + custo.join(' / '));
+}
+function premioCasa(s, n) {
+    check(s.strategy.merit + n <= maxMerit, 'STORE_LIMIT');
+    addMerit(s, n);
+}
+function ordemCasa(w, b, d, prova = false) {
+    const c = conselhoCfg, r = b.region, a = allianceOf(w, r.clan), k = memberIndex(w, b), t = b.t, i = d.i, dia = periodDay(t);
+    check(a && d.cla === a.id, 'REQUIREMENT');
+    const pode = (f)=>check(cargoPode(a, k, f), 'FORBIDDEN');
+    const conta = ()=>r.ajudas?.dia === dia ? r.ajudas.n : 0;
+    const ajuda = ()=>{
+        if (conta() < c.maxAjudas) {
+            addMerit(b, c.creditoAjuda);
+            r.ajudas = {
+                dia,
+                n: conta() + 1
+            };
+        }
+        participaCasa(w, a, b, 1);
+    };
+    switch(d.op){
+        case 'cor':
+            check(typeof d.usar === 'boolean', 'INVALID');
+            r.tinta = d.usar;
+            return;
+        case 'editar':
+            {
+                pode(6);
+                check(t >= (a.editarEm || 0), 'REQUIREMENT');
+                const anterior = a.name + ' [' + a.tag + ']';
+                if (d.name !== a.name || d.tag !== a.tag) validarRegistro(w, d, a);
+                identidadeCasa(a, d);
+                a.name = d.name;
+                a.tag = d.tag;
+                a.editarEm = t + c.edicaoMs;
+                chronicle(w, a, anterior + ' · identidade alterada por ' + rulerName(w, k));
+                break;
+            }
+        case 'direito':
+            check(a.leader === k && Number.isInteger(i) && c.funcoes[i] && typeof d.permitir === 'boolean', 'FORBIDDEN');
+            (a.direitos ??= {})[i] = d.permitir;
+            chronicle(w, a, c.funcoes[i] + (d.permitir ? ' delegada aos oficiais' : ' reservada ao líder'));
+            break;
+        case 'doar':
+            {
+                const n = d.n;
+                syncStrategy(b);
+                check(Number.isSafeInteger(n) && n > 0 && n <= c.lotes && b.strategy.donations + n <= c.doacoes && t >= r.gift, 'REQUIREMENT');
+                const preco = donationCost(b).map((x)=>x * n), ganho = n * Math.round(donationMerit(b) * (1 + .1 * allyRank(b)));
+                check(b.strategy.merit + ganho <= maxMerit, 'STORE_LIMIT');
+                spend(b, preco, 'Tesouro da aliança');
+                addMerit(b, ganho);
+                fundoCasa(w, a, b, preco, n);
+                b.strategy.donations += n;
+                r.gift = t + c.intervalo;
+                r.given = (r.given || 0) + n;
+                registrarMutirao(w, b, a);
+                break;
+            }
+        case 'estudo':
+            {
+                pode(4);
+                check(Number.isInteger(i) && i >= 0 && i < c.estudos.length, 'INVALID');
+                const l = nivelCasa(a, i, t), pai = c.pais[i];
+                check(c.estudos[i] && l < c.niveis && (!a.estudo || a.estudo.fim <= t) && (pai < 0 || nivelCasa(a, pai, t) > l), 'REQUIREMENT');
+                pagaCasa(w, a, c.estudoCusto.map((v)=>v * (l + 1)), c.estudos[i] + ' ' + (l + 1) + ' · ' + rulerName(w, k));
+                if (a.estudo) (a.saberes ??= c.estudos.map(()=>0))[a.estudo.i] = nivelCasa(a, a.estudo.i, t);
+                a.estudo = {
+                    i,
+                    inicio: t,
+                    fim: t + c.estudoMs * (l + 1)
+                };
+                break;
+            }
+        case 'apoiar':
+            {
+                const e = a.estudo;
+                check(e && e.inicio === d.inicio && e.fim > t && !(e.ajudas || []).includes(k) && (e.ajudas || []).length < c.apoios, 'REQUIREMENT');
+                (e.ajudas ??= []).push(k);
+                e.fim = Math.max(t, e.fim - c.estudoAjuda);
+                ajuda();
+                chronicle(w, a, rulerName(w, k) + ' apoiou ' + c.estudos[e.i]);
+                break;
+            }
+        case 'obra':
+            pode(5);
+            check(!planoTorre(w, a, d.p), 'REQUIREMENT');
+            pagaCasa(w, a, c.torreCusto, 'Torre em ' + d.p + ' · ' + rulerName(w, k));
+            (a.torres ??= []).push({
+                p: [
+                    ...d.p
+                ],
+                fim: t + c.torreMs,
+                vida: c.vida,
+                ajudas: []
+            });
+            break;
+        case 'vigiar':
+        case 'reparar':
+        case 'erguer':
+        case 'cercar':
+            {
+                check(inRealm(d.p), 'INVALID');
+                const alvo = torreEm(w, d.p);
+                check(alvo, 'REQUIREMENT');
+                const { o, a: dono } = alvo;
+                if (d.op === 'cercar') {
+                    pode(5);
+                    check(dono.id === d.alvo && a.diplomacy[dono.id] === 2 && o.fim <= t && t >= (r.cercoCasa || 0) && cityGap(b.base, o.p) <= c.alcance && sum(b.army) >= c.soldados && Math.max(r.shield, r.peace) <= t, 'REQUIREMENT');
+                    spend(b, c.ataque, 'Cerco à torre');
+                    r.cercoCasa = t + c.cercoMs;
+                    if (o.vigia > t) {
+                        delete o.vigia;
+                        const aviso = 'Vigília em ' + o.p + ' conteve ' + a.tag;
+                        chronicle(w, dono, aviso);
+                        chronicle(w, a, aviso);
+                        break;
+                    }
+                    o.vida--;
+                    if (!o.vida) dono.torres = dono.torres.filter((x)=>x !== o);
+                    const msg = 'Torre ' + o.p + (o.vida ? ' atacada' : ' destruída') + ' por ' + a.tag;
+                    chronicle(w, dono, msg);
+                    chronicle(w, a, msg);
+                } else {
+                    check(dono === a, 'FORBIDDEN');
+                    if (d.op === 'vigiar') {
+                        check(o.fim <= t && t >= (o.vigiaEm || 0), 'REQUIREMENT');
+                        spend(b, c.reparo, 'Vigília da torre');
+                        o.vigia = t + c.vigiaMs;
+                        o.vigiaEm = t + c.intervaloVigia;
+                        chronicle(w, a, rulerName(w, k) + ' montou vigília em ' + o.p);
+                    } else if (d.op === 'reparar') {
+                        pode(5);
+                        check(o.vida < c.vida, 'REQUIREMENT');
+                        pagaCasa(w, a, c.reparo, 'Reparo em ' + o.p + ' · ' + rulerName(w, k));
+                        o.vida++;
+                    } else {
+                        check(o.fim > t && !o.ajudas.includes(k), 'REQUIREMENT');
+                        o.fim = Math.max(t, o.fim - c.obraAjuda);
+                        o.ajudas.push(k);
+                        ajuda();
+                        chronicle(w, a, rulerName(w, k) + ' ajudou na torre ' + o.p);
+                    }
+                }
+                break;
+            }
+        case 'ajudar':
+            {
+                check(Number.isSafeInteger(i), 'INVALID');
+                const outro = memberCity(w, i);
+                check(i >= 0 && outro && outro !== b && outro.region.clan === a.id, 'REQUIREMENT');
+                const j = outro.jobs.find((j)=>j.id === d.fila);
+                check(j && [
+                    'build',
+                    'train',
+                    'heal',
+                    'tech'
+                ].includes(j.kind) && !j.helped && j.end > t, 'REQUIREMENT');
+                const reducao = Math.min(ajudaFila(w, outro, j) * 1000, Math.floor((j.end - t) * .2));
+                check(reducao > 0, 'REQUIREMENT');
+                j.helped = true;
+                j.end -= reducao;
+                outro.v++;
+                ajuda();
+                chronicle(w, a, rulerName(w, k) + ' ajudou ' + rulerName(w, i));
+                break;
+            }
+        case 'meta':
+            {
+                check(i === 0 || i === 1, 'INVALID');
+                const { meta, pessoal, recebeu } = metaCasa(w, a, b, i);
+                check(pessoal && !recebeu && meta.n >= meta.alvo, 'REQUIREMENT');
+                premioCasa(b, c.premio[i]);
+                (r.resgates ??= {})[i] = meta.id;
+                break;
+            }
+        case 'chat':
+            check(prova && r.diaChat !== dia, 'REQUIREMENT');
+            premioCasa(b, c.creditoChat);
+            r.diaChat = dia;
+            break;
+        default:
+            check(false, 'INVALID');
+    }
+    syncAlliance(w);
 }
 const cycle = 3600000, registration = 900000, finalBell = 2700000;
 const prize = [
@@ -12579,7 +13040,7 @@ function syncStrategy(s) {
 }
 function validStrategy(s) {
     const a = s.strategy, nat = (n)=>Number.isSafeInteger(n) && n >= 0;
-    return !!a && validFormation(a.formation) && nat(a.merit) && a.merit <= maxMerit && a.day === periodDay(s.t) && nat(a.donations) && a.donations <= 6 && nat(a.campaignRewards) && a.campaignRewards <= 8 && Array.isArray(a.bought) && a.bought.length <= allianceStore.length && a.bought.every((n, i)=>nat(n) && n <= allianceStore[i].limit) && nat(a.victories) && nat(a.best) && a.best <= MAX_LEVEL;
+    return !!a && validFormation(a.formation) && nat(a.merit) && a.merit <= maxMerit && a.day === periodDay(s.t) && nat(a.donations) && a.donations <= conselhoCfg.doacoes && nat(a.campaignRewards) && a.campaignRewards <= 8 && Array.isArray(a.bought) && a.bought.length <= allianceStore.length && a.bought.every((n, i)=>nat(n) && n <= allianceStore[i].limit) && nat(a.victories) && nat(a.best) && a.best <= MAX_LEVEL;
 }
 function donationCost(s) {
     const scale = 1 + Math.floor((s.levels[0] - 1) / 5);
@@ -12785,6 +13246,11 @@ const SOMAS = {
     ],
     defesa: [
         {
+            id: 'conselho',
+            nome: 'Fortificação e domínio',
+            valor: (s, c)=>defesaCasa(s, c?.at ?? s.t, c?.cidade ?? !c)
+        },
+        {
             id: 'cargo_real',
             nome: 'Cargo na corte',
             valor: (s)=>royalDefense(s)
@@ -12887,6 +13353,12 @@ function modifierApply(s, chave, base, ctx) {
 function modifierTime(s, kind, sec) {
     if (!(sec > 0)) return sec;
     sec = Math.max(1, Math.ceil(sec * studyFactor(s, kind)));
+    const ramo = [
+        'tech',
+        'build',
+        'train'
+    ].indexOf(kind);
+    if (ramo >= 0 && s.region?.conselho) sec = Math.ceil(sec * (1 - nivelCasa(s.region.conselho, ramo, s.t) * conselhoCfg.taxa / 100));
     const legado = legadoBonus(s, kind);
     if (legado) sec = Math.max(1, Math.ceil(sec * (1 - legado)));
     const real = royalTimeFactor(s, kind);
@@ -12925,6 +13397,12 @@ function activeModifiers(s) {
         if (n && f.unidade !== 'nivel') add(f.texto[0].toUpperCase() + f.texto.slice(1), 'estudo_' + k, ACADEMIA[ESTUDO_FONTES[k][0][0]].nome, f.sinal * n);
     }
     for(const kind in TEMPOS){
+        const ramo = [
+            'tech',
+            'build',
+            'train'
+        ].indexOf(kind);
+        if (ramo >= 0) add('Tempo de ' + TEMPOS[kind].toLowerCase(), 'conselho_' + kind, conselhoCfg.estudos[ramo], -nivelCasa(s.region?.conselho, ramo, s.t) * conselhoCfg.taxa / 100);
         add('Tempo de ' + TEMPOS[kind].toLowerCase(), 'legado_' + kind, 'Obra do reino', -legadoBonus(s, kind));
         add('Tempo de ' + TEMPOS[kind].toLowerCase(), 'pesquisa_' + kind, 'Estudos da Academia', studyFactor(s, kind) - 1);
         add('Tempo de ' + TEMPOS[kind].toLowerCase(), 'cargo_real', 'Cargo na corte', royalTimeFactor(s, kind) - 1);
@@ -15647,17 +16125,19 @@ const cacaHp = (a)=>a.reduce((n, v, i)=>n + v * stats[i][2], 0);
 function cacaTerreno(p) {
     return inRealm(p) && cacaCabe(p);
 }
+let cacaOcupacao;
 function cacaAperto(p, raio, limite = 0) {
     let n = 0;
-    for(let x = -raio; x <= raio; x++)for(let y = -raio; y <= raio; y++)if ((x || y) && inRealm([
-        p[0] + x,
-        p[1] + y
-    ])) {
-        const k = tile([
-            p[0] + x,
-            p[1] + y
-        ]).k;
-        if (k !== 7 && ++n > limite) return true;
+    const cache = cacaOcupacao ??= new Uint8Array(size * size);
+    for(let x = -raio; x <= raio; x++)for(let y = -raio; y <= raio; y++){
+        const u = p[0] + x, v = p[1] + y;
+        if (!(x || y) || u < 0 || v < 0 || u >= size || v >= size) continue;
+        const i = u * size + v;
+        if (!cache[i]) cache[i] = tile([
+            u,
+            v
+        ]).k === 7 ? 1 : 2;
+        if (cache[i] === 2 && ++n > limite) return true;
     }
     return false;
 }
@@ -15859,7 +16339,7 @@ function cacaVaga(w, cx, cy, vaga, t) {
     const chave = cx + '.' + cy + '.' + vaga, rec = w.cacadas?.vagas?.[chave], vale = rec && rec.e === epoca;
     if (vale && rec.ate > t) return null;
     const g = vale ? rec.g : 0, b = cacaNasce(w, cx, cy, vaga, epoca, g, vale ? Math.max(nasce, rec.ate) : nasce);
-    if (!b || cacaPertoDeCidade(w, b.p) || (w.cacadas?.chefes || []).some((c)=>Math.abs(c.p[0] - b.p[0]) <= 2 && Math.abs(c.p[1] - b.p[1]) <= 2)) return null;
+    if (!b || cacaPertoDeCidade(w, b.p) || torreEm(w, b.p) || (w.cacadas?.chefes || []).some((c)=>Math.abs(c.p[0] - b.p[0]) <= 2 && Math.abs(c.p[1] - b.p[1]) <= 2)) return null;
     return {
         id: chave + ':' + epoca + ':' + g,
         e: b.e,
@@ -16430,7 +16910,7 @@ function chefeLugar(w, e, ciclo, prov = 0) {
             Math.round(centro[0] + Math.cos(ang) * r),
             Math.round(centro[1] + Math.sin(ang) * r)
         ];
-        if (cacaTerreno(p) && (t >= 200 || largo(p)) && !cacaPertoDeCidade(w, p, 4) && !cacaAperto(p, 2, t < 20 ? 1 : t < 60 ? 3 : 24) && !(w.cacadas.chefes || []).some((c)=>distance(c.p, p) < 8)) return p;
+        if (cacaTerreno(p) && (t >= 200 || largo(p)) && !cacaPertoDeCidade(w, p, 4) && !torreEm(w, p) && !cacaAperto(p, 2, t < 20 ? 1 : t < 60 ? 3 : 24) && !(w.cacadas.chefes || []).some((c)=>distance(c.p, p) < 8)) return p;
     }
     return null;
 }
@@ -18734,7 +19214,7 @@ function landForCity(p) {
 }
 function cityBlock(w, b, p, mode = 'alvo') {
     const r = RULES.teleporte;
-    if (!landForCity(p)) return 'TERRAIN';
+    if (!landForCity(p) || torreEm(w, p)) return 'TERRAIN';
     if (same(b.base, p)) return 'INVALID';
     let perto = false;
     for (const g of governors(w)){
@@ -19858,28 +20338,34 @@ function accrueStock(s, end) {
     let consumiu = false;
     for(let k = 0; k < 4; k++){
         const units = PRODUCER_SLOTS[k], e = ESTUDO_RECURSO[k], bonus = geral + (s.tech[e.i] || 0) * e.v;
-        let gross = 0;
-        for(let n = 0; n < units.length; n++){
-            const i = units[n], l = s.levels[i], v = l > 0 ? SLOT_RATES[i][l] * bonus : 0;
-            rates[n] = v;
-            gross += v;
-        }
-        const net = gross - (k === 1 ? 10 * upkeepPerHour(s) : 0);
         s.stockCarry[k] = 0;
-        if (net < 0) {
-            const need = Math.floor(elapsed * -net / 10), taken = Math.min(s.stock[k], need), rest = need - taken + (s.foodCarry || 0);
-            s.foodCarry = rest % HOURU;
-            s.r[1] = Math.max(0, s.r[1] - Math.floor(rest / HOURU));
-            s.stock[k] -= taken;
-            consumiu = true;
-            continue;
+        let fator = 1;
+        if (k === 1) {
+            let gross = 0;
+            for(let n = 0; n < units.length; n++){
+                const i = units[n], l = s.levels[i], v = l > 0 ? SLOT_RATES[i][l] * bonus : 0;
+                rates[n] = v;
+                gross += v;
+            }
+            const net = gross - 10 * upkeepPerHour(s);
+            if (net < 0) {
+                const need = Math.floor(elapsed * -net / 10), taken = Math.min(s.stock[k], need), rest = need - taken + (s.foodCarry || 0);
+                s.foodCarry = rest % HOURU;
+                s.r[1] = Math.max(0, s.r[1] - Math.floor(rest / HOURU));
+                s.stock[k] -= taken;
+                consumiu = true;
+                continue;
+            }
+            if (!(net > 0)) continue;
+            fator = net / gross;
         }
-        if (!(net > 0)) continue;
         for(let n = 0; n < units.length; n++){
-            if (!rates[n]) continue;
-            const i = units[n], have = s.held[i], top = Math.floor(HOURU * rates[n] * horas / 10);
+            const i = units[n], l = s.levels[i];
+            if (!l) continue;
+            const taxa = k === 1 ? rates[n] : SLOT_RATES[i][l] * bonus;
+            const have = s.held[i], top = Math.floor(HOURU * taxa * horas / 10);
             if (have >= top) continue;
-            const ritmo = rates[n] * (net / gross) / 10, next = Math.min(top, have + (elapsed ? Math.floor(ritmo * (end - inicio)) - Math.floor(ritmo * (s.t - inicio)) : 0));
+            const ritmo = taxa * fator / 10, next = Math.min(top, have + (elapsed ? Math.floor(ritmo * (end - inicio)) - Math.floor(ritmo * (s.t - inicio)) : 0));
             s.held[i] = next;
             s.stock[k] += next - have;
         }
@@ -20505,11 +20991,20 @@ function distance(p, base = home) {
     return Math.hypot(p[0] - base[0], p[1] - base[1]);
 }
 const loadArmy = (a)=>sum(a.map((n, i)=>n * stats[i][4]));
+function copiaRelato(x) {
+    if (x === null || typeof x !== 'object') return x;
+    if (Array.isArray(x)) return x.map(copiaRelato);
+    const r = {
+        ...x
+    };
+    for (const k of Object.keys(r))if (typeof r[k] === 'object') r[k] = copiaRelato(r[k]);
+    return r;
+}
 function report(s, j, title) {
     s.mail.unshift({
         title,
         t: s.t,
-        ...structuredClone(j)
+        ...copiaRelato(j)
     });
 }
 function back(s, j, ms) {
@@ -20733,7 +21228,7 @@ function advance(s, t, w = s) {
     }
     tick(t);
 }
-function act(s, type, payload, w = s) {
+function act(s, type, payload, w = s, provaChat = false) {
     check(payload && typeof payload === 'object', 'INVALID');
     let { i, n, a, p, action, confirm, officer, lot, item, formation = 0, challenge = 0, post = 0 } = payload;
     check(i === undefined || Number.isSafeInteger(i));
@@ -20799,8 +21294,18 @@ function act(s, type, payload, w = s) {
             equipmentOrder(s, type, payload, w);
             break;
         case 'allianceBuy':
-            buyAlliance(s, i, n);
-            break;
+            {
+                buyAlliance(s, i, n);
+                const compras = s.region.compras ??= [];
+                compras.unshift({
+                    t: s.t,
+                    i,
+                    n,
+                    valor: n * allianceStore[i].price
+                });
+                if (compras.length > 12) compras.pop();
+                break;
+            }
         case 'royalAppoint':
             royalOrder(w, s, i, p, n);
             break;
@@ -20832,6 +21337,11 @@ function act(s, type, payload, w = s) {
             break;
         case 'signup':
             signup(w, s);
+            break;
+        case 'allyCouncil':
+        case 'allyAid':
+            check(type === 'allyAid' === (payload.op === 'ajudar'), 'INVALID');
+            ordemCasa(w, s, payload, provaChat);
             break;
         case 'join':
         case 'allyCreate':
@@ -21271,43 +21781,7 @@ function newWorld(t) {
     return s;
 }
 function turnBot(s, b, i, ativo = true) {
-    let role = papelDe(b, i), rank = [
-        1,
-        5,
-        6,
-        3,
-        0,
-        7,
-        8,
-        2,
-        4,
-        9,
-        12
-    ];
-    if (role === 1) rank = [
-        1,
-        3,
-        5,
-        6,
-        0,
-        2,
-        7,
-        8,
-        4,
-        12
-    ];
-    if (b.levels[0] >= 4) rank.push(10, 11, 13, 14, 15);
-    for (const t of [
-        5,
-        1,
-        16
-    ]){
-        const k = slotsOf(t).find((k)=>b.levels[k] < b.levels[0] && !castleLock(b, k));
-        if (k !== undefined) rank.push(k);
-    }
-    if (!b.levels[1]) rank = [
-        1
-    ];
+    const role = papelDe(b, i);
     let send = (type, data = {})=>{
         try {
             act(b, type, data, s);
@@ -21410,6 +21884,43 @@ function turnBot(s, b, i, ativo = true) {
             }
         }
         if (!target) {
+            let rank = [
+                1,
+                5,
+                6,
+                3,
+                0,
+                7,
+                8,
+                2,
+                4,
+                9,
+                12
+            ];
+            if (role === 1) rank = [
+                1,
+                3,
+                5,
+                6,
+                0,
+                2,
+                7,
+                8,
+                4,
+                12
+            ];
+            if (b.levels[0] >= 4) rank.push(10, 11, 13, 14, 15);
+            for (const t of [
+                5,
+                1,
+                16
+            ]){
+                const k = slotsOf(t).find((k)=>b.levels[k] < b.levels[0] && !castleLock(b, k));
+                if (k !== undefined) rank.push(k);
+            }
+            if (!b.levels[1]) rank = [
+                1
+            ];
             for (const k of rank)if (b.levels[k] < b.levels[0] && send('build', {
                 i: k
             })) break;
@@ -21702,27 +22213,30 @@ function simulate(s, t, safe = false) {
             sino = chefeSino(s, t);
             chefes = s.cacadas?.chefes;
         }
-        let at = Math.min(bell, sino);
-        for(let n = 0; n < all.length; n++){
-            const b = all[n], l = b.jobs;
-            for(let k = 0; k < l.length; k++)if (l[k].end < at) at = l[k].end;
-            if (n && !b.human && b.next < at) at = b.next;
-        }
-        if (at > t) break;
+        let at = Math.min(bell, sino), turno = Infinity;
         const due = [];
-        let interno = at !== bell && at !== sino;
         for(let i = 0; i < all.length; i++){
             const b = all[i], l = b.jobs;
-            if (i && !b.human && b.next === at) interno = false;
-            for(let k = 0; k < l.length; k++)if (l[k].end === at) {
-                due.push({
+            if (i && !b.human && b.next < turno) turno = b.next;
+            if (turno < at) {
+                at = turno;
+                if (due.length) due.length = 0;
+            }
+            for(let k = 0; k < l.length; k++){
+                const j = l[k];
+                if (j.end < at) {
+                    at = j.end;
+                    if (due.length) due.length = 0;
+                }
+                if (j.end === at) due.push({
                     b,
-                    j: l[k],
+                    j,
                     i
                 });
-                if (!FILA_INTERNA.has(l[k].kind)) interno = false;
             }
         }
+        if (at > t) break;
+        const interno = at !== bell && at !== sino && at !== turno && due.every((x)=>FILA_INTERNA.has(x.j.kind));
         if (interno) for (const x of due){
             accrueStock(x.b, at);
             if (x.b !== s) x.b.used = s.used;
@@ -24523,6 +25037,7 @@ function perfilPublico(w, b, ver = {}) {
     const conquistas = p ? PERFIL.conquistas.filter((x)=>perfilLiberado(b, 'conquistas', x)).map((x)=>x.id) : [];
     const titulos = p ? PERFIL.titulos.filter((x)=>x.id !== 'nenhum' && perfilLiberado(b, 'titulos', x)).length : 0;
     const clan = b.region.clan, alianca = clan >= 0 ? {
+        tinta: !!b.region.tinta,
         nome: allianceName(w, clan),
         sigla: allianceOf(w, clan)?.tag || ''
     } : null;

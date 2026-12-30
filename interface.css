@@ -588,3 +588,24 @@ body footer #mission .mission-text{font:700 14px/1.2 var(--serifa);padding-right
     background-position:-70% 0;transition:none
   }
 }
+
+/* Conselho, depósito e planta de domínio. */
+.casa{--bandeira:var(--ouro);overflow-wrap:anywhere}
+.casa article{margin:14px 0;padding:6px 0}
+.casa small,.casa article small{display:block;margin:5px 0}
+.casa strong,.cs-sigla{font:700 17px/1.3 var(--serifa);color:var(--bandeira)}
+.cs-linha,.casa-saldo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}
+.casa-saldo{flex-wrap:wrap;background:linear-gradient(90deg,transparent,#68172963,transparent);padding:9px 0}
+.casa-saldo span{display:flex;align-items:center;gap:3px;font-size:13px}
+.casa-saldo img{width:26px;height:26px;object-fit:contain}
+.casa-campos,.cs-dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.casa-campos label{display:grid;min-width:0;gap:4px;color:var(--ouro-claro)}
+.casa-campos :is(select,input){width:100%}
+.cs-largo{grid-column:1/-1}
+.casa>button:not(.menu-list),.casa article>button{width:100%;margin:4px 0}
+.cs-grade{display:grid;width:min(100%,250px);margin:14px auto;aspect-ratio:1;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);gap:2px;outline:1px solid var(--bandeira);padding:3px}
+.cs-grade i{display:grid;place-items:center;font-style:normal;position:relative}
+.cs-grade i:before{content:"";position:absolute;inset:0;background:var(--bandeira);opacity:.16}
+.cs-grade .cs-aliado{color:var(--bandeira)}
+.cs-grade .cs-outro{color:#fff}
+.cs-grade i.glifo-real:before{display:none}

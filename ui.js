@@ -180,6 +180,8 @@ onkeydown = (e) => {
 }
 // Vale VIP e correio: o mesmo código de erro, dito no contexto da tela.
 const errosTela={
+  allyCouncil:{FORBIDDEN:'Seu cargo não tem permissão para essa ordem.',INVALID:'Confira os dados, a sigla e a descrição da aliança.',REQUIREMENT:'Requisito não atendido. Confira o prazo, o território ou a participação.'},
+  allyAid:{REQUIREMENT:'Esta fila não está mais disponível para ajuda.'},
   allyCreate:{INVALID:'Confira o nome (3 a 24 letras) e a sigla (2 a 4 letras maiúsculas ou números).'},
   vip:{REQUIREMENT:'A presença de hoje já foi registrada.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. Use alguns e tente de novo.',INVALID:'Não foi possível registrar a presença.'},
   caca:{REQUIREMENT:'Esta recompensa ainda não está pronta.',LIMIT:'Limite desta troca atingido nesta semana.',ITEM_EMPTY:'Faltam troféus para esta troca.',ITEM_LIMIT:'Sua mochila está no limite de um dos itens. Use alguns e tente de novo.',EMPTY:'Nenhuma recompensa pronta.'},
@@ -283,7 +285,7 @@ async function cmd(type, payload = {}) {
       return false
     }
     somOrdem(type,payload,antes)
-    if ((['legado','agenda','agendaCancelar','troca','fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
+    if ((['legado','agenda','agendaCancelar','troca','fav','reward','pending','useItem','perfil','goal','aid','dailyItem','claimDaily','claimWeekly','claimLord','royalAppoint','capitalWithdraw','signup','admin','give','help','allianceBuy','formation','offer','send','rallyStart','rallyJoin','rallyCancel','rallyLeave','contract','wish','wishPaid','allyCouncil','allyAid','allyCreate','allyRequest','allyWithdraw','allyLeave','allyAccept','allyReject','allyInvite','allyAnswer','allyKick','allyRole','allyTransfer','allyOpen','allyDiplomacy','story','join','forge','equip','unequip','enhance','salvage','combine','vip','post'].includes(type)||type==='recall'&&$('#capitalPanel')) && panel) render()
     else if(panel||!['finish','vip','post','story','perfil'].includes(type)) closeAll()
     if (type === 'tax' || type === 'pact' || type === 'supply' || type === 'fortify')
       toast(
@@ -534,6 +536,7 @@ function iconControl(label,art,op,extra='',css='',caption=label){
   return '<button class="icon-control '+css+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" data-hint="'+esc(label)+'" onclick="'+op+'">'+portrait(art,'medal-art')+extra+'<span class="icon-caption">'+esc(caption)+'</span></button>'
 }
 function hud(){
+  casaNotifica()
   const q=quest(s),cur=inverse(cams[1][0],cams[1][1]),ready=activityReady(s),stock=sum(s.stock.map((v,i)=>collectable(s,i)))
   const tickVigor=document.querySelector?.('.vg-rec')
   if(tickVigor){const v=vigorInfo(s);tickVigor.value=v.cheio?1:1-v.proximoMs/VIGOR.regeneraMs}
@@ -775,6 +778,7 @@ async function moveCity(item,p){
   if(await cmd('useItem',{item,n:1,p})){closeAll();center(s.base);toast('Cidade transferida')}
 }
 function target(p) {
+  if(torreEm(s,p))return casaPosto(p)
   if (same(p, s.base)) return switchMap(0)
   if (town(s,p)) return cityTarget(p)
   if (monstroEm(s,p)) return cacaAlvoUI(p)
@@ -787,6 +791,7 @@ function target(p) {
   selected = p
   show(() => [
     name + ' · ' + l,
+    (k===7&&cargoPode(minhaCasa(),0,5)?btn('Planejar torre','casaPosto(['+p+'])'):'')+
     (k < 5
       ? portrait(worldArt(k,l), 'loot')
       : '') +

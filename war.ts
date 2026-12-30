@@ -442,6 +442,7 @@ function allyPoints(w,c,k){return c<0?0:w.alliances?w.alliances.list[c]?.points[
 function allyLevel(w,c,k){return c<0?0:Math.min(5,Math.floor(allyPoints(w,c,k)/4))}
 // Cada cidade guarda o nível dos bônus da sua aliança para o motor de modificadores.
 function syncAlliance(w){for(const b of [w,...w.bots]){
+  espelhaCasa(b,allianceOf(w,b.region.clan))
   b.ally=[allyLevel(w,b.region.clan,1),allyLevel(w,b.region.clan,2)]
   // Alianças com pacto de não agressão: visíveis na própria cidade para as regras de ataque.
   const naps=Object.entries(w.alliances?.list[b.region.clan]?.diplomacy||{}).filter(([,v])=>v===1).map(([id])=>+id)
@@ -468,15 +469,15 @@ function regionOrder(s, type, i, w) {
       break
     case 'give':
       syncStrategy(s)
-      check(c >= 0 && s.t >= r.gift && s.strategy.donations<6,'REQUIREMENT')
+      check(c >= 0 && s.t >= r.gift && s.strategy.donations<conselhoCfg.doacoes,'REQUIREMENT')
       check(s.strategy.merit<maxMerit,'STORE_LIMIT')
       spend(s, donationCost(s), 'Contribuição')
       check(i===undefined||[0,1,2].includes(i),'INVALID')
       addMerit(s,Math.round(donationMerit(s)*(1+.1*allyRank(s))))
-      {const a=ensureAlliances(w).alliances.list[c],k=i||0;check(a,'INVALID');a.points[k]=Math.min(20,a.points[k]+1);registrarMutirao(w,s,a)}
+      {const a=ensureAlliances(w).alliances.list[c],k=i||0;check(a,'INVALID');a.points[k]=Math.min(20,a.points[k]+1);registrarMutirao(w,s,a);fundoCasa(w,a,s,donationCost(s),1)}
       s.strategy.donations++;r.given=(r.given||0)+1
       syncAlliance(w)
-      r.gift = s.t + 900000
+      r.gift = s.t + conselhoCfg.intervalo
       break
     case 'help': {
       let j = s.jobs.find((m) => m.id === i)

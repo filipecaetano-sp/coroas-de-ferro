@@ -18,7 +18,7 @@ function landForCity(p){
 // Motivo pelo qual `p` não serve para a cidade de `b`; vazio quando serve.
 function cityBlock(w,b,p,mode='alvo'){
   const r=RULES.teleporte
-  if(!landForCity(p))return 'TERRAIN'
+  if(!landForCity(p)||torreEm(w,p))return 'TERRAIN'
   if(same(b.base,p))return 'INVALID'
   let perto=false
   for(const g of governors(w)){

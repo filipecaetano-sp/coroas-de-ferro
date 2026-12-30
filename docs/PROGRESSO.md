@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## 0.82.0 · Conselho das alianças · Android 91
+
+Entregues tesouro compartilhado, seis disciplinas com apoio, tarefas de período, vigília e cerco de torres, configuração de oficiais, nome e sigla editáveis, busca, identidade e loja com histórico. Os sistemas anteriores de reuniões, reforços, suprimentos, ajudas, pactos e três trilhas continuam disponíveis. Ver [Conselho](CONSELHO.md).
+
 ## 0.81.1 · Botões do reino · Android 90
 
 Padronizados os comandos principais e secundários, os seletores e os atalhos das janelas. O toque produz uma pressão breve seguida de retorno. As ações principais refletem a luz ao soltar. O treino preserva as espadas quando muda a quantidade. [Testes da versão](TESTES_0.81.1.md).

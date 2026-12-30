@@ -1,4 +1,8 @@
-# Problemas conhecidos e pendências (0.81.1)
+# Problemas conhecidos e pendências (0.82.0)
+
+## 0.82.0 · Conselho das alianças · Android 91
+
+Conferir atualização sobre 0.81.1, teclado, moldura, pan e zoom com vários domínios vizinhos em POCO X6 Pro físico. Monitorar custo das visões com muitas alianças e a economia dos créditos após o lançamento. O laboratório verifica concorrência funcional com quatro contas. A capacidade em produção ainda requer uma medição própria.
 
 ## 0.81.1 · Botões do reino · Android 90
 

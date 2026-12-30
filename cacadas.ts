@@ -18,9 +18,18 @@ function cacaTerreno(p:number[]){
   return inRealm(p)&&cacaCabe(p)
 }
 // Vizinhança ocupada por recurso, acampamento, forte ou cidade: a criatura não pode ficar por cima de outra coisa.
+// Só o tipo do terreno é imutável. Torres e cidades são consultadas no mundo atual.
+let cacaOcupacao:Uint8Array
 function cacaAperto(p:number[],raio:number,limite=0){
   let n=0
-  for(let x=-raio;x<=raio;x++)for(let y=-raio;y<=raio;y++)if((x||y)&&inRealm([p[0]+x,p[1]+y])){const k=tile([p[0]+x,p[1]+y]).k;if(k!==7&&++n>limite)return true}
+  const cache=cacaOcupacao??=new Uint8Array(size*size)
+  for(let x=-raio;x<=raio;x++)for(let y=-raio;y<=raio;y++){
+    const u=p[0]+x,v=p[1]+y
+    if(!(x||y)||u<0||v<0||u>=size||v>=size)continue
+    const i=u*size+v
+    if(!cache[i])cache[i]=tile([u,v]).k===7?1:2
+    if(cache[i]===2&&++n>limite)return true
+  }
   return false
 }
 const cacaPertoDeCidade=(w:any,p:number[],folga=CACA.folgaCidade)=>governors(w).some((b:any)=>Math.abs(b.base[0]-p[0])<=folga&&Math.abs(b.base[1]-p[1])<=folga)
@@ -140,7 +149,7 @@ function cacaVaga(w:any,cx:number,cy:number,vaga:number,t:number):Alvo|null{
   if(vale&&rec.ate>t)return null
   // Quem ocupa uma vaga reaberta nasceu quando ela reabriu.
   const g=vale?rec.g:0,b=cacaNasce(w,cx,cy,vaga,epoca,g,vale?Math.max(nasce,rec.ate):nasce)
-  if(!b||cacaPertoDeCidade(w,b.p)||(w.cacadas?.chefes||[]).some((c:any)=>Math.abs(c.p[0]-b.p[0])<=2&&Math.abs(c.p[1]-b.p[1])<=2))return null
+  if(!b||cacaPertoDeCidade(w,b.p)||torreEm(w,b.p)||(w.cacadas?.chefes||[]).some((c:any)=>Math.abs(c.p[0]-b.p[0])<=2&&Math.abs(c.p[1]-b.p[1])<=2))return null
   return {id:chave+':'+epoca+':'+g,e:b.e,n:b.n,p:b.p,chave,epoca,g,fim,...(vale&&rec.v?{v:rec.v}:{})}
 }
 // Criatura comum, covil ou chefe nesta casa, agora.
@@ -406,7 +415,7 @@ function chefeLugar(w:any,e:string,ciclo:number,prov=0){
   const largo=(p:number[])=>cacaTerreno([p[0]+1,p[1]])&&cacaTerreno([p[0],p[1]+1])
   for(let t=0;t<260;t++){
     const h=mix(ciclo,k,t),r=lo+(h>>>9)%(hi-lo+1),ang=(h%360)*Math.PI/180,p=[Math.round(centro[0]+Math.cos(ang)*r),Math.round(centro[1]+Math.sin(ang)*r)]
-    if(cacaTerreno(p)&&(t>=200||largo(p))&&!cacaPertoDeCidade(w,p,4)&&!cacaAperto(p,2,t<20?1:t<60?3:24)&&!(w.cacadas.chefes||[]).some((c:any)=>distance(c.p,p)<8))return p
+    if(cacaTerreno(p)&&(t>=200||largo(p))&&!cacaPertoDeCidade(w,p,4)&&!torreEm(w,p)&&!cacaAperto(p,2,t<20?1:t<60?3:24)&&!(w.cacadas.chefes||[]).some((c:any)=>distance(c.p,p)<8))return p
   }
   return null
 }

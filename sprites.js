@@ -268,7 +268,7 @@ function place(id, x, y, w, flip = false) {
   ground(x, y, w)
   return stamp(id, x, y, w, flip)
 }
-function banner(x, y, str, style = 'plain', size = 12) {
+function banner(x, y, str, style = 'plain', size = 12,tinta=null) {
   g.font = 'bold ' + size + 'px "Coroas Texto",system-ui'
   let w = Math.ceil(g.measureText(str).width) + 18,
     h = size + 9
@@ -283,7 +283,7 @@ function banner(x, y, str, style = 'plain', size = 12) {
     { hot: '#ffda7e', enemy: '#dc8c71', ally: '#81cdca', empty: '#a8996f' }[style] || '#c7aa6a'
   g.stroke()
   g.textAlign = 'center'
-  g.fillStyle = style === 'empty' ? '#efe8ca' : '#fff3d0'
+  g.fillStyle = tinta||(style === 'empty' ? '#efe8ca' : '#fff3d0')
   g.fillText(str, Math.round(x), Math.round(y + size * 0.35))
   return w
 }

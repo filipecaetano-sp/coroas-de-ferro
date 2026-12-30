@@ -217,7 +217,7 @@ function chatMensagemHtml(m){
       if(socialTransporte.moderador()){acoes.push(['apagar','Apagar']);if(!a.eu)acoes.push(['calar1','Calar 1 h'],['calar24','Calar 24 h'])}
     }else if(a.personagem)acoes.push(['perfil','Ver perfil'])
   }
-  return '<article class="'+classes+'" data-msg="'+m.id+'">'+rosto+'<div class="cg-corpo"><div class="cg-nome"><b>'+esc(a.nome)+'</b>'+(a.sigla?'<em>['+esc(a.sigla)+']</em>':'')+tituloHtml(a.titulo,a.visual)+
+  return '<article class="'+classes+'" data-msg="'+m.id+'">'+rosto+'<div class="cg-corpo"><div class="cg-nome"><b'+casaNome(a)+'>'+esc(a.nome)+'</b>'+(a.sigla?'<em>['+esc(a.sigla)+']</em>':'')+tituloHtml(a.titulo,a.visual)+
     (a.personagem?'<i class="cg-selo">Personagem do jogo</i>':'')+'<time>'+chatHora(m.t)+'</time></div>'+
     (m.resposta?'<blockquote>'+(m.resposta.nome?'<b>'+esc(m.resposta.nome)+'</b> ':'')+esc(m.resposta.texto)+'</blockquote>':'')+
     (m.texto?'<p>'+chatTextoHtml(m.texto)+'</p>':'')+chatCartaoHtml(m.cartao,m.autor)+
@@ -303,7 +303,7 @@ function chatDesenhar(){
   if(cg('.cg-sub').innerHTML!==sub)cg('.cg-sub').innerHTML=sub
   const aviso=chatAvisoTexto(canal);cg('.cg-aviso').textContent=aviso;cg('.cg-aviso').hidden=!aviso
   // A lista só é refeita quando muda, para não roubar o toque nem a rolagem.
-  const assinatura=JSON.stringify([chat.aba,canal,chat.menu,e?.erro,e?.msgs.map(m=>[m.id,m.autor.nome,m.autor.foto,m.autor.moldura,m.autor.retrato,m.resposta?.texto]),!canal&&chat.resumo?.canais,s.region.clan,servidor&&socialTransporte.moderador()])
+  const assinatura=JSON.stringify([chat.aba,canal,chat.menu,e?.erro,e?.msgs.map(m=>[m.id,m.autor.nome,m.autor.sigla,casaNome(m.autor),m.autor.foto,m.autor.moldura,m.autor.retrato,m.resposta?.texto]),!canal&&chat.resumo?.canais,s.region.clan,servidor&&socialTransporte.moderador()])
   const lista=cg('.cg-lista')
   if(assinatura!==chat.assinatura){
     const fim=lista.scrollHeight-lista.scrollTop-lista.clientHeight<60||!chat.assinatura

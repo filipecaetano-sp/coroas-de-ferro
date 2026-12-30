@@ -20,6 +20,7 @@ const SOMAS={
     {id:'comandante_lia',nome:'Lia no comando da marcha',valor:(s,j)=>j?.q==='Lia'?skill(s,0):0},
   ],
   defesa:[
+    {id:'conselho',nome:'Fortificação e domínio',valor:(s,c)=>defesaCasa(s,c?.at??s.t,c?.cidade??!c)},
     {id:'cargo_real',nome:'Cargo na corte',valor:s=>royalDefense(s)},
     {id:'pesquisa_doutrina',nome:'Pesquisa de doutrina',valor:s=>doctrineBonus(s.tech[2])},
     {id:'alianca_guerra',nome:'Aliança: doutrina de guerra',valor:s=>.01*(s.ally?.[0]||0)},
@@ -55,6 +56,8 @@ function modifierApply(s,chave,base,ctx?){return FATORES[chave].reduce((v,m)=>v*
 function modifierTime(s,kind,sec){
   if(!(sec>0))return sec
   sec=Math.max(1,Math.ceil(sec*studyFactor(s,kind)))
+  const ramo=['tech','build','train'].indexOf(kind)
+  if(ramo>=0&&s.region?.conselho)sec=Math.ceil(sec*(1-nivelCasa(s.region.conselho,ramo,s.t)*conselhoCfg.taxa/100))
   const legado=legadoBonus(s,kind)
   if(legado)sec=Math.max(1,Math.ceil(sec*(1-legado)))
   const real=royalTimeFactor(s,kind)
@@ -69,6 +72,8 @@ function activeModifiers(s){
   // Estudos com efeito próprio que não passam pelas listas acima.
   for(const k in ESTUDO_EFEITOS)if(!['producao','carga'].includes(k)){const f=ESTUDO_EFEITOS[k],n=estudo(s,k);if(n&&f.unidade!=='nivel')add(f.texto[0].toUpperCase()+f.texto.slice(1),'estudo_'+k,ACADEMIA[ESTUDO_FONTES[k][0][0]].nome,f.sinal*n)}
   for(const kind in TEMPOS){
+    const ramo=['tech','build','train'].indexOf(kind)
+    if(ramo>=0)add('Tempo de '+TEMPOS[kind].toLowerCase(),'conselho_'+kind,conselhoCfg.estudos[ramo],-nivelCasa(s.region?.conselho,ramo,s.t)*conselhoCfg.taxa/100)
     add('Tempo de '+TEMPOS[kind].toLowerCase(),'legado_'+kind,'Obra do reino',-legadoBonus(s,kind))
     add('Tempo de '+TEMPOS[kind].toLowerCase(),'pesquisa_'+kind,'Estudos da Academia',studyFactor(s,kind)-1)
     add('Tempo de '+TEMPOS[kind].toLowerCase(),'cargo_real','Cargo na corte',royalTimeFactor(s,kind)-1)

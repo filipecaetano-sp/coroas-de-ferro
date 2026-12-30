@@ -22,7 +22,7 @@ async function pedirCmd(titulo,texto,ok,tipo,p={},perigo=true){if(await pergunta
 function perfilCores(b){return '--c1:'+corHex(b.cor1)+';--c2:'+corHex(b.cor2)}
 function perfilCartao(p,arte,extra=''){
   return '<section class="pf-cartao'+(fundoUrl(p.visual)?' com-fundo':'')+'" style="'+perfilCores(p.brasao)+fundoEstilo(p.visual)+'">'+estandarteVivoHtml(p.brasao,p.visual?.estandarte,'pf-pano')+avatarHtml({c:p.codigo,foto:p.foto,retrato:arte,moldura:p.moldura},'pf-retrato')+
-    '<div class="pf-nomes">'+tituloHtml(p.titulo,p.visual,'small','pf-titulo')+'<h3>'+esc(p.nome)+'</h3><span>'+esc(p.reino)+'</span>'+extra+'</div>'+brasaoImg(p.brasao,'pf-brasao')+'</section>'
+    '<div class="pf-nomes">'+tituloHtml(p.titulo,p.visual,'small','pf-titulo')+'<h3'+casaNome(p.alianca)+'>'+esc(p.nome)+'</h3><span>'+esc(p.reino)+'</span>'+extra+'</div>'+brasaoImg(p.brasao,'pf-brasao')+'</section>'
 }
 function perfilEstiloLinha(id,acao=''){
   const e=perfilItem('estilos',id)

@@ -252,7 +252,7 @@ module.exports = async function iniciar(config, opcoes = {}) {
       if (!porOrdem(conta)) return send(429, { error: 'AGUARDE' })
       const c = await lerJson(req)
       if (typeof c.commandId !== 'string' || !/^[-a-zA-Z0-9_]{1,90}$/.test(c.commandId) || typeof c.type !== 'string') return send(400, { error: 'INVALID' })
-      const r = await mundo.comando(vaga, c)
+      const r = await mundo.comando(vaga, c, social.conversa)
       return send(200, { r, ...estado(vaga, sessao, Number(req.headers['x-vista']) || 0, regiaoDe(req.headers['x-regiao']), versao) })
     }
     return send(404, { error: 'ROTA' })

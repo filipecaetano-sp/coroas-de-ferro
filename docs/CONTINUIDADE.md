@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## 0.82.0 · Conselho das alianças · Android 91
+
+Base `59d4213`. Ler [regras do Conselho](CONSELHO.md) e [testes](TESTES_0.82.0.md). O núcleo em `alliances.ts` usa `RULES.conselho` e os comandos `allyCouncil` e `allyAid`. O segundo traduz o índice do membro. Não traduzir o índice de pesquisa. Bônus temporais e cores são derivados do estado. A interface está em `alliance-ui.js`, `region.js` e `interface.css`. A torre é desenhada em `art.js` sobre o mapa isométrico. Não promover automaticamente o jogador por inatividade de outro. A prova da conversa é exclusiva do servidor. Não aceitar prova na carga enviada pelo cliente.
+
 ## 0.81.1 · Botões do reino · Android 90
 
 Base 0.81.0 (`ddcecca`). Leia [identidade visual](IDENTIDADE_VISUAL.md) e [verificações](TESTES_0.81.1.md). As superfícies estão em `interface.css` e o toque delegado em `fx.js`. Evite criar eventos por botão ao redesenhar o painel. Preserve os gestos de pressionar para ler a ajuda e a posição dos comandos no mapa.

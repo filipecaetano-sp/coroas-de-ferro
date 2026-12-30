@@ -3,7 +3,7 @@
 // o dono destes números (o cliente só os lê). Alterar um valor exige subir RULES_VERSION.
 // Custos e tempos já em andamento ficam gravados na própria fila, então mudar as regras não
 // corrompe obras, marchas ou salvamentos; relatórios de batalha guardam a versão usada.
-const RULES_VERSION='2027-01-06.1'
+const RULES_VERSION='2027-01-06.2'
 const deepFreeze=(o:any)=>{for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o)}
 const RULES=deepFreeze({
   versao:RULES_VERSION,
@@ -99,6 +99,19 @@ const RULES=deepFreeze({
     quedasPorDia:6,ruinaUmaEm:41,ruinaCastelo:8,ruinasPorDia:3,raioTerritorio:12,bonusColeta:.15
   },
   capital:{pontosTorre:.25,bonusTorre:.1,fadigaPorCoroa:.15,fadigaMinima:.55},
+  conselho:{
+    cores:['#ffb5a3','#ffd479','#89e6be','#96d7ff','#d0b4ff','#ffacd8','#eff2f8'],
+    idiomas:['Português','Español','English','Français','Deutsch','Italiano','Multilíngue'],
+    acessos:['Por pedido','Aberta','Só convite'],emblemas:['medal_crown','medal_army','medal_alliance','medal_city'],
+    funcoes:['Convites','Admissão','Expulsão','Diplomacia','Pesquisa','Torres','Identidade'],
+    estudos:['Comércio','Engenharia','Instrução','Fortificação','Domínio','Cooperação'],
+    pais:[-1,0,0,-1,3,3],efeitos:['tempo de pesquisa','tempo de obra','tempo de treino','defesa','torre adicional','segundos de ajuda'],
+    niveis:3,estudoMs:900000,estudoCusto:[100,100,30,0],taxa:2,ajuda:15,
+    estudoAjuda:60000,apoios:5,vigiaMs:3600000,intervaloVigia:21600000,
+    torreCusto:[200,200,60,0],torreMs:1800000,raio:4,vida:3,defesa:5,reparo:[100,100,30,0],
+    ataque:[100,200,20,0],soldados:100,alcance:12,cercoMs:3600000,obraAjuda:300000,
+    lotes:3,intervalo:900000,doacoes:6,meta:[2,6],peso:5,premio:[5,20],maxAjudas:10,creditoAjuda:2,creditoChat:2,edicaoMs:86400000,
+  },
   // Reforço enviado por um jogador: cabe 300 × nível da Embaixada do aliado e fica 4 h (ou até ser recolhido).
   alianca:{mutirao:{minimo:3,castelo:8,permanencia:86400000,segundos:60},reforcoPorEmbaixada:300,reforcoMs:14400000,criarCastelo:8,custo:[20000,20000,0,0],maxMembros:30,maxOficiais:4,trocaMs:3600000,historico:60},
   // Vigor: fôlego das expedições contra criaturas. Nada além de caçada e assalto a chefe o consome.

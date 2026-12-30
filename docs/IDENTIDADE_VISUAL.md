@@ -1,5 +1,9 @@
 # Identidade visual
 
+## 0.82.0 · Conselho das alianças · Android 91
+
+A central reutiliza o salão do conselho, ações de lista ilustradas e botões de esmalte. As sete cores claras aparecem na sigla, no nome opcional e na influência isométrica. A sigla, o símbolo da torre, o texto da relação e o estado da construção permitem leitura sem distinguir a cor. A grade de prévia é limitada à ficha aberta. No mapa, cada área é um caminho no canvas em cache. Movimento e toque usam as transições e a preferência de movimento reduzido da interface existente.
+
 ## 0.81.1 · Botões do reino · Android 90
 
 A ação principal usa esmalte rubi com um filete de ouro. A secundária usa vinho escuro e ouro fosco. Ambas usam Source Serif 4. Mantenha os detalhes e os números de apoio em Inter. O losango marca as extremidades das ações largas de melhoria, treino e coleta. Ajuda, retorno e saída usam o mesmo selo circular.

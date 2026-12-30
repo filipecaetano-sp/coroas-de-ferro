@@ -1,4 +1,8 @@
-# Regras do jogo (0.75.0, regras 2026-12-30.5)
+# Regras do jogo (0.82.0, regras 2027-01-06.2)
+
+## 0.82.0 · Conselho das alianças · Android 91
+
+[Regras, custos, fontes e conflitos do Conselho](CONSELHO.md). Esta seção atualiza a descrição histórica da 0.57. Os créditos são pessoais e persistem na saída. O tesouro é coletivo e só financia estudos, obras e reparos. Apenas a filiação dá direito aos bônus. Pacto não dá filiação nem acesso ao canal. Ordem já em marcha respeita a proteção na chegada. Combate de torre usa a relação na hora da ordem.
 
 ## Abastecimento e Legado
 

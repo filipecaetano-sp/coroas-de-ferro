@@ -131,7 +131,7 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
         if (lot === null) throw Error('PARCEL')
         payload = { ...payload, lot }
       }
-      act(ator, c.type, payload, candidato)
+      act(ator, c.type, payload, candidato, c.type==="allyCouncil"&&payload.op==="chat"&&op.conversa?.(vaga,ator))
       // Ordem privada só mexe no próprio reino; as demais têm o mundo inteiro conferido.
       if (particoes.privada(c.type) ? !(valid(ator, true) && ator.next > candidato.t) : !valid(candidato)) throw Error('SAVE')
       r = { version: ator.v, t: base.t, changes: ator.ledger.slice(n), events: ator.mail.slice(0, ator.mail.length - m) }
@@ -231,9 +231,9 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
     mundo: () => w, rev: () => rev,
     // Gravação inicial de um reino novo, antes de atender alguém.
     async semear() { const { carga, aplicar } = montarCarga(w, {}, true); await gravar(carga); aplicar(); rev = carga.rev },
-    async comando(vaga, c) {
+    async comando(vaga, c, conversa) {
       let r, chave
-      try { ({ r, chave } = await pedir({ tipo: 'comando', vaga, c })) }
+      try { ({ r, chave } = await pedir({ tipo: 'comando', vaga, c, conversa })) }
       // Identificador já usado, cujo recibo saiu da memória: o banco recusou a repetição e guarda a resposta verdadeira.
       catch (e) { if (e.code !== '23505') throw e; chave = resumo(JSON.stringify(c)) }
       if (r && r.error !== 'STALE_VERSION') return r

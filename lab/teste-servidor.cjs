@@ -215,6 +215,14 @@ const passo=nome=>{ok.push(nome);console.log('ok ·',nome)}
       await must(3,'allyRole',{i:vi(3,1)})
       await must(1,'allyInvite',{i:vi(1,2)});await must(2,'allyAnswer',{n:A,accept:1});assert.equal((await state(2)).region.clan,A)
       await nega(1,'allyKick',{i:vi(1,3)},'oficial não expulsa o líder');await nega(1,'allyTransfer',{i:vi(1,2)},'oficial não transfere a liderança')
+      await must(3,'allyCouncil',{cla:A,op:'doar',n:3})
+      const fundo=(await ali(1,A)).fundo
+      assert.ok(fundo[0]>=300&&!(await ali(0,A)).fundo)
+      await nega(3,'allyCouncil',{cla:A,op:'doar',n:3},'respeita intervalo')
+      await nega(1,'allyCouncil',{cla:A,op:'chat',prova:true},'sem mensagem no canal')
+      await must(1,'allyCouncil',{cla:A,op:'estudo',i:0})
+      assert.equal((await ali(3,A)).estudo.i,0)
+      await nega(3,'allyCouncil',{cla:A,op:'estudo',i:3},'estudo em curso')
       // Pacto só vale com o aceite do outro lado
       const cidade0=(await state(0)).base
       await must(3,'allyDiplomacy',{n:B,stance:1})
