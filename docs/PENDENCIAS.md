@@ -2,7 +2,7 @@
 
 ## Leitura dos dados econômicos
 
-Separar os registros com prefixos `@estoque/` e `@marcha/` em qualquer exportação ou reversão. Os dados anteriores à mudança contêm somente caixa. O diário em [PROMPT_MESTRE_ECONOMIA.md](PROMPT_MESTRE_ECONOMIA.md) registra o primeiro item sem aprovação.
+Separar os registros com prefixos `@estoque/`, `@marcha/`, `@reserva/` e `@item/` em qualquer exportação ou reversão. Os dados anteriores à mudança contêm somente caixa. O diário em [PROMPT_MESTRE_ECONOMIA.md](PROMPT_MESTRE_ECONOMIA.md) registra o primeiro item sem aprovação.
 
 ## Auditoria econômica
 

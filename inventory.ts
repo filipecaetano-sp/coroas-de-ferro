@@ -97,13 +97,49 @@ function itemOrigins(id:string){
 const itemsById = Object.fromEntries(itemCatalog.map(x=>[x.id,x])) as Record<string,Item>
 const itemLimit=100000
 function itemCount(s,id) {return id==='speed30'?s.boost:(s.inventory?.[id]||0)}
-function modifyItem(s,id,amount) {
+// Unidades físicas, inclusive a pilha legada de aceleração de 30 s.
+// O anexo ainda fechado não está na mochila. Não avaliar o conteúdo futuro.
+function posicaoItens(cidades){
+  const mochila={},correio={},reserva=zero()
+  function incluir(conta,id,n){
+    if(n)conta[id]=(conta[id]||0)+n
+  }
+  for(const b of cidades){
+    incluir(mochila,'speed30',b.boost)
+    for(const [id,n] of Object.entries(b.inventory||{}))incluir(mochila,id,n)
+    for(const m of b.post||[])if(postPendente(m)){
+      for(const [id,n] of Object.entries(m.itens))incluir(correio,id,n)
+    }
+    b.pending.forEach((v,k)=>{
+      const antes=reserva[k]
+      // Cada partida cabe em um inteiro seguro. A soma de várias reservas
+      // legadas pode ser maior. Serializar esse caso sem perda em JSON.
+      reserva[k]=Number.isSafeInteger(antes+v)?antes+v:String(BigInt(antes)+BigInt(v))
+    })
+  }
+  return {mochila,correio,reserva}
+}
+function registrarAcervo(b,evento,sinal){
+  if(!itemWatcher)return
+  const p=posicaoItens([b])
+  for(const conta of ['mochila','correio']){
+    for(const [id,n] of Object.entries(p[conta]))itemWatcher(b,conta,evento,id,sinal*Number(n))
+  }
+  if(p.reserva.some(Boolean))itemWatcher(b,'reserva',evento,null,p.reserva.map(v=>v*sinal))
+}
+// Prêmios que historicamente só concedem a parte que cabe na pilha.
+function premiarAteLimite(s,id,n){
+  const recebido=Math.min(n,itemLimit-itemCount(s,id))
+  if(recebido>0)modifyItem(s,id,recebido)
+}
+function modifyItem(s,id,amount,evento=amount>0?'entrada':'saida') {
   check(Object.hasOwn(itemsById,id)&&Number.isSafeInteger(amount),'INVALID')
   const total=itemCount(s,id)+amount
   check(total>=0 && total<=itemLimit,'ITEM_LIMIT')
   if(id==='speed30')s.boost=total
   else if(total)s.inventory[id]=total
   else delete s.inventory[id]
+  if(amount&&itemWatcher)itemWatcher(s,'mochila',evento,id,amount)
 }
 function validInventory(s) {
   return s.inventory && Object.getPrototypeOf(s.inventory)!==null &&
@@ -256,11 +292,11 @@ function applyItem(s,id,n=1,i?,w=s,p?,perdaConfirmada?:number) {
     case 'recruit':
       check(s.levels[schools[k]],'ITEM_TARGET');check(amount*n<=armySpace(s),'ARMY_CAPACITY');s.army[k]+=amount*n;if(k===0)s.trained+=amount*n;recordActivity(s,2,amount*n);break
     case 'chest':
-      for(const [id,count] of Object.entries(item.contents))modifyItem(s,id,count*n)
+      for(const [id,count] of Object.entries(item.contents))modifyItem(s,id,count*n,'conteudo')
       break
     default:throw Error('INVALID')
   }
-  modifyItem(s,id,-n)
+  modifyItem(s,id,-n,item.kind==='chest'?'abrir':['carga','resource'].includes(item.kind)?'converter':'usar')
 }
 // Itens das próximas n recompensas da campanha, somados: a tela mostra antes o que será pago.
 function missionItemsAhead(s,n){const r:Record<string,number>={};for(let k=0;k<n;k++){const id=missionItem(s.reward+k);r[id]=(r[id]||0)+1}return r}
@@ -298,6 +334,10 @@ function postAdd(s:any,m:any){
   s.post=s.post||[]
   if(s.post.some((x:any)=>x.id===m.id))return
   s.post.unshift({de:'Chancelaria do vale',t:s.t,lido:false,itens:{},resgatado:false,expira:null,importante:false,...m})
+  const nova=s.post[0]
+  if(itemWatcher&&postPendente(nova)){
+    for(const [id,n] of Object.entries(nova.itens))itemWatcher(s,'correio','postagem',id,n)
+  }
   // O excedente sai do mais antigo; presente por resgatar nunca é cortado.
   for(let i=s.post.length-1;i>=0&&s.post.length>RULES.correio.maximo;i--)if(!postPendente(s.post[i]))s.post.splice(i,1)
 }
@@ -388,7 +428,12 @@ function postView(s:any){
 }
 const postCabe=(s:any,m:any)=>Object.entries(m.itens).every(([id,n]:any)=>itemCount(s,id)+n<=itemLimit)
 function postColetar(s:any,m:any){
-  for(const [id,n] of Object.entries(m.itens) as any)modifyItem(s,id,n)
+  check(postPendente(m),'REQUIREMENT')
+  check(postCabe(s,m),'ITEM_LIMIT')
+  for(const [id,n] of Object.entries(m.itens) as any){
+    if(itemWatcher)itemWatcher(s,'correio','resgate',id,-n)
+    modifyItem(s,id,n,'resgate')
+  }
   m.resgatado=true;m.lido=true
 }
 function postOrder(s:any,d:any){
@@ -408,7 +453,7 @@ function postOrder(s:any,d:any){
   const m=lista.find(x=>x.id===id)
   check(m,'INVALID')
   if(op==='ler')m.lido=true
-  else if(op==='coletar'){check(postPendente(m),'REQUIREMENT');check(postCabe(s,m),'ITEM_LIMIT');postColetar(s,m)}
+  else if(op==='coletar')postColetar(s,m)
   else if(op==='apagar'){check(!postPendente(m),'REQUIREMENT');s.post=lista.filter(x=>x!==m)}
   else check(false,'INVALID')
 }

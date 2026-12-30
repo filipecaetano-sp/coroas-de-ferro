@@ -20,14 +20,14 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 |---|---|
 | Situação | EM ANDAMENTO |
 | Etapa e frente | A22 · Contabilidade completa e inflação |
-| Primeira caixa aberta | A22.04 |
-| Última caixa aprovada | A22.03 |
+| Primeira caixa aberta | A22.05 |
+| Última caixa aprovada | A22.04 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base f345a76 · conferir git status -sb na retomada |
-| Último teste e evidência | A22.03 · Corrigida perda de seis madeiras na segunda disputa. Duas contas, reenvio e dois reinícios com conservação exata. 23 testes, 43 saves e cinco integrações passaram. · docs/evidencias/economia/A22.03.md |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 698601d · conferir git status -sb na retomada |
+| Último teste e evidência | A22.04 · 40 aberturas, seis pacotes e estorno antes e depois do resgate. Cinco trajetórias sem diferença em dez marcos. PostgreSQL confirmou débito único e 31 testes e 43 saves passaram. · docs/evidencias/economia/A22.04.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | A22.04 · registrar critérios de itens, reservas e resgates. |
+| Próxima ação | A22.05 · definir provas de moedas, contribuições, fundo, aceleração e taxas. |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -131,7 +131,7 @@ Os números são sugestões de planejamento. Confirme o versionamento vigente an
 - [x] **A22.01** · Mapear cada comando que cria, consome, move ou devolve recursos. Publicar uma matriz de fonte, destino, dono, moeda, instante, identificador e função responsável.
 - [x] **A22.02** · Separar produção não recolhida, retirada de lote, tributos e manutenção. Conciliar intervalos fracionados com um intervalo único sob as mesmas condições.
 - [x] **A22.03** · Separar carga em viagem, saque, coleta, PvE, caravana, reforço, retorno, interrupção e devolução. Provar conservação do envio à entrega.
-- [ ] **A22.04** · Conciliar itens, pacotes, baús, correio e reservas. Demonstrar que abertura e resgate só contabilizam uma vez o valor efetivamente criado.
+- [x] **A22.04** · Conciliar itens, pacotes, baús, correio e reservas. Demonstrar que abertura e resgate só contabilizam uma vez o valor efetivamente criado.
 - [ ] **A22.05** · Conciliar moedas premium, contribuição individual, fundo coletivo, aceleradores por tipo e quaisquer conversões ou taxas.
 - [ ] **A22.06** · Classificar custos de obra, estudo, treino, cura, promoção, equipamento, reparo, cancelamento e reembolso. Vincular cada estorno ao lançamento original.
 - [ ] **A22.07** · Isolar concessões administrativas, compensações, compras simuladas e movimentos de IA da progressão orgânica.
@@ -553,6 +553,12 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 | A22.03 | 2026-12-30T19:28Z | Codex | f345a76 | FALHOU | Duas disputas com lugar livre na jazida reduziram o conjunto de 7008 para 7002 de madeira. Em ponto cheio a reposição pode ainda ser limitada pelo teto | — | Devolver também o saque anterior excedente, registrar a parcela limitada, observar as etapas e testar os dois casos |
 | A22.03 | 2026-12-30T19:33Z | Codex | f345a76 | EM ANDAMENTO | Retomada após teste duplo de disputa, carga mista e quatro devoluções ou entregas de caravana. Exigir também duas contas no PostgreSQL com falha, reinício e reenvio sem diferenças por recurso. | — | Testar persistência da carga e executar regressões. |
 | A22.03 | 2026-12-30T19:36Z | Codex | f345a76 | APROVADO | Corrigida perda de seis madeiras na segunda disputa. Duas contas, reenvio e dois reinícios com conservação exata. 23 testes, 43 saves e cinco integrações passaram. | docs/evidencias/economia/A22.03.md | A22.04 · registrar critérios de itens, reservas e resgates. |
+| A22.04 | 2026-12-30T19:36Z | Codex | 698601d | EM ANDAMENTO | Antes de alterar, exigir para cada via de criação e baixa de item, pacote, baú, correio e reserva diferença zero em quantidade e recursos. Testar ao menos uma abertura simples e em lote, teto, repetição, migração, falha e retomada online, sem valor duplicado. | — | Rastrear as operações e reproduzir lacunas na base. |
+| A22.04 | 2026-12-30T19:38Z | Codex | 698601d | FALHOU | Na base 698601d, cat core.js contabilidade-itens-test.js enviado ao Node saiu 1. Abrir supplies não publicou a baixa do baú nem as três entradas de pacote. | — | Adicionar contas de mochila, anexo e reserva, sem alterar o valor das recompensas. |
+| A22.04 | 2026-12-30T19:41Z | Codex | 698601d | FALHOU | Teste PostgreSQL encontrou 12 tipos de anexos de boas-vindas da cidade fundadora provisória antes da entrada da primeira conta. Cidade ausente do mapa e do saldo. | — | Excluir lançamentos do preparo descartado do reino novo. Revalidar primeira conta e retomada. |
+| A22.04 | 2026-12-30T19:45Z | Codex | 698601d | FALHOU | Os 40 casos passaram. Novo teste de pacote Madeira com pilha cheia falhou no estorno. Antes 100000, depois 99999, sem uso. A entrega truncava, o recibo declarava o total. | — | Reservar excesso no correio e estornar só a parcela entregue. Cobrir resgate, repetição e histórico compactado. |
+| A22.04 | 2026-12-30T19:45Z | Codex | 698601d | EM ANDAMENTO | 40 aberturas, seis pacotes de ensaio, estorno antes e depois do resgate, repetição após 120 recibos e primeira conta passaram. PostgreSQL confirmou reenvio e 200 madeiras. Quatro perfis em D1 e D7 sem resíduo. | — | Conferir regressão final com loja, ensaio de pagamentos e nova montagem antes da aprovação. |
+| A22.04 | 2026-12-30T19:48Z | Codex | 698601d | APROVADO | 40 aberturas, seis pacotes e estorno antes e depois do resgate. Cinco trajetórias sem diferença em dez marcos. PostgreSQL confirmou débito único e 31 testes e 43 saves passaram. | docs/evidencias/economia/A22.04.md | A22.05 · definir provas de moedas, contribuições, fundo, aceleração e taxas. |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist

@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## Conciliação de itens
+
+O [acervo](economia/ITENS.md) separa cartas, pilhas disponíveis e reserva técnica. A conferência do simulador usa ferramentas/conferir-itens.cjs.
+
 ## Transporte e entrega
 
 O [livro de marchas](economia/MARCHAS.md) separa caixa, carga, reserva, saque e perdas por teto ou taxa.

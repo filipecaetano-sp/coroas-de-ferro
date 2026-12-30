@@ -30,7 +30,15 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
   watchFlows(
     (d, causa, t) => fluxo.push([String(causa).replace(/ (por|de|para) .*/, '').slice(0, 80), d, Math.floor(t / 86400000)]),
     (b, causa, d, t) => { if (!b.fora) fluxo.push(['@estoque/' + causa, d, Math.floor(t / 86400000)]) },
-    (b, j, evento, d) => { if (!b.fora) fluxo.push(['@marcha/' + evento, d, Math.floor(b.t / 86400000)]) }
+    (b, j, evento, d) => { if (!b.fora) fluxo.push(['@marcha/' + evento, d, Math.floor(b.t / 86400000)]) },
+    (b, conta, evento, id, n) => {
+      if (b.fora) return
+      const dia = Math.floor(b.t / 86400000)
+      // Quatro posições no lote atômico. Para uma pilha só a primeira
+      // contém quantidade. Nunca expor como madeira na leitura do caixa.
+      if (conta === 'reserva') fluxo.push(['@reserva/' + evento, n, dia])
+      else fluxo.push([['@item', conta, evento, id].join('/'), [n, 0, 0, 0], dia])
+    }
   )
   function consolidar() {
     const grupos = new Map()
@@ -69,6 +77,9 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
       // Reino novo: a cidade 0 e as doze seguintes são da campanha e ficam fora do mapa; contas começam na posição 13.
       w = newWorld(agora())
       ensureLayout(w); fichaPessoal(w); iaAposenta(w)
+      // A campanha provisória já foi retirada. Nem seus presentes nem o
+      // encerramento dos fundadores integram a abertura do reino online.
+      fluxo = []
       inicial = 'reino criado'
     }
     if (!valid(w)) throw Error('Estado do reino inválido; nada foi alterado no banco.')

@@ -1,5 +1,9 @@
 # Regras do jogo (0.83.0, regras 2027-01-07.1)
 
+## Entrega de pacotes
+
+O excedente de pacote de ensaio que não cabe na mochila fica no correio. Libere espaço para recolhê-lo. O estorno cancela a parte pendente antes de descontar os itens recebidos.
+
 ## Disputas sucessivas
 
 Se o ocupante perder o ponto, o saque de disputa anterior que não couber na volta também será devolvido à jazida até o limite do local.

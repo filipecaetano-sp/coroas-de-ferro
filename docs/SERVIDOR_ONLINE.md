@@ -1,5 +1,9 @@
 # Servidor do reino online
 
+## Movimentos do acervo
+
+Na consulta de economia, separar itens, reservas e acervo do caixa. Ver [unidades e reversão](economia/ITENS.md).
+
 ## Movimentos do mapa
 
 A consulta de economia separa marchas do caixa e dos lotes. Seguir a [conciliação de carga](economia/MARCHAS.md) também ao reverter a versão.

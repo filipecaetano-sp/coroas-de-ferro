@@ -103,8 +103,8 @@ Universo na base cc4b1e0. Os nomes da primeira coluna reproduzem o contrato de e
 | post.ler post.lerTudo post.apagar post.apagarLidas post.apagarRelatorio | sem saldo | estado de leitura ou exclusão permitida | J | estado | ordem | C+mensagem | inventory.ts#postOrder |
 | loja.comprar | carteira | bolsa ou aparência | J | MR I licença | compra | C+produto | loja.ts#lojaCompra |
 | loja.resgatar | cesta, feito ou evento | bolsa ou carteira | J | I MR | retirada | C+id+período | loja.ts#lojaResgata |
-| auto.pacote | concessão de ensaio | carteira, itens e licenças | J | MR I licença | entrega | pedido+ambiente | loja.ts#lojaEntregaPacote |
-| auto.estorno | carteira, itens e licença | revogação, dívida ou faltas | J | MR I licença | reversão | pedido+ambiente | loja.ts#lojaEstornaPacote |
+| auto.pacote | concessão de ensaio | carteira, itens em bolsa ou anexo e licenças | J | MR I licença | entrega | pedido+ambiente | loja.ts#lojaEntregaPacote |
+| auto.estorno | carteira, itens em bolsa ou anexo e licença | revogação, dívida ou faltas | J | MR I licença | reversão | pedido+ambiente | loja.ts#lojaEstornaPacote |
 | allyCreate | caixa | fundação | J A | R | ordem | C+aliança | alliances.ts#allianceOrder |
 | allyWithdraw allyReject allyInvite allyRole allyTransfer allyOpen allyDiplomacy | sem saldo | vínculo, acesso ou diplomacia | J D A | estado | ordem | C+aliança | alliances.ts#allianceOrder |
 | join allyRequest allyAccept allyAnswer | vínculo anterior se houver | pedido ou entrada, possível dissolução da casa anterior | J D A | estado R coletivo | mudança | C+aliança | alliances.ts#allianceOrder |

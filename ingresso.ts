@@ -49,6 +49,7 @@ function ingressa(w:any){
   b.story=storyNew();b.perfil=perfilNew()
   vipIniciar(b);ensureLayout(b);fichaPessoal(b)
   w.bots.push(b)
+  registrarAcervo(b,'ingresso',1)
   // Toda lista por governador cresce junto; histórico anterior registra zero para quem ainda não existia.
   for(const l of [w.cup.totals,w.cup.lastDispatch,w.court.influence,...w.imperialHistory.map((h:any)=>h.totals)])l.push(0)
   return i
@@ -84,6 +85,7 @@ function desocupa(w:any,i:number){
   const b=governors(w)[i];check(i>=REINO_FUNDADOR&&b?.human,'INVALID')
   const nome=b.perfil?.nome
   recolheGovernador(w,i)
+  registrarAcervo(b,'encerramento',-1)
   // O nome da pessoa também sai do que ficou com os outros: relatórios e histórico das alianças.
   if(nome){
     const troca=(t:any)=>typeof t==='string'?(' '+t+' ').split(' '+nome+' ').join(' Antigo membro ').slice(1,-1):t
@@ -93,7 +95,7 @@ function desocupa(w:any,i:number){
   for(const k of ['story','perfil','vip','post','carteira','avisoEscudo','cityName','posto','spy','grudge','goals'])delete b[k]
   b.human=false;b.next=Number.MAX_SAFE_INTEGER
   b.army=zero();b.hurt=zero();b.r=zero();b.pending=zero();b.stock=zero();b.held=names.map(()=>0)
-  b.mail=[];b.ledger=[];b.fav=[];b.inventory={};b.estates=estates()
+  b.mail=[];b.ledger=[];b.fav=[];b.inventory={};b.boost=0;b.estates=estates()
   b.region.shield=Number.MAX_SAFE_INTEGER
   b.v++
 }

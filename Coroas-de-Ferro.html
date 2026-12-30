@@ -11629,7 +11629,7 @@ function frontierOrder(w, b, type, i, p, n) {
                 credit(d, cost, 'Suprimentos aliados');
                 d.estates.requests = d.estates.requests.filter((x)=>x.id !== i);
                 e.honor++;
-                b.boost = Math.min(itemLimit, b.boost + 1);
+                premiarAteLimite(b, 'speed30', 1);
                 d.v++;
                 break;
             }
@@ -13739,7 +13739,7 @@ function settleCup(w) {
     if (c.winner >= 0) {
         let champion = governors(w)[c.winner];
         credit(champion, prize, 'Coroa de Valedouro');
-        champion.boost = Math.min(itemLimit, champion.boost + 2);
+        premiarAteLimite(champion, 'speed30', 2);
         champion.v++;
         crownCourt(w, c.winner);
     }
@@ -14716,13 +14716,53 @@ const itemLimit = 100000;
 function itemCount(s, id) {
     return id === 'speed30' ? s.boost : s.inventory?.[id] || 0;
 }
-function modifyItem(s, id, amount) {
+function posicaoItens(cidades) {
+    const mochila = {}, correio = {}, reserva = zero();
+    function incluir(conta, id, n) {
+        if (n) conta[id] = (conta[id] || 0) + n;
+    }
+    for (const b of cidades){
+        incluir(mochila, 'speed30', b.boost);
+        for (const [id, n] of Object.entries(b.inventory || {}))incluir(mochila, id, n);
+        for (const m of b.post || [])if (postPendente(m)) {
+            for (const [id, n] of Object.entries(m.itens))incluir(correio, id, n);
+        }
+        b.pending.forEach((v, k)=>{
+            const antes = reserva[k];
+            reserva[k] = Number.isSafeInteger(antes + v) ? antes + v : String(BigInt(antes) + BigInt(v));
+        });
+    }
+    return {
+        mochila,
+        correio,
+        reserva
+    };
+}
+function registrarAcervo(b, evento, sinal) {
+    if (!itemWatcher) return;
+    const p = posicaoItens([
+        b
+    ]);
+    for (const conta of [
+        'mochila',
+        'correio'
+    ]){
+        for (const [id, n] of Object.entries(p[conta]))itemWatcher(b, conta, evento, id, sinal * Number(n));
+    }
+    if (p.reserva.some(Boolean)) itemWatcher(b, 'reserva', evento, null, p.reserva.map((v)=>v * sinal));
+}
+function premiarAteLimite(s, id, n) {
+    const recebido = Math.min(n, itemLimit - itemCount(s, id));
+    if (recebido > 0) modifyItem(s, id, recebido);
+}
+function modifyItem(s, id, amount, evento = amount > 0 ? 'entrada' : 'saida') {
     check(Object.hasOwn(itemsById, id) && Number.isSafeInteger(amount), 'INVALID');
     const total = itemCount(s, id) + amount;
     check(total >= 0 && total <= itemLimit, 'ITEM_LIMIT');
     if (id === 'speed30') s.boost = total;
     else if (total) s.inventory[id] = total;
     else delete s.inventory[id];
+    if (amount && itemWatcher) itemWatcher(s, 'mochila', evento, id, amount);
 }
 function validInventory(s) {
     return s.inventory && Object.getPrototypeOf(s.inventory) !== null && typeof s.inventory === 'object' && !Array.isArray(s.inventory) && Object.entries(s.inventory).every(([k, n])=>Object.hasOwn(itemsById, k) && k !== 'speed30' && Number.isSafeInteger(n) && Number(n) > 0 && Number(n) <= itemLimit) && Number.isSafeInteger(s.boost) && s.boost >= 0 && s.boost <= itemLimit;
@@ -14940,12 +14980,15 @@ function applyItem(s, id, n = 1, i, w = s, p, perdaConfirmada) {
             recordActivity(s, 2, amount * n);
             break;
         case 'chest':
-            for (const [id, count] of Object.entries(item.contents))modifyItem(s, id, count * n);
+            for (const [id, count] of Object.entries(item.contents))modifyItem(s, id, count * n, 'conteudo');
             break;
         default:
             throw Error('INVALID');
     }
-    modifyItem(s, id, -n);
+    modifyItem(s, id, -n, item.kind === 'chest' ? 'abrir' : [
+        'carga',
+        'resource'
+    ].includes(item.kind) ? 'converter' : 'usar');
 }
 function missionItemsAhead(s, n) {
     const r = {};
@@ -15062,6 +15105,10 @@ function postAdd(s, m) {
         importante: false,
         ...m
     });
+    const nova = s.post[0];
+    if (itemWatcher && postPendente(nova)) {
+        for (const [id, n] of Object.entries(nova.itens))itemWatcher(s, 'correio', 'postagem', id, n);
+    }
     for(let i = s.post.length - 1; i >= 0 && s.post.length > RULES.correio.maximo; i--)if (!postPendente(s.post[i])) s.post.splice(i, 1);
 }
 const postPendente = (m)=>!m.resgatado && Object.keys(m.itens).length > 0;
@@ -15242,7 +15289,12 @@ function postView(s) {
 }
 const postCabe = (s, m)=>Object.entries(m.itens).every(([id, n])=>itemCount(s, id) + n <= itemLimit);
 function postColetar(s, m) {
-    for (const [id, n] of Object.entries(m.itens))modifyItem(s, id, n);
+    check(postPendente(m), 'REQUIREMENT');
+    check(postCabe(s, m), 'ITEM_LIMIT');
+    for (const [id, n] of Object.entries(m.itens)){
+        if (itemWatcher) itemWatcher(s, 'correio', 'resgate', id, -n);
+        modifyItem(s, id, n, 'resgate');
+    }
     m.resgatado = true;
     m.lido = true;
 }
@@ -15275,11 +15327,8 @@ function postOrder(s, d) {
     const m = lista.find((x)=>x.id === id);
     check(m, 'INVALID');
     if (op === 'ler') m.lido = true;
-    else if (op === 'coletar') {
-        check(postPendente(m), 'REQUIREMENT');
-        check(postCabe(s, m), 'ITEM_LIMIT');
-        postColetar(s, m);
-    } else if (op === 'apagar') {
+    else if (op === 'coletar') postColetar(s, m);
+    else if (op === 'apagar') {
         check(!postPendente(m), 'REQUIREMENT');
         s.post = lista.filter((x)=>x !== m);
     } else check(false, 'INVALID');
@@ -16901,7 +16950,11 @@ function adminOrder(w, payload) {
                     check(b.r[i] + b.pending[i] >= -n, 'INSUFFICIENT_RESOURCES');
                     d[i] = -Math.min(-n, b.r[i]);
                     book(b, d, 'Administração');
-                    b.pending[i] -= -n + d[i];
+                    if (n !== d[i]) {
+                        const ajuste = zero();
+                        ajuste[i] = n - d[i];
+                        moverReserva(b, ajuste, 'administracao');
+                    }
                 }
                 detail = goods[i] + ' ' + (n > 0 ? '+' : '') + n;
                 break;
@@ -22148,6 +22201,7 @@ function ingressa(w) {
     ensureLayout(b);
     fichaPessoal(b);
     w.bots.push(b);
+    registrarAcervo(b, 'ingresso', 1);
     for (const l of [
         w.cup.totals,
         w.cup.lastDispatch,
@@ -22197,6 +22251,7 @@ function desocupa(w, i) {
     check(i >= REINO_FUNDADOR && b?.human, 'INVALID');
     const nome = b.perfil?.nome;
     recolheGovernador(w, i);
+    registrarAcervo(b, 'encerramento', -1);
     if (nome) {
         const troca = (t)=>typeof t === 'string' ? (' ' + t + ' ').split(' ' + nome + ' ').join(' Antigo membro ').slice(1, -1) : t;
         for (const a of Object.values(w.alliances?.list || {}))a.history = a.history.map((h)=>({
@@ -22236,6 +22291,7 @@ function desocupa(w, i) {
     b.ledger = [];
     b.fav = [];
     b.inventory = {};
+    b.boost = 0;
     b.estates = estates();
     b.region.shield = Number.MAX_SAFE_INTEGER;
     b.v++;
@@ -23704,10 +23760,12 @@ function check(ok, code = 'INVALID') {
 let flowWatcher = null;
 let stockWatcher = null;
 let marchWatcher = null;
-function watchFlows(f, estoques = null, marchas = null) {
+let itemWatcher = null;
+function watchFlows(f, estoques = null, marchas = null, itens = null) {
     flowWatcher = f;
     stockWatcher = estoques;
     marchWatcher = marchas;
+    itemWatcher = itens;
 }
 function cargasMarcha(j) {
     const partes = [];
@@ -23782,9 +23840,16 @@ function book(s, d, cause) {
     if (flowWatcher) flowWatcher(d, cause, s.t);
 }
 function credit(s, d, cause) {
-    let a = d.map((v, i)=>Math.min(v, cap(s) - s.r[i]));
+    const a = d.map((v, i)=>Math.min(v, Math.max(0, cap(s) - s.r[i])));
+    const sobra = d.map((v, i)=>v - a[i]);
+    if (sobra.some(Boolean)) moverReserva(s, sobra, 'excedente');
     book(s, a, cause);
-    a.forEach((v, i)=>s.pending[i] += d[i] - v);
+}
+function moverReserva(s, d, evento) {
+    const saldo = s.pending.map((v, k)=>v + d[k]);
+    check(saldo.every((v)=>Number.isSafeInteger(v) && v >= 0), 'ITEM_LIMIT');
+    s.pending = saldo;
+    if (itemWatcher) itemWatcher(s, 'reserva', evento, null, d);
 }
 function guard(p, quem = null) {
     let a = tile(p);
@@ -24291,10 +24356,7 @@ function act(s, type, payload, w = s, provaChat = false) {
                 check(m.pronta, 'REQUIREMENT');
                 s.goals = GOALS.map((_, k)=>s.goals?.[k] || 0);
                 s.goals[i]++;
-                s.inventory = {
-                    ...s.inventory,
-                    [m.item]: Math.min(itemLimit, (s.inventory?.[m.item] || 0) + m.qtd)
-                };
+                premiarAteLimite(s, m.item, m.qtd);
                 credit(s, m.recursos, 'Meta do reino');
                 break;
             }
@@ -24506,7 +24568,7 @@ function act(s, type, payload, w = s, provaChat = false) {
                 check(prontas > 0, 'EMPTY');
                 for(let k = payload.todas === true ? prontas : 1; k > 0; k--){
                     s.reward++;
-                    s.boost = Math.min(itemLimit, s.boost + 1);
+                    premiarAteLimite(s, 'speed30', 1);
                     rewardItem(s);
                     credit(s, missionReward(s), 'Missão');
                     addLordXP(s, s.reward > 19 ? 100 : 40);
@@ -24516,9 +24578,9 @@ function act(s, type, payload, w = s, provaChat = false) {
         case 'pending':
             {
                 check(s.pending.some((v, k)=>v > 0 && s.r[k] < cap(s)), 'EMPTY');
-                let d = s.pending;
-                s.pending = zero();
-                credit(s, d, 'Carga');
+                const d = s.pending.map((v, k)=>Math.min(v, Math.max(0, cap(s) - s.r[k])));
+                moverReserva(s, d.map((v)=>v ? -v : 0), 'retirada');
+                book(s, d, 'Carga');
                 break;
             }
         case 'aid':
@@ -28350,7 +28412,8 @@ function lojaPacoteCabe(s, p) {
 function lojaEntregaPacote(s, { pedido, pacote, ambiente }) {
     const p = lojaPacote(pacote), c = s.carteira;
     check(p && c && typeof pedido === 'string' && pedido.length > 5 && pedido.length <= 60, 'INVALID');
-    if (Object.hasOwn(c.pedidos, pedido)) return false;
+    check(pedido !== '__proto__', 'INVALID');
+    if (Object.hasOwn(c.pedidos, pedido) || Object.hasOwn(c.chaves, 'pedido:' + pedido)) return false;
     check(ambiente !== 'local' && c.ambiente === ambiente, 'WALLET_ENV');
     const e = lojaConteudo(s, p);
     carteiraLanca(s, {
@@ -28360,7 +28423,21 @@ function lojaEntregaPacote(s, { pedido, pacote, ambiente }) {
         destino: 'carteira',
         ref: pedido
     });
-    for (const [id, q] of Object.entries(e.itens))modifyItem(s, id, Math.min(q, itemLimit - itemCount(s, id)));
+    const sobra = {};
+    for (const [id, q] of Object.entries(e.itens)){
+        const cabe = Math.min(q, itemLimit - itemCount(s, id));
+        if (cabe) modifyItem(s, id, cabe, 'pacote');
+        if (q > cabe) sobra[id] = q - cabe;
+    }
+    const anexo = Object.keys(sobra).length ? 'pacote-' + c.seq : null;
+    if (anexo) postAdd(s, {
+        id: anexo,
+        cat: 'presentes',
+        titulo: p.nome,
+        importante: true,
+        texto: 'Faltou espaço na mochila. Libere espaço para receber o restante do pacote.',
+        itens: sobra
+    });
     for (const [g, id] of e.cosmeticos)perfilConceder(s, g, id);
     lojaGastaLimite(s, 'k:' + p.id, 'mes', 1);
     c.pedidos[pedido] = {
@@ -28370,10 +28447,16 @@ function lojaEntregaPacote(s, { pedido, pacote, ambiente }) {
         moedas: p.moedas,
         itens: e.itens,
         cosmeticos: e.cosmeticos,
-        estado: 'entregue'
+        estado: 'entregue',
+        ...anexo ? {
+            anexo
+        } : {}
     };
     const ids = Object.keys(c.pedidos);
-    if (ids.length > LOJA.moeda.historico) delete c.pedidos[ids[0]];
+    if (ids.length > LOJA.moeda.historico) {
+        c.chaves['pedido:' + ids[0]] = 1;
+        delete c.pedidos[ids[0]];
+    }
     lojaHistoria(s, {
         produto: 'pacote:' + p.id,
         n: 1,
@@ -28396,10 +28479,17 @@ function lojaEstornaPacote(s, pedido) {
         ref: pedido
     });
     c.divida += p.moedas - tira;
+    const carta = p.anexo && s.post?.find((m)=>m.id === p.anexo && postPendente(m));
+    if (carta) {
+        for (const [id, q] of Object.entries(carta.itens)){
+            if (itemWatcher) itemWatcher(s, 'correio', 'estorno', id, -q);
+        }
+        s.post = s.post.filter((m)=>m !== carta);
+    }
     for (const [id, q] of Object.entries(p.itens)){
-        const n = Math.min(q, itemCount(s, id));
-        if (n) modifyItem(s, id, -n);
-        if (n < q) faltou[id] = q - n;
+        const entregue = q - (carta?.itens[id] || 0), n = Math.min(entregue, itemCount(s, id));
+        if (n) modifyItem(s, id, -n, 'estorno');
+        if (n < entregue) faltou[id] = entregue - n;
     }
     for (const [g, id] of p.cosmeticos)perfilRevogar(s, g, id);
     p.estado = 'estornado';
@@ -30519,7 +30609,7 @@ function storyView(s) {
     };
 }
 function storyGrant(s, premio, causa) {
-    s.boost = Math.min(itemLimit, s.boost + premio.acelerador);
+    premiarAteLimite(s, 'speed30', premio.acelerador);
     credit(s, premio.recursos.slice(), causa);
 }
 function storyOrder(s, { op, id, ids, n }) {

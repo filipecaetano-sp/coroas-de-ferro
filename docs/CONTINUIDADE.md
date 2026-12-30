@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## Itens e reserva
+
+Ao tocar em correio, loja, inventário ou pending, reproduzir os testes de [A22.04](evidencias/economia/A22.04.md). Somente os pacotes abertos entram no caixa de recursos.
+
 ## Contabilidade de marchas
 
 Ver [trânsito](economia/MARCHAS.md) e executar as provas A22.03 ao mudar coleta, combate, reforço ou caravana.

@@ -43,7 +43,10 @@ function adminOrder(w,payload) {
       else{
         check(b.r[i]+b.pending[i]>=-n,'INSUFFICIENT_RESOURCES')
         d[i]=-Math.min(-n,b.r[i]);book(b,d,'Administração')
-        b.pending[i]-=(-n+d[i])
+        if(n!==d[i]){
+          const ajuste=zero();ajuste[i]=n-d[i]
+          moverReserva(b,ajuste,'administracao')
+        }
       }
       detail=goods[i]+' '+(n>0?'+':'')+n;break
     }

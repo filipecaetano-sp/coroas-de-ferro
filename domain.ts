@@ -440,10 +440,12 @@ let flowWatcher = null
 let stockWatcher = null
 // O segundo observador recebe as contas fora do caixa em unidades de 1/HOURU.
 let marchWatcher = null
-function watchFlows(f,estoques=null,marchas=null) {
+let itemWatcher = null
+function watchFlows(f,estoques=null,marchas=null,itens=null) {
   flowWatcher = f
   stockWatcher = estoques
   marchWatcher = marchas
+  itemWatcher = itens
 }
 // Quantidades em trânsito. Enquanto ocupa o ponto, loot é reserva e saque
 // viaja à parte. Na volta, o saque já faz parte de loot e só discrimina a origem.
@@ -507,9 +509,17 @@ function book(s, d, cause) {
   if (flowWatcher) flowWatcher(d, cause, s.t)
 }
 function credit(s, d, cause) {
-  let a = d.map((v, i) => Math.min(v, cap(s) - s.r[i]))
-  book(s, a, cause)
-  a.forEach((v, i) => (s.pending[i] += d[i] - v))
+  const a=d.map((v,i)=>Math.min(v,Math.max(0,cap(s)-s.r[i])))
+  const sobra=d.map((v,i)=>v-a[i])
+  if(sobra.some(Boolean))moverReserva(s,sobra,'excedente')
+  book(s,a,cause)
+}
+// Parcela que não cabe no caixa técnico. Sua retirada é transferência.
+function moverReserva(s,d,evento){
+  const saldo=s.pending.map((v,k)=>v+d[k])
+  check(saldo.every(v=>Number.isSafeInteger(v)&&v>=0),'ITEM_LIMIT')
+  s.pending=saldo
+  if(itemWatcher)itemWatcher(s,'reserva',evento,null,d)
 }
 function guard(p, quem: any = null) {
   let a = tile(p)
@@ -856,7 +866,7 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
       const m=goalState(s,i)
       check(m.pronta,'REQUIREMENT')
       s.goals=GOALS.map((_,k)=>s.goals?.[k]||0);s.goals[i]++
-      s.inventory={...s.inventory,[m.item]:Math.min(itemLimit,(s.inventory?.[m.item]||0)+m.qtd)}
+      premiarAteLimite(s,m.item,m.qtd)
       credit(s,m.recursos,'Meta do reino')
       break
     }
@@ -1049,7 +1059,7 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
       check(prontas>0,'EMPTY')
       for(let k=payload.todas===true?prontas:1;k>0;k--){
         s.reward++
-        s.boost = Math.min(itemLimit,s.boost+1)
+        premiarAteLimite(s,'speed30',1)
         rewardItem(s)
         credit(s, missionReward(s), 'Missão')
         addLordXP(s,s.reward>19?100:40)
@@ -1058,9 +1068,9 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
     }
     case 'pending': {
       check(s.pending.some((v,k)=>v>0&&s.r[k]<cap(s)),'EMPTY')
-      let d = s.pending
-      s.pending = zero()
-      credit(s, d, 'Carga')
+      const d=s.pending.map((v,k)=>Math.min(v,Math.max(0,cap(s)-s.r[k])))
+      moverReserva(s,d.map(v=>v?-v:0),'retirada')
+      book(s,d,'Carga')
       break
     }
     case 'aid': {

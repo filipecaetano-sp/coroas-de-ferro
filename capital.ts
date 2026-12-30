@@ -130,7 +130,7 @@ function settleCup(w) {
   if (c.winner >= 0) {
     let champion = governors(w)[c.winner]
     credit(champion, prize, 'Coroa de Valedouro')
-    champion.boost = Math.min(itemLimit,champion.boost+2)
+    premiarAteLimite(champion,'speed30',2)
     champion.v++
     crownCourt(w,c.winner)
   }

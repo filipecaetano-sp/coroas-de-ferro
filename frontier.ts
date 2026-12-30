@@ -132,7 +132,7 @@ function frontierOrder(w, b, type, i, p, n) {
       credit(d, cost, 'Suprimentos aliados')
       d.estates.requests = d.estates.requests.filter((x) => x.id !== i)
       e.honor++
-      b.boost = Math.min(itemLimit,b.boost+1)
+      premiarAteLimite(b,'speed30',1)
       d.v++
       break
     }

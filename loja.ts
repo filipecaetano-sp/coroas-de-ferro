@@ -170,16 +170,31 @@ function lojaPacoteCabe(s:any,p:any){
 // Entrega de uma compra confirmada. Repetir o mesmo pedido não entrega de novo: devolve false.
 function lojaEntregaPacote(s:any,{pedido,pacote,ambiente}:any){
   const p=lojaPacote(pacote),c=s.carteira;check(p&&c&&typeof pedido==='string'&&pedido.length>5&&pedido.length<=60,'INVALID')
-  if(Object.hasOwn(c.pedidos,pedido))return false
+  check(pedido!=='__proto__','INVALID')
+  if(Object.hasOwn(c.pedidos,pedido)||Object.hasOwn(c.chaves,'pedido:'+pedido))return false
   check(ambiente!=='local'&&c.ambiente===ambiente,'WALLET_ENV')
   // O limite foi conferido ao abrir o pedido. Aqui a compra já foi paga: entrega sempre, e a cota registra.
   const e=lojaConteudo(s,p)
   carteiraLanca(s,{q:p.moedas,tipo:'compra',origem:(ambiente==='producao'?'provedor':'ensaio')+':'+p.id,destino:'carteira',ref:pedido})
-  for(const [id,q] of Object.entries(e.itens))modifyItem(s,id,Math.min(q,itemLimit-itemCount(s,id)))
+  const sobra:Record<string,number>={}
+  for(const [id,q] of Object.entries(e.itens)){
+    const cabe=Math.min(q,itemLimit-itemCount(s,id))
+    if(cabe)modifyItem(s,id,cabe,'pacote')
+    if(q>cabe)sobra[id]=q-cabe
+  }
+  // O comprovante não fica visível no correio. A sequência é da própria carteira.
+  const anexo=Object.keys(sobra).length?'pacote-'+c.seq:null
+  if(anexo)postAdd(s,{id:anexo,cat:'presentes',titulo:p.nome,importante:true,
+    texto:'Faltou espaço na mochila. Libere espaço para receber o restante do pacote.',itens:sobra})
   for(const [g,id] of e.cosmeticos)perfilConceder(s,g,id)
   lojaGastaLimite(s,'k:'+p.id,'mes',1)
-  c.pedidos[pedido]={t:s.t,pacote:p.id,centavos:p.centavos,moedas:p.moedas,itens:e.itens,cosmeticos:e.cosmeticos,estado:'entregue'}
-  const ids=Object.keys(c.pedidos);if(ids.length>LOJA.moeda.historico)delete c.pedidos[ids[0]]
+  c.pedidos[pedido]={t:s.t,pacote:p.id,centavos:p.centavos,moedas:p.moedas,itens:e.itens,cosmeticos:e.cosmeticos,estado:'entregue',...(anexo?{anexo}:{})}
+  const ids=Object.keys(c.pedidos)
+  if(ids.length>LOJA.moeda.historico){
+    // A janela dos recibos detalhados não define a validade da idempotência.
+    c.chaves['pedido:'+ids[0]]=1
+    delete c.pedidos[ids[0]]
+  }
   lojaHistoria(s,{produto:'pacote:'+p.id,n:1,q:p.moedas,ref:pedido})
   s.v++;return true
 }
@@ -190,7 +205,18 @@ function lojaEstornaPacote(s:any,pedido:string){
   const tira=Math.min(c.saldo,p.moedas),faltou:Record<string,number>={}
   if(tira)carteiraLanca(s,{q:-tira,tipo:'estorno',origem:'carteira',destino:'reembolso:'+p.pacote,ref:pedido})
   c.divida+=p.moedas-tira
-  for(const [id,q] of Object.entries(p.itens) as any){const n=Math.min(q,itemCount(s,id));if(n)modifyItem(s,id,-n);if(n<q)faltou[id]=q-n}
+  const carta=p.anexo&&s.post?.find(m=>m.id===p.anexo&&postPendente(m))
+  if(carta){
+    for(const [id,q] of Object.entries(carta.itens) as any){
+      if(itemWatcher)itemWatcher(s,'correio','estorno',id,-q)
+    }
+    s.post=s.post.filter(m=>m!==carta)
+  }
+  for(const [id,q] of Object.entries(p.itens) as any){
+    const entregue=q-(carta?.itens[id]||0),n=Math.min(entregue,itemCount(s,id))
+    if(n)modifyItem(s,id,-n,'estorno')
+    if(n<entregue)faltou[id]=entregue-n
+  }
   for(const [g,id] of p.cosmeticos)perfilRevogar(s,g,id)
   p.estado='estornado'
   lojaHistoria(s,{produto:'estorno:'+p.pacote,n:1,q:p.moedas,ref:pedido})

@@ -446,7 +446,7 @@ function storyView(s:any){
   }
 }
 function storyGrant(s:any,premio:any,causa:string){
-  s.boost=Math.min(itemLimit,s.boost+premio.acelerador)
+  premiarAteLimite(s,'speed30',premio.acelerador)
   credit(s,premio.recursos.slice(),causa)
 }
 function storyOrder(s:any,{op,id,ids,n}:any){

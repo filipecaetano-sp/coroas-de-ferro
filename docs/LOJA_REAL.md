@@ -1,5 +1,9 @@
 # Moeda Real, Loja Real e pagamentos (0.71.0)
 
+## Entrega de ensaio com pilha cheia
+
+O excedente fica no correio. O recibo identifica a carta para o estorno. A carteira mantém uma chave para impedir repetição após compactar o histórico. Ver [procedimento](economia/ITENS.md). Vendas reais continuam fechadas.
+
 ## Atualização 0.72.0
 
 A tela monta atalhos com os IDs reais em LOJA_PRODUTOS. O fluxo de compra continua em lojaProduto e lojaComprar. Sem avulso, a interface orienta a consultar as recompensas. A origem fica na pilha até a confirmação. A compra concluída fecha o painel e mantém o cartão da marcha selecionada. O inventário e a loja resolvem o mesmo identificador de arte do item.
