@@ -24,10 +24,10 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 | Última caixa aprovada | A22.01 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base cc4b1e0 · conferir git status -sb na retomada |
-| Último teste e evidência | A22.01 · 124 linhas, 83 ordens públicas, 163 entradas com variantes e 42 gatilhos ou continuações, cinco controles negativos · docs/evidencias/economia/A22.01.md |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 0b3a62d · conferir git status -sb na retomada |
+| Último teste e evidência | A22.01 · Revisão de todas as atribuições em stock. Matriz agora com 126 linhas, 44 gatilhos e sete testes de mutação · docs/evidencias/economia/A22.01.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | Reproduzir contabilidade de lotes, tributos e consumo em relógios fracionados |
+| Próxima ação | Retomar a conciliação das primeiras concessões na A22.02 |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -540,6 +540,11 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 | A00.05 | 2026-12-30T14:33Z | Codex | 61cf4a9 | APROVADO | Protocolo v1 registrado, 30 grupos planejados, 12 mutações e 60 medições inválidas rejeitadas, dois orçamentos verificados | docs/evidencias/economia/A00.05.md | Inventariar comandos e fontes de emissão, consumo, transferência e estorno |
 | A22.01 | 2026-12-30T14:33Z | Codex | cc4b1e0 | EM ANDAMENTO | Exigir cobertura de todos os comandos do motor e entradas online, inclusive fluxos automáticos, colunas completas, teste de omissão e referências a arquivos reais | — | Extrair catálogos de comandos, rotas e gatilhos do servidor e conferir efeitos e identificadores |
 | A22.01 | 2026-12-30T14:39Z | Codex | cc4b1e0 | APROVADO | 124 linhas, 83 ordens públicas, 163 entradas com variantes e 42 gatilhos ou continuações, cinco controles negativos | docs/evidencias/economia/A22.01.md | Reproduzir contabilidade de lotes, tributos e consumo em relógios fracionados |
+| A22.02 | 2026-12-30T14:39Z | Codex | 0b3a62d | EM ANDAMENTO | Exigir zero resíduo em unidades nativas de caixa, lotes, tributos e manutenção. Comparar passo único e partições irregulares, vários lotes, bônus, reserva e restauração | — | Reproduzir diferença com produção inferior ao consumo e confrontar watchFlows, tributos e retirada |
+| A22.02 | 2026-12-30T14:41Z | Codex | 0b3a62d | FALHOU | Diferença no agregado de 219 unidades de 1/3600000 de comida e por lote de -667 e +448 ao comparar um salto com 997 de 17 ms | — | Exigir paridade de estoque e manutenção em passo único e série, conferindo os dois livros antes de alterar o motor |
+| A22.02 | 2026-12-30T14:45Z | Codex | 0b3a62d | FALHOU | O ensaio PostgreSQL encontrou 216000000 frações adicionais no lote de madeira, concessão da primeira obra omitida da matriz | — | Reabrir A22.01 e discriminar madeira e comida das primeiras obras |
+| A22.01 | 2026-12-30T14:45Z | Codex | 0b3a62d | REABERTO | Prova online mostrou duas concessões na conclusão de obra sem linha específica. A22.02 suspensa com diff preservado | docs/evidencias/economia/A22.01.md | Exigir as duas emissões e verificar todas as escritas diretas em stock |
+| A22.01 | 2026-12-30T14:45Z | Codex | 0b3a62d | APROVADO | Revisão de todas as atribuições em stock. Matriz agora com 126 linhas, 44 gatilhos e sete testes de mutação | docs/evidencias/economia/A22.01.md | Retomar a conciliação das primeiras concessões na A22.02 |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist

@@ -24,6 +24,8 @@ Universo na base cc4b1e0. Os nomes da primeira coluna reproduzem o contrato de e
 | boost | bolsa speed30 | redução do prazo | J | I tempo | ordem | C+F | inventory.ts#applyItem |
 | finish | cota gratuita elegível | término de fila | J | tempo | ordem | C+F | domain.ts#act |
 | auto.fila | fila paga | nível, estudo, tropas, armadilhas ou XP | J | T nível XP | vencimento | F+fim | domain.ts#concluir |
+| auto.serraria | sistema | lote inicial da serraria, exceto reconstrução | J | madeira | primeira conclusão do slot 1 | F+estreia | domain.ts#concluir |
+| auto.fazenda | sistema | lote inicial da fazenda pioneira, exceto reconstrução | J | comida | primeira conclusão do slot 5 | F+estreia | domain.ts#concluir |
 | promote specialize | caixa | tier ou ramo | J | R nível | ordem | C+classe | domain.ts#act |
 | repair | caixa | reparo do muro | J | R | ordem | C | war.ts#regionOrder |
 | legado | caixa | projeto do reino | J | R nível | ordem | C+projeto | legado.ts#legadoInveste |

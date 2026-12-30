@@ -25,7 +25,7 @@ const entradas=[...permitidos,'admin','centralIA'].flatMap(id=>{
   assert.ok(variantes[id].length,id)
   return [...new Set(variantes[id])].map(x=>id+'.'+x)
 }).sort()
-const automaticas='agenda fila producao sustento tributo caravana jazida reserva coleta disputa cidade campo sitio desafio retorno vigor cobranca cacada chefe expiracao reuniao parceiro capital coroa forja vip correio pacote estorno atividade conquista concessao divida baixas honra nova ingresso saida rival migracao reparo descarte'.split(' ').map(x=>'auto.'+x).sort()
+const automaticas='agenda fila serraria fazenda producao sustento tributo caravana jazida reserva coleta disputa cidade campo sitio desafio retorno vigor cobranca cacada chefe expiracao reuniao parceiro capital coroa forja vip correio pacote estorno atividade conquista concessao divida baixas honra nova ingresso saida rival migracao reparo descarte'.split(' ').map(x=>'auto.'+x).sort()
 function conferir(md){
   const linhas=md.split('\n').filter(s=>s.startsWith('| ')&&!s.startsWith('| Entrada '))
   const chaves=[]
@@ -43,4 +43,4 @@ function conferir(md){
   return [linhas.length,chaves.length-entradas.length]
 }
 console.log('Matriz · linhas e automáticas',conferir(tabela),'ordens',permitidos.length,'entradas com variantes',entradas.length)
-for(const mutacao of [tabela.replace('auto.retorno','auto.outro'),tabela.replace('build tech','tech'),tabela.replace(' | R | ',' | | '),tabela.replace('domain.ts#act','domain.ts#inexistente'),tabela.replace('post.ler ','post.ler post.ler ')])assert.throws(()=>conferir(mutacao))
+for(const mutacao of [tabela.replace('auto.serraria','auto.outra'),tabela.replace('auto.fazenda','auto.outra'),tabela.replace('auto.retorno','auto.outro'),tabela.replace('build tech','tech'),tabela.replace(' | R | ',' | | '),tabela.replace('domain.ts#act','domain.ts#inexistente'),tabela.replace('post.ler ','post.ler post.ler ')])assert.throws(()=>conferir(mutacao))
