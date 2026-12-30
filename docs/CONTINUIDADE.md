@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## Auditoria econômica em andamento · etapa A
+
+Na branch de trabalho `trabalho/economia-etapa-a`, siga o [quadro de retomada e o diário](PROMPT_MESTRE_ECONOMIA.md) e confirme a primeira caixa em aberto. A base de comparação é `633e6ca`. Para reproduzir a retomada local, recompile o motor e execute `cat core.js retomada-safra-test.js | node` e `cat core.js time-test.js | node` separadamente. Não concorra com o Chromium durante medições de tempo. Veja [A00.04](evidencias/economia/A00.04.md).
+
 ## 0.83.0 · Safra do reino · Android 92
 
 Base `953c1ab`. Ler [economia](0.83.0/ECONOMIA.md), [medições](0.83.0/RESULTADOS.md) e [testes](TESTES_0.83.0.md). Configuração em RULES.safra, revisão 3. O motor atende WebView, navegador, simulador e servidor. Não recalcular filas pagas. A aba administrativa Safra projeta variações sem gravá-las.

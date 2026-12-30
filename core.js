@@ -13348,12 +13348,13 @@ function botMarchArmy(b, fraction) {
 const WORLD = {
     regenMs: RULES.mundo.regeneracaoMs
 };
-const nodeCapacity = (p)=>{
-    const t = tile(p);
-    return RULES.mundo.estoque[t.k]?.[t.l - 1] || 0;
-};
+const capacidadeTerreno = ({ k, l })=>RULES.mundo.estoque[k]?.[l - 1] || 0;
+const nodeCapacity = (p)=>capacidadeTerreno(tile(p));
 function nodeStock(w, p, t) {
-    const cap = nodeCapacity(p), n = w.veins?.[String(p)];
+    return estoqueJazida(w, String(p), t, nodeCapacity(p));
+}
+function estoqueJazida(w, chave, t, cap) {
+    const n = w.veins?.[chave];
     return n ? Math.min(cap, n.left + Math.floor(cap * Math.max(0, t - n.t) / WORLD.regenMs)) : cap;
 }
 function drawNode(w, p, amount, t) {
@@ -21978,6 +21979,25 @@ function newWorld(t) {
     retratoReino(s);
     return s;
 }
+function vizinhancaRival(x, y) {
+    return pontosEntre(x - 7, y - 7, x + 7, y + 7).sort((a, b)=>a.p[0] - b.p[0] || a.p[1] - b.p[1]).map((q)=>({
+            ...q,
+            chave: String(q.p),
+            dist: Math.hypot(q.p[0] - x, q.p[1] - y)
+        }));
+}
+const terrenosRivais = new WeakMap();
+function pontosRival(b) {
+    const [x, y] = b.base, anterior = terrenosRivais.get(b);
+    if (anterior && anterior.x === x && anterior.y === y) return anterior.pontos;
+    const pontos = vizinhancaRival(x, y);
+    terrenosRivais.set(b, {
+        x,
+        y,
+        pontos
+    });
+    return pontos;
+}
 function turnBot(s, b, i, ativo = true) {
     const role = papelDe(b, i);
     let send = (type, data = {})=>{
@@ -22203,30 +22223,25 @@ function turnBot(s, b, i, ativo = true) {
     }
     if (!sum(b.army) && !b.jobs.some((j)=>j.p)) send('aid');
     if (b.jobs.some((j)=>j.p) || botCup(s, b, i) || botWar(s, b, i) || botPonto(s, b, i) || botChefe(s, b, i) || botCaca(s, b, i)) return;
-    let [x, y] = b.base, opts = [];
-    for(let dx = -7; dx <= 7; dx++)for(let dy = -7; dy <= 7; dy++){
-        let p = [
-            x + dx,
-            y + dy
-        ], { k, l } = tile(p);
-        if (k === 5 && role === 2 && b.estates.lands.length < territoryLimit(b) && b.army[0] >= l * 23 && b.levels[3] && !protectedFort(s, b, p) && !(s.used[String(p)] > s.t) && pveWorth(s, b, p, 5)) {
-            opts.push({
-                p,
-                k,
-                score: Math.hypot(dx, dy) - 10
-            });
-            continue;
+    let pick;
+    for (const q of pontosRival(b)){
+        const { p, k, l, chave, dist } = q;
+        if (s.used[chave] > s.t) continue;
+        let score;
+        if (k === 5) {
+            if (role !== 2 || b.estates.lands.length >= territoryLimit(b) || b.army[0] < l * 23 || !b.levels[3] || protectedFort(s, b, p) || !pveWorth(s, b, p, 5)) continue;
+            score = dist - 10;
+        } else {
+            if (same(p, first) || k < 4 && estoqueJazida(s, chave, s.t, capacidadeTerreno(q)) < 100) continue;
+            if (k === 4 && (role === 0 || role === 1 || l * 17 > b.army[0] || !b.levels[3] || !pveWorth(s, b, p, 4))) continue;
+            score = dist + (k === 4 ? -6 : (b.r[k] + Math.floor(b.stock[k] / 3600000)) / cap(b) * 12 - (reserveCost[k] > b.r[k] ? 12 : 0)) + hash(p[0], p[1], Math.floor(s.t / 900000)) % 5;
         }
-        if (k < 0 || k > 4 || same(p, first) || s.used[String(p)] > s.t || k < 4 && nodeStock(s, p, s.t) < 100) continue;
-        if (k === 4 && (role === 0 || role === 1 || l * 17 > b.army[0] || !b.levels[3] || !pveWorth(s, b, p, 4))) continue;
-        let score = Math.hypot(dx, dy) + (k === 4 ? -6 : (b.r[k] + Math.floor(b.stock[k] / 3600000)) / cap(b) * 12 - (reserveCost[k] > b.r[k] ? 12 : 0)) + hash(x + dx, y + dy, Math.floor(s.t / 900000)) % 5;
-        opts.push({
+        if (!pick || score < pick.score) pick = {
             score,
             p,
             k
-        });
+        };
     }
-    let pick = opts.sort((a, b)=>a.score - b.score)[0];
     if (pick) send('march', {
         a: b.levels[0] >= 5 ? botMarchArmy(b, .85) : [
             Math.min(b.army[0], 40 * b.levels[0]),
@@ -22235,7 +22250,7 @@ function turnBot(s, b, i, ativo = true) {
             0
         ],
         formation: b.levels[0] >= 5 ? activeFormation(botMarchArmy(b, .85), 1) : 0,
-        p: pick.p,
+        p: pick.p.slice(),
         action: pick.k >= 4 ? 'attack' : 'gather'
     });
 }

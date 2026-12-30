@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## Auditoria econômica · etapa A
+
+[Inventário das 29 frentes](evidencias/economia/A00.02.md), [regressão inicial](evidencias/economia/A00.03.md) e [ensaios locais de produção, chat e retomada](evidencias/economia/A00.04.md). A busca dos rivais passou a consultar o índice do mapa e a conservar a ordem anterior em empates. Os 24 estados de referência permaneceram idênticos.
+
 ## 0.83.0 · Safra do reino · Android 92
 
 [Safra](0.83.0/ECONOMIA.md) ajustou produção, custo produtivo, duração de obras, consumo, recuperação, coleta e VIP. [Resultados e tabelas](0.83.0/RESULTADOS.md) incluem as campanhas e testes de perdas.

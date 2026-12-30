@@ -100,9 +100,13 @@ function botMarchArmy(b,fraction){
 // ---------- Mapa vivo: pontos de coleta com estoque finito (regra Coroas, estimada) ----------
 // Um ponto comporta várias viagens e se recupera por completo em duas horas.
 const WORLD={regenMs:RULES.mundo.regeneracaoMs}
-const nodeCapacity=p=>{const t=tile(p);return RULES.mundo.estoque[t.k]?.[t.l-1]||0}
+const capacidadeTerreno=({k,l})=>RULES.mundo.estoque[k]?.[l-1]||0
+const nodeCapacity=p=>capacidadeTerreno(tile(p))
 function nodeStock(w,p,t){
-  const cap=nodeCapacity(p),n=w.veins?.[String(p)]
+  return estoqueJazida(w,String(p),t,nodeCapacity(p))
+}
+function estoqueJazida(w,chave,t,cap){
+  const n=w.veins?.[chave]
   return n?Math.min(cap,n.left+Math.floor(cap*Math.max(0,t-n.t)/WORLD.regenMs)):cap
 }
 // Quantidade positiva retira do ponto; negativa devolve o que a marcha não chegou a coletar.

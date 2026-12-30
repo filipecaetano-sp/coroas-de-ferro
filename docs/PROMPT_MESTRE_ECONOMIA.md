@@ -20,14 +20,14 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 |---|---|
 | Situação | EM ANDAMENTO |
 | Etapa e frente | A00 · Preparação do trabalho |
-| Primeira caixa aberta | A00.04 |
-| Última caixa aprovada | A00.03 |
+| Primeira caixa aberta | A00.05 |
+| Última caixa aprovada | A00.04 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 4b11c28 · conferir git status -sb na retomada |
-| Último teste e evidência | A00.03 · 127 casos após três repetições, 43 saves e cinco integrações locais · docs/evidencias/economia/A00.03.md |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 08805aa · conferir git status -sb na retomada |
+| Último teste e evidência | A00.04 · Retomada otimizada, 24 estados idênticos, duas séries abaixo de 4 s, 15 testes e 43 saves, 9 regressões e chat remontado a 53 FPS · docs/evidencias/economia/A00.04.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | Isolar cenários de chat, produção e retomada |
+| Próxima ação | Fixar protocolo de aceitação por perfil e segurança antes da calibração |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -123,7 +123,7 @@ Os números são sugestões de planejamento. Confirme o versionamento vigente an
 - [x] **A00.01** · Conferir branch, revisão local, main remota, alterações em andamento, instruções e última evidência. Salvar o ponto de partida sem perder trabalho de outro agente.
 - [x] **A00.02** · Inventariar fontes e versões do motor, servidor, cliente, simulador, persistência e catálogos. Mapear cada uma das 29 frentes aos arquivos e testes atuais.
 - [x] **A00.03** · Preparar ambiente isolado. Executar a regressão de referência e registrar falhas anteriores. Resolver qualquer falha que impeça confiar no diagnóstico.
-- [ ] **A00.04** · Reproduzir a queda de desempenho do chat, a produção e a retomada em cenários de referência disponíveis. Registrar o que é observação histórica, problema reproduzido ou hipótese. A prova em aparelho real pertence à frente I29.
+- [x] **A00.04** · Reproduzir a queda de desempenho do chat, a produção e a retomada em cenários de referência disponíveis. Registrar o que é observação histórica, problema reproduzido ou hipótese. A prova em aparelho real pertence à frente I29.
 - [ ] **A00.05** · Fixar o protocolo de avaliação, os critérios mensuráveis por perfil, as métricas de segurança e os limites de aceitação. Versionar o protocolo antes de ajustar coeficientes.
 
 #### A22 · Contabilidade completa e inflação
@@ -531,6 +531,9 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 | A00.03 | 2026-12-30T14:13Z | Codex | 4b11c28 | EM ANDAMENTO | Critério prévio de motor, saves, preparação e ensaio online locais sem falha de diagnóstico | — | Executar o motor e os saves antes das provas online |
 | A00.03 | 2026-12-30T14:15Z | Codex | 4b11c28 | EM ANDAMENTO | Falha anterior no HUD, rotina do Conselho ausente no ensaio. Cenário atualizado passou isoladamente | — | Concluir motor, saves e integração. Repetir cada falha e conferir os arquivos gerados |
 | A00.03 | 2026-12-30T14:20Z | Codex | 4b11c28 | APROVADO | 127 casos após três repetições, 43 saves e cinco integrações locais | docs/evidencias/economia/A00.03.md | Isolar cenários de chat, produção e retomada |
+| A00.04 | 2026-12-30T14:20Z | Codex | 08805aa | EM ANDAMENTO | Exigir sequência moldura e chat com teste, 12 h por lote, reconexão e relógio repartido. Distinguir hipótese de observação | — | Executar chat-desempenho.py e confirmar o cenário reproduzido |
+| A00.04 | 2026-12-30T14:23Z | Codex | 08805aa | FALHOU | Dois saltos de dez anos excederam 4 s, inclusive 4.190 ms isolado. Chat, produção e sete retomadas passaram | docs/evidencias/economia/A00.04.md | Perfilar simulate e reproduzir o estado com relógio fixo antes de otimizar |
+| A00.04 | 2026-12-30T14:29Z | Codex | 08805aa | APROVADO | Retomada otimizada, 24 estados idênticos, duas séries abaixo de 4 s, 15 testes e 43 saves, 9 regressões e chat remontado a 53 FPS | docs/evidencias/economia/A00.04.md | Fixar protocolo de aceitação por perfil e segurança antes da calibração |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist
@@ -568,6 +571,9 @@ diario = trecho("\n|---|---|---|---|---|---|---|---|\n", "| A00.01 | 2026-12-30T
 | A00.03 | 2026-12-30T14:13Z | Codex | 4b11c28 | EM ANDAMENTO | Critério prévio de motor, saves, preparação e ensaio online locais sem falha de diagnóstico | — | Executar o motor e os saves antes das provas online |
 | A00.03 | 2026-12-30T14:15Z | Codex | 4b11c28 | EM ANDAMENTO | Falha anterior no HUD, rotina do Conselho ausente no ensaio. Cenário atualizado passou isoladamente | — | Concluir motor, saves e integração. Repetir cada falha e conferir os arquivos gerados |
 | A00.03 | 2026-12-30T14:20Z | Codex | 4b11c28 | APROVADO | 127 casos após três repetições, 43 saves e cinco integrações locais | docs/evidencias/economia/A00.03.md | Isolar cenários de chat, produção e retomada |
+| A00.04 | 2026-12-30T14:20Z | Codex | 08805aa | EM ANDAMENTO | Exigir sequência moldura e chat com teste, 12 h por lote, reconexão e relógio repartido. Distinguir hipótese de observação | — | Executar chat-desempenho.py e confirmar o cenário reproduzido |
+| A00.04 | 2026-12-30T14:23Z | Codex | 08805aa | FALHOU | Dois saltos de dez anos excederam 4 s, inclusive 4.190 ms isolado. Chat, produção e sete retomadas passaram | docs/evidencias/economia/A00.04.md | Perfilar simulate e reproduzir o estado com relógio fixo antes de otimizar |
+| A00.04 | 2026-12-30T14:29Z | Codex | 08805aa | APROVADO | Retomada otimizada, 24 estados idênticos, duas séries abaixo de 4 s, 15 testes e 43 saves, 9 regressões e chat remontado a 53 FPS | docs/evidencias/economia/A00.04.md | Fixar protocolo de aceitação por perfil e segurança antes da calibração |
 <!-- FIM DO DIÁRIO -->")
 ultimo = {}
 for linha in diario.strip().splitlines():

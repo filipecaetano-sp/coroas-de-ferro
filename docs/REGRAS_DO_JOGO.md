@@ -1,5 +1,9 @@
 # Regras do jogo (0.83.0, regras 2027-01-07.1)
 
+## Retomada da campanha local
+
+A decisão dos rivais continua considerando terreno, ocupação e saldo regenerado no instante da decisão. No empate de pontuação de coleta ou ataque próximo, prevalece a menor coordenada x e depois a menor y. A otimização em [A00.04](evidencias/economia/A00.04.md) preserva esses critérios e o relógio.
+
 ## 0.83.0 · Safra do reino · Android 92
 
 [Regras econômicas e tabelas](0.83.0/ECONOMIA.md). Os lotes guardam 12 horas básicas de produção. As tropas em serviço custam mais comida conforme o degrau. A manutenção preserva até duas horas de consumo dentro da proteção do armazém. A cura tem teto temporal relativo ao treino. VIP 1 oferece 120 segundos de conclusão gratuita e VIP 2 oferece 150 segundos. As seções de versões anteriores descrevem o histórico.
