@@ -1,5 +1,9 @@
 # Regras do jogo (0.83.0, regras 2027-01-07.1)
 
+## Consumo e retirada
+
+A manutenção usa produção corrente, saldo de fazendas em ordem de lote e caixa acima do piso protegido. O restante fracionário acompanha o próximo débito. A primeira serraria recebe 60 madeiras e a primeira fazenda pioneira, 350 comidas. Reconstruir não repete a entrega. O estudo de tributos vale a partir da conclusão. Ver [regras de conciliação](economia/LOTES.md).
+
 ## Retomada da campanha local
 
 A decisão dos rivais continua considerando terreno, ocupação e saldo regenerado no instante da decisão. No empate de pontuação de coleta ou ataque próximo, prevalece a menor coordenada x e depois a menor y. A otimização em [A00.04](evidencias/economia/A00.04.md) preserva esses critérios e o relógio.

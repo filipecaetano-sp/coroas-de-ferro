@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## Livro de estoques
+
+Ver [conciliação dos lotes](economia/LOTES.md) e reproduzir os testes de A22.02 ao mudar produção, tributação ou manutenção. Preservar a separação de escalas na central e a gravação das observações junto do mundo.
+
 ## Auditoria econômica em andamento · etapa A
 
 Na branch de trabalho `trabalho/economia-etapa-a`, siga o [quadro de retomada e o diário](PROMPT_MESTRE_ECONOMIA.md) e confirme a primeira caixa em aberto. A base de comparação é `633e6ca`. Para reproduzir a retomada local, recompile o motor e execute `cat core.js retomada-safra-test.js | node` e `cat core.js time-test.js | node` separadamente. Não concorra com o Chromium durante medições de tempo. Veja [A00.04](evidencias/economia/A00.04.md).

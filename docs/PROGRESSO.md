@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## Contabilidade da etapa A
+
+A [matriz](economia/MATRIZ.md) distingue concessão de estreia de produção. O [livro de estoques](economia/LOTES.md) registra as duas, separa consumo e retirada e mantém a unidade do caixa.
+
 ## Auditoria econômica · etapa A
 
 [Inventário das 29 frentes](evidencias/economia/A00.02.md), [regressão inicial](evidencias/economia/A00.03.md) e [ensaios locais de produção, chat e retomada](evidencias/economia/A00.04.md). A busca dos rivais passou a consultar o índice do mapa e a conservar a ordem anterior em empates. Os 24 estados de referência permaneceram idênticos.

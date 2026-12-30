@@ -1,5 +1,9 @@
 # Servidor do reino online
 
+## Contabilidade dos lotes
+
+O endpoint administrativo mantém em séries distintas o caixa e os estoques. Antes de ler jogo.fluxos ou reverter versão, consulte [unidades, causas e procedimento de reversão](economia/LOTES.md).
+
 ## 0.83.0 · Safra do reino · Android 92
 
 A leitura administrativa `/admin/central/economia` usa o mundo atual e jogo.fluxos. Retorna agregados por recurso e castelo, potencial por hora e lançamentos dos últimos sete dias. Não recebe saldos ou taxas do cliente. Sem alteração no banco. Antes de publicar, revisar [compatibilidade, backup e reversão](0.83.0/ECONOMIA.md).

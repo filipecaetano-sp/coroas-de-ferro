@@ -1,5 +1,9 @@
 # Problemas conhecidos e pendências (0.83.0)
 
+## Leitura dos dados econômicos
+
+Separar os registros com prefixo `@estoque/` em qualquer exportação ou reversão. Os dados anteriores à mudança contêm somente caixa. O diário em [PROMPT_MESTRE_ECONOMIA.md](PROMPT_MESTRE_ECONOMIA.md) registra o primeiro item sem aprovação.
+
 ## Auditoria econômica
 
 O [checklist central](PROMPT_MESTRE_ECONOMIA.md) define a ordem. Em I29, repetir em WebView físico a sequência moldura imperial, chat com histórico, teclado e digitação de “teste”. O ensaio Chromium de A00.04 não reproduziu os 1–3 FPS do relato. A prova local de chegada ao teto de produção também não avalia o retorno econômico da melhoria.

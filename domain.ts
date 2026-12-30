@@ -114,15 +114,29 @@ function accrueStock(s,end) {
   let corte=fimBonus>s.t?fimBonus:Infinity
   if(fimVip>s.t&&fimVip<corte)corte=fimVip
   if(corte<end){accrueStock(s,corte);return accrueStock(s,end)}
+  // Uma conta antiga pode ter mais soldados que o limite atual. Manter
+  // consumo × milissegundos exato, mesmo numa ausência de anos. Os cortes
+  // numéricos não são viradas extras de atividade nem revisões da cidade.
+  if(end-s.t>day){
+    const janela=Math.max(1,Math.floor(Number.MAX_SAFE_INTEGER/2/Math.max(1000000,upkeepPerHour(s))))
+    while(end-s.t>janela)acumularLotes(s,s.t+janela)
+  }
+  acumularLotes(s,end)
+  syncActivity(s)
+  syncStrategy(s)
+}
+function acumularLotes(s,end){
   const elapsed=Math.max(0,end-s.t),inicio=s.start||0
   balanceHeld(s)
   // O bônus geral de produção é o mesmo para todos os lotes: calculado uma vez por passo. Cada recurso soma o próprio estudo.
   const geral=1+modifierSum(s,'producao'),horas=hoursStored(s)
   const rates=RATE_SCRATCH
-  let consumiu=false
+  // Só o hospedeiro que pediu conciliação paga pelas cópias de telemetria.
+  const anterior=stockWatcher&&elapsed?s.stock.slice():null
+  let sustento=0
   for(let k=0;k<4;k++){
     const units=PRODUCER_SLOTS[k],e=ESTUDO_RECURSO[k],bonus=geral+(s.tech[e.i]||0)*e.v
-    s.stockCarry[k]=0
+    // Frações legadas em décimos de unidade interna permanecem no save.
     // Só a comida precisa do total de todos os lotes para repartir o consumo.
     let fator=1
     if(k===1){
@@ -132,14 +146,29 @@ function accrueStock(s,end) {
         rates[n]=v;gross+=v
       }
       const consumo=upkeepPerHour(s),net=gross-10*consumo
+      // Consumo integral enquanto há produção suficiente, inclusive com o lote cheio.
+      sustento=consumo*elapsed
       if(net<0){
-        // Consumo das tropas: sai primeiro do que falta recolher, depois da reserva. Ninguém morre.
-        const need=Math.floor(elapsed*-net/10),taken=Math.min(s.stock[k],need),rest=need-taken+(s.foodCarry||0)
+        // Subtrair dois acumulados da produção também no déficit. Arredondar o
+        // intervalo isolado perdoava uma fração a cada sincronização.
+        const ritmo=gross/10,inteiro=Math.floor(ritmo),fracao=ritmo-inteiro
+        const produzido=inteiro*elapsed+(Math.floor(fracao*(end-inicio))-Math.floor(fracao*(s.t-inicio)))
+        const need=sustento-produzido,taken=Math.min(s.stock[k],need)
+        const rest=need-taken+(s.foodCarry||0)
         s.foodCarry=rest%HOURU
-        // A manutenção não toca na reserva para o primeiro lote de recuperação.
         const piso=Math.min(reserve(s),SAFRA.reservaHoras*consumo,s.r[1])
-        s.r[1]=Math.max(piso,s.r[1]-Math.floor(rest/HOURU))
-        s.stock[k]-=taken;consumiu=true
+        const debito=Math.min(s.r[1]-piso,Math.floor(rest/HOURU))
+        s.r[1]-=debito
+        if(debito&&flowWatcher)flowWatcher([0,-debito,0,0],'Manutenção militar',end)
+        // Ordem estável de lote. Redistribuir proporcionalmente o saldo a cada
+        // passo mudava as frações de cada fazenda conforme o número de acessos.
+        let falta=taken
+        for(let n=0;n<units.length&&falta>0;n++){
+          const i=units[n],v=Math.min(s.held[i],falta)
+          s.held[i]-=v;falta-=v
+        }
+        s.stock[k]-=taken
+        sustento=produzido+taken
         continue
       }
       if(!(net>0))continue
@@ -157,11 +186,17 @@ function accrueStock(s,end) {
       s.stock[k]+=next-have
     }
   }
-  // Só o consumo mexe no total sem mexer nas partes; a produção já soma igual nos dois lados.
-  if(consumiu)balanceHeld(s,1,2)
+  if(anterior){
+    const emitido=s.stock.map((v,k)=>v-anterior[k])
+    emitido[1]+=sustento
+    if(emitido.some(Boolean))stockWatcher(s,'producao',emitido,end)
+    if(sustento)stockWatcher(s,'sustento',[0,-sustento,0,0],end)
+    if(s.estates.lands.length){
+      const de=taxes(s,s.t),tributo=taxes(s,end).map((v,k)=>v-de[k])
+      if(tributo.some(Boolean))stockWatcher(s,'tributo',tributo,end)
+    }
+  }
   s.t=end
-  syncActivity(s)
-  syncStrategy(s)
 }
 function lordXPFor(level){let n=Math.max(0,Math.min(LORD_MAX,level)-1);return 50*n*n+60*n}
 function lordLevel(s){
@@ -402,11 +437,16 @@ function check(ok, code = 'INVALID') {
 }
 // Telemetria local: quem hospeda o motor pode observar o fluxo de recursos; o motor não depende disso.
 let flowWatcher = null
-function watchFlows(f) { flowWatcher = f }
+let stockWatcher = null
+// O segundo observador recebe as contas fora do caixa em unidades de 1/HOURU.
+function watchFlows(f,estoques=null) { flowWatcher = f; stockWatcher = estoques }
+function retiradaEstoque(s,origem,d){
+  if(stockWatcher)stockWatcher(s,origem,d.map(v=>-v*HOURU),s.t)
+}
 function book(s, d, cause) {
   s.r = s.r.map((v, i) => v + d[i])
   s.ledger.push({ t: s.t, d, cause })
-  if (flowWatcher) flowWatcher(d, cause)
+  if (flowWatcher) flowWatcher(d, cause, s.t)
 }
 function credit(s, d, cause) {
   let a = d.map((v, i) => Math.min(v, cap(s) - s.r[i]))
@@ -459,13 +499,22 @@ function concluir(s, j, w) {
   }
   if (kind === 'build') {
     const rebuilt=(s.demolitionPeaks?.[i]||0)>=s.levels[i]+1
-    if (!rebuilt && i === 1 && !s.levels[1]) s.stock[0] += 60 * 3600000
-    if (!rebuilt && s.pioneer && !s.levels[i] && i===5) s.stock[1] += RULES.historia.comidaPrimeiraFazenda * 3600000
+    if(!rebuilt&&!s.levels[i]&&(i===1||i===5&&s.pioneer)){
+      const k=PRODUCES[i],v=(i===1?60:RULES.historia.comidaPrimeiraFazenda)*HOURU
+      s.stock[k]+=v
+      if(stockWatcher){
+        const entrada=zero()
+        entrada[k]=v
+        stockWatcher(s,'estreia',entrada,s.t)
+      }
+    }
     s.levels[i]++
     if(!rebuilt){addLordXP(s,buildXP(i,s.levels[i]));recordActivity(s,1,1);bump(s,'obras',1);if(!i)conselhoMarco(s,'castelo',0)}
     if(!i&&regiaoDoNivel(s.levels[0]))abreRegioes(s)
   }
-  if (kind === 'tech') {s.tech[i]++;addLordXP(s,researchXP(s.tech[i]));recordActivity(s,3,1);bump(s,'pesquisa',1);conselhoMarco(s,'estudo',i)}
+  if (kind === 'tech') {
+    if(i===ESTUDO_UNICO.tributos.i&&s.estates.lands.length)accrue(s,s.t)
+    s.tech[i]++;addLordXP(s,researchXP(s.tech[i]));recordActivity(s,3,1);bump(s,'pesquisa',1);conselhoMarco(s,'estudo',i)}
   if (kind === 'trap') s.traps += j.n
   if (kind === 'forge') { finishForge(s, j); return }
   if (kind === 'train' || kind === 'heal') {
@@ -774,6 +823,7 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
       const k=PRODUCES[typeOf(i)],v=collectableUnit(s,i)
       check(v>0,'EMPTY')
       const gain=zero();gain[k]=v
+      retiradaEstoque(s,'retirada',gain)
       book(s,gain,'Coleta')
       recordActivity(s,0,v)
       if(k===0)s.taken=true
@@ -785,6 +835,7 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
       check(i===undefined || (Number.isInteger(i)&&i>=0&&i<4))
       let d=s.stock.map((v,k)=>i===undefined||i===k?collectable(s,k):0)
       check(sum(d), 'EMPTY')
+      retiradaEstoque(s,'retirada',d)
       book(s, d, 'Coleta')
       recordActivity(s,0,sum(d))
       if (d[0]) s.taken = true

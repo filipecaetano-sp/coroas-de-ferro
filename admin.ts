@@ -96,6 +96,7 @@ function adminOrder(w,payload) {
       b.region.xp[i]+=n;detail=officers[i]+' XP '+(n>0?'+':'')+n;break
     case 'research':
       check(index(i,research.length)&&integer(n,0,researchLimit(b,i))&&!b.jobs.some(j=>j.kind==='tech'&&j.i===i),'REQUIREMENT')
+      if(i===ESTUDO_UNICO.tributos.i&&n!==b.tech[i]&&b.estates.lands.length)accrue(b,b.t)
       b.tech[i]=n;detail=research[i]+' → '+n;break
     // Moeda de teste: a carteira vira 'ensaio' e nunca mais serve para produção. Em produção o motor recusa.
     case 'vigor':

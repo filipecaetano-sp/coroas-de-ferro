@@ -85,6 +85,7 @@ function frontierOrder(w, b, type, i, p, n) {
       let due = e.tributes.map((v) => Math.floor(v / 3600000))
       check(sum(due) > 0, 'EMPTY')
       due.forEach((v, i) => (e.tributes[i] -= v * 3600000))
+      retiradaEstoque(b,'arrecadacao',due)
       credit(b, due, 'Renda dos territórios')
       break
     }

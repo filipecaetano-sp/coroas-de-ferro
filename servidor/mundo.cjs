@@ -25,7 +25,27 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
   const corpos = new Map(), donos = new Map(), fila = [], recibos = new Map(), cidades = new Map()
   const medidas = { intervalos: 0, privadas: 0, mundos: 0, repeticoes: 0, lotes: 0, comandos: 0, recusas: 0, defeitos: 0, reenvios: 0, maiorLote: 0, esperaBancoMs: 0, calculoMs: 0 }
   let fluxo = []
-  watchFlows((d, causa) => fluxo.push([String(causa).replace(/ (por|de|para) .*/, '').slice(0, 80), d]))
+  // Caixa em unidades inteiras. O prefixo reservado identifica as frações de lote
+  // e tributo. O dia é o da liquidação no motor, mesmo numa recuperação de vários dias.
+  watchFlows(
+    (d, causa, t) => fluxo.push([String(causa).replace(/ (por|de|para) .*/, '').slice(0, 80), d, Math.floor(t / 86400000)]),
+    (b, causa, d, t) => { if (!b.fora) fluxo.push(['@estoque/' + causa, d, Math.floor(t / 86400000)]) }
+  )
+  function consolidar() {
+    const grupos = new Map()
+    for (const [causa, d, dia] of fluxo) {
+      const chave = dia + '/' + causa
+      let linha = grupos.get(chave)
+      if (!linha) grupos.set(chave, linha = [causa, [0n, 0n, 0n, 0n], dia])
+      for (let k = 0; k < 4; k++) linha[1][k] += BigInt(d[k])
+    }
+    return [...grupos.values()]
+  }
+  // O relógio pode andar sem mudar a versão de cidade. Manter apenas os
+  // acumulados até a próxima gravação das entidades, inclusive após uma recusa.
+  function compactarFluxo() {
+    if (fluxo.length > 512) fluxo = consolidar()
+  }
 
   const guardaRecibo = (vaga, comando, r) => {
     const m = recibos.get(vaga) || recibos.set(vaga, new Map()).get(vaga)
@@ -82,9 +102,9 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
       if (entidades.length) carga.entidades = entidades
       if (removidas.length) carga.removidas = removidas
       if (lista.length) carga.cidades = lista
-      const soma = new Map()
-      for (const [causa, d] of fluxo) { const v = soma.get(causa) || [0, 0, 0, 0]; d.forEach((n, i) => (v[i] += n)); soma.set(causa, v) }
-      if (soma.size) carga.fluxos = [...soma].map(([causa, v]) => ({ dia: Math.floor(candidato.t / 86400000), causa, m: Math.round(v[0]), c: Math.round(v[1]), p: Math.round(v[2]), f: Math.round(v[3]) }))
+      if (fluxo.length) carga.fluxos = consolidar().map(([causa, v, dia]) => ({
+        dia, causa, m: String(v[0]), c: String(v[1]), p: String(v[2]), f: String(v[3]),
+      }))
       return { carga, mudadas: entidades, aplicar() {
         for (const [id, corpo, dono] of confirma) { corpos.set(id, corpo); donos.set(id, dono) }
         for (const id of removidas) { corpos.delete(id); donos.delete(id) }
@@ -157,6 +177,7 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
     const eventos = medidas.mundos
     simulate(novo, t)
     const respostas = ops.map((op) => {
+      const marca = fluxo.length
       try {
         if (op.tipo === 'comando') { const x = comando(novo, op, ctx); novo = x.w; return { valor: { r: x.r, chave: x.chave } } }
         if (op.tipo === 'mundo') {
@@ -172,7 +193,7 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
         }
         if (op.tipo === 'auditoria') { ctx.auditoria.push(op.linha); return { valor: true } }
         throw Error('INVALID')
-      } catch (erro) { return { erro } }
+      } catch (erro) { fluxo.length = marca; return { erro } }
     })
     for (const b of governors(novo)) compactHistory(b)
     const versoes = governors(antes), tudo = regravar || governors(novo).some((b, i) => b.v !== versoes[i]?.v)
@@ -187,10 +208,15 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
     let d
     try { d = decidir(ops) } catch (e) { fluxo.length = marca; throw e }
     medidas.calculoMs += performance.now() - t0
-    if (!d.grava) { w = d.novo; return d.respostas }
-    const { carga, aplicar, mudadas } = montarCarga(d.novo, d.extra, d.tudo)
-    if (!d.tudo) carga.rev = rev
-    try { await gravar(carga) } catch (e) { fluxo.length = marca; throw e }
+    if (!d.grava) { compactarFluxo(); w = d.novo; return d.respostas }
+    let lote
+    try {
+      lote = montarCarga(d.novo, d.extra, d.tudo)
+      if (!d.tudo) lote.carga.rev = rev
+      await gravar(lote.carga)
+    } catch (e) { fluxo.length = marca; throw e }
+    const { carga, aplicar, mudadas } = lote
+    if (!d.tudo) compactarFluxo()
     // Daqui em diante está gravado: a memória só acompanha.
     aplicar(); if (d.tudo) regravar = false
     rev = carga.rev; w = d.novo; medidas.lotes++; medidas.maiorLote = Math.max(medidas.maiorLote, ops.length)
