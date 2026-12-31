@@ -144,7 +144,7 @@ function perfilPainel(tela){
     h+='<div class="visual-menu-grid pf-atalhos">'+(s.perfil?listAction('hero_governor','Nome, rosto e reino','Trocar quando quiser','identidadeUI()')+
       listAction('estandarte_cauda_aro','Brasão e estandarte',perfilItem('simbolos',p.brasao.simbolo).nome+', '+perfilItem('cores',p.brasao.cor1).nome.toLowerCase()+' e '+perfilItem('cores',p.brasao.cor2).nome.toLowerCase(),'brasaoUI()')+
       listAction('moldura_ouro','Moldura, título e vitrine','Aparência do perfil','aparenciaUI()'):'')+
-      (s.carteira?listAction('moeda_real','Guarda-roupa','Molduras, títulos, marchas e aparências da cidade','guardaRoupaUI()'):'')+
+      (s.carteira?cofreFaixa()+listAction('moeda_real','Guarda-roupa','Molduras, títulos, marchas e aparências da cidade','guardaRoupaUI()'):'')+
       listAction('medal_crown','Evolução do governante','Nível, experiência e prêmios','progressionUI()')+
       (s.story?listAction('medal_book','Livro do reinado','Capítulos e história','livroUI()'):'')+
       listAction('medal_search','Central de ajuda','Consulte quando precisar','ajudaUI()')+'</div>'

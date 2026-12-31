@@ -1,5 +1,9 @@
 # Problemas conhecidos e pendências (0.83.0)
 
+## Cofres da Coroa
+
+A vitrine requer catálogo 2 no servidor para compras online. Sem implantação ou APK nesta alteração. Validar em aparelho físico.
+
 ## Sinais econômicos
 
 A Central indica situações para revisão humana. Conferir os critérios e a cobertura antes de investigar, sem sanção automática. [A22.10](evidencias/economia/A22.10.md)

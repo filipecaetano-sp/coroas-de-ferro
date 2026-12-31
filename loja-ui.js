@@ -19,7 +19,7 @@ function lojaUI(cat=''){
   if(!s.perfil||!s.carteira)return toast('A Loja Real abre depois do registro do governante.')
   lojaRetoma()
   if(cat)return lojaCategoria(cat)
-  show(()=>['Loja Real',lojaCabeca()+
+  show(()=>['Loja Real',lojaCabeca()+cofreFaixa()+
     '<div class="lj-cats">'+LOJA_CATEGORIAS.map(c=>{const n=c.id==='recompensas'?lojaAvisos(s):0;return '<button type="button" class="peca lj-cat" onclick="lojaCategoria(\''+c.id+'\')">'+(c.arte.startsWith('moldura_')?avatarHtml({...avatarDe(s),moldura:c.arte.slice(8)},'lj-mold'):portrait(c.arte,''))+'<span>'+c.nome+'</span>'+(n?navCount(n,true):'')+'</button>'}).join('')+'</div>'+
     '<details><summary>Como conseguir Moeda Real</summary><p class="nota">Moeda Real é rara: vem de conquistas, de poucos eventos e dos Pacotes Reais. Tudo que a jornada exige continua disponível sem ela. Não pode ser trocada nem enviada a outro reino.</p></details>'],true,'lojaUI')
 }
@@ -44,7 +44,7 @@ function lojaLista(cat){
   const cartao=p=>{
     const {preco,cheio}=lojaPreco(s,p),cabe=lojaCabe(s,p),meu=cabe.code==='OWNED',usa=meu&&lojaEquipado(p)
     return '<button type="button" class="peca lj-item'+(p.raridade?' r-'+p.raridade:'')+(meu?' meu':cabe.max<1?' esgotado':'')+'" onclick="lojaProduto(\''+p.id+'\')">'+lojaFigura(p)+'<b>'+esc(lojaNome(p))+'</b>'+
-      (p.oferta&&cheio>preco?'<small>'+p.desconto+'% abaixo dos avulsos</small>':'')+(meu?'<span class="lj-tem">'+(usa?'Em uso':'Você tem')+'</span>':cabe.max<1?'<span class="lj-tem fim">'+(cabe.code==='SHOP_LIMIT'?'Limite alcançado':'Indisponível')+'</span>':moedaHtml(preco,preco>lojaSaldo()?'falta':''))+'</button>'
+      (p.oferta&&cheio>preco?'<small>'+(p.cofre?'Poupe '+(cheio-preco)+' moedas':p.desconto+'% abaixo dos avulsos')+'</small>':'')+(meu?'<span class="lj-tem">'+(usa?'Em uso':'Você tem')+'</span>':cabe.max<1?'<span class="lj-tem fim">'+(cabe.code==='SHOP_LIMIT'?'Limite alcançado':'Indisponível')+'</span>':moedaHtml(preco,preco>lojaSaldo()?'falta':''))+'</button>'
   }
   // Categorias com mais de um tipo ganham subtítulo.
   const grupos=[...new Set(l.map(p=>p.grupo||''))]
@@ -207,4 +207,50 @@ function atalhosLoja(itens,origem){
   const disponiveis=LOJA_PRODUTOS.filter(p=>p.item&&itens.some(d=>d.id===p.item))
   if(!disponiveis.length)return '<small>Sem venda avulsa. Consulte as recompensas e o inventário.</small>'
   return '<div class="lj-obter">'+disponiveis.map(p=>btn(lojaFigura(p)+'<span>Obter · '+esc(lojaNome(p))+'</span>'+moedaHtml(lojaPreco(s,p).preco),"lojaProduto('"+p.id+"','"+origem+"')")).join('')+'</div>'
+}
+
+// Vitrine mensal. Reutiliza preço, estoque, confirmação e recibos do comando loja.
+const cofresReais=LOJA_PRODUTOS.filter(p=>p.cofre)
+function cofreAtalho(){
+  return '<button type="button" class="peca cofre-hud" aria-label="Cofres da Coroa" onclick="cofresUI()">'+portrait('pacote_ouro','')+'<span>Cofres</span></button>'
+}
+function cofreFaixa(){
+  return '<button type="button" class="peca cofre-faixa" onclick="cofresUI()">'+portrait('pacote_ouro','')+'<span><small>Edição limitada</small><b>Cofres da Coroa</b></span><i aria-hidden="true">›</i></button>'
+}
+function cofresUI(){
+  if(!s.carteira||!s.perfil)return toast('Registre o governante para abrir a loja.')
+  let indice=Math.max(0,cofresReais.findIndex(p=>lojaCabe(s,p).max>0))
+  const tela=()=>{
+    const p=cofresReais[indice],{preco,cheio}=lojaPreco(s,p),cabe=lojaCabe(s,p)
+    const renovacao=dataHora((lojaPeriodo(s.t,'mes')+1)*day)
+    const opcoes=cofresReais.map((o,i)=>{
+      const usado=lojaUso(s,'p:'+o.id,'mes')>=o.mes
+      return '<button type="button" class="peca" aria-label="'+esc(o.nome+' · '+(usado?'Resgatado':lojaMoedas(lojaPreco(s,o).preco)))+'" aria-pressed="'+(indice===i)+'" onclick="panel.escolher('+i+')">'+portrait(o.arte,'')+(usado?'<small>Resgatado</small>':moedaHtml(lojaPreco(s,o).preco))+'</button>'
+    }).join('')
+    return ['Cofres da Coroa','<section class="cofre-vitrine">'+
+      '<div class="cofre-saldo"><span>Saldo</span>'+moedaHtml(lojaSaldo())+'</div>'+
+      '<div class="cofre-palco"><i aria-hidden="true"></i>'+portrait(p.arte,'cofre-arte')+
+      '<small>Edição limitada · Poupe '+(cheio-preco)+' moedas</small><h3>'+esc(p.nome)+'</h3></div>'+
+      '<div class="cofre-opcoes" aria-label="Escolha um cofre">'+opcoes+'</div>'+
+      '<div class="cofre-itens">'+itensGrade(p.itens)+'</div>'+
+
+      '<button class="cofre-abrir" onclick="lojaProduto(\''+p.id+'\')">Ver detalhes '+portrait('moeda_real_p','')+' <s>'+cheio+'</s> '+preco+'</button>'+
+      '<p>'+(cabe.max?'1 por conta a cada 30 dias':esc(cabe.motivo))+'<br>Renovação em '+esc(renovacao)+'</p>'+
+      '<button class="peca cofre-mais" onclick="lojaUI(\'recompensas\')">Ganhar Moedas Reais ›</button>'+
+      (lojaPacoteCabe(s,LOJA.pacotes[0]).code==='AGE'?'':'<button class="peca cofre-mais" onclick="lojaUI(\'pacotes\')">Pacotes Reais · '+(lojaVenda()?'ensaio':'prévia sem cobrança')+' ›</button>')+'</section>']
+  }
+  tela.escolher=i=>{
+    if(i===indice||!cofresReais[i])return
+    indice=i;render()
+    if(!fxReduzido()){
+      const arte=aside.querySelector('.cofre-arte')
+      arte?.animate([{opacity:.15,transform:'translateY(10px) scale(.78)'},{opacity:1,transform:'translateY(-3px) scale(1.04)',offset:.72},{transform:'none'}],{duration:350,easing:curvaMenu})
+      if(arte)fxParticulas(...fxCentro(arte),13)
+    }
+  }
+  show(tela,true,'cofresUI')
+  if(!fxReduzido())aside.querySelector('.cofre-arte')?.animate([
+    {opacity:0,transform:'translateY(16px) scale(.82)'},
+    {opacity:1,transform:'translateY(-3px) scale(1.04)',offset:.72},
+    {transform:'none'}],{duration:430,easing:curvaMenu})
 }

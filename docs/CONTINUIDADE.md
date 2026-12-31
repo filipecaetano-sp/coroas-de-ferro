@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## Cofres da Coroa
+
+Catálogo 2 em loja-catalogo.ts. Conferir [preços e limites](LOJA_REAL.md) e rodar python3 cofres-test.py depois de montar o HTML. Atualizar o motor online junto ao cliente antes de oferecer os novos IDs no servidor.
+
 ## Sinais econômicos
 
 A Central indica situações para revisão humana. Conferir os critérios e a cobertura antes de investigar, sem sanção automática. [A22.10](evidencias/economia/A22.10.md)

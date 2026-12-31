@@ -7,6 +7,23 @@ const cmd=(w,type,payload={},id)=>decide(w,{commandId:id||'lj'+(++seq),worldId:'
 const loja=(w,p)=>{const r=cmd(w,'loja',p);A.equal(r.error,undefined,JSON.stringify(p)+': '+r.error);A.ok(valid(w));return r}
 const erro=(w,p,e)=>{const antes=JSON.stringify(w);A.equal(cmd(w,'loja',p).error,e,JSON.stringify(p));A.equal(JSON.stringify(w),antes,'recusa não altera a partida')}
 const novo=(castelo=12,moedas=0)=>{const w=pioneerWorld(T0);w.levels[0]=castelo;fichaPessoal(w);if(moedas){carteiraAmbiente(w,'ensaio');carteiraLanca(w,{q:moedas,tipo:'ajuste',origem:'teste',destino:'carteira'})}A.ok(valid(w));return w}
+{
+  const cofres=LOJA_PRODUTOS.filter(p=>p.cofre)
+  A.equal(cofres.length,3)
+  A.equal(new Set(cofres.map(p=>lojaPreco(novo(),p).preco)).size,3)
+  for(const p of cofres){
+    const w=novo(12,1000),preco=lojaPreco(w,p).preco,pedido={op:'comprar',produto:p.id,n:1,preco}
+    const antes=Object.keys(p.itens).map(id=>itemCount(w,id))
+    erro(w,{...pedido,preco:1},'PRICE')
+    loja(w,pedido)
+    A.equal(w.carteira.saldo,1000-preco)
+    Object.entries(p.itens).forEach(([id,n],i)=>A.equal(itemCount(w,id),antes[i]+n))
+    erro(w,pedido,'SHOP_LIMIT')
+    A.equal(lojaUso(w,'c:aceleracao','mes'),lojaHoras(p.itens))
+    w.t+=mes
+    A.equal(lojaCabe(w,p).max,1)
+  }
+}
 const soma=w=>w.carteira.fechado+w.carteira.livro.reduce((n,l)=>n+l.q,0)
 
 // 1. Catálogo: categorias, preços, artes, faixas de raridade e economia dos pacotes

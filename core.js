@@ -18156,7 +18156,7 @@ function buscaParecido(w, s, x) {
     }).lista.filter((y)=>!same(y.p, x.p)).sort((a, b)=>Math.abs(a.n - x.n) - Math.abs(b.n - x.n) || a.d - b.d);
     return l[0] || null;
 }
-const LOJA_VERSAO = 1;
+const LOJA_VERSAO = 2;
 const LOJA_RARIDADES = {
     comum: 'Comum',
     rara: 'Rara',
@@ -19495,6 +19495,50 @@ const LOJA = {
         ]
     ],
     ofertas: [
+        {
+            id: 'of_muralha',
+            cofre: true,
+            nome: 'Vigília da Torre',
+            arte: 'pacote_bronze',
+            raridade: 'rara',
+            desconto: 10,
+            mes: 1,
+            itens: {
+                build3600: 1,
+                heal3600: 1
+            },
+            descricao: 'Uma hora de construção e uma de cura.'
+        },
+        {
+            id: 'of_chanceler',
+            cofre: true,
+            nome: 'Legado do Chanceler',
+            arte: 'pacote_ouro',
+            raridade: 'epica',
+            desconto: 15,
+            mes: 1,
+            itens: {
+                build3600: 2,
+                research3600: 2,
+                speed3600: 1
+            },
+            descricao: 'Duas horas de construção, duas de pesquisa e uma universal.'
+        },
+        {
+            id: 'of_soberano',
+            cofre: true,
+            nome: 'Tesouro do Soberano',
+            arte: 'pacote_diamante',
+            raridade: 'imperial',
+            desconto: 20,
+            mes: 1,
+            itens: {
+                speed28800: 1,
+                train3600: 2,
+                heal3600: 2
+            },
+            descricao: 'Oito horas universais, duas de treino e duas de cura.'
+        },
         {
             id: 'of_obra',
             nome: 'Canteiro completo',

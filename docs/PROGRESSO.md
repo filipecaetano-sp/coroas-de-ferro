@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## Cofres da Coroa
+
+Vitrine com três preços, troca de cofres animada e acesso pelo HUD, perfil e loja. Passaram node ferramentas/testes-relevantes.cjs (8 testes e 43 partidas), python3 cofres-test.py (320 × 568, 851 × 393 e 393 × 851), python3 loja-ui-test.py compra e node lab/teste-loja.cjs. Conferidos cancelamento, saldo, restauração, cotas, nova compra recusada, renovação no motor e movimento reduzido. Sem cobrança real.
+
 ## 0.83.2 · Movimento · Android 94
 
 As janelas distinguem abertura, avanço e volta. A viagem usa nuvens em três planos. Recursos voam em curva e terminam em faíscas alinhadas à velocidade. O desfile ordena a formação apenas na abertura. Sem alteração de layout ou regras. Teste com python3 movimento-test.py no Chromium em 393 × 851, 851 × 393 e movimento reduzido. Passaram também motion-atlas-test.cjs, expansion-art-test.cjs e central-compat-test.cjs. Sem validação em aparelho físico. A suíte mais ampla da 0.83.1 registrou falhas em reino, caçadas, mundo vivo, estratégia, laboratório e território online. Não considerar aprovação geral.

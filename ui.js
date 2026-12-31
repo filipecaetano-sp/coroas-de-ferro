@@ -573,7 +573,7 @@ function hud(){
     :iconControl('Eventos','medal_event','activityUI()',navCount(ready,true),'eventsMenu')+
       (stock>=20?iconControl('Recolher '+stock.toLocaleString('pt-BR')+' recursos','medal_collect',"cmd('collect')",'<span class="medal-clock ok">'+compactNumber(stock)+'</span>','collect-medal'):'')+
       iconControl('Metas do reino','medal_crown','goalsUI()',(n=>n?navCount(n):'')(GOALS.filter((_,i)=>goalState(s,i).pronta).length))+
-      (s.carteira?iconControl('Loja Real','moeda_real','lojaUI()',navCount(lojaAvisos(s),true),'loja-medal'):'')+
+      (s.carteira?'<div class="cofre-atalhos">'+cofreAtalho()+iconControl('Loja Real','moeda_real','lojaUI()',navCount(lojaAvisos(s),true),'loja-medal')+'</div>':'')+
       (s.layout?'<div class="town-tools">'+iconControl('Centralizar salão do trono','medal_target','recenterTown()','','maptool')+'</div><div class="maptools town-zoom"><button class="maptool" aria-label="Diminuir zoom" onclick="zoomStep(.8)">−</button><button class="maptool" aria-label="Aumentar zoom" onclick="zoomStep(1.25)">+</button></div>':''))
   $('#region').classList.toggle('realm-tools',!!world)
   document.body.classList.toggle('hud-curto',fold)

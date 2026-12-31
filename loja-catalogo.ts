@@ -1,7 +1,7 @@
 // Catálogo da Loja Real: moeda, pacotes, produtos, preços, limites e ganhos gratuitos. Só dados: nenhuma regra mora aqui.
 // Mudou preço, conteúdo ou limite? É só aqui. `LOJA=<perfil>` em `ferramentas/progressao.js` refaz as contas e `loja-test.js` barra incoerência.
 // Preços em reais são referência: a cobrança real está desligada até existir provedor credenciado (ver docs/LOJA_REAL.md).
-const LOJA_VERSAO=1
+const LOJA_VERSAO=2
 const LOJA_RARIDADES={comum:'Comum',rara:'Rara',epica:'Épica',lendaria:'Lendária',imperial:'Imperial'}
 const LOJA_CATEGORIAS=[
   {id:'pacotes',nome:'Pacotes Reais',arte:'pacote_ouro'},{id:'ofertas',nome:'Ofertas',arte:'oferta_obra'},{id:'recompensas',nome:'Recompensas especiais',arte:'loja_cesta'},
@@ -148,6 +148,10 @@ const LOJA={
   ] as any[],
   // Ofertas: sempre abertas, sem contagem regressiva. O desconto é sobre a soma dos avulsos, calculada na hora a partir de LOJA_VALOR.
   ofertas:[
+    // Coleção da Coroa. Uma aquisição por ciclo, usando a mesma cota de horas dos avulsos.
+    {id:'of_muralha',cofre:true,nome:'Vigília da Torre',arte:'pacote_bronze',raridade:'rara',desconto:10,mes:1,itens:{build3600:1,heal3600:1},descricao:'Uma hora de construção e uma de cura.'},
+    {id:'of_chanceler',cofre:true,nome:'Legado do Chanceler',arte:'pacote_ouro',raridade:'epica',desconto:15,mes:1,itens:{build3600:2,research3600:2,speed3600:1},descricao:'Duas horas de construção, duas de pesquisa e uma universal.'},
+    {id:'of_soberano',cofre:true,nome:'Tesouro do Soberano',arte:'pacote_diamante',raridade:'imperial',desconto:20,mes:1,itens:{speed28800:1,train3600:2,heal3600:2},descricao:'Oito horas universais, duas de treino e duas de cura.'},
     {id:'of_obra',nome:'Canteiro completo',arte:'oferta_obra',raridade:'comum',desconto:15,semana:2,itens:{build3600:4,carga4:1},descricao:'Para uma obra que não pode esperar.'},
     {id:'of_estudo',nome:'Mesa dos sábios',arte:'oferta_estudo',raridade:'comum',desconto:15,semana:2,itens:{research3600:4,buffProd8:1},descricao:'Quatro horas de pesquisa e uma bênção da colheita.'},
     {id:'of_campanha',nome:'Mochila de campanha',arte:'oferta_campanha',raridade:'rara',desconto:15,semana:2,itens:{vigor50:2,march25:2,heal3600:2},descricao:'Vigor, passo rápido e cura para uma semana de caça.'},

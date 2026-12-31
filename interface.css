@@ -609,3 +609,41 @@ body footer #mission .mission-text{font:700 14px/1.2 var(--serifa);padding-right
 .cs-grade .cs-aliado{color:var(--bandeira)}
 .cs-grade .cs-outro{color:#fff}
 .cs-grade i.glifo-real:before{display:none}
+
+/* Cofres da Coroa • vinho, ouro e luz de forja */
+#region .cofre-atalhos{display:flex;align-items:center;gap:5px;pointer-events:none}
+#region .cofre-atalhos button{pointer-events:auto}
+#region button.cofre-hud{position:relative;display:grid;place-items:center;width:53px;height:54px;padding:0;border:none;background:radial-gradient(ellipse,#ffc65988,transparent 70%);box-shadow:none}
+.cofre-hud img{width:50px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 3px #241108)}
+.cofre-hud span{white-space:nowrap;position:absolute;bottom:0;font:bold 12px/17px var(--texto);color:#fff1bf;background:linear-gradient(#ac2939,#590e20);padding:0 5px;clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%)}
+#shade aside .cofre-faixa{display:flex;width:100%;gap:12px;align-items:center;text-align:left;padding:3px 14px;margin:9px auto;background:radial-gradient(ellipse at 15% 90%,#c06936aa,transparent 46%),linear-gradient(110deg,#431222,#852138,#350e1b);border:0;color:#fff2cf;border-radius:10px}
+.cofre-faixa img{width:63px;height:62px;object-fit:contain}
+.cofre-faixa small,.cofre-palco small{display:block;text-transform:uppercase;color:#ffdb88;letter-spacing:.12em;font:700 11px/1.5 var(--texto)}
+.cofre-faixa b{font:700 20px/1.15 Georgia,serif}
+.cofre-faixa i{margin-left:auto;color:#ffd78a;font:26px Georgia}
+.cofre-vitrine{max-width:540px;margin:auto;text-align:center;color:#fff0ce}
+.cofre-vitrine .mr,.cofre-saldo{display:flex;align-items:center;justify-content:center;gap:7px}
+.cofre-vitrine .mr img,.cofre-abrir img{width:22px;height:22px;object-fit:contain}
+.cofre-saldo{justify-content:flex-end;font-size:14px}
+.cofre-palco{isolation:isolate;position:relative;display:grid;justify-items:center;overflow:hidden;margin:-4px -10px 8px;padding:5px;background:radial-gradient(ellipse at 50% 50%,#ffca6b60,transparent 49%),radial-gradient(ellipse at 50% 100%,#93193270,transparent 70%)}
+.cofre-palco i{position:absolute;z-index:-1;width:330px;aspect-ratio:1;top:39%;left:50%;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 12deg,transparent 0deg,#ffc66e48 4deg,transparent 10deg,transparent 19deg);mask-image:radial-gradient(#000 10%,transparent 68%)}
+.cofre-arte{height:clamp(100px,18vh,166px);max-width:90%;object-fit:contain;filter:drop-shadow(0 8px 9px #160509b3)}
+#shade aside .cofre-palco h3{color:#fff0c9;margin:2px 0;font:700 clamp(22px,6vw,30px)/1.15 Georgia,serif;text-shadow:0 2px 6px #130508}
+.cofre-opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#shade aside .cofre-opcoes button{display:grid;justify-items:center;align-content:center;background:none;border:0;box-shadow:none;padding:4px;color:#ebd2ab;min-width:0}
+.cofre-opcoes button>img{height:43px;width:56px;object-fit:contain}
+#shade aside .cofre-opcoes button[aria-pressed=true]{background:linear-gradient(transparent,#9d223d85);box-shadow:inset 0 -2px #edbb65;border-radius:6px;color:#ffe1a1}
+#shade .cofre-itens .premio-grade{display:flex;flex-wrap:wrap;justify-content:center;margin:12px auto;gap:5px}
+#shade .cofre-itens .anexo{flex:0 1 30%;min-width:80px;max-width:142px}
+.cofre-abrir s{font-size:14px;color:#f5c4b3;font-weight:400}
+.pf-atalhos .cofre-faixa{grid-column:1/-1}
+#shade aside button.cofre-abrir{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff1ca;border:1px solid #dfa850;border-radius:9px;background:linear-gradient(115deg,#650d25,#ab213d,#731127);font:700 18px/1.3 var(--texto);min-height:49px}
+#shade aside button.cofre-mais{color:#f5cb88;min-height:44px;display:block;width:100%;background:none;border:0;box-shadow:none}
+.cofre-vitrine p{font:14px/1.5 var(--texto);color:#e3d3c1;margin:9px 0}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduced-motion,.fx-reduzido) .cofre-hud img{animation:cofre-pulso 1.8s ease-in-out 2}
+ body:not(.reduced-motion,.fx-reduzido) .cofre-palco i{animation:cofre-raios 6s ease-out both}
+}
+@keyframes cofre-pulso{0%,100%{transform:none}45%{transform:translateY(-4px) rotate(-5deg) scale(1.08)}65%{transform:translateY(-2px) rotate(3deg)}}
+@keyframes cofre-raios{from{transform:translate(-50%,-50%) rotate(-28deg) scale(.65);opacity:.15}to{transform:translate(-50%,-50%);opacity:1}}
+@media(max-height:530px){.cofre-arte{height:86px}.cofre-opcoes button>img{height:34px}#region button.cofre-hud{height:44px}.cofre-hud img{height:38px}}

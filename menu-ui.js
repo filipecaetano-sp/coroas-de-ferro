@@ -17,7 +17,7 @@ grupoTela('medal_army','marchas','marchaToque marchaAcelerarUI marchaEstandarteU
 grupoTela('medal_map','busca','buscaUI provinciasUI regiaoUI marcoUI landUI fortInfo newsUI cityTarget target')
 grupoTela('medal_book','pesquisa','academiaUI academiaBonusUI study')
 grupoTela('medal_alliance','aliancas','alliance allianceStoreUI diplomacyUI')
-grupoTela('moeda_real','loja','lojaUI lojaCategoria lojaProduto lojaPacoteUI lojaLivroUI guardaRoupaUI guardaRoupaVer')
+grupoTela('moeda_real','loja','cofresUI lojaUI lojaCategoria lojaProduto lojaPacoteUI lojaLivroUI guardaRoupaUI guardaRoupaVer')
 grupoTela('medal_event','eventos','activityUI queueCenter')
 grupoTela('medal_crown','vip','vipTela')
 grupoTela('medal_vigiar','cacadas','pavilhaoUI cacaAlvoUI cacaTropasUI')
@@ -169,7 +169,7 @@ const vistasMenu={
   cacadas:'muralha',missoes:'correio',territorio:'estrategia',protecao:'muralha',aceleracao:'forja'
 }
 function ambienteMenu(tela,contexto){
-  const vista=contexto?.cenario||({mail:'correio',correioAbrir:'correio',progressionUI:'trono',ranks:'trono',livroUI:'academia',legadoUI:'trono'})[tela]||vistasMenu[telasReino.get(tela)?.ajuda]||'conselho'
+  const vista=contexto?.cenario||({cofresUI:'trono',mail:'correio',correioAbrir:'correio',progressionUI:'trono',ranks:'trono',livroUI:'academia',legadoUI:'trono'})[tela]||vistasMenu[telasReino.get(tela)?.ajuda]||'conselho'
   aside.classList.toggle('gestao',tela==='buildingUI'&&vista!=='castelo'&&!panel.aba)
   if(aside.dataset.cenario!==vista)aside.dataset.cenario=vista
 }

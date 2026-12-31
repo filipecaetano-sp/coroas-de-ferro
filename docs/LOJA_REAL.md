@@ -1,5 +1,17 @@
 # Moeda Real, Loja Real e pagamentos (0.71.0)
 
+## Cofres da Coroa
+
+O catálogo 2 acrescenta três ofertas com Moedas Reais da carteira, acessíveis pelo baú da cidade, pelo próprio perfil e pela Loja Real. Cada uma tem limite de uma aquisição por período fixo de 30 dias do motor. A data local de renovação parte do relógio do jogo. Os três cofres somam 19 horas e compartilham as cotas dos aceleradores, de 20 h por semana e 60 h por período de 30 dias. Compras avulsas podem reduzir a disponibilidade.
+
+| Cofre | Conteúdo em horas | Avulsos | Preço final |
+|---|---|---:|---:|
+| Vigília da Torre | Construção 1, cura 1 | 23 | 21 |
+| Legado do Chanceler | Construção 2, pesquisa 2, universal 1 | 78 | 66 |
+| Tesouro do Soberano | Universal 8, treino 2, cura 2 | 175 | 140 |
+
+A vitrine informa a economia inteira após arredondamento pelo motor. O fluxo usa lojaProduto, confirmação, comando loja e recibo existentes. Os seis pacotes em reais continuam separados e a cobrança real permanece desativada. Não é preciso migrar a carteira.
+
 ## Entrega de ensaio com pilha cheia
 
 O excedente fica no correio. O recibo identifica a carta para o estorno. A carteira mantém uma chave para impedir repetição após compactar o histórico. Ver [procedimento](economia/ITENS.md). Vendas reais continuam fechadas.

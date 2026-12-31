@@ -1,5 +1,9 @@
 # Regras do jogo (0.83.0, regras 2027-01-07.1)
 
+## Cofres da Coroa
+
+Cada um dos três cofres pode ser adquirido uma vez por ciclo fixo de 30 dias com moeda do jogo. Os aceleradores usam a mesma cota dos avulsos. [Valores e conteúdo](LOJA_REAL.md).
+
 ## Sinais econômicos
 
 A Central indica situações para revisão humana. Conferir os critérios e a cobertura antes de investigar, sem sanção automática. [A22.10](evidencias/economia/A22.10.md)
