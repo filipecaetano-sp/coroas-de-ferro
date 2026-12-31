@@ -5,7 +5,7 @@ const ONLINE=Object.freeze({
   supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
   chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
   retornoApp:'coroasdeferro://auth/callback',
-  versao:94,
+  versao:95,
   ...(typeof window!=='undefined'&&window.coroasOnline||{}),
 })
 const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null

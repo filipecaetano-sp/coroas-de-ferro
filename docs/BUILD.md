@@ -1,5 +1,9 @@
 # Build, assinatura e versão
 
+## 0.83.3 · Cofres da Coroa · Android 95
+
+Mesma casca e identificador da 0.83.2. Inclui o catálogo 2 e as correções de renovação e cotas. Para compras online, sincronizar também o motor do servidor em operação separada.
+
 ## 0.83.2 · Movimento · Android 94
 
 Casca mantida. Código 94, sem mudança de regras ou publicação do servidor. Branch de entrega apk/economia-0.83.1, revisão posterior à primeira montagem. Conferir o APK no fluxo Android oficial.
