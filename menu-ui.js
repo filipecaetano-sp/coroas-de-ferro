@@ -52,18 +52,31 @@ function statStrip(values){
 function navCount(n,gold=false) {
   return n>0?'<span class="nav-count'+(gold?' gold':'')+'">'+(n>99?'99+':n)+'</span>':''
 }
+// Transições só em navegação explícita. Um render periódico não inicia movimento.
+const curvaMenu='cubic-bezier(.18,.78,.22,1)'
+let entradaMenu=null
 function animateCards(){
-  if(!motionOn())return
+  if(fxReduzido())return
   const cards=aside.querySelectorAll('.constructionCard,.itemCard,.menu-list,.estoque-linha,.officer-card,.activity-task,.activity-prize,.royal-role,.formation-option,.alliance-offer,.campaign-target')
-  Array.from(cards).slice(0,9).forEach((card,i)=>card.animate([
-    {opacity:.25,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}
-  ],{duration:140,delay:i*6,easing:'ease-out',fill:'backwards'}))
+  for(let i=0;i<Math.min(6,cards.length);i++){
+    cards[i].animate([{opacity:.35,translate:'0 10px'},{opacity:1,translate:'0 0'}],
+      {duration:220,delay:16*i,easing:curvaMenu,fill:'backwards'})
+  }
 }
-function animateMenu(fromOpen) {
-  if(!motionOn())return
-  for(const a of aside.getAnimations())a.cancel()
-  const deslocamento=fromOpen?'translateX(10px)':'translateY(14px)'
-  aside.animate([{opacity:.55,transform:deslocamento},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})
+function animateMenu(fromOpen,voltando){
+  entradaMenu?.cancel()
+  if(fxReduzido())return
+  const inicio=fromOpen?(voltando?'-22px 0':'24px 0'):'0 26px'
+  entradaMenu=aside.animate([
+    {opacity:.45,translate:inicio,scale:fromOpen?'1':'.982'},
+    {opacity:1,translate:'0 0',scale:'1'}
+  ],{duration:fromOpen?235:295,easing:curvaMenu})
+  const titulo=aside.querySelector('.menu-heading')
+  titulo?.animate([{opacity:.4,translate:fromOpen?(voltando?'-12px 0':'12px 0'):'0 8px'},{opacity:1,translate:'0 0'}],
+    {duration:255,delay:32,easing:curvaMenu,fill:'backwards'})
+  const selo=aside.querySelector('.menu-emblem')
+  selo?.animate([{scale:'.78',rotate:'-7deg'},{scale:'1.045',rotate:'1deg',offset:.7},{scale:'1',rotate:'0deg'}],
+    {duration:350,easing:'ease-out'})
 }
 // Confirmed HUD state changes receive one short pulse, not a constant glow.
 function pulseResourceChanges(previous,next){

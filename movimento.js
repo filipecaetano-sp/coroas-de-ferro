@@ -1,13 +1,14 @@
 // Movimento da interface: painel com profundidade, contagem, revelação de prêmio, tropas em formação e passagem entre a cidade e o
 // reino. Tudo é curto, não prende o toque e some com os efeitos reduzidos; o estado do jogo já mudou antes de qualquer cena.
-let painelSaida=null
-function abrePainel(){painelSaida?.cancel();painelSaida=null;shade.classList.remove('saindo');shade.hidden=false}
+let painelSaida=null,folhaSaida=null
+function abrePainel(){folhaSaida?.cancel();folhaSaida=null;painelSaida?.cancel();painelSaida=null;shade.classList.remove('saindo');shade.hidden=false}
 function fechaPainel(){
   if(shade.hidden)return
-  if(typeof motionOn!=='function'||!motionOn()||!panel){shade.hidden=true;return}
+  if(typeof motionOn!=='function'||fxReduzido()||!panel){shade.hidden=true;return}
   shade.classList.add('saindo')
   const a=painelSaida=shade.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-in'})
-  aside.animate([{transform:'none'},{transform:'translateY(12px)'}],{duration:140,easing:'ease-in'})
+  entradaMenu?.cancel()
+  folhaSaida=aside.animate([{translate:'0 0',scale:'1'},{translate:'0 20px',scale:'.99'}],{duration:140,easing:'ease-in'})
   const fim=()=>{if(painelSaida!==a)return;painelSaida=null;shade.classList.remove('saindo');shade.hidden=true}
   a.onfinish=fim;setTimeout(fim,320)
 }
@@ -42,11 +43,21 @@ function passagem(k){
   const arte=nuvemFaz(),base=[[-34,-34],[34,-30],[-42,-4],[42,2],[-30,30],[32,34],[0,-14],[-6,12],[4,46]]
   const anima=[...el.children].map((n,i)=>{
     const [x,y]=base[i],s=k?1:-1,v=i%2?-1:1;n.style.backgroundImage=arte
-    return n.animate([{transform:'translate('+x*.55+'vw,'+y*.55+'vh) scale('+v*(k?1.1:1.35)+','+(k?1.1:1.35)+')',opacity:1},{transform:'translate('+(x*2.2+(x?0:v*70))+'vw,'+(y*1.7-s*8)+'vh) scale('+v*(k?1.55:2.1)+','+(k?1.55:2.1)+')',opacity:0}],{duration:680+i*22,easing:'cubic-bezier(.4,.05,.45,1)',fill:'both'})
+    // Três planos de nuvens. O primeiro plano cruza mais depressa, em sentido
+    // inverso na volta. Só opacidade e transformações sobre a textura em cache.
+    const plano=i%3,zoom=k?1.08:1.24
+    const quadro=(t,opacity)=>{
+      const u=x*(.5+1.8*t)+(x===0?70*v*t:0)+s*v*5*Math.sin(t*Math.PI)
+      const h=y*(.48+1.32*t)-s*t*(6+plano*5)
+      const escala=zoom+t*(k?.36:.65)
+      return {transform:'translate('+u+'vw,'+h+'vh) rotate('+(s*v*t*7)+'deg) scale('+v*escala+','+escala+')',opacity}
+    }
+    return n.animate([quadro(0,1),{...quadro(.34,.91),offset:.34},quadro(1,0)],
+      {duration:670-plano*92,delay:plano*12,easing:'cubic-bezier(.32,.04,.26,1)',fill:'both'})
   })
   // A primeira pintura do outro mundo pode levar um instante: a cortina espera por ela, no máximo meio segundo.
   for(const a of anima)a.pause()
-  let foi=false;const abre=()=>{if(foi)return;foi=true;for(const a of anima)a.play();setTimeout(()=>{el.remove();if(passagemEl===el)passagemEl=null},900)}
+  let foi=false;const abre=()=>{if(foi||!el.isConnected)return;foi=true;for(const a of anima)a.play();setTimeout(()=>{el.remove();if(passagemEl===el)passagemEl=null},720)}
   requestAnimationFrame(()=>requestAnimationFrame(abre));setTimeout(abre,500)
 }
 // ---------- tropas em formação ----------
@@ -70,12 +81,12 @@ function formatura(c,u,n){
 // Coluna que chega: as mesmas figuras da marcha no mapa cruzam o aviso, com carga, maca e estandarte.
 function desfile(c,j){
   if(typeof marchaFiguras!=='function')return false
-  const m=marchaFiguras(j),l=m.l.filter(f=>tropaDados(f.folha,f.acao||TROPA_ACOES[f.folha]||'andar'));if(!l.length)return false
+  const m=marchaFiguras(j),l=m.l.filter(f=>tropaDados(f.folha,f.acao||TROPA_ACOES[f.folha]||'andar')).sort((a,b)=>a.lat-b.lat);if(!l.length)return false
   const k=Math.min(2.2,devicePixelRatio||1),W_=250,H_=92,x=c.getContext('2d'),t0=performance.now(),cor=tropaCor(s);c.width=W_*k;c.height=H_*k
   const quadro=agora=>{
     if(!c.isConnected)return
     const t=agora-t0,antes=g,antesZ=z,frente=70+t*.085;g=x;z=1;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W_,H_)
-    for(const f of [...l].sort((a,b)=>a.lat-b.lat)){
+    for(const f of l){
       const X=frente-f.lon*1.15,Y=68+f.lat*.45,acao=f.acao||TROPA_ACOES[f.folha]||'andar',grande=f.folha.startsWith('carroca')||f.folha==='catapulta';if(X<-70||X>W_+70)continue
       tropaSombra(X,Y+1,grande?34:f.folha.startsWith('caval')?26:15);tropaPinta(f.folha,acao,0,t*1.1+f.lon*31,X,Y,1.2,cor)
     }

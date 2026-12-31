@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## 0.83.2 · Movimento · Android 94
+
+As janelas distinguem abertura, avanço e volta. A viagem usa nuvens em três planos. Recursos voam em curva e terminam em faíscas alinhadas à velocidade. O desfile ordena a formação apenas na abertura. Sem alteração de layout ou regras. Teste com python3 movimento-test.py no Chromium em 393 × 851, 851 × 393 e movimento reduzido. Passaram também motion-atlas-test.cjs, expansion-art-test.cjs e central-compat-test.cjs. Sem validação em aparelho físico. A suíte mais ampla da 0.83.1 registrou falhas em reino, caçadas, mundo vivo, estratégia, laboratório e território online. Não considerar aprovação geral.
+
 ## 0.83.1 · Candidata Android 93
 
 A candidata local incorpora a economia até A22.10. A Central mantém leitura de servidores 0.83.0 sem alertas ou Gini. Verificação com node central-compat-test.cjs e node ferramentas/testes-relevantes.cjs. A primeira fase de bash ferramentas/testar.sh tudo passou em 43 testes CJS e 92 JS. O teste de compatibilidade foi executado também separadamente após a correção. A suíte completa ainda não foi atestada. Não houve implantação, publicação ou alteração nas curvas econômicas.

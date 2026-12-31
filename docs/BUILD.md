@@ -1,5 +1,9 @@
 # Build, assinatura e versão
 
+## 0.83.2 · Movimento · Android 94
+
+Casca mantida. Código 94, sem mudança de regras ou publicação do servidor. Branch de entrega apk/economia-0.83.1, revisão posterior à primeira montagem. Conferir o APK no fluxo Android oficial.
+
 ## 0.83.1 · Candidata Android 93
 
 A versão local usa o pacote br.com.valedouro.coroas.v2, Android 93 e a mesma casca. A montagem limpa por bash build.sh e o empacotamento com as funções de android/repack.py passaram nas verificações de manifesto, alinhamento, DEX, CRC e HTML. O arquivo sem assinatura não instala no Android. A assinatura permanece reservada ao fluxo oficial e depende do envio autorizado da revisão ao GitHub.

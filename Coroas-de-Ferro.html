@@ -33201,7 +33201,7 @@ class LocalGateway {
 
 // Troca de versão: descarta só o que é cópia ou enquadramento da versão anterior.
 // A partida (banco CoroasVale, no IndexedDB), as preferências e a conta nunca são tocadas aqui.
-const GAME_BUILD='0.83.1'
+const GAME_BUILD='0.83.2'
 ;(()=>{
   try{
     if(localStorage.gameBuild===GAME_BUILD)return
@@ -33221,7 +33221,7 @@ const ONLINE=Object.freeze({
   supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
   chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
   retornoApp:'coroasdeferro://auth/callback',
-  versao:93,
+  versao:94,
   ...(typeof window!=='undefined'&&window.coroasOnline||{}),
 })
 const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null
@@ -39091,18 +39091,31 @@ function statStrip(values){
 function navCount(n,gold=false) {
   return n>0?'<span class="nav-count'+(gold?' gold':'')+'">'+(n>99?'99+':n)+'</span>':''
 }
+// Transições só em navegação explícita. Um render periódico não inicia movimento.
+const curvaMenu='cubic-bezier(.18,.78,.22,1)'
+let entradaMenu=null
 function animateCards(){
-  if(!motionOn())return
+  if(fxReduzido())return
   const cards=aside.querySelectorAll('.constructionCard,.itemCard,.menu-list,.estoque-linha,.officer-card,.activity-task,.activity-prize,.royal-role,.formation-option,.alliance-offer,.campaign-target')
-  Array.from(cards).slice(0,9).forEach((card,i)=>card.animate([
-    {opacity:.25,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}
-  ],{duration:140,delay:i*6,easing:'ease-out',fill:'backwards'}))
+  for(let i=0;i<Math.min(6,cards.length);i++){
+    cards[i].animate([{opacity:.35,translate:'0 10px'},{opacity:1,translate:'0 0'}],
+      {duration:220,delay:16*i,easing:curvaMenu,fill:'backwards'})
+  }
 }
-function animateMenu(fromOpen) {
-  if(!motionOn())return
-  for(const a of aside.getAnimations())a.cancel()
-  const deslocamento=fromOpen?'translateX(10px)':'translateY(14px)'
-  aside.animate([{opacity:.55,transform:deslocamento},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})
+function animateMenu(fromOpen,voltando){
+  entradaMenu?.cancel()
+  if(fxReduzido())return
+  const inicio=fromOpen?(voltando?'-22px 0':'24px 0'):'0 26px'
+  entradaMenu=aside.animate([
+    {opacity:.45,translate:inicio,scale:fromOpen?'1':'.982'},
+    {opacity:1,translate:'0 0',scale:'1'}
+  ],{duration:fromOpen?235:295,easing:curvaMenu})
+  const titulo=aside.querySelector('.menu-heading')
+  titulo?.animate([{opacity:.4,translate:fromOpen?(voltando?'-12px 0':'12px 0'):'0 8px'},{opacity:1,translate:'0 0'}],
+    {duration:255,delay:32,easing:curvaMenu,fill:'backwards'})
+  const selo=aside.querySelector('.menu-emblem')
+  selo?.animate([{scale:'.78',rotate:'-7deg'},{scale:'1.045',rotate:'1deg',offset:.7},{scale:'1',rotate:'0deg'}],
+    {duration:350,easing:'ease-out'})
 }
 // Confirmed HUD state changes receive one short pulse, not a constant glow.
 function pulseResourceChanges(previous,next){
@@ -39500,8 +39513,18 @@ function fxQuadro(agora){
   fxParts=fxParts.filter(p=>(p.vida-=dt)>0)
   for(const p of fxParts){
     p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt
-    g.globalAlpha=Math.min(1,p.vida*2);g.fillStyle=p.cor;g.save();g.translate(p.x,p.y);g.rotate(p.a)
-    g.beginPath();g.moveTo(0,-p.r*2);g.lineTo(p.r*.7,0);g.lineTo(0,p.r*2);g.lineTo(-p.r*.7,0);g.fill()
+    const brilho=Math.min(1,p.vida*2.8),angulo=Math.atan2(p.vy,p.vx)
+    g.save();g.translate(p.x,p.y)
+    if(!p.brasa){
+      // Rastro orientado pela velocidade, sem blur ou um canvas adicional.
+      const cauda=Math.min(17,(Math.abs(p.vx)+Math.abs(p.vy))*.058)*brilho
+      g.rotate(angulo);g.fillStyle=p.cor;g.globalAlpha=.42*brilho
+      g.beginPath();g.moveTo(-cauda,0);g.lineTo(0,-p.r*.65);g.lineTo(0,p.r*.65);g.fill()
+      g.rotate(-angulo)
+    }
+    g.rotate(p.a);g.globalAlpha=brilho*(.8+.2*Math.cos(p.a*3));g.fillStyle=p.cor
+    g.beginPath();g.moveTo(0,-p.r*1.7);g.lineTo(p.r*.65,0);g.lineTo(0,p.r*1.7);g.lineTo(-p.r*.65,0);g.fill()
+    g.fillStyle='#fff6da';g.fillRect(-.65,-.65,1.3,1.3)
     g.restore()
   }
   fxRaf=fxParts.length?requestAnimationFrame(fxQuadro):0
@@ -39514,7 +39537,7 @@ function fxParticulas(x,y,n=34,tipo='faisca'){
   const cores=['#fff0be','#f2c76a','#d9933a','#ffdf8e'],brasa=tipo==='brasa'
   for(let i=0;i<n&&fxParts.length<FX_MAX;i++){
     const a=i*2.399,v=70+(i*53%130)
-    fxParts.push({x:brasa?x+Math.sin(a)*innerWidth*.34:x,y:brasa?y+(i*31%60):y,vx:Math.cos(a)*(brasa?14:v),vy:brasa?-50-i*17%60:Math.sin(a)*v-80,g:brasa?-6:260,a,va:brasa?.8:2+i%5,r:(brasa?1.2:1.6)+i%3*.8,vida:brasa?1.6+i%6*.25:.8+i%5*.12,cor:cores[i%cores.length]})
+    fxParts.push({brasa,x:brasa?x+Math.sin(a)*innerWidth*.34:x,y:brasa?y+(i*31%60):y,vx:Math.cos(a)*(brasa?14:v),vy:brasa?-50-i*17%60:Math.sin(a)*v-80,g:brasa?-6:260,a,va:brasa?.8:2+i%5,r:(brasa?1.2:1.6)+i%3*.8,vida:brasa?1.6+i%6*.25:.8+i%5*.12,cor:cores[i%cores.length]})
   }
   if(!fxRaf){fxAntes=performance.now();fxRaf=requestAnimationFrame(fxQuadro)}
 }
@@ -39545,8 +39568,25 @@ function fxVoar(artes,destino,origem){
     const src=textures.get(art)?.src;if(!src)return
     const img=document.createElement('img');img.src=src;img.className='voa';img.alt='';document.body.appendChild(img)
     const x=ox-22+(i%4-1.5)*34,y=oy-22+(i>3?36:0)
-    img.animate([{transform:'translate('+x+'px,'+y+'px) scale(.6)',opacity:0},{transform:'translate('+x+'px,'+(y-30)+'px) scale(1.15)',opacity:1,offset:.25},{transform:'translate('+(dx-22)+'px,'+(dy-22)+'px) scale(.45)',opacity:.9}],{duration:720,delay:i*70,easing:'cubic-bezier(.45,.05,.55,1)',fill:'both'}).onfinish=()=>{
-      img.remove();destino.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:220})}
+    // Curva quadrática amostrada uma vez. O compositor faz o voo até o HUD.
+    const tx=dx-22,ty=dy-22,lado=tx<x?1:-1
+    const cx=(x+tx)/2+lado*Math.min(74,Math.abs(ty-y)*.32),cy=Math.min(y,ty)-32
+    const quadros=[{transform:'translate('+x+'px,'+y+'px) scale(.46) rotate(-9deg)',opacity:0}]
+    for(let j=0;j<=8;j++){
+      const t=j/8,u=1-t,px=u*u*x+2*u*t*cx+t*t*tx,py=u*u*(y-24)+2*u*t*cy+t*t*ty
+      quadros.push({offset:.19+.81*t,opacity:j===8?.66:1,transform:'translate('+px+'px,'+py+'px) scale('+(1.12-.69*t*t)+') rotate('+(lado*10*u)+'deg)'})
+    }
+    const voo=img.animate(quadros,{duration:610,delay:i*48,easing:'cubic-bezier(.25,.52,.52,1)',fill:'both'})
+    voo.oncancel=()=>img.remove()
+    voo.onfinish=()=>{
+      img.remove()
+      if(!destino.isConnected||fxReduzido())return
+      if(i===Math.min(7,artes.length-1)){
+        destino.animate([{scale:'1'},{scale:'1.15',offset:.35},{scale:'1'}],{duration:245,easing:'ease-out'})
+        fxParticulas(dx,dy,6)
+      }
+    }
+
   })
 }
 const fxMochila=()=>document.querySelector('footer [onclick="bag()"]')
@@ -39661,14 +39701,15 @@ syncFx()
 
 // Movimento da interface: painel com profundidade, contagem, revelação de prêmio, tropas em formação e passagem entre a cidade e o
 // reino. Tudo é curto, não prende o toque e some com os efeitos reduzidos; o estado do jogo já mudou antes de qualquer cena.
-let painelSaida=null
-function abrePainel(){painelSaida?.cancel();painelSaida=null;shade.classList.remove('saindo');shade.hidden=false}
+let painelSaida=null,folhaSaida=null
+function abrePainel(){folhaSaida?.cancel();folhaSaida=null;painelSaida?.cancel();painelSaida=null;shade.classList.remove('saindo');shade.hidden=false}
 function fechaPainel(){
   if(shade.hidden)return
-  if(typeof motionOn!=='function'||!motionOn()||!panel){shade.hidden=true;return}
+  if(typeof motionOn!=='function'||fxReduzido()||!panel){shade.hidden=true;return}
   shade.classList.add('saindo')
   const a=painelSaida=shade.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-in'})
-  aside.animate([{transform:'none'},{transform:'translateY(12px)'}],{duration:140,easing:'ease-in'})
+  entradaMenu?.cancel()
+  folhaSaida=aside.animate([{translate:'0 0',scale:'1'},{translate:'0 20px',scale:'.99'}],{duration:140,easing:'ease-in'})
   const fim=()=>{if(painelSaida!==a)return;painelSaida=null;shade.classList.remove('saindo');shade.hidden=true}
   a.onfinish=fim;setTimeout(fim,320)
 }
@@ -39703,11 +39744,21 @@ function passagem(k){
   const arte=nuvemFaz(),base=[[-34,-34],[34,-30],[-42,-4],[42,2],[-30,30],[32,34],[0,-14],[-6,12],[4,46]]
   const anima=[...el.children].map((n,i)=>{
     const [x,y]=base[i],s=k?1:-1,v=i%2?-1:1;n.style.backgroundImage=arte
-    return n.animate([{transform:'translate('+x*.55+'vw,'+y*.55+'vh) scale('+v*(k?1.1:1.35)+','+(k?1.1:1.35)+')',opacity:1},{transform:'translate('+(x*2.2+(x?0:v*70))+'vw,'+(y*1.7-s*8)+'vh) scale('+v*(k?1.55:2.1)+','+(k?1.55:2.1)+')',opacity:0}],{duration:680+i*22,easing:'cubic-bezier(.4,.05,.45,1)',fill:'both'})
+    // Três planos de nuvens. O primeiro plano cruza mais depressa, em sentido
+    // inverso na volta. Só opacidade e transformações sobre a textura em cache.
+    const plano=i%3,zoom=k?1.08:1.24
+    const quadro=(t,opacity)=>{
+      const u=x*(.5+1.8*t)+(x===0?70*v*t:0)+s*v*5*Math.sin(t*Math.PI)
+      const h=y*(.48+1.32*t)-s*t*(6+plano*5)
+      const escala=zoom+t*(k?.36:.65)
+      return {transform:'translate('+u+'vw,'+h+'vh) rotate('+(s*v*t*7)+'deg) scale('+v*escala+','+escala+')',opacity}
+    }
+    return n.animate([quadro(0,1),{...quadro(.34,.91),offset:.34},quadro(1,0)],
+      {duration:670-plano*92,delay:plano*12,easing:'cubic-bezier(.32,.04,.26,1)',fill:'both'})
   })
   // A primeira pintura do outro mundo pode levar um instante: a cortina espera por ela, no máximo meio segundo.
   for(const a of anima)a.pause()
-  let foi=false;const abre=()=>{if(foi)return;foi=true;for(const a of anima)a.play();setTimeout(()=>{el.remove();if(passagemEl===el)passagemEl=null},900)}
+  let foi=false;const abre=()=>{if(foi||!el.isConnected)return;foi=true;for(const a of anima)a.play();setTimeout(()=>{el.remove();if(passagemEl===el)passagemEl=null},720)}
   requestAnimationFrame(()=>requestAnimationFrame(abre));setTimeout(abre,500)
 }
 // ---------- tropas em formação ----------
@@ -39731,12 +39782,12 @@ function formatura(c,u,n){
 // Coluna que chega: as mesmas figuras da marcha no mapa cruzam o aviso, com carga, maca e estandarte.
 function desfile(c,j){
   if(typeof marchaFiguras!=='function')return false
-  const m=marchaFiguras(j),l=m.l.filter(f=>tropaDados(f.folha,f.acao||TROPA_ACOES[f.folha]||'andar'));if(!l.length)return false
+  const m=marchaFiguras(j),l=m.l.filter(f=>tropaDados(f.folha,f.acao||TROPA_ACOES[f.folha]||'andar')).sort((a,b)=>a.lat-b.lat);if(!l.length)return false
   const k=Math.min(2.2,devicePixelRatio||1),W_=250,H_=92,x=c.getContext('2d'),t0=performance.now(),cor=tropaCor(s);c.width=W_*k;c.height=H_*k
   const quadro=agora=>{
     if(!c.isConnected)return
     const t=agora-t0,antes=g,antesZ=z,frente=70+t*.085;g=x;z=1;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W_,H_)
-    for(const f of [...l].sort((a,b)=>a.lat-b.lat)){
+    for(const f of l){
       const X=frente-f.lon*1.15,Y=68+f.lat*.45,acao=f.acao||TROPA_ACOES[f.folha]||'andar',grande=f.folha.startsWith('carroca')||f.folha==='catapulta';if(X<-70||X>W_+70)continue
       tropaSombra(X,Y+1,grande?34:f.folha.startsWith('caval')?26:15);tropaPinta(f.folha,acao,0,t*1.1+f.lon*31,X,Y,1.2,cor)
     }
@@ -40468,7 +40519,7 @@ function atualizaCobertura(){
   cobreCena(!!panel&&!panel.central&&aside.classList.contains('ampla')&&larguraPainel.matches)
 }
 larguraPainel.addEventListener('change',atualizaCobertura)
-function show(fn, keep = true, tela) {
+function show(fn, keep = true, tela, voltando = false) {
   if(tela)fn.tela=tela
   $('#notice').textContent = ''
   const wasOpen=!!panel
@@ -40489,7 +40540,7 @@ function show(fn, keep = true, tela) {
   modalState(true)
   render()
   aside.scrollTop=0
-  animateMenu(wasOpen)
+  animateMenu(wasOpen,voltando)
   aside.focus({preventScroll:true})
 }
 // Faixas que rolam de lado (abas, espécies) guardam o lugar entre um redesenho e outro; opção nova vem para a vista.
@@ -40533,7 +40584,7 @@ aside.addEventListener('pointerdown',()=>{dedoNoPainel=performance.now()},true)
 for(const e of ['pointerup','pointercancel','blur'])window.addEventListener(e,soltaPainel,true)
 function prev() {
   if (!stack.length) return closeAll()
-  show(stack.pop(), false)
+  show(stack.pop(), false, undefined, true)
 }
 function closeAll() {
   if(panel)tocar('fechar')

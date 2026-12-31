@@ -70,7 +70,7 @@ function atualizaCobertura(){
   cobreCena(!!panel&&!panel.central&&aside.classList.contains('ampla')&&larguraPainel.matches)
 }
 larguraPainel.addEventListener('change',atualizaCobertura)
-function show(fn, keep = true, tela) {
+function show(fn, keep = true, tela, voltando = false) {
   if(tela)fn.tela=tela
   $('#notice').textContent = ''
   const wasOpen=!!panel
@@ -91,7 +91,7 @@ function show(fn, keep = true, tela) {
   modalState(true)
   render()
   aside.scrollTop=0
-  animateMenu(wasOpen)
+  animateMenu(wasOpen,voltando)
   aside.focus({preventScroll:true})
 }
 // Faixas que rolam de lado (abas, espécies) guardam o lugar entre um redesenho e outro; opção nova vem para a vista.
@@ -135,7 +135,7 @@ aside.addEventListener('pointerdown',()=>{dedoNoPainel=performance.now()},true)
 for(const e of ['pointerup','pointercancel','blur'])window.addEventListener(e,soltaPainel,true)
 function prev() {
   if (!stack.length) return closeAll()
-  show(stack.pop(), false)
+  show(stack.pop(), false, undefined, true)
 }
 function closeAll() {
   if(panel)tocar('fechar')

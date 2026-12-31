@@ -10,8 +10,18 @@ function fxQuadro(agora){
   fxParts=fxParts.filter(p=>(p.vida-=dt)>0)
   for(const p of fxParts){
     p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt
-    g.globalAlpha=Math.min(1,p.vida*2);g.fillStyle=p.cor;g.save();g.translate(p.x,p.y);g.rotate(p.a)
-    g.beginPath();g.moveTo(0,-p.r*2);g.lineTo(p.r*.7,0);g.lineTo(0,p.r*2);g.lineTo(-p.r*.7,0);g.fill()
+    const brilho=Math.min(1,p.vida*2.8),angulo=Math.atan2(p.vy,p.vx)
+    g.save();g.translate(p.x,p.y)
+    if(!p.brasa){
+      // Rastro orientado pela velocidade, sem blur ou um canvas adicional.
+      const cauda=Math.min(17,(Math.abs(p.vx)+Math.abs(p.vy))*.058)*brilho
+      g.rotate(angulo);g.fillStyle=p.cor;g.globalAlpha=.42*brilho
+      g.beginPath();g.moveTo(-cauda,0);g.lineTo(0,-p.r*.65);g.lineTo(0,p.r*.65);g.fill()
+      g.rotate(-angulo)
+    }
+    g.rotate(p.a);g.globalAlpha=brilho*(.8+.2*Math.cos(p.a*3));g.fillStyle=p.cor
+    g.beginPath();g.moveTo(0,-p.r*1.7);g.lineTo(p.r*.65,0);g.lineTo(0,p.r*1.7);g.lineTo(-p.r*.65,0);g.fill()
+    g.fillStyle='#fff6da';g.fillRect(-.65,-.65,1.3,1.3)
     g.restore()
   }
   fxRaf=fxParts.length?requestAnimationFrame(fxQuadro):0
@@ -24,7 +34,7 @@ function fxParticulas(x,y,n=34,tipo='faisca'){
   const cores=['#fff0be','#f2c76a','#d9933a','#ffdf8e'],brasa=tipo==='brasa'
   for(let i=0;i<n&&fxParts.length<FX_MAX;i++){
     const a=i*2.399,v=70+(i*53%130)
-    fxParts.push({x:brasa?x+Math.sin(a)*innerWidth*.34:x,y:brasa?y+(i*31%60):y,vx:Math.cos(a)*(brasa?14:v),vy:brasa?-50-i*17%60:Math.sin(a)*v-80,g:brasa?-6:260,a,va:brasa?.8:2+i%5,r:(brasa?1.2:1.6)+i%3*.8,vida:brasa?1.6+i%6*.25:.8+i%5*.12,cor:cores[i%cores.length]})
+    fxParts.push({brasa,x:brasa?x+Math.sin(a)*innerWidth*.34:x,y:brasa?y+(i*31%60):y,vx:Math.cos(a)*(brasa?14:v),vy:brasa?-50-i*17%60:Math.sin(a)*v-80,g:brasa?-6:260,a,va:brasa?.8:2+i%5,r:(brasa?1.2:1.6)+i%3*.8,vida:brasa?1.6+i%6*.25:.8+i%5*.12,cor:cores[i%cores.length]})
   }
   if(!fxRaf){fxAntes=performance.now();fxRaf=requestAnimationFrame(fxQuadro)}
 }
@@ -55,8 +65,25 @@ function fxVoar(artes,destino,origem){
     const src=textures.get(art)?.src;if(!src)return
     const img=document.createElement('img');img.src=src;img.className='voa';img.alt='';document.body.appendChild(img)
     const x=ox-22+(i%4-1.5)*34,y=oy-22+(i>3?36:0)
-    img.animate([{transform:'translate('+x+'px,'+y+'px) scale(.6)',opacity:0},{transform:'translate('+x+'px,'+(y-30)+'px) scale(1.15)',opacity:1,offset:.25},{transform:'translate('+(dx-22)+'px,'+(dy-22)+'px) scale(.45)',opacity:.9}],{duration:720,delay:i*70,easing:'cubic-bezier(.45,.05,.55,1)',fill:'both'}).onfinish=()=>{
-      img.remove();destino.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:220})}
+    // Curva quadrática amostrada uma vez. O compositor faz o voo até o HUD.
+    const tx=dx-22,ty=dy-22,lado=tx<x?1:-1
+    const cx=(x+tx)/2+lado*Math.min(74,Math.abs(ty-y)*.32),cy=Math.min(y,ty)-32
+    const quadros=[{transform:'translate('+x+'px,'+y+'px) scale(.46) rotate(-9deg)',opacity:0}]
+    for(let j=0;j<=8;j++){
+      const t=j/8,u=1-t,px=u*u*x+2*u*t*cx+t*t*tx,py=u*u*(y-24)+2*u*t*cy+t*t*ty
+      quadros.push({offset:.19+.81*t,opacity:j===8?.66:1,transform:'translate('+px+'px,'+py+'px) scale('+(1.12-.69*t*t)+') rotate('+(lado*10*u)+'deg)'})
+    }
+    const voo=img.animate(quadros,{duration:610,delay:i*48,easing:'cubic-bezier(.25,.52,.52,1)',fill:'both'})
+    voo.oncancel=()=>img.remove()
+    voo.onfinish=()=>{
+      img.remove()
+      if(!destino.isConnected||fxReduzido())return
+      if(i===Math.min(7,artes.length-1)){
+        destino.animate([{scale:'1'},{scale:'1.15',offset:.35},{scale:'1'}],{duration:245,easing:'ease-out'})
+        fxParticulas(dx,dy,6)
+      }
+    }
+
   })
 }
 const fxMochila=()=>document.querySelector('footer [onclick="bag()"]')
