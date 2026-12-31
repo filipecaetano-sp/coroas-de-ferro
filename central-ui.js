@@ -468,9 +468,14 @@ function ceEconomia(d){
     ['simular',ceTitulo('Produção potencial por hora')+'<p>Varie a produção bruta em todas as cidades. A projeção não desconta lotação ou consumo e não altera o reino.</p>'+
     [-20,-10,0,10,20].map(x=>ceAcao(x===0?'Atual':(x>0?'+':'')+x+'%','ce.variacao='+x+';cePainel()',x===f?'ouro':'')).join('')+
     g.series.map((r,i)=>ceMedidor(goods[i],r.hora? (1+f/100)/1.2:0,ceNum(r.hora)+' → '+mod(r.hora))).join('')]]
-  g.series.forEach((r,k)=>secoes.push(['s'+k,ceTitulo(goods[k])+ceMiudos([['Em caixa',ceNum(r.total)],['Média',ceNum(r.media)],['Mediana',ceNum(r.mediana)],['P90',ceNum(r.p90)],['P99',ceNum(r.p99)]])+ceMedidor('Parcela dos 10% mais ricos',r.concentracao,Math.round(100*r.concentracao)+'%','ouro')]))
-  secoes.push(['niveis',ceTitulo('Estoques por castelo')+d.niveis.map(x=>'<details><summary>Nível '+x.nivel+' · '+x.n+' cidades</summary>'+ceMiudos(x.series.map((r,k)=>[goods[k]+' · média',ceNum(r.media)]))+'</details>').join('')],
-   ['fluxos',ceTitulo('Movimentos · 7 dias')+'<p>Variações líquidas de caixa. Retornos e retiradas incluem transferências. O arquivo contém as causas por dia.</p>'+
+  g.series.forEach((r,k)=>secoes.push(['s'+k,ceTitulo(goods[k])+ceMiudos([['Em caixa',ceNum(r.total)],['Média',ceNum(r.media)],['Mediana',ceNum(r.mediana)],['P90',ceNum(r.p90)],['P99',ceNum(r.p99)],['Gini',ceNum(+r.gini.toFixed(3))]])+ceMedidor('Parcela dos 10% mais ricos',r.concentracao,Math.round(100*r.concentracao)+'%','ouro')]))
+  const riqueza=r=>ceMiudos([['Média',ceNum(r.media)],['Mediana',ceNum(r.mediana)],['Gini',ceNum(+r.gini.toFixed(3))]])
+  secoes.push(['ativos',ceTitulo('Riqueza por atividade')+
+    '<p>Caixa atual em unidades de madeira. Pesos de mercado · '+d.pesos.map((v,i)=>goods[i]+' × '+v).join(' · ')+'.</p>'+
+    d.ativos.map(x=>'<h4>'+(x.dias===1?'Últimas 24 h':'Últimos '+x.dias+' dias')+' · '+x.n+' cidades</h4>'+(x.n?riqueza(x.riqueza):'<p>Sem atividade registrada.</p>')).join('')+
+    '<p>Gini mede a desigualdade. Zero indica saldos iguais. Quanto mais próximo de 1, maior a concentração.</p>'],
+    ['niveis',ceTitulo('Estoques por castelo')+d.niveis.map(x=>'<details><summary>Nível '+x.nivel+' · '+x.n+' cidades</summary>'+riqueza(x.riqueza)+ceMiudos(x.series.map((r,k)=>[goods[k]+' · média',ceNum(r.media)]))+'</details>').join('')],
+   ['fluxos',ceTitulo('Movimentos orgânicos · 7 dias')+'<p>Variações líquidas de caixa. Retornos e retiradas incluem transferências. O arquivo contém as causas por dia.</p>'+
    ceMiudos(['madeira','comida','pedra','ferro'].map((c,i)=>[goods[i],ceNum(d.fluxos.reduce((v,x)=>v+Number(x[c]),0))]))+
    ceAcao('Exportar relatório JSON','ceArquivo(&quot;safra.json&quot;,JSON.stringify(ce.d.economia,null,2))','ouro')])
   return secoes

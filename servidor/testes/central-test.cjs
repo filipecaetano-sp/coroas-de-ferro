@@ -147,6 +147,9 @@ const NOVAS = ['atividade', 'feedbacks', 'feedback_imagens', 'pesquisas', 'adver
       assert.equal((await a.pede('/diagnostico', { itens: Array(13).fill(item) })).status, 400); let n = 0; for (let k = 0; k < 70; k++) if ((await a.pede('/diagnostico', { itens: [] })).status === 429) n++; assert(n > 0, 'há teto por dia')
       const eco = (await d.pede('/admin/central/economia')).d
       assert.equal(eco.versao,core.RULES_VERSION);assert.ok(eco.geral.n>=2);assert.equal(eco.geral.series.length,4);assert.ok(Array.isArray(eco.fluxos))
+      assert.deepEqual(eco.ativos.map(x=>x.dias),[1,7,30])
+      assert.ok(eco.ativos[0].n>=2&&eco.ativos.every(x=>x.n<=eco.geral.n))
+      assert.ok(!JSON.stringify(eco).includes(a.id))
       const antes = (await d.pede('/admin/central/saude')).d; await a.estado(); await a.manda('build', { i: 1, lot: 9999 }); const h = (await d.pede('/admin/central/saude')).d; assert.equal(h.ordens.recusas, antes.ordens.recusas + 1); assert.equal(h.ordens.defeitos, antes.ordens.defeitos, 'recusa de regra não é defeito')
       assert.equal(h.banco.ligado, true); assert(h.memoria.usada > 1e7 && h.memoria.limite === null && h.banco.limite === null, 'limite só onde é conhecido'); assert.equal(h.versao, require('../package.json').version); assert(h.tempos.ordem.amostras > 0)
       await banco.dono.query("insert into jogo.falhas(reino,assinatura,versao,tipo,resumo) select reino,'s'||g,1,'tela','x' from jogo.atividade,generate_series(1,500) g group by 1,2 on conflict do nothing; update jogo.falhas set ultima=now()-interval '31 days' where assinatura='s1'"); const reino = (await linha('select id from jogo.reinos'))[0].id

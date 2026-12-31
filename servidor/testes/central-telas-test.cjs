@@ -43,6 +43,11 @@ const passo = (t) => console.log('ok ·', t), raiz = path.join(__dirname, '../..
     await d.aba('Economia do reino'); await d.p.waitForFunction(()=>document.querySelector('#central')?.textContent.includes('Déficit de comida'))
     await d.toca('+20%'); await d.p.waitForFunction(()=>ce.variacao===20)
     await d.toca('Atual'); await d.p.waitForFunction(()=>ce.variacao===0)
+    const ativos=d.p.getByText('Riqueza por atividade',{exact:true})
+    await ativos.scrollIntoViewIfNeeded()
+    await ativos.evaluate(el=>el.scrollIntoView({block:'start'}))
+    assert.ok(await d.p.locator('#central').innerText().then(t=>t.includes('Últimos 30 dias')&&t.includes('Gini')))
+    await d.foto('riqueza')
     passo('Safra e comparação de produção sem mudança do reino')
     // ---------- ajustes remotos ----------
     await d.aba('Configurações'); for (const k of ['Botão de feedback', 'Contador de jogadores']) { await d.p.waitForSelector('.ce-chave'); await d.toca(k); await d.sim(); await d.avisado(/desligado/) }

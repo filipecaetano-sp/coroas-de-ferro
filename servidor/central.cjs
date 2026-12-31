@@ -378,7 +378,10 @@ module.exports = function criarCentral({ config, banco, core, mundo, registro, s
     const p = url.searchParams, ler = m === 'GET'
     if (caminho === '/resumo' && ler) { await conferir(); return resumo() }
     if (caminho === '/saude' && ler) { await conferir(); return saude() }
-    if (caminho === '/economia' && ler) return require('./economia.cjs')(core, mundo.mundo(), contas, q, R)
+    if (caminho === '/economia' && ler) {
+      await conferir()
+      return require('./economia.cjs')(core, mundo.mundo(), contas, q, R, vivas, agora(), disponivel)
+    }
     if (caminho === '/jogadores' && ler) return jogadores(p)
     if (caminho === '/jogador' && ler) return jogador(p.get('c'))
     if (caminho === '/ajustes' && ler) { await conferir(); return { disponivel, ajustes: { ...ajustes }, acoes: (await q("select em,acao,alvo,detalhe,ator from jogo.auditoria where reino=$1 and (acao like 'central:%' or acao like 'moderacao:%' or acao in ('banir','liberar','sistema:rivais_retirados')) order by n desc limit 30", [R])).map((a) => ({ em: ms(a.em), acao: a.acao, alvo: a.alvo, detalhe: a.detalhe, por: contas.has(a.ator) ? nome(contas.get(a.ator)) : null })) } }

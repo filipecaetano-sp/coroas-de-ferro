@@ -34,7 +34,7 @@ if [[ $alvo =~ ^(online|tudo)$ ]]; then
   if [ ! -d servidor/node_modules/pg ]; then echo "online: FORA (falta npm ci em servidor/)"; [ "$alvo" = tudo ] || F=1
   elif ! node -e "const c=new(require('./servidor/node_modules/pg').Client)({connectionString:process.argv[1],connectionTimeoutMillis:3000});c.connect().then(()=>c.end(),()=>process.exit(1))" "$PG"; then echo "online: FORA (sem PostgreSQL de ensaio em TESTE_PG)"; [ "$alvo" = tudo ] || F=1
   else
-    OK=0; for t in banco online territorio auditoria convivencia castelos-ia contabilidade-lotes contabilidade-marchas contabilidade-itens contabilidade-custos contabilidade-origens contabilidade-saldos central central-telas central-cena telas operacao render; do corre "online-$t" 200 node "servidor/testes/$t-test.cjs"; done
+    OK=0; for t in banco online territorio auditoria convivencia castelos-ia distribuicao contabilidade-lotes contabilidade-marchas contabilidade-itens contabilidade-custos contabilidade-origens contabilidade-saldos central central-telas central-cena telas operacao render; do corre "online-$t" 200 node "servidor/testes/$t-test.cjs"; done
     corre online-tutorial 400 "$PY" servidor/testes/tutorial-test.py
     if [ -n "${GOTRUE:-}" ]; then corre online-entrada 300 node servidor/testes/entrada-test.cjs; corre online-atualizacao 300 node servidor/testes/atualizacao-test.cjs; else echo "online: entrada pelo Supabase Auth não conferida (defina GOTRUE)"; fi
     echo "online: $OK sem falha"

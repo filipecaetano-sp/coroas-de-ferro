@@ -20,14 +20,14 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 |---|---|
 | Situação | EM ANDAMENTO |
 | Etapa e frente | A22 · Contabilidade completa e inflação |
-| Primeira caixa aberta | A22.09 |
-| Última caixa aprovada | A22.08 |
+| Primeira caixa aberta | A22.10 |
+| Última caixa aprovada | A22.09 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 92ba033 · conferir git status -sb na retomada |
-| Último teste e evidência | A22.08 · Dois titulares, fundo e reino. Sete cortes com resíduo zero, três desvios unitários detectados. Onze testes PG. · docs/evidencias/economia/A22.08.md |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 60270ae · conferir git status -sb na retomada |
+| Último teste e evidência | A22.09 · Média e mediana 50,5. Gini 0,33 e topo 955 de 5.050. Oito testes e Chromium com três contas, sem divergência. · docs/evidencias/economia/A22.09.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | A22.09 calcular distribuição e atividade. |
+| Próxima ação | Definir alertas de revisão A22.10. |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -136,7 +136,7 @@ Os números são sugestões de planejamento. Confirme o versionamento vigente an
 - [x] **A22.06** · Classificar custos de obra, estudo, treino, cura, promoção, equipamento, reparo, cancelamento e reembolso. Vincular cada estorno ao lançamento original.
 - [x] **A22.07** · Isolar concessões administrativas, compensações, compras simuladas e movimentos de IA da progressão orgânica.
 - [x] **A22.08** · Validar saldos iniciais e finais de jogador, aliança e reino. Testar duas contas, falha entre débito e crédito, nova tentativa, restauração e reconexão. Exigir diferença inexplicada zero.
-- [ ] **A22.09** · Calcular estoque médio, mediana, P90, P99, concentração, desigualdade, riqueza por ativo e por castelo. Explicitar população, unidade e janelas diária, semanal e mensal.
+- [x] **A22.09** · Calcular estoque médio, mediana, P90, P99, concentração, desigualdade, riqueza por ativo e por castelo. Explicitar população, unidade e janelas diária, semanal e mensal.
 - [ ] **A22.10** · Criar alertas de emissão anormal, acúmulo, duplicação e escassez. Testar tanto a detecção de casos sintéticos quanto o controle de falsos positivos. Manter revisão humana para suspeitas.
 
 #### A25 · Simulador de campanhas completas
@@ -578,6 +578,9 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 | A22.08 | 2026-12-31T02:03Z | Codex | 92ba033 | EM ANDAMENTO | Comparar duas contas humanas, fundo da aliança e agregado de reino em PG. Por conta e material exigir resíduo zero, inclusive falha entre débito e crédito, nova tentativa, restauração, reenvio simultâneo e reconexão. Injetar divergência unitária e exigir detecção. | — | Reproduzir lacuna e medir posições completas. |
 | A22.08 | 2026-12-31T02:04Z | Codex | 92ba033 | FALHOU | Na base 92ba033 há apenas agregados no painel. Trocar uma madeira entre titulares preserva o total. Primeiro teste de saldos interrompido por ausência do módulo de conciliação antes de executar o cenário. | — | Adicionar conferência local exata por titular e validar contra o livro PG. |
 | A22.08 | 2026-12-31T02:07Z | Codex | 92ba033 | APROVADO | Dois titulares, fundo e reino. Sete cortes com resíduo zero, três desvios unitários detectados. Onze testes PG. | docs/evidencias/economia/A22.08.md | A22.09 calcular distribuição e atividade. |
+| A22.09 | 2026-12-31T02:07Z | Codex | 60270ae | EM ANDAMENTO | Sobre estoque disponível por material calcular média, mediana, P90/P99 por posto, participação do topo de 10%, Gini e riqueza média por nível e por ativo nas últimas 24h, 7 e 30 dias. Validar vazio, 1, igualdade, concentração, 100 valores conhecidos, duplicata, IA e limites de tempo, erro menor que 1e-10. Exigir PG e sigilo. | — | Verificar dados de atividade do painel e comparar com oráculo. |
+| A22.09 | 2026-12-31T02:08Z | Codex | 60270ae | FALHOU | Na base 60270ae, distribuição 1 a 100 arredondava a média a 51 e tomava o 50º valor como mediana. Teste saiu 1, esperados 50,5. Ausentes Gini e coortes. | — | Calcular no servidor e validar na Central. |
+| A22.09 | 2026-12-31T02:10Z | Codex | 60270ae | APROVADO | Média e mediana 50,5. Gini 0,33 e topo 955 de 5.050. Oito testes e Chromium com três contas, sem divergência. | docs/evidencias/economia/A22.09.md | Definir alertas de revisão A22.10. |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist
