@@ -1,5 +1,9 @@
 # Build, assinatura e versão
 
+## 0.83.1 · Candidata Android 93
+
+A versão local usa o pacote br.com.valedouro.coroas.v2, Android 93 e a mesma casca. A montagem limpa por bash build.sh e o empacotamento com as funções de android/repack.py passaram nas verificações de manifesto, alinhamento, DEX, CRC e HTML. O arquivo sem assinatura não instala no Android. A assinatura permanece reservada ao fluxo oficial e depende do envio autorizado da revisão ao GitHub.
+
 ## 0.83.0 · Safra do reino · Android 92
 
 Versão 0.83.0, versionCode 92, revisão econômica 3. Sem DDL e sem alteração da versão mínima de conexão. Recomenda-se atualizar servidor e aplicativo em conjunto para os novos preços e prazos. Recriar a casca com `bash android/casca.sh`, montar com `node build-win.cjs --no-tests` e conferir assinatura pelo fluxo oficial `android-apk.yml` na main.

@@ -33201,7 +33201,7 @@ class LocalGateway {
 
 // Troca de versão: descarta só o que é cópia ou enquadramento da versão anterior.
 // A partida (banco CoroasVale, no IndexedDB), as preferências e a conta nunca são tocadas aqui.
-const GAME_BUILD='0.83.0'
+const GAME_BUILD='0.83.1'
 ;(()=>{
   try{
     if(localStorage.gameBuild===GAME_BUILD)return
@@ -33221,7 +33221,7 @@ const ONLINE=Object.freeze({
   supabase:'https://bnfpmlyxfrcfcabwtijs.supabase.co',
   chave:'sb_publishable_oKSB15w0js_pny047DWeyg_-y31IVRZ',
   retornoApp:'coroasdeferro://auth/callback',
-  versao:92,
+  versao:93,
   ...(typeof window!=='undefined'&&window.coroasOnline||{}),
 })
 const onlinePonte=()=>typeof window!=='undefined'&&window.Android&&typeof window.Android.cofreLer==='function'?window.Android:null
@@ -47218,7 +47218,7 @@ async function ceAjuste(k,ligado){
 function ceEconomia(d){
   const g=d.geral,f=ce.variacao||0,mod=v=>ceNum(Math.round(v*(1+f/100)))
   const lim=d.limitesAlertas
-  const avisos=d.alertas.map(a=>{
+  const avisos=(d.alertas||[]).map(a=>{
     const nome=goods[a.recurso],parte=a.casos+' de '+a.n+' cidades'
     if(a.tipo==='emissao')return nome+' · produção de ontem acima de '+lim.multiplo+' vezes a mediana dos cinco dias anteriores.'
     if(a.tipo==='acumulo')return nome+' · '+parte+' com mais de '+lim.dias+' dias de produção em caixa.'
@@ -47226,19 +47226,19 @@ function ceEconomia(d){
     return 'Possível estorno repetido · '+a.casos+' pedido(s). Conferir os recibos.'
   })
   const secoes=[['reino',ceTitulo('Safra · '+esc(d.versao))+ceMiudos([['Cidades humanas',g.n],['Déficit de comida',g.deficit],['Manutenção/h',ceNum(g.consumo)]])],
-    ['alertas',ceTitulo('Sinais para revisão')+(avisos.length?avisos.map(x=>'<p>'+esc(x)+'</p>').join('')+'<small>Verifique o relatório antes de agir. Nenhuma sanção automática.</small>':'<p>Nenhum sinal nos dados disponíveis.</p>')+
-      '<details><summary>Critérios de revisão</summary><p>Produção orgânica de seis dias UTC completos. Estoque e déficit exigem maioria entre pelo menos '+lim.amostra+' cidades ativas em sete dias, com castelo a partir do nível '+lim.castelo+'. Os estornos usam o histórico recente de cada cidade.</p></details>'],
+    ['alertas',ceTitulo('Sinais para revisão')+(!lim?'<p>Os alertas exigem atualização do servidor.</p>':(avisos.length?avisos.map(x=>'<p>'+esc(x)+'</p>').join('')+'<small>Verifique o relatório antes de agir. Nenhuma sanção automática.</small>':'<p>Nenhum sinal nos dados disponíveis.</p>')+
+      '<details><summary>Critérios de revisão</summary><p>Produção orgânica de seis dias UTC completos. Estoque e déficit exigem maioria entre pelo menos '+lim.amostra+' cidades ativas em sete dias, com castelo a partir do nível '+lim.castelo+'. Os estornos usam o histórico recente de cada cidade.</p></details>')],
     ['simular',ceTitulo('Produção potencial por hora')+'<p>Varie a produção bruta em todas as cidades. A projeção não desconta lotação ou consumo e não altera o reino.</p>'+
     [-20,-10,0,10,20].map(x=>ceAcao(x===0?'Atual':(x>0?'+':'')+x+'%','ce.variacao='+x+';cePainel()',x===f?'ouro':'')).join('')+
     g.series.map((r,i)=>ceMedidor(goods[i],r.hora? (1+f/100)/1.2:0,ceNum(r.hora)+' → '+mod(r.hora))).join('')]]
-  g.series.forEach((r,k)=>secoes.push(['s'+k,ceTitulo(goods[k])+ceMiudos([['Em caixa',ceNum(r.total)],['Média',ceNum(r.media)],['Mediana',ceNum(r.mediana)],['P90',ceNum(r.p90)],['P99',ceNum(r.p99)],['Gini',ceNum(+r.gini.toFixed(3))]])+ceMedidor('Parcela dos 10% mais ricos',r.concentracao,Math.round(100*r.concentracao)+'%','ouro')]))
-  const riqueza=r=>ceMiudos([['Média',ceNum(r.media)],['Mediana',ceNum(r.mediana)],['Gini',ceNum(+r.gini.toFixed(3))]])
-  secoes.push(['ativos',ceTitulo('Riqueza por atividade')+
+  g.series.forEach((r,k)=>secoes.push(['s'+k,ceTitulo(goods[k])+ceMiudos([['Em caixa',ceNum(r.total)],['Média',ceNum(r.media)],['Mediana',ceNum(r.mediana)],['P90',ceNum(r.p90)],['P99',ceNum(r.p99)],...(r.gini==null?[]:[['Gini',ceNum(+r.gini.toFixed(3))]])])+ceMedidor('Parcela dos 10% mais ricos',r.concentracao,Math.round(100*r.concentracao)+'%','ouro')]))
+  const riqueza=r=>ceMiudos([['Média',ceNum(r.media)],['Mediana',ceNum(r.mediana)],...(r.gini==null?[]:[['Gini',ceNum(+r.gini.toFixed(3))]])])
+  if(d.ativos&&d.pesos)secoes.push(['ativos',ceTitulo('Riqueza por atividade')+
     '<p>Caixa atual em unidades de madeira. Pesos de mercado · '+d.pesos.map((v,i)=>goods[i]+' × '+v).join(' · ')+'.</p>'+
     d.ativos.map(x=>'<h4>'+(x.dias===1?'Últimas 24 h':'Últimos '+x.dias+' dias')+' · '+x.n+' cidades</h4>'+(x.n?riqueza(x.riqueza):'<p>Sem atividade registrada.</p>')).join('')+
-    '<p>Gini mede a desigualdade. Zero indica saldos iguais. Quanto mais próximo de 1, maior a concentração.</p>'],
-    ['niveis',ceTitulo('Estoques por castelo')+d.niveis.map(x=>'<details><summary>Nível '+x.nivel+' · '+x.n+' cidades</summary>'+riqueza(x.riqueza)+ceMiudos(x.series.map((r,k)=>[goods[k]+' · média',ceNum(r.media)]))+'</details>').join('')],
-   ['fluxos',ceTitulo('Movimentos orgânicos · 7 dias')+'<p>Variações líquidas de caixa. Retornos e retiradas incluem transferências. O arquivo contém as causas por dia.</p>'+
+    '<p>Gini mede a desigualdade. Zero indica saldos iguais. Quanto mais próximo de 1, maior a concentração.</p>'])
+  secoes.push(['niveis',ceTitulo('Estoques por castelo')+d.niveis.map(x=>'<details><summary>Nível '+x.nivel+' · '+x.n+' cidades</summary>'+(x.riqueza?riqueza(x.riqueza):'')+ceMiudos(x.series.map((r,k)=>[goods[k]+' · média',ceNum(r.media)]))+'</details>').join('')],
+   ['fluxos',ceTitulo(d.outrasOrigens?'Movimentos orgânicos · 7 dias':'Movimentos · 7 dias')+'<p>Variações líquidas de caixa. Retornos e retiradas incluem transferências. O arquivo contém as causas por dia.</p>'+
    ceMiudos(['madeira','comida','pedra','ferro'].map((c,i)=>[goods[i],ceNum(d.fluxos.reduce((v,x)=>v+Number(x[c]),0))]))+
    ceAcao('Exportar relatório JSON','ceArquivo(&quot;safra.json&quot;,JSON.stringify(ce.d.economia,null,2))','ouro')])
   return secoes

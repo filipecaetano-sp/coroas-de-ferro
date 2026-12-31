@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## 0.83.1 · Candidata Android 93
+
+A candidata local incorpora a economia até A22.10. A Central mantém leitura de servidores 0.83.0 sem alertas ou Gini. Verificação com node central-compat-test.cjs e node ferramentas/testes-relevantes.cjs. A primeira fase de bash ferramentas/testar.sh tudo passou em 43 testes CJS e 92 JS. O teste de compatibilidade foi executado também separadamente após a correção. A suíte completa ainda não foi atestada. Não houve implantação, publicação ou alteração nas curvas econômicas.
+
 ## Sinais econômicos
 
 A Central indica situações para revisão humana. Conferir os critérios e a cobertura antes de investigar, sem sanção automática. [A22.10](evidencias/economia/A22.10.md)
