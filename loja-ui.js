@@ -27,7 +27,7 @@ const LOJA_NOTAS={molduras:'Molduras não dão poder. As de mérito, no guarda-r
   castelo:'Fogo, portão e monumento da sua cidade.',estandartes:'Símbolos novos para o brasão e estandartes vivos.',ofertas:'Sempre abertas e sem contagem regressiva. O desconto é sobre a soma dos preços avulsos desta mesma loja.',
   teletransportes:'Também saem de missões e da loja da aliança.',protecoes:'A proteção cai se você atacar outro reino.'}
 function lojaCotaTexto(cat){
-  const l={aceleradores:['aceleracao'],suprimentos:['suprimento','vigor'],protecoes:['protecao'],ofertas:['aceleracao']}[cat];if(!l)return ''
+  const l={aceleradores:['aceleracao'],suprimentos:['suprimento','vigor'],protecoes:['protecao'],ofertas:['aceleracao','suprimento','vigor','protecao']}[cat];if(!l)return ''
   return '<div class="lj-cotas">'+l.map(id=>{const c=LOJA.cotas[id];return ['semana','mes'].filter(t=>c[t]).map(t=>{const u=lojaUso(s,'c:'+id,t);return '<span>'+c.nome[0].toUpperCase()+c.nome.slice(1)+' '+(t==='semana'?'na semana':'no mês')+'<b>'+u+' de '+c[t]+' '+c.unidade+'</b><progress max="'+c[t]+'" value="'+u+'"></progress></span>'}).join('')}).join('')+'</div>'
 }
 function lojaCategoria(cat){
@@ -222,10 +222,17 @@ function cofresUI(){
   let indice=Math.max(0,cofresReais.findIndex(p=>lojaCabe(s,p).max>0))
   const tela=()=>{
     const p=cofresReais[indice],{preco,cheio}=lojaPreco(s,p),cabe=lojaCabe(s,p)
-    const renovacao=dataHora((lojaPeriodo(s.t,'mes')+1)*day)
+    const renovacao=cabe.renova||(cabe.max?lojaFimMes(s.t):0)
+    const falta=preco-lojaSaldo()
+    const resgatado=lojaUso(s,'p:'+p.id,'mes')>=p.mes
+    const situacao=resgatado?'Limite do mês alcançado.':cabe.max?'1 por conta a cada 30 dias':cabe.motivo
+    const detalhe=resgatado&&cabe.renova>lojaFimMes(s.t)?cabe.motivo:
+      cabe.max&&falta>0?'Faltam '+lojaMoedas(falta):''
     const opcoes=cofresReais.map((o,i)=>{
       const usado=lojaUso(s,'p:'+o.id,'mes')>=o.mes
-      return '<button type="button" class="peca" aria-label="'+esc(o.nome+' · '+(usado?'Resgatado':lojaMoedas(lojaPreco(s,o).preco)))+'" aria-pressed="'+(indice===i)+'" onclick="panel.escolher('+i+')">'+portrait(o.arte,'')+(usado?'<small>Resgatado</small>':moedaHtml(lojaPreco(s,o).preco))+'</button>'
+      const limite=lojaCabe(s,o)
+      const aviso=usado?'Resgatado':limite.code==='SHOP_LIMIT'?'Sem cota':limite.code==='ITEM_LIMIT'?'Sem espaço':''
+      return '<button type="button" class="peca" aria-label="'+esc(o.nome+' · '+(aviso||lojaMoedas(lojaPreco(s,o).preco)))+'" aria-pressed="'+(indice===i)+'" onclick="panel.escolher('+i+')">'+portrait(o.arte,'')+(aviso?'<small>'+aviso+'</small>':moedaHtml(lojaPreco(s,o).preco))+'</button>'
     }).join('')
     return ['Cofres da Coroa','<section class="cofre-vitrine">'+
       '<div class="cofre-saldo"><span>Saldo</span>'+moedaHtml(lojaSaldo())+'</div>'+
@@ -233,15 +240,17 @@ function cofresUI(){
       '<small>Edição limitada · Poupe '+(cheio-preco)+' moedas</small><h3>'+esc(p.nome)+'</h3></div>'+
       '<div class="cofre-opcoes" aria-label="Escolha um cofre">'+opcoes+'</div>'+
       '<div class="cofre-itens">'+itensGrade(p.itens)+'</div>'+
-
       '<button class="cofre-abrir" onclick="lojaProduto(\''+p.id+'\')">Ver detalhes '+portrait('moeda_real_p','')+' <s>'+cheio+'</s> '+preco+'</button>'+
-      '<p>'+(cabe.max?'1 por conta a cada 30 dias':esc(cabe.motivo))+'<br>Renovação em '+esc(renovacao)+'</p>'+
+      '<p class="cofre-estado" aria-live="polite">'+esc(situacao)+(detalhe?'<br>'+esc(detalhe):'')+
+      (renovacao?'<br><time datetime="'+new Date(renovacao).toISOString()+'">Renovação em '+esc(dataHora(renovacao))+'</time>':'')+'</p>'+
       '<button class="peca cofre-mais" onclick="lojaUI(\'recompensas\')">Ganhar Moedas Reais ›</button>'+
       (lojaPacoteCabe(s,LOJA.pacotes[0]).code==='AGE'?'':'<button class="peca cofre-mais" onclick="lojaUI(\'pacotes\')">Pacotes Reais · '+(lojaVenda()?'ensaio':'prévia sem cobrança')+' ›</button>')+'</section>']
   }
   tela.escolher=i=>{
     if(i===indice||!cofresReais[i])return
+    const foco=aside.querySelector('.cofre-opcoes')?.contains(document.activeElement)
     indice=i;render()
+    if(foco)aside.querySelector('.cofre-opcoes [aria-pressed=true]')?.focus({preventScroll:true})
     if(!fxReduzido()){
       const arte=aside.querySelector('.cofre-arte')
       arte?.animate([{opacity:.15,transform:'translateY(10px) scale(.78)'},{opacity:1,transform:'translateY(-3px) scale(1.04)',offset:.72},{transform:'none'}],{duration:350,easing:curvaMenu})

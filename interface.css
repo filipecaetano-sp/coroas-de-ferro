@@ -634,7 +634,9 @@ body footer #mission .mission-text{font:700 14px/1.2 var(--serifa);padding-right
 .cofre-opcoes button>img{height:43px;width:56px;object-fit:contain}
 #shade aside .cofre-opcoes button[aria-pressed=true]{background:linear-gradient(transparent,#9d223d85);box-shadow:inset 0 -2px #edbb65;border-radius:6px;color:#ffe1a1}
 #shade .cofre-itens .premio-grade{display:flex;flex-wrap:wrap;justify-content:center;margin:12px auto;gap:5px}
-#shade .cofre-itens .anexo{flex:0 1 30%;min-width:80px;max-width:142px}
+#shade .cofre-itens .anexo{flex:1 1 0;min-width:0;max-width:142px;padding-inline:1px}
+#shade .cofre-opcoes button small{font-size:clamp(11px,3.3vw,14px);line-height:1.3}
+#shade .cofre-opcoes button:focus-visible{outline:2px solid var(--ouro-claro);outline-offset:-2px}
 .cofre-abrir s{font-size:14px;color:#f5c4b3;font-weight:400}
 .pf-atalhos .cofre-faixa{grid-column:1/-1}
 #shade aside button.cofre-abrir{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff1ca;border:1px solid #dfa850;border-radius:9px;background:linear-gradient(115deg,#650d25,#ab213d,#731127);font:700 18px/1.3 var(--texto);min-height:49px}

@@ -4,6 +4,10 @@
 
 O catálogo 2 acrescenta três ofertas com Moedas Reais da carteira, acessíveis pelo baú da cidade, pelo próprio perfil e pela Loja Real. Cada uma tem limite de uma aquisição por período fixo de 30 dias do motor. A data local de renovação parte do relógio do jogo. Os três cofres somam 19 horas e compartilham as cotas dos aceleradores, de 20 h por semana e 60 h por período de 30 dias. Compras avulsas podem reduzir a disponibilidade.
 
+A semana reinicia na segunda-feira às 00h UTC. Os ciclos de 30 dias são contados desde a época Unix. Se ambos os limites impedirem a compra, a vitrine informa quando o último deles libera a oferta, em horário local. Falta de espaço no inventário exige liberar espaço.
+
+As ofertas of_obra, of_campanha e of_mudanca passam a consumir também as cotas de carregamentos, vigor e proteção dos itens incluídos. A correção vale para novas compras, sem descontos retroativos.
+
 | Cofre | Conteúdo em horas | Avulsos | Preço final |
 |---|---|---:|---:|
 | Vigília da Torre | Construção 1, cura 1 | 23 | 21 |

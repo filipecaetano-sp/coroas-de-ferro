@@ -11,6 +11,25 @@ const novo=(castelo=12,moedas=0)=>{const w=pioneerWorld(T0);w.levels[0]=castelo;
   const cofres=LOJA_PRODUTOS.filter(p=>p.cofre)
   A.equal(cofres.length,3)
   A.equal(new Set(cofres.map(p=>lojaPreco(novo(),p).preco)).size,3)
+  // Todas as posições do ciclo de 30 dias em relação à segunda-feira.
+  const alvo=cofres[2],amostra=novo(12,1000)
+  for(let i=0;i<210;i++){
+    const t=T0+i*day,fimMes=(Math.floor(t/mes)+1)*mes
+    const fimSemana=(Math.floor(t/day)+7-(Math.floor(t/day)+3)%7)*day
+    A.equal(lojaFimMes(t),fimMes)
+    A.equal(lojaFimSemana(t),fimSemana)
+    for(const cotas of [['semana'],['mes'],['semana','mes']]){
+      amostra.t=t
+      amostra.carteira.limites={}
+      for(const tipo of cotas)lojaGastaLimite(amostra,'c:aceleracao',tipo,LOJA.cotas.aceleracao[tipo])
+      const esperado=Math.max(...cotas.map(tipo=>tipo==='mes'?fimMes:fimSemana))
+      A.equal(lojaCabe(amostra,alvo).renova,esperado)
+      amostra.t=esperado-1
+      A.equal(lojaCabe(amostra,alvo).code,'SHOP_LIMIT')
+      amostra.t=esperado
+      A.equal(lojaCabe(amostra,alvo).max,1)
+    }
+  }
   for(const p of cofres){
     const w=novo(12,1000),preco=lojaPreco(w,p).preco,pedido={op:'comprar',produto:p.id,n:1,preco}
     const antes=Object.keys(p.itens).map(id=>itemCount(w,id))
@@ -23,6 +42,19 @@ const novo=(castelo=12,moedas=0)=>{const w=pioneerWorld(T0);w.levels[0]=castelo;
     w.t+=mes
     A.equal(lojaCabe(w,p).max,1)
   }
+}
+for(const [id,cota,n] of [['of_obra','suprimento',4],['of_campanha','vigor',100],['of_mudanca','protecao',8]]){
+  const w=novo(15,5000),p=LOJA_POR_ID[id],pedido={op:'comprar',produto:id,n:1,preco:lojaPreco(w,p).preco}
+  const teto=LOJA.cotas[cota].semana
+  A.equal(lojaCotas(p)[cota],n,id)
+  lojaGastaLimite(w,'c:'+cota,'semana',teto-n+1)
+  erro(w,pedido,'SHOP_LIMIT')
+  const outro=novo(15,5000)
+  lojaGastaLimite(outro,'c:'+cota,'semana',teto-n)
+  loja(outro,pedido)
+  A.equal(lojaUso(outro,'c:'+cota,'semana'),teto)
+  const avulso=LOJA_PRODUTOS.find(x=>x.cota===cota)
+  erro(outro,{op:'comprar',produto:avulso.id,n:1,preco:avulso.preco},'SHOP_LIMIT')
 }
 const soma=w=>w.carteira.fechado+w.carteira.livro.reduce((n,l)=>n+l.q,0)
 

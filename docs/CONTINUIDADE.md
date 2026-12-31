@@ -4,6 +4,8 @@
 
 Catálogo 2 em loja-catalogo.ts. Conferir [preços e limites](LOJA_REAL.md) e rodar python3 cofres-test.py depois de montar o HTML. Atualizar o motor online junto ao cliente antes de oferecer os novos IDs no servidor.
 
+Depois de gerar core.js, execute `cat core.js loja-test.js | node` e `node lab/teste-loja.cjs`. Ao alterar limites, confira o caso em que a semana termina depois do ciclo de 30 dias. A data de liberação vem de lojaCabe em loja.ts.
+
 ## Sinais econômicos
 
 A Central indica situações para revisão humana. Conferir os critérios e a cobertura antes de investigar, sem sanção automática. [A22.10](evidencias/economia/A22.10.md)

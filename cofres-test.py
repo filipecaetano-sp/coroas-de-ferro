@@ -15,7 +15,8 @@ with sync_playwright() as pw:
             j.dorme(600)
             assert j.ev("""i=>{
               const b=aside.querySelectorAll('.cofre-opcoes button')
-              return b.length===3&&b[i].ariaPressed==='true'&&aside.scrollWidth<=aside.clientWidth+1&&
+              const fim=Date.parse(aside.querySelector('.cofre-estado time').dateTime)
+              return fim>s.t&&fim===30*day*(Math.floor(s.t/(30*day))+1)&&b.length===3&&b[i].ariaPressed==='true'&&aside.scrollWidth<=aside.clientWidth+1&&
                aside.querySelector('.cofre-abrir').innerText.includes(lojaPreco(s,cofresReais[i]).preco)
             }""",i)
             j.ev("()=>aside.scrollTop=0")
@@ -30,6 +31,12 @@ with sync_playwright() as pw:
         j.ev('()=>{closeAll();cofresUI()}')
         j.p.locator('.cofre-opcoes button').nth(2).click()
         assert j.ev("()=>aside.innerText.includes('Resgatado')&&aside.innerText.includes('Limite do mês')")
+        assert j.ev('''()=>{
+            lojaGastaLimite(s,'c:aceleracao','semana',8)
+            panel.escolher(0)
+            return aside.querySelector('.cofre-opcoes').innerText.includes('Sem cota')&&
+              Date.parse(aside.querySelector('.cofre-estado time').dateTime)===lojaFimSemana(s.t)
+        }''')
         j.p.emulate_media(reduced_motion='reduce')
         j.ev('()=>{closeAll();perfilUI()}')
         j.p.locator('.cofre-faixa').first.click()

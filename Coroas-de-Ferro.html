@@ -2468,7 +2468,9 @@ body footer #mission .mission-text{font:700 14px/1.2 var(--serifa);padding-right
 .cofre-opcoes button>img{height:43px;width:56px;object-fit:contain}
 #shade aside .cofre-opcoes button[aria-pressed=true]{background:linear-gradient(transparent,#9d223d85);box-shadow:inset 0 -2px #edbb65;border-radius:6px;color:#ffe1a1}
 #shade .cofre-itens .premio-grade{display:flex;flex-wrap:wrap;justify-content:center;margin:12px auto;gap:5px}
-#shade .cofre-itens .anexo{flex:0 1 30%;min-width:80px;max-width:142px}
+#shade .cofre-itens .anexo{flex:1 1 0;min-width:0;max-width:142px;padding-inline:1px}
+#shade .cofre-opcoes button small{font-size:clamp(11px,3.3vw,14px);line-height:1.3}
+#shade .cofre-opcoes button:focus-visible{outline:2px solid var(--ouro-claro);outline-offset:-2px}
 .cofre-abrir s{font-size:14px;color:#f5c4b3;font-weight:400}
 .pf-atalhos .cofre-faixa{grid-column:1/-1}
 #shade aside button.cofre-abrir{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff1ca;border:1px solid #dfa850;border-radius:9px;background:linear-gradient(115deg,#650d25,#ab213d,#731127);font:700 18px/1.3 var(--texto);min-height:49px}
@@ -28284,7 +28286,10 @@ const CARTEIRA_TIPOS = [
     'estorno',
     'ajuste'
 ];
-const periodMes = (t)=>Math.floor(t / (30 * day));
+const cicloLoja = 30 * day;
+const periodMes = (t)=>Math.floor(t / cicloLoja);
+const lojaFimMes = (t)=>(periodMes(t) + 1) * cicloLoja;
+const lojaFimSemana = (t)=>((periodWeek(t) + 1) * 7 - 3) * day;
 const lojaPeriodo = (t, tipo)=>tipo === 'semana' ? periodWeek(t) : tipo === 'mes' ? periodMes(t) : tipo === 'dia' ? periodDay(t) : 0;
 function carteiraNova(s, ambiente = 'local') {
     return {
@@ -28478,6 +28483,10 @@ function lojaCotas(p) {
     if (p.oferta) {
         const h = lojaHoras(p.itens);
         if (h) r.aceleracao = h;
+        for (const [id, n] of Object.entries(p.itens || {})){
+            const item = LOJA_POR_ID['item:' + id];
+            if (item?.cota && item.cota !== 'aceleracao') r[item.cota] = (r[item.cota] || 0) + n * item.gasta;
+        }
     }
     return r;
 }
@@ -28490,16 +28499,22 @@ function lojaCabe(s, p) {
     if (!s.carteira || !s.perfil) return nao('REQUIREMENT', 'A carteira ainda não foi aberta.');
     if (p.exige && s.levels[0] < p.exige) return nao('REQUIREMENT', 'Disponível a partir do castelo ' + p.exige + '.');
     if (p.cosmeticos && !p.itens && p.cosmeticos.every((c)=>lojaTem(s, c))) return nao('OWNED', 'Você já tem.');
-    let max = p.lote || 1, motivo = '';
+    let max = p.lote || 1, motivo = '', renova = 0;
+    function limitar(restam, tipo, mensagem) {
+        max = Math.min(max, restam);
+        if (restam >= 1) return;
+        const fim = tipo === 'semana' ? lojaFimSemana(s.t) : lojaFimMes(s.t);
+        if (fim > renova) {
+            renova = fim;
+            motivo = mensagem;
+        }
+    }
     for (const tipo of [
         'semana',
         'mes'
-    ])if (p[tipo]) {
-        const r = p[tipo] - lojaUso(s, 'p:' + p.id, tipo);
-        if (r < max) {
-            max = r;
-            motivo = 'Limite ' + (tipo === 'semana' ? 'da semana' : 'do mês') + ' alcançado.';
-        }
+    ]){
+        const periodo = tipo === 'semana' ? 'da semana' : 'do mês';
+        if (p[tipo]) limitar(p[tipo] - lojaUso(s, 'p:' + p.id, tipo), tipo, 'Limite ' + periodo + ' alcançado.');
     }
     for (const [id, gasta] of Object.entries(lojaCotas(p))){
         const c = LOJA.cotas[id];
@@ -28507,14 +28522,14 @@ function lojaCabe(s, p) {
             'semana',
             'mes'
         ])if (c[tipo]) {
-            const r = Math.floor((c[tipo] - lojaUso(s, 'c:' + id, tipo)) / gasta);
-            if (r < max) {
-                max = r;
-                motivo = 'Limite de ' + c.nome + ' ' + (tipo === 'semana' ? 'da semana' : 'do mês') + ': ' + c[tipo] + ' ' + c.unidade + '.';
-            }
+            const restam = Math.floor((c[tipo] - lojaUso(s, 'c:' + id, tipo)) / gasta);
+            limitar(restam, tipo, 'Limite de ' + c.nome + ' ' + (tipo === 'semana' ? 'da semana' : 'do mês') + ': ' + c[tipo] + ' ' + c.unidade + '.');
         }
     }
-    if (max < 1) return nao('SHOP_LIMIT', motivo);
+    if (max < 1) return {
+        ...nao('SHOP_LIMIT', motivo),
+        renova
+    };
     for (const [id, q] of Object.entries(p.itens || {}))max = Math.min(max, Math.floor((itemLimit - itemCount(s, id)) / q));
     if (max < 1) return nao('ITEM_LIMIT', 'A mochila está cheia para este item.');
     return {
@@ -28600,7 +28615,7 @@ function lojaGanhos(s) {
             ...LOJA.cesta,
             cesta: true,
             pronto: (c.chaves.cesta ?? -1) < semana,
-            volta: ((semana + 1) * 7 - 3) * day
+            volta: lojaFimSemana(s.t)
         }
     ];
 }
@@ -40281,7 +40296,7 @@ const LOJA_NOTAS={molduras:'Molduras não dão poder. As de mérito, no guarda-r
   castelo:'Fogo, portão e monumento da sua cidade.',estandartes:'Símbolos novos para o brasão e estandartes vivos.',ofertas:'Sempre abertas e sem contagem regressiva. O desconto é sobre a soma dos preços avulsos desta mesma loja.',
   teletransportes:'Também saem de missões e da loja da aliança.',protecoes:'A proteção cai se você atacar outro reino.'}
 function lojaCotaTexto(cat){
-  const l={aceleradores:['aceleracao'],suprimentos:['suprimento','vigor'],protecoes:['protecao'],ofertas:['aceleracao']}[cat];if(!l)return ''
+  const l={aceleradores:['aceleracao'],suprimentos:['suprimento','vigor'],protecoes:['protecao'],ofertas:['aceleracao','suprimento','vigor','protecao']}[cat];if(!l)return ''
   return '<div class="lj-cotas">'+l.map(id=>{const c=LOJA.cotas[id];return ['semana','mes'].filter(t=>c[t]).map(t=>{const u=lojaUso(s,'c:'+id,t);return '<span>'+c.nome[0].toUpperCase()+c.nome.slice(1)+' '+(t==='semana'?'na semana':'no mês')+'<b>'+u+' de '+c[t]+' '+c.unidade+'</b><progress max="'+c[t]+'" value="'+u+'"></progress></span>'}).join('')}).join('')+'</div>'
 }
 function lojaCategoria(cat){
@@ -40476,10 +40491,17 @@ function cofresUI(){
   let indice=Math.max(0,cofresReais.findIndex(p=>lojaCabe(s,p).max>0))
   const tela=()=>{
     const p=cofresReais[indice],{preco,cheio}=lojaPreco(s,p),cabe=lojaCabe(s,p)
-    const renovacao=dataHora((lojaPeriodo(s.t,'mes')+1)*day)
+    const renovacao=cabe.renova||(cabe.max?lojaFimMes(s.t):0)
+    const falta=preco-lojaSaldo()
+    const resgatado=lojaUso(s,'p:'+p.id,'mes')>=p.mes
+    const situacao=resgatado?'Limite do mês alcançado.':cabe.max?'1 por conta a cada 30 dias':cabe.motivo
+    const detalhe=resgatado&&cabe.renova>lojaFimMes(s.t)?cabe.motivo:
+      cabe.max&&falta>0?'Faltam '+lojaMoedas(falta):''
     const opcoes=cofresReais.map((o,i)=>{
       const usado=lojaUso(s,'p:'+o.id,'mes')>=o.mes
-      return '<button type="button" class="peca" aria-label="'+esc(o.nome+' · '+(usado?'Resgatado':lojaMoedas(lojaPreco(s,o).preco)))+'" aria-pressed="'+(indice===i)+'" onclick="panel.escolher('+i+')">'+portrait(o.arte,'')+(usado?'<small>Resgatado</small>':moedaHtml(lojaPreco(s,o).preco))+'</button>'
+      const limite=lojaCabe(s,o)
+      const aviso=usado?'Resgatado':limite.code==='SHOP_LIMIT'?'Sem cota':limite.code==='ITEM_LIMIT'?'Sem espaço':''
+      return '<button type="button" class="peca" aria-label="'+esc(o.nome+' · '+(aviso||lojaMoedas(lojaPreco(s,o).preco)))+'" aria-pressed="'+(indice===i)+'" onclick="panel.escolher('+i+')">'+portrait(o.arte,'')+(aviso?'<small>'+aviso+'</small>':moedaHtml(lojaPreco(s,o).preco))+'</button>'
     }).join('')
     return ['Cofres da Coroa','<section class="cofre-vitrine">'+
       '<div class="cofre-saldo"><span>Saldo</span>'+moedaHtml(lojaSaldo())+'</div>'+
@@ -40487,15 +40509,17 @@ function cofresUI(){
       '<small>Edição limitada · Poupe '+(cheio-preco)+' moedas</small><h3>'+esc(p.nome)+'</h3></div>'+
       '<div class="cofre-opcoes" aria-label="Escolha um cofre">'+opcoes+'</div>'+
       '<div class="cofre-itens">'+itensGrade(p.itens)+'</div>'+
-
       '<button class="cofre-abrir" onclick="lojaProduto(\''+p.id+'\')">Ver detalhes '+portrait('moeda_real_p','')+' <s>'+cheio+'</s> '+preco+'</button>'+
-      '<p>'+(cabe.max?'1 por conta a cada 30 dias':esc(cabe.motivo))+'<br>Renovação em '+esc(renovacao)+'</p>'+
+      '<p class="cofre-estado" aria-live="polite">'+esc(situacao)+(detalhe?'<br>'+esc(detalhe):'')+
+      (renovacao?'<br><time datetime="'+new Date(renovacao).toISOString()+'">Renovação em '+esc(dataHora(renovacao))+'</time>':'')+'</p>'+
       '<button class="peca cofre-mais" onclick="lojaUI(\'recompensas\')">Ganhar Moedas Reais ›</button>'+
       (lojaPacoteCabe(s,LOJA.pacotes[0]).code==='AGE'?'':'<button class="peca cofre-mais" onclick="lojaUI(\'pacotes\')">Pacotes Reais · '+(lojaVenda()?'ensaio':'prévia sem cobrança')+' ›</button>')+'</section>']
   }
   tela.escolher=i=>{
     if(i===indice||!cofresReais[i])return
+    const foco=aside.querySelector('.cofre-opcoes')?.contains(document.activeElement)
     indice=i;render()
+    if(foco)aside.querySelector('.cofre-opcoes [aria-pressed=true]')?.focus({preventScroll:true})
     if(!fxReduzido()){
       const arte=aside.querySelector('.cofre-arte')
       arte?.animate([{opacity:.15,transform:'translateY(10px) scale(.78)'},{opacity:1,transform:'translateY(-3px) scale(1.04)',offset:.72},{transform:'none'}],{duration:350,easing:curvaMenu})

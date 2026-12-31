@@ -25779,7 +25779,10 @@ const CARTEIRA_TIPOS = [
     'estorno',
     'ajuste'
 ];
-const periodMes = (t)=>Math.floor(t / (30 * day));
+const cicloLoja = 30 * day;
+const periodMes = (t)=>Math.floor(t / cicloLoja);
+const lojaFimMes = (t)=>(periodMes(t) + 1) * cicloLoja;
+const lojaFimSemana = (t)=>((periodWeek(t) + 1) * 7 - 3) * day;
 const lojaPeriodo = (t, tipo)=>tipo === 'semana' ? periodWeek(t) : tipo === 'mes' ? periodMes(t) : tipo === 'dia' ? periodDay(t) : 0;
 function carteiraNova(s, ambiente = 'local') {
     return {
@@ -25973,6 +25976,10 @@ function lojaCotas(p) {
     if (p.oferta) {
         const h = lojaHoras(p.itens);
         if (h) r.aceleracao = h;
+        for (const [id, n] of Object.entries(p.itens || {})){
+            const item = LOJA_POR_ID['item:' + id];
+            if (item?.cota && item.cota !== 'aceleracao') r[item.cota] = (r[item.cota] || 0) + n * item.gasta;
+        }
     }
     return r;
 }
@@ -25985,16 +25992,22 @@ function lojaCabe(s, p) {
     if (!s.carteira || !s.perfil) return nao('REQUIREMENT', 'A carteira ainda não foi aberta.');
     if (p.exige && s.levels[0] < p.exige) return nao('REQUIREMENT', 'Disponível a partir do castelo ' + p.exige + '.');
     if (p.cosmeticos && !p.itens && p.cosmeticos.every((c)=>lojaTem(s, c))) return nao('OWNED', 'Você já tem.');
-    let max = p.lote || 1, motivo = '';
+    let max = p.lote || 1, motivo = '', renova = 0;
+    function limitar(restam, tipo, mensagem) {
+        max = Math.min(max, restam);
+        if (restam >= 1) return;
+        const fim = tipo === 'semana' ? lojaFimSemana(s.t) : lojaFimMes(s.t);
+        if (fim > renova) {
+            renova = fim;
+            motivo = mensagem;
+        }
+    }
     for (const tipo of [
         'semana',
         'mes'
-    ])if (p[tipo]) {
-        const r = p[tipo] - lojaUso(s, 'p:' + p.id, tipo);
-        if (r < max) {
-            max = r;
-            motivo = 'Limite ' + (tipo === 'semana' ? 'da semana' : 'do mês') + ' alcançado.';
-        }
+    ]){
+        const periodo = tipo === 'semana' ? 'da semana' : 'do mês';
+        if (p[tipo]) limitar(p[tipo] - lojaUso(s, 'p:' + p.id, tipo), tipo, 'Limite ' + periodo + ' alcançado.');
     }
     for (const [id, gasta] of Object.entries(lojaCotas(p))){
         const c = LOJA.cotas[id];
@@ -26002,14 +26015,14 @@ function lojaCabe(s, p) {
             'semana',
             'mes'
         ])if (c[tipo]) {
-            const r = Math.floor((c[tipo] - lojaUso(s, 'c:' + id, tipo)) / gasta);
-            if (r < max) {
-                max = r;
-                motivo = 'Limite de ' + c.nome + ' ' + (tipo === 'semana' ? 'da semana' : 'do mês') + ': ' + c[tipo] + ' ' + c.unidade + '.';
-            }
+            const restam = Math.floor((c[tipo] - lojaUso(s, 'c:' + id, tipo)) / gasta);
+            limitar(restam, tipo, 'Limite de ' + c.nome + ' ' + (tipo === 'semana' ? 'da semana' : 'do mês') + ': ' + c[tipo] + ' ' + c.unidade + '.');
         }
     }
-    if (max < 1) return nao('SHOP_LIMIT', motivo);
+    if (max < 1) return {
+        ...nao('SHOP_LIMIT', motivo),
+        renova
+    };
     for (const [id, q] of Object.entries(p.itens || {}))max = Math.min(max, Math.floor((itemLimit - itemCount(s, id)) / q));
     if (max < 1) return nao('ITEM_LIMIT', 'A mochila está cheia para este item.');
     return {
@@ -26095,7 +26108,7 @@ function lojaGanhos(s) {
             ...LOJA.cesta,
             cesta: true,
             pronto: (c.chaves.cesta ?? -1) < semana,
-            volta: ((semana + 1) * 7 - 3) * day
+            volta: lojaFimSemana(s.t)
         }
     ];
 }
