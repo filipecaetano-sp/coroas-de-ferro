@@ -32,8 +32,8 @@ No banco descartável, use a consulta com o identificador de reino parametrizado
 ```sql
 select dia, causa, madeira, comida, pedra, ferro
 from jogo.fluxos
-where reino = $1 and causa like '@estoque/%'
+where reino = $1 and causa like '@fonte/organica/@estoque/%'
 order by dia, causa;
 ```
 
-Reproduza pelos [testes e resultados](../evidencias/economia/A22.02.md). Um servidor anterior somaria as duas escalas se lesse o novo histórico com a consulta antiga. Em uma reversão, mantenha a separação da leitura ou filtre `causa not like '@%'` antes de habilitar o painel antigo. Preserve a tabela e os saves.
+Reproduza pelos [testes e resultados](../evidencias/economia/A22.02.md). Um servidor anterior somaria as duas escalas se lesse o novo histórico com a consulta antiga. Em uma reversão, mantenha a separação da leitura ou filtre `causa like '@fonte/organica/%' and causa not like '@fonte/organica/@%'` antes de habilitar o painel antigo. Preserve a tabela e os saves.

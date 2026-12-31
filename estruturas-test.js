@@ -158,7 +158,7 @@ for(const tipo of ['saque-cidade','pve']){
   const reino=mundo(),alvo=reino.bots[1],eventos=[]
   alvo.army=[5,0,0,0]
   const t0=[soma(reino),soma(alvo)],antes=total(reino),antesAlvo=total(alvo)
-  watchFlows(null,null,(b,j,chave,d)=>eventos.push({chave,d,id:j.id}))
+  watchFlows(null,null,(b,j,chave,d,fonte)=>eventos.push({chave,d,id:j.id,fonte}))
   try{
     act(reino,'march',{a:[600,200,0,0],action:tipo==='pve'?'attack':'raid',p:tipo==='pve'?first.slice():alvo.base.slice(),confirm:true},reino)
     const j=reino.jobs.at(-1)
@@ -173,6 +173,7 @@ for(const tipo of ['saque-cidade','pve']){
     simulate(retomada,j.end)
     A.deepEqual(total(retomada).map((v,k)=>v-antes[k]),j.loot)
     A.deepEqual(eventos.map(x=>x.chave),['volta/'+tipo,'entrega/'+tipo])
+    A.ok(eventos.every(x=>x.fonte===(tipo==="pve"?"organica":"ia")))
     A.ok(eventos.every(x=>x.id===j.id))
     A.deepEqual(eventos[0].d.map((v,k)=>v+eventos[1].d[k]),zero())
     A.deepEqual([soma(retomada),soma(retomada.bots[1])],t0)

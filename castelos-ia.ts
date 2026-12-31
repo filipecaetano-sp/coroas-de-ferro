@@ -50,6 +50,15 @@ function iaLimpa(w:any,b:any){
   Object.assign(b,limpo,{v,id,seat,cup,court,human,base,used:w.used},pioneer?{pioneer}:{});b.region.clan=-1
 }
 // Tira um castelo de IA do mapa. Com `guardar`, tudo o que é dele espera a volta; sem, a posição fica vazia.
+function registrarPresencaIA(b,sinal){
+  if(!b.ia||b.fora)return
+  const evento=sinal>0?'ativacao':'retirada-mapa'
+  const vetor=a=>a.map(v=>v?sinal*v:0)
+  if(flowWatcher)flowWatcher(vetor(b.r),evento,b.t,null,b,'ia')
+  if(stockWatcher&&b.stock.some(Boolean))stockWatcher(b,evento,vetor(b.stock),b.t)
+  registrarAcervo(b,evento,sinal)
+  registrarValor(b,'merito',evento,sinal*b.strategy.merit)
+}
 function iaTira(w:any,i:number,guardar:boolean){
   const b=governors(w)[i];check(b&&!b.human&&(b.ia||i<REINO_FUNDADOR),'INVALID')
   if(!b.fora){
@@ -58,6 +67,7 @@ function iaTira(w:any,i:number,guardar:boolean){
     soltaEndereco(w,b)
     recolheGovernador(w,i)
     b.army=b.army.map((v:number,k:number)=>v+emMarcha[k])
+    registrarPresencaIA(b,-1)
     b.estates=estates();b.casa=b.base;b.base=foraDoMapa(i)
   }
   if(!guardar){
@@ -129,7 +139,7 @@ function iaCria(w:any,{nivel,perfil,nome,provincia,p}:any){
   if(novo){w.bots.push(b);for(const l of [w.cup.totals,w.cup.lastDispatch,w.court.influence,...w.imperialHistory.map((h:any)=>h.totals)])l.push(0)}
   else{w.bots[i-1]=b;w.cup.totals[i]=0;w.cup.lastDispatch[i]=0;w.court.influence[i]=0;for(const c of [w.cup.entries,w.cup.attempts])for(let k=c.length;k--;)if(c[k]===i)c.splice(k,1)}
   iaErgue(w,b,i-1,nivel);iaPousa(w,b,{provincia,p})
-  iaAcorda(w,b,i)
+  iaAcorda(w,b,i);registrarPresencaIA(b,1)
   return i
 }
 // Mudar de lugar exige a tropa em casa, como para qualquer governante. A guarnição da Capital fica onde está.
@@ -152,7 +162,7 @@ function iaOrdem(w:any,d:any){
       // O endereço antigo pode ter sido ocupado enquanto ele esteve fora: nesse caso volta em outro ponto da mesma província.
       const casa=b.casa;delete b.fora;delete b.casa
       iaPousa(w,b,cityBlock(w,b,casa,'aleatorio')?{provincia:provinciaDe(casa)||-1}:{p:casa})
-      iaAcorda(w,b,i);b.v++
+      iaAcorda(w,b,i);registrarPresencaIA(b,1);b.v++
     }else if(d.acao==='mover'){
       if(b.fora){const f=b.fora;b.casa=(iaPousa(w,b,d),b.base);b.base=foraDoMapa(i);b.fora=f}
       else{const de=b.base;iaPousa(w,b,d);const p=b.base;b.base=de;iaChama(w,b);relocateCity(w,b,p)}
@@ -166,7 +176,7 @@ function iaOrdem(w:any,d:any){
         if(!fora)iaTira(w,i,true)
         iaLimpa(w,b);b.ia=ia;b.base=base
         if(fora){b.fora=fora;b.casa=casa;b.next=Number.MAX_SAFE_INTEGER}else iaAcorda(w,b,i)
-        iaErgue(w,b,i-1,d.nivel)
+        iaErgue(w,b,i-1,d.nivel);registrarPresencaIA(b,1)
       }
       b.v++
     }else check(false,'INVALID')

@@ -159,7 +159,7 @@ function acumularLotes(s,end){
         const piso=Math.min(reserve(s),SAFRA.reservaHoras*consumo,s.r[1])
         const debito=Math.min(s.r[1]-piso,Math.floor(rest/HOURU))
         s.r[1]-=debito
-        if(debito&&flowWatcher)flowWatcher([0,-debito,0,0],'Manutenção militar',end)
+        if(debito&&flowWatcher)flowWatcher([0,-debito,0,0],'Manutenção militar',end,null,s,origemFluxo(s))
         // Ordem estável de lote. Redistribuir proporcionalmente o saldo a cada
         // passo mudava as frações de cada fazenda conforme o número de acessos.
         let falta=taken
@@ -442,12 +442,31 @@ let stockWatcher = null
 let marchWatcher = null
 let itemWatcher = null
 let valueWatcher = null
+// O motor executa cada decisão de modo síncrono. O escopo vale só
+// durante a operação, inclusive se ela lançar uma exceção.
+let escopoEconomico=''
+function comOrigem(origem,executar){
+  const anterior=escopoEconomico
+  escopoEconomico=anterior||origem
+  try{return executar()}finally{escopoEconomico=anterior}
+}
+const cidadeIA=b=>!b.human&&(!!b.ia||b.seat>=0)
+function origemFluxo(b){
+  if(escopoEconomico)return escopoEconomico
+  if(cidadeIA(b))return 'ia'
+  // Pilhas são fungíveis. Depois de uma injeção sintética não atribuir
+  // conversões dessa conta à coorte gratuita, mesmo depois de recarregar.
+  if(Array.isArray(b.audit)&&b.audit.some(x=>x?.target===0))return 'administracao'
+  const c=b.carteira
+  if(c?.ambiente==='ensaio'&&c.seq&&Object.keys(c.pedidos||{}).length)return 'ensaio'
+  return 'organica'
+}
 function watchFlows(f,estoques=null,marchas=null,itens=null,valores=null) {
-  flowWatcher = f
-  stockWatcher = estoques
-  marchWatcher = marchas
-  itemWatcher = itens
-  valueWatcher = valores
+  flowWatcher=f
+  stockWatcher=estoques&&((b,evento,d,t)=>estoques(b,evento,d,t,origemFluxo(b)))
+  marchWatcher=marchas&&((b,j,evento,d)=>marchas(b,j,evento,d,j.saqueIA?'ia':origemFluxo(b)))
+  itemWatcher=itens&&((b,conta,evento,id,n)=>itens(b,conta,evento,id,n,origemFluxo(b)))
+  valueWatcher=valores&&((b,conta,evento,d,ator=b)=>valores(b,conta,evento,d,origemFluxo(ator)))
 }
 function registrarValor(b,conta,evento,n){
   if(valueWatcher&&n)valueWatcher(b,conta,evento,[n,0,0,0])
@@ -541,9 +560,11 @@ function book(s, d, cause, custo:any=null) {
   if(d.some(v=>Object.is(v,-0)))d=d.map(v=>v===0?0:v)
   s.r = s.r.map((v, i) => v + d[i])
   const linha:any={t:s.t,d,cause}
+  const origem=origemFluxo(s)
+  if(origem!=='organica')linha.origem=origem
   if(custo)linha.custo={evento:'pagamento',...custo}
   s.ledger.push(linha)
-  if (flowWatcher) flowWatcher(d, cause, s.t, linha.custo)
+  if (flowWatcher) flowWatcher(d, cause, s.t, linha.custo, s, origem)
 }
 function credit(s, d, cause, custo:any=null) {
   const a=d.map((v,i)=>Math.min(v,Math.max(0,cap(s)-s.r[i])))
@@ -721,7 +742,10 @@ function concluir(s, j, w) {
     // Caçada: experiência na medida do vigor gasto; o relatório saiu na batalha e não se repete na volta.
     if (j.alvo && j.gasto) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER,s.region.xp[officers.indexOf(j.q)]+Math.round(j.gasto*CACA.xpComandantePorVigor*(j.battle?.win?1:.5)))
     else if (j.battle || sum(j.loot || zero())) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER,s.region.xp[officers.indexOf(j.q)]+(j.battle?.win ? 10 : 5))
-    if (j.loot) credit(s, j.loot, 'Retorno')
+    if(j.loot){
+      if(j.saqueIA)comOrigem('ia',()=>credit(s,j.loot,'Retorno'))
+      else credit(s,j.loot,'Retorno')
+    }
     if(j.frac===undefined && (j.guard||j.battle||sum(j.loot||zero())) && j.action!=='assist'){recordActivity(s,4,1);if(j.battle?.win||j.venceu)recordActivity(s,5,1);if(j.action==='gather'&&sum(j.loot||zero()))recordActivity(s,7,sum(j.loot))}
     if (j.battle?.win && !j.alvo && itemCount(s,'xp20')<itemLimit) modifyItem(s,'xp20',1)
     challengeReward(s,j)
@@ -1108,7 +1132,7 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
       const d=aidPlan(s),troops=aidTroops(s)
       check(sum(d)>0||troops>0,'EMPTY')
       s.aid=s.t+ECONOMY.aidCooldownHours*3600000
-      if(sum(d))credit(s,d,'Socorro')
+      if(sum(d))comOrigem('compensacao',()=>credit(s,d,'Socorro'))
       if(troops)s.army[0]+=troops
       break
     }

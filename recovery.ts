@@ -247,6 +247,9 @@ const cupShape=(c,lugares=REINO_FUNDADOR)=>!!c&&count(c.start)&&Array.isArray(c.
 // Devolve uma cópia reparada e válida, ou null quando o reparo não é possível. "backup" é a cópia
 // anterior da partida e só fornece valores para os campos que estiverem ilegíveis.
 function repairSave(original,backup:any=null){
+  return comOrigem('compensacao',()=>repararPartida(original,backup))
+}
+function repararPartida(original,backup){
   try{
     const w=structuredClone(original),notes:string[]=[]
     if(!w||typeof w!=='object'||!Array.isArray(w.bots))return null

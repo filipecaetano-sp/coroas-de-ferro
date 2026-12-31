@@ -78,11 +78,41 @@ const movimentosValores={}
 const valoresAtuais=()=>posicaoValores([w],Object.values(w.alliances?.list||{}))
 const saldosIniciais=typeof posicaoValores==='function'?valoresAtuais():null
 const acervoInicial=typeof posicaoItens==='function'?posicaoItens([w]):null
-if(temMarchas)watchFlows(null,null,(b,j,evento,d)=>{
+const porOrigem={},estoques={}
+function registrarOrigem(b,fonte,conta,chave,d){
+  if(b!==w||!fonte)return
+  const grupo=porOrigem[fonte]??={}
+  const serie=grupo[conta]??={}
+  if(typeof d==='number')serie[chave]=(serie[chave]||0)+d
+  else{
+    const linha=serie[chave]??=zero()
+    d.forEach((v,k)=>linha[k]+=v)
+  }
+}
+if(temMarchas)watchFlows((d,c,t,custo,b,fonte)=>{
+  // A manutenção periódica debita o caixa sem passar pelo livro de ordens.
+  if(b===w&&c==='Manutenção militar'){
+    const linha=porMaterial[c]??=zero()
+    d.forEach((v,k)=>linha[k]+=v)
+    const f=fluxo[c]??=[0,0]
+    f[1]+=d[1]
+  }
+  registrarOrigem(b,fonte,'porMaterial',c,d)
+  if(custo)registrarOrigem(b,fonte,'custosFilas',custo.evento+'/'+custo.classe,custo.restituido||d)
+},(b,c,d,t,fonte)=>{
+  if(b!==w)return
+  const linha=estoques[c]??=zero()
+  d.forEach((v,k)=>linha[k]+=v)
+  registrarOrigem(b,fonte,'estoques',c,d)
+},
+(b,j,evento,d,fonte)=>{
+  registrarOrigem(b,fonte,'movimentosMarcha',evento,d)
   if(b!==w)return
   const linha=movimentosMarcha[evento]??=zero()
   d.forEach((v,k)=>linha[k]+=v)
-},(b,conta,evento,id,n)=>{
+},(b,conta,evento,id,n,fonte)=>{
+  if(conta==='reserva')registrarOrigem(b,fonte,'movimentosReserva',evento,n)
+  else registrarOrigem(b,fonte,'movimentosItens',[conta,evento,id].join('/'),n)
   if(b!==w)return
   if(conta==='reserva'){
     const linha=movimentosReserva[evento]??=zero()
@@ -91,7 +121,8 @@ if(temMarchas)watchFlows(null,null,(b,j,evento,d)=>{
     const chave=[conta,evento,id].join('/')
     movimentosItens[chave]=(movimentosItens[chave]||0)+n
   }
-},(b,conta,evento,d)=>{
+},(b,conta,evento,d,fonte)=>{
+  registrarOrigem(b,fonte,'movimentosValores',conta+'/'+evento,d)
   if(b!==w)return
   const linha=movimentosValores[conta+'/'+evento]??=zero()
   d.forEach((v,k)=>linha[k]+=v)
@@ -319,7 +350,7 @@ const gargalo=()=>{const d=Object.entries(conta.paradas).map(([k,n])=>[k,n-(para
 const pontos=[],ficha=d=>{
   const cc=typeof cacaDe==='function'?w.caca:null
   const prod=[0,1,2,3].map(k=>Math.round(rate(w,k))),cp=w.bots.map(b=>b.levels[0]).sort((a,b)=>a-b)
-  return {dia:d,diasComAvanco:diasComAvanco.size,porMaterial:structuredClone(porMaterial),custosFilas:structuredClone(custosFilas),
+  return {dia:d,diasComAvanco:diasComAvanco.size,...(typeof origemFluxo==='function'?{porOrigem:structuredClone(porOrigem),estoques:structuredClone(estoques)}:{}),porMaterial:structuredClone(porMaterial),custosFilas:structuredClone(custosFilas),
     ...(saldosIniciais?{saldosIniciais,saldos:valoresAtuais(),movimentosValores:structuredClone(movimentosValores),escalaMercado:ESCALA_MERCADO}:{}),
     ...(acervoInicial?{acervoInicial,acervo:posicaoItens([w]),movimentosItens:{...movimentosItens},movimentosReserva:structuredClone(movimentosReserva)}:{}),
     ...(temMarchas?{movimentosMarcha:structuredClone(movimentosMarcha),emTransito:posicaoMarchas([w])}:{}),campanha:structuredClone(campanha),mochila:mochilaDetalhe(),reserva:sum(w.pending),militar:forcaMilitar(w),horasObra:Math.round(conta.obrando/H),gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,

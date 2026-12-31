@@ -1,5 +1,9 @@
 # Servidor do reino online
 
+## Origem dos lançamentos
+
+Consultar [origens](economia/ORIGENS.md) antes de usar jogo.fluxos. O prefixo @fonte/ antecede as contas documentadas abaixo. Manter a leitura compatível na reversão.
+
 ## Custos e reembolsos
 
 Ler [custos](economia/CUSTOS.md) como classificação dos pagamentos e estornos. O campo custos inclui a parte restituída à reserva. Não somar à série de caixa.

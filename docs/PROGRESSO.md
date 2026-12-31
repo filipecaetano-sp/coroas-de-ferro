@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## Origem dos lançamentos
+
+A22.07 separa as sete contas de movimento por origem na leitura e no simulador. Consulte [o contrato](economia/ORIGENS.md).
+
 ## Custos de filas
 
 O [extrato de custos](economia/CUSTOS.md) liga o estorno ao pagamento da fila. A recuperação descarta cópias da mesma reserva.

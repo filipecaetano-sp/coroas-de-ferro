@@ -278,7 +278,9 @@ function resolveRally(w,s,j){
       let room=roomTotal
       const keep=reserve(b),taken=b.r.map(n=>{const v=Math.min(Math.max(0,n-keep),room);room-=v;return v})
       fracaoSaque=sum(taken)/Math.max(1,sum(b.r))
-      book(b,taken.map(v=>-v),'Saque por ataque conjunto')
+      const temIA=cidadeIA(b)||all.some(x=>cidadeIA(x.b))
+      if(temIA)for(const x of all)x.j.saqueIA=true
+      comOrigem(temIA?'ia':'',()=>book(b,taken.map(v=>-v),'Saque por ataque conjunto'))
       const given=zero()
       all.forEach((x,i)=>{x.j.loot=taken.map(v=>Math.floor(v*rooms[i]/roomTotal));x.j.loot.forEach((v,k)=>given[k]+=v)})
       taken.forEach((v,k)=>j.loot[k]+=v-given[k])   // sobra de arredondamento com o líder

@@ -169,7 +169,10 @@ function lojaPacoteCabe(s:any,p:any){
   return resta>0?{ok:true,code:'',motivo:'',resta}:{ok:false,code:'SHOP_LIMIT',motivo:'Limite do mês alcançado: '+p.mes+(p.mes>1?' compras.':' compra.'),resta:0}
 }
 // Entrega de uma compra confirmada. Repetir o mesmo pedido não entrega de novo: devolve false.
-function lojaEntregaPacote(s:any,{pedido,pacote,ambiente}:any){
+function lojaEntregaPacote(s:any,d:any){
+  return comOrigem(d.ambiente==='ensaio'?'ensaio':'comercial',()=>entregarPacote(s,d))
+}
+function entregarPacote(s:any,{pedido,pacote,ambiente}:any){
   const p=lojaPacote(pacote),c=s.carteira;check(p&&c&&typeof pedido==='string'&&pedido.length>5&&pedido.length<=60,'INVALID')
   check(pedido!=='__proto__','INVALID')
   if(Object.hasOwn(c.pedidos,pedido)||Object.hasOwn(c.chaves,'pedido:'+pedido))return false
@@ -201,6 +204,9 @@ function lojaEntregaPacote(s:any,{pedido,pacote,ambiente}:any){
 }
 // Reembolso: devolve moedas, itens ainda guardados e o cosmético exclusivo. O que já foi gasto vira dívida ou fica anotado.
 function lojaEstornaPacote(s:any,pedido:string){
+  return comOrigem(s.carteira?.ambiente==='ensaio'?'ensaio':'comercial',()=>estornarPacote(s,pedido))
+}
+function estornarPacote(s:any,pedido:string){
   const c=s.carteira,p=c?.pedidos[pedido];check(p,'INVALID')
   if(p.estado==='estornado')return null
   const tira=Math.min(c.saldo,p.moedas),faltou:Record<string,number>={}

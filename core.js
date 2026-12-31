@@ -10049,7 +10049,8 @@ function cityArrival(w, s, j) {
             room -= v;
             return v;
         });
-        spend(b, j.loot, 'Saque por ' + lordOf(s));
+        if (cidadeIA(b) || cidadeIA(s)) j.saqueIA = true;
+        comOrigem(j.saqueIA ? 'ia' : '', ()=>spend(b, j.loot, 'Saque por ' + lordOf(s)));
         fracaoSaque = estoque ? sum(j.loot) / estoque : 0;
         if (!s.human && s !== w) spurn(s, b.base, s.t, PVP.saciadoMs);
     } else b.region.wins++;
@@ -10435,7 +10436,7 @@ function exitAlliance(w, k, text) {
         chronicle(w, a, rulerName(w, k) + ' ' + text);
         const rest = members(w, a.id);
         if (!rest.length) {
-            if (valueWatcher && a.fundo?.some(Boolean)) valueWatcher(w, 'fundo', 'dissolucao', a.fundo.map((x)=>-x));
+            if (valueWatcher && a.fundo?.some(Boolean)) valueWatcher(w, 'fundo', 'dissolucao', a.fundo.map((x)=>-x), b);
             delete w.alliances.list[a.id];
             for (const x of Object.values(w.alliances.list)){
                 delete x.diplomacy[a.id];
@@ -10879,14 +10880,14 @@ function fundoCasa(w, a, b, valor, n) {
     const novo = valor.map((x, k)=>(a.fundo?.[k] || 0) + x);
     check(novo.every(Number.isSafeInteger), 'STORE_LIMIT');
     a.fundo = novo;
-    if (valueWatcher) valueWatcher(w, 'fundo', 'doacao', valor);
+    if (valueWatcher) valueWatcher(w, 'fundo', 'doacao', valor, b);
     participaCasa(w, a, b, n);
     chronicle(w, a, rulerName(w, memberIndex(w, b)) + ' doou ' + valor.join(' / '));
 }
-function pagaCasa(w, a, custo, motivo, evento) {
+function pagaCasa(w, a, custo, motivo, evento, b) {
     check(custo.every((x, k)=>(a.fundo?.[k] || 0) >= x), 'INSUFFICIENT_RESOURCES');
     a.fundo = custo.map((x, k)=>a.fundo[k] - x);
-    if (valueWatcher) valueWatcher(w, 'fundo', evento, custo.map((x)=>-x));
+    if (valueWatcher) valueWatcher(w, 'fundo', evento, custo.map((x)=>-x), b);
     chronicle(w, a, motivo + ' · −' + custo.join(' / '));
 }
 function premioCasa(s, n, evento) {
@@ -10953,7 +10954,7 @@ function ordemCasa(w, b, d, prova = false) {
                 check(Number.isInteger(i) && i >= 0 && i < c.estudos.length, 'INVALID');
                 const l = nivelCasa(a, i, t), pai = c.pais[i];
                 check(c.estudos[i] && l < c.niveis && (!a.estudo || a.estudo.fim <= t) && (pai < 0 || nivelCasa(a, pai, t) > l), 'REQUIREMENT');
-                pagaCasa(w, a, c.estudoCusto.map((v)=>v * (l + 1)), c.estudos[i] + ' ' + (l + 1) + ' · ' + rulerName(w, k), 'estudo');
+                pagaCasa(w, a, c.estudoCusto.map((v)=>v * (l + 1)), c.estudos[i] + ' ' + (l + 1) + ' · ' + rulerName(w, k), 'estudo', b);
                 if (a.estudo) (a.saberes ??= c.estudos.map(()=>0))[a.estudo.i] = nivelCasa(a, a.estudo.i, t);
                 a.estudo = {
                     i,
@@ -10975,7 +10976,7 @@ function ordemCasa(w, b, d, prova = false) {
         case 'obra':
             pode(5);
             check(!planoTorre(w, a, d.p), 'REQUIREMENT');
-            pagaCasa(w, a, c.torreCusto, 'Torre em ' + d.p + ' · ' + rulerName(w, k), 'torre');
+            pagaCasa(w, a, c.torreCusto, 'Torre em ' + d.p + ' · ' + rulerName(w, k), 'torre', b);
             (a.torres ??= []).push({
                 p: [
                     ...d.p
@@ -11022,7 +11023,7 @@ function ordemCasa(w, b, d, prova = false) {
                     } else if (d.op === 'reparar') {
                         pode(5);
                         check(o.vida < c.vida, 'REQUIREMENT');
-                        pagaCasa(w, a, c.reparo, 'Reparo em ' + o.p + ' · ' + rulerName(w, k), 'reparo');
+                        pagaCasa(w, a, c.reparo, 'Reparo em ' + o.p + ' · ' + rulerName(w, k), 'reparo', b);
                         o.vida++;
                     } else {
                         check(o.fim > t && !o.ajudas.includes(k), 'REQUIREMENT');
@@ -14455,6 +14456,9 @@ function validAudit(s) {
     return Array.isArray(s.audit) && s.audit.length <= auditLimit && s.audit.every((x)=>x && Number.isSafeInteger(x.t) && Number.isSafeInteger(x.target) && x.target >= 0 && x.target < RULES.reino.vagas && typeof x.action === 'string' && x.action.length < 30 && typeof x.detail === 'string' && x.detail.length <= 200);
 }
 function adminOrder(w, payload) {
+    return comOrigem('administracao', ()=>executarAdmin(w, payload));
+}
+function executarAdmin(w, payload) {
     check(DEV_TOOLS.habilitado, 'FORBIDDEN');
     const { target, action, i, n, item } = payload || {};
     const all = governors(w);
@@ -15295,7 +15299,9 @@ function resolveRally(w, s, j) {
                 return v;
             });
             fracaoSaque = sum(taken) / Math.max(1, sum(b.r));
-            book(b, taken.map((v)=>-v), 'Saque por ataque conjunto');
+            const temIA = cidadeIA(b) || all.some((x)=>cidadeIA(x.b));
+            if (temIA) for (const x of all)x.j.saqueIA = true;
+            comOrigem(temIA ? 'ia' : '', ()=>book(b, taken.map((v)=>-v), 'Saque por ataque conjunto'));
             const given = zero();
             all.forEach((x, i)=>{
                 x.j.loot = taken.map((v)=>Math.floor(v * rooms[i] / roomTotal));
@@ -20017,6 +20023,15 @@ function iaLimpa(w, b) {
     } : {});
     b.region.clan = -1;
 }
+function registrarPresencaIA(b, sinal) {
+    if (!b.ia || b.fora) return;
+    const evento = sinal > 0 ? 'ativacao' : 'retirada-mapa';
+    const vetor = (a)=>a.map((v)=>v ? sinal * v : 0);
+    if (flowWatcher) flowWatcher(vetor(b.r), evento, b.t, null, b, 'ia');
+    if (stockWatcher && b.stock.some(Boolean)) stockWatcher(b, evento, vetor(b.stock), b.t);
+    registrarAcervo(b, evento, sinal);
+    registrarValor(b, 'merito', evento, sinal * b.strategy.merit);
+}
 function iaTira(w, i, guardar) {
     const b = governors(w)[i];
     check(b && !b.human && (b.ia || i < REINO_FUNDADOR), 'INVALID');
@@ -20025,6 +20040,7 @@ function iaTira(w, i, guardar) {
         soltaEndereco(w, b);
         recolheGovernador(w, i);
         b.army = b.army.map((v, k)=>v + emMarcha[k]);
+        registrarPresencaIA(b, -1);
         b.estates = estates();
         b.casa = b.base;
         b.base = foraDoMapa(i);
@@ -20251,6 +20267,7 @@ function iaCria(w, { nivel, perfil, nome, provincia, p }) {
         p
     });
     iaAcorda(w, b, i);
+    registrarPresencaIA(b, 1);
     return i;
 }
 function iaChama(w, b) {
@@ -20290,6 +20307,7 @@ function iaOrdem(w, d) {
                 p: casa
             });
             iaAcorda(w, b, i);
+            registrarPresencaIA(b, 1);
             b.v++;
         } else if (d.acao === 'mover') {
             if (b.fora) {
@@ -20330,6 +20348,7 @@ function iaOrdem(w, d) {
                     b.next = Number.MAX_SAFE_INTEGER;
                 } else iaAcorda(w, b, i);
                 iaErgue(w, b, i - 1, d.nivel);
+                registrarPresencaIA(b, 1);
             }
             b.v++;
         } else check(false, 'INVALID');
@@ -20751,7 +20770,7 @@ function acumularLotes(s, end) {
                     -debito,
                     0,
                     0
-                ], 'Manutenção militar', end);
+                ], 'Manutenção militar', end, null, s, origemFluxo(s));
                 let falta = taken;
                 for(let n = 0; n < units.length && falta > 0; n++){
                     const i = units[n], v = Math.min(s.held[i], falta);
@@ -21359,12 +21378,31 @@ let stockWatcher = null;
 let marchWatcher = null;
 let itemWatcher = null;
 let valueWatcher = null;
+let escopoEconomico = '';
+function comOrigem(origem, executar) {
+    const anterior = escopoEconomico;
+    escopoEconomico = anterior || origem;
+    try {
+        return executar();
+    } finally{
+        escopoEconomico = anterior;
+    }
+}
+const cidadeIA = (b)=>!b.human && (!!b.ia || b.seat >= 0);
+function origemFluxo(b) {
+    if (escopoEconomico) return escopoEconomico;
+    if (cidadeIA(b)) return 'ia';
+    if (Array.isArray(b.audit) && b.audit.some((x)=>x?.target === 0)) return 'administracao';
+    const c = b.carteira;
+    if (c?.ambiente === 'ensaio' && c.seq && Object.keys(c.pedidos || {}).length) return 'ensaio';
+    return 'organica';
+}
 function watchFlows(f, estoques = null, marchas = null, itens = null, valores = null) {
     flowWatcher = f;
-    stockWatcher = estoques;
-    marchWatcher = marchas;
-    itemWatcher = itens;
-    valueWatcher = valores;
+    stockWatcher = estoques && ((b, evento, d, t)=>estoques(b, evento, d, t, origemFluxo(b)));
+    marchWatcher = marchas && ((b, j, evento, d)=>marchas(b, j, evento, d, j.saqueIA ? 'ia' : origemFluxo(b)));
+    itemWatcher = itens && ((b, conta, evento, id, n)=>itens(b, conta, evento, id, n, origemFluxo(b)));
+    valueWatcher = valores && ((b, conta, evento, d, ator = b)=>valores(b, conta, evento, d, origemFluxo(ator)));
 }
 function registrarValor(b, conta, evento, n) {
     if (valueWatcher && n) valueWatcher(b, conta, evento, [
@@ -21493,12 +21531,14 @@ function book(s, d, cause, custo = null) {
         d,
         cause
     };
+    const origem = origemFluxo(s);
+    if (origem !== 'organica') linha.origem = origem;
     if (custo) linha.custo = {
         evento: 'pagamento',
         ...custo
     };
     s.ledger.push(linha);
-    if (flowWatcher) flowWatcher(d, cause, s.t, linha.custo);
+    if (flowWatcher) flowWatcher(d, cause, s.t, linha.custo, s, origem);
 }
 function credit(s, d, cause, custo = null) {
     const a = d.map((v, i)=>Math.min(v, Math.max(0, cap(s) - s.r[i])));
@@ -21739,7 +21779,10 @@ function concluir(s, j, w) {
         if (j.action === 'gather') bump(s, 'coleta', sum(j.loot || zero()));
         if (j.alvo && j.gasto) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER, s.region.xp[officers.indexOf(j.q)] + Math.round(j.gasto * CACA.xpComandantePorVigor * (j.battle?.win ? 1 : .5)));
         else if (j.battle || sum(j.loot || zero())) s.region.xp[officers.indexOf(j.q)] = Math.min(Number.MAX_SAFE_INTEGER, s.region.xp[officers.indexOf(j.q)] + (j.battle?.win ? 10 : 5));
-        if (j.loot) credit(s, j.loot, 'Retorno');
+        if (j.loot) {
+            if (j.saqueIA) comOrigem('ia', ()=>credit(s, j.loot, 'Retorno'));
+            else credit(s, j.loot, 'Retorno');
+        }
         if (j.frac === undefined && (j.guard || j.battle || sum(j.loot || zero())) && j.action !== 'assist') {
             recordActivity(s, 4, 1);
             if (j.battle?.win || j.venceu) recordActivity(s, 5, 1);
@@ -22255,7 +22298,7 @@ function act(s, type, payload, w = s, provaChat = false) {
                 const d = aidPlan(s), troops = aidTroops(s);
                 check(sum(d) > 0 || troops > 0, 'EMPTY');
                 s.aid = s.t + ECONOMY.aidCooldownHours * 3600000;
-                if (sum(d)) credit(s, d, 'Socorro');
+                if (sum(d)) comOrigem('compensacao', ()=>credit(s, d, 'Socorro'));
                 if (troops) s.army[0] += troops;
                 break;
             }
@@ -23659,6 +23702,9 @@ const cupShape = (c, lugares = REINO_FUNDADOR)=>!!c && count(c.start) && Array.i
         ...c.attempts
     ].every((i)=>Number.isInteger(i) && i >= -1 && i < lugares);
 function repairSave(original, backup = null) {
+    return comOrigem('compensacao', ()=>repararPartida(original, backup));
+}
+function repararPartida(original, backup) {
     try {
         const w = structuredClone(original), notes = [];
         if (!w || typeof w !== 'object' || !Array.isArray(w.bots)) return null;
@@ -26103,7 +26149,10 @@ function lojaPacoteCabe(s, p) {
         resta: 0
     };
 }
-function lojaEntregaPacote(s, { pedido, pacote, ambiente }) {
+function lojaEntregaPacote(s, d) {
+    return comOrigem(d.ambiente === 'ensaio' ? 'ensaio' : 'comercial', ()=>entregarPacote(s, d));
+}
+function entregarPacote(s, { pedido, pacote, ambiente }) {
     const p = lojaPacote(pacote), c = s.carteira;
     check(p && c && typeof pedido === 'string' && pedido.length > 5 && pedido.length <= 60, 'INVALID');
     check(pedido !== '__proto__', 'INVALID');
@@ -26161,6 +26210,9 @@ function lojaEntregaPacote(s, { pedido, pacote, ambiente }) {
     return true;
 }
 function lojaEstornaPacote(s, pedido) {
+    return comOrigem(s.carteira?.ambiente === 'ensaio' ? 'ensaio' : 'comercial', ()=>estornarPacote(s, pedido));
+}
+function estornarPacote(s, pedido) {
     const c = s.carteira, p = c?.pedidos[pedido];
     check(p, 'INVALID');
     if (p.estado === 'estornado') return null;

@@ -27,27 +27,28 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
   let fluxo = []
   // Caixa em unidades inteiras. O prefixo reservado identifica as frações de lote
   // e tributo. O dia é o da liquidação no motor, mesmo numa recuperação de vários dias.
+  const lancar = (fonte, causa, d, dia) => fluxo.push(['@fonte/' + fonte + '/' + causa, d, dia])
   watchFlows(
-    (d, causa, t, custo) => {
+    (d, causa, t, custo, b, fonte) => {
       const dia = Math.floor(t / 86400000)
-      fluxo.push([String(causa).replace(/ (por|de|para) .*/, '').slice(0, 80), d, dia])
+      lancar(fonte, String(causa).replace(/ (por|de|para) .*/, '').slice(0, 80), d, dia)
       // O vínculo individual fica no recibo e no extrato da cidade.
       // Esta visão inclui o excedente reservado, sem somá-lo ao caixa.
-      if (custo) fluxo.push(['@custo/' + custo.evento + '/' + custo.classe, custo.restituido || d, dia])
+      if (custo) lancar(fonte, '@custo/' + custo.evento + '/' + custo.classe, custo.restituido || d, dia)
     },
-    (b, causa, d, t) => { if (!b.fora) fluxo.push(['@estoque/' + causa, d, Math.floor(t / 86400000)]) },
-    (b, j, evento, d) => { if (!b.fora) fluxo.push(['@marcha/' + evento, d, Math.floor(b.t / 86400000)]) },
-    (b, conta, evento, id, n) => {
+    (b, causa, d, t, fonte) => { if (!b.fora) lancar(fonte, '@estoque/' + causa, d, Math.floor(t / 86400000)) },
+    (b, j, evento, d, fonte) => { if (!b.fora) lancar(fonte, '@marcha/' + evento, d, Math.floor(b.t / 86400000)) },
+    (b, conta, evento, id, n, fonte) => {
       if (b.fora) return
       const dia = Math.floor(b.t / 86400000)
       // Quatro posições no lote atômico. Para uma pilha só a primeira
       // contém quantidade. Nunca expor como madeira na leitura do caixa.
-      if (conta === 'reserva') fluxo.push(['@reserva/' + evento, n, dia])
-      else fluxo.push([['@item', conta, evento, id].join('/'), [n, 0, 0, 0], dia])
+      if (conta === 'reserva') lancar(fonte, '@reserva/' + evento, n, dia)
+      else lancar(fonte, ['@item', conta, evento, id].join('/'), [n, 0, 0, 0], dia)
     },
-    (b, conta, evento, d) => {
+    (b, conta, evento, d, fonte) => {
       // O fundo pertence à aliança. O objeto raiz do reino pode estar fora do mapa.
-      if (!b.fora || conta === 'fundo') fluxo.push(['@valor/' + conta + '/' + evento, d, Math.floor(b.t / 86400000)])
+      if (!b.fora || conta === 'fundo') lancar(fonte, '@valor/' + conta + '/' + evento, d, Math.floor(b.t / 86400000))
     }
   )
   function consolidar() {

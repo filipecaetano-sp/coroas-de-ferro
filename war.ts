@@ -594,7 +594,8 @@ function cityArrival(w, s, j) {
       room -= v
       return v
     })
-    spend(b, j.loot, 'Saque por ' + lordOf(s))
+    if(cidadeIA(b)||cidadeIA(s))j.saqueIA=true
+    comOrigem(j.saqueIA?'ia':'',()=>spend(b,j.loot,'Saque por '+lordOf(s)))
     fracaoSaque = estoque ? sum(j.loot) / estoque : 0
     // Depois de vencer, o rival procura outros alvos por alguns dias em vez de voltar ao mesmo.
     if (!s.human && s !== w) spurn(s, b.base, s.t, PVP.saciadoMs)

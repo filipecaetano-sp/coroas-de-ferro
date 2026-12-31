@@ -8,6 +8,9 @@ function validAudit(s) {
   return Array.isArray(s.audit)&&s.audit.length<=auditLimit&&s.audit.every(x=>x&&Number.isSafeInteger(x.t)&&Number.isSafeInteger(x.target)&&x.target>=0&&x.target<RULES.reino.vagas&&typeof x.action==='string'&&x.action.length<30&&typeof x.detail==='string'&&x.detail.length<=200)
 }
 function adminOrder(w,payload) {
+  return comOrigem('administracao',()=>executarAdmin(w,payload))
+}
+function executarAdmin(w,payload) {
   check(DEV_TOOLS.habilitado,'FORBIDDEN')
   const {target,action,i,n,item} = payload||{}
   const all=governors(w)

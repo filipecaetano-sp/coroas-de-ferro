@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## Origem dos lançamentos
+
+Reexecutar [A22.07](evidencias/economia/A22.07.md) ao editar o observador, IA, socorro, administração ou carteira.
+
 ## Cancelamentos e recuperação
 
 Reproduzir [A22.06](evidencias/economia/A22.06.md) ao editar filas ou reembolsos. Preservar pedido na transição de obra agendada para ativa.

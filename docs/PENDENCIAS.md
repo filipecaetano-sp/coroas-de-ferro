@@ -1,5 +1,9 @@
 # Problemas conhecidos e pendências (0.83.0)
 
+## Origem dos lançamentos
+
+Em consultas novas, remover primeiro o prefixo de [origem](economia/ORIGENS.md) para interpretar cada rubrica. Não somar legado à curva gratuita.
+
 ## Leitura dos dados econômicos
 
 Separar os registros com prefixos `@estoque/`, `@marcha/`, `@reserva/`, `@item/`, `@valor/` e `@custo/` em qualquer exportação ou reversão. Os dados anteriores à mudança contêm somente caixa. O diário em [PROMPT_MESTRE_ECONOMIA.md](PROMPT_MESTRE_ECONOMIA.md) registra o primeiro item sem aprovação.

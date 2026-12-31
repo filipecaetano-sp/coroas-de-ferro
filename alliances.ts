@@ -48,7 +48,7 @@ function exitAlliance(w,k,text){
     chronicle(w,a,rulerName(w,k)+' '+text)
     const rest=members(w,a.id)
     if(!rest.length){
-      if(valueWatcher&&a.fundo?.some(Boolean))valueWatcher(w,'fundo','dissolucao',a.fundo.map(x=>-x))
+      if(valueWatcher&&a.fundo?.some(Boolean))valueWatcher(w,'fundo','dissolucao',a.fundo.map(x=>-x),b)
       delete w.alliances.list[a.id]
       for(const x of Object.values(w.alliances.list) as any[]){delete x.diplomacy[a.id];dropOffers(x,a.id)}
     }else if(a.leader===k){
@@ -311,14 +311,14 @@ function fundoCasa(w,a,b,valor,n){
   const novo=valor.map((x,k)=>(a.fundo?.[k]||0)+x)
   check(novo.every(Number.isSafeInteger),'STORE_LIMIT')
   a.fundo=novo
-  if(valueWatcher)valueWatcher(w,'fundo','doacao',valor)
+  if(valueWatcher)valueWatcher(w,'fundo','doacao',valor,b)
   participaCasa(w,a,b,n)
   chronicle(w,a,rulerName(w,memberIndex(w,b))+' doou '+valor.join(' / '))
 }
-function pagaCasa(w,a,custo,motivo,evento){
+function pagaCasa(w,a,custo,motivo,evento,b){
   check(custo.every((x,k)=>(a.fundo?.[k]||0)>=x),'INSUFFICIENT_RESOURCES')
   a.fundo=custo.map((x,k)=>a.fundo[k]-x)
-  if(valueWatcher)valueWatcher(w,'fundo',evento,custo.map(x=>-x))
+  if(valueWatcher)valueWatcher(w,'fundo',evento,custo.map(x=>-x),b)
   chronicle(w,a,motivo+' · −'+custo.join(' / '))
 }
 function premioCasa(s,n,evento){
@@ -361,7 +361,7 @@ function ordemCasa(w,b,d,prova=false){
       check(Number.isInteger(i)&&i>=0&&i<c.estudos.length,'INVALID')
       const l=nivelCasa(a,i,t),pai=c.pais[i]
       check(c.estudos[i]&&l<c.niveis&&(!a.estudo||a.estudo.fim<=t)&&(pai<0||nivelCasa(a,pai,t)>l),'REQUIREMENT')
-      pagaCasa(w,a,c.estudoCusto.map(v=>v*(l+1)),c.estudos[i]+' '+(l+1)+' · '+rulerName(w,k),'estudo')
+      pagaCasa(w,a,c.estudoCusto.map(v=>v*(l+1)),c.estudos[i]+' '+(l+1)+' · '+rulerName(w,k),'estudo',b)
       if(a.estudo)(a.saberes??=c.estudos.map(()=>0))[a.estudo.i]=nivelCasa(a,a.estudo.i,t)
       a.estudo={i,inicio:t,fim:t+c.estudoMs*(l+1)};break
     }
@@ -373,7 +373,7 @@ function ordemCasa(w,b,d,prova=false){
     }
     case 'obra':
       pode(5);check(!planoTorre(w,a,d.p),'REQUIREMENT')
-      pagaCasa(w,a,c.torreCusto,'Torre em '+d.p+' · '+rulerName(w,k),'torre')
+      pagaCasa(w,a,c.torreCusto,'Torre em '+d.p+' · '+rulerName(w,k),'torre',b)
       ;(a.torres??=[]).push({p:[...d.p],fim:t+c.torreMs,vida:c.vida,ajudas:[]});break
     case 'vigiar':case 'reparar':case 'erguer':case 'cercar':{
       check(inRealm(d.p),'INVALID')
@@ -400,7 +400,7 @@ function ordemCasa(w,b,d,prova=false){
           chronicle(w,a,rulerName(w,k)+' montou vigília em '+o.p)
         }else if(d.op==='reparar'){
           pode(5);check(o.vida<c.vida,'REQUIREMENT')
-          pagaCasa(w,a,c.reparo,'Reparo em '+o.p+' · '+rulerName(w,k),'reparo');o.vida++
+          pagaCasa(w,a,c.reparo,'Reparo em '+o.p+' · '+rulerName(w,k),'reparo',b);o.vida++
         }else{
           check(o.fim>t&&!o.ajudas.includes(k),'REQUIREMENT')
           o.fim=Math.max(t,o.fim-c.obraAjuda);o.ajudas.push(k);ajuda()

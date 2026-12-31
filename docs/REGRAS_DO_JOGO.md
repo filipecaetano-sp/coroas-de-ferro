@@ -1,5 +1,9 @@
 # Regras do jogo (0.83.0, regras 2027-01-07.1)
 
+## Origem dos lançamentos
+
+Socorro, intervenções administrativas, castelos de IA e ensaios de compra ficam separados da medição orgânica. A classificação não modifica preços nem recompensas.
+
 ## Cancelamento de filas
 
 O cancelamento voluntário devolve 80% do custo pago, arredondado para baixo por material. Uma obra agendada que se tornou inviável devolve o custo inteiro. Materiais da forja sem espaço na mochila ficam no correio.

@@ -122,8 +122,14 @@ function agendar(j,t){
   j.prox=t+Math.floor(passo)
 }
 // Fluxo por motivo e por recurso: toda entrada e saída passa por book().
-const fluxo={},_book=book
-book=function(s,d,causa,custo){const f=fluxo[causa]||(fluxo[causa]=[0,0,0,0]);_book(s,d,causa,custo);for(let k=0;k<4;k++)f[k]+=d[k]}
+const fluxo={},porOrigem={},_book=book
+book=function(s,d,causa,custo){
+  if(typeof origemFluxo==='function'){
+    const grupo=porOrigem[origemFluxo(s)]??={}
+    const linha=grupo[causa]??=[0,0,0,0]
+    d.forEach((v,k)=>linha[k]+=v)
+  }
+  const f=fluxo[causa]||(fluxo[causa]=[0,0,0,0]);_book(s,d,causa,custo);for(let k=0;k<4;k++)f[k]+=d[k]}
 function porNivel(){const faixas={};for(const j of J){const l=j.b.levels[0],k=l<=8?'01-08':l<=16?'09-16':l<=25?'17-25':l<=30?'26-30':'31+';(faixas[k]||(faixas[k]=[])).push(j)}
   return Object.fromEntries(Object.entries(faixas).map(([k,g])=>[k,{n:g.length,estoqueMediano:[0,1,2,3].map(r=>q(g.map(j=>j.b.r[r]).sort((a,b)=>a-b),.5)),producaoDia:[0,1,2,3].map(r=>Math.round(g.reduce((a,j)=>a+rate(j.b,r)*24,0)/g.length)),
     academia:q(g.map(j=>j.b.levels[8]).sort((a,b)=>a-b),.5),
@@ -184,7 +190,7 @@ while(m<marcos.length){
 const nov=J.filter(j=>j.coorte==='novato'),vet=J.filter(j=>j.coorte==='inicial')
 const med=(g,f)=>q(g.map(f).sort((x,y)=>x-y),.5)
 cont.recuperacoes.sort((a,b)=>a-b)
-const resumo={N,DIAS,SEMENTE,regras:RULES_VERSION,fluxo,porNivel:porNivel(),fotos,
+const resumo={N,DIAS,SEMENTE,regras:RULES_VERSION,fluxo,...(typeof origemFluxo==='function'?{porOrigem}:{}),porNivel:porNivel(),fotos,
   novatos:nov.length?{dias:DIAS-30,castelo:med(nov,j=>j.b.levels[0]),casteloVeteranos:med(vet,j=>j.b.levels[0]),exercito:med(nov,j=>sum(militaryLedger(j.b).map(r=>r.total))),exercitoVeteranos:med(vet,j=>sum(militaryLedger(j.b).map(r=>r.total)))}:null,
   recuperacaoDias:{n:cont.recuperacoes.length,mediana:+q(cont.recuperacoes,.5).toFixed(1),p90:+q(cont.recuperacoes,.9).toFixed(1),aindaSemRecuperar:J.filter(j=>j.queda).length},
   comandos:cont.comandos,sessoes:cont.sessoes,recusas:cont.recusas,falhas:cont.falhas.slice(0,10),totalFalhas:cont.falhas.length,
