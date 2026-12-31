@@ -24,7 +24,7 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 | Última caixa aprovada | A22.10 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 83db896 · conferir git status -sb na retomada |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · A22.10 em ae2bfb5 · conferir git status -sb na retomada |
 | Último teste e evidência | A22.10 · Quatro sinais detectados e zero alertas em mil controles, semente 71. Nove testes e Chromium. Revisão humana, sem sanção automática. · docs/evidencias/economia/A22.10.md |
 | Bloqueio atual | Nenhum registrado |
 | Próxima ação | A25.01 comparar comandos reais no laboratório e no servidor de ensaio. Começar pela prova no diário. |
