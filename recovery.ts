@@ -55,7 +55,7 @@ function whole(v,reserve:any=0){
 const wholeList=(a,n,reserve?:any)=>Array.from({length:n},(_,i)=>whole(a?.[i],reserve?.[i]))
 // every() pula posições vazias de uma lista; aqui cada uma é conferida.
 const isWholeList=(a,n)=>{if(!Array.isArray(a)||a.length!==n)return false;for(let i=0;i<n;i++)if(!count(a[i]))return false;return true}
-const point=p=>Array.isArray(p)&&p.length===2&&p.every(v=>count(v)&&v<size)
+const point=p=>isWholeList(p,2)&&p[0]<size&&p[1]<size
 const jobKinds=['out','back','hold','heal','tech','build','train','trap','forge']
 // Duas filas com o mesmo conteúdo são a mesma ordem gravada duas vezes: a cópia não devolve nada.
 const jobContent=j=>JSON.stringify([j.kind,j.start,j.end,j.i,j.p,j.a,j.cost,j.action])
@@ -66,10 +66,12 @@ function discardJob(w,b,j){
   if(!j||typeof j!=='object')return
   const add=(k,v,max)=>{if(isWholeList(v,4)&&Array.isArray(b[k])&&sum(v)<=max)b[k]=b[k].map((x,i)=>whole(x)+v[i])}
   const troops=2*armyCapacity(b)
-  if(isWholeList(j.cost,4)&&j.cost.every(v=>v<=cap(b)))b.r=b.r.map((x,i)=>Math.min(cap(b),whole(x)+j.cost[i]))
+  if(isWholeList(j.cost,4)&&j.cost.every(v=>v<=cap(b))){
+    devolverCusto(b,j,1,'Fila · recuperação','recuperacao')
+  }
   if(j.kind==='heal')add('hurt',j.a,beds(b)+troops)
   // Materiais da forja voltam com o custo.
-  if(j.kind==='forge'&&/^mat[1-5]$/.test(j.mats?.id)&&count(j.mats.n)&&j.mats.n<=RULES.equipamento.materiais)b.inventory={...b.inventory,[j.mats.id]:Math.min(itemLimit,whole(b.inventory?.[j.mats.id])+j.mats.n)}
+  if(j.kind==='forge'&&/^mat[1-5]$/.test(j.mats?.id)&&count(j.mats.n)&&j.mats.n<=RULES.equipamento.materiais)devolverMateriais(b,j)
   if(['out','back','hold'].includes(j.kind)){
     add('army',j.a,troops);add('hurt',j.wounds,troops)
     if(j.partner&&town(w,j.partner))try{restorePartner(w,j)}catch{}
@@ -200,6 +202,9 @@ function repairGovernor(w,b,notes,bk:any=null){
   }
   b.jobs=jobs
   cacaRepara(b,bk,note)
+  for(const j of jobs)if(j.pedido!==undefined&&!pedidoValido(j,jobs)){
+    delete j.pedido;note('referência da obra')
+  }
   if(repairAgenda(b))note('agenda')
   if(repairLayout(b))note('layout')
   const e=b.estates&&typeof b.estates==='object'?b.estates:structuredClone(bk?.estates||estates())

@@ -1,5 +1,9 @@
 # Compatibilidade de partidas salvas
 
+## Referências de custo
+
+O campo opcional pedido preserva a identidade de uma obra agendada. A fila anterior continua válida. Ver [recuperação de duplicatas](economia/CUSTOS.md).
+
 ## 0.77.0 · Territórios
 
 - Planta 12 para 13: obra em território aberto não se move. Obra em chão que passou a ter névoa vem para o recinto; a que não acha vaga vira anexo, com nível, produção e obra em curso, e recebe lote próprio quando o território abre. Nada é demolido nem devolvido.

@@ -123,7 +123,7 @@ function agendar(j,t){
 }
 // Fluxo por motivo e por recurso: toda entrada e saída passa por book().
 const fluxo={},_book=book
-book=function(s,d,causa){const f=fluxo[causa]||(fluxo[causa]=[0,0,0,0]);_book(s,d,causa);for(let k=0;k<4;k++)f[k]+=d[k]}
+book=function(s,d,causa,custo){const f=fluxo[causa]||(fluxo[causa]=[0,0,0,0]);_book(s,d,causa,custo);for(let k=0;k<4;k++)f[k]+=d[k]}
 function porNivel(){const faixas={};for(const j of J){const l=j.b.levels[0],k=l<=8?'01-08':l<=16?'09-16':l<=25?'17-25':l<=30?'26-30':'31+';(faixas[k]||(faixas[k]=[])).push(j)}
   return Object.fromEntries(Object.entries(faixas).map(([k,g])=>[k,{n:g.length,estoqueMediano:[0,1,2,3].map(r=>q(g.map(j=>j.b.r[r]).sort((a,b)=>a-b),.5)),producaoDia:[0,1,2,3].map(r=>Math.round(g.reduce((a,j)=>a+rate(j.b,r)*24,0)/g.length)),
     academia:q(g.map(j=>j.b.levels[8]).sort((a,b)=>a-b),.5),

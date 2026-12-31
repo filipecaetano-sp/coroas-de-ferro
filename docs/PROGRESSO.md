@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## Custos de filas
+
+O [extrato de custos](economia/CUSTOS.md) liga o estorno ao pagamento da fila. A recuperação descarta cópias da mesma reserva.
+
 ## Mercado e saldos
 
 [Valores da economia](economia/VALORES.md) inclui mérito, dívida, fundos e a diferença entre aceleração nominal e efetiva.

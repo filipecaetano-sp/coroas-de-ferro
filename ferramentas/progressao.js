@@ -62,7 +62,14 @@ const w=pioneerWorld(T0);ensureLayout(w)
 if(process.env.SEM_TURNOS)for(const b of w.bots)b.next=T0+(DIAS+1)*D
 // ---------- fluxo de recursos da pessoa, por origem ----------
 const porMaterial={},fluxo={},_book=book;let agora=0
-book=function(s,d,c){if(s===w){const linha=porMaterial[c]??=zero();d.forEach((v,k)=>linha[k]+=v);const f=fluxo[c]??=[0,0];for(const v of d)f[v>0?0:1]+=v}return _book(s,d,c)}
+const custosFilas={}
+book=function(s,d,c,custo){
+  if(s===w&&custo){
+    const chave=(custo.evento||'pagamento')+'/'+custo.classe
+    const linha=custosFilas[chave]??=zero()
+    ;(custo.restituido||d).forEach((v,k)=>linha[k]+=v)
+  }
+  if(s===w){const linha=porMaterial[c]??=zero();d.forEach((v,k)=>linha[k]+=v);const f=fluxo[c]??=[0,0];for(const v of d)f[v>0?0:1]+=v}return _book(s,d,c,custo)}
 // As revisões anteriores podem continuar servindo de controle, mas não têm
 // a decomposição por origem. Não preencher séries históricas com zeros.
 const temMarchas=typeof posicaoMarchas==='function'
@@ -312,7 +319,7 @@ const gargalo=()=>{const d=Object.entries(conta.paradas).map(([k,n])=>[k,n-(para
 const pontos=[],ficha=d=>{
   const cc=typeof cacaDe==='function'?w.caca:null
   const prod=[0,1,2,3].map(k=>Math.round(rate(w,k))),cp=w.bots.map(b=>b.levels[0]).sort((a,b)=>a-b)
-  return {dia:d,diasComAvanco:diasComAvanco.size,porMaterial:structuredClone(porMaterial),
+  return {dia:d,diasComAvanco:diasComAvanco.size,porMaterial:structuredClone(porMaterial),custosFilas:structuredClone(custosFilas),
     ...(saldosIniciais?{saldosIniciais,saldos:valoresAtuais(),movimentosValores:structuredClone(movimentosValores),escalaMercado:ESCALA_MERCADO}:{}),
     ...(acervoInicial?{acervoInicial,acervo:posicaoItens([w]),movimentosItens:{...movimentosItens},movimentosReserva:structuredClone(movimentosReserva)}:{}),
     ...(temMarchas?{movimentosMarcha:structuredClone(movimentosMarcha),emTransito:posicaoMarchas([w])}:{}),campanha:structuredClone(campanha),mochila:mochilaDetalhe(),reserva:sum(w.pending),militar:forcaMilitar(w),horasObra:Math.round(conta.obrando/H),gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,

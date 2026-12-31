@@ -17,7 +17,6 @@ function agendaPlano(s:any,i:number){
     !niveis[i]||alvo>MAX_LEVEL||d.req.length?'REQUIREMENT':d.cost.some((v:number,k:number)=>v>s.r[k])?'INSUFFICIENT_RESOURCES':''
   return {...d,alvo,erro}
 }
-const agendaDevolve=(s:any,a:any,parte:number,motivo:string)=>credit(s,a.cost.map((v:number)=>Math.floor(v*parte)),motivo)
 // Tira da agenda o que deixou de ser possível (obra cancelada, demolição) e devolve tudo o que custou.
 function agendaRevisa(s:any){
   const pedidos=agendaDe(s);if(!pedidos.length)return
@@ -25,7 +24,7 @@ function agendaRevisa(s:any){
   for(const a of pedidos){
     const niveis=niveisPrevistos(s)
     if(niveis[a.i]===a.alvo-1&&!plan({...s,levels:niveis},a.i).req.length)s.agenda.push(a)
-    else agendaDevolve(s,a,1,'Agenda · obra devolvida')
+    else devolverCusto(s,a,1,'Agenda · obra devolvida','inviavel')
   }
   if(!s.agenda.length)delete s.agenda
 }
@@ -37,7 +36,7 @@ function agendaAvanca(s:any){
     const a=agendaDe(s).find(a=>s.levels[a.i]===a.alvo-1&&!s.jobs.some((j:any)=>j.kind==='build'&&j.i===a.i)&&!plan(s,a.i).req.length)
     if(!a)break
     s.agenda.splice(s.agenda.indexOf(a),1)
-    s.jobs.push({kind:'build',q,i:a.i,cost:a.cost,id:++s.id,start:s.t,end:s.t+1000*plan(s,a.i).sec,agendada:true})
+    s.jobs.push({kind:'build',q,i:a.i,cost:a.cost,id:++s.id,start:s.t,end:s.t+1000*plan(s,a.i).sec,agendada:true,pedido:a.id})
   }
   if(!agendaDe(s).length)delete s.agenda
 }
@@ -46,25 +45,42 @@ function agendaOrder(s:any,type:string,{i}:any){
     check(Number.isInteger(i)&&i>=0&&i<names.length,'INVALID')
     const p=agendaPlano(s,i)
     check(!p.erro,p.erro)
-    book(s,p.cost.map((v:number)=>-v),'Obra agendada')
-    s.agenda=[...agendaDe(s),{id:++s.id,i,alvo:p.alvo,cost:p.cost}]
+    const a={id:++s.id,i,alvo:p.alvo,cost:p.cost}
+    book(s,p.cost.map((v:number)=>-v),'Obra agendada',custoFila(a))
+    s.agenda=[...agendaDe(s),a]
   }else{
     const a=agendaDe(s).find(a=>a.id===i)
     check(a,'INVALID')
     s.agenda.splice(s.agenda.indexOf(a),1)
-    agendaDevolve(s,a,ECONOMY.refundRate,'Cancelamento')
+    devolverCusto(s,a,ECONOMY.refundRate,'Cancelamento','cancelamento')
   }
   agendaAvanca(s)
 }
+function pedidoValido(j:any,jobs:any[]){
+  return j.kind==='build'&&j.agendada===true&&Number.isSafeInteger(j.pedido)&&j.pedido>0&&j.pedido<j.id&&
+    !jobs.some(x=>x!==j&&(x.id===j.pedido||x.pedido===j.pedido))
+}
 function validAgenda(s:any){
+  if(s.jobs?.some(j=>j.pedido!==undefined&&!pedidoValido(j,s.jobs)))return false
   const nat=(n:any)=>Number.isSafeInteger(n)&&n>=0
   return s.agenda===undefined||Array.isArray(s.agenda)&&s.agenda.length>0&&s.agenda.length<=RULES.obras.agenda+RULES.obras.agendaVip&&new Set(s.agenda.map((a:any)=>a?.id)).size===s.agenda.length&&
-    Array.from(s.agenda).every((a:any)=>a&&nat(a.id)&&a.id<=s.id&&Number.isInteger(a.i)&&a.i>=0&&a.i<names.length&&Number.isInteger(a.alvo)&&a.alvo>1&&a.alvo<=MAX_LEVEL&&Array.isArray(a.cost)&&a.cost.length===4&&Array.from(a.cost).every(nat))
+    Array.from(s.agenda).every((a:any)=>a&&nat(a.id)&&a.id<=s.id&&!s.jobs.some(j=>j.id===a.id||j.pedido===a.id)&&Number.isInteger(a.i)&&a.i>=0&&a.i<names.length&&Number.isInteger(a.alvo)&&a.alvo>1&&a.alvo<=MAX_LEVEL&&Array.isArray(a.cost)&&a.cost.length===4&&Array.from(a.cost).every(nat))
 }
 // Agenda danificada: devolve o que ainda der para ler e recomeça vazia.
 function repairAgenda(s:any){
   if(validAgenda(s))return false
-  if(Array.isArray(s.agenda))for(const a of s.agenda)if(isWholeList(a?.cost,4)&&a.cost.every((v:number)=>v<=cap(s)))s.r=s.r.map((v:number,k:number)=>Math.min(cap(s),v+a.cost[k]))
+  const vistos=new Set(s.jobs.flatMap(j=>[j.id,j.pedido]))
+  for(const l of s.ledger)if(l.custo?.evento&&l.custo.evento!=='pagamento')vistos.add(l.custo.origem)
+  if(Array.isArray(s.agenda))for(const a of s.agenda){
+    if(!isWholeList(a?.cost,4)||!a.cost.every((v:number)=>v<=cap(s)))continue
+    // Cópias de uma mesma ordem ou de uma obra que já iniciou não
+    // representam um segundo pagamento.
+    const chave=Number.isSafeInteger(a.id)?a.id:JSON.stringify([a.i,a.alvo,a.cost])
+    if(vistos.has(chave))continue
+    vistos.add(chave)
+    const id=Number.isSafeInteger(a.id)&&a.id>=0&&a.id<=s.id?a.id:++s.id
+    devolverCusto(s,{id,agendada:true,cost:a.cost},1,'Agenda · recuperação','recuperacao')
+  }
   delete s.agenda
   return true
 }

@@ -1,7 +1,7 @@
 function initial(t: number) {
   return {
     bots: [] as any[],
-    base: home,
+    base: home.slice(),
     next: 0,
     start: t,
     human: false,
@@ -521,19 +521,35 @@ function registrarCargas(b,j,fase,sinal){
 function retiradaEstoque(s,origem,d){
   if(stockWatcher)stockWatcher(s,origem,d.map(v=>-v*HOURU),s.t)
 }
-function book(s, d, cause) {
+// A referência é local à cidade. O pedido pago mantém sua identidade
+// mesmo se entrar na fila ativa com outro id ou sobreviver ao extrato.
+function custoFila(j){
+  const agendada=j.agendada||j.alvo!==undefined&&j.kind===undefined
+  const classe=agendada?'agenda':j.demolition?'demolicao':
+    ['build','tech','train','heal','trap','forge'].includes(j.kind)?j.kind:'legado'
+  const id=Number.isSafeInteger(j.pedido)?j.pedido:j.id
+  return {classe,origem:id,...(j.mats?{material:{id:j.mats.id,n:j.mats.n}}:{})}
+}
+function devolverCusto(s,j,taxa,motivo,evento){
+  const recebido=j.cost.map(v=>Math.floor(v*taxa))
+  const custo={...custoFila(j),evento,pago:j.cost.slice(),restituido:recebido}
+  credit(s,recebido,motivo,custo)
+}
+function book(s, d, cause, custo:any=null) {
   // Inverter o custo de um componente gratuito produz -0. JSON e o banco
   // armazenam 0. O primeiro recibo deve ser igual ao recuperado.
   if(d.some(v=>Object.is(v,-0)))d=d.map(v=>v===0?0:v)
   s.r = s.r.map((v, i) => v + d[i])
-  s.ledger.push({ t: s.t, d, cause })
-  if (flowWatcher) flowWatcher(d, cause, s.t)
+  const linha:any={t:s.t,d,cause}
+  if(custo)linha.custo={evento:'pagamento',...custo}
+  s.ledger.push(linha)
+  if (flowWatcher) flowWatcher(d, cause, s.t, linha.custo)
 }
-function credit(s, d, cause) {
+function credit(s, d, cause, custo:any=null) {
   const a=d.map((v,i)=>Math.min(v,Math.max(0,cap(s)-s.r[i])))
   const sobra=d.map((v,i)=>v-a[i])
   if(sobra.some(Boolean))moverReserva(s,sobra,'excedente')
-  book(s,a,cause)
+  book(s,a,cause,custo)
 }
 // Parcela que não cabe no caixa técnico. Sua retirada é transferência.
 function moverReserva(s,d,evento){
@@ -748,12 +764,9 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
       cost.every((v, k) => s.r[k] >= v),
       'INSUFFICIENT_RESOURCES',
     )
-    book(
-      s,
-      cost.map((v) => -v),
-      kind,
-    )
-    s.jobs.push({ kind, q, i, cost, id: ++s.id, start: s.t, end: s.t + 1000 * sec, ...extra })
+    const j={kind,q,i,cost,id:++s.id,start:s.t,end:s.t+1000*sec,...extra}
+    book(s,cost.map(v=>-v),kind,kind==='out'?null:custoFila(j))
+    s.jobs.push(j)
   }
   switch (type) {
     case 'legado': legadoInveste(s,i);break
@@ -896,7 +909,7 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
       check(n===d.tier,'STALE_VERSION')
       check(!d.block,'REQUIREMENT')
       check(d.cost.every((v,k)=>s.r[k]>=v),'INSUFFICIENT_RESOURCES')
-      book(s,d.cost.map(v=>-v),'Promoção de tropas')
+      book(s,d.cost.map(v=>-v),'Promoção de tropas',{classe:'promote'})
       s.tier[i]=d.next
       break
     }
@@ -904,7 +917,7 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
       const d=branchPlan(s,i,n)
       check(!d.block,'REQUIREMENT')
       check(d.cost.every((v,k)=>s.r[k]>=v),'INSUFFICIENT_RESOURCES')
-      book(s,d.cost.map(v=>-v),'Especialização de tropas')
+      book(s,d.cost.map(v=>-v),'Especialização de tropas',{classe:'specialize'})
       s.branch[i]=n
       break
     }
@@ -959,13 +972,9 @@ function act(s: State, type: string, payload: any, w = s, provaChat=false) {
         report(s, j, 'Retirada')
         if(j.action==='capital')cupEvent(w,'recall',position(w,s))
       } else {
-        credit(
-          s,
-          j.cost.map((v) => Math.floor(v * ECONOMY.refundRate)),
-          'Cancelamento',
-        )
+        devolverCusto(s,j,ECONOMY.refundRate,'Cancelamento','cancelamento')
         if (j.kind === 'heal') j.a.forEach((v, k) => (s.hurt[k] += v))
-        if (j.kind === 'forge') modifyItem(s, j.mats.id, j.mats.n)
+        if (j.kind === 'forge') devolverMateriais(s,j)
       }
       if(j.kind==='build'&&j.i===13&&!s.levels[13])ensureBeacon(s)
       if(j.kind==='build')agendaAvanca(s)

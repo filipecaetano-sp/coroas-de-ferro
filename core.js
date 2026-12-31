@@ -9757,9 +9757,9 @@ function harm(b, a, left) {
         loss
     };
 }
-function spend(b, d, cause) {
+function spend(b, d, cause, custo = null) {
     check(d.every((v, i)=>b.r[i] >= v), 'INSUFFICIENT_RESOURCES');
-    book(b, d.map((v)=>-v), cause);
+    book(b, d.map((v)=>-v), cause, custo);
 }
 function repairCost(b) {
     let n = b.region.breach;
@@ -9852,7 +9852,9 @@ function regionOrder(s, type, i, w) {
             break;
         case 'repair':
             check(r.breach > 0);
-            spend(s, repairCost(s), 'Reparo');
+            spend(s, repairCost(s), 'Reparo', {
+                classe: 'repair'
+            });
             r.breach = 0;
             muroPronto(s);
             break;
@@ -15624,8 +15626,7 @@ function equipmentOrder(s, type, d, w) {
         check(itemCount(s, c.mats.id) >= c.mats.n, 'NO_MATERIAL');
         check(c.cost.every((v, k)=>v <= s.r[k]), 'INSUFFICIENT_RESOURCES');
         modifyItem(s, c.mats.id, -c.mats.n);
-        book(s, c.cost.map((v)=>-v), 'Forja');
-        s.jobs.push({
+        const j = {
             kind: 'forge',
             q: 'forge',
             i: slot,
@@ -15637,7 +15638,9 @@ function equipmentOrder(s, type, d, w) {
             id: ++s.id,
             start: s.t,
             end: s.t + 1000 * c.sec
-        });
+        };
+        book(s, c.cost.map((v)=>-v), 'Forja', custoFila(j));
+        s.jobs.push(j);
     } else if (type === 'enhance') {
         const x = gearItem(s, d.n);
         check(x && x.plus < e.aprimoramentoMax, 'REQUIREMENT');
@@ -15647,7 +15650,12 @@ function equipmentOrder(s, type, d, w) {
         check(itemCount(s, c.mats.id) >= c.mats.n, 'NO_MATERIAL');
         check(c.cost.every((v, k)=>v <= s.r[k]), 'INSUFFICIENT_RESOURCES');
         modifyItem(s, c.mats.id, -c.mats.n);
-        book(s, c.cost.map((v)=>-v), 'Aprimoramento');
+        book(s, c.cost.map((v)=>-v), 'Aprimoramento', {
+            classe: 'enhance',
+            material: {
+                ...c.mats
+            }
+        });
         x.plus++;
     } else if (type === 'salvage') {
         const x = gearItem(s, d.n);
@@ -15686,9 +15694,24 @@ function finishForge(s, j) {
         addGear(s, j.i, j.line, j.rarity, j.tier);
         return;
     }
-    credit(s, j.cost, 'Forja · arsenal cheio');
-    const livre = itemLimit - itemCount(s, j.mats.id);
-    if (livre > 0) modifyItem(s, j.mats.id, Math.min(livre, j.mats.n));
+    devolverCusto(s, j, 1, 'Forja · arsenal cheio', 'arsenal');
+    devolverMateriais(s, j);
+}
+function devolverMateriais(s, j) {
+    const { id, n } = j.mats, cabe = Math.min(n, itemLimit - itemCount(s, id));
+    if (cabe) modifyItem(s, id, cabe, 'devolucao');
+    if (n > cabe && (s.human || s.story || s.seat === -1)) {
+        postAdd(s, {
+            id: 'forja-' + j.id,
+            cat: 'presentes',
+            titulo: 'Materiais da forja',
+            importante: true,
+            texto: 'Libere espaço na mochila para recolher os materiais devolvidos.',
+            itens: {
+                [id]: n - cabe
+            }
+        });
+    }
 }
 function validGear(s) {
     if (s.gear === undefined) return true;
@@ -20516,7 +20539,7 @@ function diffEntities(anterior, atual, rev) {
 function initial(t) {
     return {
         bots: [],
-        base: home,
+        base: home.slice(),
         next: 0,
         start: t,
         human: false,
@@ -21430,21 +21453,58 @@ function registrarCargas(b, j, fase, sinal) {
 function retiradaEstoque(s, origem, d) {
     if (stockWatcher) stockWatcher(s, origem, d.map((v)=>-v * HOURU), s.t);
 }
-function book(s, d, cause) {
+function custoFila(j) {
+    const agendada = j.agendada || j.alvo !== undefined && j.kind === undefined;
+    const classe = agendada ? 'agenda' : j.demolition ? 'demolicao' : [
+        'build',
+        'tech',
+        'train',
+        'heal',
+        'trap',
+        'forge'
+    ].includes(j.kind) ? j.kind : 'legado';
+    const id = Number.isSafeInteger(j.pedido) ? j.pedido : j.id;
+    return {
+        classe,
+        origem: id,
+        ...j.mats ? {
+            material: {
+                id: j.mats.id,
+                n: j.mats.n
+            }
+        } : {}
+    };
+}
+function devolverCusto(s, j, taxa, motivo, evento) {
+    const recebido = j.cost.map((v)=>Math.floor(v * taxa));
+    const custo = {
+        ...custoFila(j),
+        evento,
+        pago: j.cost.slice(),
+        restituido: recebido
+    };
+    credit(s, recebido, motivo, custo);
+}
+function book(s, d, cause, custo = null) {
     if (d.some((v)=>Object.is(v, -0))) d = d.map((v)=>v === 0 ? 0 : v);
     s.r = s.r.map((v, i)=>v + d[i]);
-    s.ledger.push({
+    const linha = {
         t: s.t,
         d,
         cause
-    });
-    if (flowWatcher) flowWatcher(d, cause, s.t);
+    };
+    if (custo) linha.custo = {
+        evento: 'pagamento',
+        ...custo
+    };
+    s.ledger.push(linha);
+    if (flowWatcher) flowWatcher(d, cause, s.t, linha.custo);
 }
-function credit(s, d, cause) {
+function credit(s, d, cause, custo = null) {
     const a = d.map((v, i)=>Math.min(v, Math.max(0, cap(s) - s.r[i])));
     const sobra = d.map((v, i)=>v - a[i]);
     if (sobra.some(Boolean)) moverReserva(s, sobra, 'excedente');
-    book(s, a, cause);
+    book(s, a, cause, custo);
 }
 function moverReserva(s, d, evento) {
     const saldo = s.pending.map((v, k)=>v + d[k]);
@@ -21743,8 +21803,7 @@ function act(s, type, payload, w = s, provaChat = false) {
     function add(kind, q, { cost, sec }, extra = {}) {
         check(!busy(q), 'QUEUE_BUSY');
         check(cost.every((v, k)=>s.r[k] >= v), 'INSUFFICIENT_RESOURCES');
-        book(s, cost.map((v)=>-v), kind);
-        s.jobs.push({
+        const j = {
             kind,
             q,
             i,
@@ -21753,7 +21812,9 @@ function act(s, type, payload, w = s, provaChat = false) {
             start: s.t,
             end: s.t + 1000 * sec,
             ...extra
-        });
+        };
+        book(s, cost.map((v)=>-v), kind, kind === 'out' ? null : custoFila(j));
+        s.jobs.push(j);
     }
     switch(type){
         case 'legado':
@@ -21967,7 +22028,9 @@ function act(s, type, payload, w = s, provaChat = false) {
                 check(n === d.tier, 'STALE_VERSION');
                 check(!d.block, 'REQUIREMENT');
                 check(d.cost.every((v, k)=>s.r[k] >= v), 'INSUFFICIENT_RESOURCES');
-                book(s, d.cost.map((v)=>-v), 'Promoção de tropas');
+                book(s, d.cost.map((v)=>-v), 'Promoção de tropas', {
+                    classe: 'promote'
+                });
                 s.tier[i] = d.next;
                 break;
             }
@@ -21976,7 +22039,9 @@ function act(s, type, payload, w = s, provaChat = false) {
                 const d = branchPlan(s, i, n);
                 check(!d.block, 'REQUIREMENT');
                 check(d.cost.every((v, k)=>s.r[k] >= v), 'INSUFFICIENT_RESOURCES');
-                book(s, d.cost.map((v)=>-v), 'Especialização de tropas');
+                book(s, d.cost.map((v)=>-v), 'Especialização de tropas', {
+                    classe: 'specialize'
+                });
                 s.branch[i] = n;
                 break;
             }
@@ -22044,9 +22109,9 @@ function act(s, type, payload, w = s, provaChat = false) {
                     report(s, j, 'Retirada');
                     if (j.action === 'capital') cupEvent(w, 'recall', position(w, s));
                 } else {
-                    credit(s, j.cost.map((v)=>Math.floor(v * ECONOMY.refundRate)), 'Cancelamento');
+                    devolverCusto(s, j, ECONOMY.refundRate, 'Cancelamento', 'cancelamento');
                     if (j.kind === 'heal') j.a.forEach((v, k)=>s.hurt[k] += v);
-                    if (j.kind === 'forge') modifyItem(s, j.mats.id, j.mats.n);
+                    if (j.kind === 'forge') devolverMateriais(s, j);
                 }
                 if (j.kind === 'build' && j.i === 13 && !s.levels[13]) ensureBeacon(s);
                 if (j.kind === 'build') agendaAvanca(s);
@@ -22923,7 +22988,6 @@ function agendaPlano(s, i) {
         erro
     };
 }
-const agendaDevolve = (s, a, parte, motivo)=>credit(s, a.cost.map((v)=>Math.floor(v * parte)), motivo);
 function agendaRevisa(s) {
     const pedidos = agendaDe(s);
     if (!pedidos.length) return;
@@ -22934,7 +22998,7 @@ function agendaRevisa(s) {
             ...s,
             levels: niveis
         }, a.i).req.length) s.agenda.push(a);
-        else agendaDevolve(s, a, 1, 'Agenda · obra devolvida');
+        else devolverCusto(s, a, 1, 'Agenda · obra devolvida', 'inviavel');
     }
     if (!s.agenda.length) delete s.agenda;
 }
@@ -22953,7 +23017,8 @@ function agendaAvanca(s) {
             id: ++s.id,
             start: s.t,
             end: s.t + 1000 * plan(s, a.i).sec,
-            agendada: true
+            agendada: true,
+            pedido: a.id
         });
     }
     if (!agendaDe(s).length) delete s.agenda;
@@ -22963,32 +23028,55 @@ function agendaOrder(s, type, { i }) {
         check(Number.isInteger(i) && i >= 0 && i < names.length, 'INVALID');
         const p = agendaPlano(s, i);
         check(!p.erro, p.erro);
-        book(s, p.cost.map((v)=>-v), 'Obra agendada');
+        const a = {
+            id: ++s.id,
+            i,
+            alvo: p.alvo,
+            cost: p.cost
+        };
+        book(s, p.cost.map((v)=>-v), 'Obra agendada', custoFila(a));
         s.agenda = [
             ...agendaDe(s),
-            {
-                id: ++s.id,
-                i,
-                alvo: p.alvo,
-                cost: p.cost
-            }
+            a
         ];
     } else {
         const a = agendaDe(s).find((a)=>a.id === i);
         check(a, 'INVALID');
         s.agenda.splice(s.agenda.indexOf(a), 1);
-        agendaDevolve(s, a, ECONOMY.refundRate, 'Cancelamento');
+        devolverCusto(s, a, ECONOMY.refundRate, 'Cancelamento', 'cancelamento');
     }
     agendaAvanca(s);
 }
+function pedidoValido(j, jobs) {
+    return j.kind === 'build' && j.agendada === true && Number.isSafeInteger(j.pedido) && j.pedido > 0 && j.pedido < j.id && !jobs.some((x)=>x !== j && (x.id === j.pedido || x.pedido === j.pedido));
+}
 function validAgenda(s) {
+    if (s.jobs?.some((j)=>j.pedido !== undefined && !pedidoValido(j, s.jobs))) return false;
     const nat = (n)=>Number.isSafeInteger(n) && n >= 0;
-    return s.agenda === undefined || Array.isArray(s.agenda) && s.agenda.length > 0 && s.agenda.length <= RULES.obras.agenda + RULES.obras.agendaVip && new Set(s.agenda.map((a)=>a?.id)).size === s.agenda.length && Array.from(s.agenda).every((a)=>a && nat(a.id) && a.id <= s.id && Number.isInteger(a.i) && a.i >= 0 && a.i < names.length && Number.isInteger(a.alvo) && a.alvo > 1 && a.alvo <= MAX_LEVEL && Array.isArray(a.cost) && a.cost.length === 4 && Array.from(a.cost).every(nat));
+    return s.agenda === undefined || Array.isArray(s.agenda) && s.agenda.length > 0 && s.agenda.length <= RULES.obras.agenda + RULES.obras.agendaVip && new Set(s.agenda.map((a)=>a?.id)).size === s.agenda.length && Array.from(s.agenda).every((a)=>a && nat(a.id) && a.id <= s.id && !s.jobs.some((j)=>j.id === a.id || j.pedido === a.id) && Number.isInteger(a.i) && a.i >= 0 && a.i < names.length && Number.isInteger(a.alvo) && a.alvo > 1 && a.alvo <= MAX_LEVEL && Array.isArray(a.cost) && a.cost.length === 4 && Array.from(a.cost).every(nat));
 }
 function repairAgenda(s) {
     if (validAgenda(s)) return false;
-    if (Array.isArray(s.agenda)) {
-        for (const a of s.agenda)if (isWholeList(a?.cost, 4) && a.cost.every((v)=>v <= cap(s))) s.r = s.r.map((v, k)=>Math.min(cap(s), v + a.cost[k]));
+    const vistos = new Set(s.jobs.flatMap((j)=>[
+            j.id,
+            j.pedido
+        ]));
+    for (const l of s.ledger)if (l.custo?.evento && l.custo.evento !== 'pagamento') vistos.add(l.custo.origem);
+    if (Array.isArray(s.agenda)) for (const a of s.agenda){
+        if (!isWholeList(a?.cost, 4) || !a.cost.every((v)=>v <= cap(s))) continue;
+        const chave = Number.isSafeInteger(a.id) ? a.id : JSON.stringify([
+            a.i,
+            a.alvo,
+            a.cost
+        ]);
+        if (vistos.has(chave)) continue;
+        vistos.add(chave);
+        const id = Number.isSafeInteger(a.id) && a.id >= 0 && a.id <= s.id ? a.id : ++s.id;
+        devolverCusto(s, {
+            id,
+            agendada: true,
+            cost: a.cost
+        }, 1, 'Agenda · recuperação', 'recuperacao');
     }
     delete s.agenda;
     return true;
@@ -23084,7 +23172,7 @@ const isWholeList = (a, n)=>{
     for(let i = 0; i < n; i++)if (!count(a[i])) return false;
     return true;
 };
-const point = (p)=>Array.isArray(p) && p.length === 2 && p.every((v)=>count(v) && v < size);
+const point = (p)=>isWholeList(p, 2) && p[0] < size && p[1] < size;
 const jobKinds = [
     'out',
     'back',
@@ -23112,12 +23200,11 @@ function discardJob(w, b, j) {
         if (isWholeList(v, 4) && Array.isArray(b[k]) && sum(v) <= max) b[k] = b[k].map((x, i)=>whole(x) + v[i]);
     };
     const troops = 2 * armyCapacity(b);
-    if (isWholeList(j.cost, 4) && j.cost.every((v)=>v <= cap(b))) b.r = b.r.map((x, i)=>Math.min(cap(b), whole(x) + j.cost[i]));
+    if (isWholeList(j.cost, 4) && j.cost.every((v)=>v <= cap(b))) {
+        devolverCusto(b, j, 1, 'Fila · recuperação', 'recuperacao');
+    }
     if (j.kind === 'heal') add('hurt', j.a, beds(b) + troops);
-    if (j.kind === 'forge' && /^mat[1-5]$/.test(j.mats?.id) && count(j.mats.n) && j.mats.n <= RULES.equipamento.materiais) b.inventory = {
-        ...b.inventory,
-        [j.mats.id]: Math.min(itemLimit, whole(b.inventory?.[j.mats.id]) + j.mats.n)
-    };
+    if (j.kind === 'forge' && /^mat[1-5]$/.test(j.mats?.id) && count(j.mats.n) && j.mats.n <= RULES.equipamento.materiais) devolverMateriais(b, j);
     if ([
         'out',
         'back',
@@ -23490,6 +23577,10 @@ function repairGovernor(w, b, notes, bk = null) {
     }
     b.jobs = jobs;
     cacaRepara(b, bk, note);
+    for (const j of jobs)if (j.pedido !== undefined && !pedidoValido(j, jobs)) {
+        delete j.pedido;
+        note('referência da obra');
+    }
     if (repairAgenda(b)) note('agenda');
     if (repairLayout(b)) note('layout');
     const e = b.estates && typeof b.estates === 'object' ? b.estates : structuredClone(bk?.estates || estates());

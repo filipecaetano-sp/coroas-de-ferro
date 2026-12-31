@@ -416,7 +416,7 @@ function harm(b, a, left) {
   }
   return { w, loss }
 }
-function spend(b, d, cause) {
+function spend(b, d, cause, custo=null) {
   check(
     d.every((v, i) => b.r[i] >= v),
     'INSUFFICIENT_RESOURCES',
@@ -424,7 +424,7 @@ function spend(b, d, cause) {
   book(
     b,
     d.map((v) => -v),
-    cause,
+    cause,custo,
   )
 }
 function repairCost(b) {
@@ -465,7 +465,7 @@ function regionOrder(s, type, i, w) {
       break
     case 'repair':
       check(r.breach > 0)
-      spend(s, repairCost(s), 'Reparo')
+      spend(s, repairCost(s), 'Reparo',{classe:'repair'})
       r.breach = 0
       muroPronto(s)
       break

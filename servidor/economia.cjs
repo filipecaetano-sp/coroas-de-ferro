@@ -20,7 +20,7 @@ module.exports = async function economia(core, reino, contas, q, id) {
   const dia = Math.floor(reino.t/86400000)
   // Lançamentos líquidos de caixa. Retirada de lote, saque e retorno não são cunhagem.
   const linhas = await q('select dia,causa,madeira::text,comida::text,pedra::text,ferro::text from jogo.fluxos where reino=$1 and dia between $2 and $3 order by dia desc,causa', [id,dia-6,dia])
-  const valores = []
+  const valores = [], custos = []
   const colunas = {
     fundo:['madeira','comida','pedra','ferro'], tempo:['unidades','nominalMs','efetivoMs','excessoMs'],
     troca:['bruto','entregue','taxa','resto'], envio:['bruto','entregue','taxa','resto']
@@ -30,6 +30,7 @@ module.exports = async function economia(core, reino, contas, q, id) {
     if (linha.causa.startsWith('@estoque/')) estoques.push({ ...linha, causa: linha.causa.slice(9) })
     else if (linha.causa.startsWith('@marcha/')) marchas.push({ ...linha, causa: linha.causa.slice(8) })
     else if (linha.causa.startsWith('@reserva/')) reservas.push({ ...linha, causa: linha.causa.slice(9) })
+    else if (linha.causa.startsWith('@custo/')) custos.push({ ...linha, causa: linha.causa.slice(7) })
     else if (linha.causa.startsWith('@valor/')) {
       const [, conta, evento] = linha.causa.split('/')
       const d = [linha.madeira,linha.comida,linha.pedra,linha.ferro]
@@ -49,6 +50,6 @@ module.exports = async function economia(core, reino, contas, q, id) {
   }
   const presentes = todos.filter(b=>!b.fora)
   const saldos = core.posicaoValores(presentes,Object.values(reino.alliances?.list||{}))
-  return { valores, saldos, escalaMercado:core.ESCALA_MERCADO, itens, reservas, acervo:core.posicaoItens(presentes), marchas, emTransito:core.posicaoMarchas(presentes), estoques, unidadesPorRecurso:core.HOURU, versao:core.RULES_VERSION, safra:core.RULES.safra, dia, geral:resumo(humanos),
+  return { custos, valores, saldos, escalaMercado:core.ESCALA_MERCADO, itens, reservas, acervo:core.posicaoItens(presentes), marchas, emTransito:core.posicaoMarchas(presentes), estoques, unidadesPorRecurso:core.HOURU, versao:core.RULES_VERSION, safra:core.RULES.safra, dia, geral:resumo(humanos),
     niveis:niveis.map(nivel=>({nivel,...resumo(humanos.filter(b=>b.levels[0]===nivel))})), fluxos }
 }

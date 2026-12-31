@@ -1,5 +1,9 @@
 # Regras do jogo (0.83.0, regras 2027-01-07.1)
 
+## Cancelamento de filas
+
+O cancelamento voluntário devolve 80% do custo pago, arredondado para baixo por material. Uma obra agendada que se tornou inviável devolve o custo inteiro. Materiais da forja sem espaço na mochila ficam no correio.
+
 ## Taxas de mercado
 
 A taxa é aplicada em milésimos. A quantidade entregue é arredondada para baixo depois de converter o peso do material. Uma troca de 300 de madeira a 31% rende 207 de comida. A regra vale para novas operações.

@@ -20,14 +20,14 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 |---|---|
 | Situação | EM ANDAMENTO |
 | Etapa e frente | A22 · Contabilidade completa e inflação |
-| Primeira caixa aberta | A22.06 |
-| Última caixa aprovada | A22.05 |
+| Primeira caixa aberta | A22.07 |
+| Última caixa aprovada | A22.06 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 53d9142 · conferir git status -sb na retomada |
-| Último teste e evidência | A22.05 · 880000 liquidações, 12 pares, 13 aceleradores, 42 testes e 43 saves. Seis suítes PG, laboratório de loja e toque no Mercado passaram. Pausa solicitada para passagem a outra IA. Sem processo de teste pendente. · docs/evidencias/economia/A22.05.md |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 6b093ab · conferir git status -sb na retomada |
+| Último teste e evidência | A22.06 · Agenda sem duplicar 3480 de madeira. Forja devolve inclusive excesso. Estorno único de 28 após débito de 35. Bateria final 22 testes, 43 saves, sete integrações e duas trajetórias. · docs/evidencias/economia/A22.06.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | A22.06 · ler docs/RETOMADA_ECONOMIA.md, registrar critério e conciliar despesas e estornos com sua origem. Não avançar sem prova. |
+| Próxima ação | A22.07 · separar movimentos administrativos, compensações, compras simuladas e IA. |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -133,7 +133,7 @@ Os números são sugestões de planejamento. Confirme o versionamento vigente an
 - [x] **A22.03** · Separar carga em viagem, saque, coleta, PvE, caravana, reforço, retorno, interrupção e devolução. Provar conservação do envio à entrega.
 - [x] **A22.04** · Conciliar itens, pacotes, baús, correio e reservas. Demonstrar que abertura e resgate só contabilizam uma vez o valor efetivamente criado.
 - [x] **A22.05** · Conciliar moedas premium, contribuição individual, fundo coletivo, aceleradores por tipo e quaisquer conversões ou taxas.
-- [ ] **A22.06** · Classificar custos de obra, estudo, treino, cura, promoção, equipamento, reparo, cancelamento e reembolso. Vincular cada estorno ao lançamento original.
+- [x] **A22.06** · Classificar custos de obra, estudo, treino, cura, promoção, equipamento, reparo, cancelamento e reembolso. Vincular cada estorno ao lançamento original.
 - [ ] **A22.07** · Isolar concessões administrativas, compensações, compras simuladas e movimentos de IA da progressão orgânica.
 - [ ] **A22.08** · Validar saldos iniciais e finais de jogador, aliança e reino. Testar duas contas, falha entre débito e crédito, nova tentativa, restauração e reconexão. Exigir diferença inexplicada zero.
 - [ ] **A22.09** · Calcular estoque médio, mediana, P90, P99, concentração, desigualdade, riqueza por ativo e por castelo. Explicitar população, unidade e janelas diária, semanal e mensal.
@@ -564,6 +564,13 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 | A22.05 | 2026-12-30T19:54Z | Codex | 53d9142 | FALHOU | Contabilidade de duas contas fechou no PostgreSQL. Comparação estrita de recibo reaberto falhou. A doação sem ferro gerou -0 na memória e 0 em JSON. | — | Normalizar zero no livro antes do recibo. Repetir a mesma comparação sem relaxar o teste. |
 | A22.05 | 2026-12-30T19:56Z | Codex | 53d9142 | EM ANDAMENTO | Após interrupção do executor, diff preservado. PG e mercado-valores-test.py passaram com a correção do recibo. A22.05-mercado.jpg arquivada. No dia 7, 125 e 170 aceleradores sem resíduo. | — | Conferir resultado da repetição de node ferramentas/testes-relevantes.cjs em ../scratch/a22/fim5.log (PID 92656). Rodar integrações finais e registrar evidência. |
 | A22.05 | 2026-12-31T01:41Z | Codex | 53d9142 | APROVADO | 880000 liquidações, 12 pares, 13 aceleradores, 42 testes e 43 saves. Seis suítes PG, laboratório de loja e toque no Mercado passaram. Pausa solicitada para passagem a outra IA. Sem processo de teste pendente. | docs/evidencias/economia/A22.05.md | A22.06 · ler docs/RETOMADA_ECONOMIA.md, registrar critério e conciliar despesas e estornos com sua origem. Não avançar sem prova. |
+| A22.06 | 2026-12-31T01:43Z | Codex | 6b093ab | EM ANDAMENTO | Antes da alteração exigir diferença zero por material em obra, estudo, treino, cura, promoção, equipamento, reparo, cancelamento e reembolso. Uma referência por débito e estorno, inclusive agendamentos, migração, teto, falha e reenvio online. | — | Rastrear lançamentos e reproduzir perda ou duplicação no cancelamento. |
+| A22.06 | 2026-12-31T01:44Z | Codex | 6b093ab | FALHOU | Teste custos-test.js na base 6b093ab saiu 1. Agenda duplicada devolveu 9003480 em vez de 9000000 de madeira. Forja em arsenal cheio trunca materiais quando a mochila está no limite. | — | Vincular débito e baixa à ordem paga original. Não creditar duplicatas. Resgatar excesso de material pelo correio. |
+| A22.06 | 2026-12-31T01:49Z | Codex | 6b093ab | FALHOU | As duas campanhas de 7 dias fecharam, mas a saída de marcha gratuita criou uma falsa rubrica pagamento/legado com quatro zeros. | docs/evidencias/economia/A22.06.md | Reservar legado para recuperação e repetir os testes e campanhas sem rubrica falsa. |
+| A22.06 | 2026-12-31T01:49Z | Codex | 6b093ab | EM ANDAMENTO | Teste específico aprovado incluindo a saída de marcha. A primeira bateria já cobriu 43 saves e o estorno de 28 de 35 após falha. | docs/evidencias/economia/A22.06.md | Conferir sel6b.log, build6b.log e extra6b.log no diretório temporário ../scratch/a22. Verificar ausência de pagamento/legado nas duas campanhas. |
+| A22.06 | 2026-12-31T01:51Z | Codex | 6b093ab | FALHOU | Repetição do seletor falhou em recovery-fuzz-test.js com sem reparo base.0 10. A remoção de uma coordenada passa por every em vetor esparso. | docs/evidencias/economia/A22.06.md | Validar as duas posições, adicionar caso fixo e repetir a mesma bateria. |
+| A22.06 | 2026-12-31T01:51Z | Codex | 6b093ab | EM ANDAMENTO | Corrigidos buraco de coordenada e referência compartilhada. Teste dedicado de cidade danificada com obra paga passou. A bateria completa roda novamente. | docs/evidencias/economia/A22.06.md | Conferir ../scratch/a22/final6c.log e extra6c.log. Somente após saída 0 registrar veredito e marcar. |
+| A22.06 | 2026-12-31T01:53Z | Codex | 6b093ab | APROVADO | Agenda sem duplicar 3480 de madeira. Forja devolve inclusive excesso. Estorno único de 28 após débito de 35. Bateria final 22 testes, 43 saves, sete integrações e duas trajetórias. | docs/evidencias/economia/A22.06.md | A22.07 · separar movimentos administrativos, compensações, compras simuladas e IA. |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist

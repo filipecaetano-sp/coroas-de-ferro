@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## Cancelamentos e recuperação
+
+Reproduzir [A22.06](evidencias/economia/A22.06.md) ao editar filas ou reembolsos. Preservar pedido na transição de obra agendada para ativa.
+
 ## Moedas e conversões
 
 Usar [A22.05](evidencias/economia/A22.05.md) para validar taxas, fundos e tempo. Manter a escala do mercado igual na prévia e na liquidação.

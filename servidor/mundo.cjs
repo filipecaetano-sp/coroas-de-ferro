@@ -28,7 +28,13 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
   // Caixa em unidades inteiras. O prefixo reservado identifica as frações de lote
   // e tributo. O dia é o da liquidação no motor, mesmo numa recuperação de vários dias.
   watchFlows(
-    (d, causa, t) => fluxo.push([String(causa).replace(/ (por|de|para) .*/, '').slice(0, 80), d, Math.floor(t / 86400000)]),
+    (d, causa, t, custo) => {
+      const dia = Math.floor(t / 86400000)
+      fluxo.push([String(causa).replace(/ (por|de|para) .*/, '').slice(0, 80), d, dia])
+      // O vínculo individual fica no recibo e no extrato da cidade.
+      // Esta visão inclui o excedente reservado, sem somá-lo ao caixa.
+      if (custo) fluxo.push(['@custo/' + custo.evento + '/' + custo.classe, custo.restituido || d, dia])
+    },
     (b, causa, d, t) => { if (!b.fora) fluxo.push(['@estoque/' + causa, d, Math.floor(t / 86400000)]) },
     (b, j, evento, d) => { if (!b.fora) fluxo.push(['@marcha/' + evento, d, Math.floor(b.t / 86400000)]) },
     (b, conta, evento, id, n) => {

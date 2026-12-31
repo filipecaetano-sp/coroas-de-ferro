@@ -1,5 +1,9 @@
 # Servidor do reino online
 
+## Custos e reembolsos
+
+Ler [custos](economia/CUSTOS.md) como classificação dos pagamentos e estornos. O campo custos inclui a parte restituída à reserva. Não somar à série de caixa.
+
 ## Saldos e taxas
 
 Separar saldos, valores e escalaMercado do caixa. Ver [contas, unidades e reversão](economia/VALORES.md).

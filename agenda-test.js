@@ -41,6 +41,9 @@ const para=(w,t)=>{simulate(w,t);w.bots.forEach(b=>{b.next=9e15;b.jobs=[]})}
   while(freeBuildQueue(v)){const i=[3,4,5,8].find(i=>!v.jobs.some(x=>x.i===i));act(v,'build',{i},v)}
   act(v,'agenda',{i:1},v);A.equal(v.agenda[0].alvo,7);const antes=v.r.slice(),c=v.agenda[0].cost,d=j.cost
   act(v,'cancel',{i:j.id},v);A.equal(v.agenda,undefined);A.equal(v.levels[1],5);A.ok(!v.jobs.some(x=>x.i===1))
+  const estornos=v.ledger.slice(-2).map(l=>l.custo)
+  A.deepEqual(estornos.map(e=>e.evento),['cancelamento','inviavel'])
+  A.equal(estornos[0].origem,j.id);A.deepEqual(estornos[1].pago,c);A.deepEqual(estornos[1].restituido,c)
   A.deepEqual(v.r,antes.map((n,k)=>n+c[k]+Math.floor(d[k]*ECONOMY.refundRate)));A.ok(valid(v))
 }
 // ---- agenda danificada: save recuperado devolve o que dá para ler; agenda válida sobrevive ----

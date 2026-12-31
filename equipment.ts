@@ -63,8 +63,9 @@ function equipmentOrder(s,type,d,w){
     check(itemCount(s,c.mats.id)>=c.mats.n,'NO_MATERIAL')
     check(c.cost.every((v,k)=>v<=s.r[k]),'INSUFFICIENT_RESOURCES')
     modifyItem(s,c.mats.id,-c.mats.n)
-    book(s,c.cost.map(v=>-v),'Forja')
-    s.jobs.push({kind:'forge',q:'forge',i:slot,line,rarity,tier,mats:c.mats,cost:c.cost,id:++s.id,start:s.t,end:s.t+1000*c.sec})
+    const j={kind:'forge',q:'forge',i:slot,line,rarity,tier,mats:c.mats,cost:c.cost,id:++s.id,start:s.t,end:s.t+1000*c.sec}
+    book(s,c.cost.map(v=>-v),'Forja',custoFila(j))
+    s.jobs.push(j)
   }else if(type==='enhance'){
     const x=gearItem(s,d.n);check(x&&x.plus<e.aprimoramentoMax,'REQUIREMENT')
     check(!gearLocked(s),'GEAR_LOCKED')
@@ -73,7 +74,7 @@ function equipmentOrder(s,type,d,w){
     check(itemCount(s,c.mats.id)>=c.mats.n,'NO_MATERIAL')
     check(c.cost.every((v,k)=>v<=s.r[k]),'INSUFFICIENT_RESOURCES')
     modifyItem(s,c.mats.id,-c.mats.n)
-    book(s,c.cost.map(v=>-v),'Aprimoramento')
+    book(s,c.cost.map(v=>-v),'Aprimoramento',{classe:'enhance',material:{...c.mats}})
     x.plus++
   }else if(type==='salvage'){
     const x=gearItem(s,d.n);check(x&&!s.gear.worn.includes(x.id),'REQUIREMENT')
@@ -91,8 +92,16 @@ const validForge=(j:any)=>[[j.i,6],[j.line,4],[j.rarity,5],[j.tier,5]].every(([v
 function finishForge(s,j){
   if(gearState(s).items.length<RULES.equipamento.maximo){addGear(s,j.i,j.line,j.rarity,j.tier);return}
   // Arsenal cheio (save antigo): a forja nunca falha ao terminar; recursos e materiais voltam.
-  credit(s,j.cost,'Forja · arsenal cheio')
-  const livre=itemLimit-itemCount(s,j.mats.id);if(livre>0)modifyItem(s,j.mats.id,Math.min(livre,j.mats.n))
+  devolverCusto(s,j,1,'Forja · arsenal cheio','arsenal')
+  devolverMateriais(s,j)
+}
+function devolverMateriais(s,j){
+  const {id,n}=j.mats,cabe=Math.min(n,itemLimit-itemCount(s,id))
+  if(cabe)modifyItem(s,id,cabe,'devolucao')
+  if(n>cabe&&(s.human||s.story||s.seat===-1)){
+    postAdd(s,{id:'forja-'+j.id,cat:'presentes',titulo:'Materiais da forja',importante:true,
+      texto:'Libere espaço na mochila para recolher os materiais devolvidos.',itens:{[id]:n-cabe}})
+  }
 }
 function validGear(s){
   if(s.gear===undefined)return true
