@@ -441,11 +441,29 @@ let stockWatcher = null
 // O segundo observador recebe as contas fora do caixa em unidades de 1/HOURU.
 let marchWatcher = null
 let itemWatcher = null
-function watchFlows(f,estoques=null,marchas=null,itens=null) {
+let valueWatcher = null
+function watchFlows(f,estoques=null,marchas=null,itens=null,valores=null) {
   flowWatcher = f
   stockWatcher = estoques
   marchWatcher = marchas
   itemWatcher = itens
+  valueWatcher = valores
+}
+function registrarValor(b,conta,evento,n){
+  if(valueWatcher&&n)valueWatcher(b,conta,evento,[n,0,0,0])
+}
+// Retrato sob demanda. A dívida é um passivo, não se soma à carteira.
+// As quatro posições de fundo são recursos, as demais contas são escalares.
+function posicaoValores(cidades,casas){
+  const agregar=(a,n)=>Number.isSafeInteger(a+n)?a+n:String(BigInt(a)+BigInt(n))
+  const saldos={carteira:0,divida:0,merito:0,fundo:zero()}
+  for(const b of cidades){
+    saldos.carteira=agregar(saldos.carteira,b.carteira?.saldo||0)
+    saldos.divida=agregar(saldos.divida,b.carteira?.divida||0)
+    saldos.merito=agregar(saldos.merito,b.strategy?.merit||0)
+  }
+  for(const a of casas)a.fundo?.forEach((v,k)=>saldos.fundo[k]=agregar(saldos.fundo[k],v))
+  return saldos
 }
 // Quantidades em trânsito. Enquanto ocupa o ponto, loot é reserva e saque
 // viaja à parte. Na volta, o saque já faz parte de loot e só discrimina a origem.
@@ -504,6 +522,9 @@ function retiradaEstoque(s,origem,d){
   if(stockWatcher)stockWatcher(s,origem,d.map(v=>-v*HOURU),s.t)
 }
 function book(s, d, cause) {
+  // Inverter o custo de um componente gratuito produz -0. JSON e o banco
+  // armazenam 0. O primeiro recibo deve ser igual ao recuperado.
+  if(d.some(v=>Object.is(v,-0)))d=d.map(v=>v===0?0:v)
   s.r = s.r.map((v, i) => v + d[i])
   s.ledger.push({ t: s.t, d, cause })
   if (flowWatcher) flowWatcher(d, cause, s.t)

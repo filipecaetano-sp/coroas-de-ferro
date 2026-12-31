@@ -260,7 +260,11 @@ function applyItem(s,id,n=1,i?,w=s,p?,perdaConfirmada?:number) {
       if(item.kind==='march'){
         j.travelDuration=travelDuration(j);j.motionFraction=marchProgress(j,s.t);j.motionAt=s.t
       }
-      j.end=s.t+Math.max(0,remain-(item.kind==='march'?marchaAcelerada(s,j,n).corta:amount*n*1000))
+      // O selo de marcha não vale segundos fixos. Medir seu corte composto.
+      const nominal=item.kind==='march'?marchaAcelerada(s,j,n).corta:amount*n*1000
+      const usado=Math.min(remain,nominal)
+      if(valueWatcher)valueWatcher(s,'tempo',id+'-'+j.kind,[n,nominal,usado,nominal-usado])
+      j.end-=usado
       advance(s,s.t,w)
       break
     }

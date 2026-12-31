@@ -86,6 +86,10 @@ function desocupa(w:any,i:number){
   const nome=b.perfil?.nome
   recolheGovernador(w,i)
   registrarAcervo(b,'encerramento',-1)
+  registrarValor(b,'carteira','encerramento',-b.carteira?.saldo)
+  registrarValor(b,'divida','encerramento',-b.carteira?.divida)
+  registrarValor(b,'merito','encerramento',-b.strategy.merit)
+  b.strategy.merit=0
   // O nome da pessoa também sai do que ficou com os outros: relatórios e histórico das alianças.
   if(nome){
     const troca=(t:any)=>typeof t==='string'?(' '+t+' ').split(' '+nome+' ').join(' Antigo membro ').slice(1,-1):t

@@ -34,6 +34,16 @@ function validStructures(s){
 }
 
 // ---------- Mercado: envio de recursos entre aliados ----------
+// Menor passo do mercado é 0,1 ponto percentual. Fazer uma única
+// divisão inteira depois de aplicar a taxa e converter o peso do material.
+const ESCALA_MERCADO=1000
+function liquidarMercado(bruto,taxa,peso=1){
+  const base=bruto*ESCALA_MERCADO,custo=bruto*Math.round(taxa*ESCALA_MERCADO)
+  check(Number.isSafeInteger(base)&&Number.isSafeInteger(custo),'MARKET_LIMIT')
+  const recebe=Math.floor((base-custo)/(peso*ESCALA_MERCADO))
+  const entregue=recebe*peso*ESCALA_MERCADO
+  return {recebe,parcelas:[base,entregue,custo,base-entregue-custo]}
+}
 function marketInfo(s){
   const m=RULES.mercado,l=s.levels[MERCADO]||0,d=gameDay(s.t),r=s.region.market
   const capacidade=m.capacidade*l*l, limite=capacidade*m.enviosPorDia
@@ -47,7 +57,7 @@ function trocaInfo(s){
 }
 function trocaPlano(s,de,para,n){
   const m=RULES.mercado.troca,i=trocaInfo(s),valor=n*m.valor[de]
-  return {...i,valor,recebe:Math.floor(valor*(1-i.taxa)/m.valor[para]),maximo:Math.min(s.r[de],Math.floor(i.restante/m.valor[de]))}
+  return {...i,valor,...liquidarMercado(valor,i.taxa,m.valor[para]),maximo:Math.min(s.r[de],Math.floor(i.restante/m.valor[de]))}
 }
 function trocar(s,de,para,n){
   check(Number.isInteger(de)&&Number.isInteger(para)&&de>=0&&de<4&&para>=0&&para<4&&de!==para&&Number.isSafeInteger(n)&&n>0,'INVALID')
@@ -57,6 +67,7 @@ function trocar(s,de,para,n){
   check(p.valor<=p.restante,'MARKET_LIMIT')
   check(p.recebe>0,'INVALID')
   const paga=zero(),ganha=zero();paga[de]=-n;ganha[para]=p.recebe
+  if(valueWatcher)valueWatcher(s,'troca',de+'-'+para,p.parcelas)
   book(s,paga,'Mercado · troca')
   s.region.market={...(s.region.market||{}),swapDay:gameDay(s.t),swap:p.limite-p.restante+p.valor}
   credit(s,ganha,'Mercado · troca');bump(s,'trocado',p.valor)
@@ -80,7 +91,9 @@ function sendResources(w,s,p,a){
   check(a.every((v,k)=>v<=s.r[k]),'INSUFFICIENT_RESOURCES')
   const q=officers.find(x=>!s.jobs.some(j=>j.q===x))
   check(q&&s.jobs.filter(j=>j.p).length<marchLimit(s),'QUEUE_BUSY')
-  const load=a.map(v=>Math.floor(v*(1-info.taxa))),tax=sum(a)-sum(load),d=gameDay(s.t),r=s.region.market||{}
+  const calculos=a.map(v=>liquidarMercado(v,info.taxa))
+  const load=calculos.map(x=>x.recebe),tax=sum(a)-sum(load),d=gameDay(s.t),r=s.region.market||{}
+  if(valueWatcher)calculos.forEach((x,k)=>{if(a[k])valueWatcher(s,'envio',String(k),x.parcelas)})
   book(s,a.map(v=>-v),'Mercado · envio')
   s.region.market={...r,sentDay:d,sent:info.enviadoHoje+sum(a)}
   const sec=marchSeconds(w,s,p,zero())

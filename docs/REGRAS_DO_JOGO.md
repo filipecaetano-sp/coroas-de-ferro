@@ -1,5 +1,9 @@
 # Regras do jogo (0.83.0, regras 2027-01-07.1)
 
+## Taxas de mercado
+
+A taxa é aplicada em milésimos. A quantidade entregue é arredondada para baixo depois de converter o peso do material. Uma troca de 300 de madeira a 31% rende 207 de comida. A regra vale para novas operações.
+
 ## Entrega de pacotes
 
 O excedente de pacote de ensaio que não cabe na mochila fica no correio. Libere espaço para recolhê-lo. O estorno cancela a parte pendente antes de descontar os itens recebidos.

@@ -30,12 +30,13 @@ function carteiraLanca(s:any,{q,tipo,origem,destino,ref=''}:any){
   const c=s.carteira;check(c&&Number.isSafeInteger(q)&&q!==0&&CARTEIRA_TIPOS.includes(tipo),'INVALID')
   check(c.saldo+q>=0,'NO_COINS');check(Number.isSafeInteger(c.saldo+q),'INVALID')
   c.saldo+=q;c.seq++
+  registrarValor(s,'carteira',tipo+(q>0?'-entrada':'-saida'),q)
   const l={n:c.seq,id:carteiraId(s,c.seq),t:s.t,tipo,origem:String(origem).slice(0,60),destino:String(destino).slice(0,60),ref:String(ref).slice(0,80),q,saldo:c.saldo}
   c.livro.push(l)
   // Lançamento antigo sai da lista, mas continua somado no saldo de abertura. No servidor, a tabela guarda todos.
   while(c.livro.length>LOJA.moeda.livro)c.fechado+=c.livro.shift().q
   // Moeda que entra quita antes o que ficou devendo de um estorno.
-  if(q>0&&c.divida>0){const paga=Math.min(c.divida,q);c.divida-=paga;carteiraLanca(s,{q:-paga,tipo:'ajuste',origem:'carteira',destino:'dívida de estorno',ref})}
+  if(q>0&&c.divida>0){const paga=Math.min(c.divida,q);c.divida-=paga;registrarValor(s,'divida','quitacao',-paga);carteiraLanca(s,{q:-paga,tipo:'ajuste',origem:'carteira',destino:'dívida de estorno',ref})}
   return l
 }
 function validCarteira(c:any){
@@ -203,8 +204,10 @@ function lojaEstornaPacote(s:any,pedido:string){
   const c=s.carteira,p=c?.pedidos[pedido];check(p,'INVALID')
   if(p.estado==='estornado')return null
   const tira=Math.min(c.saldo,p.moedas),faltou:Record<string,number>={}
+  check(Number.isSafeInteger(c.divida+(p.moedas-tira)),'INVALID')
   if(tira)carteiraLanca(s,{q:-tira,tipo:'estorno',origem:'carteira',destino:'reembolso:'+p.pacote,ref:pedido})
   c.divida+=p.moedas-tira
+  registrarValor(s,'divida','estorno',p.moedas-tira)
   const carta=p.anexo&&s.post?.find(m=>m.id===p.anexo&&postPendente(m))
   if(carta){
     for(const [id,q] of Object.entries(carta.itens) as any){

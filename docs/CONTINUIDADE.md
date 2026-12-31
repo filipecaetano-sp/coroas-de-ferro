@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## Moedas e conversões
+
+Usar [A22.05](evidencias/economia/A22.05.md) para validar taxas, fundos e tempo. Manter a escala do mercado igual na prévia e na liquidação.
+
 ## Itens e reserva
 
 Ao tocar em correio, loja, inventário ou pending, reproduzir os testes de [A22.04](evidencias/economia/A22.04.md). Somente os pacotes abertos entram no caixa de recursos.

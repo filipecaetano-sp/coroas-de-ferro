@@ -48,6 +48,7 @@ function exitAlliance(w,k,text){
     chronicle(w,a,rulerName(w,k)+' '+text)
     const rest=members(w,a.id)
     if(!rest.length){
+      if(valueWatcher&&a.fundo?.some(Boolean))valueWatcher(w,'fundo','dissolucao',a.fundo.map(x=>-x))
       delete w.alliances.list[a.id]
       for(const x of Object.values(w.alliances.list) as any[]){delete x.diplomacy[a.id];dropOffers(x,a.id)}
     }else if(a.leader===k){
@@ -307,18 +308,22 @@ function participaCasa(w,a,b,n){
   b.region.ultimaAjuda=b.t
 }
 function fundoCasa(w,a,b,valor,n){
-  a.fundo=valor.map((x,k)=>(a.fundo?.[k]||0)+x)
+  const novo=valor.map((x,k)=>(a.fundo?.[k]||0)+x)
+  check(novo.every(Number.isSafeInteger),'STORE_LIMIT')
+  a.fundo=novo
+  if(valueWatcher)valueWatcher(w,'fundo','doacao',valor)
   participaCasa(w,a,b,n)
   chronicle(w,a,rulerName(w,memberIndex(w,b))+' doou '+valor.join(' / '))
 }
-function pagaCasa(w,a,custo,motivo){
+function pagaCasa(w,a,custo,motivo,evento){
   check(custo.every((x,k)=>(a.fundo?.[k]||0)>=x),'INSUFFICIENT_RESOURCES')
   a.fundo=custo.map((x,k)=>a.fundo[k]-x)
+  if(valueWatcher)valueWatcher(w,'fundo',evento,custo.map(x=>-x))
   chronicle(w,a,motivo+' · −'+custo.join(' / '))
 }
-function premioCasa(s,n){
+function premioCasa(s,n,evento){
   check(s.strategy.merit+n<=maxMerit,'STORE_LIMIT')
-  addMerit(s,n)
+  addMerit(s,n,evento)
 }
 function ordemCasa(w,b,d,prova=false){
   const c=conselhoCfg,r=b.region,a=allianceOf(w,r.clan),k=memberIndex(w,b),t=b.t,i=d.i,dia=periodDay(t)
@@ -326,7 +331,7 @@ function ordemCasa(w,b,d,prova=false){
   const pode=f=>check(cargoPode(a,k,f),'FORBIDDEN')
   const conta=()=>r.ajudas?.dia===dia?r.ajudas.n:0
   const ajuda=()=>{
-    if(conta()<c.maxAjudas){addMerit(b,c.creditoAjuda);r.ajudas={dia,n:conta()+1}}
+    if(conta()<c.maxAjudas){addMerit(b,c.creditoAjuda,'ajuda');r.ajudas={dia,n:conta()+1}}
     participaCasa(w,a,b,1)
   }
   switch(d.op){
@@ -356,7 +361,7 @@ function ordemCasa(w,b,d,prova=false){
       check(Number.isInteger(i)&&i>=0&&i<c.estudos.length,'INVALID')
       const l=nivelCasa(a,i,t),pai=c.pais[i]
       check(c.estudos[i]&&l<c.niveis&&(!a.estudo||a.estudo.fim<=t)&&(pai<0||nivelCasa(a,pai,t)>l),'REQUIREMENT')
-      pagaCasa(w,a,c.estudoCusto.map(v=>v*(l+1)),c.estudos[i]+' '+(l+1)+' · '+rulerName(w,k))
+      pagaCasa(w,a,c.estudoCusto.map(v=>v*(l+1)),c.estudos[i]+' '+(l+1)+' · '+rulerName(w,k),'estudo')
       if(a.estudo)(a.saberes??=c.estudos.map(()=>0))[a.estudo.i]=nivelCasa(a,a.estudo.i,t)
       a.estudo={i,inicio:t,fim:t+c.estudoMs*(l+1)};break
     }
@@ -368,7 +373,7 @@ function ordemCasa(w,b,d,prova=false){
     }
     case 'obra':
       pode(5);check(!planoTorre(w,a,d.p),'REQUIREMENT')
-      pagaCasa(w,a,c.torreCusto,'Torre em '+d.p+' · '+rulerName(w,k))
+      pagaCasa(w,a,c.torreCusto,'Torre em '+d.p+' · '+rulerName(w,k),'torre')
       ;(a.torres??=[]).push({p:[...d.p],fim:t+c.torreMs,vida:c.vida,ajudas:[]});break
     case 'vigiar':case 'reparar':case 'erguer':case 'cercar':{
       check(inRealm(d.p),'INVALID')
@@ -395,7 +400,7 @@ function ordemCasa(w,b,d,prova=false){
           chronicle(w,a,rulerName(w,k)+' montou vigília em '+o.p)
         }else if(d.op==='reparar'){
           pode(5);check(o.vida<c.vida,'REQUIREMENT')
-          pagaCasa(w,a,c.reparo,'Reparo em '+o.p+' · '+rulerName(w,k));o.vida++
+          pagaCasa(w,a,c.reparo,'Reparo em '+o.p+' · '+rulerName(w,k),'reparo');o.vida++
         }else{
           check(o.fim>t&&!o.ajudas.includes(k),'REQUIREMENT')
           o.fim=Math.max(t,o.fim-c.obraAjuda);o.ajudas.push(k);ajuda()
@@ -418,11 +423,11 @@ function ordemCasa(w,b,d,prova=false){
       check(i===0||i===1,'INVALID')
       const {meta,pessoal,recebeu}=metaCasa(w,a,b,i)
       check(pessoal&&!recebeu&&meta.n>=meta.alvo,'REQUIREMENT')
-      premioCasa(b,c.premio[i]);(r.resgates??={})[i]=meta.id;break
+      premioCasa(b,c.premio[i],'meta-'+i);(r.resgates??={})[i]=meta.id;break
     }
     case 'chat':
       check(prova&&r.diaChat!==dia,'REQUIREMENT')
-      premioCasa(b,c.creditoChat);r.diaChat=dia;break
+      premioCasa(b,c.creditoChat,'chat');r.diaChat=dia;break
     default:check(false,'INVALID')
   }
   syncAlliance(w)

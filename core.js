@@ -9860,12 +9860,12 @@ function regionOrder(s, type, i, w) {
             syncStrategy(s);
             check(c >= 0 && s.t >= r.gift && s.strategy.donations < conselhoCfg.doacoes, 'REQUIREMENT');
             check(s.strategy.merit < maxMerit, 'STORE_LIMIT');
-            spend(s, donationCost(s), 'Contribuição');
             check(i === undefined || [
                 0,
                 1,
                 2
             ].includes(i), 'INVALID');
+            spend(s, donationCost(s), 'Contribuição');
             addMerit(s, Math.round(donationMerit(s) * (1 + .1 * allyRank(s))));
             {
                 const a = ensureAlliances(w).alliances.list[c], k = i || 0;
@@ -10433,6 +10433,7 @@ function exitAlliance(w, k, text) {
         chronicle(w, a, rulerName(w, k) + ' ' + text);
         const rest = members(w, a.id);
         if (!rest.length) {
+            if (valueWatcher && a.fundo?.some(Boolean)) valueWatcher(w, 'fundo', 'dissolucao', a.fundo.map((x)=>-x));
             delete w.alliances.list[a.id];
             for (const x of Object.values(w.alliances.list)){
                 delete x.diplomacy[a.id];
@@ -10873,18 +10874,22 @@ function participaCasa(w, a, b, n) {
     b.region.ultimaAjuda = b.t;
 }
 function fundoCasa(w, a, b, valor, n) {
-    a.fundo = valor.map((x, k)=>(a.fundo?.[k] || 0) + x);
+    const novo = valor.map((x, k)=>(a.fundo?.[k] || 0) + x);
+    check(novo.every(Number.isSafeInteger), 'STORE_LIMIT');
+    a.fundo = novo;
+    if (valueWatcher) valueWatcher(w, 'fundo', 'doacao', valor);
     participaCasa(w, a, b, n);
     chronicle(w, a, rulerName(w, memberIndex(w, b)) + ' doou ' + valor.join(' / '));
 }
-function pagaCasa(w, a, custo, motivo) {
+function pagaCasa(w, a, custo, motivo, evento) {
     check(custo.every((x, k)=>(a.fundo?.[k] || 0) >= x), 'INSUFFICIENT_RESOURCES');
     a.fundo = custo.map((x, k)=>a.fundo[k] - x);
+    if (valueWatcher) valueWatcher(w, 'fundo', evento, custo.map((x)=>-x));
     chronicle(w, a, motivo + ' · −' + custo.join(' / '));
 }
-function premioCasa(s, n) {
+function premioCasa(s, n, evento) {
     check(s.strategy.merit + n <= maxMerit, 'STORE_LIMIT');
-    addMerit(s, n);
+    addMerit(s, n, evento);
 }
 function ordemCasa(w, b, d, prova = false) {
     const c = conselhoCfg, r = b.region, a = allianceOf(w, r.clan), k = memberIndex(w, b), t = b.t, i = d.i, dia = periodDay(t);
@@ -10893,7 +10898,7 @@ function ordemCasa(w, b, d, prova = false) {
     const conta = ()=>r.ajudas?.dia === dia ? r.ajudas.n : 0;
     const ajuda = ()=>{
         if (conta() < c.maxAjudas) {
-            addMerit(b, c.creditoAjuda);
+            addMerit(b, c.creditoAjuda, 'ajuda');
             r.ajudas = {
                 dia,
                 n: conta() + 1
@@ -10946,7 +10951,7 @@ function ordemCasa(w, b, d, prova = false) {
                 check(Number.isInteger(i) && i >= 0 && i < c.estudos.length, 'INVALID');
                 const l = nivelCasa(a, i, t), pai = c.pais[i];
                 check(c.estudos[i] && l < c.niveis && (!a.estudo || a.estudo.fim <= t) && (pai < 0 || nivelCasa(a, pai, t) > l), 'REQUIREMENT');
-                pagaCasa(w, a, c.estudoCusto.map((v)=>v * (l + 1)), c.estudos[i] + ' ' + (l + 1) + ' · ' + rulerName(w, k));
+                pagaCasa(w, a, c.estudoCusto.map((v)=>v * (l + 1)), c.estudos[i] + ' ' + (l + 1) + ' · ' + rulerName(w, k), 'estudo');
                 if (a.estudo) (a.saberes ??= c.estudos.map(()=>0))[a.estudo.i] = nivelCasa(a, a.estudo.i, t);
                 a.estudo = {
                     i,
@@ -10968,7 +10973,7 @@ function ordemCasa(w, b, d, prova = false) {
         case 'obra':
             pode(5);
             check(!planoTorre(w, a, d.p), 'REQUIREMENT');
-            pagaCasa(w, a, c.torreCusto, 'Torre em ' + d.p + ' · ' + rulerName(w, k));
+            pagaCasa(w, a, c.torreCusto, 'Torre em ' + d.p + ' · ' + rulerName(w, k), 'torre');
             (a.torres ??= []).push({
                 p: [
                     ...d.p
@@ -11015,7 +11020,7 @@ function ordemCasa(w, b, d, prova = false) {
                     } else if (d.op === 'reparar') {
                         pode(5);
                         check(o.vida < c.vida, 'REQUIREMENT');
-                        pagaCasa(w, a, c.reparo, 'Reparo em ' + o.p + ' · ' + rulerName(w, k));
+                        pagaCasa(w, a, c.reparo, 'Reparo em ' + o.p + ' · ' + rulerName(w, k), 'reparo');
                         o.vida++;
                     } else {
                         check(o.fim > t && !o.ajudas.includes(k), 'REQUIREMENT');
@@ -11053,13 +11058,13 @@ function ordemCasa(w, b, d, prova = false) {
                 check(i === 0 || i === 1, 'INVALID');
                 const { meta, pessoal, recebeu } = metaCasa(w, a, b, i);
                 check(pessoal && !recebeu && meta.n >= meta.alvo, 'REQUIREMENT');
-                premioCasa(b, c.premio[i]);
+                premioCasa(b, c.premio[i], 'meta-' + i);
                 (r.resgates ??= {})[i] = meta.id;
                 break;
             }
         case 'chat':
             check(prova && r.diaChat !== dia, 'REQUIREMENT');
-            premioCasa(b, c.creditoChat);
+            premioCasa(b, c.creditoChat, 'chat');
             r.diaChat = dia;
             break;
         default:
@@ -12460,7 +12465,15 @@ function applyItem(s, id, n = 1, i, w = s, p, perdaConfirmada) {
                     j.motionFraction = marchProgress(j, s.t);
                     j.motionAt = s.t;
                 }
-                j.end = s.t + Math.max(0, remain - (item.kind === 'march' ? marchaAcelerada(s, j, n).corta : amount * n * 1000));
+                const nominal = item.kind === 'march' ? marchaAcelerada(s, j, n).corta : amount * n * 1000;
+                const usado = Math.min(remain, nominal);
+                if (valueWatcher) valueWatcher(s, 'tempo', id + '-' + j.kind, [
+                    n,
+                    nominal,
+                    usado,
+                    nominal - usado
+                ]);
+                j.end -= usado;
                 advance(s, s.t, w);
                 break;
             }
@@ -13326,8 +13339,10 @@ function donationCost(s) {
 function donationMerit(s) {
     return 12 + 2 * Math.floor((s.levels[0] - 1) / 5);
 }
-function addMerit(s, n) {
-    s.strategy.merit = Math.min(maxMerit, s.strategy.merit + n);
+function addMerit(s, n, evento = 'doacao') {
+    const ganho = Math.min(maxMerit - s.strategy.merit, n);
+    s.strategy.merit += ganho;
+    registrarValor(s, 'merito', evento, ganho);
 }
 function storeAvailability(s, i) {
     const d = allianceStore[i];
@@ -13342,6 +13357,7 @@ function buyAlliance(s, i, n) {
     modifyItem(s, d.id, n);
     s.strategy.merit -= d.price * n;
     s.strategy.bought[i] += n;
+    registrarValor(s, 'merito', 'loja-' + d.id, -d.price * n);
 }
 function challengeMax(s, p) {
     return tile(p).k === 4 && !same(p, first) && s.levels[0] >= 5 ? Math.min(MAX_LEVEL, s.levels[0]) : 0;
@@ -13379,7 +13395,7 @@ function challengeReward(s, j) {
     if (s.strategy.campaignRewards >= 8) return;
     s.strategy.campaignRewards++;
     addLordXP(s, 25 + 12 * j.challenge);
-    if (s.region.clan >= 0) addMerit(s, Math.min(30, 4 + Math.floor(j.challenge / 2)));
+    if (s.region.clan >= 0) addMerit(s, Math.min(30, 4 + Math.floor(j.challenge / 2)), 'campanha');
     const id = j.challenge >= 20 ? 'campaignChest' : j.challenge >= 10 ? 'military' : 'xp20';
     if (itemCount(s, id) < itemLimit) modifyItem(s, id, 1);
 }
@@ -14777,6 +14793,22 @@ function validStructures(s) {
     if (r.market !== undefined && !rec(r.market)) return false;
     return true;
 }
+const ESCALA_MERCADO = 1000;
+function liquidarMercado(bruto, taxa, peso = 1) {
+    const base = bruto * ESCALA_MERCADO, custo = bruto * Math.round(taxa * ESCALA_MERCADO);
+    check(Number.isSafeInteger(base) && Number.isSafeInteger(custo), 'MARKET_LIMIT');
+    const recebe = Math.floor((base - custo) / (peso * ESCALA_MERCADO));
+    const entregue = recebe * peso * ESCALA_MERCADO;
+    return {
+        recebe,
+        parcelas: [
+            base,
+            entregue,
+            custo,
+            base - entregue - custo
+        ]
+    };
+}
 function marketInfo(s) {
     const m = RULES.mercado, l = s.levels[MERCADO] || 0, d = gameDay(s.t), r = s.region.market;
     const capacidade = m.capacidade * l * l, limite = capacidade * m.enviosPorDia;
@@ -14804,7 +14836,7 @@ function trocaPlano(s, de, para, n) {
     return {
         ...i,
         valor,
-        recebe: Math.floor(valor * (1 - i.taxa) / m.valor[para]),
+        ...liquidarMercado(valor, i.taxa, m.valor[para]),
         maximo: Math.min(s.r[de], Math.floor(i.restante / m.valor[de]))
     };
 }
@@ -14818,6 +14850,7 @@ function trocar(s, de, para, n) {
     const paga = zero(), ganha = zero();
     paga[de] = -n;
     ganha[para] = p.recebe;
+    if (valueWatcher) valueWatcher(s, 'troca', de + '-' + para, p.parcelas);
     book(s, paga, 'Mercado · troca');
     s.region.market = {
         ...s.region.market || {},
@@ -14856,7 +14889,11 @@ function sendResources(w, s, p, a) {
     check(a.every((v, k)=>v <= s.r[k]), 'INSUFFICIENT_RESOURCES');
     const q = officers.find((x)=>!s.jobs.some((j)=>j.q === x));
     check(q && s.jobs.filter((j)=>j.p).length < marchLimit(s), 'QUEUE_BUSY');
-    const load = a.map((v)=>Math.floor(v * (1 - info.taxa))), tax = sum(a) - sum(load), d = gameDay(s.t), r = s.region.market || {};
+    const calculos = a.map((v)=>liquidarMercado(v, info.taxa));
+    const load = calculos.map((x)=>x.recebe), tax = sum(a) - sum(load), d = gameDay(s.t), r = s.region.market || {};
+    if (valueWatcher) calculos.forEach((x, k)=>{
+        if (a[k]) valueWatcher(s, 'envio', String(k), x.parcelas);
+    });
     book(s, a.map((v)=>-v), 'Mercado · envio');
     s.region.market = {
         ...r,
@@ -19785,6 +19822,10 @@ function desocupa(w, i) {
     const nome = b.perfil?.nome;
     recolheGovernador(w, i);
     registrarAcervo(b, 'encerramento', -1);
+    registrarValor(b, 'carteira', 'encerramento', -b.carteira?.saldo);
+    registrarValor(b, 'divida', 'encerramento', -b.carteira?.divida);
+    registrarValor(b, 'merito', 'encerramento', -b.strategy.merit);
+    b.strategy.merit = 0;
     if (nome) {
         const troca = (t)=>typeof t === 'string' ? (' ' + t + ' ').split(' ' + nome + ' ').join(' Antigo membro ').slice(1, -1) : t;
         for (const a of Object.values(w.alliances?.list || {}))a.history = a.history.map((h)=>({
@@ -21294,11 +21335,37 @@ let flowWatcher = null;
 let stockWatcher = null;
 let marchWatcher = null;
 let itemWatcher = null;
-function watchFlows(f, estoques = null, marchas = null, itens = null) {
+let valueWatcher = null;
+function watchFlows(f, estoques = null, marchas = null, itens = null, valores = null) {
     flowWatcher = f;
     stockWatcher = estoques;
     marchWatcher = marchas;
     itemWatcher = itens;
+    valueWatcher = valores;
+}
+function registrarValor(b, conta, evento, n) {
+    if (valueWatcher && n) valueWatcher(b, conta, evento, [
+        n,
+        0,
+        0,
+        0
+    ]);
+}
+function posicaoValores(cidades, casas) {
+    const agregar = (a, n)=>Number.isSafeInteger(a + n) ? a + n : String(BigInt(a) + BigInt(n));
+    const saldos = {
+        carteira: 0,
+        divida: 0,
+        merito: 0,
+        fundo: zero()
+    };
+    for (const b of cidades){
+        saldos.carteira = agregar(saldos.carteira, b.carteira?.saldo || 0);
+        saldos.divida = agregar(saldos.divida, b.carteira?.divida || 0);
+        saldos.merito = agregar(saldos.merito, b.strategy?.merit || 0);
+    }
+    for (const a of casas)a.fundo?.forEach((v, k)=>saldos.fundo[k] = agregar(saldos.fundo[k], v));
+    return saldos;
 }
 function cargasMarcha(j) {
     const partes = [];
@@ -21364,6 +21431,7 @@ function retiradaEstoque(s, origem, d) {
     if (stockWatcher) stockWatcher(s, origem, d.map((v)=>-v * HOURU), s.t);
 }
 function book(s, d, cause) {
+    if (d.some((v)=>Object.is(v, -0))) d = d.map((v)=>v === 0 ? 0 : v);
     s.r = s.r.map((v, i)=>v + d[i]);
     s.ledger.push({
         t: s.t,
@@ -25573,6 +25641,7 @@ function carteiraLanca(s, { q, tipo, origem, destino, ref = '' }) {
     check(Number.isSafeInteger(c.saldo + q), 'INVALID');
     c.saldo += q;
     c.seq++;
+    registrarValor(s, 'carteira', tipo + (q > 0 ? '-entrada' : '-saida'), q);
     const l = {
         n: c.seq,
         id: carteiraId(s, c.seq),
@@ -25589,6 +25658,7 @@ function carteiraLanca(s, { q, tipo, origem, destino, ref = '' }) {
     if (q > 0 && c.divida > 0) {
         const paga = Math.min(c.divida, q);
         c.divida -= paga;
+        registrarValor(s, 'divida', 'quitacao', -paga);
         carteiraLanca(s, {
             q: -paga,
             tipo: 'ajuste',
@@ -26004,6 +26074,7 @@ function lojaEstornaPacote(s, pedido) {
     check(p, 'INVALID');
     if (p.estado === 'estornado') return null;
     const tira = Math.min(c.saldo, p.moedas), faltou = {};
+    check(Number.isSafeInteger(c.divida + (p.moedas - tira)), 'INVALID');
     if (tira) carteiraLanca(s, {
         q: -tira,
         tipo: 'estorno',
@@ -26012,6 +26083,7 @@ function lojaEstornaPacote(s, pedido) {
         ref: pedido
     });
     c.divida += p.moedas - tira;
+    registrarValor(s, 'divida', 'estorno', p.moedas - tira);
     const carta = p.anexo && s.post?.find((m)=>m.id === p.anexo && postPendente(m));
     if (carta) {
         for (const [id, q] of Object.entries(carta.itens)){

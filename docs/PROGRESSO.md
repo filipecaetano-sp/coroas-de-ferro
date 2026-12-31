@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## Mercado e saldos
+
+[Valores da economia](economia/VALORES.md) inclui mérito, dívida, fundos e a diferença entre aceleração nominal e efetiva.
+
 ## Conciliação de itens
 
 O [acervo](economia/ITENS.md) separa cartas, pilhas disponíveis e reserva técnica. A conferência do simulador usa ferramentas/conferir-itens.cjs.

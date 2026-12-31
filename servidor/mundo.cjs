@@ -38,6 +38,10 @@ module.exports = function criarMundo({ core, banco, config, registro, aoMudar = 
       // contém quantidade. Nunca expor como madeira na leitura do caixa.
       if (conta === 'reserva') fluxo.push(['@reserva/' + evento, n, dia])
       else fluxo.push([['@item', conta, evento, id].join('/'), [n, 0, 0, 0], dia])
+    },
+    (b, conta, evento, d) => {
+      // O fundo pertence à aliança. O objeto raiz do reino pode estar fora do mapa.
+      if (!b.fora || conta === 'fundo') fluxo.push(['@valor/' + conta + '/' + evento, d, Math.floor(b.t / 86400000)])
     }
   )
   function consolidar() {

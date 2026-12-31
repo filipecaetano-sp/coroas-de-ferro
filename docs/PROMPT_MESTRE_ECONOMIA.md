@@ -20,14 +20,14 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 |---|---|
 | Situação | EM ANDAMENTO |
 | Etapa e frente | A22 · Contabilidade completa e inflação |
-| Primeira caixa aberta | A22.05 |
-| Última caixa aprovada | A22.04 |
+| Primeira caixa aberta | A22.06 |
+| Última caixa aprovada | A22.05 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 698601d · conferir git status -sb na retomada |
-| Último teste e evidência | A22.04 · 40 aberturas, seis pacotes e estorno antes e depois do resgate. Cinco trajetórias sem diferença em dez marcos. PostgreSQL confirmou débito único e 31 testes e 43 saves passaram. · docs/evidencias/economia/A22.04.md |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 53d9142 · conferir git status -sb na retomada |
+| Último teste e evidência | A22.05 · 880000 liquidações, 12 pares, 13 aceleradores, 42 testes e 43 saves. Seis suítes PG, laboratório de loja e toque no Mercado passaram. Pausa solicitada para passagem a outra IA. Sem processo de teste pendente. · docs/evidencias/economia/A22.05.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | A22.05 · definir provas de moedas, contribuições, fundo, aceleração e taxas. |
+| Próxima ação | A22.06 · ler docs/RETOMADA_ECONOMIA.md, registrar critério e conciliar despesas e estornos com sua origem. Não avançar sem prova. |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -132,7 +132,7 @@ Os números são sugestões de planejamento. Confirme o versionamento vigente an
 - [x] **A22.02** · Separar produção não recolhida, retirada de lote, tributos e manutenção. Conciliar intervalos fracionados com um intervalo único sob as mesmas condições.
 - [x] **A22.03** · Separar carga em viagem, saque, coleta, PvE, caravana, reforço, retorno, interrupção e devolução. Provar conservação do envio à entrega.
 - [x] **A22.04** · Conciliar itens, pacotes, baús, correio e reservas. Demonstrar que abertura e resgate só contabilizam uma vez o valor efetivamente criado.
-- [ ] **A22.05** · Conciliar moedas premium, contribuição individual, fundo coletivo, aceleradores por tipo e quaisquer conversões ou taxas.
+- [x] **A22.05** · Conciliar moedas premium, contribuição individual, fundo coletivo, aceleradores por tipo e quaisquer conversões ou taxas.
 - [ ] **A22.06** · Classificar custos de obra, estudo, treino, cura, promoção, equipamento, reparo, cancelamento e reembolso. Vincular cada estorno ao lançamento original.
 - [ ] **A22.07** · Isolar concessões administrativas, compensações, compras simuladas e movimentos de IA da progressão orgânica.
 - [ ] **A22.08** · Validar saldos iniciais e finais de jogador, aliança e reino. Testar duas contas, falha entre débito e crédito, nova tentativa, restauração e reconexão. Exigir diferença inexplicada zero.
@@ -559,6 +559,11 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 | A22.04 | 2026-12-30T19:45Z | Codex | 698601d | FALHOU | Os 40 casos passaram. Novo teste de pacote Madeira com pilha cheia falhou no estorno. Antes 100000, depois 99999, sem uso. A entrega truncava, o recibo declarava o total. | — | Reservar excesso no correio e estornar só a parcela entregue. Cobrir resgate, repetição e histórico compactado. |
 | A22.04 | 2026-12-30T19:45Z | Codex | 698601d | EM ANDAMENTO | 40 aberturas, seis pacotes de ensaio, estorno antes e depois do resgate, repetição após 120 recibos e primeira conta passaram. PostgreSQL confirmou reenvio e 200 madeiras. Quatro perfis em D1 e D7 sem resíduo. | — | Conferir regressão final com loja, ensaio de pagamentos e nova montagem antes da aprovação. |
 | A22.04 | 2026-12-30T19:48Z | Codex | 698601d | APROVADO | 40 aberturas, seis pacotes e estorno antes e depois do resgate. Cinco trajetórias sem diferença em dez marcos. PostgreSQL confirmou débito único e 31 testes e 43 saves passaram. | docs/evidencias/economia/A22.04.md | A22.05 · definir provas de moedas, contribuições, fundo, aceleração e taxas. |
+| A22.05 | 2026-12-30T19:48Z | Codex | 53d9142 | EM ANDAMENTO | Exigir saldo inicial mais lançamentos igual ao final para Moeda Real, dívida, cooperação individual e fundo de aliança. Provar conversões e taxas por unidade, concessão e uso de cada acelerador, tempo nominal, efetivo e excesso. Testar teto, repetição, estorno, falha e retomada, sem resíduo. | — | Localizar escritas e reproduzir lacunas no servidor e no simulador. |
+| A22.05 | 2026-12-30T19:50Z | Codex | 53d9142 | FALHOU | Mercado 4, 300 de madeira a 31%, recebeu 206 em vez de 207. Mercado 15, envio de 600 a 19,5% perde uma unidade. Produto binário truncado. Em 440000 casos por modalidade, 92 trocas de peso 1 e 12 envios divergiram. | — | Exigir zero nos mesmos 880000 casos, além dos doze pares e da prévia, valores e tempos por categoria. |
+| A22.05 | 2026-12-30T19:54Z | Codex | 53d9142 | FALHOU | Contabilidade de duas contas fechou no PostgreSQL. Comparação estrita de recibo reaberto falhou. A doação sem ferro gerou -0 na memória e 0 em JSON. | — | Normalizar zero no livro antes do recibo. Repetir a mesma comparação sem relaxar o teste. |
+| A22.05 | 2026-12-30T19:56Z | Codex | 53d9142 | EM ANDAMENTO | Após interrupção do executor, diff preservado. PG e mercado-valores-test.py passaram com a correção do recibo. A22.05-mercado.jpg arquivada. No dia 7, 125 e 170 aceleradores sem resíduo. | — | Conferir resultado da repetição de node ferramentas/testes-relevantes.cjs em ../scratch/a22/fim5.log (PID 92656). Rodar integrações finais e registrar evidência. |
+| A22.05 | 2026-12-31T01:41Z | Codex | 53d9142 | APROVADO | 880000 liquidações, 12 pares, 13 aceleradores, 42 testes e 43 saves. Seis suítes PG, laboratório de loja e toque no Mercado passaram. Pausa solicitada para passagem a outra IA. Sem processo de teste pendente. | docs/evidencias/economia/A22.05.md | A22.06 · ler docs/RETOMADA_ECONOMIA.md, registrar critério e conciliar despesas e estornos com sua origem. Não avançar sem prova. |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist

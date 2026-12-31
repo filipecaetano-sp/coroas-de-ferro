@@ -67,6 +67,9 @@ book=function(s,d,c){if(s===w){const linha=porMaterial[c]??=zero();d.forEach((v,
 // a decomposição por origem. Não preencher séries históricas com zeros.
 const temMarchas=typeof posicaoMarchas==='function'
 const movimentosMarcha={},movimentosItens={},movimentosReserva={}
+const movimentosValores={}
+const valoresAtuais=()=>posicaoValores([w],Object.values(w.alliances?.list||{}))
+const saldosIniciais=typeof posicaoValores==='function'?valoresAtuais():null
 const acervoInicial=typeof posicaoItens==='function'?posicaoItens([w]):null
 if(temMarchas)watchFlows(null,null,(b,j,evento,d)=>{
   if(b!==w)return
@@ -81,6 +84,10 @@ if(temMarchas)watchFlows(null,null,(b,j,evento,d)=>{
     const chave=[conta,evento,id].join('/')
     movimentosItens[chave]=(movimentosItens[chave]||0)+n
   }
+},(b,conta,evento,d)=>{
+  if(b!==w)return
+  const linha=movimentosValores[conta+'/'+evento]??=zero()
+  d.forEach((v,k)=>linha[k]+=v)
 })
 // Tempo de obra de fato, para medir quanto as filas ficam vazias.
 const _finish=finish;finish=function(s,j,m){if(s===w&&['tech','build','forge'].includes(j.kind))diasComAvanco.add(Math.floor((s.t-T0)/D));if(s===w&&j.kind==='build'){conta.obrando+=j.end-j.start;if(j.i===0&&!j.demolition)campanha.niveis[s.levels[0]+1]=+((s.t-T0)/D).toFixed(3)}return _finish(s,j,m)}
@@ -306,6 +313,7 @@ const pontos=[],ficha=d=>{
   const cc=typeof cacaDe==='function'?w.caca:null
   const prod=[0,1,2,3].map(k=>Math.round(rate(w,k))),cp=w.bots.map(b=>b.levels[0]).sort((a,b)=>a-b)
   return {dia:d,diasComAvanco:diasComAvanco.size,porMaterial:structuredClone(porMaterial),
+    ...(saldosIniciais?{saldosIniciais,saldos:valoresAtuais(),movimentosValores:structuredClone(movimentosValores),escalaMercado:ESCALA_MERCADO}:{}),
     ...(acervoInicial?{acervoInicial,acervo:posicaoItens([w]),movimentosItens:{...movimentosItens},movimentosReserva:structuredClone(movimentosReserva)}:{}),
     ...(temMarchas?{movimentosMarcha:structuredClone(movimentosMarcha),emTransito:posicaoMarchas([w])}:{}),campanha:structuredClone(campanha),mochila:mochilaDetalhe(),reserva:sum(w.pending),militar:forcaMilitar(w),horasObra:Math.round(conta.obrando/H),gargalo:gargalo(),castelo:w.levels[0],poder:power(w),senhor:lordLevel(w),construcoes:w.levels.filter(Boolean).length,somaNiveis:sum(w.levels),pesquisa:sum(w.tech),exercito:armyCommitted(w),capacidade:armyCapacity(w),recursos:w.r.map(Math.round),producaoHora:prod,consumoHora:upkeepPerHour(w),curados:w.healed,
     vip:vipNivel(w)+(vipAtivo(w)?'':' (parado)'),luta:structuredClone(luta),mortos:sum(w.dead),mochilaRecursos:itemCatalog.filter(i=>i.kind==='resource').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0),aceleradorHoras:+(itemCatalog.filter(i=>i.kind==='speed').reduce((n,i)=>n+itemCount(w,i.id)*i.amount,0)/3600).toFixed(1),

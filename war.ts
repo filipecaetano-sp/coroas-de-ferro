@@ -473,8 +473,8 @@ function regionOrder(s, type, i, w) {
       syncStrategy(s)
       check(c >= 0 && s.t >= r.gift && s.strategy.donations<conselhoCfg.doacoes,'REQUIREMENT')
       check(s.strategy.merit<maxMerit,'STORE_LIMIT')
-      spend(s, donationCost(s), 'Contribuição')
       check(i===undefined||[0,1,2].includes(i),'INVALID')
+      spend(s, donationCost(s), 'Contribuição')
       addMerit(s,Math.round(donationMerit(s)*(1+.1*allyRank(s))))
       {const a=ensureAlliances(w).alliances.list[c],k=i||0;check(a,'INVALID');a.points[k]=Math.min(20,a.points[k]+1);registrarMutirao(w,s,a);fundoCasa(w,a,s,donationCost(s),1)}
       s.strategy.donations++;r.given=(r.given||0)+1

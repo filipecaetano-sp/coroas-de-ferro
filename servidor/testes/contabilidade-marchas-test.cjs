@@ -85,6 +85,58 @@ const criar=require('../mundo.cjs'), conectar=require('../banco.cjs'),economia=r
     assert.deepEqual(total(fim,'destino'),liquido.map(v=>-v))
     assert.deepEqual(total(fim,'entrega'),[0,0,0,0])
     console.log('Caravana PostgreSQL OK · duas contas, falha, repetição, dois reinícios',carga,liquido)
+    // A22.05 · mesmo escritor e mesmas contas, ainda com o relógio fixo.
+    const cla=cidade(a).region.clan
+    const doar=ordem(a,'allyCouncil',{cla,op:'doar',n:3})
+    const anterior=await painel()
+    banco.gravar=async()=>{throw Error('falha no fundo')}
+    await assert.rejects(motor.comando(a,doar),/falha no fundo/)
+    banco.gravar=salvar
+    assert.deepEqual((await painel()).valores,anterior.valores)
+    const [doacao,copia]=await Promise.all([executar(a,doar),executar(a,doar)])
+    assert.deepEqual(doacao,copia)
+    const depois=await painel()
+    assert.deepEqual(depois.saldos.fundo,antes.map((v,k)=>v-carga[k]-cidade(a).r[k]))
+    const estudo=ordem(a,'allyCouncil',{cla,op:'estudo',i:0})
+    await executar(a,estudo)
+    const compra=ordem(a,'allianceBuy',{i:1,n:1})
+    await executar(a,compra)
+    const conquista=ordem(a,'loja',{op:'resgatar',id:'c10'})
+    await executar(a,conquista)
+    assert.equal((await motor.comando(a,ordem(a,'loja',conquista.payload))).error,'CLAIMED')
+    await executar(a,ordem(a,'troca',{i:0,para:1,n:300}))
+    await executar(a,ordem(a,'build',{i:1}))
+    const obra=cidade(a).jobs.find(j=>j.kind==='build')
+    const falta=obra.end-t
+    const usar=ordem(a,'useItem',{item:'speed300',n:1,i:obra.id})
+    const uso=await executar(a,usar)
+    const auditar=async()=>{
+      const dados=await painel()
+      const soma=(conta,campo)=>dados.valores.filter(x=>x.conta===conta).reduce((s,x)=>s+Number(x[campo]),0)
+      assert.equal(dados.escalaMercado,1000)
+      assert.equal(soma('carteira','quantidade'),20)
+      assert.equal(dados.saldos.carteira,20)
+      assert.equal(soma('merito','quantidade'),cidade(a).strategy.merit)
+      assert.equal(dados.saldos.merito,cidade(a).strategy.merit)
+      assert.deepEqual(['madeira','comida','pedra','ferro'].map(k=>soma('fundo',k)),dados.saldos.fundo)
+      assert.deepEqual(dados.saldos.fundo,motor.mundo().alliances.list[cla].fundo)
+      for(const conta of ['troca','envio']){
+        assert.ok(soma(conta,'bruto')>0)
+        assert.equal(soma(conta,'bruto'),soma(conta,'entregue')+soma(conta,'taxa')+soma(conta,'resto'))
+      }
+      assert.equal(soma('tempo','nominalMs'),300000)
+      assert.equal(soma('tempo','efetivoMs'),Math.min(300000,falta))
+      assert.equal(soma('tempo','excessoMs'),Math.max(0,300000-falta))
+      assert.ok(dados.fluxos.every(l=>!l.causa.startsWith('@')))
+      return dados.valores
+    }
+    const livro=await auditar()
+    await motor.parar()
+    await ligar()
+    assert.deepEqual(await executar(a,usar),uso)
+    assert.deepEqual(await executar(a,doar),doacao)
+    assert.deepEqual(await auditar(),livro)
+    console.log('Fundo, mérito, carteira, taxas e aceleração reabertos sem diferença')
   }finally{
     await motor?.parar()
     await banco.fechar()

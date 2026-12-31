@@ -19,6 +19,9 @@ function trocaEscolher(muda){
   if(trocaEscolha.de===trocaEscolha.para)trocaEscolha.para=[0,1,2,3].filter(k=>k!==trocaEscolha.de).sort((a,b)=>s.r[a]-s.r[b])[0]
   render()
 }
+function taxaMercadoTexto(taxa){
+  return (Math.round(taxa*ESCALA_MERCADO)*100/ESCALA_MERCADO).toLocaleString('pt-BR',{maximumFractionDigits:1})
+}
 function trocaTexto(){
   const {de,para,n}=trocaEscolha,p=trocaPlano(s,de,para,n)
   return 'Entrega <b>'+numero(n)+'</b> '+goods[de].toLowerCase()+' · recebe <b>'+numero(p.recebe)+'</b> '+goods[para].toLowerCase()
@@ -34,7 +37,7 @@ function trocaPainel(){
   const {de,para}=trocaEscolha,i=trocaPlano(s,de,para,1),passo=Math.max(1,Math.floor(i.maximo/100))
   trocaEscolha.n=Math.min(trocaEscolha.n,i.maximo)
   const fila=(rotulo,atual,campo)=>'<b>'+rotulo+'</b><div class="troca-fila">'+goods.map((g,k)=>'<button type="button" class="troca-op'+(k===atual?' on':'')+'" aria-pressed="'+(k===atual)+'" onclick="trocaEscolher({'+campo+':'+k+(campo==='de'?',n:0':'')+'})">'+portrait(materials[k],'')+'<span>'+g+'<small>'+compactNumber(s.r[k])+'</small></span></button>').join('')+'</div>'
-  return '<div class="strategy-panel troca"><b>Trocar com os mercadores</b><small>Taxa '+Math.round(i.taxa*100)+'% · cabem hoje '+compactNumber(i.restante)+' de '+compactNumber(i.limite)+' · 1 pedra vale '+RULES.mercado.troca.valor[2]+', 1 ferro vale '+RULES.mercado.troca.valor[3]+'</small>'+
+  return '<div class="strategy-panel troca"><b>Trocar com os mercadores</b><small>Taxa '+taxaMercadoTexto(i.taxa)+'% · cabem hoje '+compactNumber(i.restante)+' de '+compactNumber(i.limite)+' · 1 pedra vale '+RULES.mercado.troca.valor[2]+', 1 ferro vale '+RULES.mercado.troca.valor[3]+'</small>'+
     fila('Entregar',de,'de')+fila('Receber',para,'para')+
     (i.maximo<1?'<small>'+(i.restante<1?'O limite de hoje acabou. Volta em '+secs((gameDay(s.t)+1)*day-s.t)+'.':'Não há '+goods[de].toLowerCase()+' para trocar.')+'</small>':
       '<input id="trocaN" type="range" aria-label="Quantidade a entregar" min="0" max="'+i.maximo+'" step="'+passo+'" value="'+trocaEscolha.n+'" oninput="trocaQuantia(this.value)"><p id="trocaResumo">'+trocaTexto()+'</p><button type="button" class="go" id="trocaEnviar" '+(trocaPlano(s,de,para,trocaEscolha.n).recebe<1?'disabled':'')+' onclick="trocaEnviar()">Trocar</button>')+'</div>'
@@ -45,7 +48,7 @@ async function trocaEnviar(){
 }
 function marketPanel(){
   const i=marketInfo(s),allies=s.bots.filter(b=>allied(s,b))
-  let body='<div class="strategy-panel"><small>Até <b>'+i.capacidade.toLocaleString('pt-BR')+'</b> recursos · taxa '+Math.round(i.taxa*100)+'% · restam hoje '+i.restante.toLocaleString('pt-BR')+'</small>'
+  let body='<div class="strategy-panel"><small>Até <b>'+i.capacidade.toLocaleString('pt-BR')+'</b> recursos · taxa '+taxaMercadoTexto(i.taxa)+'% · restam hoje '+i.restante.toLocaleString('pt-BR')+'</small>'
   if(s.levels[0]<RULES.mercado.casteloRemetente)body+='<small>Envios a partir do castelo '+RULES.mercado.casteloRemetente+'.</small>'
   else if(!allies.length)body+='<small>Entre em uma aliança para enviar recursos.</small>'
   else body+='<label>Destino<select id="tradeTo">'+allies.map(b=>'<option value="'+b.base.join(',')+'">'+esc(cityName(b))+' · castelo '+b.levels[0]+'</option>').join('')+'</select></label>'+

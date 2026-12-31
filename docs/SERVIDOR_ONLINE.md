@@ -1,5 +1,9 @@
 # Servidor do reino online
 
+## Saldos e taxas
+
+Separar saldos, valores e escalaMercado do caixa. Ver [contas, unidades e reversão](economia/VALORES.md).
+
 ## Movimentos do acervo
 
 Na consulta de economia, separar itens, reservas e acervo do caixa. Ver [unidades e reversão](economia/ITENS.md).

@@ -47,7 +47,11 @@ function donationCost(s){
   return [50*scale,50*scale,15*scale,0]
 }
 function donationMerit(s){return 12+2*Math.floor((s.levels[0]-1)/5)}
-function addMerit(s,n){s.strategy.merit=Math.min(maxMerit,s.strategy.merit+n)}
+function addMerit(s,n,evento='doacao'){
+  const ganho=Math.min(maxMerit-s.strategy.merit,n)
+  s.strategy.merit+=ganho
+  registrarValor(s,'merito',evento,ganho)
+}
 function storeAvailability(s,i){
   const d=allianceStore[i]
   if(!d||s.region.clan<0||s.levels[0]<d.level)return 0
@@ -58,6 +62,7 @@ function buyAlliance(s,i,n){
   syncStrategy(s)
   check(n<=storeAvailability(s,i),'STORE_LIMIT')
   const d=allianceStore[i];modifyItem(s,d.id,n);s.strategy.merit-=d.price*n;s.strategy.bought[i]+=n
+  registrarValor(s,'merito','loja-'+d.id,-d.price*n)
 }
 // Campaign challenges build on actual camps. Difficulty is opt-in, never changes
 // map IDs or tutorial targets. Rank R allows a near-full castle march to compete.
@@ -80,7 +85,7 @@ function challengeReward(s,j){
   if(s.strategy.campaignRewards>=8)return
   s.strategy.campaignRewards++
   addLordXP(s,25+12*j.challenge)
-  if(s.region.clan>=0)addMerit(s,Math.min(30,4+Math.floor(j.challenge/2)))
+  if(s.region.clan>=0)addMerit(s,Math.min(30,4+Math.floor(j.challenge/2)),'campanha')
   // Deterministic reward; bounded by the site's cooldown and item storage.
   const id=j.challenge>=20?'campaignChest':j.challenge>=10?'military':'xp20'
   if(itemCount(s,id)<itemLimit)modifyItem(s,id,1)
