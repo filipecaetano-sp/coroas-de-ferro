@@ -41,6 +41,10 @@ const passo = (t) => console.log('ok ·', t), raiz = path.join(__dirname, '../..
     // ---------- aviso ----------
     await a.p.evaluate(() => closeAll()); await d.aba('Comunicação'); await d.toca('Novo aviso'); await d.p.waitForSelector('#ceFolha textarea'); await d.p.locator('#ceFolha [maxlength="80"]').fill('Manutenção às 22 h'); await d.p.locator('#ceFolha textarea').fill('O reino volta em cinco minutos.\n<b>teste</b>'); await d.toca('Publicar aviso'); await d.sim(); await a.p.waitForSelector('#avisoReino'); await a.foto('aviso'); await a.p.locator('.av-ler').evaluate(CLIQUE); assert.match(await a.le(), /<b>teste<\/b>/); await a.p.evaluate(() => closeAll()); await a.p.waitForTimeout(3200); assert.equal(await a.p.locator('#avisoReino').count(), 0); passo('aviso publicado chega na hora, é lido uma vez e não volta')
     await d.aba('Economia do reino'); await d.p.waitForFunction(()=>document.querySelector('#central')?.textContent.includes('Déficit de comida'))
+    await d.p.getByText('Critérios de revisão',{exact:true}).click()
+    await d.p.getByText(/Produção orgânica de seis dias/).waitFor({state:'visible'})
+    await d.foto('alertas')
+    await d.p.getByText('Critérios de revisão',{exact:true}).click()
     await d.toca('+20%'); await d.p.waitForFunction(()=>ce.variacao===20)
     await d.toca('Atual'); await d.p.waitForFunction(()=>ce.variacao===0)
     const ativos=d.p.getByText('Riqueza por atividade',{exact:true})

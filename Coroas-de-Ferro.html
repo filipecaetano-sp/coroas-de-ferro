@@ -47217,7 +47217,17 @@ async function ceAjuste(k,ligado){
 // Cenário local. Publicação global só pela versão do motor assinada junto com o cliente.
 function ceEconomia(d){
   const g=d.geral,f=ce.variacao||0,mod=v=>ceNum(Math.round(v*(1+f/100)))
+  const lim=d.limitesAlertas
+  const avisos=d.alertas.map(a=>{
+    const nome=goods[a.recurso],parte=a.casos+' de '+a.n+' cidades'
+    if(a.tipo==='emissao')return nome+' · produção de ontem acima de '+lim.multiplo+' vezes a mediana dos cinco dias anteriores.'
+    if(a.tipo==='acumulo')return nome+' · '+parte+' com mais de '+lim.dias+' dias de produção em caixa.'
+    if(a.tipo==='escassez')return 'Comida · '+parte+' em déficit e no limite da reserva ou abaixo.'
+    return 'Possível estorno repetido · '+a.casos+' pedido(s). Conferir os recibos.'
+  })
   const secoes=[['reino',ceTitulo('Safra · '+esc(d.versao))+ceMiudos([['Cidades humanas',g.n],['Déficit de comida',g.deficit],['Manutenção/h',ceNum(g.consumo)]])],
+    ['alertas',ceTitulo('Sinais para revisão')+(avisos.length?avisos.map(x=>'<p>'+esc(x)+'</p>').join('')+'<small>Verifique o relatório antes de agir. Nenhuma sanção automática.</small>':'<p>Nenhum sinal nos dados disponíveis.</p>')+
+      '<details><summary>Critérios de revisão</summary><p>Produção orgânica de seis dias UTC completos. Estoque e déficit exigem maioria entre pelo menos '+lim.amostra+' cidades ativas em sete dias, com castelo a partir do nível '+lim.castelo+'. Os estornos usam o histórico recente de cada cidade.</p></details>'],
     ['simular',ceTitulo('Produção potencial por hora')+'<p>Varie a produção bruta em todas as cidades. A projeção não desconta lotação ou consumo e não altera o reino.</p>'+
     [-20,-10,0,10,20].map(x=>ceAcao(x===0?'Atual':(x>0?'+':'')+x+'%','ce.variacao='+x+';cePainel()',x===f?'ouro':'')).join('')+
     g.series.map((r,i)=>ceMedidor(goods[i],r.hora? (1+f/100)/1.2:0,ceNum(r.hora)+' → '+mod(r.hora))).join('')]]

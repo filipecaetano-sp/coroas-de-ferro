@@ -19,15 +19,15 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 | Campo | Valor inicial a substituir conforme a execução |
 |---|---|
 | Situação | EM ANDAMENTO |
-| Etapa e frente | A22 · Contabilidade completa e inflação |
-| Primeira caixa aberta | A22.10 |
-| Última caixa aprovada | A22.09 |
+| Etapa e frente | A25 · Simulador de campanhas completas |
+| Primeira caixa aberta | A25.01 |
+| Última caixa aprovada | A22.10 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 60270ae · conferir git status -sb na retomada |
-| Último teste e evidência | A22.09 · Média e mediana 50,5. Gini 0,33 e topo 955 de 5.050. Oito testes e Chromium com três contas, sem divergência. · docs/evidencias/economia/A22.09.md |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 83db896 · conferir git status -sb na retomada |
+| Último teste e evidência | A22.10 · Quatro sinais detectados e zero alertas em mil controles, semente 71. Nove testes e Chromium. Revisão humana, sem sanção automática. · docs/evidencias/economia/A22.10.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | Definir alertas de revisão A22.10. |
+| Próxima ação | A25.01 comparar comandos reais no laboratório e no servidor de ensaio. Começar pela prova no diário. |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -137,7 +137,7 @@ Os números são sugestões de planejamento. Confirme o versionamento vigente an
 - [x] **A22.07** · Isolar concessões administrativas, compensações, compras simuladas e movimentos de IA da progressão orgânica.
 - [x] **A22.08** · Validar saldos iniciais e finais de jogador, aliança e reino. Testar duas contas, falha entre débito e crédito, nova tentativa, restauração e reconexão. Exigir diferença inexplicada zero.
 - [x] **A22.09** · Calcular estoque médio, mediana, P90, P99, concentração, desigualdade, riqueza por ativo e por castelo. Explicitar população, unidade e janelas diária, semanal e mensal.
-- [ ] **A22.10** · Criar alertas de emissão anormal, acúmulo, duplicação e escassez. Testar tanto a detecção de casos sintéticos quanto o controle de falsos positivos. Manter revisão humana para suspeitas.
+- [x] **A22.10** · Criar alertas de emissão anormal, acúmulo, duplicação e escassez. Testar tanto a detecção de casos sintéticos quanto o controle de falsos positivos. Manter revisão humana para suspeitas.
 
 #### A25 · Simulador de campanhas completas
 
@@ -581,6 +581,9 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 | A22.09 | 2026-12-31T02:07Z | Codex | 60270ae | EM ANDAMENTO | Sobre estoque disponível por material calcular média, mediana, P90/P99 por posto, participação do topo de 10%, Gini e riqueza média por nível e por ativo nas últimas 24h, 7 e 30 dias. Validar vazio, 1, igualdade, concentração, 100 valores conhecidos, duplicata, IA e limites de tempo, erro menor que 1e-10. Exigir PG e sigilo. | — | Verificar dados de atividade do painel e comparar com oráculo. |
 | A22.09 | 2026-12-31T02:08Z | Codex | 60270ae | FALHOU | Na base 60270ae, distribuição 1 a 100 arredondava a média a 51 e tomava o 50º valor como mediana. Teste saiu 1, esperados 50,5. Ausentes Gini e coortes. | — | Calcular no servidor e validar na Central. |
 | A22.09 | 2026-12-31T02:10Z | Codex | 60270ae | APROVADO | Média e mediana 50,5. Gini 0,33 e topo 955 de 5.050. Oito testes e Chromium com três contas, sem divergência. | docs/evidencias/economia/A22.09.md | Definir alertas de revisão A22.10. |
+| A22.10 | 2026-12-31T02:11Z | Codex | 83db896 | EM ANDAMENTO | Triagem humana, sem punição. Ontem UTC maior que 3 vezes a mediana de 5 dias positivos e meio dia de produção potencial. Em 10 ou mais ativos semanais de castelo 5 ou superior, maioria estrita acima de 30 dias de produção ou até a reserva alimentar em déficit. Duplicação por segundo estorno positivo da mesma fila na cidade. Exigir 4 sinais sintéticos, zero alarmes no controle, limites, transferências, amostra curta e fontes externas. Validar painel e sigilo. | — | Reproduzir ausência de alertas e integrar leitura. |
+| A22.10 | 2026-12-31T02:12Z | Codex | 83db896 | FALHOU | Em 83db896 o relatório retornou undefined no controle sem sinais. Teste de alertas saiu 1. | — | Integrar os quatro detectores e os controles. |
+| A22.10 | 2026-12-31T02:13Z | Codex | 83db896 | APROVADO | Quatro sinais detectados e zero alertas em mil controles, semente 71. Nove testes e Chromium. Revisão humana, sem sanção automática. | docs/evidencias/economia/A22.10.md | A25.01 comparar comandos reais no laboratório e no servidor de ensaio. Começar pela prova no diário. |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist

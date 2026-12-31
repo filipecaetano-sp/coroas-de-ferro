@@ -42,7 +42,9 @@ module.exports = async function economia(core, reino, contas, q, id, vivas=new M
       if(data!=null&&+data<=agora&&+data>(ultima.get(b)||0))ultima.set(b,+data)
     }
   }
-  const ativos=[1,7,30].map(dias=>({dias,...resumo(humanos.filter(b=>ultima.get(b)>=agora-dias*86400000))}))
+  const recentes=dias=>humanos.filter(b=>ultima.get(b)>=agora-dias*86400000)
+  const semana=recentes(7)
+  const ativos=[1,7,30].map(dias=>({dias,...resumo(dias===7?semana:recentes(dias))}))
   const niveis = [...new Set(humanos.map(b=>b.levels[0]))].sort((a,b)=>a-b)
   const dia = Math.floor(reino.t/86400000)
   // Lançamentos líquidos de caixa. Retirada de lote, saque e retorno não são cunhagem.
@@ -83,6 +85,8 @@ module.exports = async function economia(core, reino, contas, q, id, vivas=new M
   }
   const presentes = todos.filter(b=>!b.fora)
   const saldos = core.posicaoValores(presentes,Object.values(reino.alliances?.list||{}))
-  return { ...organica, outrasOrigens, ativos, pesos, saldos, escalaMercado:core.ESCALA_MERCADO, acervo:core.posicaoItens(presentes), emTransito:core.posicaoMarchas(presentes), unidadesPorRecurso:core.HOURU, versao:core.RULES_VERSION, safra:core.RULES.safra, dia, geral:resumo(humanos),
+  const avaliar=require('./alertas.cjs')
+  const alertas=avaliar(core,humanos,semana,organica.estoques,dia)
+  return { ...organica, outrasOrigens, ativos, pesos, alertas, limitesAlertas:avaliar.limites, saldos, escalaMercado:core.ESCALA_MERCADO, acervo:core.posicaoItens(presentes), emTransito:core.posicaoMarchas(presentes), unidadesPorRecurso:core.HOURU, versao:core.RULES_VERSION, safra:core.RULES.safra, dia, geral:resumo(humanos),
     niveis:niveis.map(nivel=>({nivel,...resumo(humanos.filter(b=>b.levels[0]===nivel))})) }
 }
