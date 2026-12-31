@@ -20,14 +20,14 @@ Para uma nova IA, a ordem começa pela medição e pela contabilidade. Vá diret
 |---|---|
 | Situação | EM ANDAMENTO |
 | Etapa e frente | A22 · Contabilidade completa e inflação |
-| Primeira caixa aberta | A22.08 |
-| Última caixa aprovada | A22.07 |
+| Primeira caixa aberta | A22.09 |
+| Última caixa aprovada | A22.08 |
 | Referência histórica | 0.83.0 · Android 92 · regras 2027-01-07.1 · revisão econômica 3 |
 | Commit histórico | `6ee342da06181a7cd7ceda1993a7554aec09bfa6` |
-| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 09fe9d8 · conferir git status -sb na retomada |
-| Último teste e evidência | A22.07 · 36 testes, 43 saves, nove integrações PG e ensaio da loja. Três pacotes isolados. Diferença zero em duas campanhas e no caixa do reino. · docs/evidencias/economia/A22.07.md |
+| Branch, revisão e alterações locais verificadas na execução | trabalho/economia-etapa-a · base 92ba033 · conferir git status -sb na retomada |
+| Último teste e evidência | A22.08 · Dois titulares, fundo e reino. Sete cortes com resíduo zero, três desvios unitários detectados. Onze testes PG. · docs/evidencias/economia/A22.08.md |
 | Bloqueio atual | Nenhum registrado |
-| Próxima ação | A22.08 validar posições com duas contas, falha e restauração. |
+| Próxima ação | A22.09 calcular distribuição e atividade. |
 
 O quadro serve de índice. Se divergir das caixas ou das provas, prevalece a primeira obrigação sem comprovação. Mantenha a ordem do arquivo mesmo quando os números das frentes forem diferentes. Os números de 01 a 29 preservam os temas da lista original.
 
@@ -135,7 +135,7 @@ Os números são sugestões de planejamento. Confirme o versionamento vigente an
 - [x] **A22.05** · Conciliar moedas premium, contribuição individual, fundo coletivo, aceleradores por tipo e quaisquer conversões ou taxas.
 - [x] **A22.06** · Classificar custos de obra, estudo, treino, cura, promoção, equipamento, reparo, cancelamento e reembolso. Vincular cada estorno ao lançamento original.
 - [x] **A22.07** · Isolar concessões administrativas, compensações, compras simuladas e movimentos de IA da progressão orgânica.
-- [ ] **A22.08** · Validar saldos iniciais e finais de jogador, aliança e reino. Testar duas contas, falha entre débito e crédito, nova tentativa, restauração e reconexão. Exigir diferença inexplicada zero.
+- [x] **A22.08** · Validar saldos iniciais e finais de jogador, aliança e reino. Testar duas contas, falha entre débito e crédito, nova tentativa, restauração e reconexão. Exigir diferença inexplicada zero.
 - [ ] **A22.09** · Calcular estoque médio, mediana, P90, P99, concentração, desigualdade, riqueza por ativo e por castelo. Explicitar população, unidade e janelas diária, semanal e mensal.
 - [ ] **A22.10** · Criar alertas de emissão anormal, acúmulo, duplicação e escassez. Testar tanto a detecção de casos sintéticos quanto o controle de falsos positivos. Manter revisão humana para suspeitas.
 
@@ -575,6 +575,9 @@ Estados aceitos no diário são `EM ANDAMENTO`, `FALHOU`, `BLOQUEADO`, `REABERTO
 | A22.07 | 2026-12-31T01:56Z | Codex | 09fe9d8 | FALHOU | Em 09fe9d8 dois créditos iguais de dez madeiras a jogador e bot chegam ao observador com origem indefinida. Arquivo origens-test.js saiu 1. | — | Identificar o agente no motor, manter a partição no lote PG e no simulador. Bloquear vazamento entre operações. |
 | A22.07 | 2026-12-31T01:58Z | Codex | 09fe9d8 | EM ANDAMENTO | Retomada após compactação. Motor distingue créditos iguais, falta validar persistência e reconciliação. | — | Validar PG e campanhas. |
 | A22.07 | 2026-12-31T02:03Z | Codex | 09fe9d8 | APROVADO | 36 testes, 43 saves, nove integrações PG e ensaio da loja. Três pacotes isolados. Diferença zero em duas campanhas e no caixa do reino. | docs/evidencias/economia/A22.07.md | A22.08 validar posições com duas contas, falha e restauração. |
+| A22.08 | 2026-12-31T02:03Z | Codex | 92ba033 | EM ANDAMENTO | Comparar duas contas humanas, fundo da aliança e agregado de reino em PG. Por conta e material exigir resíduo zero, inclusive falha entre débito e crédito, nova tentativa, restauração, reenvio simultâneo e reconexão. Injetar divergência unitária e exigir detecção. | — | Reproduzir lacuna e medir posições completas. |
+| A22.08 | 2026-12-31T02:04Z | Codex | 92ba033 | FALHOU | Na base 92ba033 há apenas agregados no painel. Trocar uma madeira entre titulares preserva o total. Primeiro teste de saldos interrompido por ausência do módulo de conciliação antes de executar o cenário. | — | Adicionar conferência local exata por titular e validar contra o livro PG. |
+| A22.08 | 2026-12-31T02:07Z | Codex | 92ba033 | APROVADO | Dois titulares, fundo e reino. Sete cortes com resíduo zero, três desvios unitários detectados. Onze testes PG. | docs/evidencias/economia/A22.08.md | A22.09 calcular distribuição e atividade. |
 <!-- FIM DO DIÁRIO -->
 
 ### Verificação mecânica do checklist

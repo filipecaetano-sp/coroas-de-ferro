@@ -1,5 +1,9 @@
 # Continuidade: como assumir o projeto
 
+## Conferência de saldos
+
+No ensaio, conferir cada titular antes de aceitar o total do reino. A auditoria local preserva o sigilo dos jogadores e não corrige saldos automaticamente. [A22.08](evidencias/economia/A22.08.md)
+
 ## Origem dos lançamentos
 
 Reexecutar [A22.07](evidencias/economia/A22.07.md) ao editar o observador, IA, socorro, administração ou carteira.

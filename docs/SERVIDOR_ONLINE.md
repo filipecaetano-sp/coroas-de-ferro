@@ -1,5 +1,9 @@
 # Servidor do reino online
 
+## Conferência de saldos
+
+No ensaio, conferir cada titular antes de aceitar o total do reino. A auditoria local preserva o sigilo dos jogadores e não corrige saldos automaticamente. [A22.08](evidencias/economia/A22.08.md)
+
 ## Origem dos lançamentos
 
 Consultar [origens](economia/ORIGENS.md) antes de usar jogo.fluxos. O prefixo @fonte/ antecede as contas documentadas abaixo. Manter a leitura compatível na reversão.

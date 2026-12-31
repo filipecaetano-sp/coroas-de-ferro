@@ -1,5 +1,9 @@
 # Progresso do plano mestre
 
+## Conferência de saldos
+
+No ensaio, conferir cada titular antes de aceitar o total do reino. A auditoria local preserva o sigilo dos jogadores e não corrige saldos automaticamente. [A22.08](evidencias/economia/A22.08.md)
+
 ## Origem dos lançamentos
 
 A22.07 separa as sete contas de movimento por origem na leitura e no simulador. Consulte [o contrato](economia/ORIGENS.md).

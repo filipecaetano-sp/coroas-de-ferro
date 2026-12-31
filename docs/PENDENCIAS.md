@@ -1,5 +1,9 @@
 # Problemas conhecidos e pendências (0.83.0)
 
+## Conferência de saldos
+
+No ensaio, conferir cada titular antes de aceitar o total do reino. A auditoria local preserva o sigilo dos jogadores e não corrige saldos automaticamente. [A22.08](evidencias/economia/A22.08.md)
+
 ## Origem dos lançamentos
 
 Em consultas novas, remover primeiro o prefixo de [origem](economia/ORIGENS.md) para interpretar cada rubrica. Não somar legado à curva gratuita.

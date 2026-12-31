@@ -1,5 +1,9 @@
 # Regras do jogo (0.83.0, regras 2027-01-07.1)
 
+## Conferência de saldos
+
+No ensaio, conferir cada titular antes de aceitar o total do reino. A auditoria local preserva o sigilo dos jogadores e não corrige saldos automaticamente. [A22.08](evidencias/economia/A22.08.md)
+
 ## Origem dos lançamentos
 
 Socorro, intervenções administrativas, castelos de IA e ensaios de compra ficam separados da medição orgânica. A classificação não modifica preços nem recompensas.
